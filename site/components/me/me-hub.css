@@ -9,25 +9,25 @@
   .me-hub ~ #me-passport .ui-head:first-child .ui-head-meta { display: none; }
   .me-hub ~ #me-passport .ui-head:first-child .ui-head-actions { display: none; }
 }
-.me-hub-card { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--rad-lg); background: var(--c-surface); box-shadow: var(--elev-1), inset 0 0 0 1px var(--c-line); }
-.me-hub-card .me-frame { flex: none; }
-.me-hub-id { flex: 1 1 auto; min-width: 0; }
-.me-hub-id h2 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); }
-.me-hub-id p { display: flex; align-items: center; gap: var(--sp-1); margin: var(--sp-1) 0 0; color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
-.me-hub-id p svg { flex: none; color: var(--c-accent); }
-.me-hub-edit { flex: none; }
-.me-hub-guest { display: grid; place-items: center; flex: none; width: var(--btn-lg); height: var(--btn-lg); border-radius: var(--rad-pill); background: var(--c-sunken); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text-2); }
-.me-hub-login { margin-left: auto; }
-.me-hub-mine { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--sp-1); padding: var(--sp-2); border-radius: var(--rad-lg); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); }
-.me-hub-mine a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--btn-lg); padding: var(--sp-2) 0; border-radius: var(--rad-md); color: var(--c-text); font-size: var(--fs-sub); font-weight: var(--fw-bold); white-space: nowrap; letter-spacing: -.03em; }
-.me-hub-mine a:hover { background: var(--c-hover); }
-.me-hub-mine a > span { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text-2); }
+/* [배지]를 누르기 전에는 폰에서 배지 · 레벨 칸을 접어 둠(제목 h1 은 읽어 주기로 남김). 새 회원의 첫 할 일(.me-first)과 확인 중 뼈대는 그대로 보임. */
+@media (max-width: 767px) { .me-hub:not([data-pass]) ~ #me-passport:not(:has(.me-first, [aria-busy="true"])) .ui-head ~ * { display: none; } }
+.me-hub-card { display: grid; justify-items: center; gap: var(--sp-2); padding: var(--sp-4) 0 var(--sp-2); text-align: center; }
+.me-hub-card h2 { max-width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-title); font-weight: var(--fw-heavy); }
+.me-hub-card p { margin: 0; color: var(--c-text-2); font-size: var(--fs-sub); }
+.me-hub-photo { position: relative; display: block; border-radius: 50%; }
+.me-hub-photo i { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 40px; height: 40px; border: 3px solid var(--c-bg); border-radius: 50%; background: var(--c-sunken); color: var(--c-text); }
+.me-hub-month { display: flex; align-items: baseline; gap: var(--sp-1); min-height: 84px; padding: var(--sp-4) var(--sp-5); border-radius: var(--rad-lg); background: var(--c-sunken); color: var(--c-text); text-decoration: none; }
+.me-hub-month span { flex: 1; color: var(--c-text-2); font-size: var(--fs-body); }
+.me-hub-month b { font-size: var(--fs-display); line-height: 1.1; }
+.me-hub-month small { color: var(--c-text-2); font-size: var(--fs-body); }
+.me-hub-mine, .me-hub-foot { display: grid; padding: 0 var(--sp-4); border-radius: var(--rad-lg); background: var(--c-sunken); }
+.me-hub-mine a, .me-hub-foot a, .me-hub-foot button { display: flex; align-items: center; gap: var(--sp-3); min-height: 60px; border: 0; background: none; color: var(--c-text); font: inherit; font-size: var(--fs-body); font-weight: var(--fw-bold); text-align: left; text-decoration: none; cursor: pointer; }
+.me-hub-mine b { flex: 1; font-weight: inherit; }
+.me-hub-mine > * + *, .me-hub-foot > * + * { border-top: 1px solid var(--c-line); }
+.me-hub-mine svg, .me-hub-foot svg { flex: none; color: var(--c-text-2); }
 .me-hub-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 .me-hub-menu a { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--btn-lg); padding: 0 var(--sp-3); border-radius: var(--rad-md); background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text); font-size: var(--fs-body); font-weight: var(--fw-heavy); }
 .me-hub-menu a > span { display: grid; place-items: center; flex: none; color: var(--c-text-2); }
 .me-hub-menu a:hover { background: var(--c-hover); }
 .me-hub-more { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sp-2); min-height: var(--btn-md); padding: 0 var(--sp-3); border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); text-align: left; cursor: pointer; }
-.me-hub-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--sp-1); padding: var(--sp-2); border-radius: var(--rad-lg); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); }
-.me-hub-foot a, .me-hub-foot button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--btn-lg); border-radius: var(--rad-md); color: var(--c-text); font-size: var(--fs-sub); font-weight: var(--fw-bold); white-space: nowrap; cursor: pointer; }
 .me-hub-foot a:hover, .me-hub-foot button:hover { background: var(--c-hover); }
-.me-hub-foot svg { color: var(--c-text-2); }

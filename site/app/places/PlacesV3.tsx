@@ -57,7 +57,7 @@ export function PlacesV3({ cards, children }: { cards: Readonly<Record<string, P
             return (
               <li key={place.id}>
                 <A className="pl3-row" href={slug ? `/places/${slug}/${place.id}/` : "/places/"}>
-                  <span className="pl3-art">{thumb?.kind === "course" ? <CourseLine line={thumb} w={76} h={76} /> : <PlaceThumb place={place} thumb={thumb} />}</span>
+                  <span className="pl3-art">{card?.art ? <CourseLine line={card.art} w={96} h={64} /> : <PlaceThumb place={place} thumb={thumb} />}</span>
                   <span className="pl3-txt"><b>{place.name}</b>{len && <span className="num">{len}</span>}</span>
                   <IconChevronRight size={20} />
                 </A>

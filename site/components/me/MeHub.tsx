@@ -1,15 +1,16 @@
 "use client";
 // "나" 한 화면(폰 · ⑲ 62-2). 폰 머리줄 프로필 동그라미를 누르면 오는 곳 — 옛 "전체" 시트(머리줄 ▦ · 아래 "전체")를 여기로 합쳤다.
-// 순서 5묶음: ① 프로필 카드 ② 알림 ③ 내 것 ④ 찾기 칸 + 전체 메뉴 ⑤ 설정 · 고객센터 · 프리미엄 · 로그아웃.
+// 순서(시안 2판 FrameA): ① 사진 · 이름 ② 이번 달 km ③ 내 것 줄 ④ 찾기 칸 + 전체 메뉴 ⑤ 설정 · 고객센터 · 프리미엄 · 로그아웃.
 // 태블릿·PC(768 이상)에서는 숨는다(me-hub.css) — 그 크기는 왼쪽 메뉴 · 윗줄이 지금 그대로 같은 일을 한다.
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useMemberView } from "@/components/auth/member";
-import { IconFlag, IconList } from "@/components/icons";
+import { useDeviceLog } from "@/components/log/sync-store";
+import { IconChevronRight, IconFlag, IconList } from "@/components/icons";
 import { NavIcon, UtilIcon } from "@/components/nav-icons";
 import { SearchField } from "@/components/search/SearchField";
 import { filterByWords, searchWords } from "@/components/search/order";
 import { MenuIcon } from "@/components/shell/MenuIcon";
-import { NotifyBell } from "@/components/shell/NotifyBell";
+import { MyPhoto } from "@/components/shell/MyPhoto";
 import { useGateOpen } from "@/components/shell/board-gate";
 import { hubMenu } from "@/components/shell/hub-menu";
 import { NAV_ALL, NAV_GROUPS } from "@/components/shell/nav";
@@ -18,11 +19,15 @@ import { openSearch } from "@/components/shell/overlay-bus";
 import { AppLink } from "@/components/shell/OverlayButton";
 import { A } from "@/components/ui/A";
 import { signOut } from "@/lib/auth/session";
+import { todayInKorea } from "@/lib/dates";
+import { kindOf } from "@/lib/records/quick";
+import { monthSummary } from "@/lib/records/screen";
 import { PREMIUM_VISIBLE } from "@/lib/site";
-import { LevelFrame } from "./LevelFrame";
+import { useUnits } from "@/lib/prefs/display";
 import { memberLevel } from "./level";
 import "./me-hub.css";
 
+const noSubscribe = () => () => {};
 const MENU = hubMenu(NAV_GROUPS, PHONE_TABS, { skip: ["me", "settings", "help"], subsOf: ["meet"] });
 /** 게시판(19-B1 이 메뉴 목록에 넣음)이 생기면 "내 글"이 그쪽으로. 서버 스위치(gate)가 꺼져 있으면 칸을 그리지 않는다(없는 쪽으로 보내지 않게). */
 const BOARD = NAV_ALL.flatMap((entry) => [entry, ...(entry.subs ?? [])]).find((entry) => entry.href.startsWith("/board/")) ?? null;
@@ -38,24 +43,38 @@ function ProfileCard() {
   if (view.status !== "member") {
     return (
       <section className="me-hub-card" aria-label="내 정보">
-        <span className="me-hub-guest"><NavIcon name="me" size={40} /></span>
+        <MyPhoto guest size={116} />
         <A className="ui-btn ui-btn--secondary me-hub-login" href="/login/">로그인</A>
       </section>
     );
   }
   const name = view.data.nickname?.trim() || "러너";
-  const { level, pct } = memberLevel();
+  const { level } = memberLevel();
   return (
     <section className="me-hub-card" aria-labelledby="me-hub-name">
-      <LevelFrame level={level} initial={name.slice(0, 1)} size={92} pct={pct} />
-      <div className="me-hub-id">
-        <h2 id="me-hub-name">{name}</h2>
-        {view.data.regionLabel && <p><UtilIcon name="pin" size={15} />{view.data.regionLabel}</p>}
-      </div>
-      <A className="ui-btn ui-btn--secondary ui-btn--sm me-hub-edit" href="/settings/#account">프로필 고치기</A>
+      <A className="me-hub-photo" href="/settings/#account" aria-label="사진 바꾸기">
+        <MyPhoto size={116} />
+        <i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8.5h3.2L9 6h6l1.8 2.5H20V19H4z" /><circle cx="12" cy="13.3" r="3.2" /></svg></i>
+      </A>
+      <h2 id="me-hub-name">{name}</h2>
+      <p className="num">Lv. {level}</p>
     </section>
   );
 }
+
+/** 이번 달 달린 거리(시안 2판 FrameA). 이 기기 기록에서 — 누르면 기록. */
+function MonthKm() {
+  const runs = useDeviceLog();
+  const today = useSyncExternalStore(noSubscribe, todayInKorea, () => null);
+  const units = useUnits();
+  if (!runs || !today) return <A className="me-hub-month" href="/log/"><span>이번 달</span></A>;
+  const km = units.km(monthSummary(runs.filter((run) => kindOf(run) === "run"), today.slice(0, 7)).km);
+  return <A className="me-hub-month" href="/log/"><span>{Number(today.slice(5, 7))}월</span><b className="num">{km.value}</b><small>{km.unit}</small></A>;
+}
+
+const Go = () => <IconChevronRight size={18} />;
+const Glyph = ({ d }: { d: string }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+const watchHash = (fn: () => void) => { window.addEventListener("hashchange", fn); return () => window.removeEventListener("hashchange", fn); };
 
 export function MeHub() {
   const view = useMemberView();
@@ -66,21 +85,21 @@ export function MeHub() {
   const boardOpen = useGateOpen("board");
   const shown = filterByWords(MENU.filter((item) => !item.gate || boardOpen), query, (item) => item.label);
   const searching = searchWords(query) !== null;
+  // 배지 · 레벨 칸(#me-passport)은 [배지]를 눌렀을 때만 폰에서 펼침(시안은 짧은 한 화면).
+  const pass = useSyncExternalStore(watchHash, () => window.location.hash === "#me-passport", () => false);
   return (
-    <div className="me-hub">
-      {/* ① 프로필 */}
+    <div className="me-hub" data-pass={pass || undefined}>
+      {/* ① 사진 · 이름(시안 2판 FrameA). 알림은 머리줄 종으로. */}
       <ProfileCard />
-      {/* ② 알림(폰 머리줄 종을 여기로 — 안 읽은 수) */}
-      <NotifyBell variant="row" />
+      {/* ② 이번 달 */}
+      <MonthKm />
       {/* ③ 내 것 */}
       <nav className="me-hub-mine" aria-label="내 것">
-        <A href="/log/"><span><NavIcon name="log" size={24} /></span>기록</A>
-        {/* 러닝 여권: 따로 쪽이 없어 내 정보 칸(#me-passport)으로. */}
-        <A href="/me/#me-passport"><span><NavIcon name="me" size={24} /></span>러닝 여권</A>
-        <A href={raceHref}><span><IconFlag size={24} /></span>내 대회</A>
-        {/* 내 정모: 모임에 "내 정모" 거르기가 아직 없어 모임 화면으로(19-M1 뒤 그 거르기로). */}
-        <A href="/meet/"><span><NavIcon name="meet" size={24} /></span>내 정모</A>
-        {BOARD && boardOpen && <A href={BOARD.href}><span><IconList size={24} /></span>내 글</A>}
+        <A href="/log/"><Glyph d="M12 6v6l4 2M12 21a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM9.5 2h5" /><b>러닝 기록</b><Go /></A>
+        <A href="/me/#me-passport"><Glyph d="M8 3l4 5 4-5M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.5v5" /><b>배지</b><Go /></A>
+        <A href={raceHref}><IconFlag size={22} /><b>내 대회</b><Go /></A>
+        <A href="/meet/"><NavIcon name="meet" size={22} /><b>내 정모</b><Go /></A>
+        {BOARD && boardOpen && <A href={BOARD.href}><Glyph d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /><b>내 글</b><Go /></A>}
       </nav>
       {/* ④ 찾기 칸 + 전체 메뉴(아래 탭에 없는 곳) */}
       <SearchField value={query} onChange={setQuery} placeholder="메뉴 찾기" onSubmit={(value) => { if (searchWords(value) && !shown.length) openSearch({ query: value }); }} />

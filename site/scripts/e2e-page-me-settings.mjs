@@ -176,8 +176,16 @@ try {
     assert.equal(await noOverflow(page), true, `${width}: /me/ 가로 넘침`);
     const order = await page.evaluate(() => [...document.querySelectorAll(".me-b")].map((node) => [node.className.match(/me-b-(\w+)/)[1], node.getBoundingClientRect().top]).sort((a, b) => a[1] - b[1]).map(([key]) => key));
     if (width === 390) {
+      // 시안 2판 FrameA: 폰은 사진 · 이번 달 · 메뉴 한 화면, 배지 · 레벨 칸은 [배지]를 눌러야 펼침(아래 순서는 펼친 뒤).
+      assert.equal(await page.locator(".me-b:visible").count(), 0, "폰: 처음엔 배지 칸 접힘");
+      assert.equal(await page.locator("h1").count(), 1, "제목 h1 은 남음");
+      await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
+      await page.locator('.me-hub-mine a:has-text("배지")').click();
+      await page.locator(".me-b:visible").first().waitFor();
+      const opened = await page.evaluate(() => [...document.querySelectorAll(".me-b")].map((node) => [node.className.match(/me-b-(\w+)/)[1], node.getBoundingClientRect().top]).sort((a, b) => a[1] - b[1]).map(([key]) => key));
+      assert.equal(await noOverflow(page), true, "390: 배지 펼친 뒤 가로 넘침");
       // §56(MENU_SETTINGS_PLAN M3): 폰은 다음 할 일 → 목표 → 최고 기록 → 배지 → 자세히(me-56.css).
-      assert.deepEqual(order.slice(0, 5), ["next", "goal", "bests", "badges", "detail"], `${width}: 폰 순서`);
+      assert.deepEqual(opened.slice(0, 5), ["next", "goal", "bests", "badges", "detail"], `${width}: 폰 순서`);
       assert.equal(await page.locator(".me-fam:visible").count(), 1, "폰 배지 진열장은 접힘");
       // 배지 칸이 살아난(hydrate) 뒤에 누른다(느린 기계·웹킷에서 그 전에 누르면 눌림이 사라짐).
       await page.waitForFunction(() => { const button = document.querySelector(".me-badges-more"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });

@@ -2,7 +2,10 @@
 // 768 이상은 숨김(머리줄 길이 글 · 안내 목록이 같은 정보). 자료에 없는 시설은 그리지 않는다(짐작 금지).
 import { amenitiesOf } from "@/data/place-info";
 import type { Place } from "@/data/places";
+import { IconExternal, IconRoute } from "@/components/icons";
+import { A } from "@/components/ui";
 import { lenOf } from "../../card-data";
+import { naverRouteUrl } from "../../naver-route";
 
 const ICON = {
   toilet: <path d="M7 4h4v6H7zM5 10h12a5 5 0 0 1-5 5h-2l1 5H8l1-5a5 5 0 0 1-4-5z" />,
@@ -15,7 +18,6 @@ export function PlaceKey({ place }: { place: Place }) {
   const len = lenOf(place);
   const has = amenitiesOf(place) ?? {};
   const keys = (["toilet", "water", "light"] as const).filter((key) => has[key]);
-  if (!len && !keys.length) return null;
   return (
     <div className="pl3-key">
       {len && <p className="pl3-km"><b className="num">{len.km < 1 ? Math.round(len.km * 1000) : len.km.toFixed(1)}</b>{len.km < 1 ? "m" : "km"}</p>}
@@ -29,6 +31,7 @@ export function PlaceKey({ place }: { place: Place }) {
           ))}
         </ul>
       )}
+      <A className="ui-btn ui-btn--primary pl3-go" href={naverRouteUrl(place)}><IconRoute size={17} />네이버 지도 길찾기<IconExternal size={15} /></A>
     </div>
   );
 }
