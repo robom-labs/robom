@@ -17,6 +17,7 @@ import { lengthText, type PlaceCardData } from "./card-types";
 import { CourseLine, PlaceThumb } from "./thumb";
 
 const STEP = 20;
+const SEOUL = { lat: 37.5665, lng: 126.978 };
 
 export function PlacesV3({ cards, children }: { cards: Readonly<Record<string, PlaceCardData>>; children: ReactNode }) {
   const [map, setMap] = useState(false);
@@ -31,8 +32,10 @@ export function PlacesV3({ cards, children }: { cards: Readonly<Record<string, P
   const base = useBasePoint();
   const where = useWhere();
   const chip = chipOf(where);
-  const dong = chip.mode === "none" ? region.label.split(" ").pop() ?? region.label : chip.label;
-  const origin = base ?? region;
+  // 동네를 아직 안 정했으면 전국 한가운데(속리산)가 아니라 서울부터(지도 찾기의 "서울 근처"와 같게).
+  const none = chip.mode === "none";
+  const dong = none ? "서울" : chip.label;
+  const origin = base ?? (none ? SEOUL : region);
   const rows = useMemo(
     () => placesOn(today).map((place) => ({ place, km: distanceKm(origin, place) })).sort((a, b) => a.km - b.km),
     [today, origin],
