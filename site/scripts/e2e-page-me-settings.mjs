@@ -25,6 +25,7 @@ async function open(page, path) {
   await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.waitForFunction(() => { const link = document.querySelector("a[href]"); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => !document.querySelector(".sh-main") || document.documentElement.dataset.shellKeys === "ready"); // 틀까지 살아난 뒤(붙이는 중에 누르면 사라짐)
 }
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 // 날씨는 이 시험의 대상이 아니라 실패(503)로 답한다. 운영 제공처는 빌드 때 받은 기상청 파일(/weather-data/kma/<nx>-<ny>.json), 예전 Open-Meteo 도 막아 둔다.
@@ -184,9 +185,9 @@ try {
       await page.locator(".me-b:visible").first().waitFor();
       const opened = await page.evaluate(() => [...document.querySelectorAll(".me-b")].map((node) => [node.className.match(/me-b-(\w+)/)[1], node.getBoundingClientRect().top]).sort((a, b) => a[1] - b[1]).map(([key]) => key));
       assert.equal(await noOverflow(page), true, "390: 배지 펼친 뒤 가로 넘침");
-      // §56(MENU_SETTINGS_PLAN M3): 폰은 다음 할 일 → 목표 → 최고 기록 → 배지 → 자세히(me-56.css).
-      assert.deepEqual(opened.slice(0, 5), ["next", "goal", "bests", "badges", "detail"], `${width}: 폰 순서`);
-      assert.equal(await page.locator(".me-fam:visible").count(), 1, "폰 배지 진열장은 접힘");
+      // §56(MENU_SETTINGS_PLAN M3): 옛 순서(다음 할 일 → 목표 → 최고 기록)는 배지 뒤로.
+      assert.deepEqual(opened.slice(0, 5), ["badges", "detail", "next", "goal", "bests"], `${width}: 폰 순서(배지부터 · 시안 2판 LogB)`);
+      assert.equal(await page.locator(".me-fam:visible").count(), 4, "폰 배지는 네 묶음 먼저");
       // 배지 칸이 살아난(hydrate) 뒤에 누른다(느린 기계·웹킷에서 그 전에 누르면 눌림이 사라짐).
       await page.waitForFunction(() => { const button = document.querySelector(".me-badges-more"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
       await page.locator(".me-badges-more").click();

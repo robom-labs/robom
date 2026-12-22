@@ -2,7 +2,7 @@
 // "나" 한 화면(폰 · ⑲ 62-2). 폰 머리줄 프로필 동그라미를 누르면 오는 곳 — 옛 "전체" 시트(머리줄 ▦ · 아래 "전체")를 여기로 합쳤다.
 // 순서(시안 2판 FrameA): ① 사진 · 이름 ② 이번 달 km ③ 내 것 줄 ④ 찾기 칸 + 전체 메뉴 ⑤ 설정 · 고객센터 · 프리미엄 · 로그아웃.
 // 태블릿·PC(768 이상)에서는 숨는다(me-hub.css) — 그 크기는 왼쪽 메뉴 · 윗줄이 지금 그대로 같은 일을 한다.
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useMemberView } from "@/components/auth/member";
 import { useDeviceLog } from "@/components/log/sync-store";
 import { IconChevronRight, IconFlag, IconList } from "@/components/icons";
@@ -87,8 +87,11 @@ export function MeHub() {
   const searching = searchWords(query) !== null;
   // 배지 · 레벨 칸(#me-passport)은 [배지]를 눌렀을 때만 폰에서 펼침(시안은 짧은 한 화면).
   const pass = useSyncExternalStore(watchHash, () => window.location.hash === "#me-passport", () => false);
+  useEffect(() => { if (pass && window.matchMedia("(max-width: 767px)").matches) window.scrollTo(0, 0); }, [pass]); // 접힌 칸이 펴지며 밀린 자리 대신 맨 위부터
   return (
     <div className="me-hub" data-pass={pass || undefined}>
+      {/* 배지를 펼친 화면: ‹ 배지 한 줄만(시안 2판 LogB) */}
+      {pass && <A className="me-hub-back" href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>배지</A>}
       {/* ① 사진 · 이름(시안 2판 FrameA). 알림은 머리줄 종으로. */}
       <ProfileCard />
       {/* ② 이번 달 */}

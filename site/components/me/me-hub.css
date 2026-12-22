@@ -31,3 +31,19 @@
 .me-hub-menu a:hover { background: var(--c-hover); }
 .me-hub-more { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sp-2); min-height: var(--btn-md); padding: 0 var(--sp-3); border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); text-align: left; cursor: pointer; }
 .me-hub-foot a:hover, .me-hub-foot button:hover { background: var(--c-hover); }
+/* 배지를 펼치면 위 묶음은 접고 배지부터(시안 2판 LogB): 한 줄 다섯 개 · 이름은 눌렀을 때 아래 칸에서. */
+@media (max-width: 767px) {
+  .me-hub[data-pass] { margin-bottom: 0; }
+  .me-hub[data-pass] > :not(.me-hub-back) { display: none; }
+  .me-hub-back { display: flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); margin-left: calc(var(--sp-2) * -1); color: var(--c-text); font-size: var(--fs-subtitle); font-weight: 800; text-decoration: none; }
+  .me-hub[data-pass] ~ #me-passport .me-b-badges { order: -2; }
+  .me-hub[data-pass] ~ #me-passport .me-b-detail { order: -1; }
+  .me-hub[data-pass] ~ #me-passport .me { display: flex; flex-direction: column; }
+  .me-hub[data-pass] ~ #me-passport .me-top { order: 1; }
+  .me-hub[data-pass] ~ #me-passport .me-bottom { order: 2; }
+  .me-hub ~ #me-passport .me-fam-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .me-hub ~ #me-passport .me-badge { min-height: 68px; justify-content: center; }
+  .me-hub ~ #me-passport :is(.me-badge b, .me-badge small) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .me-badge { position: relative; }
+  .me-hub ~ #me-passport .me-fam-next { display: block; margin: 2px 0 0; color: var(--c-text-2); font-size: var(--fs-sub); text-align: center; }
+}
