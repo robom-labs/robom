@@ -155,6 +155,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const [reportUrlDone, setReportUrlDone] = useState(false);
   const reportAction = reportPicked ?? (reportParam && !reportUrlDone && /^[0-9a-f-]{36}$/.test(reportParam) ? { id: reportParam, sentence: "톡방에서 내보내짐", when: "부당하면 신고 · 운영팀 검토" } : null);
   const [previewEdits, setPreviewEdits] = useState<Record<string, RoomSettingsValue>>({});
+  const [pollPick, setPollPick] = useState<Record<string, number | undefined>>({}); // 톡 투표: 미리 보기에서 내 표(이 화면에서만)
   // ── 자료: 미리 보기(예시) 또는 서버(로그인 회원). 화면은 같다. ──
   const ME = live ? live.me.nickname : PREVIEW_ME;
   const joinedRooms = live ? live.myRooms.map((item) => item.id) : joinedPreview;
@@ -564,6 +565,31 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
         </li>
       );
     }
+    if (item.k === "poll") {
+      const pick = pollPick[item.id];
+      const top = Math.max(...item.options.map((option, index) => option.votes + (pick === index ? 1 : 0)));
+      return (
+        <li key={item.id} className="mc-msg">
+          {face}
+          <div className="mc-body">
+            {head}
+            <div className="mc-poll" role="group" aria-label={`투표 · ${item.q}`}>
+              <p className="mc-poll-q">{item.q}</p>
+              {item.options.map((option, index) => {
+                const n = option.votes + (pick === index ? 1 : 0);
+                return (
+                  <button key={option.label} type="button" className="mc-poll-o" aria-pressed={pick === index} data-top={n === top || undefined} onClick={() => setPollPick((prev) => ({ ...prev, [item.id]: pick === index ? undefined : index }))}>
+                    <span>{option.label}</span>
+                    <span className="mc-poll-dots" aria-label={`${n}표`}>{Array.from({ length: 9 }, (_, dot) => <i key={dot} data-on={dot < n || undefined} />)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <span className="mc-time">{item.time}</span>
+          </div>
+        </li>
+      );
+    }
     if (item.k === "filtered") {
       const open = revealed.has(item.id);
       return (
@@ -611,6 +637,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
     if (item.k === "msg") return `${item.who} ${plain(item.parts)}`.toLowerCase().includes(findWord);
     if (item.k === "meet") return `${item.who} ${findMeetAny(item.meetId)?.title ?? ""}`.toLowerCase().includes(findWord);
     if (item.k === "sticker" || item.k === "filtered") return item.who.toLowerCase().includes(findWord);
+    if (item.k === "poll") return `${item.who} ${item.q} ${item.options.map((option) => option.label).join(" ")}`.toLowerCase().includes(findWord);
     return false;
   }).map((item) => item.id) : [];
   const findCur = findHits.length ? findHits[Math.min(Math.max(findHits.length - 1 - findAt, 0), findHits.length - 1)] : null;

@@ -288,6 +288,8 @@ export type ChatItem =
   | { k: "filtered"; id: string; who: string; shown: string; time: string }
   | { k: "meet"; id: string; who: string; meetId: string; time: string }
   | { k: "sticker"; id: string; who: string; set: StickerSetId; n: number; time: string }
+  /** 톡 투표(시안 2판 새 기능 · 서버 자리 없음 → 미리 보기에만). votes = 나를 뺀 표 수. */
+  | { k: "poll"; id: string; who: string; q: string; options: { label: string; votes: number }[]; time: string }
   /** 방 알림 한 줄(내보내기·말 막기·방장 넘기기·방 닫기 예고). leaderNote 는 방장·운영자만 보는 이유. */
   | { k: "sys"; id: string; text: string; leaderNote?: string };
 
@@ -315,6 +317,8 @@ const chatsFor = (clock: PreviewClock): Record<string, ChatItem[]> => ({
     say("h3", "연남새벽", "네, 망원나들목 앞이에요. 끝나고 따뜻한 국물 먹으러 가요", "오전 10:45", 5),
     say("h4", "성산거북", "내일 장갑 꼭 챙길게요", "오후 1:59"),
     { k: "sticker", id: "h5", who: "도화동곰", set: "meetup", n: 1, time: "오후 2:01" },
+    { k: "poll", id: "h6", who: "연남새벽", q: "다음 정모 언제가 좋아요", options: [{ label: "토요일 7시", votes: 7 }, { label: "일요일 7시", votes: 3 }, { label: "토요일 19시", votes: 2 }], time: "오후 2:10" },
+    say("h7", "도화동곰", "저도 토요일이요", "오후 2:12"),
   ],
   "ahn-half": [
     { k: "date", id: "d1", text: chatDayLabel(isoPlus(clock.today, -1), clock) },
