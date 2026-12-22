@@ -10,6 +10,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { mapFirst } from "./lib/places-map.mjs";
 
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const port = Number(process.env.E2E_FRAME_PORT ?? 5180);
@@ -22,7 +23,6 @@ const browser = pinPreviewDay(await browserType.launch(process.env.PW_EXECUTABLE
 const name = browserType.name();
 const errors = [];
 
-async function mapFirst(page) { if (page.viewportSize().width < 768) { const b = page.locator(".pl3-map-btn"); await b.waitFor({ state: "visible" }); await b.click(); } } // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
 async function newContext(extra = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce", ...extra });
   await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" }));
