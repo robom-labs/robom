@@ -45,7 +45,7 @@ export const posterPaths = (model: PosterModel, box: { x: number; y: number; w: 
   model.lines.map((line) => fitLine(line, box)).filter((points) => points.length >= 2);
 
 export const POSTER_SIZE = { w: 1080, h: 1350 } as const;
-export type PosterTheme = { bg: string; ink: string; soft: string; accent: string; font: string };
+export type PosterTheme = { bg: string; ink: string; soft: string; accent: string; font: string; num: string };
 
 export function drawPoster(ctx: Ctx, model: PosterModel, theme: PosterTheme) {
   const { w, h } = POSTER_SIZE;
@@ -57,7 +57,7 @@ export function drawPoster(ctx: Ctx, model: PosterModel, theme: PosterTheme) {
   ctx.font = `700 40px ${theme.font}`;
   ctx.fillText(`나의 ${model.year}`, 80, 130);
   ctx.fillStyle = theme.ink;
-  ctx.font = `italic 900 190px ${theme.font}`;
+  ctx.font = `italic 700 210px ${theme.num}`;
   ctx.fillText(model.kmText, 72, 320);
   const kmW = ctx.measureText(model.kmText).width;
   ctx.font = `700 56px ${theme.font}`;
@@ -77,7 +77,7 @@ export function drawPoster(ctx: Ctx, model: PosterModel, theme: PosterTheme) {
   model.stats.forEach((stat, index) => {
     const x = 80 + col * index;
     ctx.fillStyle = theme.ink;
-    ctx.font = `italic 900 76px ${theme.font}`;
+    ctx.font = `italic 700 84px ${theme.num}`;
     ctx.fillText(stat.value, x, 1180);
     ctx.fillStyle = theme.soft;
     ctx.font = `700 34px ${theme.font}`;

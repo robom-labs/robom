@@ -24,7 +24,7 @@ export function YearPoster({ runs, today }: { runs: readonly DeviceRun[]; today:
     if (!ctx) return;
     const css = getComputedStyle(document.documentElement);
     const v = (name: string, alt: string) => css.getPropertyValue(name).trim() || alt;
-    drawPoster(ctx as unknown as Ctx, model, { bg: v("--navy", "#1c2533"), ink: "#ffffff", soft: "rgba(255,255,255,.72)", accent: v("--c-accent", "#e8553e"), font: getComputedStyle(document.body).fontFamily });
+    drawPoster(ctx as unknown as Ctx, model, { bg: v("--navy", "#1c2533"), ink: "#ffffff", soft: "rgba(255,255,255,.72)", accent: v("--c-accent", "#e8553e"), font: getComputedStyle(document.body).fontFamily, num: v("--font-num", "sans-serif") });
     const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
     if (!blob) return;
     const file = new File([blob], model.file, { type: "image/png" });
@@ -52,7 +52,7 @@ export function YearPoster({ runs, today }: { runs: readonly DeviceRun[]; today:
     <section className="yp" aria-labelledby="yp-title">
       <div className="yp-card">
         <h2 className="yp-year" id="yp-title">나의 {model.year}</h2>
-        <p className="yp-km"><b>{model.kmText}</b><span>km</span></p>
+        <p className="yp-km"><b className="num">{model.kmText}</b><span>km</span></p>
         {paths.length > 0 && (
           <svg className="yp-art" viewBox="0 0 320 200" aria-hidden="true">
             {paths.map((points, index) => <polyline key={index} points={points.map(([x, y]) => `${x},${y}`).join(" ")} />)}
@@ -60,7 +60,7 @@ export function YearPoster({ runs, today }: { runs: readonly DeviceRun[]; today:
         )}
         <dl className="yp-stats">
           {model.stats.map((stat) => (
-            <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>
+            <div key={stat.label}><dt>{stat.label}</dt><dd className="num">{stat.value}</dd></div>
           ))}
         </dl>
       </div>

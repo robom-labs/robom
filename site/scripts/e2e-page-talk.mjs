@@ -187,7 +187,7 @@ try {
       if (phone) {
         // 폰: 방 창(같은 탭) + 위 열린 방 칩. 다른 방도 열면 칩 2개 → 칩 · 옆으로 밀기로 방 바꿈.
         await Promise.all([page.waitForURL(/\/meet\/chat\/room\/\?room=mapo-hangang$/), row.click()]);
-        await page.locator('.tk-chips[data-place="top"] .tk-chip[aria-current="true"]').waitFor();
+        await page.locator('.tk-chips[data-place="top"] .tk-chip[aria-current="true"]').waitFor({ state: "attached" }); // 폰에서 연 방이 하나면 방 단추 줄은 숨김(시안 2판 MeetC)
         await open(page, "/meet/chat/", ".t3k-row-in");
         // 칩은 이 브라우저에 저장된 창 모양이라 화면이 붙은 뒤 그려진다 — 뜰 때까지 기다린 뒤 개수는 그대로 꼭 1.
         await page.locator('.tk-dock[data-device="phone"] .tk-chip').first().waitFor();
