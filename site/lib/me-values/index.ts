@@ -7,8 +7,13 @@ import { paceSetFromRace, vdotOf, type PaceSet } from "@/lib/plan-engine/paces";
 export const ME_STORAGE_KEY = "robom:me:v1";
 
 export type MeRace = { km: number; sec: number; /** 달린 날(YYYY-MM-DD). 없어도 됨. */ date?: string };
+/** 거리별 최고 기록(시안 2판 LogB): 직접 넣은 것만 여기에. 기록에서 나온 값은 lib/records/best 가 그때그때 센다. */
+export const BEST_KM = { k5: 5, k10: 10, half: 21.0975, full: 42.195 } as const;
+export type BestKey = keyof typeof BEST_KM;
+export type MeBest = { sec: number; /** 넣은 날(YYYY-MM-DD) */ date: string };
 export type MeValues = {
   race?: MeRace;
+  bests?: Partial<Record<BestKey, MeBest>>;
   hrMax?: number;
   hrRest?: number;
   weightKg?: number;
@@ -39,6 +44,14 @@ export function cleanMe(input: unknown): MeValues {
   if (race && within(race.km, ME_RANGE.km) && typeof race.sec === "number" && race.sec > 0 && within(race.sec / race.km, ME_RANGE.pace)) {
     out.race = { km: race.km, sec: Math.round(race.sec) };
     if (typeof race.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(race.date)) out.race.date = race.date;
+  }
+  if (raw.bests && typeof raw.bests === "object") {
+    const bests: NonNullable<MeValues["bests"]> = {};
+    for (const key of Object.keys(BEST_KM) as BestKey[]) {
+      const best = (raw.bests as Record<string, unknown>)[key] as Record<string, unknown> | undefined;
+      if (best && typeof best.sec === "number" && within(best.sec / BEST_KM[key], ME_RANGE.pace) && typeof best.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(best.date)) bests[key] = { sec: Math.round(best.sec), date: best.date };
+    }
+    if (Object.keys(bests).length) out.bests = bests;
   }
   if (within(raw.hrMax, ME_RANGE.hrMax)) out.hrMax = Math.round(raw.hrMax);
   if (within(raw.hrRest, ME_RANGE.hrRest)) out.hrRest = Math.round(raw.hrRest);
