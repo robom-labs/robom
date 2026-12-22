@@ -27,6 +27,7 @@ import { minutesText, saveSettings } from "@/lib/train-week/settings";
 import { markDone, writePlan, type StoredPlan } from "@/lib/plan-store/store";
 import { LogImport } from "./LogImport";
 import { LogShare } from "./LogShare";
+import { YearPoster } from "./YearPoster";
 import { LogMonth, LogSeg } from "./LogV3";
 
 const WIDE = "(min-width: 1024px)";
@@ -138,6 +139,7 @@ export function LogSync() {
 
       {(empty || view === "best") && mine.result.count > 0 && <RecordBox card={mine} today={today} />}
       {!empty && view === "best" && mine.result.count === 0 && <p className="l3-none">달리기 기록이 쌓이면 최고 기록이 보여요</p>}
+      {!empty && view === "best" && <YearPoster runs={runs} today={today} />}
 
       {showStampBoard(runs.length) && (
         <section className="lgs-ana" aria-labelledby="lgs-ana-title">

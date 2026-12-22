@@ -52,3 +52,18 @@
   .l3-month > .l3-lab { grid-column: 2; grid-row: 1; margin-top: 0; }
   .l3-month > .l3-recent { grid-column: 2; grid-row: 2 / span 4; }
 }
+
+/* 결산 포스터(시안 2판 새 기능): 짙은 남색 한 장 + 공유 */
+.yp { display: grid; gap: var(--sp-3); margin-top: var(--sp-4); }
+.yp-card { display: grid; gap: var(--sp-2); padding: var(--sp-5); border-radius: var(--rad-lg); background: var(--navy); color: var(--c-on-accent); }
+.yp-year { margin: 0; font-size: var(--fs-sub); font-weight: var(--fw-heavy); opacity: .8; }
+.yp-km { display: flex; align-items: baseline; gap: var(--sp-1); margin: 0; }
+.yp-km b { font-size: calc(var(--fs-display) * 1.4); font-style: italic; font-weight: 900; line-height: 1; letter-spacing: -.02em; }
+.yp-km span { font-weight: var(--fw-heavy); opacity: .8; }
+.yp-art { width: 100%; height: auto; aspect-ratio: 8 / 5; border-radius: var(--rad-md); background: color-mix(in srgb, var(--c-on-accent) 6%, transparent); }
+.yp-art polyline { fill: none; stroke: var(--c-accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; opacity: .9; }
+.yp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--sp-3); margin: var(--sp-2) 0 0; }
+.yp-stats div { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
+.yp-stats dd { margin: 0; font-size: var(--fs-title, 1.25rem); font-style: italic; font-weight: 900; white-space: nowrap; }
+.yp-stats dt { font-size: var(--fs-sub); opacity: .75; }
+.yp-note:empty { display: none; }
