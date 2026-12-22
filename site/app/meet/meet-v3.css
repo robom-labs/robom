@@ -306,3 +306,10 @@ html[data-m3-page] { overflow: hidden; }
   .mc-win .mc-pin { margin: 8px 16px 0; }
   .mc-win .mc-pin .mc-pin-t { flex: 1 1 0; min-width: 0; order: 0; white-space: normal; }
 }
+
+/* 피드 PC(시안 2판): 두 줄로, 코스 그림은 휴대폰과 같은 크기. */
+@media (min-width: 1024px) {
+  .f3-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .f3-mid { grid-template-columns: minmax(0, 1fr) 180px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) { .f3-mid { grid-template-columns: minmax(0, 1fr) 200px; } }
