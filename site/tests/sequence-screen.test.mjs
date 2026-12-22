@@ -101,7 +101,7 @@ test("음성 글 · 효과음: 블록 끝 · 동작 · 반대쪽 · 절반 · �
   assert.equal(S.cueSpeech({ type: "phase", index: 0, phase: { type: "work", name: "빠르게", sec: 90, group: 0, rep: 1, reps: 8, kind: "interval", m: 311 } }), "빠르게, 1분 30초", "시간으로 정한 구간은 거리로 말하지 않음");
   const ends = (title, min) => S.cueSpeech({ type: "blockEnd", done: { title: "준비 운동", min: 5 }, next: { title, min } });
   assert.equal(ends("30분 이지런", 30), "준비 운동 끝. 다음은 30분 이지런.", "같은 분은 한 번만");
-  assert.equal(ends("10분 지속주", 30), "준비 운동 끝. 다음은 10분 지속주, 전체 30분.");
+  assert.equal(ends("10분 템포런", 30), "준비 운동 끝. 다음은 10분 템포런, 전체 30분.");
   assert.equal(S.cueSpeech({ type: "phase", index: 0, phase: { type: "rest", name: "조깅", sec: 120, group: 0, rep: 1, reps: 8, kind: "jog" } }), "조깅, 2분");
   assert.deepEqual([S.cueBeep({ type: "count", n: 1 }), S.cueBeep({ type: "side" }), S.cueBeep({ type: "finish" }), S.cueBeep({ type: "half" })], ["tick", "start", "end", null]);
 });

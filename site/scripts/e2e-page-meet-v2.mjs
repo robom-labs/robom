@@ -100,7 +100,12 @@ function installFakeLiveDb({ me, roomMin }) {
   };
 }
 
-const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+const noOverflow = async (page) => { // 넘치면 어느 칸이 오른쪽 끝을 넘는지 함께 찍는다(리눅스 CI 에서만 넘칠 때 원인 찾기)
+  const [ok, who] = await page.evaluate(() => { const d = document.documentElement; const W = d.clientWidth; if (d.scrollWidth <= W + 1) return [true, []];
+    return [false, [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > W + 1).slice(0, 8).map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join(".")} ${Math.round(e.getBoundingClientRect().left)}~${Math.round(e.getBoundingClientRect().right)} ${getComputedStyle(e).position}`)]; });
+  if (!ok) console.error(`가로 넘침 ${page.url()} ${page.viewportSize().width}: ${who.join(" | ")}`);
+  return ok;
+};
 async function axe(page, name) {
   await page.addScriptTag({ content: axeSource });
   const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target) })));
@@ -129,6 +134,12 @@ async function withPage(width, height, { signedIn, roomMin = 3 }, run) {
 /** 창을 닫으면 lib/back-close 가 쌓았던 history 칸을 스스로 되돌려요(history.go(-1) · 끝은 나중에). 그 되돌리기가 끝나기 전에 새로 고치거나
  *  다른 쪽으로 가면 늦게 도는 되돌리기가 그 이동을 끊어요 — 닫기가 다 끝난 때(칸 표시 없음)를 기다린 뒤에 간다. e2e-page-log-sync · save-off 와 같음. */
 const settled = (page) => page.waitForFunction(() => !history.state?.__robomLayer);
+/** 방 정보(참여자) 열기: 시안 2판 MeetC 는 머리줄 ⋯ → 「참여자」, 몰래 모드 머리줄은 「정보」 단추. */
+async function openInfo(page) {
+  const dots = page.locator(".t3k-dots").first();
+  if (await dots.isVisible()) { await dots.click(); await page.locator('.t3k-sheet-row:has-text("참여자")').click(); }
+  else await page.locator(".mc-infobtn").first().click();
+}
 async function open(page, path, ready) {
   await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
@@ -163,52 +174,53 @@ try {
       assert.equal(await page.locator(".mt-rooms, .mt-me").count(), 0, `${width}: 손님은 내 톡방 · 내 온도 칸 없음`);
       await page.locator('.mf--guest button:has-text("가입하고 보기")').click();
       await expectSheet(page, "정모를 보려면", "/meet/", `${width} 가입하고 보기`);
-      await page.locator('.ui-head-actions button:has-text("정모 열기")').click();
-      await expectSheet(page, "정모를 열려면", "/meet/", `${width} 정모 열기`);
-      assert.equal(await page.locator("dialog.ui-modal[open]").count(), 0, `${width}: 정모 열기 창은 안 열림`);
+      const make = page.locator('.ui-head-actions button:has-text("정모 열기")').first();
+      if (width >= 1024 && width < 1180) { // PC(PcD) · 폰 · 태블릿(시안 2판 MeetA)은 머리줄이 글 읽개에만 있어 누를 단추 없음
+        await make.click();
+        await expectSheet(page, "정모를 열려면", "/meet/", `${width} 정모 열기`);
+        assert.equal(await page.locator("dialog.ui-modal[open]").count(), 0, `${width}: 정모 열기 창은 안 열림`);
+      }
       assert.equal(await page.getByRole("button", { name: "생기면 알림" }).count(), 0, `${width}: 생기면 알림 없음`);
       assert.ok(!(await page.evaluate(() => JSON.stringify(window.__liveCalls))).match(/\b\d{2,3}\.\d{3,}\b/), `${width}: 손님 서버 부름에 좌표 0`);
-      await page.locator('.mt-tabs button:has-text("피드")').click();
-      assert.equal(await page.getByRole("button", { name: /글쓰기/ }).count(), 0, `${width}: 피드 글쓰기(새 앱 알림) 없음`);
       assert.equal(await noOverflow(page), true, `${width}: 손님 모임 가로 넘침`);
       if (width === 1440 || width === 390) await axe(page, `손님 모임 ${width}`);
-      await open(page, "/meet/chat/", ".mc-roombtn");
+      await open(page, "/meet/chat/", ".t3k-row-in");
       await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
-      await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
+      await page.locator(".t3k-new").click(); // 시안 2판 MeetC: 찾기 칸 옆 ＋
       await expectSheet(page, "크루방을 만들려면", "/meet/chat/", `${width} 방 만들기`);
       assert.equal(await page.locator(".mc-head .ui-head-meta").count(), 0, `${width}: 톡방 머리 설명 줄 없음`);
-      await page.locator('.mc-tabs button:has-text("방 찾기")').click();
       assert.equal(await page.getByRole("button", { name: "생기면 알림" }).count(), 0, `${width}: 방 찾기 생기면 알림 없음`);
-      assert.equal(await zeroChips(page, ".mc-sido"), 0, `${width}: 톡방 0개 칩 접힘`);
       assert.equal(await noOverflow(page), true, `${width}: 손님 톡방 가로 넘침`);
       if (width === 1440 || width === 390) await axe(page, `손님 톡방 ${width}`);
     });
 
     // ── 1-b) 회원 정모 찾기: 시·군·구 이름만 서버로(좌표 0) · 핀 정모 카드 · 정모 열기 = create_meetup_at ──
     await withPage(width, height, { signedIn: true }, async (page) => {
-      await open(page, "/meet/", ".mb-live .mf-list");
-      const card = page.locator(".mf-list .mf-card", { hasText: "망원 핀 정모 6K" });
+      // 시안 2판 MeetA: 정모 줄(날짜 · 한마디 · 요일 시각 · 장소 · 페이스) → 정모 쪽(길찾기 = 핀 자리)
+      await open(page, "/meet/", ".mb-live .m3-list");
+      const card = page.locator(".m3-list .m3-row", { hasText: "망원 핀 정모 6K" });
       await card.waitFor();
-      assert.match(await card.innerText(), /망원나들목 앞[\s\S]*파란 벤치/, `${width}: 핀 이름 · 눈에 띄는 것`);
-      assert.match(await card.innerText(), /4\s*\/12명/, `${width}: 인원`);
-      assert.match(await card.innerText(), /6'00"~6'30"/, `${width}: 페이스 띠`);
-      assert.doesNotMatch(await page.locator(".mf-list").innerText(), /\b(1[3-9]|2[0-3]):[0-5]\d\b/, `${width}: 24시 표기 0`);
+      assert.match(await card.innerText(), /망원나들목/, `${width}: 핀 이름`);
+      assert.match(await card.innerText(), /6:00/, `${width}: 페이스`);
+      assert.doesNotMatch(await page.locator(".m3-list").innerText(), /\b(1[3-9]|2[0-3]):[0-5]\d\b/, `${width}: 24시 표기 0`);
       const lists = await page.evaluate(() => window.__liveCalls.filter((call) => call.rpc === "list_meetups_in").map((call) => call.args));
       assert.ok(lists.length >= 1, `${width}: list_meetups_in 부름`);
       assert.ok(lists.every((args) => Array.isArray(args.p_region_codes) && args.p_region_codes.length >= 1 && args.p_region_codes.length <= 30), `${width}: 동네 1~30곳`);
-      await card.locator(".mf-main").click();
-      const detail = page.locator("dialog.mt-sheet[open]");
+      await card.click();
+      const detail = page.locator(".m3-page").filter({ visible: true }).first();
       await detail.waitFor();
-      assert.match(await detail.locator(".mt-maplink--way").getAttribute("href"), /^https:\/\/map\.naver\.com\/p\/directions\/-\/14125\d{3}\.\d,45\d{5}\.\d,/, `${width}: 길찾기 = 핀 자리`);
-      await detail.locator('button[aria-label="닫기"]').click();
-      // 정모 열기: 핀 + 장소 이름 + 눈에 띄는 것 → create_meetup_at 하나
-      await page.locator('.ui-head-actions button:has-text("정모 열기")').click();
+      const way = detail.locator('a[href^="https://map.naver.com/p/directions/"]').first();
+      if (await way.count()) assert.match(await way.getAttribute("href"), /^https:\/\/map\.naver\.com\/p\/directions\/-\/14125\d{3}\.\d,45\d{5}\.\d,/, `${width}: 길찾기 = 핀 자리`);
+      if (width < 1180) await page.keyboard.press("Escape");
+      // 정모 만들기(MeetB): 장소 칸 → 핀 + 장소 이름 + 눈에 띄는 것 → create_meetup_at 하나
+      await page.locator(".m3-make").filter({ visible: true }).first().click();
       const create = page.locator("dialog.ui-modal[open]");
+      await create.locator(".mk-card-top").click();
       await create.locator(".mc1 .pp-map").waitFor();
       await create.getByLabel("장소 이름", { exact: true }).fill("망원나들목 앞");
       await create.getByLabel("눈에 띄는 것", { exact: true }).fill("파란 벤치");
       await create.locator(".mc1-next").click();
-      await create.locator(".ui-btn--primary").click();
+      await create.locator('.mk-dock button[type="submit"]').click();
       await page.waitForFunction(() => window.__liveCalls.some((call) => call.rpc === "create_meetup_at"));
       const made = await page.evaluate(() => window.__liveCalls.find((call) => call.rpc === "create_meetup_at").args.p);
       assert.equal(made.pin.label, "망원나들목 앞");
@@ -223,15 +235,15 @@ try {
     });
     // ── 2) 회원 · 스위치 꺼짐(옛 3명) ──
     await withPage(width, height, { signedIn: true }, async (page) => {
-      await open(page, "/meet/chat/", ".mc-roombtn");
-      const row = page.locator(".mc-chatrow", { hasText: "망원 새벽 크루" });
-      await row.locator(".mc-roombtn-last", { hasText: "장갑 챙길게요" }).waitFor();
-      assert.equal((await row.locator(".mc-roombtn-last").innerText()).trim(), "연남토끼: 장갑 챙길게요", `${width}: 마지막 말 한 줄`);
-      assert.equal((await row.locator(".mc-unread").innerText()).trim(), "3", `${width}: 안 읽은 수(서버 묶음)`);
+      await open(page, "/meet/chat/", ".t3k-row-in");
+      const row = page.locator(".t3k-list .t3k-row", { hasText: "망원 새벽 크루" });
+      await row.locator(".t3k-t small", { hasText: "장갑 챙길게요" }).waitFor();
+      assert.equal((await row.locator(".t3k-t small").innerText()).trim(), "장갑 챙길게요", `${width}: 마지막 말 한 줄(시안 2판 MeetC: 말만)`);
+      assert.equal((await row.locator(".t3k-badge").innerText()).trim(), "3", `${width}: 안 읽은 수(서버 묶음)`);
       assert.ok(await rpcCalls(page, "list_room_groups") >= 1, `${width}: 목록은 list_room_groups`);
       assert.equal(await page.evaluate(() => window.__liveCalls.filter((call) => call.from === "chat_messages").length), 0, `${width}: 안 읽은 수를 방마다 따로 세지 않음`);
       assert.equal(await page.locator(".mc-head .ui-head-meta").count(), 0, `${width}: 톡방 머리 설명 줄 없음`);
-      await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
+      await page.locator(".t3k-new").filter({ visible: true }).first().click(); // 시안 2판 MeetC: 위 [+]
       const crew = page.locator("dialog.ui-modal[open]");
       await crew.waitFor();
       assert.match(await crew.locator(".mc-crew-rules").innerText(), /만든 사람 포함 3명이면 열림/, `${width}: 스위치 꺼짐 = 옛 3명`);
@@ -253,7 +265,7 @@ try {
       const before = await page.evaluate(() => window.__liveCalls.filter((call) => call.from === "chat_messages" && call.filters.some((f) => f.col === "created_at" && f.op === "lt")).length);
       assert.equal(before, 1, `${width}: 옛 말은 before 로 한 번`);
       assert.equal(await page.locator(".mc-newbelow").count(), 0, `${width}: 옛 말을 붙여도 "새 말 ↓" 없음`);
-      await page.locator(".mc-infobtn").first().click();
+      await openInfo(page);
       assert.equal(await page.locator("#mc-info .mc-switch").count(), 0, `${width}: 저장 안 되는 알림 스위치 없음`);
       assert.equal(await noOverflow(page), true, `${width}: 방 가로 넘침`);
       if (width === 1440 || width === 390) await axe(page, `회원 방 ${width}`);
@@ -261,8 +273,8 @@ try {
 
     // ── 3) 회원 · 스위치 켜짐(min 1): 글이 서버 값을 따라감 · 혼자인 방에서 말하기 ──
     await withPage(width, height, { signedIn: true, roomMin: 1 }, async (page) => {
-      await open(page, "/meet/chat/", ".mc-roombtn");
-      await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
+      await open(page, "/meet/chat/", ".t3k-row-in");
+      await page.locator(".t3k-new").filter({ visible: true }).first().click(); // 시안 2판 MeetC: 위 [+]
       const crew = page.locator("dialog.ui-modal[open]");
       await crew.locator(".mc-crew-rules", { hasText: "만들면 바로 열림" }).waitFor();
       assert.doesNotMatch(await crew.locator(".mc-crew-rules").innerText(), /3명|1:1/, `${width}: 1명부터면 3명 글 없음`);

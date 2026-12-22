@@ -8,7 +8,7 @@ import type { Block, BlockKind, BlockLine, MoveRef, RunKind } from "../blocks/ty
 /** 차례 하나: train-timer 의 Phase + 양쪽 동작의 쪽 · 동작 id · [한 번 더]로 더한 것 · 거리로 정한 구간의 거리 글("400m") · 맞출 페이스 글("5:50~6:40/km"). */
 export type SeqPhase = Phase & { side?: "left" | "right"; moveId?: string; extra?: boolean; goal?: string; pace?: string };
 
-/** train = 훈련 종류(이지런 · 지속주 …): 훈련 화면과 같은 색을 고를 때 봐요. */
+/** train = 훈련 종류(이지런 · 템포런 …): 훈련 화면과 같은 색을 고를 때 봐요. */
 export type SeqBlock = { id: string; kind: BlockKind; title: string; min: number; phases: SeqPhase[]; train?: RunKind };
 
 /** 동작 사전에서: 이름 · 양쪽 여부 · 1회 시간(초, 없으면 기본 3초 — data/moves/tempo). */

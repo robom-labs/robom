@@ -1,0 +1,95 @@
+/* 대회(시안 2판 RaceA). 글자 --fs-* · 색 토큰만. */
+.r3-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--rad-pill); background: var(--c-sunken); }
+.r3-seg a { display: grid; place-items: center; min-height: var(--tap); border-radius: var(--rad-pill); font-size: var(--fs-sub); font-weight: 500; color: var(--c-dim); }
+.r3-seg a[aria-current="page"] { background: var(--c-surface); color: var(--c-text); font-weight: 800; box-shadow: 0 1px 3px var(--c-scrim); }
+.r3-dday { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 18px 18px; border-radius: var(--rad-lg); background: var(--c-sunken); color: var(--c-text); }
+.r3-dday-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.r3-dday-l b { font-size: var(--fs-subtitle); font-weight: 800; }
+.r3-dday-l small { font-size: var(--fs-sub); color: var(--c-dim); }
+.r3-dday-n { flex: none; font-size: 3.25rem; line-height: 1; white-space: nowrap; }
+.r3-open { margin-left: 8px; padding: 2px 8px; border-radius: var(--rad-pill); background: var(--green-tint); color: var(--green-ink); font-size: var(--fs-tag); font-style: normal; font-weight: 700; vertical-align: 3px; }
+.r3-chips { display: flex; gap: 8px; margin: 12px 0 4px; overflow-x: auto; scrollbar-width: none; }
+.r3-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 14px; border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-sub); font-weight: 600; }
+.r3-chip[aria-pressed="true"], .r3-chip[data-on] { background: var(--c-text); color: var(--c-on-inverse); }
+.r3-list { display: flex; flex-direction: column; }
+.r3-list ul { margin: 0; padding: 0; list-style: none; }
+.r3-year { margin: 12px 4px 4px; font-size: var(--fs-tag); font-weight: 500; color: var(--c-dim); }
+.r3-row { display: flex; align-items: center; gap: 4px; }
+.r3-row-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 6px 4px; background: none; color: var(--c-text); text-align: left; }
+.r3-date { display: flex; flex-direction: column; align-items: center; width: 40px; flex: none; }
+.r3-date small { font-size: var(--fs-tag); color: var(--c-dim); }
+.r3-date b { font-size: 1.75rem; line-height: 1; }
+.r3-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.r3-name b { font-size: var(--fs-body); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.r3-name small { font-size: var(--fs-sub); color: var(--c-dim); }
+.r3-bell { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: none; color: var(--c-text-3); }
+.r3-bell[aria-pressed="true"] { color: var(--c-accent-strong); }
+.r3-fs { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+.r3-fs > p { margin: 6px 0 0; font-size: var(--fs-sub); color: var(--c-dim); }
+.r3-fs-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.r3-pick { min-height: var(--tap); min-width: var(--tap); padding: 0 14px; border-radius: var(--rad-pill); background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text); font-size: var(--fs-sub); font-weight: 600; }
+.r3-pick[aria-pressed="true"] { background: var(--c-text); color: var(--c-on-inverse); box-shadow: none; }
+.r3-go { margin-top: 12px; min-height: var(--btn-lg); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: 800; }
+@media (min-width: 1024px) { .r3-seg { max-width: 360px; } }
+.r3-seg-wrap { padding: 12px max(16px, env(safe-area-inset-left, 0px)) 0; }
+
+/* PC(시안 2판 PcC): 왼쪽 목록 · 오른쪽 지도(화면 높이만큼 붙어 있음) */
+.r3-pc { display: grid; grid-template-columns: minmax(420px, 480px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.r3-pc-l { display: grid; gap: 12px; min-width: 0; }
+.r3-pc-map { position: sticky; top: 16px; height: calc(100dvh - 32px); min-height: 520px; overflow: hidden; border-radius: var(--rad-lg); background: var(--c-sunken); }
+.r3-pc-map > :first-child { height: 100%; }
+.r3-pc-card { position: absolute; z-index: 2; top: 16px; right: 72px; width: min(380px, 70%); }
+.r3-pc .r3-open { white-space: nowrap; }
+.r3-pc-card .r3-dday { box-shadow: 0 8px 24px var(--c-veil); background: var(--c-surface); }
+/* 옆 메뉴가 있는 폭(768~): 필터 판은 옆 메뉴 위, 가운데 창으로(옆 메뉴 밑에 깔려 「전국」을 못 누르던 것). */
+@media (min-width: 768px) {
+  .r3-fwrap .twm-scrim { z-index: 70; }
+  .r3-fwrap .twm-sheet { z-index: 71; left: 0; right: 0; bottom: 24px; width: min(560px, calc(100vw - 48px)); margin-inline: auto; border-radius: 24px; }
+}
+
+/* ── 시안 2판 RaceB 대회 안(고른 대회) ── */
+.rp-sheet { background: var(--c-bg); color: var(--c-text); }
+@media (max-width: 767px) {
+  .rp-sheet { max-width: none; max-height: none; height: 100dvh; margin: 0; border-radius: 0; }
+  .rp-sheet .rp-grab { display: none; }
+  .rp-sheet-in { display: flex; flex-direction: column; min-height: 100%; padding-top: env(safe-area-inset-top, 0px); }
+}
+.rp-sheet-in { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.rp-bar { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin: 0 -10px; }
+.rp-back { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); padding: 0 10px 0 4px; border: 0; background: none; color: var(--c-text); font-size: var(--fs-body); font-weight: 700; cursor: pointer; }
+.rp-share { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; background: none; color: var(--c-text); cursor: pointer; }
+.rp-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.rp-title .rp-name { margin: 0; font-size: var(--fs-title); font-weight: 900; line-height: 1.25; }
+.rp-title .rp-name a { color: inherit; text-decoration: none; }
+.rp-when-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.rp-when-row .rp-dd { font-size: var(--fs-display); font-weight: 900; font-style: italic; letter-spacing: -0.02em; line-height: 1; color: var(--c-text); }
+.rp-when-row .rp-when { display: grid; justify-items: end; text-align: right; }
+.rp-when-row .rp-when b { font-size: var(--fs-body); font-weight: 800; }
+.rp-when-row .rp-when small { font-size: var(--fs-sub); color: var(--c-dim); }
+.rp-sheet .rp-map { position: relative; height: 180px; margin-top: 16px; border-radius: 20px; background: var(--c-sunken); }
+.rp-rows { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
+.rp-rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--c-line); font-size: var(--fs-body); }
+.rp-rows li span { color: var(--c-dim); }
+.rp-rows li b { font-weight: 800; color: var(--c-text); }
+.rp-mine, .rp-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 0; border: 0; background: none; color: var(--c-text); font-size: var(--fs-body); text-align: left; cursor: pointer; }
+.rp-mine span { color: var(--c-dim); }
+.rp-mine i, .rp-sw i { position: relative; flex: none; width: 46px; height: 28px; border-radius: var(--rad-pill); background: var(--c-line-strong); transition: background var(--dur-press) var(--ease); }
+.rp-mine i::after, .rp-sw i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--c-surface); transition: transform var(--dur-press) var(--ease); }
+.rp-mine[aria-checked="true"] i, .rp-sw[aria-checked="true"] i { background: var(--c-accent-strong); }
+.rp-mine[aria-checked="true"] i::after, .rp-sw[aria-checked="true"] i::after { transform: translateX(18px); }
+.rp-dock { position: sticky; bottom: 0; display: flex; gap: 10px; margin-top: auto; padding: 16px 0 calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--c-bg); }
+.rp-go { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: 800; text-decoration: none; }
+.rp-go[data-quiet] { background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text); }
+.rp-bell { position: relative; display: grid; place-items: center; flex: none; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--c-accent-tint); color: var(--c-accent-strong); cursor: pointer; }
+.rp-bell i { position: absolute; right: 14px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent-strong); }
+.rp-sub-wrap { position: fixed; inset: 0; z-index: 5; display: grid; align-items: end; justify-items: center; background: var(--c-scrim); }
+.rp-subsheet { width: min(560px, 100%); padding: 10px max(20px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); border-radius: 24px 24px 0 0; background: var(--c-surface); }
+.rp-sub-head { display: flex; align-items: center; gap: 10px; min-height: 52px; }
+.rp-sub-head h3 { flex: 1; margin: 0; font-size: var(--fs-subtitle); font-weight: 800; }
+.rp-x { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-right: -10px; border: 0; background: none; color: var(--c-text); cursor: pointer; }
+.rp-plan .rp-go { width: 100%; margin-top: 8px; }
+.rp-plan-track { stroke: var(--c-accent-strong); }
+/* 글자 맞춤: 「접수 중」 꼬리표는 한 줄로, 긴 대회 이름은 마지막 줄에 한 낱말만 남지 않게. */
+.r3-open { white-space: nowrap; }
+.r3-name b { text-wrap: pretty; }
+.r3-name small { text-wrap: pretty; }

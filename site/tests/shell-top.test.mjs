@@ -74,11 +74,11 @@ test("손님 프로필 = 사람 그림 + 로그인, 남의 레벨 · 닉네임 0
   assert.doesNotMatch(guest, /LevelFrame|nickname|Lv/);
 });
 
-test('"나" 화면(폰) 순서 5묶음: 프로필 → 알림 → 내 것 → 찾기 칸 + 전체 메뉴 → 설정 줄', () => {
+test('"나" 화면(폰) 순서 5묶음: 사진 → 이번 달 → 내 것 → 찾기 칸 + 전체 메뉴 → 설정 줄', () => {
   const hub = read("components/me/MeHub.tsx");
   const at = (needle) => { const index = hub.indexOf(needle); assert.ok(index > 0, needle); return index; };
   assert.doesNotMatch(hub, /<h1/, "h1 은 내 정보 제목 하나(me-settings 시험)");
-  const order = [at('className="me-hub-card"'), at('<NotifyBell variant="row"'), at('aria-label="내 것"'), at("<SearchField"), at('aria-label="전체 메뉴"'), at('aria-label="설정 · 고객센터"')];
+  const order = [at('className="me-hub-card"'), at("<MonthKm />"), at('aria-label="내 것"'), at("<SearchField"), at('aria-label="전체 메뉴"'), at('aria-label="설정 · 고객센터"')];
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   for (const href of ["/settings/", "/help/", "/premium/"]) assert.ok(hub.includes(`"${href}"`), href);
   const foot = hub.slice(hub.indexOf('aria-label="설정 · 고객센터"'));

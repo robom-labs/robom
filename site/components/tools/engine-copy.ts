@@ -21,7 +21,7 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
   predict: { glyph: "predict", sub: "최근 기록 → 다른 거리" },
   splits: { glyph: "split", sub: "구간마다 지나는 시각" },
   convert: { glyph: "interval", sub: "km · 마일 · 400m 랩" },
-  vdot: { glyph: "pace", sub: "이지런 · 지속주 · 인터벌" },
+  vdot: { glyph: "pace", sub: "이지런 · 템포런 · 인터벌" },
   "heart-rate": { glyph: "zones", sub: "심박 5구간" },
   vo2max: {
     glyph: "zones", sub: "12분 달리기 · 대회 기록",

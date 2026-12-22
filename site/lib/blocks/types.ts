@@ -37,7 +37,7 @@ export const WALK_SPEED_NAME: Record<WalkSpeed, string> = { easy: "편하게", b
 /** 달리기 쪽 종류: 6종류(⑯-2) + 첫걸음의 걷뛰 · 길게 걷뛰(⑱-2). */
 export type RunKind = WorkoutKind | "walkrun" | "walkrunLong";
 export const RUN_KINDS: readonly RunKind[] = ["easy", "tempo", "interval", "lsd", "recovery", "race", "walkrun", "walkrunLong"];
-export const RUN_KIND_NAME: Record<RunKind, string> = { easy: "이지런", tempo: "지속주", interval: "인터벌", lsd: "LSD", recovery: "회복", race: "대회 연습", walkrun: "걷기·달리기", walkrunLong: "길게 걷기·달리기" };
+export const RUN_KIND_NAME: Record<RunKind, string> = { easy: "이지런", tempo: "템포런", interval: "인터벌", lsd: "롱런", recovery: "회복", race: "대회 연습", walkrun: "걷기·달리기", walkrunLong: "길게 걷기·달리기" };
 
 /** 고르는 표의 시간 칸(분, ⑱-1). "90" 은 90분+ 칸. [직접]은 5분 단위로 15~240. */
 export const TIME_CELLS = [20, 30, 40, 50, 60, 90] as const;

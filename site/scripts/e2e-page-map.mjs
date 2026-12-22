@@ -15,6 +15,7 @@ import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 import { fakeNaverDrawn, stubNaverMaps } from "./e2e-naver-stub.mjs";
+import { mapFirst } from "./lib/places-map.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browserType = browserName === "webkit" ? webkit : chromium;
@@ -33,6 +34,7 @@ async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.waitForFunction(() => { const node = document.querySelector("main button, main a[href]"); return Boolean(node) && Object.keys(node).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => !document.querySelector(".sh-main") || document.documentElement.dataset.shellKeys === "ready"); // 틀까지 살아난 뒤(붙이는 중에 누르면 사라짐)
   return response;
 }
 const zoomOf = (page, scope = ".pl-map") => page.locator(`${scope} .kmap`).getAttribute("data-zoom").then(Number);
@@ -81,7 +83,7 @@ async function withPage(width, height, run, { naver = "off" } = {}) {
 try {
   // ── 장소: 휠 바로 확대 · 끌기 · 두 번 눌러 · 단추 · 키보드 · 배율별 보기 · 목록 따라 바뀜 · 주소 저장 ──
   await withPage(1440, 900, async (page) => {
-    await open(page, "/places/");
+    await open(page, "/places/"); await mapFirst(page); // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
     await page.waitForSelector(".pl-map .kmap[data-zoom]");
     // §54 내 위치 먼저: 위치를 못 받으면(시험 브라우저는 위치 권한 없음) 서울 근처 코스부터, 지도도 서울 가까이.
     await page.waitForFunction(() => /서울 근처/.test(document.querySelector(".pl-count")?.textContent ?? ""));
@@ -230,6 +232,7 @@ try {
     assert.equal(await page.locator(".pl-map .wmap").getAttribute("data-engine"), "drawn", "그린 지도");
     await page.waitForSelector(".pl-map .kmap-line");
     assert.equal(await page.locator(".pl-map .kmap-line").count(), 1, "고른 장소 선 하나");
+    await page.locator(".pl-map .kmap-start").first().waitFor({ state: "attached" }); // 확대가 끝나야(15배율~) 붙음
     assert.equal(await page.locator(".pl-map .kmap-start").count(), 1, "15배율~: 출발");
     assert.equal(await page.locator(".pl-map .kmap-km").count(), 0, "16배율: 1km 표시는 아직");
     assert.equal(await page.locator(".pl-map .kmap-credit-extra").innerText().then((text) => text.replace(/\s*·\s*$/, "")), "코스 © OpenStreetMap 기여자", "지도 출처 줄에 OSM");
@@ -285,7 +288,7 @@ try {
 
   // ── 휴대폰: 깨지지 않음(가로 넘침 없음, 단추 보임) ──
   await withPage(390, 844, async (page) => {
-    await open(page, "/places/");
+    await open(page, "/places/"); await mapFirst(page); // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
     await page.waitForSelector(".pl-map .kmap[data-zoom]");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "390 가로 넘침");
     assert.equal(await page.locator('.pl-map .mapux-btn[aria-label="확대"]').isVisible(), true, "390 확대 단추");

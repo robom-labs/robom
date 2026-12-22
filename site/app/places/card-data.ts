@@ -39,6 +39,7 @@ export function placeCardData(place: Place): PlaceCardData {
     indoor: card?.kind === "indoor" ? card.text : null,
     ...(amen ? { amen } : {}),
     thumb: thumbOf(place),
+    ...(course ? { art: projectCourse({ path: thinPath(course.path, 24), loop: course.loop }, 96, 64, 10) } : {}),
   };
 }
 

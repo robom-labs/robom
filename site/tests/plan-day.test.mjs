@@ -190,7 +190,7 @@ test("서랍: 수준에 맞는 달리기 종류 · 맞는 시간 칩 · 기기 �
   assert.deepEqual(P.workoutKinds("run", 0), ["walkrun"], "첫걸음 1은 달리기가 없어 걷뛰");
   assert.equal(P.workoutKinds("run", 5).length, 6);
   assert.equal(P.workoutKinds("walk", 5).length, 6);
-  assert.deepEqual(P.kindTimes("run", "lsd", 5), [60], "LSD 는 60분부터");
+  assert.deepEqual(P.kindTimes("run", "lsd", 5), [60], "롱런 는 60분부터");
   assert.deepEqual(P.kindTimes("run", "recovery", 5), [20, 30]);
   const block = P.workoutBlock("walk", "brisk", 30, 3);
   assert.equal(block.kind, "walk");

@@ -22,7 +22,7 @@ import { useInsights, useInsightsSource } from "./state";
 export const md = (iso: string) => `${+iso.slice(5, 7)}월 ${+iso.slice(8, 10)}일`;
 const dot = (iso: string) => `${+iso.slice(5, 7)}.${+iso.slice(8, 10)}`;
 const GROUP = { "5k": "5k", "10k": "10k", half: "half", full: "full" } as const;
-const KIND_NAME: Record<string, string> = { easy: "이지런", tempo: "지속주", long: "LSD", recovery: "회복런", interval: "인터벌", test: "기록 측정", race: "대회" };
+const KIND_NAME: Record<string, string> = { easy: "이지런", tempo: "템포런", long: "롱런", recovery: "회복주", interval: "인터벌", test: "기록 측정", race: "대회" };
 
 function Row({ k, v, sub }: { k: ReactNode; v: ReactNode; sub?: ReactNode }) {
   return <li className="ins-row"><span className="ins-row-k">{k}</span><span className="ins-row-v">{v}{sub && <small>{sub}</small>}</span></li>;
@@ -94,7 +94,7 @@ function GoalCard({ ins }: { ins: Insights }) {
       <p className="ins-goal-name"><b>{g.name.replace(/^제\d+회 /, "")} {g.label}</b><small>{md(g.date)} · 목표 {clockText(g.goalSec)}</small></p>
       <p className="ins-goal-st"><span className="ins-status" data-s={c.status}>{c.status === "가능" ? "목표 가능" : c.status}</span><span>예상 {clockText(center).replace(/:00$/, "")} · {margin}</span></p>
       <RangeBar lo={lo} hi={hi} band={[pr.low, pr.high]} mark={g.goalSec} label={`예상 ${rangeText(pr.low, pr.high)}, 목표 ${clockText(g.goalSec)}`} ticks={[{ at: lo, text: clockText(lo).replace(/:00$/, "") }, { at: g.goalSec, text: `목표 ${clockText(g.goalSec).replace(/:00$/, "")}` }, { at: hi, text: clockText(hi).replace(/:00$/, "") }]} />
-      {need && <p className="ins-goal-need"><small>남은 {need.weeksLeft}주 필요</small><b>LSD {need.peakLongKm}km · 주 {Math.max(need.items[1].need, Math.round(need.items[1].now))}km 유지</b></p>}
+      {need && <p className="ins-goal-need"><small>남은 {need.weeksLeft}주 필요</small><b>롱런 {need.peakLongKm}km · 주 {Math.max(need.items[1].need, Math.round(need.items[1].now))}km 유지</b></p>}
       {c.realisticSec && <p className="ins-goal-need"><small>현실 목표</small><b className="num">{clockText(roundFor(g.meters, c.realisticSec))}</b></p>}
     </InsightCard>
   );
@@ -140,7 +140,7 @@ function EffCard({ ins }: { ins: Insights }) {
         <span className="ins-y b">{paceText(Math.max(...got))}</span>
         <div className="ins-area"><Spark values={values} lo={Math.min(...got) - 3} hi={Math.max(...got) + 3} tone="green" invert /></div>
       </div>
-      <p className="ins-foot">이지런 · LSD · 더운 날 보정</p>
+      <p className="ins-foot">이지런 · 롱런 · 더운 날 보정</p>
     </InsightCard>
   );
 }
@@ -164,7 +164,7 @@ function ReadyCard({ ins }: { ins: Insights }) {
           </li>
         ))}
       </ul>
-      <p className="ins-foot">LSD {r.peakLongKm}km까지 한 주 10%씩 · {r.weeksToPeak ? `${r.weeksToPeak}주` : "지금도 충분"} · 줄이는 주 빼고 {r.buildWeeks}주</p>
+      <p className="ins-foot">롱런 {r.peakLongKm}km까지 한 주 10%씩 · {r.weeksToPeak ? `${r.weeksToPeak}주` : "지금도 충분"} · 줄이는 주 빼고 {r.buildWeeks}주</p>
     </InsightCard>
   );
 }
@@ -372,7 +372,7 @@ function ThresholdCard({ ins }: { ins: Insights }) {
         <Row k="역치 페이스" v={<><b className="num">{paceText(t.paceSec)}</b>/km</>} sub="±5초" />
         {t.hr && <Row k="역치 심박" v={<><b className="num">{t.hr}</b>bpm</>} sub="±3" />}
         {/* 내 역치로 계산한 값이 아니라 정해 둔 숫자라 열린 화면에서는 숨겨요(가짜 값 금지). */}
-        {LOCKS_ON && <Row k="지속주 목표" v={<b className="num">5:25~5:35</b>} sub="역치보다 조금 느리게" />}
+        {LOCKS_ON && <Row k="템포런 목표" v={<b className="num">5:25~5:35</b>} sub="역치보다 조금 느리게" />}
       </ul>
     </InsightCard>
   );

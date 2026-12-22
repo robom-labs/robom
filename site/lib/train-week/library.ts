@@ -12,8 +12,8 @@ const ROWS: readonly (readonly [string, TagKey, string, number])[] = [
   ["intro-run-walk-1-2", "wr", "1분 달리기 + 2분 걷기 × 8", 32],
   ["intro-run-walk-2-2", "wr", "2분 달리기 + 2분 걷기 × 6", 32],
   ["intro-run-walk-3-1", "wr", "3분 달리기 + 1분 걷기 × 6", 33],
-  ["intro-steady-2min", "tp", "2분 지속주 × 5", 31],
-  ["intro-steady-3min", "tp", "3분 지속주 × 4", 31],
+  ["intro-steady-2min", "tp", "2분 템포런 × 5", 31],
+  ["intro-steady-3min", "tp", "3분 템포런 × 4", 31],
   ["intro-quick-30s", "iv", "30초 인터벌 × 8", 28],
   ["intro-quick-1min", "iv", "1분 인터벌 × 6", 29],
   ["intro-long-run-walk-2-1", "ls", "2분 달리기 + 1분 걷기 × 10", 39],
@@ -25,64 +25,64 @@ const ROWS: readonly (readonly [string, TagKey, string, number])[] = [
   // 수준 1
   ["novice-easy-30", "jog", "30분 이지런", 30],
   ["novice-easy-strides-4", "jog", "25분 이지런 + 질주 4회", 29],
-  ["novice-tempo-10", "tp", "10분 지속주", 30],
-  ["novice-tempo-5x3", "tp", "5분 지속주 × 3", 39],
+  ["novice-tempo-10", "tp", "10분 템포런", 30],
+  ["novice-tempo-5x3", "tp", "5분 템포런 × 3", 39],
   ["novice-build-30", "bu", "30분 빌드업", 30],
   ["novice-400x6", "iv", "400m 인터벌 × 6", 44],
   ["novice-1min-x8", "iv", "1분 인터벌 × 8", 39],
   ["novice-hill-30s-x6", "hl", "언덕 인터벌 30초 × 6", 31],
-  ["novice-lsd-60", "ls", "60분 LSD", 60],
-  ["novice-long-75", "ls", "75분 LSD", 75],
-  ["novice-recovery-25", "rc", "25분 회복런", 25],
+  ["novice-lsd-60", "ls", "60분 롱런", 60],
+  ["novice-long-75", "ls", "75분 롱런", 75],
+  ["novice-recovery-25", "rc", "25분 회복주", 25],
   ["novice-recovery-run-walk", "rc", "5분 달리기 + 1분 걷기 × 5", 29],
   ["novice-5k-time-trial", "rp", "5K TT", 54],
   ["novice-goal-pace-1k-x3", "rp", "대회 페이스 1km × 3", 44],
   // 수준 2
   ["mid-easy-45", "jog", "45분 이지런", 45],
   ["mid-easy-strides-6", "jog", "40분 이지런 + 질주 6회", 47],
-  ["mid-tempo-20", "tp", "20분 지속주", 45],
+  ["mid-tempo-20", "tp", "20분 템포런", 45],
   ["mid-cruise-1k-x4", "tp", "크루즈 인터벌 1km × 4", 50],
   ["mid-progression-45", "bu", "45분 빌드업", 45],
   ["mid-800x5", "iv", "800m 인터벌 × 5", 53],
   ["mid-1k-x5", "iv", "1km 인터벌 × 5", 61],
   ["mid-hill-1min-x8", "hl", "언덕 인터벌 1분 × 8", 47],
-  ["mid-lsd-90", "ls", "90분 LSD", 90],
-  ["mid-long-75-m15", "ls", "75분 LSD + 대회 페이스 15분", 90],
-  ["mid-recovery-30", "rc", "30분 회복런", 30],
-  ["mid-recovery-35", "rc", "35분 회복런", 35],
+  ["mid-lsd-90", "ls", "90분 롱런", 90],
+  ["mid-long-75-m15", "ls", "75분 롱런 + 대회 페이스 15분", 90],
+  ["mid-recovery-30", "rc", "30분 회복주", 30],
+  ["mid-recovery-35", "rc", "35분 회복주", 35],
   ["mid-goal-pace-2k-x3", "rp", "대회 페이스 2km × 3", 65],
   ["mid-3k-time-trial", "rp", "3K TT", 42],
   ["mid-m-pace-6k", "rp", "6km 대회 페이스주", 61],
   // 수준 3
   ["adv-easy-55", "jog", "55분 이지런", 55],
   ["adv-easy-strides-8", "jog", "45분 이지런 + 질주 8회", 55],
-  ["adv-tempo-25", "tp", "25분 지속주", 50],
+  ["adv-tempo-25", "tp", "25분 템포런", 50],
   ["adv-cruise-1600-x4", "tp", "크루즈 인터벌 1.6km × 4", 57],
-  ["adv-threshold-3k-x3", "tp", "3km 지속주 × 3", 70],
+  ["adv-threshold-3k-x3", "tp", "3km 템포런 × 3", 70],
   ["adv-1k-x6", "iv", "1km 인터벌 × 6", 63],
   ["adv-1200-x5", "iv", "1200m 인터벌 × 5", 62],
   ["adv-yasso-800-x8", "iv", "야소 800 × 8", 73],
   ["adv-hill-90s-x8", "hl", "언덕 인터벌 90초 × 8", 55],
-  ["adv-lsd-120", "ls", "120분 LSD", 120],
-  ["adv-long-90-m20", "ls", "90분 LSD + 대회 페이스 20분", 110],
-  ["adv-recovery-40", "rc", "40분 회복런", 40],
-  ["adv-recovery-6k", "rc", "6km 회복런", 40],
+  ["adv-lsd-120", "ls", "120분 롱런", 120],
+  ["adv-long-90-m20", "ls", "90분 롱런 + 대회 페이스 20분", 110],
+  ["adv-recovery-40", "rc", "40분 회복주", 40],
+  ["adv-recovery-6k", "rc", "6km 회복주", 40],
   ["adv-10k-time-trial", "rp", "10K TT", 72],
   ["adv-m-pace-10k", "rp", "10km 대회 페이스주", 74],
   // 수준 4
   ["masters-easy-60", "jog", "60분 이지런", 60],
   ["masters-easy-strides-8", "jog", "50분 이지런 + 질주 8회", 60],
   ["masters-easy-12k", "jog", "12km 이지런", 63],
-  ["masters-tempo-2x15", "tp", "15분 지속주 × 2", 58],
+  ["masters-tempo-2x15", "tp", "15분 템포런 × 2", 58],
   ["masters-cruise-2k-x4", "tp", "크루즈 인터벌 2km × 4", 62],
-  ["masters-threshold-4k-x3", "tp", "4km 지속주 × 3", 78],
+  ["masters-threshold-4k-x3", "tp", "4km 템포런 × 3", 78],
   ["masters-1k-x8", "iv", "1km 인터벌 × 8", 78],
   ["masters-1600-x5", "iv", "1600m 인터벌 × 5", 72],
   ["masters-hill-2min-x8", "hl", "언덕 인터벌 2분 × 8", 67],
-  ["masters-lsd-140", "ls", "140분 LSD", 140],
-  ["masters-long-100-m30", "ls", "100분 LSD + 대회 페이스 30분", 130],
-  ["masters-recovery-45", "rc", "45분 회복런", 45],
-  ["masters-recovery-7k", "rc", "7km 회복런", 42],
+  ["masters-lsd-140", "ls", "140분 롱런", 140],
+  ["masters-long-100-m30", "ls", "100분 롱런 + 대회 페이스 30분", 130],
+  ["masters-recovery-45", "rc", "45분 회복주", 45],
+  ["masters-recovery-7k", "rc", "7km 회복주", 42],
   ["masters-m-pace-12k", "rp", "12km 대회 페이스주", 78],
   ["masters-half-pace-3k-x3", "rp", "하프 페이스 3km × 3", 67],
   ["masters-5k-race", "rp", "5K 레이스", 56],
@@ -90,16 +90,16 @@ const ROWS: readonly (readonly [string, TagKey, string, number])[] = [
   ["elite-easy-70", "jog", "70분 이지런", 70],
   ["elite-easy-strides-10", "jog", "60분 이지런 + 질주 10회", 72],
   ["elite-easy-16k", "jog", "16km 이지런", 74],
-  ["elite-tempo-2x5k", "tp", "5km 지속주 × 2", 74],
+  ["elite-tempo-2x5k", "tp", "5km 템포런 × 2", 74],
   ["elite-cruise-1600-x6", "tp", "크루즈 인터벌 1.6km × 6", 75],
   ["elite-build-60", "bu", "60분 빌드업", 70],
   ["elite-400x12", "iv", "400m 인터벌 × 12", 66],
   ["elite-1k-x10", "iv", "1km 인터벌 × 10", 86],
   ["elite-1600-x6", "iv", "1600m 인터벌 × 6", 82],
   ["elite-hill-2min-x10", "hl", "언덕 인터벌 2분 × 10", 78],
-  ["elite-lsd-35k", "ls", "35km LSD", 167],
-  ["elite-long-30k-m-finish", "ls", "22km LSD + 대회 페이스 10km", 143],
-  ["elite-recovery-8k", "rc", "8km 회복런", 42],
+  ["elite-lsd-35k", "ls", "35km 롱런", 167],
+  ["elite-long-30k-m-finish", "ls", "22km 롱런 + 대회 페이스 10km", 143],
+  ["elite-recovery-8k", "rc", "8km 회복주", 42],
   ["elite-shakeout-20", "rc", "20분 쉐이크아웃런", 20],
   ["elite-race-pace-16k", "rp", "16km 대회 페이스주", 95],
   ["elite-m-pace-2x8k", "rp", "8km 대회 페이스주 × 2", 101],
@@ -167,8 +167,8 @@ export function nameOfSteps(steps: readonly Step[], kind: string): { tag: TagKey
   const long = body.find((step) => step.kind === "long");
   if (long) {
     const finish = body.find((step) => FAST.has(step.kind));
-    const tail = finish ? ` + ${finish.kind === "tempo" ? "지속주" : "대회 페이스"} ${amount(finish)}` : "";
-    return { tag: "ls", name: `${amount(long)} LSD${tail}` };
+    const tail = finish ? ` + ${finish.kind === "tempo" ? "템포런" : "대회 페이스"} ${amount(finish)}` : "";
+    return { tag: "ls", name: `${amount(long)} 롱런${tail}` };
   }
 
   const main = body.find((step) => FAST.has(step.kind));
@@ -176,9 +176,9 @@ export function nameOfSteps(steps: readonly Step[], kind: string): { tag: TagKey
     const reps = main.reps ?? 1;
     switch (main.kind) {
       case "tempo":
-        // 1~2km 를 짧게 쉬며 되풀이 = 크루즈 인터벌, 그보다 길면 지속주.
+        // 1~2km 를 짧게 쉬며 되풀이 = 크루즈 인터벌, 그보다 길면 템포런.
         if (main.m != null && main.m <= 2000 && reps > 1) return { tag: "tp", name: `크루즈 인터벌 ${kmText(main.m)}${times(main)}` };
-        return { tag: "tp", name: `${amount(main)} 지속주${times(main)}` };
+        return { tag: "tp", name: `${amount(main)} 템포런${times(main)}` };
       case "hill":
         return { tag: "hl", name: `언덕 인터벌 ${amount(main)}${times(main)}` };
       case "race":
@@ -194,6 +194,6 @@ export function nameOfSteps(steps: readonly Step[], kind: string): { tag: TagKey
   const base = body.find((step) => RUNNING.has(step.kind));
   const stride = body.find((step) => step.kind === "stride");
   if (!base) return { tag: "iv", name: `질주 ${stride?.reps ?? 1}회` };
-  if (kind === "recovery" || base.kind === "recovery") return { tag: "rc", name: `${amount(base)} 회복런` };
+  if (kind === "recovery" || base.kind === "recovery") return { tag: "rc", name: `${amount(base)} 회복주` };
   return { tag: "jog", name: `${amount(base)} 이지런${stride ? ` + 질주 ${stride.reps ?? 1}회` : ""}` };
 }

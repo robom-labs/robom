@@ -1,0 +1,217 @@
+/* 내 플랜(모바일, 시안 2판 TrainA). 글자는 --fs-* 만, 색은 토큰만. */
+.t3p { display: flex; flex-direction: column; gap: 8px; padding-bottom: 24px; }
+.t3p-cap { margin: 8px 4px 0; font-size: var(--fs-tag); color: var(--c-dim); }
+.t3p-fill { height: var(--btn-md); border-radius: var(--rad-pill); background: var(--c-text); color: var(--c-on-inverse); font-size: var(--fs-body); font-weight: 700; }
+.t3p-today { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 18px; border-radius: var(--rad-lg); background: var(--c-sunken); }
+.t3p-today-d { margin: 0; font-size: var(--fs-sub); color: var(--c-text-2); }
+.t3p-today-d b { color: var(--c-accent-ink); font-weight: 800; }
+.t3p-today-in { display: flex; align-items: center; gap: 16px; }
+.t3p-ring { flex: none; padding: 0; background: none; }
+.t3p-today-r { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }
+.t3p-today-r > b, .t3p-today-r > .t3p-today-n { font-size: var(--fs-subtitle); font-weight: 800; color: var(--c-text); }
+.t3p-today-r > b small, .t3p-today-n small { font-size: var(--fs-sub); font-weight: 600; color: var(--c-text-2); white-space: nowrap; }
+.t3p-go { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; max-width: 132px; height: var(--btn-md); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: 800; }
+.t3p-done { display: inline-flex; align-items: center; gap: 6px; height: var(--btn-md); color: var(--c-ok); font-weight: 800; }
+.t3p-today-add { display: flex; align-items: center; justify-content: center; gap: 8px; height: 96px; border-radius: var(--rad-md); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-body); font-weight: 700; }
+.t3p-plus { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c-sunken); font-size: var(--fs-subtitle); }
+.t3-track { position: relative; display: inline-grid; place-items: center; flex: none; }
+.t3-track svg { display: block; }
+.t3-track-in { position: absolute; inset: 0; display: flex; align-items: baseline; justify-content: center; gap: 2px; padding-top: 22px; color: var(--c-text); }
+.t3-track-in b { font-size: 2.25rem; line-height: 1; }
+.t3-track-in small { font-size: var(--fs-sub); font-weight: 700; }
+.t3-gym { position: relative; display: inline-grid; place-items: center; flex: none; border-radius: var(--rad-pill); background: var(--t-strength-tint); color: var(--t-strength); }
+.t3p-days { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.t3p-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 4px; border-radius: var(--rad-md); }
+/* 지난날: 글은 흐린 회색(대비 지킴), 그림만 옅게 */
+.t3p-row[data-past] .t3p-date b, .t3p-row[data-past] .t3p-name, .t3p-row[data-past] .t3p-rest { color: var(--c-text-2); }
+.t3p-row[data-past] svg { opacity: .55; }
+.t3p-row-in { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0; background: none; color: var(--c-text); text-align: left; }
+.t3p-date { display: inline-flex; align-items: baseline; gap: 4px; width: 44px; flex: none; }
+.t3p-date b { font-size: var(--fs-body); font-weight: 800; }
+.t3p-date span { font-size: var(--fs-tag); color: var(--c-text-2); }
+.t3p-name { flex: 1; min-width: 0; font-size: var(--fs-body); font-weight: 600; }
+.t3p-name small { font-size: var(--fs-tag); color: var(--c-dim); font-weight: 500; }
+.t3p-amt { font-size: var(--fs-sub); color: var(--c-text); }
+.t3p-ok { color: var(--c-ok); display: inline-flex; }
+.t3p-rest { flex: 1; font-size: var(--fs-sub); color: var(--c-dim); }
+.t3p-add { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text); font-size: var(--fs-subtitle); }
+.t3p-next { display: flex; align-items: center; justify-content: space-between; height: var(--btn-md); margin-top: 4px; padding: 0 4px; border-top: 1px solid var(--c-line); background: none; color: var(--c-dim); font-size: var(--fs-sub); }
+.t3p-rec { margin-top: 16px; }
+.t3p-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-bottom: 8px; }
+.t3p-tile { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 14px; border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-body); font-weight: 600; text-align: left; }
+.t3p-moon { display: inline-grid; place-items: center; width: 40px; height: 20px; border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-dim); }
+.t3p-toast { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(var(--tabs-h, 64px) + 12px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 8px 0 16px; border-radius: var(--rad-md); background: var(--c-inverse); color: var(--c-on-inverse); font-size: var(--fs-sub); font-weight: 700; }
+.t3p-toast button { min-height: var(--tap); padding: 0 10px; background: none; color: var(--c-accent); font-weight: 800; font-size: var(--fs-sub); }
+.t3-gym[data-big] { place-items: start center; padding-top: 10px; }
+.t3-gym[data-big] .t3-track-in { padding-top: 26px; }
+/* 훈련 줄 판(시안 2판 TrainB): 옮기기 · 바꾸기 · 빼기 · 자세히. 옮기는 중에는 날마다 놓을 자리. */
+.t3p-act-d { margin: -4px 0 4px; font-size: var(--fs-sub); color: var(--c-dim); }
+.t3p-acts { margin: 0; padding: 0; list-style: none; }
+.t3p-acts li + li { border-top: 1px solid var(--c-line); }
+.t3p-acts button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; background: none; color: var(--c-text); font-size: var(--fs-body); text-align: left; }
+.t3p-row[data-drop] { margin: 4px 0; border-radius: var(--rad-md); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); }
+.t3p-row[data-drop="empty"] { background: color-mix(in srgb, var(--c-accent-tint) 55%, var(--c-surface)); box-shadow: none; outline: 1.5px dashed var(--c-accent); outline-offset: -1.5px; }
+/* 시안 TrainB 옮기기: 요일은 동그란 딱지(빈 날 = 코랄, 찬 날 = 진한 색), 빈 날 끝에 + */
+.t3p-row[data-drop]:not([data-drop="from"]) .t3p-date > span { display: none; }
+.t3p-row[data-drop]:not([data-drop="from"]) .t3p-date b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--c-inverse); color: var(--c-on-inverse); font-size: var(--fs-sub); }
+.t3p-row[data-drop="empty"]:not([data-drop="from"]) .t3p-date b { background: var(--c-accent-strong); }
+.t3p-drop-plus { margin-left: auto; color: var(--c-accent-ink); font-size: 1.25rem; font-weight: 600; }
+.t3p-row[data-drop="from"] { box-shadow: inset 0 0 0 2px var(--c-accent-strong); }
+.t3p-row[data-drop] .t3p-row-in { padding: 0 10px; }
+/* 러닝 · 근력 · 프로그램 목록(시안 2판 TrainC): 큰 그림 + 이름 + › */
+.t3t-list { margin: 4px 0 0; padding: 0; list-style: none; }
+.t3t-list li + li { border-top: 1px solid var(--c-line); }
+.t3t-row { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 88px; padding: 10px 0; background: none; color: var(--c-text); text-align: left; }
+.t3t-row > b, .t3t-name b { font-size: var(--fs-subtitle); font-weight: 700; }
+.t3t-name { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.t3t-row > b { flex: 1; min-width: 0; }
+.t3t-name small { font-size: var(--fs-sub); color: var(--c-text-2); }
+.t3t-go { flex: none; color: var(--c-dim); }
+.t3t-gym { min-height: 168px; }
+.t3t-gym .t3t-name b { font-size: 1.5rem; }
+.t3t-art { flex: none; width: 140px; height: 140px; overflow: hidden; border-radius: var(--rad-lg); background: var(--c-inverse); }
+.t3t-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.t3t-more { margin: 16px 0 0; padding: 4px 16px; list-style: none; border-radius: var(--rad-lg); background: var(--c-sunken); }
+.t3t-more li + li { border-top: 1px solid var(--c-line); }
+.t3t-more button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; background: none; color: var(--c-text); text-align: left; }
+.t3t-more b { flex: 1; font-weight: 600; }
+.t3t-more small { color: var(--c-dim); font-size: var(--fs-sub); }
+.t3t-now { display: flex; align-items: center; gap: 18px; width: 100%; margin-top: 4px; padding: 14px 16px; border-radius: var(--rad-lg); background: var(--c-sunken); color: var(--c-text); text-align: left; }
+.t3t-now > b { flex: 1; font-size: var(--fs-subtitle); }
+.t3t-prog .twm-back { margin-bottom: 8px; }
+.t3t-row .t3-track-in, .t3t-now .t3-track-in { padding-top: 10px; }
+.t3t-row .t3-track-in b, .t3t-now .t3-track-in b { font-size: 1.625rem; }
+/* 러닝 상세(시안 2판 TrainC 인터벌) */
+.t3d { padding-bottom: 96px; }
+.t3d-title { margin: 4px 0 12px; font-size: var(--fs-subtitle); }
+.t3d-ring { display: flex; justify-content: center; margin: 8px 0 20px; }
+.t3d-ring .t3-track-in { padding-top: 46px; }
+.t3d-ring .t3-track-in b { font-size: 4rem; }
+.t3d-rows { margin: 0; padding: 0; list-style: none; }
+.t3d-rows li { display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--c-line); }
+.t3d-rows li:first-child { border-top: 0; }
+.t3d-rows i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.t3d-rows b { font-weight: 600; }
+.t3d-rows small { color: var(--c-dim); font-size: var(--fs-sub); }
+.t3d-rows .num { margin-left: auto; font-weight: 600; }
+.t3d-dock { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(var(--twm-tabs, 76px) + 8px); display: flex; gap: 10px; padding: 0 16px; }
+.t3d-day, .t3d-go { min-height: 56px; border-radius: var(--rad-pill); font-size: var(--fs-body); font-weight: 700; }
+.t3d-day { flex: 0 0 40%; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text); }
+.t3d-go { flex: 1; background: var(--c-accent-strong); color: var(--c-on-accent); }
+
+/* 좁은 폰(~359): 프로그램 이름 한 줄 */
+@media (max-width: 359.98px) { .t3t-row { gap: 10px; } .t3t-row > b, .t3t-name b { font-size: var(--fs-body); } }
+.t3t-more small { color: var(--c-text-2); }
+/* 상세 머리(시안 TrainC): 「< 인터벌」 한 줄 */
+.t3d-head { display: flex; align-items: center; gap: 2px; margin: 0 0 8px; }
+.t3d-head .t3d-title { margin: 0; }
+/* ── 프로그램(시안 2판 TrainD) ── */
+.t3g { display: grid; gap: 12px; }
+.t3g-head { justify-content: flex-start; }
+.t3g-head .t3d-title { flex: 1; min-width: 0; }
+.t3g-phases { display: grid; margin: 0; padding: 0; list-style: none; }
+.t3g-phases > li { border-bottom: 1px solid var(--c-line); }
+.t3g-ph-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 4px; border: 0; background: none; color: var(--c-text); font-size: var(--fs-body); text-align: left; cursor: pointer; }
+.t3g-ph-head > i, .t3g-wd i, .t3g-days i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.t3g-ph-head > b { flex: 1; font-weight: 700; }
+.t3g-ph-head > span { color: var(--c-text-2); font-size: var(--fs-sub); }
+.t3g-fold { flex: none; color: var(--c-text-2); transition: transform .15s; }
+[aria-expanded="true"] > .t3g-fold { transform: rotate(180deg); }
+.t3g-wk { display: grid; gap: 4px; margin: 0 0 12px; padding: 0 4px 0 26px; list-style: none; }
+.t3g-wk li { display: flex; gap: 12px; min-height: 32px; align-items: center; color: var(--c-text-2); font-size: var(--fs-sub); }
+.t3g-wk li b { width: 40px; color: var(--c-text); }
+.t3g-wk li span:last-child { margin-left: auto; color: var(--c-text); }
+.t3g-wide { flex: 1; }
+.t3g-race { position: relative; display: grid; gap: 6px; width: 100%; padding: 16px; border: 0; border-radius: var(--rad-lg); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--c-text); text-align: left; cursor: pointer; }
+.t3g-race[aria-pressed="true"] { background: color-mix(in srgb, var(--c-accent-tint) 50%, var(--c-surface)); box-shadow: inset 0 0 0 1.5px var(--c-accent); }
+.t3g-race-top { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sub); font-weight: 600; }
+.t3g-race-top b { color: var(--c-accent-ink); }
+.t3g-race-date { font-size: var(--fs-body); font-weight: 700; }
+.t3g-race-date b { font-size: 2.75rem; line-height: 1; }
+.t3g-ok { position: absolute; top: 50%; right: 16px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c-accent-strong); color: var(--c-on-accent); transform: translateY(-50%); }
+.t3g-other { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--c-line); background: none; color: var(--c-text); font-size: var(--fs-body); cursor: pointer; }
+.t3g-other > span { flex: 1; text-align: left; }
+.t3g-cap { margin: 8px 0 0; color: var(--c-text-2); font-size: var(--fs-sub); font-weight: 600; }
+.t3g-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.t3g-chips button { flex: 1; min-width: 60px; min-height: var(--tap); padding: 0 12px; border: 0; border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-body); font-weight: 600; cursor: pointer; }
+.t3g-chips button[aria-pressed="true"] { background: var(--c-inverse); color: var(--c-on-inverse); }
+.t3g-chips--round button { flex: none; min-width: 56px; }
+.t3g-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.t3g-wd { display: grid; justify-items: center; gap: 6px; }
+.t3g-wd button { width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; background: none; color: var(--c-text); font-size: var(--fs-body); font-weight: 600; cursor: pointer; }
+.t3g-wd button[aria-pressed="true"] { background: var(--c-inverse); color: var(--c-on-inverse); }
+.t3g-wd span { display: grid; justify-items: center; gap: 4px; color: var(--c-text-2); font-size: var(--fs-sub); white-space: nowrap; }
+.t3g-problem { margin: 0; color: var(--c-accent-ink); font-size: var(--fs-sub); }
+.t3g-now { margin: 0; font-size: var(--fs-body); font-weight: 700; }
+.t3g-now b { font-size: 3rem; line-height: 1; margin-right: 2px; }
+.t3g-ph[data-open] { margin: 4px 0; border: 0; border-radius: var(--rad-lg); background: var(--c-sunken); }
+.t3g-ph[data-open] .t3g-ph-head { padding: 0 14px; }
+.t3g-ph-body { display: grid; gap: 10px; padding: 0 14px 14px; }
+.t3g-days { display: grid; margin: 0; padding: 0; list-style: none; }
+.t3g-days li { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: var(--fs-body); }
+.t3g-days li > b { width: 24px; font-weight: 700; }
+.t3g-days li > span:last-child:not(.t3g-rest) { margin-left: auto; font-weight: 600; }
+.t3g-days li[data-today] > b { color: var(--c-accent-ink); }
+.t3g-rest { color: var(--c-text-2); }
+.t3g-more { position: relative; }
+.t3g-more-btn { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; background: none; color: var(--c-text); cursor: pointer; }
+.t3g-menu { position: absolute; top: 100%; right: 0; z-index: 5; display: grid; min-width: 140px; padding: 6px; border-radius: var(--rad-md); background: var(--c-surface); box-shadow: var(--elev-2); }
+.t3g-menu button { min-height: var(--tap); padding: 0 12px; border: 0; background: none; color: var(--c-accent-ink); font-size: var(--fs-body); font-weight: 600; text-align: left; cursor: pointer; }
+.t3g-ask { display: flex; gap: 10px; }
+.t3g-ask > button { flex: 1; }
+/* ── 근력 루틴 안(시안 2판 StrA) ── */
+.t3s-moves { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.t3s-move { display: flex; align-items: center; gap: 16px; width: 100%; padding: 0; border: 0; background: none; color: var(--c-text); text-align: left; cursor: pointer; }
+.t3s-art { flex: none; display: grid; place-items: center; width: 132px; height: 132px; overflow: hidden; border-radius: var(--rad-lg); background: var(--c-inverse); }
+.t3s-art svg { width: 128px; height: 128px; }
+.t3s-name { display: grid; flex: 1; gap: 6px; min-width: 0; }
+.t3s-name > b { font-size: var(--fs-body); font-weight: 700; }
+.t3s-amt { display: flex; align-items: baseline; gap: 2px; }
+.t3s-amt b { font-size: 2.25rem; line-height: 1; }
+.t3s-amt small { color: var(--c-text-2); font-size: var(--fs-sub); font-weight: 600; }
+.t3s-go { flex: none; color: var(--c-text-2); }
+.t3s-start { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; }
+.t3s-sheet { display: grid; justify-items: center; gap: 16px; padding-bottom: 8px; }
+.t3s-loop { width: min(280px, 80vw); height: auto; }
+.t3s-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.t3s-chips li { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-sub); font-weight: 600; }
+.t3s-chips i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); }
+/* 못 한 훈련(시안 2판 TrainB): 지난주 줄 + [화요일로] */
+.t3p-miss { padding-right: 4px; }
+.t3p-late { flex: none; min-height: var(--tap); margin-left: auto; padding: 0 14px; border: 0; border-radius: var(--rad-pill); background: var(--c-accent-tint); color: var(--c-accent-ink); font-size: var(--fs-sub); font-weight: 700; cursor: pointer; }
+/* 길이(시안 2판 TrainB) */
+.t3p-today-n { padding: 0; border: 0; background: none; color: var(--c-text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; min-height: var(--tap); }
+.t3p-len { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 8px 0 20px; }
+.t3p-len-b { display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-h2); cursor: pointer; }
+.t3p-len-b:disabled { opacity: .4; cursor: default; }
+.t3p-len-ok { width: 100%; min-height: 52px; border: 0; border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: 800; cursor: pointer; }
+/* ── 훈련 만들기(시안 2판 TrainE) ── */
+.t3t-make { min-height: 64px; }
+.t3t-make b { color: var(--c-accent-ink); }
+.t3t-make-i { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 28px; border-radius: 50%; background: var(--c-accent-tint); color: var(--c-accent-ink); }
+.t3b-name { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 16px; border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text-2); }
+.t3b-name input { flex: 1; min-width: 0; border: 0; background: none; color: var(--c-text); font: inherit; font-size: var(--fs-body); font-weight: 700; }
+.t3b-card { display: grid; padding: 8px 14px; border-radius: var(--rad-lg); background: var(--c-sunken); }
+.t3b-parts { display: grid; margin: 0; padding: 0; list-style: none; }
+.t3b-parts li { display: flex; align-items: center; border-bottom: 1px solid var(--c-line); }
+.t3b-part { display: flex; flex: 1; align-items: center; gap: 10px; min-height: 52px; min-width: 0; padding: 0; border: 0; background: none; color: var(--c-text); font-size: var(--fs-body); text-align: left; cursor: pointer; }
+.t3b-part i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.t3b-part b { flex: 1; font-weight: 700; }
+.t3b-pace { min-width: 44px; color: var(--c-text-2); text-align: right; }
+.t3b-x { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; background: none; color: var(--c-text-2); cursor: pointer; }
+.t3b-x:disabled { opacity: .35; cursor: default; }
+.t3b-reps { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.t3b-reps > b { flex: 1; font-weight: 700; }
+.t3b-reps > button { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; background: none; color: var(--c-text); font-size: var(--fs-h2); cursor: pointer; }
+.t3b-reps > button:disabled { opacity: .35; }
+.t3b-reps > span { min-width: 48px; text-align: center; font-weight: 600; }
+.t3b-reps > span b { font-size: 1.75rem; }
+.t3b-add { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-body); font-weight: 600; cursor: pointer; }
+.t3b-sheet { display: grid; gap: 14px; }
+.t3b-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: var(--rad-pill); background: var(--c-sunken); }
+.t3b-seg button { min-height: var(--tap); border: 0; border-radius: var(--rad-pill); background: none; color: var(--c-text-2); font-size: var(--fs-body); font-weight: 600; cursor: pointer; }
+.t3b-seg button[aria-pressed="true"] { background: var(--c-surface); color: var(--c-text); box-shadow: var(--elev-1); }
+.t3b-val { min-width: 150px; font-size: 3.5rem; line-height: 1; text-align: center; }
+.t3b-val small { font-size: var(--fs-body); }
+.t3b-add { width: 100%; }
+.t3b ~ .t3p-rec { display: none; }

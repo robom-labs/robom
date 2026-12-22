@@ -60,6 +60,13 @@ export function useUnreadCount(db: LiveDb | null): [number, (next: number | ((va
   return [db ? unread : 0, setUnread];
 }
 
+const kstDay = (ms: number) => Math.floor((ms + 9 * 3_600_000) / 86_400_000);
+/** 오늘 · 이번 주(7일 안) · 그 전(시안 2판 FrameA). 빈 묶음은 뺌. */
+function dayGroups<T extends { item: LiveNotification }>(rows: readonly T[], now: number) {
+  const ago = (row: T) => kstDay(now) - kstDay(Date.parse(row.item.createdAt));
+  return [{ name: "오늘", rows: rows.filter((row) => ago(row) <= 0) }, { name: "이번 주", rows: rows.filter((row) => ago(row) > 0 && ago(row) < 7) }, { name: "그 전", rows: rows.filter((row) => ago(row) >= 7) }].filter((group) => group.rows.length > 0);
+}
+
 /** variant "row" = "나" 화면(폰) 알림 줄(⑲ 62-2 — 폰 머리줄에는 종이 없고 프로필 점만). 펼친 창은 같다. */
 export function NotifyBell({ variant = "bell" }: { variant?: "bell" | "row" }) {
   const db = useNotifyDb();
@@ -140,6 +147,7 @@ export function NotifyBell({ variant = "bell" }: { variant?: "bell" | "row" }) {
       {open && (
         <div className="nb-panel" id={panelId} role="dialog" aria-labelledby={`${panelId}-h`}>
           <div className="nb-hd">
+            <button type="button" className="nb-back" aria-label="알림 닫기" onClick={() => { setOpen(false); bellRef.current?.focus(); }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
             <h2 id={`${panelId}-h`} tabIndex={-1} ref={headRef}>알림</h2>
             {newCount > 0 && <span className="nb-n">새 알림 {newCount}</span>}
             {preview && <span className="nb-pv">미리 보기</span>}
@@ -155,17 +163,24 @@ export function NotifyBell({ variant = "bell" }: { variant?: "bell" | "row" }) {
           {items && items.length === 0 && <p className="nb-empty"><span className="nb-eic"><UtilIcon name="bell" size={22} /></span>새 알림 없음</p>}
           {items && items.length > 0 && shown.length === 0 && <p className="nb-empty">이 칸 알림 없음</p>}
           {shown.length > 0 && (
-            <ul className="nb-list">
-              {shown.map(({ item, view: v }) => (
-                <li key={item.id} data-unread={!item.readAt || undefined}>
-                  <a href={v.href} onClick={() => readOne(item)}>
-                    <span className="nb-ic" data-tone={v.tone}><Glyph name={v.icon} /></span>
-                    <span className="nb-t"><b>{v.title}</b>{v.sub && <small>{v.sub}</small>}</span>
-                    <time dateTime={item.createdAt}>{agoWordOf(item.createdAt, now)}{!item.readAt && <><i className="nb-ud" aria-hidden="true" /><span className="sr-only">안 읽음</span></>}</time>
-                  </a>
-                </li>
+            <div className="nb-list">
+              {dayGroups(shown, now).map((group) => (
+                <section key={group.name} aria-label={group.name}>
+                  <h3 className="nb-day">{group.name}</h3>
+                  <ul>
+                    {group.rows.map(({ item, view: v }) => (
+                      <li key={item.id} data-unread={!item.readAt || undefined}>
+                        <a href={v.href} onClick={() => readOne(item)}>
+                          <span className="nb-ic" data-tone={v.tone}><Glyph name={v.icon} /></span>
+                          <span className="nb-t"><b>{v.title}</b>{v.sub && <small>{v.sub}</small>}</span>
+                          <time dateTime={item.createdAt}>{agoWordOf(item.createdAt, now)}{!item.readAt && <><i className="nb-ud" aria-hidden="true" /><span className="sr-only">안 읽음</span></>}</time>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
           )}
           <div className="nb-ft"><span>{preview ? "로그인하면 내 알림" : "읽은 알림 90일 뒤 정리"}</span><a href="/meet/">모임으로</a></div>
         </div>

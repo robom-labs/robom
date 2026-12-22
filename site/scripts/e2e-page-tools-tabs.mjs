@@ -43,6 +43,7 @@ async function open(page, path) {
   assert.equal(response?.status(), 200, `${path} 200`);
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.waitForFunction(() => { const el = document.querySelector(".tl-tool button, .tt-tab"); return Boolean(el) && Object.keys(el).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => !document.querySelector(".sh-main") || document.documentElement.dataset.shellKeys === "ready"); // 틀까지 살아난 뒤(붙이는 중에 누르면 사라짐)
   await page.waitForTimeout(200);
 }
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
@@ -58,7 +59,7 @@ async function radio(page, group, name) { await page.getByRole("radiogroup", { n
 /** 오류 한 줄: 빨간 줄이 하나 이상 보이고 각각 한 줄. */
 async function oneErrorLine(page, name) {
   const line = page.locator('.tl-msg[role="alert"]').first();
-  await line.waitFor({ state: "visible" });
+  await line.waitFor({ state: "visible" }).catch(async () => assert.fail(`${name}: 오류 줄 없음 :: ${(await page.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 300)}`));
   const box = await line.evaluate((el) => ({ text: el.innerText, lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight || "20")) }));
   assert.ok(box.text.trim().length > 0 && !box.text.includes("\n"), `${name} 오류 한 줄: ${box.text}`);
   counts.errorLine += 1;

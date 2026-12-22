@@ -125,17 +125,20 @@ try {
     assert.equal((await phone.stored(KEY.me)).weightKg, undefined, "몸무게는 안 넘어옴");
     await phone.until("목표", () => phone.stored(KEY.week), (week) => week?.goals?.["10k"] === 49);
     await phone.until("달린 기록", () => phone.stored(KEY.log), (log) => log?.runs?.some((each) => each.id === RUN.id && each.km === RUN.km && each.hrAvg === undefined));
-    assert.ok((await phone.page.locator("main").innerText()).includes(first.replace(/^오늘 /, "")), "휴대폰 화면에 그 훈련 이름");
+    assert.ok((await phone.page.locator("main").innerText()).includes(first.replace(/^오늘 /, "").replace(/^\d+분 /, "")), "휴대폰 화면에 그 훈련 이름(시안 2판: 분은 고리 안 큰 숫자)");
     await phone.until("PC 에서 넣은 기록이 오면 내 기록 판이 접힘", () => phone.page.locator("main").innerText(), (text) => /지금\s*52분/.test(text) && text.includes("고치기") && !text.includes("목표 빼기"));
-    await phone.page.locator(".twm-dock-main").click();
-    await phone.until("휴대폰 글 'PC와 이어짐'", () => phone.page.locator(".twm-today-bar").innerText(), (text) => text.includes("PC와 이어짐"));
+    // 시안 2판 TrainA · TrainC: 폰에는 「PC와 이어짐」 글이 없어요(이어짐은 위 자료로 확인).
 
     // 휴대폰에서 근력도 담고 달린 기록을 남기면 PC 로.
     await phone.open("/train/#strength");
-    const gymRow = phone.page.locator(".tw-gym-row, .tw-row").filter({ hasText: "코어" }).first();
+    // 시안 2판 StrA: 근력 줄 → 루틴 안 → [시작](오늘에 담고 따라 하기 시작) → 닫기
+    const gymRow = phone.page.locator('.t3t-list[aria-label="근력 루틴"] li').filter({ hasText: "코어" }).first();
     await gymRow.waitFor();
     const before = await phone.todayTitles();
-    await gymRow.getByRole("button", { name: /(폰|오늘)에 담기$/ }).first().click();
+    await gymRow.locator("button").first().click();
+    await phone.page.locator(".t3s-start").click();
+    await phone.page.locator('.sq[role="dialog"]').waitFor();
+    await phone.page.keyboard.press("Escape");
     const after = await phone.until("근력 담김", phone.todayTitles, (list) => list.length > before.length);
     const gym = after.find((title) => !before.includes(title));
     await phone.page.evaluate(([key, run]) => {
@@ -148,7 +151,7 @@ try {
     await reopen(pc);
     await pc.until("휴대폰에서 담은 근력이 PC 에", pc.todayTitles, (list) => list.includes(gym) && list.includes(first));
     await pc.until("휴대폰 기록이 PC 에", () => pc.stored(KEY.log), (log) => log.runs.some((each) => each.id === "phone-timer-1") && log.runs.some((each) => each.id === RUN.id && each.hrAvg === 151));
-    await pc.until("PC 글", () => pc.page.locator(".twp-foot").innerText(), (text) => text.includes("폰과 이어짐"));
+    // 시안 2판 PcA: PC 에도 「폰과 이어짐」 글 칸(옛 폰 미리 보기)이 없어요 → 이어짐은 위 자료로 확인.
 
     // 프로그램: PC 에서 등록 → 휴대폰에.
     await pc.open("/train/#program");
@@ -169,6 +172,7 @@ try {
     await putRun(pc, 0);
     await pc.page.waitForTimeout(3500);
     await reopen(pc);
+    await pc.open("/train/"); // 시안 2판 PcA: 오른쪽 폰 칸(글 줄)은 러닝 · 근력 탭에서만
     await pc.until("PC 글 '이 PC에만 저장'", () => pc.page.locator(".twp-foot").innerText(), (text) => text.includes("이 PC에만 저장"));
     assert.ok(backend.calls.includes("is_admin"), "운영자인지만 물어봄");
     assert.deepEqual(backend.writes(), [], "서버로 보내는 것 0");

@@ -58,8 +58,8 @@ const ROWS: Row[][] = [
 export const SESSIONS: readonly PlanSession[] = ROWS.flatMap((rows, index) => rows.map(([day, kind, min, km, extra]) => ({ week: index + 1, day, kind, min, km, ...extra })));
 export const sessionKey = (session: Pick<PlanSession, "week" | "day">) => `${session.week}-${session.day}`;
 
-/** 이미 정한 일: 2주차는 목요일 10K 측정을 금요일에, 토요일 롱런을 일요일에 달렸고 회복런은 건너뛰었다.
- *  4주차(이번 주)도 토요일 롱런을 오늘(일)로 옮기고 회복런은 건너뜀. */
+/** 이미 정한 일: 2주차는 목요일 10K 측정을 금요일에, 토요일 롱런을 일요일에 달렸고 회복주은 건너뛰었다.
+ *  4주차(이번 주)도 토요일 롱런을 오늘(일)로 옮기고 회복주은 건너뜀. */
 export const PAST_MOVES: Readonly<Record<string, number>> = { "2-3": 4, "2-5": 6, "2-6": 5, "4-5": 6, "4-6": 5 };
 export const PAST_SKIPS: readonly string[] = ["2-6", "4-6"];
 
@@ -83,7 +83,7 @@ export const GYM_MOVES: Record<"A" | "B", readonly [string, string, string][]> =
 };
 export const gymStage = (week: number) => { const n = week - 1; return n <= 2 ? "적응" : n <= 4 ? "힘" : "파워"; };
 
-export const KIND_NAME: Record<RunKind, string> = { easy: "이지런", rec: "회복런", long: "롱런", jog: "조깅", tempo: "템포런", rp: "페이스런", int: "인터벌", test: "10K 측정" };
+export const KIND_NAME: Record<RunKind, string> = { easy: "이지런", rec: "회복주", long: "롱런", jog: "조깅", tempo: "템포런", rp: "페이스런", int: "인터벌", test: "10K 측정" };
 /** 달력 칸 색 묶음: e 편하게 · h 조금 힘들게 · i 힘들게 · g 기록 재기. */
 export const KIND_TONE: Record<RunKind, "e" | "h" | "i" | "g"> = { easy: "e", rec: "e", long: "e", jog: "e", tempo: "h", rp: "h", int: "i", test: "g" };
 export const KIND_FEEL: Record<RunKind, [string, string]> = { easy: ["편하게", "6:20~6:50"], long: ["편하게", "6:20~6:50"], rec: ["아주 편하게", "7:06"], jog: ["아주 편하게", "7:20"], tempo: ["템포", "5:25~5:35"], rp: ["목표 속도", "5:00"], int: ["빠르게", ""], test: ["목표", "5:00"] };

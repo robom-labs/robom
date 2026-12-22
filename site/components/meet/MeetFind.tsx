@@ -502,6 +502,7 @@ function GuestCounts({ db, base }: { db: LiveDb | null; base: BasePoint | null }
       <div className="mf-body">
         <section className="mf-list" aria-labelledby="mf-guest-h">
           <div className="mf-listhead"><h2 id="mf-guest-h">이번 주 정모</h2></div>
+          {shown.length === 0 && <p className="mf-guest-empty">가입하면 내 동네 이번 주 정모와 같이 달릴 모임이 보여요</p>}
           {shown.length > 0 && (
             <ul className="mf-counts">
               {shown.slice(0, 8).map(({ row, region }) => (

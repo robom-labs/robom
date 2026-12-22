@@ -66,7 +66,7 @@ function installFakeLiveDb(me) {
   };
   const ledger = [
     { id: 11, delta: -0.3, reason: "meetup_late_cancel", label: "늦은 취소", note: "수요일 퇴근 6K", day_key: iso(-5 * 24 * H).slice(0, 10), created_at: iso(-5 * 24 * H), appealable: true },
-    { id: 10, delta: 0.2, reason: "meetup_attend", label: "정모 참석", note: "일요일 LSD", day_key: iso(-9 * 24 * H).slice(0, 10), created_at: iso(-9 * 24 * H), appealable: false },
+    { id: 10, delta: 0.2, reason: "meetup_attend", label: "정모 참석", note: "일요일 롱런", day_key: iso(-9 * 24 * H).slice(0, 10), created_at: iso(-9 * 24 * H), appealable: false },
   ];
   const calls = [];
   const listeners = [];
@@ -167,8 +167,8 @@ try {
       await open(page, "/meet/", ".mb-live .mt-sts");
       const body = await page.locator("main").innerText();
       assert.doesNotMatch(body, /미리 보기 화면|피리/, `${width}: 회원 화면에 미리 보기 상태·예시 러너 없음`);
-      await page.locator(".mf-list .mf-card", { hasText: "일요일 새벽 8K" }).waitFor();
-      assert.match(await page.locator(".mf-list").innerText(), /일요일 새벽 8K/, `${width}: 정모 찾기 목록(서버)`);
+      await page.locator(".m3-list .m3-row", { hasText: "일요일 새벽 8K" }).waitFor();
+      assert.match(await page.locator(".m3-list").innerText(), /일요일 새벽 8K/, `${width}: 정모 목록(서버)`);
       assert.match(await page.locator(".mt-rooms").innerText(), /망원 새벽 크루/, `${width}: 내 톡방(서버)`);
       assert.equal((await page.locator(".mt-rooms .mt-badge").first().innerText()).trim(), "3", `${width}: 안 읽은 수`);
       // 출석 확인(연 사람): 둘 다 고르기 전에는 저장 잠김
@@ -190,20 +190,23 @@ try {
       assert.equal((await sol.locator(".mt-pplus").innerText()).trim(), "+0.1", `${width}: +0.1`);
       assert.equal(await sol.getByRole("button", { name: "길 안내" }).isDisabled(), true, `${width}: 한 사람 1번`);
       assert.deepEqual((await calls(page, "praise_runner")).at(-1), { p_meetup_id: "u-done", p_receiver: "00000000-0000-4000-8000-0000000000b3", p_categories: ["kind"] });
-      // 온도 이의 신청(내린 줄)
-      await page.locator(".mt-why-ap").first().click();
-      const appeal = page.locator("dialog[open]", { hasText: "온도 이의 신청" });
-      await appeal.waitFor();
-      await appeal.locator("textarea").fill("그날은 출발 3시간 전에 취소했어요");
-      await appeal.getByRole("button", { name: "보내기" }).click();
-      await appeal.waitFor({ state: "detached" }).catch(() => appeal.waitFor({ state: "hidden" }));
-      assert.deepEqual(await calls(page, "appeal_temp_change"), [{ p_ledger_id: 11, p_body: "그날은 출발 3시간 전에 취소했어요" }]);
+      // 온도 이의 신청(내린 줄): 시안 2판 MeetA 는 폰 · 태블릿에서 옆 칸(내 온도)을 숨겨 PC 에서만(폰 자리는 내 정보로 옮길 일 · PLAN_r6 §11)
+      if (width >= 1024) {
+        await page.locator(".mt-why-ap").first().click();
+        const appeal = page.locator("dialog[open]", { hasText: "온도 이의 신청" });
+        await appeal.waitFor();
+        await appeal.locator("textarea").fill("그날은 출발 3시간 전에 취소했어요");
+        await appeal.getByRole("button", { name: "보내기" }).click();
+        await appeal.waitFor({ state: "detached" }).catch(() => appeal.waitFor({ state: "hidden" }));
+        assert.deepEqual(await calls(page, "appeal_temp_change"), [{ p_ledger_id: 11, p_body: "그날은 출발 3시간 전에 취소했어요" }]);
+      }
       assert.equal(await noOverflow(page), true, `${width}: 모임 가로 넘침`);
       await axe(page, `회원 모임 ${width}`);
       // 정모 열기(⑲ 19-M1 1단계 = 핀): 찾기 칸에서 로봄 장소 → 핀이 그 자리 · 이름 채움 → [다음] → 열기.
       // 서버에 create_meetup_at 이 아직 없으면(이 가짜 창구) 핀 300m 안 로봄 장소로 옛 create_meetup — 서버 장소 id 로 열림.
-      await page.getByRole("button", { name: "정모 열기" }).first().click();
-      const create = page.locator("dialog[open]", { hasText: "정모 열기" });
+      await page.locator('.ui-head-actions button:has-text("정모 열기"), .m3-make').filter({ visible: true }).first().click();
+      const create = page.locator("dialog.ui-modal[open]");
+      await create.locator(".mk-card-top").click(); // 시안 2판 MeetB: 장소 칸 → 온 화면 지도
       await create.locator(".mc1 .pp-map").waitFor();
       await create.getByRole("textbox", { name: /로봄 코스 · 장소 이름 찾기/ }).fill("망원");
       await create.getByRole("option", { name: /망원한강공원/ }).first().click();
@@ -220,9 +223,9 @@ try {
     // ── 톡방 ──
     await withMember(width, height, async (page) => {
       // 톡방 목록(§55): 방마다 줄 하나 · 안 읽은 수. 방은 따로 뜨는 창 주소(/meet/chat/room/?room=)로 연다.
-      await open(page, "/meet/chat/", ".mb-live .mc-roombtn");
-      const roomButton = page.locator(".mc-roombtn", { hasText: "망원 새벽 크루" });
-      assert.equal((await roomButton.locator(".mt-badge").innerText()).trim(), "3", `${width}: 안 읽은 수 3`);
+      await open(page, "/meet/chat/", ".mb-live .t3k-row-in");
+      const roomButton = page.locator(".t3k-row-in", { hasText: "망원 새벽 크루" });
+      assert.equal((await roomButton.locator(".t3k-badge").innerText()).trim(), "3", `${width}: 안 읽은 수 3`);
       assert.match(await roomButton.getAttribute("href"), /^\/meet\/chat\/room\/\?room=c-mangwondawnlivecrewx$/, `${width}: 방 창 주소`);
       await axe(page, `회원 톡방 목록 ${width}`);
       await open(page, await roomButton.getAttribute("href"), ".mb-live .mc-log");
@@ -252,25 +255,17 @@ try {
 
   // ── 내 동네가 부산 해운대구인 회원(QA 9): 머리줄·정모 열기 장소·추천 톡방이 내 동네 기준 ──
   await withMember(1280, 900, async (page) => {
-    await open(page, "/meet/", ".mb-live .mf-list");
-    assert.match(await page.locator(".mf-base").innerText(), /해운대구/, "맨 위 기준 칩 = 회원 동네(§55)");
-    const mapo = page.locator(".mf-list .mf-card", { hasText: "일요일 새벽 8K" });
-    await mapo.waitFor();
-    assert.ok(Number((await mapo.locator(".mf-where b").innerText()).replace(/km$/, "")) > 200, "마포 정모는 멀리(가까운 순 뒤)");
-    await page.getByRole("button", { name: "정모 열기" }).first().click();
-    const create = page.locator("dialog[open]", { hasText: "정모 열기" });
-    await create.locator(".mc1 .pp-map").waitFor();
-    // 첫 핀 = 내 동네(해운대구) 가운데 → 찾기 결과도 가까운 순: 해운대구 장소가 마포보다 먼저
-    await create.getByRole("textbox", { name: /로봄 코스 · 장소 이름 찾기/ }).fill("공원");
-    const first = (await create.getByRole("option").first().innerText()).trim();
-    assert.match(first, /부산|해운대|APEC|대천|동백|수영|송정/, `해운대구 장소 먼저: ${first}`);
+    // 시안 2판 MeetA: 정모 목록(기준 칩 · 거리 없음) → 정모 만들기 판. MeetC: 톡 찾기는 내 시·도 방부터.
+    await open(page, "/meet/", ".mb-live .m3-list");
+    assert.doesNotMatch(await page.locator("main").innerText(), /피리/, "회원 정모: 예시 러너 없음");
+    await page.locator(".m3-make").first().click();
+    await page.locator("dialog.ui-modal[open] .mk-card").first().click();
+    await page.locator(".mk-sheet").waitFor();
+    await page.locator(".mk-x").click();
     await page.keyboard.press("Escape");
     await settled(page);
-    await open(page, "/meet/chat/", ".mb-live .mc-list");
-    assert.match(await page.locator(".mt-where").innerText(), /부산 해운대구\s*기준/, "톡방 맨 위 내 동네");
-    await page.locator('.mc-tabs button:has-text("방 찾기")').click();
-    assert.match(await page.locator(".mc-sec-head", { hasText: "내 주변" }).innerText(), /부산 해운대구 기준 · 가까운 순/, "내 주변 방 머리 내 동네");
-    assert.equal(await page.locator('.mc-sido .mt-fchip[aria-pressed="true"]').innerText().then((t) => t.replace(/\s*\d+$/, "").trim()), "부산", "전국 칩은 내 시·도부터");
+    await open(page, "/meet/chat/", ".mb-live .t3k");
+    assert.equal((await page.locator('.mt-tabs a[aria-current="page"]').innerText()).replace(/\d+/g, "").trim(), "톡", "톡 탭 켜짐");
   }, { regionLabel: "부산 해운대구" });
 
   // ── 회원에게 예시 러너(피리) 자료가 내 것처럼 보이지 않음(QA 2): 훈련 · 프리미엄 · 설정 ──

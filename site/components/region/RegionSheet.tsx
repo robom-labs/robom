@@ -49,7 +49,7 @@ function SheetBody({ onClose }: { onClose: () => void }) {
   };
   return (
     <>
-      <RegionPicker onPick={pick} value={where.home ? { key: where.home.region.key, dong: where.home.dong } : null} />
+      <RegionPicker variant="sheet" onPick={pick} value={where.home ? { key: where.home.region.key, dong: where.home.dong } : null} />
       <div className="rg-foot">
         <button type="button" className="rg-nation" onClick={() => { setView("nation"); onClose(); }}><IconMap size={16} />전국으로 보기</button>
         <LocInfo />
@@ -60,7 +60,7 @@ function SheetBody({ onClose }: { onClose: () => void }) {
 
 export function RegionSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Modal open={open} onClose={onClose} title="동네 고르기" labelledBy="region-title" className="rg-sheet">
+    <Modal open={open} onClose={onClose} title="동네" labelledBy="region-title" className="rg-sheet">
       {open && <SheetBody onClose={onClose} />}
     </Modal>
   );

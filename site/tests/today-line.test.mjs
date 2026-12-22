@@ -80,7 +80,7 @@ test("멈춘 진행: 같은 훈련이면 이어 하고, 멈춘 뒤 훈련을 바
   assert.equal(S.sameLine(kept, composeToday(DATE)), false, "준비 운동 시간을 바꿈");
   saveSettings({ warm: 5 });
   assert.equal(S.sameLine(kept, composeToday(DATE)), true);
-  put([run({ id: "r2", title: "20분 지속주" }), gym]);
+  put([run({ id: "r2", title: "20분 템포런" }), gym]);
   assert.equal(S.sameLine(kept, composeToday(DATE)), false, "다른 러닝");
   put([run({ min: 30 }), gym]);
   assert.equal(S.sameLine(kept, composeToday(DATE)), false, "같은 러닝, 다른 시간");
@@ -245,7 +245,7 @@ test("타이머 글: 훈련 화면의 모든 러닝에서 옛 말 0 · 거리 �
   const { menuOf } = await import("../lib/train-week/menu.ts");
   const { runBlock, TAGS } = await import("../lib/train-week/item.ts");
   const { blockColor, cueSpeech, runNumbers } = await import("../components/sequence/screen.ts");
-  const OLD = /블록|조깅|이지(?!런)|템포|스트라이드|입문|초급|걷뛰|롱런/;
+  const OLD = /블록|조깅|이지(?!런)|지속주|LSD|회복런|템포(?!런)|스트라이드|입문|초급|걷뛰/; // 시안 2판 이름(롱런 · 템포런)은 새 이름
   const COLOR = { easy: "easy", tempo: "tempo", interval: "fast", lsd: "lsd", race: "race", rest: "rest" };
   const me = readMe();
   const base = abilityOf(readSettings(), me);

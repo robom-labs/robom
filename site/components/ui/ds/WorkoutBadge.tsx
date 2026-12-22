@@ -10,7 +10,7 @@ export function WorkoutBadge({ kind, look = "chip", size = 40, label, className 
   look?: "chip" | "tile" | "band";
   /** tile·chip 아이콘 칸 크기(px) */
   size?: number;
-  /** 이름을 바꿔 보일 때(예: "LSD 18km") */
+  /** 이름을 바꿔 보일 때(예: "롱런 18km") */
   label?: string;
   className?: string;
 }) {

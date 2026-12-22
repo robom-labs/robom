@@ -124,14 +124,17 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   const { main } = await page("/settings/");
   const toc = block(main, '<nav class="ui-card st-toc"');
   const labels = [...toc.matchAll(/<a href="#([a-z]+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)].map((match) => [match[1], match[2]]);
-  assert.deepEqual(labels.map(([, label]) => label), ["알림", "기록·연결", "계정", "개인정보·공개 범위", "표시", "근력", ...(premiumVisible ? ["프리미엄·결제"] : ["이용 안내"]), "데이터 내보내기", "고객센터·약관", "로그아웃·탈퇴"]);
-  assert.match(toc, /<a href="#notify" aria-current="true"/, "처음 열린 칸은 알림");
-  // 칸은 모두 그려 두고 지금 칸만 보인다(알림).
+  // 시안 2판 SetA(12/21): 묶음 넷(프로필 | 훈련 · 근력 · 알림 | 연결 · 공개 범위 · 이용 안내 · 내보내기 · 도움말 | 로그아웃 글자), 이름에 가운뎃점 없음.
+  assert.deepEqual(labels.map(([, label]) => label), ["프로필", "훈련", "근력", "알림", "연결", "공개 범위", ...(premiumVisible ? ["프리미엄 결제"] : ["이용 안내"]), "내보내기", "도움말", "로그아웃"]);
+  assert.equal(count(toc, 'class="st-toc-g"'), 3, "묶음 셋 + 로그아웃 글자");
+  assert.match(toc, /<ul class="st-toc-out"><li data-tone="danger"><a href="#leave"[^>]*><span>로그아웃<\/span><\/a>/);
+  assert.match(toc, /<a href="#account" aria-current="true"/, "처음 열린 칸은 프로필");
+  // 칸은 모두 그려 두고 지금 칸만 보인다(프로필).
   if (!premiumVisible) assert.ok(!main.includes('id="st-premium"'), "open: 프리미엄·결제 칸 없음");
   for (const key of ["notify", "connect", "account", "privacy", "display", "strength", ...(premiumVisible ? ["premium"] : ["usage"]), "export", "help", "leave"]) {
     const panel = block(main, `<section class="ui-card st-panel" id="st-${key}"`);
     const opening = panel.slice(0, panel.indexOf(">"));
-    if (key === "notify") assert.doesNotMatch(opening, /hidden/, "알림 칸 보임");
+    if (key === "account") assert.doesNotMatch(opening, /hidden/, "프로필 칸 보임");
     else assert.match(opening, /hidden/, `${key} 칸 숨김`);
   }
   // 기록·연결(§49, 기록 화면 "기록 가져오기" 창과 같은 부품): 갤럭시 워치·삼성 헬스 / 가민 2줄. 애플워치·받은 시각은 없다(앱은 안드로이드뿐).

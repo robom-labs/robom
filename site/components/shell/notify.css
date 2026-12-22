@@ -18,6 +18,9 @@
 .nb-list a { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 11px; align-items: start; padding: 11px 10px; border-radius: 14px; color: inherit; text-decoration: none; }
 .nb-list a:hover { background: var(--hover); }
 .nb-list li[data-unread] a { background: #fffaf7; }
+.nb-list ul { margin: 0; padding: 0; list-style: none; }
+.nb-day { margin: var(--sp-2) var(--sp-2) var(--sp-1); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: 600; }
+.nb-back { display: none; place-items: center; width: var(--tap); height: var(--tap); background: none; color: var(--c-text); }
 .nb-ic { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 12px; background: #f6f1ed; color: #44546a; }
 .nb-ic[data-tone="coral"] { background: var(--coral-tint); color: var(--coral-ink); }
 .nb-ic[data-tone="green"] { background: #e3f7ec; color: var(--green-ink); }
@@ -36,8 +39,21 @@
 .nb-ft a { font-size: 13px; font-weight: 900; color: var(--navy); text-decoration: none; white-space: nowrap; }
 @media (max-width: 767px) {
   .nb .sh-bell { width: calc(var(--tap) + var(--sp-1)); height: calc(var(--tap) + var(--sp-1)); } /* 48px: 예전 윗줄 메뉴 단추와 같은 터치 영역 */
-  .nb-panel { position: fixed; left: var(--sp-2); right: var(--sp-2); top: calc(var(--top-h) + var(--sp-2)); width: auto; max-height: calc(100dvh - var(--top-h) - var(--tabs-h) - var(--sp-5)); }
-  .nb-panel::before { display: none; }
+  /* 시안 2판 FrameA: 폰은 한 화면(아래 탭 위까지) — ‹ 알림 → 오늘 · 이번 주 묶음 판. 거르기 · 시각 · 꼬리 줄은 접음. */
+  /* 윗줄(흐림 효과)이 fixed 의 기준 상자가 되므로 bottom 대신 높이로 적음 */
+  .nb-panel { position: fixed; inset: 0 0 auto; width: auto; height: calc(100dvh - var(--tabs-h) - env(safe-area-inset-bottom, 0px)); max-height: none; border-radius: 0; background: var(--c-bg); box-shadow: none; }
+  .nb-panel::before, .nb-tabs, .nb-n, .nb-pv, .nb-ft { display: none; }
+  .nb-hd { min-height: var(--top-h); padding: 0 var(--sp-3) 0 var(--sp-1); box-shadow: none; }
+  .nb-hd h2 { font-size: var(--fs-subtitle); font-weight: 800; }
+  .nb-back { display: grid; }
+  .nb-all { min-height: var(--tap); background: none; box-shadow: none; }
+  .nb-list { display: grid; align-content: start; gap: var(--sp-4); padding: var(--sp-2) var(--sp-4) var(--sp-5); }
+  .nb-list ul { padding: 0 var(--sp-3); border-radius: var(--rad-lg); background: var(--c-sunken); }
+  .nb-list li + li { border-top: 1px solid var(--c-line); }
+  .nb-list a, .nb-list li[data-unread] a { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; min-height: 68px; padding: var(--sp-2) 0; border-radius: 0; background: none; }
+  .nb-list .nb-ic { width: 40px; height: 40px; border-radius: 50%; background: var(--c-surface); }
+  .nb-list time { font-size: 0; }
+  .nb-t b { font-size: var(--fs-body); font-weight: 600; }
 }
 /* ⑲ 62-2: "나" 화면(폰) 알림 줄 — 폰 머리줄에는 종이 없다(프로필 동그라미의 코랄 점). 펼친 창은 위 폰 규칙 그대로(화면 폭). */
 .nb--row { display: block; }

@@ -139,7 +139,7 @@ test("저장 길: PC = 내려받기 · 폰 + 그림 공유 됨 = 공유 창 · �
 });
 
 test("기록 상세 → 기록들: 이 기록 + 같은 날 근력 · 시작 순 · 날짜는 화면 날 · 심박 0", () => {
-  const types = { easy: "이지런", tempo: "템포런·빌드업", long: "롱런", recovery: "회복런", test: "기록 측정" };
+  const types = { easy: "이지런", tempo: "템포런·빌드업", long: "롱런", recovery: "회복주", test: "기록 측정" };
   const run = { kind: "run", id: "r1", date: "2026-12-12", start: "07:10", name: "템포런 30분", type: "tempo", km: 5.21, time: "28:40", pace: "5:30", hr: 158, cad: 176 };
   const gym = { kind: "gym", id: "g1", date: "2026-11-28", start: "19:00", name: "하체", minutes: 30, program: "p", exercises: [] };
   const early = { kind: "gym", id: "g0", date: "2026-11-28", start: "06:00", name: "코어", minutes: 20, program: "p", exercises: [] };

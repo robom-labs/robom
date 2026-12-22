@@ -27,7 +27,7 @@ const spoken = (date: string) => `${Number(date.slice(5, 7))}월 ${Number(date.s
 /** 기록 꼬리표 "10K 52분" · "한 번에 10분" */
 const fitText = (record: RecordView) => `${record.mode === "rec" ? record.distName : "한 번에"} ${record.nowText}`;
 const paceLine = (item: RunItem) => (item.pace ? `${item.effort} · ${item.pace}` : item.effort);
-/** 이름에 적힌 분과 모두 더한 분이 다른 훈련("10분 지속주" = 모두 30분) */
+/** 이름에 적힌 분과 모두 더한 분이 다른 훈련("10분 템포런" = 모두 30분) */
 const isWhole = (item: RunItem) => { const named = /^(\d+)분/.exec(item.name); return !!named && Number(named[1]) !== item.min; };
 const allCells = (api: TrainWeekApi): readonly DayCell[] => [...api.strip, ...api.weeks.flatMap((week) => week.cells)];
 

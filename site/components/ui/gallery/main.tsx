@@ -13,7 +13,7 @@ import { formatDistance, formatPace, weekDays } from "@/lib/format";
 const q = new URLSearchParams(location.search);
 let toastShown = false; // 개발 모드 StrictMode 가 효과를 두 번 돌려도 한 번만
 
-const LSD = { id: "lsd", word: "LSD", short: "아주 느리게 오래 달리는 훈련이에요.", topic: "training" as const };
+const 롱런 = { id: "lsd", word: "롱런", short: "아주 느리게 오래 달리는 훈련이에요.", topic: "training" as const };
 const PACE = { id: "pace", word: "페이스", short: "1km를 달리는 데 걸린 시간이에요.", topic: "record" as const };
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -160,7 +160,7 @@ function Gallery() {
       </Section>
 
       <Section id="term" title="Term · 낱말 팝업">
-        <p className="gx-p gx-prose">주말에는 <Term entry={LSD} defaultOpen={q.get("term") === "1"} />로 90분, 평일엔 <Term entry={PACE}>페이스</Term> 6:00 안쪽으로 편하게 달려요.</p>
+        <p className="gx-p gx-prose">주말에는 <Term entry={롱런} defaultOpen={q.get("term") === "1"} />로 90분, 평일엔 <Term entry={PACE}>페이스</Term> 6:00 안쪽으로 편하게 달려요.</p>
       </Section>
 
       <Section id="workout" title="WorkoutBadge · 훈련 7종(색 + 아이콘 + 띠)">

@@ -10,6 +10,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { mapFirst } from "./lib/places-map.mjs";
 
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const port = Number(process.env.E2E_FRAME_PORT ?? 5180);
@@ -185,7 +186,7 @@ for (const answer of ["granted", "denied"]) {
   await page.goto(`${baseUrl}/races/`, { waitUntil: "load" });
   await settle(page, 800);
   for (let round = 0; round < 2; round += 1) {
-    await page.goto(`${baseUrl}/places/`, { waitUntil: "load" });
+    await page.goto(`${baseUrl}/places/`, { waitUntil: "load" }); await mapFirst(page);
     const button = page.locator("button.pl-locate, button:has-text('내 위치 켜기')").first();
     await button.waitFor({ state: "visible", timeout: 15_000 });
     await button.click();
@@ -195,7 +196,7 @@ for (const answer of ["granted", "denied"]) {
 
   // 새 창(탭)은 이 창의 기억을 같이 쓰지 않는다(sessionStorage) — 거기서 누르면 따로 묻는다.
   const other = await context.newPage();
-  await other.goto(`${baseUrl}/places/`, { waitUntil: "load" });
+  await other.goto(`${baseUrl}/places/`, { waitUntil: "load" }); await mapFirst(other);
   const otherButton = other.locator("button.pl-locate, button:has-text('내 위치 켜기')").first();
   await otherButton.waitFor({ state: "visible", timeout: 15_000 });
   assert.equal(calls.length, 1, "새 창도 열 때는 묻지 않음");

@@ -52,7 +52,7 @@ const PEAK_KM: Record<Dist, readonly [number, number, number, number]> = {
 const LONG_CAP: Record<Dist, number> = { "5K": 10, "10K": 16, 하프: 19, 풀: 32 };
 const TAPER: Record<Dist, readonly number[]> = { "5K": [0.75, 0.5], "10K": [0.75, 0.5], 하프: [0.75, 0.5], 풀: [0.8, 0.6, 0.4] };
 
-/** 주 횟수만 알 때 쓰는 요일 묶음(저장 번호 월 = 0, 가입 답과 같다). 롱런은 토, 회복런은 다음 날 일요일(§51 7-3).
+/** 주 횟수만 알 때 쓰는 요일 묶음(저장 번호 월 = 0, 가입 답과 같다). 롱런은 토, 회복주은 다음 날 일요일(§51 7-3).
  *  2번 수·토 · 3번 화·목·토 · 4번 화·목·토·일 · 5번 월·화·목·토·일 · 6번 월·화·수·목·토·일. */
 export const DAY_SETS: Record<number, readonly number[]> = { 2: [2, 5], 3: [1, 3, 5], 4: [1, 3, 5, 6], 5: [0, 1, 3, 5, 6], 6: [0, 1, 2, 3, 5, 6] };
 /** 한 주에 달리는 횟수 범위. */
@@ -289,7 +289,7 @@ export function makePlan(input: MakerInput): MakerResult {
     else if (ratio > 1.05) notes.push("지금 실력에 넉넉한 목표");
   }
 
-  // 롱런은 토, 없으면 일, 없으면 그 주 마지막 날. 회복런은 롱런 다음 날.
+  // 롱런은 토, 없으면 일, 없으면 그 주 마지막 날. 회복주은 롱런 다음 날.
   const longDay = daySet.includes(6) ? 6 : daySet.includes(0) ? 0 : daySet[daySet.length - 1];
   const eve = (longDay + 6) % 7;
   const gap = (a: number, b: number) => Math.min((a - b + 7) % 7, (b - a + 7) % 7);
@@ -354,12 +354,12 @@ export function makePlan(input: MakerInput): MakerResult {
       const easyKm = easyDays.length ? Math.max(3, Math.min(longKm * 0.65, (target - longKm - qualityKm - secondKm - recKm) / easyDays.length)) : 3;
       const raceTail = phase === "race" && goal && paces.race && (dist === "하프" || dist === "풀") ? ` · 마지막 ${dist === "풀" ? 6 : 3}km 목표 페이스` : "";
       for (const day of open) {
-        // 1주차 일요일은 그 전 롱런이 없으니 회복런 대신 이지런.
+        // 1주차 일요일은 그 전 롱런이 없으니 회복주 대신 이지런.
         const isRec = day === recDay && !(index === 0 && day < longDay);
         if (day === longDay) push(day, "long", walk ? "긴 걷뛰기" : "롱런", `편하게 오래${raceTail}`, paces.easy, longKm);
         else if (day === qualityDay) push(day, walk ? "walkrun" : "quality", quality.title, quality.detail, quality.pace, qualityKm, minutesFor(qualityKm, mixedPace(quality.pace, paces.easy)));
         else if (secondKm && day === secondQuality) push(day, "quality", "템포런 20분", "준비 10분 · 템포 20분 · 마무리 5분", paces.tempo, secondKm, minutesFor(secondKm, mixedPace(paces.tempo, paces.easy)));
-        else if (isRec) push(day, "rec", "회복런", "아주 편하게", paces.rec, recKm);
+        else if (isRec) push(day, "rec", "회복주", "아주 편하게", paces.rec, recKm);
         else if (qualityDay === null && !walk && phase !== "taper") push(day, "easy", "이지런 + 빠르게 20초 × 6", "편하게 달린 뒤 20초씩 빠르게, 사이는 천천히", paces.easy, easyKm);
         else push(day, "easy", "이지런", "편하게", paces.easy, easyKm);
       }

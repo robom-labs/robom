@@ -26,7 +26,7 @@ export function workoutKinds(mode: FitMode, level: FitLevel): (RunKind | WalkKin
   return run.length ? run : ["walkrun"];
 }
 
-/** 그 종류에 맞는 시간 칩(맞지 않는 시간은 빼요 — LSD 20분 같은 것). */
+/** 그 종류에 맞는 시간 칩(맞지 않는 시간은 빼요 — 롱런 20분 같은 것). */
 export const kindTimes = (mode: FitMode, kind: RunKind | WalkKind, level: FitLevel) => {
   const [lo, hi] = timeRange(mode, kind, level);
   const ok = DRAWER_TIMES.filter((min) => min >= lo && min <= hi);

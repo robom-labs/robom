@@ -9,7 +9,10 @@ import { todayInKorea } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
 import { placesBrowserData } from "./card-data";
 import { PlacesBrowser } from "./PlacesBrowser";
+import { PlacesV3 } from "./PlacesV3";
 import "./places.css";
+import "../races/race-v3.css";
+import { RaceSeg } from "../races/RaceV3";
 
 // 검색 제목: 사람들이 찾는 말 "러닝 코스" + 곳 수(SEO_PLAN 4-1).
 export const metadata: Metadata = pageMeta({
@@ -23,7 +26,10 @@ export default function PlacesPage() {
   const data = placesBrowserData(placesOn(todayInKorea()));
   return (
     <AppShell active="places" bleed>
-      <PlacesBrowser cards={data.cards} lengths={data.lengths} courseCredit={data.courseCredit} />
+      <div className="r3-seg-wrap"><RaceSeg on="places" /></div>
+      <PlacesV3 cards={data.cards}>
+        <PlacesBrowser cards={data.cards} lengths={data.lengths} courseCredit={data.courseCredit} />
+      </PlacesV3>
       <BreadcrumbLd items={[{ name: "러닝 코스", path: "/places/" }]} />
     </AppShell>
   );

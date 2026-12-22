@@ -130,6 +130,12 @@ async function withPage(width, height, { signedIn, dock = null, touch = false, a
   try { await run(page, ctx); } finally { await ctx.close(); }
   assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
 }
+/** 방 정보(참여자) 열기: 시안 2판 MeetC 는 머리줄 ⋯ → 「참여자」, 몰래 모드 머리줄은 「정보」 단추. */
+async function openInfo(page) {
+  const dots = page.locator(".t3k-dots").first();
+  if (await dots.isVisible()) { await dots.click(); await page.locator('.t3k-sheet-row:has-text("참여자")').click(); }
+  else await page.locator(".mc-infobtn").first().click();
+}
 async function open(page, path, ready) {
   await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
@@ -176,17 +182,17 @@ try {
   for (const [width, height] of [[1440, 1000], [1680, 1050], [1024, 768], [820, 1180], [360, 800]]) {
     const phone = width < 768;
     await withPage(width, height, { signedIn: false, touch: phone }, async (page) => {
-      await open(page, "/meet/chat/", ".mc-roombtn");
-      const row = page.locator(".mc-mine .mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-roombtn");
+      await open(page, "/meet/chat/", ".t3k-row-in");
+      const row = page.locator(".t3k-list .t3k-row", { hasText: "마포 한강 러너" }).locator(".t3k-row-in");
       if (phone) {
         // 폰: 방 창(같은 탭) + 위 열린 방 칩. 다른 방도 열면 칩 2개 → 칩 · 옆으로 밀기로 방 바꿈.
         await Promise.all([page.waitForURL(/\/meet\/chat\/room\/\?room=mapo-hangang$/), row.click()]);
-        await page.locator('.tk-chips[data-place="top"] .tk-chip[aria-current="true"]').waitFor();
-        await open(page, "/meet/chat/", ".mc-roombtn");
+        await page.locator('.tk-chips[data-place="top"] .tk-chip[aria-current="true"]').waitFor({ state: "attached" }); // 폰에서 연 방이 하나면 방 단추 줄은 숨김(시안 2판 MeetC)
+        await open(page, "/meet/chat/", ".t3k-row-in");
         // 칩은 이 브라우저에 저장된 창 모양이라 화면이 붙은 뒤 그려진다 — 뜰 때까지 기다린 뒤 개수는 그대로 꼭 1.
         await page.locator('.tk-dock[data-device="phone"] .tk-chip').first().waitFor();
         assert.equal(await page.locator('.tk-dock[data-device="phone"] .tk-chip').count(), 1, `${width}: 목록 화면에도 열린 방 칩`);
-        await Promise.all([page.waitForURL(/room=hapjeong-dawn$/), page.locator(".mc-mine .mc-chatrow", { hasText: "합정 새벽 크루" }).locator(".mc-roombtn").click()]);
+        await Promise.all([page.waitForURL(/room=hapjeong-dawn$/), page.locator(".t3k-list .t3k-row", { hasText: "합정 새벽 크루" }).locator(".t3k-row-in").click()]);
         const chips = page.locator('.tk-chips[data-place="top"] .tk-chip');
         await chips.nth(1).waitFor();
         assert.equal(await chips.count(), 2, `${width}: 칩 2개`);
@@ -299,12 +305,12 @@ try {
     await chatCrown.waitFor();
     const crownSvg = await chatCrown.locator(".rm-mark").innerHTML();
     assert.equal(await page.locator('.mc-log .mc-who .rm-tag[data-mark="leader"]').count() > 0, true, "① 톡 글 이름 앞: 방장");
-    await page.locator(".mc-infobtn").first().click();
+    await openInfo(page);
     const top = page.locator("#mc-info .mc-members li").first();
     assert.equal(await top.locator('.rm-ava[data-role-mark="leader"]').count(), 1, "② 멤버 목록 맨 위 = 방장 금 왕관");
     assert.equal(await top.locator(".rm-mark").innerHTML(), crownSvg, "② 같은 그림");
     await open(page, "/meet/chat/room/?room=hapjeong-dawn", ".mc-log .mc-msg");
-    await page.locator(".mc-infobtn").first().click();
+    await openInfo(page);
     const members = page.locator("#mc-info .mc-members li");
     assert.equal(await members.nth(0).locator('.rm-ava[data-role-mark="leader"]').count(), 1, "② 맨 위 방장");
     assert.equal(await members.nth(1).locator('.rm-ava[data-role-mark="co"]').count(), 1, "② 다음 부방장(은 왕관)");
@@ -316,17 +322,13 @@ try {
     assert.equal(silver, crownSvg, "③ 금 · 은은 색만 다른 같은 그림");
     await page.keyboard.press("Escape");
   });
-  // ④ 모임 = 정모 찾기(⑲ 19-M1): 카드에는 연 사람이 없어 상세(시트)의 연 사람 줄에 깃발. 손님은 개수만 보여(62-15 ⑩)
-  //   정모 상세가 열리는 미리 보기 화면(로그인 창구 없는 빌드)에서 본다.
+  // ④ 모임 = 정모 목록(시안 2판 MeetA): 줄을 누르면 정모 쪽(MeetB). 시안의 정모 쪽에는 연 사람 줄이 없어 깃발은 톡방 참여자 줄에서만 본다(③).
   await withPage(1440, 1000, { signedIn: false, auth: false }, async (page) => {
-    await open(page, "/meet/", ".mf-list .mf-card");
-    const pickBtn = page.locator(".mf-list .mf-card", { hasText: "목요일 저녁 5K" }).locator(".mf-main");
-    // 누르기 전에 화면이 붙었는지(hydration) — e2e-page-meet 의 open 과 같은 확인.
+    await open(page, "/meet/", ".m3-list .m3-row");
+    const pickBtn = page.locator(".m3-list .m3-row", { hasText: "목요일 저녁 5K" });
     await pickBtn.evaluate((button) => new Promise((done) => { const tick = () => (Object.keys(button).some((key) => key.startsWith("__react")) ? done() : requestAnimationFrame(tick)); tick(); }));
     await pickBtn.click();
-    const meetSheet = page.locator("dialog.mt-sheet[open]");
-    await meetSheet.waitFor();
-    assert.equal(await meetSheet.locator('.mt-dd-host .rm-ava[data-role-mark="meetLead"]').count(), 1, "④ 정모 연 사람 줄: 정모 리더 깃발");
+    await page.locator(".m3-page").filter({ hasText: "목요일 저녁 5K" }).first().waitFor();
     await axe(page, "왕관 · 깃발 모임");
   });
 
@@ -334,8 +336,8 @@ try {
   for (const [width, height] of [[1440, 1000], [1680, 1050], [820, 1180], [360, 800]]) {
     await withPage(width, height, { signedIn: true, dock: dockSeed(LIVE_ROOMS) }, async (page) => {
       await page.clock.install();
-      await open(page, "/meet/chat/", ".mc-roombtn");
-      await page.locator(".mc-roombtn-last").first().waitFor();
+      await open(page, "/meet/chat/", ".t3k-row-in");
+      await page.locator(".t3k-t small").first().waitFor();
       const channels = () => page.evaluate(() => [...window.__talkChannels.active].sort());
       const callCount = () => page.evaluate(() => window.__liveCalls.length);
       if (width < 768) {
@@ -390,8 +392,8 @@ try {
 
   // ── 기준: 같은 목록 쪽(톡 창 0개) — 창이 더한 요청만 따로 본다 ──
   await withPage(1440, 1000, { signedIn: true }, async (page) => {
-    await open(page, "/meet/chat/", ".mc-roombtn");
-    await page.locator(".mc-roombtn-last").first().waitFor();
+    await open(page, "/meet/chat/", ".t3k-row-in");
+    await page.locator(".t3k-t small").first().waitFor();
     await page.waitForTimeout(500);
     report.listOnly = await page.evaluate(() => window.__liveCalls.length);
   });

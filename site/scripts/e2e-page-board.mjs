@@ -31,7 +31,7 @@ function installFakeBoard({ me, enabled }) {
   const seed = () => {
     const cats = ["질문", "잡담", "훈련", "장비", "대회"];
     const posts = Array.from({ length: 25 }, (_, i) => ({
-      id: `post-${String(i + 1).padStart(2, "0")}`, cat: cats[i % 5], title: i === 0 ? "첫 하프 앞두고 LSD 몇 km까지 가요" : `러닝 이야기 ${i + 1}번 글`, body: i === 0 ? "3월 말에 첫 하프 나가요\n지금 주말 LSD 16km\nhttps://example.com/plan" : `본문 ${i + 1}`,
+      id: `post-${String(i + 1).padStart(2, "0")}`, cat: cats[i % 5], title: i === 0 ? "첫 하프 앞두고 롱런 몇 km까지 가요" : `러닝 이야기 ${i + 1}번 글`, body: i === 0 ? "3월 말에 첫 하프 나가요\n지금 주말 롱런 16km\nhttps://example.com/plan" : `본문 ${i + 1}`,
       author: i === 0 ? P.달팽이런 : [P.새벽솔, P.망원거북][i % 2], created_at: iso(-(i + 1) * 37 * M), edited_at: null, up: i === 0 ? 9 : i % 7, best_at: i === 0 || i === 3 ? iso(-(i + 1) * 30 * M) : null, link_ok: true, status: "ACTIVE", ups: [],
     }));
     posts.push({ id: "notice-1", cat: "공지", title: "게시판 소통 규칙", body: "욕설 · 비방 없이", author: P.새벽솔, created_at: iso(-3 * 24 * 60 * M), edited_at: null, up: 0, best_at: null, link_ok: true, status: "ACTIVE", ups: [] });
@@ -202,7 +202,7 @@ try {
       if (width !== 820) await axe(page, `손님 목록 ${width}`);
 
       await open(page, "/board/post/?id=post-01", ".bd-cm");
-      assert.equal(await page.locator("#bd-post-title").innerText(), "첫 하프 앞두고 LSD 몇 km까지 가요");
+      assert.equal(await page.locator("#bd-post-title").innerText(), "첫 하프 앞두고 롱런 몇 km까지 가요");
       assert.equal(await page.locator(".bd-cm--reply").count(), 1, `${width}: 답글 1단`);
       assert.equal(await page.locator(".bd-cm--reply .bd-op").count(), 1, `${width}: 글쓴이 딱지`);
       await page.locator(".bd-upbtn").click();
@@ -217,11 +217,11 @@ try {
       assert.equal(await noOverflow(page), true, `${width}: 손님 글 가로 넘침`);
       if (width !== 820) await axe(page, `손님 글 ${width}`);
 
-      // 모임 화면 탭 줄: 정모 · 게시판 · 피드 · 3칸 [피드] → 모임 피드 탭.
+      // 모임 화면 탭 줄(시안 2판 MeetA): 정모 · 톡 · 피드 3칸. 게시판에서 [피드] → 모임 피드 탭.
       await open(page, "/meet/", ".mt-tabs");
-      await page.locator('.mt-tabs a[href="/board/"]').waitFor();
+      await page.locator('.mt-tabs a[href="/meet/chat/"]').waitFor();
       const tabs = await page.locator(".mt-tabs > *").allInnerTexts();
-      assert.deepEqual(tabs.map((label) => label.replace(/\s+\d+$/, "").trim()), ["정모", "게시판", "피드"], `${width}: 모임 탭 줄`);
+      assert.deepEqual(tabs.map((label) => label.replace(/\s*\d+$/, "").trim()), ["정모", "톡", "게시판", "피드"], `${width}: 모임 탭 줄(게시판이 켜진 빌드)`);
       await open(page, "/board/", ".bd-meetsw");
       await page.locator('.bd-meetsw a:has-text("피드")').click();
       await page.waitForURL(/\/meet\/#feed$/);
@@ -236,12 +236,12 @@ try {
       // 글쓰기: 쓰던 글 저장 → 막는 말 미리 거름 → 올리기 → 목록 맨 위.
       await open(page, "/board/write/", "#bd-title");
       await page.locator('.bd-catbtn:has-text("질문")').click();
-      await page.locator("#bd-title").fill("주말 LSD 페이스 질문");
+      await page.locator("#bd-title").fill("주말 롱런 페이스 질문");
       await page.locator("#bd-body").fill("금칙 들어간 본문");
       await page.locator(".bd-saved").waitFor();
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.waitForSelector("#bd-title");
-      await page.waitForFunction(() => document.querySelector("#bd-title")?.value === "주말 LSD 페이스 질문");
+      await page.waitForFunction(() => document.querySelector("#bd-title")?.value === "주말 롱런 페이스 질문");
       assert.equal(await page.locator('.bd-catbtn[aria-checked="true"]').innerText(), "질문", `${width}: 쓰던 글 말머리`);
       await page.getByRole("button", { name: "올리기" }).click();
       await page.locator(".bd-err", { hasText: "다시 써 주세요" }).waitFor();
@@ -249,12 +249,12 @@ try {
       await page.locator("#bd-body").fill("토요일 16km 6분 40초 괜찮나요");
       await page.getByRole("button", { name: "올리기" }).click();
       await page.waitForURL(/\/board\/post\/\?id=mine-/);
-      await page.locator("#bd-post-title", { hasText: "주말 LSD 페이스 질문" }).waitFor();
+      await page.locator("#bd-post-title", { hasText: "주말 롱런 페이스 질문" }).waitFor();
       assert.equal(await page.evaluate(() => localStorage.getItem("robom:board-draft")), null, `${width}: 올리면 쓰던 글 지움`);
       await page.locator(".bd-upbtn").click();
       assert.equal(await rpcCount(page, "recommend_post"), 0, `${width}: 내 글 추천 안 부름`);
       await open(page, "/board/", ".bd-row");
-      assert.equal(await page.locator(".bd-list > .bd-row:not(.bd-row--pin) .bd-title").first().innerText(), "주말 LSD 페이스 질문", `${width}: 새 글이 목록 맨 위`);
+      assert.equal(await page.locator(".bd-list > .bd-row:not(.bd-row--pin) .bd-title").first().innerText(), "주말 롱런 페이스 질문", `${width}: 새 글이 목록 맨 위`);
 
       // 추천 누름 → 취소가 수에 바로.
       await open(page, "/board/post/?id=post-01", ".bd-cm");
@@ -317,11 +317,11 @@ try {
 
     });
   }
-  // 폰 320: 아래 탭 이름(대회·코스 포함)이 잘리지 않음.
+  // 폰 320: 아래 탭 이름(시안 2판 TabA: 오늘 · 훈련 · ▶ · 대회 · 모임)이 잘리지 않음.
   await withPage(320, 640, { signedIn: false, enabled: true }, async (page) => {
     await open(page, "/board/", ".bd-row");
     const clipped = await page.evaluate(() => [...document.querySelectorAll(".sh-tabs .sh-tab-lb")].filter((el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > window.innerWidth).map((el) => el.textContent));
-    assert.ok((await page.locator(".sh-tabs .sh-tab-lb").allInnerTexts()).includes("대회·코스"), "320: 폰 아래 탭 이름 대회·코스");
+    assert.ok((await page.locator(".sh-tabs .sh-tab-lb").allInnerTexts()).includes("대회"), "320: 폰 아래 탭 이름 대회");
     assert.deepEqual(clipped, [], "320: 아래 탭 글자 잘림 0");
     assert.equal(await noOverflow(page), true, "320: 게시판 가로 넘침");
   });

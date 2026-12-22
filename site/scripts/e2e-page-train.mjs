@@ -115,7 +115,7 @@ const smallText = (page) => page.evaluate(() => [...document.querySelectorAll("m
 const covered = (page) => page.evaluate(async () => {
   const out = [];
   const frame = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-  const rows = [...document.querySelectorAll("main .tw-row")].filter((el) => el.getBoundingClientRect().height > 0);
+  const rows = [...document.querySelectorAll("main .tw-row, main .t3t-row")].filter((el) => el.getBoundingClientRect().height > 0); // 휴대폰 = 시안 2판 TrainC 큰 그림 줄
   for (const row of rows) {
     row.scrollIntoView({ block: "center" });
     await frame();
@@ -166,7 +166,9 @@ try {
     if (device !== "mobile") assert.ok(track && track.width >= 280, `${width}: 트랙 그림 ${track?.width}`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
     const primary = await visibleCoral(page);
-    assert.equal(primary.length, 1, `${width}: 보이는 코랄 주 버튼 1 ${JSON.stringify(primary)}`);
+    // 시안 2판 TrainC: 휴대폰 러닝 목록은 큰 그림 줄만(코랄 단추 없음) · PC · 태블릿은 상세의 주 단추 하나.
+    if (device === "mobile") assert.ok(primary.length <= 1, `${width}: 보이는 코랄 주 버튼 1개 이하 ${JSON.stringify(primary)}`);
+    else assert.equal(primary.length, 1, `${width}: 보이는 코랄 주 버튼 1 ${JSON.stringify(primary)}`);
     const centers = await offCenter(page, "main .tw-chip, main .tw-tabs [role=tab], main .tw-go, main .tw-start");
     assert.deepEqual(centers.out, [], `${width}: 글자 가운데`);
     assert.ok(centers.seen >= 8, `${width}: 가운데를 잰 것 ${centers.seen}`);
@@ -188,35 +190,48 @@ try {
   // ── 3) 찾기(⌘K)의 옛 주소 /train/#id → 그 훈련 상세, [담기] 진짜 저장 · 옛 주소 조각 ──
   for (const [width, height] of [[1440, 900], [820, 1180], [390, 844]]) {
     const { context, page, errors } = await newPage(width, height, { [ME_KEY]: ME });
-    const detail = page.locator(".tw-det").filter({ visible: true }).first();
     await open(page, "/train/#yasso-800");
-    await detail.waitFor();
-    assert.equal(await tabOn(page), "러닝", `${width}: #id 는 러닝 탭`);
-    assert.match(await detail.locator(".tw-det-name").innerText(), /야소 800/, `${width}: #id 로 그 훈련이 열림`);
-    assert.equal(await page.locator("dialog[open]").count(), 0, `${width}: 옛 훈련법 창은 안 뜸`);
-    assert.ok((await detail.locator(".tw-track svg").boundingBox())?.width >= 280, `${width}: 트랙 그림 크게`);
-    assert.match(await detail.innerText(), /\d:\d\d\/km/, `${width}: 내 기록에 맞춘 페이스`);
-    assert.equal(await detail.getByText("내 훈련에 담기").count(), 0, `${width}: 안 되는 버튼 없음`);
-    await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).click();
-    await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("야소 800"), DAYS_KEY);
-    await detail.getByRole("button", { name: /(폰|오늘)에 담김, 빼기$/ }).waitFor();
+    if (width < 768) {
+      // 휴대폰(시안 2판 TrainC): 큰 고리 상세 → [요일에 넣기] → 고른 날에 진짜 저장
+      const phoneDetail = page.locator(".t3d").filter({ visible: true }).first();
+      await phoneDetail.waitFor();
+      assert.equal(await page.locator("dialog[open]").count(), 0, `${width}: 옛 훈련법 창은 안 뜸`);
+      assert.ok((await phoneDetail.locator(".t3d-ring svg").first().boundingBox())?.width >= 280, `${width}: 트랙 그림 크게`);
+      assert.match(await phoneDetail.innerText(), /\d:\d\d\/km/, `${width}: 내 기록에 맞춘 페이스`);
+      await phoneDetail.getByRole("button", { name: "요일에 넣기", exact: true }).click();
+      await page.locator('[role="group"][aria-label$="넣을 날"] button:not([disabled])').first().click();
+      await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("야소 800"), DAYS_KEY);
+    } else {
+      const detail = page.locator(".tw-det").filter({ visible: true }).first();
+      await detail.waitFor();
+      assert.equal(await tabOn(page), "러닝", `${width}: #id 는 러닝 탭`);
+      assert.match(await detail.locator(".tw-det-name").innerText(), /야소 800/, `${width}: #id 로 그 훈련이 열림`);
+      assert.equal(await page.locator("dialog[open]").count(), 0, `${width}: 옛 훈련법 창은 안 뜸`);
+      assert.ok((await detail.locator(".tw-track svg").boundingBox())?.width >= 280, `${width}: 트랙 그림 크게`);
+      assert.match(await detail.innerText(), /\d:\d\d\/km/, `${width}: 내 기록에 맞춘 페이스`);
+      assert.equal(await detail.getByText("내 훈련에 담기").count(), 0, `${width}: 안 되는 버튼 없음`);
+      await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).click();
+      await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("야소 800"), DAYS_KEY);
+      await detail.getByRole("button", { name: /(폰|오늘)에 담김, 빼기$/ }).waitFor();
+    }
     await axe(page, `훈련 상세 ${width}`);
     await page.reload({ waitUntil: "domcontentloaded" });
     await open(page, "/train/");
     assert.ok((await savedTitles(page)).some((title) => /야소 800/.test(title)), `${width}: 새로 고친 뒤 남음`);
     // 내 플랜(/plan/) 오늘 칸에도 같은 훈련
     await open(page, "/plan/");
-    assert.match(await page.locator("main").innerText(), /야소 800/, `${width}: /plan/ 에도 같은 오늘`);
+    assert.match(await page.locator("main").innerText(), width >= 1180 ? /야소 800/ : /야소 800|인터벌/, `${width}: /plan/ 에도 같은 오늘(휴대폰 · 태블릿 시안 TrainA 는 종류 이름)`);
 
     // 22-P1(§65-1) 대회 속도 훈련: 잠금 · 프리미엄 글 없이 페이스 숫자와 [담기].
     await page.goto("about:blank"); // 같은 쪽의 # 만 바꾸면 새로 불러오지 않아서
     await open(page, "/train/#race-pace-run");
+    const detail = page.locator(width < 768 ? ".t3d" : ".tw-det").filter({ visible: true }).first();
     await detail.waitFor();
     assert.match(await detail.innerText(), /대회 페이스/, `${width}: 대회 속도 훈련이 열림`);
     assert.equal(await page.locator("main [data-locked], main .tr-lock, main .tr-locked-t").count(), 0, `${width}: 대회 속도 훈련 잠금 없음`);
     assert.match(await detail.innerText(), /\d:\d\d\/km/, `${width}: 대회 속도 훈련 페이스 숫자`);
     assert.doesNotMatch(await detail.innerText(), /프리미엄/, `${width}: 상세에 프리미엄 없음`);
-    assert.equal(await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).count(), 1, `${width}: 대회 속도 훈련 담기`);
+    assert.equal(await detail.getByRole("button", { name: width < 768 ? /^오늘 하기$/ : /^(폰|오늘)에 담기$/ }).count(), 1, `${width}: 대회 속도 훈련 담기`);
 
     // 옛 주소 조각: 탭 이름이 바뀌었어도 제자리로, 모르는 조각은 러닝
     for (const [hash, name] of [["#strength", "근력"], ["#gym", "근력"], ["#program", "프로그램"], ["#diet", "러닝"], ["#없는-훈련", "러닝"]]) {
@@ -235,7 +250,7 @@ try {
     const opener = page.locator("main").getByRole("button", { name: /^헬스 기록/ }).filter({ visible: true }).first();
     assert.equal(await page.locator(".tr-gym").count(), 0, `${width}: 펼치기 전에는 헬스 화면을 그리지 않음`);
     if (!GYM_LOG_ON) {
-      await page.locator(".tw-gym .tw-row").first().waitFor();
+      await page.locator(".tw-gym .tw-row, .t3t-list[aria-label=\"근력 루틴\"] li").filter({ visible: true }).first().waitFor();
       assert.equal(await opener.count(), 0, `${width}: 헬스 기록 줄은 숨김`);
       assert.doesNotMatch(await page.locator("main").innerText(), /헬스 기록|진행 중|\d주차 [AB]/, `${width}: 헬스 예시 진행 값 없음`);
       assert.deepEqual(errors, [], `${width}: 콘솔 오류`);

@@ -90,7 +90,7 @@ test("같은 중급 인터벌 · 시간만 바꾸면 반복 수 · 길이가 늘
   assert.ok(volume[0] < volume[1] && volume[1] < volume[2], volume.join(","));
 });
 
-test("종류별 시간 범위 · 가장 가까운 시간(LSD 60분부터 · 입문 40분부터 · 회복 40분까지)", () => {
+test("종류별 시간 범위 · 가장 가까운 시간(롱런 60분부터 · 입문 40분부터 · 회복 40분까지)", () => {
   assert.deepEqual(F.timeRange("run", "lsd", 5), [60, 240]);
   assert.deepEqual(F.timeRange("run", "lsd", 3), [40, 240]);
   assert.deepEqual(F.timeRange("run", "recovery", 5), [15, 40]);
@@ -330,7 +330,7 @@ test("오늘 N분: 어제 강했으면 오늘 강한 것 빼기 · 힘들었으�
   assert.ok(hard.has(fresh.pick.kind));
 });
 
-test("오늘 N분: 짧은 시간이면 LSD 빠짐 · 시간이 남으면 근력 10분 더하기", () => {
+test("오늘 N분: 짧은 시간이면 롱런 빠짐 · 시간이 남으면 근력 10분 더하기", () => {
   const short = F.quickPick({ min: 20, level: 5 });
   assert.ok([short.pick, ...short.others].every((option) => option.kind !== "lsd"));
   const long = F.quickPick({ min: 60, level: 5, feel: "hard" });

@@ -6,6 +6,7 @@ import { chromium } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 import { premiumVisible } from "./site-routes.mjs";
+import { mapFirst } from "./lib/places-map.mjs";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_MISC_PORT ?? 4194);
@@ -36,6 +37,7 @@ async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.waitForFunction(() => { const link = document.querySelector("a[href]"); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => !document.querySelector(".sh-main") || document.documentElement.dataset.shellKeys === "ready"); // 틀까지 살아난 뒤(붙이는 중에 누르면 사라짐)
   return response;
 }
 /** 화면에 보이는 산호색 채움 버튼 수. */
@@ -53,7 +55,7 @@ try {
     await stubWeather(context);
     const page = await context.newPage();
     page.on("console", (message) => { if (message.type() === "error") errors.push(`places 1440: ${message.text()}`); });
-    await open(page, "/places/");
+    await open(page, "/places/"); await mapFirst(page);
     // §54 내 위치 먼저: 위치·동네가 없으면 서울 근처부터(지역 칩은 안 눌림), 거리 숫자 없음.
     await page.waitForFunction(() => /서울 근처/.test(document.querySelector(".pl-count")?.textContent ?? ""));
     assert.equal(await page.locator('.pl-region[aria-pressed="true"]').count(), 0, "지역 칩 안 눌림");
@@ -78,7 +80,7 @@ try {
     assert.equal(await page.locator(".pl-panel").count(), 0, "✕로 닫기");
     // 동네를 골라 두었으면(위치는 못 받음) 그 동네에서 가까운 순으로 시작한다.
     await page.evaluate(() => window.localStorage.setItem("robom:region:v1", "부산 해운대구"));
-    await open(page, "/places/");
+    await open(page, "/places/"); await mapFirst(page);
     await page.waitForFunction(() => /해운대/.test(document.querySelector(".pl-where")?.textContent ?? ""));
     assert.ok(await page.locator(".pl-km").first().isVisible(), "가까운 순 거리");
     assert.equal(await noOverflow(page), true, "장소 1440 가로 스크롤");
@@ -91,7 +93,7 @@ try {
     await stubWeather(context);
     const page = await context.newPage();
     page.on("console", (message) => { if (message.type() === "error") errors.push(`places photos 1440: ${message.text()}`); });
-    await open(page, "/places/");
+    await open(page, "/places/"); await mapFirst(page);
     const search = page.locator('.pl-tools input[type="search"]');
     await search.fill("이촌한강공원");
     const card = page.locator(".pl-card", { hasText: "이촌한강공원" }).first();
@@ -192,7 +194,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
     await stubWeather(context);
     const page = await context.newPage();
-    await open(page, "/places/");
+    await open(page, "/places/"); await mapFirst(page);
     await page.locator(".pl-card").first().click();
     if (width >= 768) {
       await page.locator('.pl-panel[data-variant="sheet"]').waitFor();
@@ -308,7 +310,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await stubWeather(context);
     const page = await context.newPage();
-    await open(page, "/places/");
+    await open(page, "/places/"); await mapFirst(page);
     await context.setOffline(true);
     await page.locator(".st-offline").waitFor();
     assert.match(await page.locator(".st-offline").innerText(), /인터넷이 끊겼어요[\s\S]*받은 내용/);

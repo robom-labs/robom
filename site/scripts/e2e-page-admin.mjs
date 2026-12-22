@@ -168,6 +168,12 @@ async function withPage(width, height, run, { member = true, admin = true } = {}
   try { await run(page); } finally { await ctx.close(); }
   assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
 }
+/** 방 정보(참여자) 열기: 시안 2판 MeetC 는 머리줄 ⋯ → 「참여자」, 몰래 모드 머리줄은 「정보」 단추. */
+async function openInfo(page) {
+  const dots = page.locator(".t3k-dots").first();
+  if (await dots.isVisible()) { await dots.click(); await page.locator('.t3k-sheet-row:has-text("참여자")').click(); }
+  else await page.locator(".mc-infobtn").first().click();
+}
 async function open(page, path, ready) {
   await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
@@ -180,7 +186,7 @@ try {
   // ── 회원: 알림 패널 · 톡방 방장 화면 (4폭) ──
   for (const [width, height] of [[1024, 900], [1280, 900], [1440, 1000], [1920, 1080]]) {
     await withPage(width, height, async (page) => {
-      await open(page, "/meet/chat/", ".mb-live .mc-roombtn");
+      await open(page, "/meet/chat/", ".mb-live .t3k-row-in");
       // 알림 패널: 안 읽은 점 → 열기 → 모두 읽음
       await page.locator(".nb-dot").waitFor();
       await page.locator(".sh-bell").click();
@@ -199,9 +205,9 @@ try {
       await panel.waitFor({ state: "detached" });
 
       // 방 창 열기(§55, 따로 뜨는 창 주소) → 방 정보 서랍("정보" 버튼)
-      await open(page, await page.locator(".mc-roombtn", { hasText: "망원 새벽 크루" }).getAttribute("href"), ".mb-live .mc-infobtn");
-      const infoButton = page.locator(".mc-infobtn");
-      if (await infoButton.isVisible()) await infoButton.click();
+      await open(page, await page.locator(".t3k-row-in", { hasText: "망원 새벽 크루" }).getAttribute("href"), ".mb-live .t3k-dots");
+      const infoButton = page.locator(".t3k-dots, .mc-infobtn").first();
+      if (await infoButton.isVisible()) await openInfo(page);
       const info = page.locator("#mc-info");
       await info.getByRole("heading", { name: "방장 활동 기록" }).waitFor();
       assert.match(await info.innerText(), /정모 10분 전 도착/, `${width}: 방 규칙 3줄 보임`);
@@ -227,7 +233,7 @@ try {
       await settings.waitFor({ state: "detached" }).catch(() => settings.waitFor({ state: "hidden" }));
 
       // 내보낸 사람 · 해제
-      if (await infoButton.isVisible() && !(await info.isVisible())) await infoButton.click();
+      if (await infoButton.isVisible() && !(await info.isVisible())) await openInfo(page);
       await info.getByRole("button", { name: "내보낸 사람" }).click();
       const bans = dialog(page, "내보낸 사람");
       await bans.getByText("러닝마켓").waitFor();
@@ -242,7 +248,7 @@ try {
       await page.keyboard.press("Escape");
 
       // 방장 활동 기록 · 전체 보기 · 거르기 · 신고(운영팀)
-      if (await infoButton.isVisible() && !(await info.isVisible())) await infoButton.click();
+      if (await infoButton.isVisible() && !(await info.isVisible())) await openInfo(page);
       await info.getByRole("button", { name: /전체 보기/ }).click();
       const log = dialog(page, "방장 활동 기록");
       await log.getByRole("group", { name: "기록 거르기" }).getByRole("button", { name: "말 막기", exact: true }).click();
@@ -264,7 +270,7 @@ try {
 
   // ── 알림에서 바로 방장 행동 신고(내보내진 사람) ──
   await withPage(1440, 1000, async (page) => {
-    await open(page, `/meet/chat/?report=${KICK_ID}`, ".mb-live .mc-list");
+    await open(page, `/meet/chat/?report=${KICK_ID}`, ".mb-live .t3k");
     const report = dialog(page, "방장 행동 신고");
     await report.getByText("톡방에서 내보내짐").waitFor();
     await report.getByText("권한 남용").click();
@@ -276,9 +282,10 @@ try {
   // ── 정모 열기 1단계(⑲ 19-M1): 지도 가운데 핀을 화살표로 옮김 → 장소 이름 → [다음] → create_meetup_at(핀 소수 넷째 자리 · 이름) ──
   for (const [width, height] of [[1024, 900], [1280, 900], [1440, 1000], [1920, 1080]]) {
     await withPage(width, height, async (page) => {
-      await open(page, "/meet/", ".mb-live .mf-list");
-      await page.getByRole("button", { name: "정모 열기" }).first().click();
-      const create = dialog(page, "정모 열기");
+      await open(page, "/meet/", ".mb-live .m3-list");
+      await page.locator('.ui-head-actions button:has-text("정모 열기"), .m3-make').filter({ visible: true }).first().click();
+      const create = page.locator("dialog.ui-modal[open]");
+      await create.locator(".mk-card-top").click(); // 시안 2판 MeetB: 장소 칸 → 온 화면 지도
       const map = create.getByRole("group", { name: /정모 장소 핀/ });
       await map.waitFor();
       await map.focus();
@@ -369,7 +376,7 @@ try {
 
   // ── 손님 미리 보기: 알림 패널(점 없음 · 미리 보기) · 방장 화면 ──
   await withPage(1440, 1000, async (page) => {
-    await open(page, "/meet/chat/", ".mc-roombtn");
+    await open(page, "/meet/chat/", ".t3k-row-in");
     assert.equal(await page.locator(".nb-dot").count(), 0, "손님은 알림 점 없음");
     await page.locator(".sh-bell").click();
     const panel = page.locator(".nb-panel");
@@ -377,8 +384,8 @@ try {
     assert.match(await panel.innerText(), /크루방 열림 · 3명 모임/);
     await fit(page, ".nb-panel", "알림 패널 손님");
     await page.keyboard.press("Escape");
-    await open(page, await page.locator(".mc-roombtn", { hasText: "합정 새벽 크루" }).getAttribute("href"), ".mc-infobtn");
-    await page.locator(".mc-infobtn").click();
+    await open(page, await page.locator(".t3k-row-in", { hasText: "합정 새벽 크루" }).getAttribute("href"), ".t3k-dots, .mc-infobtn");
+    await openInfo(page);
     const info = page.locator("#mc-info");
     await info.getByRole("button", { name: "정보 편집" }).click();
     const settings = dialog(page, "톡방 정보 편집");

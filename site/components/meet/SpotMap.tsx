@@ -12,11 +12,14 @@ type MarkerLike = { setMap(map: unknown): void };
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
-export function SpotMap({ place, spot, height = 150 }: { place: Place; spot: string; height?: number }) {
+/** 모임 찾기(시안 2판 MeetD): 번호 핀 여럿. 있으면 장소 마커 대신 이것을 그려요. */
+export type MapPin = { lat: number; lng: number; n: number; on?: boolean; name: string };
+export function SpotMap({ place, spot, height = 150, pins, zoom = 15 }: { place: Place; spot: string; height?: number; pins?: MapPin[]; zoom?: number }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<NaverMapLike | null>(null);
   const markerRef = useRef<MarkerLike | null>(null);
+  const pinRefs = useRef<MarkerLike[]>([]);
   const [maps, setMaps] = useState<NaverMaps | null>(null);
   const [broken, setBroken] = useState(false);
 
@@ -41,7 +44,7 @@ export function SpotMap({ place, spot, height = 150 }: { place: Place; spot: str
     if (!maps || !canvas || broken) return;
     let ux: ReturnType<typeof attachNaverUX> | null = null;
     try {
-      mapRef.current = new maps.Map(canvas, { center: new maps.LatLng(place.lat, place.lng), zoom: 15, minZoom: 8, scaleControl: false, zoomControl: false, mapDataControl: true });
+      mapRef.current = new maps.Map(canvas, { center: new maps.LatLng(place.lat, place.lng), zoom, minZoom: 8, scaleControl: false, zoomControl: false, mapDataControl: true });
       // 공통 움직임(§15-19): 작은 지도라 +/− 만, 휠은 쪽 스크롤(⌘/Ctrl+휠·누른 뒤 확대).
       if (rootRef.current) ux = attachNaverUX(maps, mapRef.current, rootRef.current, { wheel: "cooperative", controls: "zoom" });
     } catch {
@@ -52,6 +55,8 @@ export function SpotMap({ place, spot, height = 150 }: { place: Place; spot: str
       ux?.destroy();
       markerRef.current?.setMap(null);
       markerRef.current = null;
+      for (const pin of pinRefs.current) pin.setMap(null);
+      pinRefs.current = [];
       mapRef.current?.destroy();
       mapRef.current = null;
     };
@@ -66,9 +71,15 @@ export function SpotMap({ place, spot, height = 150 }: { place: Place; spot: str
     const center = new maps.LatLng(place.lat, place.lng);
     map.setCenter(center);
     markerRef.current?.setMap(null);
+    for (const pin of pinRefs.current) pin.setMap(null);
+    pinRefs.current = [];
+    if (pins?.length) {
+      pinRefs.current = pins.map((pin) => new maps.Marker({ position: new maps.LatLng(pin.lat, pin.lng), map: map as never, title: pin.name, icon: { content: `<div class="mt-npin"${pin.on ? " data-on" : ""}><b>${pin.n}</b></div>`, anchor: new maps.Point(14, 34) }, zIndex: pin.on ? 120 : 100 }));
+      return;
+    }
     const content = `<div class="mt-nmark" title="${escapeHtml(`${place.name} ${spot}`)}"><i></i><span>${escapeHtml(spot)}</span></div>`;
     markerRef.current = new maps.Marker({ position: center, map: map as never, title: `${place.name} ${spot}`, icon: { content, anchor: new maps.Point(14, 34) }, zIndex: 100 });
-  }, [maps, broken, place, spot]);
+  }, [maps, broken, place, spot, pins]);
 
   const useNaver = Boolean(maps) && !broken;
   return (

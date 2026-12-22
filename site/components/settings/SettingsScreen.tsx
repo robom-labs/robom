@@ -5,6 +5,7 @@
 // 대개편 9(1단계): 회원에게는 모르는 값을 지어내지 않는다 — 알림·가져오기·공개 범위 "켜짐"·"친구" 같은 예시 값 대신 "앱에서",
 // 메일은 로그인한 방법 이름으로. 차단 목록은 서버에 읽기·풀기 창구가 없어 버튼을 만들지 않았다(work/9/PROGRESS.md).
 // 표시는 화면이 실제로 따르는 것(거리 단위·페이스·주 시작)만 보인다. 위치는 0-B 한 창구(LocateChip → findMyRegion).
+import { PhotoPick } from "./PhotoPick";
 import { StoryDate } from "@/components/ui/StoryDate";
 import { lazy, Suspense, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SITE_VERSION } from "@/app/app-data";
@@ -34,18 +35,19 @@ import { DEFAULT_DISPLAY, DISPLAY_OPTIONS, samePrefs, saveDisplayPrefs, useDispl
 const ThemePicker = lazy(() => import("@/components/sequence/ThemePicker").then((mod) => ({ default: mod.ThemePicker })));
 const SetupTiles = lazy(() => import("@/components/kit/SetupTiles").then((mod) => ({ default: mod.SetupTiles })));
 
+// 시안 2판 SetA(12/21): 묶음 넷 — 프로필 | 훈련 · 근력 · 알림 | 연결 · 공개 범위 · 이용 안내 · 내보내기 · 도움말 | 로그아웃(맨 아래 글자).
 const ALL_SECTIONS = [
-  { key: "notify", label: "알림", icon: "M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0" },
-  { key: "connect", label: "기록·연결", icon: "M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9.5 6.5l.7-4h3.6l.7 4M9.5 17.5l.7 4h3.6l.7-4M12 9.5V12l1.7 1.2" },
-  { key: "account", label: "계정", icon: "M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" },
-  { key: "privacy", label: "개인정보·공개 범위", icon: "M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM9 12l2 2 4-4" },
-  { key: "display", label: "표시", icon: "M4 6.5h10M18 6.5h2M4 12h3M11 12h9M4 17.5h8M16 17.5h4M16 4.5v4M9 10v4M14 15.5v4" },
-  { key: "strength", label: "근력", icon: "M8 12h8M5 8.5v7M8 7v10M16 7v10M19 8.5v7M3 12h2M19 12h2" },
-  { key: "premium", label: "프리미엄·결제", icon: "M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z" },
-  { key: "usage", label: "이용 안내", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.6v.1" },
-  { key: "export", label: "데이터 내보내기", icon: "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" },
-  { key: "help", label: "고객센터·약관", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2M12 17.2v.1" },
-  { key: "leave", label: "로그아웃·탈퇴", icon: "M14 4.5h4.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14M10 8l-4 4 4 4M6 12h9.5" },
+  { key: "account", label: "프로필", group: 1, icon: "M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" },
+  { key: "display", label: "훈련", group: 2, icon: "M4 6.5h10M18 6.5h2M4 12h3M11 12h9M4 17.5h8M16 17.5h4M16 4.5v4M9 10v4M14 15.5v4" },
+  { key: "strength", label: "근력", group: 2, icon: "M8 12h8M5 8.5v7M8 7v10M16 7v10M19 8.5v7M3 12h2M19 12h2" },
+  { key: "notify", label: "알림", group: 2, icon: "M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0" },
+  { key: "connect", label: "연결", group: 3, icon: "M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9.5 6.5l.7-4h3.6l.7 4M9.5 17.5l.7 4h3.6l.7-4M12 9.5V12l1.7 1.2" },
+  { key: "privacy", label: "공개 범위", group: 3, icon: "M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM9 12l2 2 4-4" },
+  { key: "premium", label: "프리미엄 결제", group: 3, icon: "M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z" },
+  { key: "usage", label: "이용 안내", group: 3, icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.6v.1" },
+  { key: "export", label: "내보내기", group: 3, icon: "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" },
+  { key: "help", label: "도움말", group: 3, icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2M12 17.2v.1" },
+  { key: "leave", label: "로그아웃", group: 4, icon: "M14 4.5h4.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14M10 8l-4 4 4 4M6 12h9.5" },
 ] as const;
 export type SectionKey = (typeof ALL_SECTIONS)[number]["key"];
 /** ㉒ §65-3: open 단계에는 "프리미엄·결제" 칸을 목차 · 주소(#premium)에서 뺀다(칸은 PREMIUM_VISIBLE 이 참일 때만).
@@ -157,7 +159,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
   const rawHash = useSyncExternalStore(subscribeHash, readHash, () => "");
   const hash = app && rawHash === "export" ? "" : rawHash;
   const sections = app ? SECTIONS.filter((section) => section.key !== "export") : SECTIONS;
-  const active = (hash || "notify") as PanelKey;
+  const active = (hash || "account") as PanelKey;
   const [qr, setQr] = useState<QrTarget>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const where = useWhere();
@@ -190,26 +192,37 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
   return (
     <div className="st" data-view={hash ? "content" : "list"} data-runner={runner.status}>
       <header className="ui-head st-head">
-        <div><h1 id="page-title">설정</h1><p className="ui-head-meta">알림 · 기록 연결 · 계정 · 표시</p></div>
+        <div><h1 id="page-title">설정</h1></div>
       </header>
 
       <div className="st-layout">
         <nav className="ui-card st-toc" aria-labelledby="st-toc-title">
           <h2 className="sr-only" id="st-toc-title" tabIndex={-1}>설정 목차</h2>
-          <ul>
-            {sections.map((section) => (
-              <li key={section.key} data-tone={section.key === "leave" ? "danger" : undefined}>
-                <a
-                  href={`#${section.key}`}
-                  aria-current={section.key === active ? "true" : undefined}
-                  onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); goSection(section.key); }}
-                >
-                  <Icon d={section.icon} />
-                  <span>{section.label}</span>
-                  <IconChevronRight size={16} className="st-toc-go" />
-                </a>
-              </li>
-            ))}
+          {[1, 2, 3].map((group) => (
+            <ul key={group} className="st-toc-g">
+              {sections.filter((section) => section.group === group).map((section) => (
+                <li key={section.key}>
+                  <a
+                    href={`#${section.key}`}
+                    aria-current={section.key === active ? "true" : undefined}
+                    onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); goSection(section.key); }}
+                  >
+                    <Icon d={section.icon} />
+                    <span>{section.label}</span>
+                    <IconChevronRight size={16} className="st-toc-go" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ))}
+          <ul className="st-toc-out">
+            <li data-tone="danger">
+              <a
+                href="#leave"
+                aria-current={active === "leave" ? "true" : undefined}
+                onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); goSection("leave"); }}
+              ><span>로그아웃</span></a>
+            </li>
           </ul>
           <p className="st-toc-foot"><span>{member ? `${member.nickname ?? "러너"} · 로그인` : (ex ? `미리 보기 · 예시 러너 ${ex.nickname}` : "불러오는 중")}</span><span>로봄 웹 v{SITE_VERSION}</span></p>
           {/* §56: 화면마다 아래에 있던 출처·기준일은 여기 한 곳(맨 아래 구석 작은 글자). */}
@@ -242,7 +255,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           </Panel>
 
           {/* 2 기록·연결 */}
-          <Panel k="connect" active={active} title="기록·연결">
+          <Panel k="connect" active={active} title="연결">
             <Group title="워치·건강 앱" aside={ex ? <span className="ui-meta">1곳 연결됨</span> : <InApp />}>
               {/* 기기마다 연결 흐름 + 가져오는 항목(components/insights, MASTER_PLAN §17-6) */}
               <ConnectList onQr={openQr} />
@@ -258,7 +271,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
                   <circle cx="22" cy="64" r="4.5" fill="#1fbf75" stroke="#fff" strokeWidth="2" />
                 </svg>
                 <div className="st-merged-t">
-                  <b>지속주 35분</b>
+                  <b>템포런 35분</b>
                   <small><StoryDate iso="2026-12-03" /> 오후 7:12 · 망원한강공원</small>
                   <p className="st-merged-n"><span><b className="num">6.21</b>km</span><span><b className="num">35:02</b></span><span><b className="num">5:39</b>/km</span><span><b className="num">156</b>심박</span></p>
                   <p className="st-merged-src"><span><i style={{ background: "var(--blue)" }} />갤럭시 워치 · 거리·심박·시간</span><span><i style={{ background: "var(--coral)" }} />로봄 · 달린 길·구간·목표 페이스</span></p>
@@ -281,11 +294,12 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           </Panel>
 
           {/* 3 계정 */}
-          <Panel k="account" active={active} title="계정" head={app
+          <Panel k="account" active={active} title="프로필" head={app
             ? <a className="ui-btn ui-btn--secondary ui-btn--sm" href="/account/">내 계정에서 고치기</a>
             : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 프로필 고치기", "내 정보 › 프로필 고치기")}>앱에서 고치기</button>}>
+            <PhotoPick />
             <Group title="로그인">
-              <Row title="로그인 방법" sub={ex ? "2024. 9. 7 가입" : "휴대폰 앱과 같은 계정"}><span className="st-val">{ex ? "카카오" : member ? provider : ""}</span></Row>
+              <Row title="로그인 방법" sub={ex ? "2024년 9월 7일 가입" : "휴대폰 앱과 같은 계정"}><span className="st-val">{ex ? "카카오" : member ? provider : ""}</span></Row>
               <Row title="회원 번호"><span className="st-val">앱에서 확인</span></Row>
             </Group>
             {/* 닉네임은 웹에서도 바꿈(§15-24): 중복 확인 · 30일에 한 번 */}
@@ -304,7 +318,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           </Panel>
 
           {/* 4 개인정보·공개 범위 */}
-          <Panel k="privacy" active={active} title="개인정보·공개 범위" head={<InApp />}>
+          <Panel k="privacy" active={active} title="공개 범위" head={<InApp />}>
             <Group title="공개 범위">
               <Row title="기록 공개 범위" sub="전체 · 친구 · 나만">{ex ? <span className="st-val">친구</span> : <AppValue />}</Row>
               <Row title="1:1 톡 받기">{ex ? <span className="st-val">친구만</span> : <AppValue />}</Row>
@@ -327,7 +341,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           <Panel
             k="display"
             active={active}
-            title="표시"
+            title="훈련"
             head={dirty
               ? <><button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={() => { setDraft(null); setSaveFailed(false); }}>되돌리기</button><button type="button" className="ui-btn ui-btn--primary st-save" onClick={save}>저장</button></>
               : <span className="ui-chip ui-chip--green st-saved"><IconCheck size={14} />이 브라우저에 저장됨</span>}
@@ -408,7 +422,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           </Panel>}
 
           {/* 8 고객센터·약관 */}
-          <Panel k="help" active={active} title="고객센터·약관">
+          <Panel k="help" active={active} title="도움말">
             <Group title="고객센터" aside={<span className="ui-meta">평일 2일 안 답변</span>}>
               <Row title="자주 묻는 질문" sub={PREMIUM_VISIBLE ? "기록·연결·결제" : "기록·연결"}><A className="st-link" href="/help/">보기<IconChevronRight size={15} /></A></Row>
               <Row title="문의하기" sub={SUPPORT_EMAIL}><a className="st-link" href={mailto(`설정 문의 · 웹 v${SITE_VERSION}`)}>메일 쓰기<IconChevronRight size={15} /></a></Row>
@@ -424,7 +438,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           </Panel>
 
           {/* 9 로그아웃·탈퇴 */}
-          <Panel k="leave" active={active} title="로그아웃·탈퇴">
+          <Panel k="leave" active={active} title="로그아웃과 탈퇴">
             {member ? <AccountActions /> : <ul className="st-rows">
               <Row title="이 브라우저에서 로그아웃" sub="미리 보기 · 로그인 전"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" disabled>로그아웃</button></Row>
               <Row title="탈퇴" sub="보통 15분 안 삭제 · 되살리기 없음" tone="danger"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm st-danger" onClick={() => setLeaveOpen(true)}>탈퇴 안내</button></Row>

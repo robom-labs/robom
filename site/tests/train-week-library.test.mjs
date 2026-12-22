@@ -8,7 +8,8 @@ const { LIBRARY, nameOfSteps } = await import("../lib/train-week/library.ts");
 const { RUN_WORKOUTS } = await import("../data/train-v2/run-workouts.ts");
 const E = await import("../lib/plan-engine/index.ts");
 
-const OLD = /걷뛰|뛰고|뛰기|조깅|템포|스트라이드|이지(?!런)|역치|프로그레션|꾸준히|빠르게|롱런 \d|LSD \d|회복 \d|목표 페이스|마라톤|M 페이스|기록 측정|입문|초급/;
+// 시안 2판(12/21): 이름은 이지런 · 롱런 · 템포런 · 인터벌 · 언덕 훈련 · 회복주. 옛 이름(지속주 · LSD · 회복런)이 옛말.
+const OLD = /걷뛰|뛰고|뛰기|조깅|지속주|LSD|회복런|템포(?!런)|스트라이드|이지(?!런)|역치|프로그레션|꾸준히|빠르게|롱런 \d|롱런 \d|회복 \d|목표 페이스|마라톤|M 페이스|기록 측정|입문|초급/;
 const step = (kind, value, extra = {}) => ({ kind, effort: 1, ...value, ...extra });
 
 test("훈련 90: run-workouts 와 하나씩 짝 · 같은 구간 · 같은 순서", () => {
@@ -28,7 +29,7 @@ test("훈련 90: 옛말 없음 · 같은 수준에 같은 이름 없음", () => 
   assert.equal(name("intro-run-walk-1-2"), "1분 달리기 + 2분 걷기 × 8");
   assert.equal(name("novice-easy-30"), "30분 이지런");
   assert.equal(name("novice-recovery-run-walk"), "5분 달리기 + 1분 걷기 × 5");
-  assert.equal(name("mid-recovery-30"), "30분 회복런");
+  assert.equal(name("mid-recovery-30"), "30분 회복주");
 });
 
 test("훈련 90: 묶음이 구간과 맞음(이름 짓기도 같은 묶음)", () => {
@@ -50,7 +51,7 @@ test("이름 짓기: 약속한 꼴", () => {
   assert.deepEqual(of(E.interval(800, 6, P)), { tag: "iv", name: "800m 인터벌 × 6" });
   assert.deepEqual(of(E.interval(1000, 5, P)), { tag: "iv", name: "1km 인터벌 × 5" });
   assert.deepEqual(of(E.repeats(200, 8, P)), { tag: "iv", name: "200m 인터벌 × 8" });
-  assert.deepEqual(of(E.tempoRun(20, P)), { tag: "tp", name: "20분 지속주" });
+  assert.deepEqual(of(E.tempoRun(20, P)), { tag: "tp", name: "20분 템포런" });
   assert.deepEqual(of(E.cruise(1600, 4, P)), { tag: "tp", name: "크루즈 인터벌 1.6km × 4" });
   assert.deepEqual(of(E.hills(60, 8, P)), { tag: "hl", name: "언덕 인터벌 1분 × 8" });
   assert.deepEqual(of(E.hills(75, 8, P)), { tag: "hl", name: "언덕 인터벌 75초 × 8" });
@@ -62,9 +63,9 @@ test("이름 짓기: 약속한 꼴", () => {
   assert.deepEqual(of(E.finalRun("풀 대회", E.MARATHON_KM, P, true)), { tag: "rp", name: "풀코스 대회" });
   assert.deepEqual(nameOfSteps([step("easy", { min: 40 })], "easy"), { tag: "jog", name: "40분 이지런" });
   assert.deepEqual(nameOfSteps([step("easy", { min: 40 }), step("stride", { min: 1 / 3 }, { reps: 6, rest: step("jog", { min: 1 }) })], "jog"), { tag: "jog", name: "40분 이지런 + 질주 6회" });
-  assert.deepEqual(nameOfSteps([step("long", { min: 90 })], "long"), { tag: "ls", name: "90분 LSD" });
-  assert.match(of(E.longFinish(18, P, 4, true)).name, /^\d+분 LSD \+ 대회 페이스 4km$/);
-  assert.deepEqual(nameOfSteps([step("recovery", { min: 30 })], "recovery"), { tag: "rc", name: "30분 회복런" });
+  assert.deepEqual(nameOfSteps([step("long", { min: 90 })], "long"), { tag: "ls", name: "90분 롱런" });
+  assert.match(of(E.longFinish(18, P, 4, true)).name, /^\d+분 롱런 \+ 대회 페이스 4km$/);
+  assert.deepEqual(nameOfSteps([step("recovery", { min: 30 })], "recovery"), { tag: "rc", name: "30분 회복주" });
   assert.deepEqual(nameOfSteps([step("walk", { min: 30 })], "easy"), { tag: "wk", name: "30분 걷기" });
   const run12 = [step("walk", { min: 5 }), step("easy", { min: 1 }, { reps: 8, rest: step("walk", { min: 2 }) }), step("walk", { min: 5 })];
   assert.deepEqual(nameOfSteps(run12, "walkrun"), { tag: "wr", name: "1분 달리기 + 2분 걷기 × 8" });

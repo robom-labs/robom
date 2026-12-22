@@ -5,6 +5,7 @@ import { pageMeta } from "@/lib/seo";
 import { TalkDock } from "@/components/talk/TalkDock";
 import { ChatBoard } from "./ChatBoard";
 import "../meet.css";
+import "../meet-v3.css";
 import "./chat.css";
 
 export const metadata: Metadata = pageMeta({

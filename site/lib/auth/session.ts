@@ -125,6 +125,7 @@ const PERSON_KEYS = [
   "robom:train:taste:", "robom:level:",
   "robom:cert-draft", // ⑳ 인증 글 쓰던 것(카드 · 제목 · 이 기기에만 · 3일)
   "robom:board-draft", "robom:board-list", // 게시판 글 쓰던 것 · 목록에서 보던 자리(이 탭)
+  "robom.me.photo", // 내 사진(동그라미, data URL · 이 기기에만). 남으면 다음 사람에게 앞사람 사진이 보인다.
   "robom.talk.", // 톡 창(robom.talk.dock.v1 — 연 방 · 자리) · 치던 글(robom.talk.drafts.v1). 남으면 다음 사람에게 앞사람 방 · 치던 글이 보인다.
 ];
 const isPersonKey = (key: string) => key === SESSION_STORAGE_KEY || PERSON_KEYS.some((prefix) => key.startsWith(prefix));

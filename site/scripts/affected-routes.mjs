@@ -74,8 +74,6 @@ export const SCRIPT_ROUTES = {
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 확인 카드 · 근처 칩 · 자동완성 · 처음 온 사람 · 네트워크 좌표 0(대회 · 코스 쪽에서).
 SCRIPT_ROUTES["e2e-page-region.mjs"] = /^\/(races|places)\//;
 // ⑳ 20-M1 정모 지도 2판: 핀 40개(겹침 · 묶음 합 · 시트 · 가운데) · 다시 찾기 · ◎ · 지도 안 0개 · 손님 개수(좌표 0).
-SCRIPT_ROUTES["e2e-page-meet-map.mjs"] = /^\/meet\//;
-SCRIPT_ROUTES["e2e-page-meet-search.mjs"] = /^\/meet\//;
 // 묶음 4 서버 저장 스위치 꺼짐: 회원이 플랜 · 훈련 · 기록 · 오늘을 눌러도 새 서버 저장 요청 0(lib/live/server-save · blocks · log · records 가 닿는 쪽).
 SCRIPT_ROUTES["e2e-page-save-off.mjs"] = /^\/(plan|train|log|today)\//;
 // 훈련 화면 다섯째 판(내 플랜 · 러닝 · 근력 · 프로그램): 담기 · 끌기 · 기록 · 프로그램 · 타이머. 두 쪽이 같은 부품(components/train-week)을 쓴다.
@@ -138,6 +136,9 @@ function walk(dir, name, found = []) {
   }
   return found;
 }
+
+/** 화면 시험 전부(은퇴한 scripts/retired/ 는 뺌 — 그 화면이 이제 없음). 바뀐 것만 볼 때도 전체로 볼 때도 이 목록 하나. */
+export const pageScripts = () => walk("scripts", /^e2e-page-[\w-]+\.mjs$/).filter((path) => !path.startsWith("scripts/retired/")).map((path) => path.slice("scripts/".length)).sort();
 
 /** app/races/[slug]/page.tsx → /^\/races\/[^/]+\/$/ (모임 괄호 폴더는 주소에 없음). */
 function templateRegex(pageFile) {
@@ -267,7 +268,7 @@ export async function affected({ changed, base }) {
   }
 
   const known = Object.keys(SCRIPT_ROUTES);
-  const present = walk("scripts", /^e2e-page-[\w-]+\.mjs$/).map((path) => path.slice("scripts/".length)).sort();
+  const present = pageScripts();
   if (full) return { mode: "full", reason: reasons.slice(0, 5).join(" · "), changed, routes: [], scripts: present, templates: [] };
   if (!renders || (!routes.size && !scripts.size)) return { mode: "none", reason: "화면에 닿는 변경 없음", changed, routes: [], scripts: [], templates: [] };
   for (const script of present) {
@@ -295,8 +296,6 @@ SCRIPT_SECONDS["e2e-page-moves.mjs"] = 40;
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 2폭 × 확인 카드 · 자동완성 + 처음 온 사람 2.
 SCRIPT_SECONDS["e2e-page-region.mjs"] = 40;
 // ⑳ 20-M1 정모 지도 2판: 3폭 × 회원 · 2폭 × (다시 찾기 · ◎ · 손님).
-SCRIPT_SECONDS["e2e-page-meet-map.mjs"] = 45;
-SCRIPT_SECONDS["e2e-page-meet-search.mjs"] = 50;
 SCRIPT_SECONDS["e2e-page-save-off.mjs"] = 60;
 SCRIPT_SECONDS["e2e-page-account-sync.mjs"] = 40;
 
@@ -330,7 +329,7 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
   const base = args.base ?? "origin/next";
   let result;
   if (args.mode === "full" || args.mode === "none") {
-    result = { mode: args.mode, reason: args.reason ?? `${args.mode} 지정`, changed: [], routes: [], scripts: args.mode === "full" ? walk("scripts", /^e2e-page-[\w-]+\.mjs$/).map((path) => path.slice("scripts/".length)).sort() : [], templates: [] };
+    result = { mode: args.mode, reason: args.reason ?? `${args.mode} 지정`, changed: [], routes: [], scripts: args.mode === "full" ? pageScripts() : [], templates: [] };
   } else {
     const changed = args.files
       ? args.files.split(",").map((path) => path.trim()).filter(Boolean)

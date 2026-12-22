@@ -39,7 +39,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
   {
     label: "둘러보기", items: [
-      item("races", "대회", "/races/", { tabLabel: "대회·코스" }),
+      item("races", "대회", "/races/", { also: ["places"] }),
       item("places", "러닝 코스", "/places/"),
       item("meet", "모임", "/meet/", { also: ["chat", "board"], subs: [...BOARD_SUBS, { key: "meet", label: "정모", href: "/meet/", on: "meet" }, { key: "chat", label: "톡방", href: "/meet/chat/", on: "chat" }] }),
     ],
@@ -47,6 +47,14 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { label: "도움", items: [item("tools", "러닝 도구", "/tools/"), item("dict", "러닝 사전", "/dict/", { hidden: !DICT_READY })] },
   { label: "나", items: [item("me", "내 정보", "/me/"), item("settings", "설정", "/settings/"), item("help", "고객센터", "/help/")] },
 ].map((group) => ({ ...group, items: group.items.filter((entry) => !entry.hidden) }));
+
+/** 시안 2판 PC 왼쪽 메뉴(PcA): 위에 내 사진 · 이름, 그 아래 오늘 · 훈련 · 대회 · 모임 · 기록, 줄 하나, 도구 · 설정. 묶음 이름 없음.
+ *  러닝 코스는 대회 안(코스), 러닝 사전은 도구 안, 고객센터는 설정 안, 내 정보는 맨 위 사진. "나" 전체 메뉴(MeHub)는 NAV_GROUPS 그대로. */
+const byKey = (key: NavKey) => NAV_GROUPS.flatMap((group) => group.items).find((entry) => entry.key === key);
+export const NAV_SIDE: readonly (readonly NavItem[])[] = [
+  (["today", "train", "races", "meet", "log"] as const).map((key) => byKey(key)).filter((entry): entry is NavItem => Boolean(entry)),
+  [{ ...byKey("tools")!, label: "도구", also: ["dict"] }, { ...byKey("settings")!, also: ["help"] }],
+];
 
 /** 메뉴 칸은 아니지만 켜짐·찾기에 쓰는 곳: 프리미엄(윗줄 버튼). ㉒ §65-3: open 단계에는 빈 목록(아이콘 파일은 그대로 둠). */
 export const NAV_EXTRA: readonly NavItem[] = PREMIUM_VISIBLE ? [item("premium", "프리미엄", "/premium/")] : [];

@@ -29,7 +29,7 @@ export function FuelTool({ embed, initial }: FuelToolProps) {
       title="물·젤 계획"
       embed={embed}
       share={shareUrl}
-      caution="대회 날 처음 먹는 젤은 배탈이 날 수 있어요. LSD에서 미리 먹어 보세요. 몸무게가 늘 만큼 마시지 마세요. 신장·심장 질환, 당뇨가 있으면 의사와 정하세요."
+      caution="대회 날 처음 먹는 젤은 배탈이 날 수 있어요. 롱런에서 미리 먹어 보세요. 몸무게가 늘 만큼 마시지 마세요. 신장·심장 질환, 당뇨가 있으면 의사와 정하세요."
       inputs={<>
         <TimeField label="예상 완주 시간" sec={sec} onChange={(next) => set({ t: next ? clockText(next) : "" })} />
         <NumberField label="젤 한 개 탄수화물" hint="포장 뒷면" unit="g" value={values.g} onChange={(g) => set({ g })} error={gelError} />
