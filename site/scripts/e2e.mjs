@@ -457,7 +457,10 @@ try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
     await stubWeather(context);
     const page = await context.newPage();
-    await open(page, "/places/"); await mapFirst(page); // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
+    await open(page, "/places/");
+    // 동네를 안 정한 손님: 가까운 코스는 서울부터(12/22 운영에서 속리산부터 나오던 것)
+    assert.match(await page.locator(".pl3-row").first().getAttribute("href"), /^\/places\/seoul\//, "동네가 없으면 서울 코스부터");
+    await mapFirst(page); // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
     assert.equal(await page.locator(".sh-tabs").getByText("전체").count(), 0, "아래 탭에 전체 없음");
     // 손님: 프로필 동그라미 = 로그인. "나" 화면은 주소로 바로(회원은 프로필 한 번).
     assert.equal(await page.locator('.sh-top .sh-me[href="/login/"]').count(), 1, "손님 프로필 → 로그인");

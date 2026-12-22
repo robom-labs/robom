@@ -1,8 +1,11 @@
 "use client";
-// 내 플랜(PC, 시안 2판 PcB): 위 [탭 · 달 ‹ ›] → 월요일부터 두 주 달력(칸 = 날짜 · 점 · 이름 · 양) → 아래 끌어 넣는 칩 줄.
+// 내 플랜(PC, 시안 2판 PcB): 위 [탭 · 달 ‹ ›] → 월요일부터 한 달 달력(담는 두 주 = 날짜 · 점 · 이름 · 양, 나머지 = 달린 거리) → 아래 끌어 넣는 칩 줄.
 // 오른쪽은 고른 날 상세(큰 고리 · 순서 줄 · [바꾸기] [빼기]) + 프로그램 카드. 칸의 ＋ · 끌기 · × 는 PcCell 그대로.
 import { useEffect, useRef, useState } from "react";
 import type { DayCell, Payload, RunItem, TagKey, TrainWeekApi } from "@/lib/train-week/types";
+import { useDeviceLog } from "@/components/log/sync-store";
+import { addDaysIso } from "@/lib/dates";
+import { kindOf } from "@/lib/records/quick";
 import { useGrab } from "../drag";
 import { Track } from "../mobile/PlanV3";
 import { PcCell } from "./PcCell";
@@ -12,22 +15,29 @@ import { PcPicker } from "./PcPicker";
 
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
 
-/** 일요일부터 오는 두 주를 월요일부터 두 줄로. */
-function mondayRows(api: TrainWeekApi): (DayCell | null)[][] {
-  const cells = api.weeks.flatMap((week) => week.cells);
-  const rows: (DayCell | null)[][] = [];
-  // 오늘이 일요일이면 그 칸이 첫 줄 맨 끝(월~토는 지난 날이라 빈 자리).
-  if (cells[0] && cells[0].date === api.today) rows.push([null, null, null, null, null, null, cells[0]]);
-  // 둘째 줄은 다음 주 월~토(일요일 칸은 셋째 주라 담을 수 없어 빈 자리).
-  for (let at = 1; at < cells.length; at += 7) rows.push(cells.slice(at, at + 7));
-  if (!rows.length && cells.length) rows.push(cells.slice(0, 7));
+type Slot = { date: string; cell: DayCell | null };
+const mondayOf = (iso: string) => addDaysIso(iso, -((new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7));
+
+/** 한 달을 월요일부터 여러 줄로(시안 2판 PcB). 훈련을 담는 두 주는 그 칸(DayCell) 그대로, 나머지 날은 날짜 · 달린 거리만 보임. */
+export function monthSlots(cells: readonly DayCell[], today: string): Slot[][] {
+  const at = new Map(cells.map((cell) => [cell.date, cell]));
+  const month = (cells[0]?.date ?? today).slice(0, 7);
+  const [y, m] = month.split("-").map(Number);
+  const end = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  const last = [end, cells.at(-1)?.date ?? end].sort().at(-1)!;
+  const rows: Slot[][] = [];
+  for (let day = mondayOf(`${month}-01`); day <= last; day = addDaysIso(day, 7)) rows.push(Array.from({ length: 7 }, (_, n) => { const date = addDaysIso(day, n); return { date, cell: at.get(date) ?? null }; }));
   return rows;
 }
 
 export function PcPlanV3({ api, day, onDay, pick, setPick }: { api: TrainWeekApi; day: string | null; onDay: (date: string) => void; /** ＋ · 오른쪽 [바꾸기]로 고르기 판을 연 날 */ pick: string | null; setPick: (next: string | null | ((prev: string | null) => string | null)) => void }) {
   const box = useRef<HTMLDivElement>(null);
-  const rows = mondayRows(api);
-  const first = rows.flat().find((cell) => cell)?.date ?? api.today;
+  const cells = api.weeks.flatMap((week) => week.cells);
+  const rows = monthSlots(cells, api.today);
+  const first = cells[0]?.date ?? api.today;
+  const runs = useDeviceLog();
+  const kmOn = new Map<string, number>();
+  for (const run of runs ?? []) if (kindOf(run) === "run") kmOn.set(run.date, (kmOn.get(run.date) ?? 0) + run.km);
   const closePick = () => {
     const at = pick;
     setPick(null);
@@ -48,17 +58,20 @@ export function PcPlanV3({ api, day, onDay, pick, setPick }: { api: TrainWeekApi
       </div>
       <div className="tp3-head" aria-hidden="true">{DAYS.map((name) => <span key={name}>{name}</span>)}</div>
       {rows.map((row) => {
-        const column = row.findIndex((cell) => cell?.date === pick && cell.canEdit);
-        const lead = row.find((cell) => cell)!;
+        const column = row.findIndex(({ cell }) => cell?.date === pick && cell.canEdit);
         return (
-          <section key={lead.date} className="tp3-row" aria-label={`${Number(lead.date.slice(5, 7))}월 ${Number(lead.date.slice(8))}일부터 한 주`}>
+          <section key={row[0].date} className="tp3-row" data-quiet={!row.some(({ cell }) => cell) || undefined} aria-label={`${Number(row[0].date.slice(5, 7))}월 ${Number(row[0].date.slice(8))}일부터 한 주`}>
             <div className="twp-days">
-              {row.map((cell, index) => !cell ? <span key={index} className="tp3-gap tp3-gap--past" aria-hidden="true" /> : (
-                <PcCell key={cell.date} api={api} cell={cell} on={day === cell.date} picking={pick === cell.date} onPick={() => onDay(cell.date)} onAdd={() => setPick((prev) => (prev === cell.date ? null : cell.date))} />
+              {row.map(({ date, cell }) => cell ? (
+                <PcCell key={date} api={api} cell={cell} on={day === date} picking={pick === date} onPick={() => onDay(date)} onAdd={() => setPick((prev) => (prev === date ? null : date))} />
+              ) : (
+                <div key={date} className="tp3-out" data-run={kmOn.has(date) || undefined} data-other={date.slice(0, 7) !== first.slice(0, 7) || undefined}>
+                  <span className="num">{Number(date.slice(8))}</span>
+                  {kmOn.has(date) && <><i aria-hidden="true" /><b className="num">{kmOn.get(date)! > 0 ? `${Math.round(kmOn.get(date)! * 10) / 10}km` : "달림"}</b></>}
+                </div>
               ))}
-              {row.length < 7 && <span className="tp3-gap" aria-hidden="true" />}
             </div>
-            {column >= 0 && <PcPicker key={pick} api={api} cell={row[column]!} column={column} onClose={closePick} />}
+            {column >= 0 && <PcPicker key={pick} api={api} cell={row[column].cell!} column={column} onClose={closePick} />}
           </section>
         );
       })}
