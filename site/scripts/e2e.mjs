@@ -12,6 +12,7 @@ import { startStaticServer } from "./serve-static.mjs";
 import { legacyHiddenRoutes, legacyRoutes, oldAppIds, oldAppRoutes, ownBoardRoutes, placeRoutes, premiumRoutes, premiumVisible, previewRoutes, publicRoutes } from "./site-routes.mjs";
 import { readRegistry, siteApps } from "../../ops/scripts/lib/registry.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { mapFirst } from "./lib/places-map.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browserType = browserName === "webkit" ? webkit : chromium;
@@ -76,6 +77,8 @@ async function open(page, path) {
   // CSS까지 반영된 뒤 위치·넘침을 재고, React 가 붙은 뒤(하이드레이션) 눌러 본다.
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.waitForFunction(() => { const link = document.querySelector("a[href]"); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+  // 앱 틀이 있는 쪽은 틀까지 살아난 뒤(붙이는 중에 누르면 사라진다 · scripts/lib/places-map.mjs 와 같은 까닭).
+  await page.waitForFunction(() => !document.querySelector(".sh-main") || document.documentElement.dataset.shellKeys === "ready");
   return response;
 }
 
@@ -337,7 +340,7 @@ try {
       await page.locator(".pl3-row").first().waitFor();
       assert.match(await page.locator(".pl3-row").first().getAttribute("href"), /^\/places\/[a-z-]+\/[^/]+\/$/, `${width}: 코스 줄 → 코스 쪽`);
       assert.equal(await noOverflow(page), true, `${width}: 코스 목록 가로 스크롤`);
-    } { const mapBtn = page.locator(".pl3-map-btn").filter({ visible: true }); if (await mapBtn.count()) await mapBtn.click(); } // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
+    } await mapFirst(page); // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
     assert.equal(await page.locator("svg[role='img']").first().isVisible(), true, `${width}: 장소 지도`);
     assert.equal(await noOverflow(page), true, `${width}: 장소 가로 스크롤`);
     if (width === 390 || width === 1440) await axe(page, `장소 ${width}`);
@@ -454,7 +457,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
     await stubWeather(context);
     const page = await context.newPage();
-    await open(page, "/places/"); { const mapBtn = page.locator(".pl3-map-btn").filter({ visible: true }); if (await mapBtn.count()) await mapBtn.click(); } // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
+    await open(page, "/places/"); await mapFirst(page); // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
     assert.equal(await page.locator(".sh-tabs").getByText("전체").count(), 0, "아래 탭에 전체 없음");
     // 손님: 프로필 동그라미 = 로그인. "나" 화면은 주소로 바로(회원은 프로필 한 번).
     assert.equal(await page.locator('.sh-top .sh-me[href="/login/"]').count(), 1, "손님 프로필 → 로그인");

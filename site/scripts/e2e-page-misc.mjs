@@ -6,6 +6,7 @@ import { chromium } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 import { premiumVisible } from "./site-routes.mjs";
+import { mapFirst } from "./lib/places-map.mjs";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_MISC_PORT ?? 4194);
@@ -23,7 +24,6 @@ function weatherFixture() {
   })));
   return { v: 1, provider: "kma", base: `${base}T05:00+09:00`, fetchedAt: Date.now(), grid: { nx: 60, ny: 127 }, hours };
 }
-async function mapFirst(page) { if (page.viewportSize().width < 768) { const b = page.locator(".pl3-map-btn"); await b.waitFor({ state: "visible" }); await b.click(); } } // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
 async function stubWeather(context) {
   await context.route(KMA_FILE, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(weatherFixture()) }));
 }
