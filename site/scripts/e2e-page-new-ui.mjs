@@ -9,6 +9,8 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 
+import { newUiOn } from "./site-routes.mjs";
+
 const { NEW_UI_FEED_ON } = await import("../lib/site.ts");
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_NEW_UI_PORT ?? 4196);
@@ -16,7 +18,7 @@ const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const LATE = /\/m\/js\/(?:late|wide|real)-/;
 const WAIT = /불러오는 중/, LOST = /인터넷 연결을 봐 주세요/;
 
-const server = externalBase ? null : await startStaticServer({ port });
+const server = externalBase ? null : await startStaticServer({ port, newUi: true });
 const browser = await (process.env.BROWSER === "webkit" ? webkit : chromium).launch();
 
 /** gate.mode: "hold" 붙잡음 · "fail" 못 받음 · "" 보통 */
@@ -81,7 +83,7 @@ await visit(390, 844, "", "fail", async ({ page, gate, text }) => {
   gate.mode = "";
   await page.locator('[data-a="lagain"]').click();
   await until(page, 'typeof LATE !== "undefined" && LATE.on === 1 && tab === "meet" && !cur().wait', "다시 누르면 모임이 열림");
-  assert.doesNotMatch(await text(), LOST);
+  assert.equal(await page.locator('[data-a="lagain"]').count(), 0, "못 받음 화면이 닫힘"); // 모임 자료(가짜 서버 없음)의 「인터넷 연결」 글과는 다른 것
 });
 
 await visit(1440, 900, "#train", "", async ({ page, text }) => {
@@ -100,6 +102,18 @@ for (const [width, height] of [[390, 844], [1440, 900]]) await visit(width, heig
     assert.doesNotMatch((await text()).replaceAll("스피드", ""), /피드/, `${hash}: 닫힌 피드`);
   }
 }, null);
+
+// 5) 스위치를 켠 빌드: 첫 화면 주소에 오면 새 화면으로, 깊은 주소와 로봄 앱 안은 그대로
+if (newUiOn) for (const [path, userAgent, want] of [["/", null, "/m/#today"], ["/races/", null, "/m/#race"], ["/meet/?utm_source=a", null, "/m/#meet"], ["/races/?region=x", null, "/races/?region=x"], ["/today/", "Mozilla/5.0 (Linux; Android 17) Chrome/140 Mobile RobomApp/1.0", "/today/"]]) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...(userAgent ? { userAgent } : {}) });
+  await context.route((url) => !baseUrl.includes(url.host), (route) => route.abort());
+  const page = await context.newPage();
+  await page.goto(`${baseUrl}${path}`, { waitUntil: "commit" });
+  await page.waitForTimeout(1500);
+  const at = new URL(page.url());
+  assert.equal(at.pathname + at.search + at.hash, want, `${path} 넘김`);
+  await context.close();
+}
 
 await browser.close();
 server?.close();

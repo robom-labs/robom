@@ -44,7 +44,8 @@ test("검색 로봇은 그대로, 앱 안 브라우저와 CUBOT 휴대폰은 사
   for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)", "Mozilla/5.0 (compatible; Daumoa/4.0)", "Mozilla/5.0 (compatible; bingbot/2.0)", "facebookexternalhit/1.1; kakaotalk-scrap/1.0"]) {
     assert.equal(both("/races/", ua), null, ua);
   }
-  for (const ua of [`${PHONE} KAKAOTALK 25.1.0`, `${PHONE} DaumApps/8.0`, "Mozilla/5.0 (Linux; Android 13; CUBOT P80) Chrome/120 Mobile", `${PHONE} RobomApp/1.0`]) assert.equal(both("/races/", ua), "/m/#race", ua);
+  for (const ua of [`${PHONE} KAKAOTALK 25.1.0`, `${PHONE} DaumApps/8.0`, "Mozilla/5.0 (Linux; Android 13; CUBOT P80) Chrome/120 Mobile", `${PHONE} RobomApp/2.0`]) assert.equal(both("/races/", ua), "/m/#race", ua);
+  assert.equal(both("/races/", `${PHONE} RobomApp/1.0`), null, "옛 로봄 앱(105판까지)은 옛 화면");
   assert.equal(byScript("/races/", PHONE, true), null, "시험용 붙잡기");
 });
 

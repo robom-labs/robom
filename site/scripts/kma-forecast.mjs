@@ -234,6 +234,7 @@ console.log(`kma-forecast: 중기예보 구역 ${MID_REGIONS.length}개 중 ${mi
 // 기온: 실패해도(승인이 안 됐어도) 배포와 비 확률은 그대로고, 화면은 기온 칸만 비운다.
 try {
   const landCalls = midCalls;
+  // 기상청 예보구역정보 구역목록(240715, 군위 2023-11-30 변경 반영) 가운데 중기기온이 나오는 구역. 특별시 · 광역시의 구는 그 시, 표에 없는 곳은 같은 시 · 도의 대표 도시.
   const table = JSON.parse(await readFile(resolve(root, "data/kma-temp-zones.json"), "utf8")).zones;
   const zones = Object.fromEntries(Object.entries(table).map(([key, [code]]) => [key, code]));
   const codes = [...new Set(Object.values(zones))];

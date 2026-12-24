@@ -11,7 +11,10 @@ const TYPES = {
   ".webmanifest": "application/manifest+json", ".woff2": "font/woff2",
 };
 
-export function startStaticServer({ port = 4193, root = resolve(fileURLToPath(new URL("..", import.meta.url)), "dist", "static") } = {}) {
+/** 새 화면으로 넘기는 스크립트(lib/new-ui NEW_UI_SCRIPT). 옛 화면 시험은 옛 화면을 봐야 하므로 뺀다. 넘김 자체는 e2e-page-new-ui 가 newUi: true 로 본다. */
+const NEW_UI_HOP = /<script>try\{\(function\(\)\{var l=location,p=l\.pathname,r=[\s\S]*?<\/script>/;
+
+export function startStaticServer({ port = 4193, newUi = false, root = resolve(fileURLToPath(new URL("..", import.meta.url)), "dist", "static") } = {}) {
   const server = createServer(async (request, response) => {
     const url = new URL(request.url ?? "/", "http://local");
     const path = normalize(decodeURIComponent(url.pathname));
@@ -22,7 +25,8 @@ export function startStaticServer({ port = 4193, root = resolve(fileURLToPath(ne
         if (!url.pathname.endsWith("/")) { response.writeHead(301, { location: `${url.pathname}/${url.search}` }); response.end(); return; }
         file = join(file, "index.html");
       }
-      const body = await readFile(file);
+      const raw = await readFile(file);
+      const body = !newUi && extname(file) === ".html" ? raw.toString("utf8").replace(NEW_UI_HOP, "") : raw;
       response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
       response.end(body);
     } catch {
