@@ -17,6 +17,11 @@ export const INSTALL_QR_SRC = "/install/qr/runningbom.svg";
  *  켠 날부터 1개월 안에 위치기반서비스사업 신고(OPS I3). 끄면 동네는 직접 고르기만 남는다. */
 export const WEB_LOCATE_ENABLED = true;
 
+/** 새 화면(/m/) 스위치 하나. 켜면 첫 화면 여덟 곳에 온 사람이 새 화면으로 넘어간다(규칙은 lib/new-ui). 끄면 옛 화면 그대로.
+ *  빌드 때 NEXT_PUBLIC_NEW_UI=on 또는 off 를 주면 그 값으로 굽는다(검수 · 시험용). 여는 날 아래 false 를 true 로 바꾼다. */
+const NEW_UI_DEFAULT: boolean = false;
+export const NEW_UI_ON: boolean = process.env.NEXT_PUBLIC_NEW_UI === "on" || (process.env.NEXT_PUBLIC_NEW_UI !== "off" && NEW_UI_DEFAULT);
+
 /**
  * ㉒(REVISION §65-3 가): 여는 단계 스위치 하나. 사이트는 정적 파일이라 빌드할 때 정해진다(서버 스위치를 읽고 그리면 옛 화면이 번쩍임).
  *   open   = 지금. 전부 무료 · 프리미엄 화면 · 값 · 버튼 · 칩 · 메뉴를 통째로 가림(지우지 않음).

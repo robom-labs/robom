@@ -7,7 +7,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { raceFeedXml } from "./race-feed.mjs";
-import { prerenderRoutes } from "./site-routes.mjs";
+import { newUiOn, newUiRoutes, prerenderRoutes } from "./site-routes.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const staticDir = resolve(root, "dist", "static");
@@ -38,6 +38,9 @@ function check(path, html) {
   if (/(?:href|src)="(?:https?:)?\/\/(?:localhost|127\.0\.0\.1)/.test(html)) throw new Error(`prerender sanity check failed for ${path}: 로컬 주소가 남음`);
   // 정적 배포(GitHub Pages)에는 워커가 없다 → 빌드 때 워커가 <head> 바로 뒤에 끼운 회원 넘김이 index.html 에 박혀 있어야 한다.
   if (path === "/" && !/^[\s\S]*?<head><script>try\{if\(location\.pathname==="\/"&&localStorage\.getItem\(/.test(html.slice(0, html.indexOf("<head>") + 80))) throw new Error("prerender sanity check failed for /: 회원 넘김 스크립트가 <head> 바로 뒤에 없음");
+  // 새 화면을 켠 빌드면 첫 화면 여덟 곳에 넘김 스크립트가 있어야 하고, 다른 쪽과 끈 빌드에는 없어야 한다.
+  const moves = html.includes('l.replace("/m/#"+t)');
+  if (moves !== (newUiOn && newUiRoutes.includes(path))) throw new Error(`prerender sanity check failed for ${path}: 새 화면 넘김 스크립트가 ${moves ? "있으면 안 됨" : "없음"}`);
 }
 
 for (const path of routes) {
@@ -105,6 +108,15 @@ const CLOUDFLARE_HEADERS = `/*
   Cross-Origin-Opener-Policy: same-origin-allow-popups
 
 /assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/m/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/m/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/m/data/*
   Cache-Control: public, max-age=31536000, immutable
 
 /fonts/*
