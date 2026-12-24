@@ -8,7 +8,7 @@ const store = (() => {
     return {};
   }
 })();
-const S = Object.assign({ th: "poster", favs: ["템포런", "롱런"], coach: "g", talk: 2, topics: ["자세", "호흡", "마음", "페이스"], races: [], going: [], garmin: false }, store);
+const S = Object.assign({ th: "poster", favs: [], coach: "g", talk: 2, topics: ["자세", "호흡", "마음", "페이스"], races: [], going: [], garmin: false }, store);
 if (S.v2 !== 1) {
   S.th = "poster";
   S.v2 = 1;

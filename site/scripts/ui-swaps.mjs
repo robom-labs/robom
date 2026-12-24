@@ -29,6 +29,7 @@ export const SWAPS = [
   // ── 날짜와 시각: 한국 시간
   { op: "let", file: "ui", name: "T0" },
   { op: "init", file: "ui", name: "T0", to: "kstDay()" },
+  { op: "text", file: "ui", from: 'favs: ["템포런", "롱런"]', to: "favs: []" }, // 즐겨찾기는 사람이 고른 것만
   { op: "init", file: "ui", name: "SIDE", to: "[]" },
   { op: "fn", file: "ui", name: "side", to: "{}" },
   { op: "drop", file: "ui", name: "A.side" },

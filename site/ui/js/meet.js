@@ -13,7 +13,7 @@ const jmof = (x) => {
 const bl = (i) => (S.blk || []).includes(+i) && i !== "me", mem = (x) => {
   const q = JM[jmof(x)], n = Math.max(1, x.c);
   if (x.w) return [-1, ...x.w];
-  if (q) return [...MT.joined[jmof(x)] ? [-1] : [], ...q.w];
+  if (q) return [-1, ...q.w];
   const o = [-1];
   for (const m of [...(MS[x.id] || []).map((z) => z[0]), 0, 1, 2, 3, 4, 5, 6]) if (typeof m === "number" && !o.includes(m) && o.length < Math.min(n, 8)) o.push(m);
   return o;

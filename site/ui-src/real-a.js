@@ -80,7 +80,12 @@ Object.assign(REAL, {
     const h = "#" + REAL.hash();
     if (location.hash !== h || !history.state) try { rep({ r: 1 }, "", h); } catch { /* 주소만 그대로 */ }
   };
-  addEventListener("popstate", (e) => (e.state ? back() : REAL.open(location.hash.slice(1))));
+  addEventListener("popstate", (e) => {
+    if (e.state) return back();
+    // 이 자리에도 표시를 남긴다. 안 남기면 뒤로 올 때마다 같은 화면을 다시 열어 갇힌다.
+    rep({ r: 1 }, "");
+    REAL.open(location.hash.slice(1));
+  });
 }
 
 // ── 날짜와 시각(한국) ──
