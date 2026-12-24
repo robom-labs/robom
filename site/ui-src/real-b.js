@@ -323,3 +323,34 @@ REAL.hooks.push(() => {
   (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => BX.more().catch(none));
 });
 }
+
+// ── 동작 그림 받기 ──
+// 움직이는 한 벌은 그 동작이 화면 안에 있을 때만 받는다. 멈춘 그림과 받는 동안은 한 장면짜리(still/).
+{
+  const draw = Mv.draw, im = {};
+  const one = (k) => (im[k] ??= (() => { const i = new Image(); i.decoding = "async"; i.onload = () => Mv.kick(); i.src = `still/${k}.webp`; return i; })());
+  const has = (i) => i && i.complete && i.naturalWidth;
+  const seen = (c) => { const r = c.getBoundingClientRect(); return r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth; };
+  /** 멈춘 한 장: 자리는 mvp.js 의 draw 와 같은 셈. */
+  const put = (c) => {
+    const o = c._m, i = one(o.k), d = Math.min(2, devicePixelRatio || 1), W = Math.round(c.clientWidth * d), H = Math.round(c.clientHeight * d);
+    if (!W || !H) return 0;
+    const w = i.naturalWidth, h = i.naturalHeight, id = has(i) ? `s${o.k}` : "";
+    if (o.f === id && c.width === W && c.height === H) return !!id;
+    o.f = id; c.width = W; c.height = H; // 크기를 넣으면 지워진다: 앞 동작의 그림이 새 이름 밑에 남지 않게
+    if (!id) return 0;
+    const g = c.getContext("2d"), z = Math.min(W / w, H / h) * 0.94, y = H - h * z;
+    if (o.fl) { g.translate(W, 0); g.scale(-1, 1); }
+    g.imageSmoothingQuality = "high";
+    g.drawImage(i, (W - w * z) / 2, y - y * (o.mid || c.clientHeight < 130 ? 0.5 : 0.12), w * z, h * z);
+    return 1;
+  };
+  Mv.draw = (c, t) => {
+    const o = c._m;
+    if (o.still) return put(c);
+    if (!has(Mv.im[o.k])) { if (seen(c)) Mv.load(o.k); return put(c), 0; }
+    // 따라 하기: 지금 것을 다 받은 뒤, 다음에 나올 다른 동작 하나만 미리.
+    if (c.id === "plc" && PL.st) { const n = PL.st.slice(PL.i + 1).map((s) => mvk(s.k)?.[0]).find((k) => k && k !== o.k); if (n) Mv.load(n); }
+    return draw(c, t);
+  };
+}

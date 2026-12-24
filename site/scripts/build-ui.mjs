@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { gzipSync } from "node:zlib";
 import { build, transform } from "esbuild";
+import sharp from "sharp";
 import ts from "typescript";
 import { writeUiData } from "./lib/ui-data.mjs";
 import { EVERY, FIRST_FIX, FIRST_JS, FIRST_MAY, FIRST_NAMES, LATE, LEFTOVER, MOVE_JS, SKIP_JS, STAGE_JS, SWAPS, WIDE_CSS, WIDE_JS } from "./ui-swaps.mjs";
@@ -93,8 +94,20 @@ function movesOnly(from) {
   return `const MOVES=${JSON.stringify(out)};\nconst Stage={mounts:new Set(),me:'m',FIT:{},palette:{},scan(){},kick(){},SHOE:${shoe[1]},rep:${rep[1]}};\n`;
 }
 
-const DIRS = ["mv", "mv2", "look", "face", "img", "snd"];
+const DIRS = ["mv", "mv2", "still", "look", "face", "img", "snd"];
 const stripCss = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n+/g, "\n").trim() + "\n";
+
+/** 멈춘 작은 그림에 쓸 한 장면(몸 크기로 자름). 움직이는 그림 한 벌은 0.2~0.5MB라 목록에서 다 받지 않게. 장면 고르기는 mvp.js 의 draw 와 같다. */
+async function still(sheet, [w, h, n, cols, loop]) {
+  const f = n < 2 ? 0 : Math.round((loop ? 0.35 : 1) * (n - 1)), left = (f % cols) * w, top = Math.floor(f / cols) * h;
+  const { data } = await sharp(sheet).extract({ left, top, width: w, height: h }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let [x0, y0, x1, y1] = [w, h, -1, -1];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < 0) throw new Error(`빈 그림: ${sheet}`);
+  x0 = Math.max(0, x0 - 4); y0 = Math.max(0, y0 - 4);
+  const width = Math.min(w - x0, x1 + 5 - x0), height = Math.min(h - y0, y1 + 5 - y0);
+  return sharp(sheet).extract({ left: left + x0, top: top + y0, width, height }).resize(320, 320, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+}
 
 async function importUi(from) {
   const html = read(join(from, "index.html"));
@@ -139,16 +152,22 @@ async function importUi(from) {
     ...readdirSync(join(from, "snd")).filter((f) => f.endsWith(".mp3")).map((f) => `snd/${f}`),
   ];
   for (const dir of DIRS) {
-    const want = new Set(files.filter((f) => f.startsWith(`${dir}/`)));
+    const want = new Set(dir === "still" ? Object.keys(clips).map((k) => `still/${k}.webp`) : files.filter((f) => f.startsWith(`${dir}/`)));
     if (existsSync(join(UI, dir))) for (const f of readdirSync(join(UI, dir))) if (!want.has(`${dir}/${f}`)) rmSync(join(UI, dir, f));
   }
+  const redo = new Set();
   let copied = 0;
   for (const f of files) {
     const bytes = readFileSync(join(from, f));
     const to = join(UI, f);
     if (existsSync(to) && readFileSync(to).equals(bytes)) continue;
     put(to, bytes);
+    redo.add(f);
     copied += 1;
+  }
+  for (const [k, clip] of Object.entries(clips)) {
+    const f = `${clip[5] ? "mv2" : "mv"}/${k}.webp`;
+    if (!lost.includes(k) && (redo.has(f) || !existsSync(join(UI, "still", `${k}.webp`)))) put(join(UI, "still", `${k}.webp`), await still(join(UI, f), clip));
   }
   console.log(`옮김: js ${names.length + 1} · css ${css.length} · 그림과 소리 ${files.length}(새로 ${copied})`);
 }

@@ -1,6 +1,7 @@
 // 새 화면(/m/)의 자료: 계획 저장(훈련 하나씩), 오늘 옮기기 주소, 거리 재기, 끝난 달리기 기록.
 //   node --experimental-strip-types --test tests/new-ui-data.test.mjs
 import assert from "node:assert/strict";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { register } from "node:module";
 import test from "node:test";
 
@@ -131,4 +132,12 @@ test("끝난 달리기: 1분 안쪽은 안 남기고, 길은 80점까지, 실내
   assert.equal(made.line.length, 80);
   assert.deepEqual([made.km, made.sec, made.splits.length, made.feeling, made.blockId], [5.21, 1822, 2, "right", "u1"]);
   assert.equal(R.runRecord({ date: DAY, km: 3, sec: 1200, path, indoor: true }).line, undefined);
+});
+
+test("동작 그림마다 목록에 쓸 한 장면이 있음", () => {
+  const ui = new URL("../ui/", import.meta.url), clips = new Function(`${readFileSync(new URL("js/mvs.js", ui), "utf8")};return MVS`)();
+  for (const [k, clip] of Object.entries(clips)) {
+    assert.ok(existsSync(new URL(`${clip[5] ? "mv2" : "mv"}/${k}.webp`, ui)), `${k} 움직이는 그림`);
+    assert.ok(statSync(new URL(`still/${k}.webp`, ui)).size < 40_000, `${k} 한 장면은 작게`);
+  }
 });
