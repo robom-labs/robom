@@ -99,6 +99,14 @@ jobs:
           KMA_OUT_DIR: dist/static/weather-data/kma
         # 절반 넘게 실패하면 멈춘다 → 이번 배포는 안 나가고 지난 배포(지난 예보)가 그대로 남는다(6시간 넘으면 화면이 "낡음" 표시).
         run: node --experimental-strip-types scripts/kma-forecast.mjs
+      # 미세먼지 · 초미세먼지(에어코리아)와 자외선(생활기상지수) → weather-data/air.json. 날씨와 따로: 실패해도 배포는 나가고 화면은 그 칸만 숨긴다.
+      - name: 대기질·자외선 받기(열쇠는 이 단계에만)
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+          AIR_OUT: dist/static/weather-data/air.json
+        run: node --experimental-strip-types scripts/air-forecast.mjs
       - name: 배포물 검사(비밀 글자·법률 문서 빈칸·로그인 켜짐)
         env:
           DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
@@ -226,6 +234,7 @@ jobs:
             node -e 'const d=JSON.parse(process.argv[1]||"{}"); if(!(d.grids>0) || !(Date.now()-d.generatedAt < 4*3600e3)) process.exit(1)' "${KMA_INDEX}" || ok=false
             # 중기예보(서울·인천·경기 11B00000)는 경고만: 없으면 대회 상세 4~10일 칸이 "대회 3일 전부터"로 물러난다(사이트는 정상).
             curl -fsS --max-time 25 "${BASE}weather-data/kma-mid/11B00000.json" | grep -q '"provider":"kma-mid"' || echo "::warning::기상청 중기예보 파일(kma-mid) 없음 — 4~10일 비 확률이 안 보임"
+            curl -fsS --max-time 25 "${BASE}weather-data/air.json" | grep -q '"stations":\[\[' || echo "::warning::대기질 파일(air.json)에 측정값 없음 — 미세먼지 칸이 안 보임"
             grep -q "<loc>https://robom.kr/races/</loc>" <<<"${SITEMAP}" || ok=false
             grep -q "<loc>https://robom.kr/races/${FIRST_RACE_ID}/</loc>" <<<"${SITEMAP}" || ok=false
 

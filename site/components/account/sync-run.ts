@@ -2,12 +2,12 @@
 // 같은 아이디로 이어 보기 돌리기(로그인 뒤에만 불러요 — components/account/AccountSync):
 // 화면을 열 때 · 다시 볼 때 · 이 기기에서 바꾼 뒤 잠깐 있다가 달력(runDaysSync)과 나머지(syncDocs)를 맞춰요.
 // 실패하면 조용히 기기 것 그대로 두고 다음에 다시 해요.
-import { runDaysSync } from "@/components/blocks/use-days-sync";
+import { daysSyncWriting, runDaysSync } from "@/components/blocks/use-days-sync";
 import { newBase, syncDocs, type DeviceState, type SyncBase } from "@/lib/account-sync/docs";
-import { DAYS_EVENT, DAYS_STORAGE_KEY, subscribeDays } from "@/lib/blocks/store";
-import { DAYS_SYNC_KEY } from "@/lib/blocks/sync";
+import { DAYS_EVENT, DAYS_STORAGE_KEY, readDays, subscribeDays } from "@/lib/blocks/store";
+import { changedLines, DAYS_SYNC_KEY, readSyncMeta, unsentGone } from "@/lib/blocks/sync";
 import type { LiveDb } from "@/lib/live/db";
-import { sameIdOn, setAccountSynced } from "@/lib/live/server-save";
+import { sameIdOn, setAccountSynced, setSyncPhase } from "@/lib/live/server-save";
 import { ME_STORAGE_KEY, readMe, saveMe, subscribeMe } from "@/lib/me-values";
 import { clearPlan, PLAN_EVENT, PLAN_STORAGE_KEY, readPlan, subscribePlan, writePlan } from "@/lib/plan-store/store";
 import { LOG_EVENT, LOG_STORAGE_KEY, readLog, subscribeLog, writeLog } from "@/lib/records/quick";
@@ -15,8 +15,10 @@ import { REST_STORAGE_KEY } from "@/lib/records/rest";
 import { readSettings, readSettingsRaw, saveSettings, subscribeSettings, TRAIN_WEEK_EVENT, TRAIN_WEEK_KEY } from "@/lib/train-week/settings";
 
 export const DOCS_SYNC_KEY = "robom:days-sync:docs:v1";
-const WAIT_MS = 2500;
-const FOCUS_MS = 15_000;
+/** 바꾸면 1초 안에 보내고, 화면을 보고 있는 동안은 1분마다 바뀐 것만 받아요. */
+const WAIT_MS = 800;
+const FOCUS_MS = 1500;
+const POLL_MS = 60_000;
 
 const read = (key: string) => { try { return window.localStorage.getItem(key); } catch { return null; } };
 const PARTS = [PLAN_STORAGE_KEY, ME_STORAGE_KEY, TRAIN_WEEK_KEY, LOG_STORAGE_KEY] as const;
@@ -42,6 +44,22 @@ function dropSomeoneElse() {
   saveMe({});
 }
 
+let runNow: (() => Promise<void>) | null = null;
+/** 지금 바로 맞추기(훈련 화면을 열 때). 켜져 있지 않으면 아무것도 안 해요. */
+export const syncNow = async () => { await runNow?.(); };
+/** 아직 계정에 못 보낸 계획 수(날과 지운 표시). */
+export function unsentCount(): number {
+  const [days, meta] = [readDays(), readSyncMeta()];
+  return changedLines(days, meta).length + unsentGone(days, meta).length;
+}
+/** 나가기 전에 먼저 보내기. 못 보내고 남은 수를 돌려줘요(0 이면 다 보냄). */
+export async function flushAccount(): Promise<number> {
+  await syncNow();
+  return unsentCount() + (dirtyDocs ? 1 : 0);
+}
+/** 프로그램 · 기록 · 설정 가운데 바꾼 것이 아직 안 갔나. */
+let dirtyDocs = false;
+
 export function startAccountSync(db: LiveDb, user: string): () => void {
   let stopped = false;
   let busy = false;
@@ -49,6 +67,8 @@ export function startAccountSync(db: LiveDb, user: string): () => void {
   let applying = false;
   let timer = 0;
   let last = 0;
+  let expired = false;
+  let dirty = false;
 
   /** 끝까지 맞췄으면 true. */
   async function docs(): Promise<boolean> {
@@ -58,7 +78,8 @@ export function startAccountSync(db: LiveDb, user: string): () => void {
     const me = readMe();
     const state: DeviceState = { program: readPlan(), race: me.race ?? null, settings: readSettingsRaw() ? readSettings() : null, runs: readLog() };
     const result = await syncDocs(db, state, base);
-    if (stopped || result.status === "guest") return false;
+    if (stopped) return false;
+    if (result.status === "guest") { expired = true; return false; }
     // 기다리는 동안 이 기기에서 바뀌었으면 쓰지 않고 한 번 더(바꾼 것이 지워지지 않게).
     if (look() !== before) { again = true; return false; }
     const { apply } = result;
@@ -75,11 +96,16 @@ export function startAccountSync(db: LiveDb, user: string): () => void {
     return result.status === "same" || result.status === "synced";
   }
 
-  async function run() {
+  let running: Promise<void> = Promise.resolve();
+  function run(): Promise<void> {
     window.clearTimeout(timer);
     timer = 0;
-    if (stopped) return;
-    if (busy) { again = true; return; }
+    if (stopped) return Promise.resolve();
+    if (busy) again = true;
+    else running = turn();
+    return running;
+  }
+  async function turn() {
     busy = true;
     last = Date.now();
     try {
@@ -87,27 +113,43 @@ export function startAccountSync(db: LiveDb, user: string): () => void {
       do {
         again = false;
         left -= 1;
+        expired = false;
+        const sending = dirty;
+        dirty = false;
         const done = sameIdOn() && await docs();
         const days = stopped ? "local" : await runDaysSync();
-        if (!stopped) setAccountSynced(done && (days === "synced" || days === "pulled"));
+        const all = done && (days === "synced" || days === "pulled");
+        if (stopped) return;
+        if (all && !dirty) dirtyDocs = false;
+        else if (!all) dirty = dirty || sending;
+        setAccountSynced(all);
+        if (!again) setSyncPhase(all ? (dirty ? "sending" : "idle") : expired || days === "guest" ? "login" : "offline");
       } while (again && left > 0 && !stopped);
-    } catch { if (!stopped) setAccountSynced(false); } finally { busy = false; }
+    } catch { if (!stopped) { setAccountSynced(false); setSyncPhase("offline"); } } finally { busy = false; }
   }
 
   const soon = () => {
-    if (stopped || applying) return;
+    if (stopped || applying || daysSyncWriting()) return;
     window.clearTimeout(timer);
+    dirty = true;
+    dirtyDocs = true;
+    setSyncPhase("sending");
     timer = window.setTimeout(() => void run(), WAIT_MS);
   };
+  const poll = window.setInterval(() => { if (document.visibilityState === "visible" && !busy) void run(); }, POLL_MS);
   const onVisible = () => { if (document.visibilityState === "visible" || timer) void run(); };
   const onFocus = () => { if (Date.now() - last > FOCUS_MS) void run(); };
   const offs = [subscribeDays(soon), subscribePlan(soon), subscribeMe(soon), subscribeSettings(soon), subscribeLog(soon)];
   document.addEventListener("visibilitychange", onVisible);
   window.addEventListener("focus", onFocus);
   window.addEventListener("online", onFocus);
+  runNow = run;
   void run();
   return () => {
     stopped = true;
+    if (runNow === run) runNow = null;
+    window.clearInterval(poll);
+    setSyncPhase("idle");
     window.clearTimeout(timer);
     offs.forEach((off) => off());
     document.removeEventListener("visibilitychange", onVisible);

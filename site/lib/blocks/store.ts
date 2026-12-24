@@ -1,6 +1,7 @@
 // 날짜별 블록 줄 기기 저장(⑱-16 · ⑱-18): 손님도 회원도 먼저 이 기기에 둬요. 계정 맞추기는 mergeLines 로 같은 모양을 합쳐요.
 // 고치는 함수는 모두 순수 함수(새 값을 돌려줌). 저장 · 알림은 writeDays · subscribeDays 만 해요.
 import { addDaysIso, dayNumber, weekSunday } from "../dates";
+import { dedupe, foldInto, mergeLine, outdatedProgram, programAt, revive, stampLines, twin, without } from "./stamp";
 import { BLOCK_KINDS, type Block, type BlockLine } from "./types";
 
 export const DAYS_STORAGE_KEY = "robom:days:v1";
@@ -88,7 +89,7 @@ const cloneBlock = (block: Block, taken: Set<string>): Block => {
 
 /** 줄들을 바꾼 새 Days(되돌리기에 바로 전 줄을 남김). 빈 줄은 지우고 지운 표시를 남겨요. */
 function commit(days: Days, lines: BlockLine[], what: EditKind, now: number): Days {
-  const kept = lines.filter((line) => line.blocks.length > 0);
+  const kept = stampLines(days.lines, lines, now).filter((line) => line.blocks.length > 0);
   const dropped = lines.filter((line) => line.blocks.length === 0).map((line) => ({ id: line.id, at: now }));
   const removed = days.lines.filter((line) => !lines.some((item) => item.id === line.id)).map((line) => ({ id: line.id, at: now }));
   const gone = [...days.gone, ...dropped, ...removed].slice(-GONE_KEEP);
@@ -236,9 +237,13 @@ export function useSaved(days: Days, savedId: string, target: Target, now: numbe
   return insertBlocks(days, saved.blocks, target, now, "use-saved", cloneBlock);
 }
 
-/** 되돌리기: 바로 전 줄로(한 번). 없으면 null. */
-export function undoDays(days: Days): Days | null {
+/** 되돌리기: 바로 전 줄로(한 번). 없으면 null. now 를 주면 되돌린 것도 "지금 고친 것"이라 다른 기기에도 이어져요. */
+export function undoDays(days: Days, now?: number): Days | null {
   if (!days.undo) return null;
+  if (now !== undefined) {
+    const back = days.undo.lines.map((line) => { const have = days.lines.find((item) => item.id === line.id); return have && have.updatedAt === line.updatedAt ? have : { ...line, updatedAt: now }; });
+    return { ...commit(days, back, "sync", now), undo: null };
+  }
   return { ...days, lines: days.undo.lines, gone: days.undo.gone, undo: null };
 }
 
@@ -246,37 +251,67 @@ export function undoDays(days: Days): Days | null {
 
 export type Mergeable = { lines: readonly BlockLine[]; gone?: readonly { id: string; at: number }[] };
 
+/** unsent: 아직 서버에 안 보낸 이 기기의 줄(이 줄의 완료 기록은 다른 기기가 그날을 비웠어도 남아요). */
+export type MergeOptions = { unsent?: (line: BlockLine) => boolean };
+
 /**
- * 두 기기 줄 합치기: 같은 줄은 updatedAt 나중 것이 남고, 지운 표시(gone)가 더 나중이면 지워져요.
- * lost = 진 쪽(되돌리기 후보). 하루 2줄을 넘으면 오래된 줄이 lost 로 가요.
+ * 두 기기 줄 합치기: 같은 줄은 훈련(블록)마다 나중에 고친 것이 남아요(stamp.ts). 지운 줄 표시(gone)가 더 나중이면 지워져요.
+ * lost = 내용이 밀린 쪽(되돌리기 후보). 하루 2줄을 넘으면 남는 줄에 옮겨 담고, 못 담는 옛 줄은 lost 로 가요.
  */
-export function mergeLines(local: Mergeable, remote: Mergeable) {
+export function mergeLines(local: Mergeable, remote: Mergeable, options: MergeOptions = {}) {
   const goneAt = new Map<string, number>();
   for (const item of [...(local.gone ?? []), ...(remote.gone ?? [])]) goneAt.set(item.id, Math.max(goneAt.get(item.id) ?? 0, item.at));
   const byId = new Map<string, BlockLine>();
+  const unsent = new Set(options.unsent ? local.lines.filter(options.unsent).map((line) => line.id) : []);
   const lost: BlockLine[] = [];
   for (const line of [...local.lines, ...remote.lines]) {
     const have = byId.get(line.id);
-    if (!have) byId.set(line.id, line);
-    else if (line.updatedAt > have.updatedAt) {
-      lost.push(have);
-      byId.set(line.id, line);
-    } else if (line !== have && JSON.stringify(line) !== JSON.stringify(have)) lost.push(line);
+    if (!have) { byId.set(line.id, line); continue; }
+    const merged = mergeLine(have, line);
+    lost.push(...merged.lost);
+    byId.set(line.id, merged.line);
   }
   let lines: BlockLine[] = [];
   for (const line of byId.values()) {
     const at = goneAt.get(line.id);
-    if (at !== undefined && at >= line.updatedAt) continue;
-    if (at !== undefined) goneAt.delete(line.id); // 지운 뒤에 다시 고친 줄은 살아요.
-    lines.push(line);
+    if (at === undefined) { lines.push(line); continue; }
+    const alive = revive(line, at, unsent.has(line.id));
+    if (!alive) continue;
+    goneAt.delete(line.id); // 지운 뒤에 다시 고친 줄은 살아요.
+    lines.push(alive);
   }
+  // 다른 기기에서 새 프로그램을 저장했으면, 그보다 먼저 만든 앞날의 프로그램 훈련은 빠져요(직접 담은 것 · 완료한 것은 그대로).
+  const [mineAt, otherAt] = [programAt(local.lines), programAt(remote.lines)];
+  const ts = Math.max(mineAt, otherAt);
+  if (mineAt !== otherAt) {
+    const newer = new Set((otherAt > mineAt ? remote : local).lines.flatMap((line) => line.blocks.map((block) => block.id)));
+    // 받은 쪽이 새 프로그램이면 아직 안 보낸 내 줄에서만 빼요(보낸 줄은 저쪽이 이미 보고 지웠어요).
+    lines = lines.map((line) => (otherAt > mineAt && options.unsent && !unsent.has(line.id) ? line : without(line, (block) => !newer.has(block.id) && outdatedProgram(block, line, ts), ts)));
+  }
+  lines = dedupe(lines);
+  // 두 기기가 같은 날 줄을 따로 만들었으면 한 줄로(id 가 앞선 줄에 모음).
+  for (const over of [...lines].sort((a, b) => (a.id < b.id ? 1 : -1))) {
+    const home = lines.filter((line) => line.id < over.id && twin(line, over)).sort((a, b) => (a.id < b.id ? -1 : 1))[0];
+    const folded = home && foldInto(home, over);
+    if (!folded) continue;
+    lines = lines.filter((line) => line !== over).map((line) => (line === home ? folded : line));
+    goneAt.set(over.id, over.updatedAt + 1);
+  }
+  for (const line of lines) if (!line.blocks.length) goneAt.set(line.id, line.updatedAt);
+  lines = lines.filter((line) => line.blocks.length);
   // 하루 2줄 · 시간대 겹침 정리.
   const dates = [...new Set(lines.map((line) => line.date))];
   for (const date of dates) {
     const day = lines.filter((line) => line.date === date).sort((a, b) => b.updatedAt - a.updatedAt);
     if (day.length <= 1) continue;
     const keep = day.slice(0, LINES_PER_DAY);
-    lost.push(...day.slice(LINES_PER_DAY));
+    for (const over of day.slice(LINES_PER_DAY)) {
+      const last = keep.length - 1;
+      const folded = foldInto(keep[last], over);
+      if (!folded) { lost.push(over); continue; }
+      keep[last] = folded;
+      goneAt.set(over.id, over.updatedAt + 1);
+    }
     const [newer, older] = keep;
     let fixed = keep;
     if (newer.slot === older.slot || newer.slot === null || older.slot === null) {
@@ -291,8 +326,8 @@ export function mergeLines(local: Mergeable, remote: Mergeable) {
 }
 
 /** 기기 Days 에 서버 줄을 합쳐요. 이 기기 것이 졌으면 되돌리기로 이 기기 모습을 남겨요. 내 루틴은 id 로 합침. */
-export function mergeDays(local: Days, remote: Mergeable & { mine?: readonly SavedDay[] }, now: number): { days: Days; lost: BlockLine[] } {
-  const merged = mergeLines(local, remote);
+export function mergeDays(local: Days, remote: Mergeable & { mine?: readonly SavedDay[] }, now: number, options: MergeOptions = {}): { days: Days; lost: BlockLine[] } {
+  const merged = mergeLines(local, remote, options);
   const mine = [...local.mine];
   for (const item of remote.mine ?? []) if (!mine.some((have) => have.id === item.id)) mine.push(item);
   mine.sort((a, b) => b.savedAt - a.savedAt);

@@ -1,0 +1,432 @@
+// 달리기(진짜 시계와 GPS) · 끝난 달리기 저장 · 내 기록 · 나 · 설정. 첫 화면 뒤에 받는다.
+// 화면 원본(ui/js)의 이름은 모든 파일이 나눠 쓰는 자리라 여기서도 그대로 부르고 다시 정한다.
+let B, X;
+const T = { trk: null, wake: null, last: 0, sec: -1, said: 0, still: 0, off: 0 };
+const hh = (sec) => `${Math.floor(sec / 3600) ? `${Math.floor(sec / 3600)}시간 ` : ""}${Math.floor((sec % 3600) / 60)}분`;
+const sum = (L, f) => L.reduce((s, x) => s + f(x), 0);
+const secOf = (x) => x[5].r.sec;
+
+// ── 시작하기 앞에 ──
+/** 위치 약관 동의(이 기기에 한 번)를 받고 시작한다. 앱 안이면 앱의 달리기로 넘긴다. */
+export function go(f, o) {
+  if (BX.app) return native(o);
+  const run = o ? 1 : lft().some((x) => x.k === "run");
+  if (!run || Run.ind || X.terms.has()) return f();
+  sheet(`<div class="p"><h2 class="h2">달린 거리를 재려면 위치가 필요해요</h2><p class="mut b">위치는 이 기기에서만 써요</p><p class="s14" style="margin-top:10px"><a href="/terms/location/" target="_blank" rel="noopener" style="text-decoration:underline">위치기반서비스 이용약관</a></p><button class="btn go" style="margin-top:16px" ${a("bterm", 1)}>내 위치 쓰기</button><button class="btn gh" style="margin-top:10px" ${a("bterm", 0)}>실내로 달리기</button></div>`);
+  A.bterm = (y) => {
+    if (+y) X.terms.accept();
+    else Run.ind = 1;
+    closeSheet();
+    f();
+  };
+}
+
+// ── 앱의 달리기 ──
+let SENT = [];
+const wcq = (k, fast) => ({ u: "", k: k === "w" ? "warm" : "cool", n: WK[k], m: WC[k + "m"], km: 0, segs: [], mv: wseq(k, WC[k + "m"], fast, WC[k + "s"]).map((x) => ({ k: x.k, reps: 0, sec: x.s })), rd: 1 });
+const runq = (o) => {
+  const G = o.g && o.g.length > 1 ? o.g : null, L = LIB.find((x) => x.n === o.n), m = G ? G[2] || Math.round((G[1] * pc("e")[0]) / 60) : o.m || (o.n === FREE_ ? 0 : L?.m || 40);
+  const S0 = o.n === FREE_ ? (m ? [{ c: "e", m, n: "편하게" }] : []) : segs(o.n, m);
+  return { u: o.u || "", k: "run", n: o.n, m, km: (G && G[1]) || L?.km || 0, segs: S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: s.n })), mv: [], rd: 1 };
+};
+const strq = (x) => {
+  const s = SET(x.id), q = s.q || [];
+  return { u: x.u, k: "str", n: x.n, id: x.id, m: x.m, km: 0, segs: [], mv: (x.mv || s.mv).filter((k) => MOVES[k]).map((k) => { const v = q.find((z) => z.k === k)?.v || sbase(k), h = MOVES[k].hold; return { k, reps: h ? 0 : v, sec: h ? v : 0 }; }), rd: x.rd || SRD(x.id) };
+};
+function native(o) {
+  const L = o ? [runq(o)] : lft().map((x) => (x.k === "run" ? runq({ n: x.id, m: x.m, u: x.u }) : strq(x))), sm = o ? null : qsm();
+  if (!L.length) return;
+  closeSheet();
+  if (won("w", sm)) L.unshift(wcq("w", L[0].k === "run" && L[0].n !== FREE_ && wfast(L[0].n)));
+  if (won("c", sm)) L.push(wcq("c", 0));
+  SENT = L;
+  BX.post({ t: "start", items: L, ind: !!Run.ind, crs: (o && COURSES[o.crs]?.i) || null, voice: { k: S.coach, talk: S.talk } });
+}
+/** 앱에서 끝낸 것: 계획에 완료로, 기록에 저장. 같은 달리기가 앱 기록함으로 먼저 왔으면 두 번 적지 않는다. */
+export function done(L) {
+  let n = 0;
+  for (const x of L.slice(0, 20)) {
+    if (!x || (x.k !== "run" && x.k !== "str") || !(x.sec >= 60 && x.sec <= 86400)) continue;
+    const s = SENT.find((q) => q.k === x.k && q.u === (x.u || "")), f = x.u && Plan.find(x.u), id = f ? f[2].id : s ? s.id || s.n : x.k === "run" ? FREE_ : "";
+    if (!id) continue;
+    const m = Math.max(1, Math.round(x.sec / 60)), z = dlog(x.k, id, m, x.u), fl = typeof x.feel === "number" ? x.feel : { easy: 0, right: 1, hard: 2 }[x.feel];
+    if (fl >= 0 && fl <= 2) z.fl = fl;
+    n++;
+    if (x.k === "str") { strec(z.u, x.sec, SET(id).mv.length, z.rd || SRD(id)); continue; }
+    const km = Number(x.km) || 0, path = Array.isArray(x.path) ? x.path.filter((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]) : [], sp = Array.isArray(x.splits) ? x.splits.map((v) => (typeof v === "number" ? v : v?.sec)).filter(Number.isFinite) : [];
+    const old = B.log.read().find((r) => r.date === TODAY && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05);
+    if (old) B.log.patch(old.id, { blockId: z.u });
+    else X.saveRun({ date: TODAY, km, sec: x.sec, path, splits: sp, blockId: z.u, feel: fl });
+  }
+  if (!n) return;
+  Plan.save();
+  re();
+  toast("저장했어요");
+}
+const strec = (u, sec, moves, sets) => {
+  if (sec >= 60 && !B.log.read().some((r) => r.blockId === u)) X.addRun({ date: TODAY, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, ...(u ? { blockId: u } : {}) });
+};
+/** 휴대폰 화면에서 끝낸 근력도 기록에. */
+const keep = () => {
+  for (const o of QU.log) if (o.k === "str" && !o._b) {
+    o._b = 1;
+    const f = o.u && Plan.find(o.u);
+    if (o.c && o.s >= 60) strec(o.u, o.s, o.c, (f && f[2].rd) || SRD(o.id));
+  }
+};
+
+// ── 달리는 중 ──
+const awake = async (on) => {
+  try {
+    if (on && SW.keep && !T.wake && document.visibilityState === "visible") {
+      T.wake = await navigator.wakeLock?.request("screen");
+      T.wake?.addEventListener("release", () => { T.wake = null; });
+    } else if (!on) { await T.wake?.release(); T.wake = null; }
+  } catch { /* 이 브라우저는 못 켜 둠 */ }
+};
+const talk = (t) => {
+  try {
+    if (Snd.cur || !window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "ko-KR";
+    speechSynthesis.speak(u);
+  } catch { /* 소리 없음 */ }
+};
+const GPS = { ok: "", wait: "GPS 찾는 중", weak: "GPS 약함", denied: "위치 꺼짐", none: "GPS 없음" };
+const blind = () => Run.ind || !T.trk || T.trk.state === "denied" || T.trk.state === "none";
+const goal = () => (Run.o.g && Run.o.g[1]) || (!blind() && LIB.find((x) => x.n === Run.o.n)?.km) || 0;
+/** 거리로 끝나는 달리기: 남은 거리에 맞춰 길이를 다시 잡는다. */
+const fit = () => {
+  const G = goal();
+  if (!G || Run.km < 0.1) return;
+  const last = Run.sg.at(-1), before = (sum(Run.sg, (s) => s.m) - last.m) * 60;
+  Run.T = Math.max(Run.e + 1, (Run.e * G) / Run.km, before + 6);
+  last.m = (Run.T - before) / 60;
+};
+const draft = (o) => { if (o) S.rdr = o; else delete S.rdr; save(); };
+
+function tick() {
+  if (!$("#lv")) { clearInterval(Run.iv); return; }
+  const t = Date.now(), d = Math.max(0, (t - T.last) / 1000), k = T.trk;
+  T.last = t;
+  if (Run.cd > 0) {
+    if (Run.p) return;
+    T.cd += d;
+    if (T.cd >= 1) { T.cd = 0; Run.cd--; if (!Run.cd) Run.speak(); live(); }
+    return;
+  }
+  if (Run.p) return;
+  if (T.still) {
+    if (!k.moving) return;
+    T.still = 0;
+    k.resume();
+    live();
+  }
+  Run.e += d;
+  Run.lt += d;
+  if (k && !Run.ind) {
+    Run.km = T.km0 + k.km;
+    if (SW.auto && Run.e > 20 && k.still() >= 12) {
+      T.still = 1;
+      Run.e = Math.max(1, Run.e - 10);
+      k.pause();
+      return live();
+    }
+    const n = Math.floor(Run.km);
+    if (n > T.said) {
+      T.said = n;
+      if (SW.buz) navigator.vibrate?.(300);
+      const p = Math.round(Run.e / Run.km);
+      talk(`${n}킬로미터. 1킬로미터에 ${Math.floor(p / 60)}분 ${p % 60}초`);
+    }
+  }
+  const G = goal();
+  if (G) fit();
+  if (G ? Run.km >= G : Run.e >= Run.T && !Run.o.free) return A.rend();
+  const s = Math.floor(Run.e);
+  if (s === T.sec) return;
+  T.sec = s;
+  if (s >= T.dr) { T.dr = s + 10; draft({ d: TODAY, o: { n: Run.o.n, m: Run.o.m, u: Run.o.u, g: Run.o.g }, e: Math.round(Run.e), km: Run.km, sp: Run._sp || [], ind: Run.ind ? 1 : 0, at: T.t0 }); }
+  if (Run.hold || PD) return;
+  if (!Snd.cur && Run.lt > (S.talk === 2 ? 9 : 60)) Run.speak();
+  else live();
+}
+function startLive() {
+  clearInterval(Run.iv);
+  if (T.o !== Run.o) {
+    T.o = Run.o;
+    T.trk?.stop();
+    T.trk = null;
+    Object.assign(T, { t0: Date.now(), cd: 0, still: 0, said: 0, km0: 0, sec: -1, off: 0, dr: 60 });
+    if (BX.back) {
+      Object.assign(Run, { e: BX.back.e, km: BX.back.km, _so: Run.o, _sp: BX.back.sp || [] });
+      Object.assign(T, { km0: BX.back.km, said: Math.floor(BX.back.km), t0: BX.back.at });
+      BX.back = null;
+    }
+    if (!Run.ind) {
+      T.trk = X.gps(() => {
+        if (T.trk?.state === "denied" && !T.off) { T.off = 1; toast("위치가 꺼져 있어서 시간만 재요"); }
+      });
+      T.trk.start();
+    }
+  }
+  T.last = Date.now();
+  Run.speak = () => {
+    Run.line = lineAt();
+    Run.li++;
+    Run.lt = 0;
+    if (S.talk > 0 || Run.li === 1) Snd.play(vsay(Run.line)[0], () => live());
+    live();
+  };
+  awake(1);
+  live();
+  Run.iv = setInterval(tick, 250);
+}
+const liveView = (f) => () => {
+  f();
+  const two = $("#lv .lv2");
+  if (two && two.children.length < 2) two.style.gridTemplateColumns = "1fr";
+  const e = $("#lv .lv2 .n") || $$("#lv .row.p b .n")[1], p = T.trk && !T.still ? T.trk.pace() : 0;
+  if (e) e.textContent = p ? mmss(Math.min(5999, p)) : "-";
+  const g = $("#lv .row .nw");
+  if (!Run.cd && g && T.trk) {
+    const t = T.still ? "멈춰 있어요" : GPS[T.trk.state];
+    if (t) { g.textContent = t; g.parentElement.style.color = "var(--act)"; }
+  }
+  if (blind() && !Run.cd) { const v = $("#lv .lvn"); if (v) v.innerHTML = ""; }
+};
+const pathMap = () => {
+  const P = T.trk?.path || [];
+  return P.length > 1 ? `<div style="position:absolute;inset:14px">${rline(P, "var(--act)", 6)}</div>` : `<div style="position:absolute;inset:0;display:grid;place-items:center"><b class="mut">길이 여기에 그려져요</b></div>`;
+};
+
+// ── 끝 ──
+const ended = (f) => () => {
+  T.trk?.stop();
+  awake(0);
+  draft(null);
+  const run = { date: TODAY, km: Run.km, sec: Run.e, path: T.km0 ? [] : [...(T.trk?.path || [])], splits: (Run._sp || []).slice(), startAt: T.t0, elapsedSec: (Date.now() - T.t0) / 1000, indoor: !!Run.ind };
+  Run.path = run.path;
+  Run.rid = null;
+  const u0 = Run.lu;
+  Run.lu = null;
+  f();
+  if (run.sec >= 60) {
+    const r = X.saveRun({ ...run, blockId: Run.lu || undefined });
+    Run.rid = r?.id || null;
+    if (!r) toast("저장하지 못했어요. 저장 공간을 봐 주세요");
+    else if (cur().n === "rdone") re();
+  } else Run.lu = u0;
+};
+const stat = (L) => `<div class="row" style="margin-top:20px">${L.map(([k, v]) => `<div class="f1"><span class="s14 mut b">${k}</span><div class="n" style="font-size:34px">${v}</div></div>`).join("")}</div>`;
+const rdoneView = () => {
+  const P = Run.path || [], c = COURSES[Run.o && Run.o.crs], ph = c && c.ph, short = Run.e < 60, no = Run.km < 0.02, dark = P.length > 1 || ph;
+  return `<div style="position:relative;height:${no ? "40%" : "52%"};margin-top:calc(-1*var(--tp));overflow:hidden;background:${dark ? "#141c2b" : "var(--sf)"}"><button class="ib" aria-label="뒤로" style="position:absolute;left:6px;top:calc(var(--tp) - 4px);z-index:3;color:${dark ? "#fff" : "var(--ink)"}" ${a("back")}>${ic("back", 24)}</button>${dark ? `${ph ? `<img src="${ph}" alt="" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,20,.05),rgba(8,12,20,.66))"></div>` : ""}${P.length > 1 ? `<div class="rdl">${rline(P, "#fff")}</div>` : ""}` : `<div style="position:absolute;inset:40px 0 ${no ? 10 : 90}px">${m3("run", "", { live: 1 })}</div>`}${no ? "" : `<div style="position:absolute;left:24px;bottom:20px;color:${dark ? "#fff" : "var(--ink)"}"><span class="n" style="font-size:96px">${Run.km.toFixed(2)}</span><b class="s20"> km</b></div>`}</div><div class="p">${stat([["시간", mmss(Math.floor(Run.e))], ...(no ? [] : [["1km", mmss(Run.e / Run.km)]])])}${short ? '<p class="b mut" style="margin-top:14px">1분이 안 돼서 기록에는 안 남아요</p>' : `${no && Run.rid ? `<label class="row" style="margin-top:18px;background:var(--sf);border-radius:16px;padding:0 16px"><b class="f1">달린 거리</b><input id="rkm" inputmode="decimal" maxlength="5" placeholder="0.0" aria-label="달린 거리 km" style="height:56px;width:90px;text-align:right;font-weight:800;font-size:22px"><b>km</b></label>` : ""}${qask()}${feels()}`}</div><div class="fix">${short ? `<button class="btn" ${a("back")}>닫기</button>` : `${!no && BX.feedOk ? `<button class="btn gh" ${a("torec")}>피드에 올리기</button>` : ""}<button class="btn" ${a("rsv")}>저장</button>`}</div>`;
+};
+/** 러닝머신에 나온 거리 적기. */
+const treadmill = () => {
+  const e = $("#rkm"), v = e && parseFloat(e.value.replace(",", "."));
+  if (!e || !Run.rid) return;
+  if (v > 0 && v <= 100) B.log.patch(Run.rid, { km: Math.round(v * 100) / 100 });
+};
+/** 끊긴 달리기(창이 닫힘). */
+const unfinished = () => {
+  const r = S.rdr;
+  if (!r || !r.o || !(r.e >= 60)) return r && draft(null);
+  if (KIND !== "phone") return;
+  sheet(`<div class="p" style="text-align:center"><h2 class="h2">끝내지 못한 달리기</h2><div class="n" style="font-size:64px">${mmss(r.e)}</div>${r.km > 0.02 ? `<div class="b mut">${(+r.km).toFixed(2)}km</div>` : ""}<button class="btn go" style="margin-top:18px" ${a("bres", 1)}>이어서</button><button class="btn gh" style="margin-top:10px" ${a("bres", 0)}>여기까지 저장</button></div>`);
+  A.bres = (y) => {
+    closeSheet();
+    draft(null);
+    if (+y && r.d === TODAY) {
+      Run.ind = r.ind;
+      BX.back = r;
+      return go(() => _bg(r.o), r.o);
+    }
+    const m = Math.max(1, Math.round(r.e / 60)), f = r.o.u && Plan.find(r.o.u);
+    let z = f && !f[2].done ? f[2] : null;
+    if (z && f[0] === r.d) Object.assign(z, { done: 1, did: m });
+    else { z = Plan.mk("run", r.o.n, m); z.done = 1; (Plan.d[r.d] = Plan.d[r.d] || []).push(z); }
+    Plan.save();
+    X.saveRun({ date: r.d, km: r.km, sec: r.e, splits: r.sp, startAt: r.at, blockId: z.u, indoor: true });
+    re();
+    toast("저장했어요");
+  };
+};
+
+// ── 기록 ──
+const ymd = (x) => x[5].dt, ym = (k) => k.slice(0, 7);
+const months = (n) => { const o = []; for (let i = n - 1; i >= 0; i--) o.push(iso(new Date(T0.getFullYear(), T0.getMonth() - i, 1)).slice(0, 7)); return o; };
+const kmIn = (m) => sum(RC, (x) => (ym(ymd(x)) === m ? x[2] : 0));
+const none = (t, b = "") => `<div style="text-align:center;padding:44px 0"><p class="b mut">${t}</p>${b}</div>`;
+const recView = () => {
+  const M = months(6), V = M.map(kmIn), mx = Math.max(1, ...V), now = RC.filter((x) => ym(ymd(x)) === M[5]), BR = bestRec();
+  const tile = (x) => {
+    const c = rcc(x);
+    return `<button ${a("go", "recd", JSON.stringify({ i: RC.indexOf(x) }))} aria-label="${rcd(x)} ${x[1]}"><b class="s13 mut">${rcd(x)} ${WD[recDay(x).getDay()]}</b><span class="rl">${c ? rline(rcp(x), "var(--ac)", 4) : `<span style="display:grid;place-items:center;height:100%;color:var(--ac)">${ic2("shoe", 46)}</span>`}</span>${x[2] ? `<span class="nw"><span class="n" style="font-size:26px">${x[2]}</span><b class="s13"> km</b></span>` : `<span class="nw"><span class="n" style="font-size:26px">${x[3]}</span></span>`}<b class="s13 el mut" style="display:block">${x[1]}</b></button>`;
+  };
+  if (!RC.length) return `${top_("기록")}${none("아직 달린 기록이 없어요")}`;
+  return `${top_("기록")}<div class="p"><b class="mut">이번 달</b><div class="row" style="align-items:flex-end;gap:8px"><span class="n" style="font-size:104px">${V[5].toFixed(V[5] && V[5] < 10 ? 1 : 0)}</span><b class="s20" style="padding-bottom:12px">km</b></div><p class="b mut">${now.length}번, ${hh(sum(now, secOf))}</p>
+<div class="row" style="align-items:flex-end;gap:8px;height:120px;margin-top:22px" role="img" aria-label="달마다 달린 거리">${V.map((v, i) => `<span class="f1" style="display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center"><b class="n" style="font-size:18px">${v.toFixed(0)}</b><i style="display:block;border-radius:6px;height:${Math.max(2, (v / mx) * 74).toFixed(0)}px;background:${i === 5 ? "var(--act)" : "var(--x)"}"></i><small class="b mut">${+M[i].slice(5)}월</small></span>`).join("")}</div>
+${BR.length ? `<div class="sec"><h2>최고 기록</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${BR.map(([n, v]) => `<div style="background:var(--sf);border-radius:min(16px,var(--r));padding:12px"><b class="s14 mut">${n}</b><div class="n" style="font-size:26px">${v}</div></div>`).join("")}</div></div>` : ""}<div class="sec"><h2>달린 길</h2></div></div><div class="rcg">${RC.slice(0, BX.rmax || 60).map(tile).join("")}</div>${RC.length > (BX.rmax || 60) ? `<div class="p" style="margin-top:14px"><button class="btn gh" ${a("bmr")}>더 보기</button></div>` : ""}<div style="height:30px"></div>`;
+};
+const recdView = (f) => ({ i }) => {
+  const x = RC[i];
+  if (!x) return `${top_("기록")}${none("없는 기록이에요")}`;
+  const r = x[5].r, it = r.blockId && Plan.find(r.blockId), far = !r.line && !r.splits?.length && r.from === "timer" && RB.saveState !== "local";
+  let h = f({ i }).replace(/<div class="f1"><span class="s14 mut b">칼로리<\/span>[\s\S]*?<\/div><\/div>/, it && it[2].m ? `<div class="f1"><span class="s14 mut b">계획</span><div class="n" style="font-size:32px">${mmss(it[2].m * 60)}</div></div>` : "");
+  h = h.replace(/<div class="fix">[\s\S]*$/, `<div class="fix"><button class="btn gh" ${a("brm", r.id)}>지우기</button>${BX.feedOk && x[2] ? `<button class="btn" ${a("torec")}>피드에 올리기</button>` : ""}</div>`);
+  // 달린 길은 모양만 그린다. 바깥 지도에 내 길의 자리를 보내지 않는다.
+  if (r.line?.length > 1) h = h.replace(/(<div style="position:relative;height:270px[^>]*>)[\s\S]*?(<\/div>)?<div class="p"><h1/, `$1<div style="position:absolute;inset:26px 0">${rline(r.line, "var(--act)", 6)}</div></div><div class="p"><h1`);
+  if (!x[2]) h = h.replace(/<div class="row" style="align-items:flex-end;gap:8px"><span class="n" style="font-size:92px">0<\/span><b[^>]*>km<\/b><\/div>/, "").replace(/<div class="f1"><span class="s14 mut b">1km 평균<\/span>[\s\S]*?<\/div><\/div>/, "");
+  return far ? h.replace('<div style="height:100px">', '<p class="p b mut" style="margin-top:18px">길과 1km마다는 휴대폰에서 보기</p><div style="height:100px">') : h;
+};
+const csv = () => {
+  const q = (v) => (/[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v), L = [["날짜", "이름", "거리(km)", "시간(초)"], ...RC.map((x) => [ymd(x), x[1], x[2], secOf(x)])];
+  if (!RC.length) return toast("아직 기록이 없어요");
+  const u = URL.createObjectURL(new Blob(["\ufeff" + L.map((r) => r.map(q).join(",")).join("\n")], { type: "text/csv;charset=utf-8" }));
+  Object.assign(document.createElement("a"), { href: u, download: "robom-record.csv" }).click();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+};
+
+// ── 나 ──
+const SAVE = { synced: "내 휴대폰에도 있음", sending: "보내는 중", offline: "이어지면 보냄", local: "이 기기에 저장됨" };
+const mine = () => (PR.now ? `${DN[PR.dist]} ${mmss(PR.now)}` : PR.on ? `${DN[PR.dist]} 준비 중` : SAVE[RB.saveState]);
+const member = () => BX.who.status === "member";
+const meView = () => {
+  const r = RL().filter((x) => S.races.includes(x.n))[0], km = kmIn(TODAY.slice(0, 7)), g = (...L) => `<div class="sgp">${L.filter(Boolean).join("")}</div>`;
+  return `${top_("나")}<button class="row p" style="width:100%;gap:16px;margin-top:4px" ${a("prof")}>${fav_("me", 76, ME.n)}<span class="f1"><b class="d d28">${ME.n}</b><br><span class="b mut">${mine()}</span></span><b class="s14" style="color:var(--act)">고치기</b></button>
+<button class="row sb" style="margin:18px 20px 0;width:calc(100% - 40px);background:var(--go);color:var(--ongo);border-radius:var(--r);padding:13px 20px" ${a("go", "rec")}><span><b class="s14">이번 달</b><br><span class="n" style="font-size:54px">${km.toFixed(km && km < 10 ? 1 : 0)}</span><b> km</b></span><span class="row b" style="gap:4px">내 기록${ic("right", 18)}</span></button>
+<div class="p">${logRow() ? g(logRow()) : ""}${g(li2("flag", "내 대회", r ? `D-${diff(r.d)}` : "", a("go", "myrace")), BX.app && li2("watch", "시계와 앱 연결", "", a("go", "conn")))}${g(li2("voice", "코치 목소리", vo().n, a("go", "coach")), li2("run", "달릴 때", "", a("st", "rset")), BX.app && li2("bell", "알림", "", a("bnoti")))}${g(li2("theme", "화면 테마", TH.find((x) => x[0] === S.th)[1], a("go", "theme")), li2("body", "사진 모델", S.who === "m" ? "남자" : "여자", a("st", "who")), li2("shirt", "옷 브랜드", BRD.find((b) => b[0] === (S.br || "nike"))[1], a("st", "brd")))}${g(li2("doc", "도움말과 약관", "", a("st", "priv")))}</div>`;
+};
+const logRow = () => (BX.who.status === "guest" ? li2("lock", "로그인", "", a("blog")) : BX.who.status === "signup" ? li2("lock", "가입 이어 하기", "", a("blog")) : B.auth.needsLogin() ? li2("lock", "다시 로그인", "", a("blog")) : "");
+const wideMe = (f) => () => {
+  const row = logRow() && `<button ${a("blog")}>${ic2("lock", 24)}<b class="f1">${/<b class="f1">([^<]*)/.exec(logRow())[1]}</b></button>`;
+  let h = f().replace(/(<b class="d d24">[^<]*<\/b><span class="mut b">)[^<]*/, (_, p) => p + mine());
+  h = h.replace(/<button class="[^"]*" data-w="sub\|conn">[\s\S]*?<\/button>/, "").replace(/<button class="[^"]*" data-a="st\|noti">[\s\S]*?<\/button>/, "");
+  if (row) h = h.replace(/(<button class="[^"]*" data-w="sub\|rec">)/, `${row}$1`);
+  if (!RC.length) h = h.replace(/<h2 class="h2">달린 길<\/h2><div class="wmr_"><\/div>/, none("아직 달린 기록이 없어요"));
+  return h.replace(/<b class="n">0<\/b><small>/g, '<b class="n">-</b><small>');
+};
+
+const row = (n, act) => `<button class="li" style="min-height:50px;padding:4px 0" ${act}><b class="f1">${n}</b><span class="mut">${ic("right", 18)}</span></button>`;
+const privView = () => ["도움말과 약관", [["도움말", "물어보기", "내 기록 내려받기"], ["이용약관", "개인정보 처리방침", "위치기반서비스 약관", "오픈소스 라이선스"], BX.who.id ? ["로그아웃", "탈퇴하기"] : []].filter((L) => L.length).map((L) => `<div class="sgp">${L.map((n) => row(n, a("pv", n))).join("")}</div>`).join("")];
+const ask = (t, p, L) => dlg(`<b class="s20">${t}</b>${p ? `<p class="mut" style="margin-top:6px">${p}</p>` : ""}<div class="row" style="margin-top:20px">${L.map(([n, act], i) => `<button class="btn ${i ? "" : "gh"}" ${act}>${n}</button>`).join("")}</div>`);
+const logout = async (force) => {
+  closeSheet();
+  if (!force) {
+    const n = await B.auth.flush().catch(() => 1);
+    if (n > 0) return ask(`보내지 못한 것 ${n}개`, "지금 로그아웃하면 이 기기에서 지워져요", [["그대로 있기", a("close")], ["로그아웃", a("pv2", "로그아웃", 1)]]);
+  }
+  if (BX.app) BX.post({ t: "logout" });
+  await B.auth.out();
+  location.replace("/m/");
+  location.reload();
+};
+const pic = () => {
+  const i = Object.assign(document.createElement("input"), { type: "file", accept: "image/*" });
+  i.onchange = async () => {
+    const u = i.files[0] && (await X.pickPhoto(i.files[0]));
+    if (!u) return i.files[0] && toast("이 사진은 못 써요. 다른 사진을 골라 주세요");
+    BX.pic = u;
+    const n = $("#mn")?.value;
+    re();
+    A.prof();
+    if (n != null && $("#mn")) $("#mn").value = n;
+  };
+  i.click();
+};
+const rename = async (n) => {
+  if (n === ME.n || !n) return true;
+  if (!member()) {
+    S.nm = BX.safe(n).slice(0, 10);
+    ME.n = S.nm || "나";
+    save();
+    return true;
+  }
+  const live = await (await B.live()).openLive({ id: BX.who.id, nickname: BX.who.nickname, region: BX.who.region });
+  if (!live) { toast("지금은 바꿀 수 없어요"); return false; }
+  const c = await live.nickname.check(n);
+  if (!c.ok) { toast(BX.safe(c.text)); return false; }
+  const r = await live.nickname.change(n);
+  if (!r.ok) { toast(BX.safe(r.text)); return false; }
+  BX.who.nickname = r.data;
+  ME.n = BX.safe(r.data);
+  return true;
+};
+
+export function start(b, x) {
+  B = b;
+  X = x;
+  bestRec = () => X.bests().map((r) => [{ "1K": "1km", "5K": "5km", "10K": "10km", 풀: "풀코스" }[r.label] || r.label, mmss(r.sec)]);
+  rlog = () => {};
+  // 달리기
+  Mn.live = startLive;
+  live = liveView(live);
+  liveMap = pathMap;
+  A.rend = ended(A.rend);
+  A.rpause = ((f) => () => { T.trk?.pause(); T.still = 0; f(); })(A.rpause);
+  A.rres = ((f) => () => { T.trk?.resume(); T.last = Date.now(); f(); })(A.rres);
+  R.rdone = rdoneView;
+  A.rsv = ((f) => () => { treadmill(); f(); })(A.rsv);
+  for (const k of ["qnext", "qdone"]) R[k] = ((f) => (p) => f(p).replace(/(>)0\.00km, /g, "$1"))(R[k]);
+  pfeel = ((f) => (v) => {
+    f(v);
+    const u = QU.log.at(-1)?.u, r = u && B.log.read().find((q) => q.blockId === u);
+    if (r) X.feel(r.id, v);
+    Plan.save();
+  })(pfeel);
+  paint = ((f) => (x) => { keep(); f(x); })(paint);
+  document.addEventListener("visibilitychange", () => { if ($("#lv")) awake(1); });
+  // 기록
+  R.rec = recView;
+  R.recd = recdView(BX.raw.recd);
+  A.bmr = () => { BX.rmax = (BX.rmax || 60) + 60; re(); };
+  A.brm = (id) => { A.brm2 = () => { closeSheet(); B.log.remove(id); back(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("brm2")]]); };
+  // 나
+  R.me = meView;
+  R.conn = () => `${top_("시계와 앱 연결")}<div class="p"><div class="li" style="min-height:78px"><span style="width:48px;height:48px;border-radius:16px;background:#2b2f38;color:#fff;display:grid;place-items:center;flex:none">${ic("heart", 26)}</span><span class="f1"><b>헬스 커넥트</b><br><span class="s14 mut">시계로 달린 기록</span></span><button class="btn sm gh" ${a("bhc", "connect")}>연결</button><button class="btn sm" ${a("bhc", "import")}>가져오기</button></div></div>`;
+  A.bhc = async (k) => { const r = await X.health(k); toast(BX.safe(r.text).replace(/\s*·\s*/g, ", ")); };
+  A.bnoti = () => BX.post({ t: "notif" });
+  A.blog = () => { closeSheet(); BX.goLogin(); };
+  A.st = BX.raw["st@"];
+  A.prof = () => {
+    BX.raw["prof@"]();
+    for (const e of $$('.sh [data-a^="swt|"]')) e.closest(".li").remove();
+    const i = $("#mn"), f = $('.sh img[src^="face/me_"],.sh .p>div:first-child');
+    if (ME.n === "나" && i) { i.value = ""; i.placeholder = "이름"; }
+    const p = f && f.closest(".p").firstElementChild;
+    if (p) p.insertAdjacentHTML("beforeend", `<button class="btn sm gh" style="margin-top:10px" ${a("bpic")}>사진 고르기</button>`);
+  };
+  A.bpic = pic;
+  A.psv = async () => {
+    const n = $("#mn").value.trim(), st = RNG[PR.dist][3];
+    if (!(await rename(n).catch(() => { toast("인터넷 연결을 봐 주세요"); return false; }))) return;
+    if (PF.now) {
+      PR.now = PF.now;
+      PR.goal = Math.max(RNG[PR.dist][0], Math.min(PF.goal, PF.now - st));
+    }
+    Plan.save();
+    closeSheet();
+    re();
+    toast("저장했어요");
+  };
+  ST.rset = ((f) => () => { const [t, h] = f(); return [t, h.replace(/<div class="li"[^>]*><span class="f1"><b>정모에서 내 자리 보이기[\s\S]*$/, "")]; })(ST.rset);
+  ST.priv = privView;
+  delete ST.ask;
+  delete ST.noti;
+  A.pv = (n) => {
+    const to = { 도움말: "/help/", 물어보기: "/help/#ask", 탈퇴하기: "/account/delete/" }[n];
+    if (to) return void (location.href = to);
+    if (n === "내 기록 내려받기") return csv();
+    if (n === "로그아웃") return ask("로그아웃할까요?", RB.saveState === "local" ? "이 기기에 있는 계획과 기록이 지워져요. 남기려면 먼저 내려받으세요" : "이 기기에서는 지워지고, 다시 로그인하면 돌아와요", [["아니요", a("close")], ["로그아웃", a("pv2", n)]]);
+    PAGE(n);
+  };
+  A.pv2 = (n, force) => logout(force);
+  R.coach = ((f) => (p) => f(p).replace(/<div class="p sec"><h2>주제<\/h2>[\s\S]*?<\/div><\/div>/, ""))(R.coach);
+  REAL.wide(() => { WIDE.WM.me = wideMe(BX.wide.me); });
+  const told = () => { if (BX.who.id && B.auth.needsLogin()) toast("로그인이 풀렸어요. 바꾼 것은 이 기기에 있어요", null, ["다시 로그인", BX.goLogin]); };
+  BX.onWho.push(told);
+  told();
+  unfinished();
+}

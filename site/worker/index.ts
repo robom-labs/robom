@@ -1,6 +1,8 @@
 /** 로봄 통합 홈페이지의 Cloudflare Worker 진입점. */
 import handler from "vinext/server/app-router-entry";
 import { SIGNED_IN_HOME_SCRIPT } from "../components/auth/SessionHint";
+import { NEW_UI_ROUTES, NEW_UI_SCRIPT } from "../lib/new-ui";
+import { NEW_UI_ON } from "../lib/site";
 
 // Cloudflare 의 Fetcher 형(@cloudflare/workers-types)을 들이지 않고 쓰는 부분만 적는다(형 검사 typecheck 통과용).
 interface Fetcher {
@@ -34,7 +36,9 @@ function withSecurityHeaders(response: Response): Response {
 // 머리 맨 앞으로 끌어올려 JSX 로는 그보다 앞에 둘 수 없다 → 스타일을 기다리지 않게 <head> 바로 뒤에 끼운다(12/11 #157).
 // 정적 배포(prerender)도 이 워커로 그리므로 같은 HTML 이 된다. 세션 값은 읽지 않고 "있나"만 본다.
 const HEAD_OPEN = "<head>";
-export function withSignedInHome(response: Response): Response {
+export const withSignedInHome = (response: Response) => withHeadScripts(response, [SIGNED_IN_HOME_SCRIPT]);
+/** <head> 바로 뒤에 짧은 스크립트를 끼운다(스타일을 기다리지 않게). */
+export function withHeadScripts(response: Response, scripts: readonly string[]): Response {
   if (!response.body || !(response.headers.get("content-type") ?? "").includes("text/html")) return response;
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
@@ -47,7 +51,7 @@ export function withSignedInHome(response: Response): Response {
       const at = pending.indexOf(HEAD_OPEN);
       if (at < 0) { if (pending.length > 4096) { controller.enqueue(encoder.encode(pending)); pending = ""; done = true; } return; }
       const cut = at + HEAD_OPEN.length;
-      controller.enqueue(encoder.encode(`${pending.slice(0, cut)}<script>${SIGNED_IN_HOME_SCRIPT}</script>${pending.slice(cut)}`));
+      controller.enqueue(encoder.encode(`${pending.slice(0, cut)}${scripts.map((code) => `<script>${code}</script>`).join("")}${pending.slice(cut)}`));
       pending = "";
       done = true;
     },
@@ -64,8 +68,13 @@ export function withSignedInHome(response: Response): Response {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const response = await handler.fetch(request, env, ctx);
-    const home = new URL(request.url).pathname === "/";
-    return withSecurityHeaders(home ? withSignedInHome(response) : response);
+    const { pathname } = new URL(request.url);
+    // 새 화면을 켜면(NEW_UI_ON) 첫 화면 여덟 곳에 넘김 스크립트를 더한다. 회원 넘김과 함께 있으면 뒤의 것(새 화면)이 이긴다.
+    const scripts = [
+      ...(pathname === "/" ? [SIGNED_IN_HOME_SCRIPT] : []),
+      ...(NEW_UI_ON && Object.hasOwn(NEW_UI_ROUTES, pathname.endsWith("/") ? pathname : `${pathname}/`) ? [NEW_UI_SCRIPT] : []),
+    ];
+    return withSecurityHeaders(scripts.length ? withHeadScripts(response, scripts) : response);
   },
 };
 

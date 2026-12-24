@@ -135,6 +135,8 @@ export type Block = {
   suggested?: boolean;
   /** 프로그램(⑱-2)에서 온 블록: 프로그램 id · 몇 주 · 몇 번째. 옮겨도 프로그램은 안 깨짐. */
   program?: { id: string; week: number; index: number };
+  /** 새 화면만 아는 값(ui-src/b-plan.ts)과 두 기기 맞추기 칸(stamp.ts). 옛 화면은 모르고 지나가요. */
+  ui?: Record<string, unknown>;
 };
 
 /** 블록 줄 = 한 번의 운동. 하루에 2개까지(아침 · 저녁, ⑱-18). */

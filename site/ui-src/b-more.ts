@@ -1,0 +1,33 @@
+// real-b-more.js(달리기 · 기록 · 나)가 쓰는 사이트 기능. 첫 화면에는 필요 없어서 따로 받아요.
+import { callHealth, healthMessage } from "@/lib/app/bridge";
+import { acceptLocTerms, hasLocTerms } from "@/lib/loc-terms";
+import { personalBests } from "@/lib/records/bests";
+import { addRecord, kindOf, patchRun, readLog, type DeviceRun } from "@/lib/records/quick";
+import { makeTracker } from "./b-gps";
+import { FEEL, SCORE, runRecord, type RunDone } from "./b-run";
+import { PHOTO_KEY } from "./b-photo";
+
+const PHOTO_SIDE = 256;
+/** 내 사진을 네모로 잘라 이 기기에만 담아요. */
+export async function pickPhoto(file: File): Promise<string | null> {
+  try {
+    const image = await createImageBitmap(file);
+    const side = Math.min(image.width, image.height);
+    const canvas = Object.assign(document.createElement("canvas"), { width: PHOTO_SIDE, height: PHOTO_SIDE });
+    canvas.getContext("2d")!.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, PHOTO_SIDE, PHOTO_SIDE);
+    image.close();
+    const url = canvas.toDataURL("image/jpeg", 0.85);
+    window.localStorage.setItem(PHOTO_KEY, url);
+    return url;
+  } catch { return null; }
+}
+export const gps = makeTracker;
+export const terms = { has: hasLocTerms, accept: acceptLocTerms };
+export const bests = () => personalBests(readLog().filter((run) => kindOf(run) === "run")).byDistance;
+export const addRun = (run: Omit<DeviceRun, "id" | "at">) => addRecord(run);
+export const saveRun = (done: RunDone) => { const run = runRecord(done); return run ? addRecord(run) : null; };
+export const feel = (id: string, at: number) => (FEEL[at] ? patchRun(id, { feeling: FEEL[at], feel: SCORE[at] }) : null);
+export async function health(action: "connect" | "import") {
+  const result = await callHealth(action);
+  return { ok: result.ok && !result.reply.error && (result.reply.status ?? "ready") === "ready", text: healthMessage(action, result) };
+}

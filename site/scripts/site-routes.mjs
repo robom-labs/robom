@@ -20,6 +20,11 @@ const envPhase = (process.env.NEXT_PUBLIC_LAUNCH_PHASE ?? "").trim().toLowerCase
 /** 이번 빌드의 단계(빌드 값 NEXT_PUBLIC_LAUNCH_PHASE 가 있으면 그것 · 없으면 기본). 시험 · e2e 가 빌드와 같은 갈래를 본다. */
 export const launchPhase = LAUNCH_PHASES.includes(envPhase) ? envPhase : defaultLaunchPhase;
 export const premiumVisible = launchPhase === "paid";
+/** 새 화면(/m/)으로 넘기는 빌드인가(lib/site.ts 의 NEW_UI_ON 과 같은 규칙)와 넘기는 첫 화면들(lib/new-ui.ts). */
+const envNewUi = process.env.NEXT_PUBLIC_NEW_UI;
+export const newUiOn = envNewUi === "on" || (envNewUi !== "off" && /const NEW_UI_DEFAULT: boolean = true;/.test(siteSource));
+const newUiSource = await readFile(new URL("lib/new-ui.ts", siteRoot), "utf8");
+export const newUiRoutes = [...(newUiSource.match(/NEW_UI_ROUTES[^{]*\{([^}]*)\}/)?.[1] ?? "").matchAll(/"(\/[a-z/]*)":/g)].map((match) => match[1]);
 /** open 단계에 noindex + 곧바로 넘기는 쪽(프리미엄 · 환불). 파일은 그대로 굽는다. */
 export const premiumRoutes = ["/premium/", "/refund/"];
 /** 사이트맵은 저장소에 든 파일(public/sitemap.xml)이라 기본 단계를 따른다 — 시험용 paid 빌드도 같은 파일로 빌드 앞 확인을 지난다. */

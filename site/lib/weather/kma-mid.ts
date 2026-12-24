@@ -2,7 +2,10 @@
 // public/weather-data/kma-mid/<regId>.json 으로 만든다(공공데이터포털 중기예보 조회서비스, 단기예보와 같은 열쇠). 양(mm)은 없다.
 // 화면: "비 60%" + 작은 "양은 3일 전부터"(rain-text.ts rainForDay). 파일이 없으면(404) null.
 
-export type KmaMidDay = { date: string; pop: number };
+/** 반나절 · 하루의 비 올 확률과 하늘 글(기상청 글 그대로). */
+export type KmaMidHalf = { pop: number; sky?: string };
+/** pop = 그날 높은 쪽 확률. am · pm = 오전 · 오후로 온 날만, sky = 하루로 온 날만. 옛 파일에는 없다. */
+export type KmaMidDay = { date: string; pop: number; am?: KmaMidHalf; pm?: KmaMidHalf; sky?: string };
 export type KmaMidFile = { v: 1; provider: "kma-mid"; regId: string; tmFc: string; fetchedAt: number; days: KmaMidDay[] };
 
 /** 강원 영동(동해안) 시·군. 나머지 강원은 영서. */
