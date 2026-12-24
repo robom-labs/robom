@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { bandStops, flagsOf, isDark, numberRows, rainRuns, sunAt, type StripHour, type SunHours } from "@/lib/today-sky";
 import type { Run } from "@/lib/today-model";
+import { windText } from "@/lib/weather/kma-level";
 import { Glyph, skyGlyph } from "./glyphs";
 import "./day-band.css";
 
@@ -19,7 +20,7 @@ const runText = (a: number, b: number) => (b - a <= 1 ? `${a}시` : `${a}~${b}�
 const AXIS = [0, 6, 12, 18, 24];
 
 /** 그 시각 값을 한 줄 말로(읽어 주기 · 줄 단추 이름). 값은 예보 그대로 반올림만. */
-export const hourSay = (cell: StripHour) => `${tipHour(cell.hour)} ${cell.score}점 ${cell.word}, 기온 ${Math.round(cell.temp)}도, 바람 ${cell.wind.toFixed(1)}m/s, 비 ${Math.round(cell.pop)}%`;
+export const hourSay = (cell: StripHour) => `${tipHour(cell.hour)} ${cell.score}점 ${cell.word}, 기온 ${Math.round(cell.temp)}도, 바람 ${windText(cell, 1)}, 비 ${Math.round(cell.pop)}%`;
 
 export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, from }: {
   strip: StripHour[]; sun: SunHours; ranks: readonly Run[]; now: number | null; selected: number | null; onSelect: (hour: number | null) => void; title: string; from: number;
@@ -147,7 +148,7 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
             <i className="db-tip-arrow" style={{ "--at": pct(current.hour + 0.5) } as CSSProperties} />
             <div className="db-tip" style={tipLeft}>
               <p><b>{tipHour(current.hour)}</b><span className="db-sc" data-level={current.level}>{current.score}점</span></p>
-              <p><span className="num">{Math.round(current.temp)}°</span><span>바람 {Math.round(current.wind)}m/s</span><span>비 {Math.round(current.pop)}%</span></p>
+              <p><span className="num">{Math.round(current.temp)}°</span><span>바람 {windText(current)}</span><span>비 {Math.round(current.pop)}%</span></p>
             </div>
           </div>
         )}
@@ -162,7 +163,7 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
               if (!cell) return null;
               return (
                 <button key={hour} type="button" className="db-row" aria-pressed={selected === hour} onClick={() => { setPinned(extraRow); if (selected === hour) again(); else pick(hour); }} aria-label={hourSay(cell)}>
-                  <b>{hour}시</b><Glyph name={skyGlyph(cell.cond, isDark(hour + 0.5, sun))} size={20} /><span className="num">{Math.round(cell.temp)}°</span><span>{Math.round(cell.wind)}m/s</span><span>{Math.round(cell.pop)}%</span><b className="num" data-level={cell.level}>{cell.score}</b>
+                  <b>{hour}시</b><Glyph name={skyGlyph(cell.cond, isDark(hour + 0.5, sun))} size={20} /><span className="num">{Math.round(cell.temp)}°</span><span>{windText(cell)}</span><span>{Math.round(cell.pop)}%</span><b className="num" data-level={cell.level}>{cell.score}</b>
                 </button>
               );
             })}

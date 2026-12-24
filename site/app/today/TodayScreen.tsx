@@ -34,7 +34,7 @@ import { workoutLink } from "@/data/workout-links";
 import { useDisplayPrefs, useUnits } from "@/lib/prefs/display";
 import type { ScoredHour } from "@/lib/score";
 import {
-  BAD_SCORE, NIGHT_FROM, clockLabel, exampleDay, exampleIndoor, hourLabel, n12, pmWord, rainLine, rangeLabel, todayAnswer, topWindows, windWord, workoutHref,
+  BAD_SCORE, NIGHT_FROM, clockLabel, exampleDay, exampleIndoor, hourLabel, n12, pmWord, rainLine, rangeLabel, todayAnswer, topWindows, windLabel, workoutHref,
   type ExampleSession, type Run,
 } from "@/lib/today-model";
 import { dayStrip, isDark, rainLevel, skyCond, skyTime, sunHours } from "@/lib/today-sky";
@@ -200,7 +200,7 @@ export function TodayScreen() {
       </header>
 
       {/* 하늘 창(판 Today): 그림 위에 점수 한 줄 · 한마디 · 기온 · 바람 · 비 알약 3 · 로봄 러너. 안내는 여기 한 곳. */}
-      <SkyWindow className="td-sky" time={time} cond={cond} dark={dark} rain={view ? rainLevel(cond, view.now.rain) : 0} label={view ? `지금 러닝 점수 ${view.now.score}점 ${view.now.level.word}` : "지금 러닝 점수"}>
+      <SkyWindow className="td-sky" time={time} cond={cond} dark={dark} rain={view ? rainLevel(cond, view.now.rain, view.now.grade) : 0} label={view ? `지금 러닝 점수 ${view.now.score}점 ${view.now.level.word}` : "지금 러닝 점수"}>
         {weather.status === "error" ? (
           <div className="td-fail tw-fail" role="status"><b>{weatherFailText(weather, "날씨를 못 불러왔어요")}</b><span>{weatherLastText(weather) ?? (weather.pending ? "예보가 들어오면 점수가 나와요" : "잠시 뒤 다시 눌러 주세요")}</span>{!weather.pending && <button type="button" className={buttonClass({ variant: "secondary" })} onClick={weather.retry}>다시 시도</button>}</div>
         ) : view && rain && top ? (
@@ -209,7 +209,7 @@ export function TodayScreen() {
             <p className="td-vd">{verdict(view.now, rain, best, tomorrow, nowHour, top.later)}</p>
             <ul className="tw-pills">
               <li className="tw-t"><Glyph name="thermo" /><span className="num">{Math.round(view.now.temp)}°</span>{Math.round(view.now.feel) !== Math.round(view.now.temp) && <small>체감 {Math.round(view.now.feel)}°</small>}</li>
-              <li className="tw-w"><Glyph name="wind" /><span className="num">{Math.round(view.now.wind)}</span>m/s<small>{windWord(view.now.wind)}</small></li>
+              <li className="tw-w"><Glyph name="wind" />{view.now.wind == null ? windLabel(view.now) : <><span className="num">{Math.round(view.now.wind)}</span>m/s<small>{windLabel(view.now)}</small></>}</li>
               <li className="tw-rain" data-wet={rain.wet || undefined}><Glyph name="drop" />{rain.wet ? rain.head : "비 없음"}</li>
               {/* 미세먼지는 자료가 있을 때만(지금 기상청 예보 파일에 없음 → 알약 없음, 가짜 값 없음). */}
               {pmWord(view.now.pm25) && <li className="tw-air">미세먼지 {pmWord(view.now.pm25)}</li>}

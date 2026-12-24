@@ -333,16 +333,18 @@ skv = function() {
 /** 앞으로 10일: 모레까지는 시간별 예보, 그 뒤는 중기예보(비 올 확률 · 하늘 · 최저와 최고 기온). 없는 기온은 비운다. */
 ten = function() {
   const D = WX.d, day = (d) => D.hours.filter((x) => x.date === d).map((x) => ({ ...x, H: x.h, cl: x.cloud }));
-  // 단기예보의 마지막 하루는 3시간 간격(8줄)이고 비 양이 숫자가 아니라 등급 번호라, 그날은 양을 적지 않는다.
-  const half = (Z, far) => {
+  // 단기예보의 마지막 하루는 3시간 간격(8줄)이고 비 · 눈이 양이 아니라 등급(lv)이라, 그날은 양을 적지 않고 등급은 그림을 고를 때만 쓴다.
+  const half = (Z) => {
     if (!Z.length) return 0;
+    const far = Z.some((x) => x.lv);
+    if (far) Z = Z.map((x) => (x.lv ? { ...x, sn: x.lv.snow || 0, mm: x.lv.snow ? 0 : x.lv.rain || x.mm } : x));
     const pk = Z.reduce((p, x) => (wet(x) > wet(p) ? x : p)), pp = Math.max(...Z.map((x) => x.pp)), m = Z.map((x) => x.cl).sort()[Z.length >> 1];
     return wet(pk) ? [hk(pk), pp, far ? "" : Math.round(Z.reduce((v, x) => v + wet(x), 0) * 10) / 10 + (pk.sn ? "cm" : "mm")] : [["s", "p", "c"][m], pp];
   };
   const rows = [];
   for (let i = 0; i < 10; i++) {
     const q = dadd(T0, i), k = iso(q), L = day(k).filter((x) => i || x.H >= SK.n0), m = D.mid.find((x) => x.date === k), T = L.map((x) => x.t);
-    if (i < 2 || L.length > 7) rows.push([q, half(L.filter((x) => x.H < 12), i > 1 && L.length < 20), half(L.filter((x) => x.H >= 12), i > 1 && L.length < 20), Math.min(...T), Math.max(...T)]);
+    if (i < 2 || L.length > 7) rows.push([q, half(L.filter((x) => x.H < 12)), half(L.filter((x) => x.H >= 12)), Math.min(...T), Math.max(...T)]);
     else if (m) rows.push(m.am && m.pm ? [q, [midk(m.am.sky), m.am.pop], [midk(m.pm.sky), m.pm.pop], m.lo, m.hi] : [q, [midk(m.sky), m.pop], 1, m.lo, m.hi]);
   }
   WX.n10 = rows.length;

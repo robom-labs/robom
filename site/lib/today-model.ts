@@ -1,6 +1,7 @@
 // 오늘 화면(24판 PcToday·Main)의 계산을 한곳에 둔다: 하늘 모양, 비 한 줄(기상청 4단계 말), 24시간 띠, 1·2·3등 시간, 옷차림 12단계.
 // 모두 고른 동네의 진짜 예보(ScoredHour)로만 계산한다. 화면 부품은 여기 값을 그리기만 한다.
 import { isRainy, type HourWeather, type ScoredHour, type ScoreLevel } from "./score";
+import { rainAtLeast, rains, sureWind, windText } from "./weather/kma-level";
 import { OUTFIT_LEVELS, levelIndex, shiftLevel, type Sense } from "./outfit";
 import { INDOOR, sessionsOf, type PreviewRunner, type Session, type SessionKind } from "../data/preview-runner";
 
@@ -35,10 +36,10 @@ export type SkyKind = "day" | "morn" | "cloud" | "rain" | "snow" | "night";
 export const SKY_KINDS: readonly SkyKind[] = ["day", "morn", "cloud", "rain", "snow", "night"];
 
 /** 지금 날씨와 시각으로 하늘 그림 6가지 중 하나를 고른다(WMO 날씨 코드 + 해 뜬 시간). */
-export function skyKind(hour: Pick<HourWeather, "code" | "rain" | "pop" | "light" | "hour">): SkyKind {
+export function skyKind(hour: Pick<HourWeather, "code" | "rain" | "pop" | "light" | "hour" | "grade">): SkyKind {
   const c = hour.code;
   if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "snow";
-  if (hour.rain >= 0.3 || hour.pop >= 60 || (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return "rain";
+  if (rainAtLeast(hour, 0.3) || hour.pop >= 60 || (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return "rain";
   if (!hour.light) return "night";
   if (c === 3 || c === 45 || c === 48) return "cloud";
   return hour.hour < 10 ? "morn" : "day";
@@ -58,6 +59,8 @@ export function skyWord(code: number) {
 }
 
 export const windWord = (ms: number) => (ms < 1.5 ? "잔잔" : ms < 3.5 ? "약함" : ms < 6 ? "조금 강함" : "강함");
+/** 바람 낱말: 숫자를 모르면 예보 등급 낱말. */
+export const windLabel = (hour: Pick<HourWeather, "wind" | "grade">) => (hour.wind == null ? windText(hour) : windWord(hour.wind));
 export const pmWord = (value: number | null) => (value == null ? null : value <= 15 ? "좋음" : value <= 35 ? "보통" : value <= 75 ? "나쁨" : "매우 나쁨");
 
 // ── 비 ──
@@ -176,8 +179,8 @@ export function topWindows(days: ScoredHour[][], nowHour: number) {
 /** 좋은 시간 묶음의 이유(바람·비): "바람 약함 · 비 없음" */
 export function windowWhy(run: Run) {
   const first = run.hours[0];
-  const wet = run.hours.some((hour) => hour.pop >= 20 || hour.rain > 0);
-  return [first.wind < 6 ? `바람 ${windWord(first.wind)}` : `체감 ${Math.round(first.feel)}°`, wet ? "비 오기 전" : "비 없음"].join(" · ");
+  const wet = run.hours.some((hour) => hour.pop >= 20 || rains(hour));
+  return [sureWind(first) < 6 ? `바람 ${windLabel(first)}` : `체감 ${Math.round(first.feel)}°`, wet ? "비 오기 전" : "비 없음"].join(" · ");
 }
 
 // ── 옷차림(24판 §18: 체감 12단계 × 가볍게·알맞게·따뜻하게). 자료·그림 고르기는 lib/outfit.ts(data/outfit-v24.json) ──
@@ -187,17 +190,17 @@ export const OUTFIT_STEPS: readonly { id: string; range: string; items: readonly
 export const outfitStep = levelIndex;
 
 /** 가볍게 = 한 단계 따뜻한 쪽 옷, 따뜻하게 = 한 단계 추운 쪽 옷. 덧입기: 비·밤·바람. */
-export function outfitList(hour: Pick<HourWeather, "feel" | "pop" | "rain" | "light" | "wind">, sense: Sense) {
+export function outfitList(hour: Pick<HourWeather, "feel" | "pop" | "rain" | "light" | "wind" | "grade">, sense: Sense) {
   const index = shiftLevel(levelIndex(hour.feel), sense);
   const extra: string[] = [];
   if (isRainy(hour)) extra.push("챙 모자 · 얇은 방수 재킷");
   if (!hour.light) extra.push("LED 팔밴드 · 클립 라이트");
-  if (hour.wind >= 8 && index >= 5) extra.push("바람막이");
+  if (sureWind(hour) >= 8 && index >= 5) extra.push("바람막이");
   return { step: OUTFIT_STEPS[index], extra };
 }
 
 /** 답 문장 끝에 붙는 챙길 것 한마디. */
-export function packHint(hour: Pick<HourWeather, "feel" | "pop" | "rain" | "light">) {
+export function packHint(hour: Pick<HourWeather, "feel" | "pop" | "rain" | "light" | "grade">) {
   if (isRainy(hour)) return "방수 모자 챙겨요";
   if (hour.feel <= 4) return "장갑 챙겨요";
   if (hour.feel <= 8) return "얇은 장갑 챙겨요";

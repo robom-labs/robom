@@ -35,7 +35,7 @@ export function PlaceScore({ place }: { place: Pick<Place, "lat" | "lng"> }) {
       <span className="pl-score-t">
         <span>지금 러닝 점수 <strong>{now.level.word}</strong></span>
         <small>체감 {Math.round(now.feel)}° · {now.level.say}</small>
-        <small className="pl-score-rain">{rainShort(now.pop, now.rain, now.snow)}</small>
+        <small className="pl-score-rain">{rainShort(now.pop, now.rain, now.snow, now.grade)}</small>
       </span>
     </div>
   );

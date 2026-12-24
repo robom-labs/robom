@@ -3,6 +3,7 @@
 import { SKY_MODES, artWeather, skyArtFor, type ArtWeather, type SkyArt, type SkyMode } from "./sky-art";
 import type { ScoredHour } from "./score";
 import type { LevelKey, Run } from "./today-model";
+import { rains, snows, type HourLevel } from "./weather/kma-level";
 import { RAIN_POP_LINE } from "./weather/rain-text";
 
 // ── 해 뜨고 지는 시각 ──
@@ -33,11 +34,11 @@ export type SkyCond = ArtWeather;
 export type SkyTime = SkyMode;
 export const SKY_TIMES: readonly SkyTime[] = SKY_MODES;
 
-type CondHour = Pick<ScoredHour, "code" | "rain" | "pop"> & { snow?: number };
+type CondHour = Pick<ScoredHour, "code" | "rain" | "pop" | "grade"> & { snow?: number };
 
 /** 한 시간 날씨 → 하늘 6가지. lib/sky-art artWeather 에 적설(snow > 0)만 더 본다(코드가 비여도 쌓이면 눈). */
 export function skyCond(hour: CondHour): SkyCond {
-  return (hour.snow ?? 0) > 0 ? "snow" : artWeather(hour);
+  return snows(hour) ? "snow" : artWeather(hour);
 }
 
 /** 해 뜨기·지기 앞뒤 이만큼(시간)은 새벽·노을. */
@@ -60,16 +61,16 @@ export const skyArt = (time: SkyTime, cond: SkyCond, dark: boolean): SkyArt => s
 
 // ── 비 세기 → 그림 단계 ──
 /** 비 세기 → 하늘 창 빗줄기 단계(0 없음 · 1 약한 비 · 2 보통 비 · 3 강한 비 이상). 기상청 1시간 강수량 기준. */
-export const rainLevel = (cond: SkyCond, mm: number): 0 | 1 | 2 | 3 => (cond !== "rain" ? 0 : mm >= 15 ? 3 : mm >= 3 ? 2 : 1);
+export const rainLevel = (cond: SkyCond, mm: number | null, grade?: HourLevel): 0 | 1 | 2 | 3 => (cond !== "rain" ? 0 : mm == null ? grade?.rain ?? 1 : mm >= 15 ? 3 : mm >= 3 ? 2 : 1);
 
 /** 비 오는 시간 묶음: 확률 40% 이상이거나 양이 있는 시간을 이어 묶는다([a, b) 시). */
-export function rainRuns(day: readonly Pick<ScoredHour, "hour" | "pop" | "rain">[]) {
+export function rainRuns(day: readonly Pick<ScoredHour, "hour" | "pop" | "rain" | "grade">[]) {
   const runs: { a: number; b: number; pop: number; mm: number }[] = [];
   for (const hour of day) {
-    if (!(hour.pop >= RAIN_POP_LINE || hour.rain > 0)) continue;
+    if (!(hour.pop >= RAIN_POP_LINE || rains(hour))) continue;
     const last = runs.at(-1);
-    if (last && last.b === hour.hour) { last.b = hour.hour + 1; last.pop = Math.max(last.pop, hour.pop); last.mm = Math.max(last.mm, hour.rain); }
-    else runs.push({ a: hour.hour, b: hour.hour + 1, pop: hour.pop, mm: hour.rain });
+    if (last && last.b === hour.hour) { last.b = hour.hour + 1; last.pop = Math.max(last.pop, hour.pop); last.mm = Math.max(last.mm, hour.rain ?? 0); }
+    else runs.push({ a: hour.hour, b: hour.hour + 1, pop: hour.pop, mm: hour.rain ?? 0 });
   }
   return runs;
 }
@@ -85,9 +86,11 @@ export type StripHour = {
   word: string;
   temp: number;
   feel: number;
-  wind: number;
+  /** 숫자를 모르면 null(등급은 grade) */
+  wind: number | null;
   pop: number;
-  rain: number;
+  rain: number | null;
+  grade?: HourLevel;
   snow: number;
   /** 비 오는 시간(띠 아래 파란 줄) */
   wet: boolean;
@@ -103,8 +106,8 @@ export function dayStrip(day: readonly ScoredHour[], sun: SunHours, ranks: reado
     return {
       hour: hour.hour, time: hour.time, cond, sky: skyTime(hour.hour + 0.5, cond, sun),
       score: hour.score, level: hour.level.key, word: hour.level.word,
-      temp: hour.temp, feel: hour.feel, wind: hour.wind, pop: hour.pop, rain: hour.rain, snow: hour.snow ?? 0,
-      wet: hour.pop >= RAIN_POP_LINE || hour.rain > 0,
+      temp: hour.temp, feel: hour.feel, wind: hour.wind, pop: hour.pop, rain: hour.rain, snow: hour.snow ?? 0, ...(hour.grade ? { grade: hour.grade } : {}),
+      wet: hour.pop >= RAIN_POP_LINE || rains(hour),
       rank: index >= 0 && index < 3 ? ((index + 1) as 1 | 2 | 3) : null,
     };
   });

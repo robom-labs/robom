@@ -10,6 +10,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { REGIONS } from "../data/regions.ts";
 import { toKmaGrid } from "../lib/weather/kma-grid.ts";
+import { feelsLike, levelNo, numbersUntil } from "../lib/weather/kma-level.ts";
 import { carryDays, carryTemps, midDays, midTemps, midTimes } from "../lib/weather/kma-mid-build.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -63,24 +64,12 @@ async function call(grid, base) {
 }
 
 // ── 계산 (기상청 식) ──
-/** 체감온도: 겨울(기온 10°C 이하·바람 1.3m/s 이상)은 기상청 겨울 식, 5~9월은 기상청 여름 식(습구온도 Stull), 그 밖은 기온. */
-export function feelsLike(t, rh, ws, month) {
-  if (month >= 5 && month <= 9) {
-    const tw = t * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) + Math.atan(t + rh) - Math.atan(rh - 1.67633) + 0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh) - 4.686035;
-    return -0.2442 + 0.55399 * tw + 0.45535 * t - 0.0022 * tw * tw + 0.00278 * tw * t + 3.0;
-  }
-  if (t <= 10 && ws >= 1.3) {
-    const v = Math.pow(ws * 3.6, 0.16);
-    return 13.12 + 0.6215 * t - 11.37 * v + 0.3965 * v * t;
-  }
-  return t;
-}
 const dewPoint = (t, rh) => { const g = Math.log(Math.max(rh, 1) / 100) + (17.62 * t) / (243.12 + t); return (243.12 * g) / (17.62 - g); };
 /** 하늘(SKY 1 맑음·3 구름많음·4 흐림)과 강수형태(PTY 0 없음·1 비·2 비/눈·3 눈·4 소나기)를 WMO 코드로(화면 하늘 그림이 WMO 코드를 쓴다). */
-function wmo(sky, pty, pcp) {
+function wmo(sky, pty, heavy) {
   if (pty === 3) return 71;
   if (pty === 4) return 80;
-  if (pty === 1 || pty === 2) return pcp >= 3 ? 63 : 61;
+  if (pty === 1 || pty === 2) return heavy ? 63 : 61;
   return sky >= 4 ? 3 : sky === 3 ? 2 : 0;
 }
 /** "강수없음", "1mm 미만", "1.0mm", "30.0~50.0mm", "50.0mm 이상" → mm */
@@ -109,7 +98,9 @@ function sunHours(lat, lng, y, m, d) {
   return { rise: (noon - 4 * ha) / 60 + 9, set: (noon + 4 * ha) / 60 + 9 };
 }
 
-function toHours(items, point) {
+/** 발표 하나 → 시간별 줄. 그 발표의 마지막 하루는 비 · 눈 · 바람이 등급 번호라 grade 에만 담고 양 칸은 비운다(rain · wind 는 null). */
+function toHours(items, point, base) {
+  const until = numbersUntil(`${base.date.slice(0, 4)}-${base.date.slice(4, 6)}-${base.date.slice(6, 8)}`, Number(base.time.slice(0, 2)));
   const at = new Map();
   for (const it of items) {
     const key = `${it.fcstDate}${it.fcstTime}`;
@@ -120,12 +111,15 @@ function toHours(items, point) {
   for (const [key, v] of [...at.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     if (v.TMP === undefined || v.REH === undefined || v.WSD === undefined) continue;
     const y = Number(key.slice(0, 4)), m = Number(key.slice(4, 6)), d = Number(key.slice(6, 8)), h = Number(key.slice(8, 10));
-    const temp = Number(v.TMP), humidity = Number(v.REH), wind = Number(v.WSD), rain = mm(v.PCP), snow = cm(v.SNO);
+    const time = `${key.slice(0, 4)}-${key.slice(4, 6)}-${key.slice(6, 8)}T${key.slice(8, 10)}:00`;
+    const far = time > until, rainNo = far && levelNo(v.PCP, 3), snowNo = far && levelNo(v.SNO, 2), windNo = far && levelNo(v.WSD, 3);
+    const grade = { ...(rainNo ? { rain: rainNo } : {}), ...(snowNo ? { snow: snowNo } : {}), ...(windNo ? { wind: windNo } : {}) };
+    const temp = Number(v.TMP), humidity = Number(v.REH), wind = windNo ? null : Number(v.WSD), rain = rainNo ? null : mm(v.PCP), snow = snowNo ? 0 : cm(v.SNO);
     const sun = sunHours(point.lat, point.lng, y, m, d);
     hours.push({
-      time: `${key.slice(0, 4)}-${key.slice(4, 6)}-${key.slice(6, 8)}T${key.slice(8, 10)}:00`, hour: h,
+      time, hour: h,
       temp, feel: Math.round(feelsLike(temp, humidity, wind, m) * 10) / 10, humidity, dew: Math.round(dewPoint(temp, humidity) * 10) / 10,
-      pop: Number(v.POP ?? 0), rain, ...(snow > 0 ? { snow } : {}), wind, ...(Number.isFinite(Number(v.VEC)) ? { vec: Math.round(Number(v.VEC)) } : {}), uv: 0, code: wmo(Number(v.SKY ?? 1), Number(v.PTY ?? 0), rain), pm25: null,
+      pop: Number(v.POP ?? 0), rain, ...(snow > 0 ? { snow } : {}), wind, ...(Number.isFinite(Number(v.VEC)) ? { vec: Math.round(Number(v.VEC)) } : {}), uv: 0, code: wmo(Number(v.SKY ?? 1), Number(v.PTY ?? 0), rainNo ? rainNo > 1 : rain >= 3), pm25: null, ...(far ? { grade } : {}),
       light: h + 0.5 >= sun.rise && h + 0.5 <= sun.set,
     });
   }
@@ -156,8 +150,8 @@ async function worker() {
       const early = await call(grid, yesterday);
       const fresh = latest.date === yesterday.date && latest.time === yesterday.time ? [] : await call(grid, latest);
       // 같은 시각은 최근 발표가 이긴다
-      const merged = new Map(toHours(early, grid).map((h) => [h.time, h]));
-      for (const h of toHours(fresh, grid)) merged.set(h.time, h);
+      const merged = new Map(toHours(early, grid, yesterday).map((h) => [h.time, h]));
+      for (const h of toHours(fresh, grid, latest)) merged.set(h.time, h);
       const hours = [...merged.values()].sort((a, b) => a.time.localeCompare(b.time));
       if (!hours.length) throw new Error(`grid ${id}: 빈 예보`);
       const base = fresh.length ? latest : yesterday;

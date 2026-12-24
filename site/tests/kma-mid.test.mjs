@@ -91,3 +91,13 @@ test("기온 구역 표: 모든 시 · 군 · 구에 구역이 있다", () => {
   for (const r of REGIONS) assert.match(ZONES[r.key]?.[0] ?? "", /^[12]1[A-H]\d{5}$/, r.key);
   assert.deepEqual([ZONES["서울 마포구"][1], ZONES["경기 광주시"][1], ZONES["전남광주 북구"][0], ZONES["대구 군위군"][0]], ["서울", "광주", "11F20501", "11H10707"]);
 });
+
+test("단기예보 마지막 하루의 비 · 바람 번호는 등급으로만 담기고 양 칸은 빈다", () => {
+  for (const [hour, last, mode] of [["05", "2026-12-28", "ok"], ["17", "2026-12-29", "ok"], ["05", "2026-12-28", "shortlate"]]) {
+    const { hours } = read(deploy(`2026-12-25T${hour}:20:00+09:00`, { mode }).dir, "kma/59-127.json");
+    const far = hours.filter((h) => h.time > `${last}T00:00`), near = hours.filter((h) => h.time <= `${last}T00:00`);
+    assert.ok(far.length >= 7);
+    for (const h of far) assert.deepEqual([h.rain, h.wind, h.grade, h.feel], [null, null, { rain: 2, wind: 2 }, 3], h.time);
+    for (const h of near) assert.deepEqual([h.rain, h.wind, "grade" in h], [0, 4.2, false], h.time);
+  }
+});

@@ -2,6 +2,7 @@
 // 자료는 data/outfit-v24.json 하나(outfit-art/tools/outfit_site_export.py 가 만듦). 고르는 규칙만 여기에.
 import data from "@/data/outfit-v24.json";
 import { isRainy, type HourWeather } from "./score";
+import { rainAtLeast, rains, snows, sureWind } from "./weather/kma-level";
 
 export type Who = "w" | "m";
 export type Sense = "light" | "fit" | "warm";
@@ -19,23 +20,23 @@ export const levelIndex = (feel: number) => { const index = EDGES.findIndex((edg
 /** 가볍게 = 한 단계 따뜻한 쪽 옷(+1), 따뜻하게 = 한 단계 추운 쪽 옷(-1). 끝 단계는 그대로. */
 export const shiftLevel = (index: number, sense: Sense) => Math.min(data.levels.length - 1, Math.max(0, index + (sense === "light" ? 1 : sense === "warm" ? -1 : 0)));
 
-type Hour = Pick<HourWeather, "feel" | "pop" | "rain" | "light" | "wind" | "uv" | "code" | "pm25" | "humidity"> & { snow?: number };
+type Hour = Pick<HourWeather, "feel" | "pop" | "rain" | "light" | "wind" | "uv" | "code" | "pm25" | "humidity" | "grade"> & { snow?: number };
 
 const thunder = (code: number) => code >= 95 && code <= 99;
-const snowy = (hour: Hour) => (hour.snow ?? 0) > 0 || (hour.code >= 71 && hour.code <= 77) || hour.code === 85 || hour.code === 86;
+const snowy = (hour: Hour) => snows(hour) || (hour.code >= 71 && hour.code <= 77) || hour.code === 85 || hour.code === 86;
 
 /** 지금 맞는 상황 이름들(gear.json conditions 의 id). 순서 = 중요한 것 먼저. */
 export function conditionsOf(hour: Hour): string[] {
   const out: string[] = [];
-  if (hour.rain >= 10 || thunder(hour.code)) out.push("rain_heavy");
+  if (rainAtLeast(hour, 10) || thunder(hour.code)) out.push("rain_heavy");
   if (hour.pm25 != null && hour.pm25 > 75) out.push("dust_very_bad");
   if (hour.feel >= 31) out.push("heat");
-  if (snowy(hour) || (hour.feel <= 0 && hour.rain > 0)) out.push("snow_ice");
+  if (snowy(hour) || (hour.feel <= 0 && rains(hour))) out.push("snow_ice");
   if (isRainy(hour)) out.push("rain");
   if (!hour.light) out.push("night");
   if (hour.feel < 4) out.push("cold");
   if (hour.light && hour.feel >= 20) out.push("warm");
-  if (hour.wind >= 8) out.push("wind");
+  if (sureWind(hour) >= 8) out.push("wind");
   if (hour.pm25 != null && hour.pm25 > 35 && hour.pm25 <= 75) out.push("dust");
   if (hour.light && hour.uv >= 6) out.push("uv");
   if (hour.humidity >= 80 && hour.feel >= 20) out.push("humid");

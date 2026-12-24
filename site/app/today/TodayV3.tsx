@@ -23,6 +23,7 @@ import { isDark, skyCond, sunHours } from "@/lib/today-sky";
 import { wearFor, type WearKey } from "@/lib/outfit-v3";
 import { useKoreaClock, useToday } from "@/lib/use-today";
 import { useWeather, weatherFailText } from "@/lib/use-weather";
+import { windText } from "@/lib/weather/kma-level";
 import type { ScoredHour } from "@/lib/score";
 import { TODAY_DEFAULT_REGION } from "./TodayScreen";
 
@@ -81,7 +82,7 @@ export function TodayV3() {
   const dateText = `${+shownIso.slice(5, 7)}월 ${+shownIso.slice(8, 10)}일 ${pick ? `${pick.hour}시` : `${weekday(todayIso)}요일`}`;
   const dust = shown ? pmWord(shown.pm25 ?? null) : null;
   const values: [GlyphName, string, string][] = shown ? [
-    ["wind", "바람", `${Math.round(shown.wind)}m/s`],
+    ["wind", "바람", windText(shown)],
     dust ? ["fog", "먼지", dust] : ["drop", "비", `${Math.round(shown.pop)}%`],
     ["sun", "해넘이", hhmm(sun.set)],
   ] : [];
