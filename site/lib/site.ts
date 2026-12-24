@@ -20,6 +20,8 @@ export const WEB_LOCATE_ENABLED = true;
 /** 새 화면(/m/) 스위치 하나. 켜면 첫 화면 여덟 곳에 온 사람이 새 화면으로 넘어간다(규칙은 lib/new-ui). 끄면 옛 화면 그대로.
  *  빌드 때 NEXT_PUBLIC_NEW_UI=on 또는 off 를 주면 그 값으로 굽는다(검수 · 시험용). 여는 날 아래 false 를 true 로 바꾼다. */
 const NEW_UI_DEFAULT: boolean = false;
+/** 새 화면의 피드. 방침에 피드 글 · 댓글 · 응원 이야기를 더하고 알린 뒤에만 켠다(옛 화면도 서버 피드는 닫혀 있음). 꺼져 있으면 피드 칸과 올리기가 안 보이고 서버에 묻지도 않는다. */
+export const NEW_UI_FEED_ON: boolean = false;
 export const NEW_UI_ON: boolean = process.env.NEXT_PUBLIC_NEW_UI === "on" || (process.env.NEXT_PUBLIC_NEW_UI !== "off" && NEW_UI_DEFAULT);
 
 /**

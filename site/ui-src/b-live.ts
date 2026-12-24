@@ -20,6 +20,7 @@ import type { LiveDb } from "@/lib/live/db";
 import type { LiveMessage, LiveResult, MeetEligibility } from "@/lib/live/types";
 import { regionsNear } from "@/lib/meet-find";
 import { todayInKorea } from "@/lib/dates";
+import { NEW_UI_FEED_ON } from "@/lib/site";
 
 type Row = Record<string, unknown>;
 export type Me = { id: string; nickname: string | null; region: string | null };
@@ -178,6 +179,7 @@ export async function openLive(me: Me) {
     block: async (id: string) => out(await blockUser(db, me.id, id), () => true),
     // 피드
     async feed(cursor: FeedCursor | null): Promise<Out<{ posts: UiPost[]; next: FeedCursor | null }> & { gone?: boolean }> {
+      if (!NEW_UI_FEED_ON) return { ok: false, code: "OFF", text: "", gone: true };
       const result = await listFeedV2(db, { cursor, limit: 20 });
       return { ...out(result, (data) => ({ posts: data.posts.map(toPost), next: data.next })), ...(missing(result) ? { gone: true } : {}) };
     },

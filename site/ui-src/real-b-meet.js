@@ -4,7 +4,7 @@ let live = null, L = null;
 const TKB = tkB;
 const { safe } = BX;
 /** 지금 상태. k: load, guest, signup, err, none(서버 없음), teen, birthday, year, ok */
-const G = { k: "load", text: "", n: null, few: false, ban: null, noJm: false, noFeed: false, next: null, at: 0, mErr: "", rErr: "", fErr: "" };
+const G = { k: "load", text: "", n: null, few: false, ban: null, noJm: false, noFeed: true, next: null, at: 0, mErr: "", rErr: "", fErr: "" };
 const wide = () => KIND !== "phone" && typeof WIDE !== "undefined" && WIDE.on;
 const redo = () => (wide() && WIDE.WM[cur().n] ? WIDE.wre() : re());
 const box = (h, x = "") => `<div style="text-align:center;padding:64px 24px;${x}">${h}</div>`;
