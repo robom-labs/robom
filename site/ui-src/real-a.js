@@ -323,19 +323,20 @@ skv = function() {
   };
 }
 
-/** 앞으로 10일: 모레까지는 시간별 예보, 그 뒤는 중기예보(비 올 확률 · 하늘). 없는 기온은 비운다. */
+/** 앞으로 10일: 모레까지는 시간별 예보, 그 뒤는 중기예보(비 올 확률 · 하늘 · 최저와 최고 기온). 없는 기온은 비운다. */
 ten = function() {
   const D = WX.d, day = (d) => D.hours.filter((x) => x.date === d).map((x) => ({ ...x, H: x.h, cl: x.cloud }));
-  const half = (Z) => {
+  // 단기예보의 마지막 하루는 3시간 간격(8줄)이고 비 양이 숫자가 아니라 등급 번호라, 그날은 양을 적지 않는다.
+  const half = (Z, far) => {
     if (!Z.length) return 0;
     const pk = Z.reduce((p, x) => (wet(x) > wet(p) ? x : p)), pp = Math.max(...Z.map((x) => x.pp)), m = Z.map((x) => x.cl).sort()[Z.length >> 1];
-    return wet(pk) ? [hk(pk), pp, Math.round(Z.reduce((v, x) => v + wet(x), 0) * 10) / 10 + (pk.sn ? "cm" : "mm")] : [["s", "p", "c"][m], pp];
+    return wet(pk) ? [hk(pk), pp, far ? "" : Math.round(Z.reduce((v, x) => v + wet(x), 0) * 10) / 10 + (pk.sn ? "cm" : "mm")] : [["s", "p", "c"][m], pp];
   };
   const rows = [];
-  for (let i = 0; i < 11; i++) {
+  for (let i = 0; i < 10; i++) {
     const q = dadd(T0, i), k = iso(q), L = day(k).filter((x) => i || x.H >= SK.n0), m = D.mid.find((x) => x.date === k), T = L.map((x) => x.t);
-    if (i < 2 || L.length > 20) rows.push([q, half(L.filter((x) => x.H < 12)), half(L.filter((x) => x.H >= 12)), Math.min(...T), Math.max(...T)]);
-    else if (m) rows.push(m.am && m.pm ? [q, [midk(m.am.sky), m.am.pop], [midk(m.pm.sky), m.pm.pop]] : [q, [midk(m.sky), m.pop], 1]);
+    if (i < 2 || L.length > 7) rows.push([q, half(L.filter((x) => x.H < 12), i > 1 && L.length < 20), half(L.filter((x) => x.H >= 12), i > 1 && L.length < 20), Math.min(...T), Math.max(...T)]);
+    else if (m) rows.push(m.am && m.pm ? [q, [midk(m.am.sky), m.am.pop], [midk(m.pm.sky), m.pm.pop], m.lo, m.hi] : [q, [midk(m.sky), m.pop], 1, m.lo, m.hi]);
   }
   WX.n10 = rows.length;
   const cell = (c, cls = "") => `<span class="tc ${c[0]} ${cls}">${c[0] ? wi(c[0]) : '<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="비 올 확률" style="opacity:.45"><path d="M10 2.500c3 4 5 6.200 5 9a5 5 0 0 1-10 0c0-2.800 2-5 5-9z"/></svg>'}<span>${c[1] >= 20 || !c[0] || "rnx".includes(c[0]) ? `<b class="n">${c[1]}%</b>` : `<b class="ds">${WNM[c[0]]}</b>`}${c[2] ? `<em>${c[2]}</em>` : ""}</span></span>`;
