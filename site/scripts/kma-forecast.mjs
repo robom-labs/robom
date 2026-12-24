@@ -124,7 +124,7 @@ function toHours(items, point) {
     hours.push({
       time: `${key.slice(0, 4)}-${key.slice(4, 6)}-${key.slice(6, 8)}T${key.slice(8, 10)}:00`, hour: h,
       temp, feel: Math.round(feelsLike(temp, humidity, wind, m) * 10) / 10, humidity, dew: Math.round(dewPoint(temp, humidity) * 10) / 10,
-      pop: Number(v.POP ?? 0), rain, ...(snow > 0 ? { snow } : {}), wind, uv: 0, code: wmo(Number(v.SKY ?? 1), Number(v.PTY ?? 0), rain), pm25: null,
+      pop: Number(v.POP ?? 0), rain, ...(snow > 0 ? { snow } : {}), wind, ...(Number.isFinite(Number(v.VEC)) ? { vec: Math.round(Number(v.VEC)) } : {}), uv: 0, code: wmo(Number(v.SKY ?? 1), Number(v.PTY ?? 0), rain), pm25: null,
       light: h + 0.5 >= sun.rise && h + 0.5 <= sun.set,
     });
   }
@@ -210,7 +210,10 @@ export function midDays(item, tmFc) {
   const days = [];
   for (let n = 3; n <= 10; n += 1) {
     const values = [item[`rnSt${n}Am`], item[`rnSt${n}Pm`], item[`rnSt${n}`]].filter((v) => v !== undefined && v !== null && v !== "").map(Number).filter(Number.isFinite);
-    if (values.length) days.push({ date: addDays(tmFc.slice(0, 8), n), pop: Math.max(...values) });
+    // 오전 · 오후로 온 날(4~7일 뒤)은 나눠서도 둔다. 하늘 글은 기상청 글 그대로("맑음" · "구름많음" · "흐리고 비" …).
+    const half = (part) => { const raw = item[`rnSt${n}${part}`]; return raw === undefined || raw === null || raw === "" || !Number.isFinite(Number(raw)) ? null : { pop: Number(raw), ...(item[`wf${n}${part}`] ? { sky: String(item[`wf${n}${part}`]) } : {}) }; };
+    const am = half("Am"), pm = half("Pm"), all = half("");
+    if (values.length) days.push({ date: addDays(tmFc.slice(0, 8), n), pop: Math.max(...values), ...(am && pm ? { am, pm } : {}), ...(all?.sky ? { sky: all.sky } : {}) });
   }
   return days;
 }

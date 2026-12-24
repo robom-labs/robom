@@ -11,7 +11,7 @@ import type { BlockLine } from "./types";
 export const DAYS_SYNC_KEY = "robom:days-sync:v1";
 
 /** 맞춤 기억: since = 서버가 준 nextSince, lines · gone = id → 서버에 있다고 아는 updatedAt(보냈거나 받은 것). */
-export type DaysSyncMeta = { v: 1; since: string | null; lines: Record<string, number>; gone: Record<string, number> };
+export type DaysSyncMeta = { v: 1; since: string | null; lines: Record<string, number>; gone: Record<string, number>; /** 서버 시각 − 이 기기 시각(ms, 2초 넘게 다를 때만) */ off?: number };
 
 /**
  * 한 번 맞춘 결과.
@@ -58,6 +58,7 @@ function prune(meta: DaysSyncMeta, days: Days): DaysSyncMeta {
     v: 1, since: meta.since,
     lines: Object.fromEntries(Object.entries(meta.lines).filter(([id]) => lineIds.has(id))),
     gone: Object.fromEntries(Object.entries(meta.gone).filter(([id]) => goneIds.has(id))),
+    ...(meta.off ? { off: meta.off } : {}),
   };
 }
 
@@ -71,7 +72,7 @@ const known = (meta: DaysSyncMeta, lines: readonly { id: string; updatedAt: numb
 /** 받은 줄 · 지운 표시를 기기 Days 에 합쳐요(같은 줄은 나중 updatedAt 이 남음). 받은 것은 "서버에 있음"으로 기억. */
 export function applyRemote(days: Days, remote: { lines: readonly DaysLine[]; gone: readonly DaysGone[] }, meta: DaysSyncMeta, now: number) {
   const lines = fromDaysLines(remote.lines);
-  const merged = mergeDays(days, { lines, gone: remote.gone }, now);
+  const merged = mergeDays(days, { lines, gone: remote.gone }, now, { unsent: (line) => !(line.id in meta.lines) || meta.lines[line.id] < line.updatedAt });
   return { days: merged.days, lost: merged.lost, meta: known(meta, lines, remote.gone) };
 }
 
@@ -93,36 +94,39 @@ export async function syncDays(db: LiveDb | null, days: Days, meta: DaysSyncMeta
   let lost = applied.lost;
   let nextMeta: DaysSyncMeta = { ...applied.meta, since: pulled.data.nextSince || meta.since };
 
-  const skipped: DaysSkip[] = [];
-  const send: SyncLineInput[] = [];
-  for (const line of changedLines(current, nextMeta)) {
-    const input = toSyncInput(line);
-    const problem = lineProblem(input, today);
-    if (problem) skipped.push({ id: line.id, code: problem });
-    else send.push(input);
-  }
-  const gone: DaysGone[] = [];
-  for (const item of unsentGone(current, nextMeta)) {
-    if (SYNC_ID.test(item.id) && Number.isFinite(item.at)) gone.push(item);
-    else skipped.push({ id: item.id, code: "INVALID_INPUT" });
-  }
+  let skipped: DaysSkip[] = [];
+  let sent = false;
+  // 서버가 더 나중 것을 돌려주면 다시 합쳐 한 번 더 보내요.
+  for (let round = 0; round < 2; round += 1) {
+    skipped = [];
+    const send: SyncLineInput[] = [];
+    for (const line of changedLines(current, nextMeta)) {
+      const input = toSyncInput(line);
+      const problem = lineProblem(input, today);
+      if (problem) skipped.push({ id: line.id, code: problem });
+      else send.push(input);
+    }
+    const gone: DaysGone[] = [];
+    for (const item of unsentGone(current, nextMeta)) {
+      if (SYNC_ID.test(item.id) && Number.isFinite(item.at)) gone.push(item);
+      else skipped.push({ id: item.id, code: "INVALID_INPUT" });
+    }
+    if (send.length === 0 && gone.length === 0) break;
 
-  if (send.length === 0 && gone.length === 0) {
-    return { days: current, meta: prune(nextMeta, current), status: skipped.length ? "partial" : "pulled", skipped, lost };
-  }
-
-  const pushed = await pushDays(db, { lines: send, gone }, today);
-  if (!pushed.ok) {
-    return { days: current, meta: prune(nextMeta, current), status: GUEST_CODES.has(pushed.error.code) ? "guest" : "error", skipped, lost, error: pushed.error.code };
-  }
-  nextMeta = known(nextMeta, send, gone);
-  if (pushed.data.lines.length || pushed.data.gone.length) {
+    const pushed = await pushDays(db, { lines: send, gone }, today);
+    if (!pushed.ok) {
+      return { days: current, meta: prune(nextMeta, current), status: GUEST_CODES.has(pushed.error.code) ? "guest" : "error", skipped, lost, error: pushed.error.code };
+    }
+    sent = true;
+    nextMeta = known(nextMeta, send, gone);
+    if (!pushed.data.lines.length && !pushed.data.gone.length) break;
     const back = applyRemote(current, pushed.data, nextMeta, now);
     current = back.days;
     lost = [...lost, ...back.lost];
     nextMeta = back.meta;
   }
-  return { days: current, meta: prune(nextMeta, current), status: skipped.length ? "partial" : "synced", skipped, lost };
+  const left = skipped.length || changedLines(current, nextMeta).length;
+  return { days: current, meta: prune(nextMeta, current), status: left ? "partial" : sent ? "synced" : "pulled", skipped, lost };
 }
 
 // ── 기억 저장 ──
@@ -145,10 +149,17 @@ export function parseSyncMeta(raw: string | null): DaysSyncMeta {
   try {
     const data = JSON.parse(raw) as Partial<DaysSyncMeta> | null;
     if (!data || data.v !== 1) return emptySyncMeta();
-    return { v: 1, since: typeof data.since === "string" && data.since ? data.since : null, lines: numbers(data.lines), gone: numbers(data.gone) };
+    return { v: 1, since: typeof data.since === "string" && data.since ? data.since : null, lines: numbers(data.lines), gone: numbers(data.gone), ...(typeof data.off === "number" && Number.isFinite(data.off) && data.off ? { off: data.off } : {}) };
   } catch {
     return emptySyncMeta();
   }
+}
+/** 받은 때(next_since = 서버 시각 − 30초)로 이 기기 시계가 얼마나 다른지. 2초 안쪽이면 0. */
+export function clockOff(since: string | null, now: number): number | null {
+  const at = since ? Date.parse(since) : NaN;
+  if (!Number.isFinite(at)) return null;
+  const off = Math.round(at + 30_000 - now);
+  return Math.abs(off) < 2000 ? 0 : off;
 }
 export const readSyncMeta = (store: Store | null = browserStore()) => parseSyncMeta(store?.getItem(DAYS_SYNC_KEY) ?? null);
 export function writeSyncMeta(meta: DaysSyncMeta, store: Store | null = browserStore()) {
@@ -160,3 +171,5 @@ export function writeSyncMeta(meta: DaysSyncMeta, store: Store | null = browserS
     return false;
   }
 }
+/** 고친 때로 적을 시각: 이 기기 시계를 서버 시각에 맞춘 것(두 기기 시계가 달라도 나중 것이 남게). */
+export const syncedNow = (now = Date.now()) => now + (readSyncMeta().off ?? 0);

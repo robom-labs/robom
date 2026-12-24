@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // 새 화면: ui 는 도구가 옮겨 온 결과, public/m 은 만든 결과, real-*.js 는 화면 js 와 한 덩어리로 묶이는 조각이라 전역 이름을 쓴다(scripts/build-ui.mjs).
+    "ui/**",
+    "public/m/**",
+    "ui-src/real-*.js",
   ]),
   // 대개편 0-B: 내 자료는 lib/runner 의 useRunner() 하나로. 화면이 예시 러너(피리) 파일을 직접 부르면 회원에게 샐 수 있다(12/9 급한 것 4).
   {

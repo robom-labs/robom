@@ -1,0 +1,96 @@
+// 새 화면(/m/)의 자료: 계획 저장(훈련 하나씩), 오늘 옮기기 주소, 거리 재기, 끝난 달리기 기록.
+//   node --experimental-strip-types --test tests/new-ui-data.test.mjs
+import assert from "node:assert/strict";
+import { register } from "node:module";
+import test from "node:test";
+
+register("./support/ts-resolve.mjs", import.meta.url);
+const P = await import("../ui-src/b-plan.ts");
+const Q = await import("../ui-src/b-qr.ts");
+const G = await import("../ui-src/b-gps.ts");
+const R = await import("../ui-src/b-run.ts");
+const Days = await import("../lib/blocks/store.ts");
+
+const NOW = Date.UTC(2026, 11, 25, 3, 0, 0);
+const DAY = "2026-12-25";
+const NONE = { ids: new Set(), runs: new Map(), gyms: new Set() };
+const env = {
+  knownRun: () => ({ a: 10, b: 120 }), customRun: (title) => title, group: () => "easy",
+  segs: (id, min) => [{ c: "e", m: min, n: "편하게" }],
+  moves: () => ({ rounds: 2, rest: 30, list: [{ k: "squat", v: 12, hold: false }] }),
+  strId: () => "leg", anyStr: () => "leg",
+};
+const run = (u, m = 30, more = {}) => ({ u, k: "run", id: "이지런", n: "이지런", m, ...more });
+const read = (text) => Days.readDays({ getItem: () => text, setItem() {} });
+const empty = () => read(null);
+const ui = (days) => P.readUi(days, env, NONE);
+
+test("담은 훈련이 저장을 거쳐도 그대로, 옛 화면도 읽는 블록으로 남음", () => {
+  const days = P.writeUi(empty(), { [DAY]: [run("u1"), run("u2", 45)] }, env, NOW);
+  const back = read(JSON.stringify({ v: 1, lines: days.lines, gone: days.gone }));
+  assert.deepEqual(ui(back)[DAY].map((x) => [x.u, x.n, x.m]), [["u1", "이지런", 30], ["u2", "이지런", 45]]);
+  assert.deepEqual(back.lines[0].blocks.map((block) => [block.kind, block.min, block.workout?.steps.length > 0]), [["run", 30, true], ["run", 45, true]]);
+});
+
+test("바뀐 것이 없으면 아무것도 안 적음", () => {
+  const days = P.writeUi(empty(), { [DAY]: [run("u1")] }, env, NOW);
+  const now = ui(days);
+  assert.equal(P.writeUi(days, now, env, NOW + 1000, P.firstOf(now)), null);
+});
+
+test("옛 화면에서 짠 구간은 새 화면에서 끝냄 표시만 해도 살아 있음", () => {
+  const steps = [{ kind: "warmup", min: 10, effort: 1 }, { kind: "tempo", min: 20, effort: 2 }, { kind: "cooldown", min: 5, effort: 1 }];
+  const old = read(JSON.stringify({ v: 1, lines: [{ id: "l1", date: DAY, slot: null, updatedAt: 1, blocks: [{ id: "b1", kind: "run", title: "내 템포 35분", min: 35, workout: { mode: "run", kind: "tempo", min: 35, source: "custom", steps } }] }] }));
+  const now = ui(old);
+  const first = P.firstOf(now);
+  now[DAY][0].done = 1;
+  const block = P.writeUi(old, now, env, NOW, first).lines[0].blocks[0];
+  assert.deepEqual(block.workout.steps.map((step) => [step.kind, step.min]), steps.map((step) => [step.kind, step.min]));
+});
+
+test("오늘 옮기기: 보낸 그대로 열리고 같은 훈련은 한 번만", () => {
+  const items = [{ u: "u1", k: "run", id: "이지런", m: 30 }, { u: "u1", k: "run", id: "이지런", m: 30 }, { u: "s1", k: "str", id: "leg", m: 20, rd: 3, mv: ["squat"] }];
+  const text = Q.packToday(items);
+  assert.match(text, /^[\w-]+$/);
+  assert.deepEqual(Q.openToday(text), [items[0], items[2]]);
+});
+
+test("오늘 옮기기: 모르는 모양, 꺾쇠, 분 밖의 값, 열두 개 넘는 것은 버림", () => {
+  const pack = (v, i) => Buffer.from(JSON.stringify({ v, i })).toString("base64url");
+  const ok = { u: "a", k: "run", id: "이지런", m: 30 };
+  assert.deepEqual(Q.openToday(pack(2, [ok])), []);
+  for (const bad of [{ ...ok, m: 4 }, { ...ok, m: 361 }, { ...ok, m: 30.5 }, { ...ok, k: "x" }, { ...ok, id: "<img src=x>" }, { ...ok, u: "a b" }, null, 3]) assert.deepEqual(Q.openToday(pack(1, [bad])), [], JSON.stringify(bad));
+  assert.equal(Q.openToday(pack(1, Array.from({ length: 20 }, (_, i) => ({ ...ok, u: `a${i}` })))).length, 12);
+  for (const text of ["", "%%%", "e30", "a".repeat(9000)]) assert.deepEqual(Q.openToday(text), []);
+});
+
+const STEP = 10 / G.metersBetween([37.5, 127], [37.5001, 127]) * 0.0001;
+const fix = (i, more = {}) => ({ lat: 37.5 + STEP * i, lon: 127, acc: 5, at: NOW + i * 3000, ...more });
+
+test("거리 재기: 10m씩 100번이면 1km, 1km 빠르기는 5분", () => {
+  const meter = G.makeMeter();
+  for (let i = 0; i <= 100; i += 1) meter.add(fix(i));
+  assert.ok(Math.abs(meter.km - 1) < 0.005, String(meter.km));
+  assert.ok(Math.abs(meter.pace(NOW + 300_000) - 300) < 2, String(meter.pace(NOW + 300_000)));
+});
+
+test("거리 재기: 흐린 점, 튄 점, 서서 흔들리는 점, 멈춘 동안은 안 더함", () => {
+  const meter = G.makeMeter();
+  meter.add(fix(0));
+  assert.equal(meter.add(fix(1, { acc: 80 })), false);
+  assert.equal(meter.add(fix(300, { at: NOW + 6000 })), false);
+  assert.equal(meter.add(fix(0.2, { at: NOW + 9000 })), false);
+  assert.equal(meter.km, 0);
+  meter.cut();
+  meter.add(fix(200, { at: NOW + 600_000 }));
+  assert.equal(meter.km, 0);
+});
+
+test("끝난 달리기: 1분 안쪽은 안 남기고, 길은 80점까지, 실내는 길 없음", () => {
+  const path = Array.from({ length: 500 }, (_, i) => [37.5 + i / 1e4, 127]);
+  assert.equal(R.runRecord({ date: DAY, km: 0.1, sec: 40 }), null);
+  const made = R.runRecord({ date: DAY, km: 5.2104, sec: 1822.4, path, splits: [350, 0, 348], blockId: "u1", feel: 1 });
+  assert.equal(made.line.length, 80);
+  assert.deepEqual([made.km, made.sec, made.splits.length, made.feeling, made.blockId], [5.21, 1822, 2, "right", "u1"]);
+  assert.equal(R.runRecord({ date: DAY, km: 3, sec: 1200, path, indoor: true }).line, undefined);
+});

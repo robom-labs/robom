@@ -13,6 +13,9 @@ export const SAME_ID_ON = false;
 let operator = false;
 /** 지금 이 기기와 계정이 맞춰졌나(마지막 맞추기가 끝까지 됨). 화면의 "폰과 이어짐 · PC와 이어짐"은 이때만. */
 let synced = false;
+/** 맞추는 중인 일: idle · sending(바꾼 것을 보내는 중) · offline(못 보냄, 이어지면 다시) · login(로그인이 풀림). */
+export type SyncPhase = "idle" | "sending" | "offline" | "login";
+let phase: SyncPhase = "idle";
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((listener) => listener());
 
@@ -28,6 +31,20 @@ export function setAccountSynced(on: boolean): void {
   synced = on;
   tell();
 }
+export function setSyncPhase(next: SyncPhase): void {
+  if (phase === next) return;
+  phase = next;
+  tell();
+}
+/** 화면의 저장 표시: 계정에 다 들어감 · 보내는 중 · 이어지면 보냄 · 이 기기에만. */
+export type SaveState = "synced" | "sending" | "offline" | "local";
+export function saveState(): SaveState {
+  if (!serverSaveOn() || !sameIdOn()) return "local";
+  if (phase === "offline" || phase === "login") return "offline";
+  return phase === "idle" && synced ? "synced" : "sending";
+}
+/** 로그인이 풀려서 못 보내는 중인가. */
+export const needsLogin = () => serverSaveOn() && phase === "login";
 export const accountSynced = () => serverSaveOn() && sameIdOn() && synced;
 
 /** 새 서버 저장 · 받아 오기를 불러도 되나요? 묶음 4 의 새 호출은 모두 이것만 봐요. */

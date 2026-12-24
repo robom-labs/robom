@@ -46,3 +46,6 @@ next-env.d.ts
 
 # 빌드 때 받는 기상청 예보(scripts/kma-forecast.mjs) — 저장소에 넣지 않는다
 /public/weather-data/
+
+# 빌드 때 만드는 새 화면(scripts/build-ui.mjs) — 원본은 site/ui · site/ui-src
+/public/m/

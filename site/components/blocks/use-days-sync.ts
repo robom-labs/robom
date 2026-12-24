@@ -8,7 +8,7 @@ import { useSession } from "@/lib/auth/session";
 import { getLiveDb } from "@/lib/live";
 import { serverSaveOn } from "@/lib/live/server-save";
 import { mergeDays, readDays, subscribeDays, writeDays } from "@/lib/blocks/store";
-import { daysSyncText, readSyncMeta, syncDays, writeSyncMeta, type DaysSyncStatus } from "@/lib/blocks/sync";
+import { clockOff, daysSyncText, readSyncMeta, syncDays, writeSyncMeta, type DaysSyncStatus } from "@/lib/blocks/sync";
 
 export type DaysSyncView = { status: DaysSyncStatus; text: string; busy: boolean; skipped: number };
 
@@ -27,6 +27,9 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
+/** 지금 이 파일이 받은 것을 적는 중인가(내가 고친 것이 아님). */
+export const daysSyncWriting = () => writing;
+
 /** 한 번 맞추기(겹치면 끝난 뒤 한 번 더). 기다리는 동안 기기 줄이 바뀌었으면 그 위에 합쳐요(나중 updatedAt 이 남음). */
 export function runDaysSync(): Promise<DaysSyncStatus> {
   // 새 서버 저장 스위치가 꺼져 있으면(방침 30일 알림 전) 서버를 안 불러요 — 블록 줄은 기기에만.
@@ -41,14 +44,20 @@ export function runDaysSync(): Promise<DaysSyncStatus> {
       setView({ ...view, busy: true });
       const before = readDays();
       const beforeText = JSON.stringify(before);
-      const result = await syncDays(await getLiveDb(), before, readSyncMeta(), Date.now());
+      const base = readSyncMeta();
+      const sinceBefore = base.since;
+      const result = await syncDays(await getLiveDb(), before, base, Date.now());
       if (result.status !== "local" && result.status !== "guest" && result.status !== "error") {
         const now = readDays();
         const days = JSON.stringify(now) === beforeText ? result.days : mergeDays(now, result.days, Date.now()).days;
-        writing = true;
-        writeDays(days);
-        writing = false;
-        writeSyncMeta(result.meta);
+        // 바뀐 것이 있을 때만 적어요(적으면 알림이 가서 또 맞추게 되니까).
+        if (JSON.stringify(days) !== JSON.stringify(now)) {
+          writing = true;
+          writeDays(days);
+          writing = false;
+        }
+        const off = result.meta.since === sinceBefore ? null : clockOff(result.meta.since, Date.now());
+        writeSyncMeta(off === null ? result.meta : { ...result.meta, off: off || undefined });
       }
       setView({ status: result.status, text: daysSyncText(result.status), busy: false, skipped: result.skipped.length });
     } while (again);
