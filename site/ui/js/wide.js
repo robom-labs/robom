@@ -60,6 +60,10 @@
   const crsf = () => {
     const v = $("#view"), t = v.querySelector(".top"), m = t && t.nextElementSibling, im = v.querySelector(":scope>img");
     if (!m || !/310px/.test(m.getAttribute("style") || "")) return;
+    if (innerWidth < 900) {
+      m.style.height = "260px";
+      return;
+    }
     if (im) {
       im.style.margin = "0";
       im.style.height = "230px";
@@ -187,8 +191,8 @@
     return o.filter((z) => z[1] - z[0] > 1);
   };
   const sv = () => `${skv()}<h2 class="h2 wgh">뛰기 좋은 때</h2><div class="wgr">${runs().slice(0, 4).map(([s, e]) => {
-    const m = { t: Math.min(...W.filter((q) => q.h >= s && q.h < e).map((q) => q.t)) }, on = SK.h >= s && SK.h < e, l = Math.max(...W.filter((q) => q.h >= s && q.h < e).map((q) => q.t));
-    return `<button class="${on ? "on" : ""}" data-w="wh|${s}"><small>${s >= 24 ? "내일" : "오늘"}</small><b>${s === SK.n0 ? "지금" : hh(s)}부터 ${hh(e).replace(/^(새벽|아침|오후|저녁|밤|낮) /, (z) => hh(s).startsWith(z) ? "" : z)}</b><span class="n">${Math.min(m.t, l)}°${l !== m.t ? " ~ " + Math.max(m.t, l) + "°" : ""}</span></button>`;
+    const m = { t: Math.min(...W.filter((q) => q.h >= s && q.h < e).map((q) => q.t)) }, on = SK.h >= s && SK.h < e, R = W.filter((q) => q.h >= s && q.h < e).map((q) => q.t), l = Math.max(...R), lo = Math.min(...R);
+    return `<button class="${on ? "on" : ""}" data-w="wh|${s}"><small>${s >= 24 ? "내일" : "오늘"}</small><b>${s === SK.n0 ? "지금" : hh(s)}부터 ${hh(e).replace(/^(새벽|아침|오후|저녁|밤|낮) /, (z) => hh(s).startsWith(z) ? "" : z)}</b><span class="n">${lo}°${l !== lo ? " ~ " + l + "°" : ""}</span></button>`;
   }).join("") || '<b class="mut">실내 추천</b>'}</div>`;
   WN.today = () => {
     const b = $("#wsky"), cv = $("#wcv"), x_ = $("#wsx"), w = b.clientWidth, h = b.clientHeight, L = wl(), n = L.length, pad = 34, XX = (q) => pad + (q - L[0].h) * (w - pad * 2) / (n - 1), base = h - 66, cw = (w - pad * 2) / (n - 1);
@@ -214,7 +218,7 @@
     const pk = Math.max(...L.map(wet)), mm = L.filter((x, i) => wet(x) && (cw > 30 || wet(x) === pk || i % 2)).map((x) => `<span class="wmm n" style="left:${XX(x.h + 0.5)}px;top:${sc.wy(XX(x.h + 0.5)) - 26}px">${wet(x)}${wet(x) === pk ? `<small>${isn(x) ? "cm" : "mm"}</small>` : ""}</span>`).join("");
     const tp = L.map((x, i) => i % Math.max(2, st) ? "" : `<span class="wtp n" style="left:${XX(x.h)}px;top:${Y(x.t) - 30}px">${x.t}°</span>`).join("");
     const mid = L.find((x) => x.h === 24), band = runs().map(([s, e]) => `<span class="wgd" style="left:${XX(s)}px;width:${XX(Math.min(e, L.at(-1).h)) - XX(s)}px"></span>`).join("");
-    x_.innerHTML = `<svg width="${w}" height="${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".92"/></svg>${tp}${mm}${band}${ax}${mid ? `<span class="wmd" style="left:${XX(24)}px"><b>내일</b></span>` : ""}<span class="wln" id="wln"><i style="top:0"></i><em></em></span>${dust(L).map(([p, q]) => `<span class="wdu" style="left:${(XX(p) + XX(q)) / 2}px"><b>먼지 나쁨</b></span>`).join("")}`;
+    x_.innerHTML = `<svg width="${w}" height="${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".92"/></svg>${tp}${mm}${band}${ax}${mid ? `<span class="wmd" style="left:${XX(24)}px"><b>내일</b></span>` : ""}<span class="wln" id="wln"><i style="top:0"></i><em></em></span>`;
     wx.Y = (h_) => {
       const x = W.find((q) => q.h === h_);
       return Y(x.t);

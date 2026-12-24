@@ -6,7 +6,7 @@ const chill = (t, w) => {
 }, dark = (H) => H >= 18 || H < 7;
 const seas = (x) => x.se || (x.t >= 22 ? "여름" : x.t <= 4 ? "겨울" : x.sp ? "봄" : "가을");
 function outfit(x) {
-  const who = x.who || Stage.me || "m", fem = who === "f", f = chill(x.t, x.w), wet = x.mm > 0, sn = x.sn > 0, dk = dark(x.H), dust = x.pm > 80 && !wet && !sn, gale = x.w >= 8, L = [], W = [], se = seas(x), dawn = x.H >= 5 && x.H < 8;
+  const who = x.who || Stage.me || "m", fem = who === "f", f = chill(x.t, x.w), wet = x.mm > 0, sn = x.sn > 0, dk = dark(x.H), dust = dusty(x) && !wet && !sn, gale = x.w >= 8, L = [], W = [], se = seas(x), dawn = x.H >= 5 && x.H < 8;
   const cn = dk && !dawn ? "night" : dawn ? "dawn" : wet ? x.t >= 14 ? "sea" : "sky" : sn ? "ember" : se === "여름" ? "sun" : se === "봄" ? x.t < 9 ? "moss" : "rose" : se === "가을" ? "leaf" : f < -5 ? "ember" : "frost", C = fem && CWF[cn] || CW[cn], dkc = "#20242f";
   const put = (n, p, item, th) => {
     L.push({ n, k: item || p.map((q) => q.k), th });

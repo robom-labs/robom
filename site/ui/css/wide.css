@@ -147,3 +147,8 @@ body.wide .phone .app.thm{height:823px;width:390px;border-radius:0}
 @container (max-width:92px){.wci{padding:4px 3px}.wci .el{letter-spacing:-.05em}}
 .wdr button:first-child{font-size:14px}
 @media(max-width:1099px){.wcl .wkd{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding:0 16px}.wcl .wkd::-webkit-scrollbar{display:none}.wcl .wkd button{flex:none}}
+.wpp .mo{place-content:center;width:44px;height:44px;border-radius:22px;background:var(--sf);font-size:15px}
+.wmsg .mut,.wmsg small,.wrmx .s13{white-space:nowrap;flex:none}
+@container (max-width:92px){.wci.r{padding:4px 1px!important;text-align:center!important}.wci.r .el{font-size:12.5px!important;letter-spacing:-.09em!important;white-space:normal!important;overflow:visible!important;overflow-wrap:normal!important;word-break:keep-all}}
+@media(max-width:1099px){.wtr1 .ib{width:32px;margin-left:-4px}.wdy.tdy .wdn{gap:3px}.wdn em{letter-spacing:-.05em}.wdn button{width:28px!important;margin:-2px 0 0 auto!important;position:relative}.wdn button:after{content:"";position:absolute;inset:-8px -4px}}
+@media(max-width:899px){.wide.pn .wcl{width:270px}.wide.pn .wcr .wcp{display:none}.wlm{white-space:nowrap;flex:none}}

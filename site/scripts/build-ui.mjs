@@ -159,6 +159,9 @@ async function importUi(from) {
 const PRELUDE = `const kstNow=()=>new Date(Date.now()+324e5),kstHour=()=>kstNow().getUTCHours(),kstDay=()=>{const d=kstNow();return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())},
 recDay=(x)=>x[5]&&x[5].dt?pd(x[5].dt):new Date(T0.getFullYear(),T0.getMonth(),x[0]),NOCRS=()=>({i:"",n:"달리기",k:"",c:"",a:HERE[0],g:HERE[1],d:0,km:0,l:false,p:[HERE.slice(),HERE.slice()],ph:""}),
 NOWX={h:0,H:12,day:0,t:null,mm:0,sn:0,pp:0,w:0,pm:null,pf:null},PLC={k:"",on:false,rg:"",pick:0};
+// 먼지: W 의 한 칸은 g10 · g25(등급 0~3), bn(나쁜 쪽 이름), fc(잰 값이 아니라 그날 예보면 1)를 가진다. 예보는 하루 단위라 시각이 아니라 날로 말한다.
+const dusty=(x)=>x.g10>1||x.g25>1,dsd=(x)=>x.day?"내일":"오늘",dsv=(x)=>x.g10>2||x.g25>2?"매우 ":"",
+dwn=(x)=>x.fc?dsd(x)+" 먼지 나쁨":x.bn+" 나쁨",dsy=(x)=>x.fc?dsd(x)+" "+x.bn+" "+dsv(x)+"나쁨":x.bn+"가 "+dsv(x)+"나빠요";
 let bestRec=()=>[],PAGE=()=>{},NONE=()=>"",PLACE="";`;
 
 const NEXT_PUBLIC = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEY", "AUTH_NAVER", "GARMIN_CLIENT_ID", "NAVER_MAP_KEY_ID", "LAUNCH_PHASE", "BUILD_DAY", "BUILD_SHA", "WEATHER_DEV_FALLBACK"];
@@ -198,7 +201,9 @@ async function buildUi() {
   mkdirSync(OUT, { recursive: true });
   const real = ["real-a.js", ...(WITHOUT_B ? [] : ["real-b.js"])].filter((f) => existsSync(join(SRC, f)));
   // 화면 js 는 세 파일: 모두가 받는 것(app) · 넓은 틀(wide, 휴대폰은 처음에 안 받음) · 진짜 자료(real). 전역 이름을 나눠 쓰는 보통 스크립트라 차례만 지키면 된다.
+  const all = [];
   const pack = async (name, parts) => {
+    all.push(...parts);
     const text = (await transform(parts.join("\n;\n"), { loader: "js", minify: true, charset: "utf8", legalComments: "none", target: "es2022", logLevel: "error" })).code;
     const file = `js/${name}-${sha(text)}.js`;
     put(join(OUT, file), text);
@@ -208,6 +213,8 @@ async function buildUi() {
   const appName = await pack("app", [PRELUDE, ...screens(order.js.filter((n) => !WIDE_JS.includes(n)))]);
   const wideName = await pack("wide", screens(order.js.filter((n) => WIDE_JS.includes(n))));
   const realName = await pack("real", [...real.map((f) => read(join(SRC, f))), "REAL.start();"]);
+  // 세 파일은 전역을 나눠 쓴다: 같은 이름을 두 번 만들면(const · let) 브라우저가 뒤 파일을 통째로 버린다. 이어 붙여 읽어 미리 잡는다.
+  await transform(all.join("\n;\n"), { loader: "js", target: "es2022", logLevel: "error" });
 
   // css 도 둘로: 모두가 받는 것과 넓은 틀 것. 진짜용 고침(real.css)은 늘 맨 뒤에 와야 해서 두 파일 끝에 다 붙인다.
   const fix = existsSync(join(SRC, "real.css")) ? read(join(SRC, "real.css")) : "";

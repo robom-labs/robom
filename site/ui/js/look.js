@@ -4,7 +4,7 @@ const wkey = (x) => {
   const f = chill(x.t, x.w), dk = dark(x.H);
   if (x.sn || f <= -5) return "frz";
   if (x.mm) return f >= 20 ? "hot" : "rain";
-  if (x.pm > 80 || x.pf > 35) return "dust";
+  if (dusty(x)) return "dust";
   if (dk && f < 14) return "night";
   if (f >= 20) return "hot";
   if (f >= 11) return "mild";
@@ -25,7 +25,7 @@ let LZ = null;
 function lookCard(x) {
   const w = wkey(x), b = brnow(w), k = `${who()}_${b[0]}_${w}`, dk = dark(x.H), G = GEAR[w](who()).filter((q) => q[0] !== "선글라스" || !(dk || x.mm)).map((q) => q[0] === "긴 타이츠" ? [q[0], chill(x.t, x.w) < 2 ? 2 : 1, q[2]] : q), [c1, c2] = scn(x), f = Math.round(chill(x.t, x.w)), tip = [x.mm && "갈아 신을 양말", x.t >= 22 && "물 500ml", x.t >= 22 && !dk && !x.mm && "선크림", dk && w !== "night" && "헤드랜턴"].filter(Boolean).join(", "), z = LZ !== null && G[LZ] ? Z[G[LZ][2]] : null, z0 = z ? zt(z) : "transform-origin:0 0";
   return `<div class="lk" style="background:linear-gradient(${c2},${c1})"><i class="gl" style="opacity:${dark(x.H) ? 0.35 : 0.7}"></i><button class="ph ${z ? "z" : ""}" ${a("lz", z ? LZ : G.findIndex((q) => q[2] === "up"))} aria-label="${z ? "전신 보기" : "옷 크게 보기"}"><img src="look/${k}.webp" alt="${b[1]} ${G.map((q) => q[0]).join(", ")}" style="${z0}"></button>${x.mm ? '<div class="rainy" style="inset:0;opacity:.4;pointer-events:none"><i></i></div>' : x.sn ? '<div class="snowy"><i></i><i></i><i></i></div>' : ""}
-<div class="tx"><div class="row" style="gap:8px;height:58px"><span class="n" style="font-size:48px">${x.t}°</span><b class="s14" style="line-height:1.3">체감 ${f}°<br>${x.sn ? "눈" : x.mm ? x.pp ? "비 " + x.pp + "%" : "비" : x.pm > 80 ? "먼지" : x.w >= 8 ? "강풍" : dark(x.H) ? "어두움" : x.cl > 1 ? "흐림" : x.cl ? "구름" : "맑음"}</b></div><b class="lkb">${b[2]}</b>${G.map(([n, t], i) => `<button class="lki ${LZ === i ? "on" : ""}" aria-pressed="${LZ === i}" ${a("lz", i)}><b>${n}</b>${t ? `<small>${TH4[t]}</small>` : ""}</button>`).join("")}${tip ? `<b class="s13" style="margin-top:8px">챙길 것<br>${tip}</b>` : ""}</div></div>`;
+<div class="tx"><div class="row" style="gap:8px;height:58px"><span class="n" style="font-size:48px">${x.t}°</span><b class="s14" style="line-height:1.3">체감 ${f}°<br>${x.sn ? "눈" : x.mm ? x.pp ? "비 " + x.pp + "%" : "비" : dusty(x) ? x.fc ? "먼지 예보" : "먼지" : x.w >= 8 ? "강풍" : dark(x.H) ? "어두움" : x.cl > 1 ? "흐림" : x.cl ? "구름" : "맑음"}</b></div><b class="lkb">${b[2]}</b>${G.map(([n, t], i) => `<button class="lki ${LZ === i ? "on" : ""}" aria-pressed="${LZ === i}" ${a("lz", i)}><b>${n}</b>${t ? `<small>${TH4[t]}</small>` : ""}</button>`).join("")}${tip ? `<b class="s13" style="margin-top:8px">챙길 것<br>${tip}</b>` : ""}</div></div>`;
 }
 const relook = () => {
   const e = $(".lkw");

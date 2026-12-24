@@ -117,7 +117,13 @@ const hk = (x) => x.sn ? "n" : x.mm ? "r" : x.cl > 1 ? "c" : x.cl ? "p" : "s";
 const WNM = { s: "맑음", p: "구름", c: "흐림", r: "비", n: "눈", x: "비나 눈" };
 const wi = (k, s = 28, nt = 0) => `<svg width="${s}" height="${s}" viewBox="0 0 28 28" fill="none" role="img" aria-label="${WNM[k]}">${k === "p" ? '<circle cx="18.5" cy="10" r="5.2" fill="#ffbe2e"/><path d="M8 22a4.6 4.6 0 010-9.200A6.600 6.600 0 0120.200 14 4 4 0 0120 22z" fill="#b7c4d6"/>' : k === "s" && nt ? '<path d="M21 17.500A9 9 0 1 1 11.500 5.500 7.500 7.500 0 0 0 21 17.500z" fill="#f0b83a"/>' : d1i(k)}</svg>`;
 
-/** 받아 둔 예보를 화면의 표(W: 오늘 0시부터 내일 23시까지 한 시간씩)로. 없는 값(미세먼지 · 자외선)은 null. */
+/** 한 칸의 먼지: 지금은 가까운 측정소가 잰 값(3시간까지), 뒤 시각과 못 잰 것은 그날의 권역 등급. 없는 것은 null. */
+function airput(x) {
+  const A0 = WX.air, d = A0?.days[iso(dadd(T0, x.day))], m = (k) => { const q = x.h === SK.n0 && A0?.[k]; return q && Date.now() - Date.parse(q.at + ":00+09:00") <= 108e5 ? q : null; };
+  const p = m("pm10"), f = m("pm25"), g10 = p ? p.grade : d?.pm10 ?? null, g25 = f ? f.grade : d?.pm25 ?? null, bad = p?.grade > 1 ? 0 : f?.grade > 1 ? 1 : g10 > 1 ? 0 : 1;
+  return Object.assign(x, { pm: p ? p.value : null, pf: f ? f.value : null, g10, g25, a10: p, a25: f, bn: bad ? "초미세먼지" : "미세먼지", fc: (p?.grade > 1 || f?.grade > 1) ? 0 : 1 });
+}
+/** 받아 둔 예보를 화면의 표(W: 오늘 0시부터 내일 23시까지 한 시간씩)로. 없는 값은 null. */
 function wput() {
   W.length = 0;
   const D = WX.d;
@@ -133,14 +139,17 @@ function wput() {
     if (i >= 0 && W[i].h - SK.n0 <= 2) W.splice(i, 0, { ...W[i], h: SK.n0, H: SK.n0, day: 0 });
   }
   if (W.filter((x) => x.h >= SK.n0).length < 20 || !W.some((x) => x.h === SK.n0) || W.at(-1).h < 47) W.length = 0;
+  W.forEach(airput);
 }
 async function wload(force) {
   const p = RB.place.now();
-  if (!p) { WX.s = "no"; WX.d = null; WX.k = ""; wput(); return; }
+  if (!p) { WX.s = "no"; WX.d = WX.air = null; WX.k = ""; wput(); return; }
   if (WX.k === p.key && WX.d && !force && Date.now() - WX.at < 30 * 6e4) return;
   const n = ++WX.n, was = WX.k === p.key && WX.d;
-  if (!was) { WX.d = null; WX.s = "wait"; wput(); }
+  if (!was) { WX.d = WX.air = null; WX.s = "wait"; wput(); }
   WX.k = p.key;
+  // 대기질은 따로 온다: 날씨보다 늦으면 온 뒤에 그 칸만 더하고, 못 받으면 칸이 없다.
+  RB.air(p).then((v) => { if (n !== WX.n) return; WX.air = v; if (WX.d) { wput(); if (cur().n === "today" || $("#hubx")) wre_(); } });
   const r = await RB.weather(p);
   if (n !== WX.n) return;
   if (r.ok) { WX.d = r; WX.at = Date.now(); WX.s = "ok"; }
@@ -155,13 +164,23 @@ A.wagain = () => { WX.s = "wait"; re(); wload(1); };
 const sunat = (d) => { const s = RB.sun(HERE, iso(dadd(T0, d))); return [s.rise, s.set]; };
 const hm12 = (v) => { const m = Math.round(v * 60), h = Math.floor(m / 60); return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${String(m % 60).padStart(2, "0")}`; };
 
-/** 고른 시각의 날씨 칸. 자료가 없는 미세먼지 · 자외선 대신 해 뜨고 지는 시각을 둔다. */
+const GDC = ["#1c8fe0", "#12935a", "#e07a00", "#d8361f"];
+/** 자외선: 3시간마다 받은 값 가운데 가장 가까운 시각 것(그 시각을 함께 적는다). 해가 없으면 0. */
+const uvat = (x, su) => {
+  const U = WX.air?.uv;
+  if (!U || !Object.keys(U).length) return null;
+  if (x.H + 1 <= su[0] || x.H >= su[1]) return [0, "해 없음"];
+  const h = Math.round(x.H / 3) * 3, v = U[iso(dadd(T0, x.day)) + "T" + String(h).padStart(2, "0")];
+  return v == null ? null : [v, h === x.H ? v < 3 ? "낮음" : v < 6 ? "보통" : v < 8 ? "높음" : v < 11 ? "매우 높음" : "위험" : h + "시"];
+};
+/** 고른 시각의 날씨 칸. 먼지는 지금만 숫자와 잰 시각, 뒤는 그날 등급. 자료가 없는 칸은 빠지고, 둘 다 없으면 해 뜨고 지는 시각을 둔다. */
 skv = function() {
-  const x = W.find((q) => q.h === SK.h) || W[0], now = x.h === SK.n0, f = Math.round(chill(x.t, x.w)), st = st2(x), lv = rlv(x), rd = { rain: "젖음", wet: "젖음", ice: "살얼음", snow: "눈길" }[st] || "마름", su = sunat(x.day);
+  const x = W.find((q) => q.h === SK.h) || W[0], now = x.h === SK.n0, f = Math.round(chill(x.t, x.w)), st = st2(x), lv = rlv(x), rd = { rain: "젖음", wet: "젖음", ice: "살얼음", snow: "눈길" }[st] || "마름", su = sunat(x.day), uv = uvat(x, su);
+  const ar = (n, g, v, m) => (g == null ? "" : c(n, RB.airGrades[g].replace(" ", ""), m ? `${v}, ${+m.at.slice(11, 13)}시` : "예보", `<i class="dt" style="background:${GDC[g]}"></i>`));
   const c = (n, v, s, i = "", k = "") => `<div class="skc ${k}"><span>${n}</span><b class="n">${i}${v}</b><em>${s}</em></div>`, un = (t) => `<small>${t}</small>`, dr = `<span class="dr4" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${lv[1] >= i ? "on" : ""}"></i>`).join("")}</span>`;
-  return `<div class="row sb" style="height:34px"><b class="s18">${now ? "지금" : dayw(x.h) + hh(x.h)}</b><span class="skst ${st === "good" ? "ok" : "no"}">${st === "good" ? ic("check", 16) : ""}${ST2[st]}</span></div>
+  return `<div class="row sb" style="height:34px"><b class="s18">${now ? "지금" : dayw(x.h) + hh(x.h)}</b><span class="skst ${st === "good" ? "ok" : "no"}">${st === "good" ? ic("check", 16) : ""}${st === "dust" ? dsy(x) : ST2[st]}</span></div>
 <div class="skr2">${c("기온", x.t + "°", "체감 " + f + "°")}${c(x.sn ? "눈" : "비", `${x.pp}${un("%")}`, wet(x) ? `<b>${amt(x)}</b> ${lv[0]}${dr}` : x.pp >= 30 ? "올 수도 있어요" : WNM[hk(x)], "", "wide")}${c("바람", `${x.w}${un("m")}`, x.vec == null ? (x.w < 4 ? "약함" : x.w < 8 ? "조금" : "강풍") : WD8[Math.round(x.vec / 45) % 8] + "풍", x.vec == null ? "" : `<svg width="17" height="17" viewBox="0 0 20 20" style="transform:rotate(${x.vec + 180}deg);margin-right:3px"><path d="M10 2l5.5 15L10 13.6 4.5 17z" fill="currentColor"/></svg>`)}</div>
-<div class="skr3">${c("습도", x.hu + "%", x.hu > 80 ? "눅눅" : x.hu < 35 ? "건조" : "알맞음")}${c("길바닥", rd, rd === "마름" ? "잘 붙어요" : "미끄러워요")}${c("일출", hm12(su[0]).slice(3), "오전")}${c("일몰", hm12(su[1]).slice(3), "오후")}</div>`;
+<div class="skr3">${ar("미세먼지", x.g10, x.pm, x.a10)}${ar("초미세", x.g25, x.pf, x.a25)}${c("습도", x.hu + "%", x.hu > 80 ? "눅눅" : x.hu < 35 ? "건조" : "알맞음")}${uv ? c("자외선", uv[0], uv[1]) : ""}${c("길바닥", rd, rd === "마름" ? "잘 붙어요" : "미끄러워요")}${x.g10 == null && x.g25 == null ? c("일출", hm12(su[0]).slice(3), "오전") + c("일몰", hm12(su[1]).slice(3), "오후") : ""}</div>`;
 };
 
 /** 맨 위 한마디: 지금 상태와 다음 비 · 눈. */
@@ -169,17 +188,23 @@ skv = function() {
   const s0 = skt;
   skt = function() {
     const L = W.filter((x) => x.h >= SK.n0), n = L[0], i = L.findIndex(wet), st = st2(n), f = Math.round(chill(n.t, n.w));
-    if (i >= 0 && i <= 8) return s0();
+    if ((i >= 0 && i <= 8) || st === "dust") return s0();
     const nx = i >= 0 ? `${dayw(L[i].h)}${hh(L[i].h)}부터 ${isn(L[i]) ? "눈" : "비"}` : "내일 밤까지 비 없어요";
     const t = st === "wet" ? "길이 젖어 있어요" : st === "ice" ? "길이 얼 수 있어요" : f <= -12 ? "많이 추워요" : f >= 31 ? "많이 더워요" : n.w >= 9 ? "바람이 세요" : night(n.h) ? (n.cl ? "비 없는 밤이에요" : "비 없는 맑은 밤이에요") : "지금 뛰기 좋아요";
     return [t, `${n.t}도, 바람 ${n.w}m<br>${nx}`];
   };
 }
 
-/** 오늘 · 내일 카드(미세먼지 칸은 자료가 없어 뺀다). */
+/** 오늘 · 내일 카드의 먼지: 그날 권역 예보 가운데 나쁜 쪽. 한쪽만 알고 그것이 좋으면 말하지 않는다. */
 {
   const t0 = twoday;
-  twoday = () => t0().replace(/<span class="row" style="gap:5px"><i class="dt"[^>]*><\/i>먼지 [^<]*<\/span>/g, "");
+  twoday = () => {
+    let d = 0;
+    return t0().replace(/<span class="row" style="gap:5px"><i class="dt"[^>]*><\/i>먼지 [^<]*<\/span>/g, () => {
+      const g = WX.air?.days[iso(dadd(T0, d++))], v = g ? Math.max(g.pm10 ?? -1, g.pm25 ?? -1) : -1;
+      return v < 0 || (v < 2 && (g.pm10 == null || g.pm25 == null)) ? "" : `<span class="row" style="gap:5px"><i class="dt" style="background:${GDC[v]}"></i>먼지 ${RB.airGrades[v]}</span>`;
+    });
+  };
 }
 
 /** 앞으로 10일: 모레까지는 시간별 예보, 그 뒤는 중기예보(비 올 확률 · 하늘). 없는 기온은 비운다. */

@@ -11,6 +11,7 @@ import { autoLocateOnce, findMyRegion, setHome, setView, subscribeLocation } fro
 import { WEB_LOCATE_ENABLED } from "@/lib/site";
 import { sunHours } from "@/lib/today-sky";
 import { WeatherUnavailableError, fetchWeather } from "@/lib/weather";
+import { AIR_GRADES, airHere, fetchAir, type AirHere } from "@/lib/weather/air";
 import { fetchKmaMid, midRegId } from "@/lib/weather/kma-mid";
 import { offer } from "./rb";
 
@@ -71,6 +72,16 @@ async function placeLocate(): Promise<{ ok: true } | { ok: false; reason: string
   setHome(found.region.key, found.dong);
   setView("home");
   return { ok: true };
+}
+
+// ── 대기질 · 자외선 ──
+let airFile: { at: number; file: ReturnType<typeof fetchAir> } | null = null;
+/** 미세먼지 · 초미세먼지(가까운 측정소 값과 오늘 · 내일 등급)와 자외선. 고르는 일은 기기 안에서만. 없으면 null. */
+async function air(place: Pick<PlaceNow, "key" | "at">): Promise<AirHere | null> {
+  if (!airFile || Date.now() - airFile.at > 10 * 60_000) airFile = { at: Date.now(), file: fetchAir() };
+  const file = await airFile.file;
+  if (!file) { airFile = null; return null; }
+  return airHere(file, { key: place.key, lat: place.at[0], lng: place.at[1] });
 }
 
 // ── 날씨 ──
@@ -159,7 +170,7 @@ offer({
   qrSvg,
   kind: (window as unknown as { KIND?: "phone" | "tablet" | "pc" }).KIND ?? "pc", // 기기 종류(index.html 이 정하고, 앱이 바꿀 수 있다)
   place: { now: placeNow, watch: placeWatch, find: placeFind, set: placeSet, locate: placeLocate, canLocate: () => WEB_LOCATE_ENABLED && "geolocation" in navigator, terms: LOCATION_TERMS_HREF, findRegion },
-  weather, sun,
+  weather, air, airGrades: AIR_GRADES, sun,
   naver: { load: naver, ok: () => !refused, onRefused: (call: () => void) => { refusedCalls.push(call); } },
   raceAlerts: { read: readIds, write: writeIds },
   distanceKm,

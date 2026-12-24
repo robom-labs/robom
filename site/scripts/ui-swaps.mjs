@@ -77,6 +77,17 @@ export const SWAPS = [
   { op: "cut", file: "today", starts: "A.hrs = " },
   ...["cload", "cmap", "rst", "RL", "rxy", "rkm", "rgd", "rsd", "mimg", "ckey", "RCY", "RSD"].map((name) => ({ op: "init", file: "explore", name, to: "0" })),
   ...["jmap", "jz"].map((name) => ({ op: "init", file: "meet", name, to: "0" })),
+  // ── 먼지: 잰 값과 그날 예보를 가려 말한다(dusty · dwn · dsy 는 build-ui.mjs 의 PRELUDE)
+  { op: "text", file: "look", from: "if (x.pm > 80 || x.pf > 35)", to: "if (dusty(x))" },
+  { op: "text", file: "look", from: 'x.pm > 80 ? "먼지"', to: 'dusty(x) ? x.fc ? "먼지 예보" : "먼지"' },
+  { op: "text", file: "today", from: "if (x.pm > 80 || x.pf > 35)", to: "if (dusty(x))" },
+  { op: "text", file: "go17", from: "x.pf > 35 || x.pm > 80", to: "dusty(x)" },
+  { op: "text", file: "go17", from: 'o.push("미세먼지 나쁨")', to: "o.push(dwn(x))" },
+  { op: "text", file: "outfit", from: "x.pm > 80", to: "dusty(x)" },
+  { op: "text", file: "today", from: '`${x.pm > 80 ? "미세먼지 " + x.pm : "초미세먼지 " + x.pf}, 나쁨이에요`', to: "dsy(x)" },
+  { op: "text", file: "run", from: 'w.pm > 80 ? ", 미세먼지 나쁨"', to: 'dusty(w) ? ", " + dwn(w)' },
+  { op: "init", file: "sky", name: "dst", to: "dsy" },
+  { op: "text", file: "wide", from: '${dust(L).map(([p, q]) => `<span class="wdu" style="left:${(XX(p) + XX(q)) / 2}px"><b>먼지 나쁨</b></span>`).join("")}', to: "" }, // 시각 줄에는 먼지를 찍지 않는다(시간마다의 예보가 없다)
   // ── 움직임: 줄임 동작이면 안 하고, 끝 알림이 안 와도 남지 않게(tests/reduced-motion-root)
   { op: "text", file: "meet", from: "        h.animate(", to: '        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) h.animate(' },
   { op: "text", file: "train", from: ".onfinish = () => g.remove();", to: ".onfinish = () => g.remove();\n  setTimeout(() => g.remove(), 700);" },

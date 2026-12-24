@@ -75,6 +75,14 @@ jobs:
           DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
           KMA_OUT_DIR: dist/static/weather-data/kma
         run: node --experimental-strip-types scripts/kma-forecast.mjs
+      - name: 대기질·자외선 받기(열쇠는 이 단계에만)
+        if: steps.ready.outputs.go == '1'
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+          AIR_OUT: dist/static/weather-data/air.json
+        run: node --experimental-strip-types scripts/air-forecast.mjs
       - name: 배포물 검사(비밀 글자·파일 수 한도)
         if: steps.ready.outputs.go == '1'
         env:

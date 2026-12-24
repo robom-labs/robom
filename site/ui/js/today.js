@@ -108,7 +108,7 @@ A.met = (k) => {
 const WST = { good: ["뛰기 좋아요", "check"], rain: ["비", "drop"], wet: ["젖은 길", "drop"], ice: ["살얼음", "flake"], dust: ["미세먼지 나쁨", "mask"], rest: ["한밤", "moon"] };
 const stof = (x) => {
   if (x.mm) return "rain";
-  if (x.pm > 80 || x.pf > 35) return "dust";
+  if (dusty(x)) return "dust";
   if (x.H < 5) return "rest";
   const L = W.filter((q) => q.mm && q.h < x.h).at(-1);
   if (L && x.t <= 1 && x.h - L.h < 14) return "ice";
@@ -201,7 +201,7 @@ function hill(d) {
 }
 const hwhy = (x) => {
   const k = stof(x), f = Math.round(chill(x.t, x.w));
-  return k === "rain" ? `비가 ${x.mm}mm 와요` : k === "wet" ? "비는 그쳤지만 길이 젖어 있어요" : k === "ice" ? "길에 살얼음이 있을 수 있어요" : k === "dust" ? `${x.pm > 80 ? "미세먼지 " + x.pm : "초미세먼지 " + x.pf}, 나쁨이에요` : k === "rest" ? "한밤이라 쉬는 게 좋아요" : night(x.h) ? "뛰기 좋아요, 밝은 옷을 입어요" : f <= 1 ? `뛰기 좋아요, 체감 ${f}도` : x.pp >= 30 ? "아직 괜찮아요, 곧 비가 와요" : `뛰기 좋아요, 체감 ${f}도`;
+  return k === "rain" ? `비가 ${x.mm}mm 와요` : k === "wet" ? "비는 그쳤지만 길이 젖어 있어요" : k === "ice" ? "길에 살얼음이 있을 수 있어요" : k === "dust" ? dsy(x) : k === "rest" ? "한밤이라 쉬는 게 좋아요" : night(x.h) ? "뛰기 좋아요, 밝은 옷을 입어요" : f <= 1 ? `뛰기 좋아요, 체감 ${f}도` : x.pp >= 30 ? "아직 괜찮아요, 곧 비가 와요" : `뛰기 좋아요, 체감 ${f}도`;
 };
 const hdef = () => {
   const z = WIN(2).filter((z2) => z2.k === "good")[1];

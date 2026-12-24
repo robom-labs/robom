@@ -6,7 +6,7 @@ function wsc(k) {
 }
 const SKL = () => W.filter((x) => x.h >= SK.n0 && x.h <= SK.n0 + 8), dayw = (h) => h >= 24 ? "내일 " : "";
 const st2 = (x) => x.sn ? "snow" : stof(x);
-const ST2 = { good: "뛰기 좋아요", rain: "비가 와요", snow: "눈이 와요", wet: "길이 젖어 있어요", ice: "길이 얼 수 있어요", dust: "미세먼지가 나빠요", rest: "한밤이에요" }, dst = (x) => x.pm > 80 ? "미세먼지가 나빠요" : "초미세먼지가 나빠요";
+const ST2 = { good: "뛰기 좋아요", rain: "비가 와요", snow: "눈이 와요", wet: "길이 젖어 있어요", ice: "길이 얼 수 있어요", dust: "미세먼지가 나빠요", rest: "한밤이에요" }, dst = dsy;
 const ngood = () => {
   const z = W.filter((x) => x.h >= SK.n0), i = z.findIndex((x) => st2(x) === "good");
   if (i < 0) return null;

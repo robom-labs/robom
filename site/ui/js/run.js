@@ -217,7 +217,7 @@ function hwx() {
   const w = W.find((x) => x.day === 0 && x.H === p[2]);
   if (!w) return "";
   const r = rlv(w);
-  return `<div class="hwx">${ic(r[1] ? "umb" : p[0] === "pm" ? "moon" : "sun", 18)}<b>${p[1]} ${p[2] > 12 ? p[2] - 12 : p[2]}시, ${w.t}도${r[1] ? `, ${r[0]} ${amt(w)}` : w.pm > 80 ? ", 미세먼지 나쁨" : ", 비 없음"}</b></div>`;
+  return `<div class="hwx">${ic(r[1] ? "umb" : p[0] === "pm" ? "moon" : "sun", 18)}<b>${p[1]} ${p[2] > 12 ? p[2] - 12 : p[2]}시, ${w.t}도${r[1] ? `, ${r[0]} ${amt(w)}` : dusty(w) ? ", " + dwn(w) : ", 비 없음"}</b></div>`;
 }
 IC.umb = "M3 12a9 9 0 0 1 18 0zM12 12v6.500a2 2 0 0 0 4 0M12 3v0";
 function hmid(x) {

@@ -4,7 +4,7 @@
 .ranm{position:absolute!important;left:0;top:0;transform-origin:0 0;pointer-events:none;max-width:none}
 .ral{position:absolute;inset:0;background:var(--sf)}.ral svg{width:100%;height:100%;display:block}
 [data-noloc] .wme,[data-noloc] #mp>i{display:none}
-.skr3{grid-template-columns:repeat(4,auto)}
+.skr3{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:auto}
 .ra1{display:flex;flex-direction:column;align-items:center;gap:14px;padding:34px 0;width:100%}
 .ramf{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;height:48px;padding:0 18px;border-radius:24px;display:flex;align-items:center;gap:8px;font-weight:800;background:var(--bg);color:var(--ink);box-shadow:var(--sh);white-space:nowrap}
 /* 하늘 위의 동네 이름은 제목과 같은 흰색 */

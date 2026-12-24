@@ -100,9 +100,9 @@
   const open_ = () => HB.c === "free" && FRE.m === "n";
   const empty = () => HB.c === "day" && !lft().length;
   function wsay(a2, b, op, part) {
-    const L = W.map((x2) => ({ v: x2.h * 60, x: x2 })).filter((z) => z.v + 60 > N0()), wt = L.filter((z) => wet(z.x)), x = wat(a2), o = x.t == null ? [] : [`${x.t}도`], bad = x.pf > 35 || x.pm > 80, kd = (z) => isn(z.x) ? "눈" : "비";
+    const L = W.map((x2) => ({ v: x2.h * 60, x: x2 })).filter((z) => z.v + 60 > N0()), wt = L.filter((z) => wet(z.x)), x = wat(a2), o = x.t == null ? [] : [`${x.t}도`], bad = dusty(x), kd = (z) => isn(z.x) ? "눈" : "비";
     const now = wt.find((z) => z.v <= a2 && z.v + 60 > a2), stop = (z) => wt.reduce((q, w) => w.v === q ? w.v + 60 : q, z.v + 60), nx = wt.find((z) => z.v >= (op ? a2 + 1 : b)), mid = op ? 0 : wt.find((z) => z.v > a2 && z.v < b), pv = wt.filter((z) => z.v + 60 <= a2).at(-1), st = wt.find((z) => z.v < (op ? a2 + 60 : b) && z.v + 60 > a2 && rlv(z.x)[1] > 2);
-    if (bad) o.push("미세먼지 나쁨");
+    if (bad) o.push(dwn(x));
     if (now) {
       const e = stop(now);
       o.push(`${kd(now)} ${e >= 1440 && e >= W.at(-1).h * 60 ? "밤새" : say(e, 0) + "까지"}`);
