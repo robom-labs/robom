@@ -66,7 +66,7 @@ function swap(file, source) {
     }
     if (job.op === "cut" && job.deep) {
       const visit = (node) => {
-        if (ts.isExpressionStatement(node) && node.getText(tree).startsWith(job.starts)) { hit += 1; edits.push([node.getStart(tree), node.end, ""]); return; }
+        if ((ts.isExpressionStatement(node) || ts.isBlock(node)) && node.getText(tree).slice(0, 400).replace(/\s+/g, " ").startsWith(job.starts)) { hit += 1; edits.push([node.getStart(tree), node.end, ""]); return; }
         ts.forEachChild(node, visit);
       };
       visit(tree);
@@ -93,6 +93,7 @@ function movesOnly(from) {
   return `const MOVES=${JSON.stringify(out)};\nconst Stage={mounts:new Set(),me:'m',FIT:{},palette:{},scan(){},kick(){},SHOE:${shoe[1]},rep:${rep[1]}};\n`;
 }
 
+const DIRS = ["mv", "mv2", "look", "face", "img", "snd"];
 const stripCss = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n+/g, "\n").trim() + "\n";
 
 async function importUi(from) {
@@ -101,8 +102,8 @@ async function importUi(from) {
   const all = [...html.matchAll(/<script src="js\/([^"]+)\.js"/g)].map((m) => m[1]);
   if (css.length < 4 || all.length < 20) throw new Error("index.html 에서 css · js 줄을 못 읽음");
   const names = all.filter((n) => !SKIP_JS.has(n) && !MOVE_JS.includes(n) && n !== STAGE_JS);
-  rmSync(join(UI, "js"), { recursive: true, force: true });
-  rmSync(join(UI, "css"), { recursive: true, force: true });
+  // 다 바꾼 뒤에 한꺼번에 쓴다: 표가 안 맞아 멈춰도 site/ui/ 는 그대로 남는다.
+  const next = {};
   const tidy = async (code, name) => {
     let text = code;
     for (const [a, b] of EVERY) text = text.replaceAll(a, b);
@@ -111,26 +112,34 @@ async function importUi(from) {
     // 빈칸을 한 번 없애야 속성 사이의 주석까지 다 빠진다.
     return (await transform((await transform(text, { ...same, minifyWhitespace: true })).code, same)).code;
   };
-  put(join(UI, "js", "moves.js"), await tidy(movesOnly(from), "moves.js"));
+  next["js/moves.js"] = await tidy(movesOnly(from), "moves.js");
   // 화면 파일은 "주석 빼기 → 바꾸기 표" 차례: 표의 자리는 빈칸이 고른 모양에서 찾는다.
-  for (const n of names) put(join(UI, "js", `${n}.js`), await tidy(swap(n, await tidy(read(join(from, "js", `${n}.js`)), n)), n));
-  for (const c of css) put(join(UI, c), stripCss(read(join(from, c))));
+  for (const n of names) next[`js/${n}.js`] = await tidy(swap(n, await tidy(read(join(from, "js", `${n}.js`)), n)), n);
+  for (const c of css) next[c] = stripCss(read(join(from, c)));
+  const left = LEFTOVER.filter((word) => Object.values(next).some((text) => text.includes(word)));
+  if (left.length) throw new Error(`보기 글자가 남음: ${left.join(", ")} — scripts/ui-swaps.mjs 에 더해 주세요`);
+  rmSync(join(UI, "js"), { recursive: true, force: true });
+  rmSync(join(UI, "css"), { recursive: true, force: true });
+  for (const [path, text] of Object.entries(next)) put(join(UI, path), text);
   put(join(UI, "order.json"), `${JSON.stringify({ css, js: ["moves", ...names] }, null, 1)}\n`);
 
   // 그림 · 소리: 화면이 부르는 것만.
   const code = [...names, "moves"].map((n) => read(join(UI, "js", `${n}.js`))).join("\n");
   const mv = readdirSync(join(from, "mv")).filter((f) => f.endsWith(".webp"));
-  const clips = new Set(Object.keys(vm.runInNewContext(`${read(join(from, "js", "mvs.js"))};MVS`)));
+  const clips = vm.runInNewContext(`${read(join(from, "js", "mvs.js"))};MVS`); // [너비, 높이, 장수, 칸, 되풀이, mv2 이면 1]
+  const lost = Object.keys(clips).filter((k) => !existsSync(join(from, clips[k][5] ? "mv2" : "mv", `${k}.webp`)));
+  if (lost.length) console.warn(`동작 그림이 없음: ${lost.join(", ")}`);
   const looks = Object.keys(vm.runInNewContext(`${read(join(from, "js", "looks.js"))};LOOKS`));
   const files = [
-    ...mv.filter((f) => clips.has(f.slice(0, -5)) || /^([fm]_body_|mk_|bd_)/.test(f)).map((f) => `mv/${f}`),
+    ...Object.keys(clips).filter((k) => !lost.includes(k)).map((k) => `${clips[k][5] ? "mv2" : "mv"}/${k}.webp`),
+    ...mv.filter((f) => !clips[f.slice(0, -5)] && /^([fm]_body_|mk_|bd_)/.test(f)).map((f) => `mv/${f}`),
     ...looks.map((k) => `look/${k}.webp`),
     ...readdirSync(join(from, "look")).filter((f) => /^me_.*\.webp$/.test(f)).map((f) => `look/${f}`),
     ...readdirSync(join(from, "face")).filter((f) => /^me_[fm]\.webp$/.test(f)).map((f) => `face/${f}`),
-    ...readdirSync(join(from, "img")).filter((f) => /^(map1[24]|r_[a-z]+|runner)\.webp$/.test(f) || f === "qr.png").map((f) => `img/${f}`),
+    ...readdirSync(join(from, "img")).filter((f) => f === "runner.webp" || f === "qr.png").map((f) => `img/${f}`),
     ...readdirSync(join(from, "snd")).filter((f) => f.endsWith(".mp3")).map((f) => `snd/${f}`),
   ];
-  for (const dir of ["mv", "look", "face", "img", "snd"]) {
+  for (const dir of DIRS) {
     const want = new Set(files.filter((f) => f.startsWith(`${dir}/`)));
     if (existsSync(join(UI, dir))) for (const f of readdirSync(join(UI, dir))) if (!want.has(`${dir}/${f}`)) rmSync(join(UI, dir, f));
   }
@@ -142,8 +151,6 @@ async function importUi(from) {
     put(to, bytes);
     copied += 1;
   }
-  const left = LEFTOVER.filter((word) => code.includes(word));
-  if (left.length) throw new Error(`보기 글자가 남음: ${left.join(", ")} — scripts/ui-swaps.mjs 에 더해 주세요`);
   console.log(`옮김: js ${names.length + 1} · css ${css.length} · 그림과 소리 ${files.length}(새로 ${copied})`);
 }
 
@@ -151,14 +158,15 @@ async function importUi(from) {
 
 /** 처음 정하는 값. 화면 js 보다 먼저 온다(한국 날짜 · 시각, 기록의 날짜, 코스 없음). bestRec: [["5km","24:10"], …] 최고 기록(real-b.js 가 다시 정한다), PAGE: 약관 같은 사이트 쪽 열기(real-a.js). */
 const PRELUDE = `const kstNow=()=>new Date(Date.now()+324e5),kstHour=()=>kstNow().getUTCHours(),kstDay=()=>{const d=kstNow();return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())},
-recDay=(x)=>x[5]&&x[5].dt?pd(x[5].dt):new Date(T0.getFullYear(),T0.getMonth(),x[0]),NOCRS=()=>({i:"",n:"달리기",k:"",c:"",a:HERE[0],g:HERE[1],d:0,km:0,l:false,p:[HERE.slice(),HERE.slice()],ph:""});
-let bestRec=()=>[],PAGE=()=>{};`;
+recDay=(x)=>x[5]&&x[5].dt?pd(x[5].dt):new Date(T0.getFullYear(),T0.getMonth(),x[0]),NOCRS=()=>({i:"",n:"달리기",k:"",c:"",a:HERE[0],g:HERE[1],d:0,km:0,l:false,p:[HERE.slice(),HERE.slice()],ph:""}),
+NOWX={h:0,H:12,day:0,t:null,mm:0,sn:0,pp:0,w:0,pm:null,pf:null},PLC={k:"",on:false,rg:"",pick:0};
+let bestRec=()=>[],PAGE=()=>{},NONE=()=>"",PLACE="";`;
 
 const NEXT_PUBLIC = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEY", "AUTH_NAVER", "GARMIN_CLIENT_ID", "NAVER_MAP_KEY_ID", "LAUNCH_PHASE", "BUILD_DAY", "BUILD_SHA", "WEATHER_DEV_FALLBACK"];
 
 /** 사이트 lib 를 묶어 window.RB 로. b.ts 가 없으면 빈 것으로 본다. 무거운 것은 부를 때 받는 조각으로 나뉜다. */
 async function buildLib() {
-  const define = { "process.env.NODE_ENV": '"production"', global: "globalThis" };
+  const define = { "process.env": "{}", "process.env.NODE_ENV": '"production"', global: "globalThis" };
   for (const name of NEXT_PUBLIC) define[`process.env.NEXT_PUBLIC_${name}`] = JSON.stringify(process.env[`NEXT_PUBLIC_${name}`] ?? "");
   const result = await build({
     absWorkingDir: SITE, entryPoints: { rb: "ui-src/index.ts" }, bundle: true, splitting: true, format: "esm", minify: true, charset: "utf8", legalComments: "none",
@@ -195,7 +203,7 @@ async function buildUi() {
 
   const lib = await buildLib();
   const data = await writeUiData(SITE, OUT);
-  for (const dir of ["mv", "look", "face", "img", "snd"]) if (existsSync(join(UI, dir))) cpSync(join(UI, dir), join(OUT, dir), { recursive: true });
+  for (const dir of DIRS) if (existsSync(join(UI, dir))) cpSync(join(UI, dir), join(OUT, dir), { recursive: true });
 
   const html = read(join(SRC, "index.html"))
     .replace("<!--css-->", `<link rel="stylesheet" href="${cssName}">`)

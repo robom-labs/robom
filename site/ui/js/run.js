@@ -558,7 +558,7 @@ ${Run.map ? `<div style="flex:1;min-height:0;margin:12px 20px;border-radius:min(
 }
 function liveMap(at) {
   const c = NOCRS(), P = pxy(c.p, 14), n = Math.max(2, Math.ceil(P.length * Math.min(1, 0.15 + at))), q = P.slice(0, n), z = q.at(-1);
-  return `<div style="position:absolute;left:50%;top:50%;transform:translate(${-z[0]}px,${-z[1]}px);width:1000px;height:1300px"><img src="img/map14.webp" width="1000" height="1300" alt="" style="max-width:none">${`<svg width="1000" height="1300" style="position:absolute;inset:0"><path d="M${q.map((p) => p.join(" ")).join("L")}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M${q.map((p) => p.join(" ")).join("L")}" fill="none" stroke="#ff4a34" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${z[0]}" cy="${z[1]}" r="10" fill="#ff4a34" stroke="#fff" stroke-width="4"/></svg>`}</div>`;
+  return `<div style="position:absolute;left:50%;top:50%;transform:translate(${-z[0]}px,${-z[1]}px);width:1000px;height:1300px"><img src="${mimg(14)}" width="1000" height="1300" alt="네이버 지도" style="max-width:none">${`<svg width="1000" height="1300" style="position:absolute;inset:0"><path d="M${q.map((p) => p.join(" ")).join("L")}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M${q.map((p) => p.join(" ")).join("L")}" fill="none" stroke="#ff4a34" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${z[0]}" cy="${z[1]}" r="10" fill="#ff4a34" stroke="#fff" stroke-width="4"/></svg>`}</div>`;
 }
 Mn.live = () => {
   clearInterval(Run.iv);

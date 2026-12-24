@@ -14,7 +14,7 @@
   };
   const mt = (v) => {
     if (v >= 100) return hm(v);
-    const q = v >= 10 ? Math.round(v) * 60 : Math.round(v * 12) * 5, z = Math.floor(q / 60);
+    const q = v >= 10 ? Math.round(v) * 60 : v < 0.4 ? Math.round(v * 60) : Math.round(v * 12) * 5, z = Math.floor(q / 60);
     return [z && z + "분", q % 60 && q % 60 + "초"].filter(Boolean).join(" ");
   };
   const SAY = { w: "천천히", e: "대화 가능", l: "대화 가능", t: "짧은 대답", f: "대화 불가", h: "대화 불가", x: "숨 고르기", c: "천천히 걷기" }, HI = { f: 100, h: 100, t: 78, l: 56, e: 56, w: 36, c: 36, x: 32 };

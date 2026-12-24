@@ -2,7 +2,10 @@
   IC.swh = "M5 8h13l-3-3M19 16H6l3 3";
   const SV = { run: '<path d="M3 15.500c0-3 .6-6 1-7.500 1.200 1.300 3 1.300 4.200.2L10 6.800l5 5.200c1 .9 2.300 1.200 3.700 1.500 1.600.4 2.600 1.400 2.600 3v1.200H4.400c-.9 0-1.400-.6-1.400-1.400zM11 10l1.600-1.200M13 12l1.600-1.200"/>', gym: '<path d="M3 12h2M19 12h2M8 12h8M5 8.500v7M8 6.500v11M16 6.500v11M19 8.500v7"/>', up: '<path d="M6 12l6-6 6 6M6 18l6-6 6 6"/>', dn: '<path d="M6 6l6 6 6-6M6 12l6 6 6-6"/>' };
   const sv = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SV[n]}</svg>`;
-  const BT = { m: 60, o: "r" }, G = { s: 0, o: null, ad: 0, row: "", kp: "l" }, N0 = () => SK.n0 * 60, SP = () => Math.max(60, 1440 - N0()), p2 = (v) => String(v).padStart(2, "0");
+  const BT = { m: 60, o: "r" }, G = { s: 0, o: null, ad: 0, row: "", kp: "l" }, N0 = () => {
+    const d = kstNow();
+    return d.getUTCHours() * 60 + d.getUTCMinutes();
+  }, SP = () => Math.max(60, 1440 - N0()), p2 = (v) => String(v).padStart(2, "0");
   const h12 = (v) => {
     const h = Math.floor(v / 60) % 24;
     return h % 12 || 12;
@@ -22,7 +25,7 @@
   };
   const wat = (v) => {
     const h = Math.floor(v / 60);
-    return W.find((x) => x.h === h) || W.at(-1);
+    return W.find((x) => x.h === h) || W.at(-1) || NOWX;
   };
   const TN = { black: [["0b0c0e", 0.8], ["0b0c0e", 0.6]], neon: [["160a45", 0.84], ["0b0a26", 0.45]], poster: [["8fc6ff", 0.55], ["1c1046", 0.6]], track: [["f7dcb4", 0.62], ["4a1d12", 0.58]] };
   function sky(v, raw) {
@@ -97,7 +100,7 @@
   const open_ = () => HB.c === "free" && FRE.m === "n";
   const empty = () => HB.c === "day" && !lft().length;
   function wsay(a2, b, op, part) {
-    const L = W.map((x2) => ({ v: x2.h * 60, x: x2 })).filter((z) => z.v + 60 > N0()), wt = L.filter((z) => wet(z.x)), x = wat(a2), o = [`${x.t}도`], bad = x.pf > 35 || x.pm > 80, kd = (z) => isn(z.x) ? "눈" : "비";
+    const L = W.map((x2) => ({ v: x2.h * 60, x: x2 })).filter((z) => z.v + 60 > N0()), wt = L.filter((z) => wet(z.x)), x = wat(a2), o = x.t == null ? [] : [`${x.t}도`], bad = x.pf > 35 || x.pm > 80, kd = (z) => isn(z.x) ? "눈" : "비";
     const now = wt.find((z) => z.v <= a2 && z.v + 60 > a2), stop = (z) => wt.reduce((q, w) => w.v === q ? w.v + 60 : q, z.v + 60), nx = wt.find((z) => z.v >= (op ? a2 + 1 : b)), mid = op ? 0 : wt.find((z) => z.v > a2 && z.v < b), pv = wt.filter((z) => z.v + 60 <= a2).at(-1), st = wt.find((z) => z.v < (op ? a2 + 60 : b) && z.v + 60 > a2 && rlv(z.x)[1] > 2);
     if (bad) o.push("미세먼지 나쁨");
     if (now) {
@@ -342,7 +345,7 @@
     const h = sp / 60, q = h <= 5 ? 1 : h <= 11 ? 2 : h <= 16 ? 3 : 4, T = [0];
     for (let i = q; i < h; i += q) if (h - i >= q * 0.8) T.push(i);
     T.push(h);
-    return `<div class="yds" id="yds" role="slider" tabindex="0" aria-label="나갈 시각" aria-valuemin="0" aria-valuemax="${mx()}"><div class="ysk" style="background:linear-gradient(90deg,${st.join()})">${wnm.map((r) => `<span class="yrn ${r[2] === "눈" ? "ysw" : ""}" style="left:${r[0] / sp * 100}%;width:${(r[1] - r[0]) / sp * 100}%"><b>${r[2]}</b></span>`).join("")}</div><span class="ywn"><i></i></span></div><div class="yhr">${T.map((i, k) => `<span style="left:${i / h * 100}%">${k ? h12(n + i * 60) + "시" : "지금"}</span>`).join("")}</div>`;
+    return `<div class="yds" id="yds" role="slider" tabindex="0" aria-label="나갈 시각" aria-valuemin="0" aria-valuemax="${mx()}"><div class="ysk" style="background:linear-gradient(90deg,${st.join()})">${wnm.map((r) => `<span class="yrn ${r[2] === "눈" ? "ysw" : ""}" style="left:${r[0] / sp * 100}%;width:${(r[1] - r[0]) / sp * 100}%"><b>${r[2]}</b></span>`).join("")}</div><span class="ywn"><i></i></span></div><div class="yhr">${T.map((i, k) => `<span style="left:${(k ? i - (n + i * 60) % 60 / 60 : 0) / h * 100}%">${k ? h12(n + i * 60) + "시" : "지금"}</span>`).join("")}</div>`;
   }
   const btn = () => {
     const al = ga() != null && S.goat === G.s && G.s && (!S.gow || S.gow.c === HB.c);

@@ -31,11 +31,16 @@
   };
   X.phone = () => {
     const L = lft();
-    sheet(`<div class="wph"><div class="wpf"><div class="app" data-th="${S.th}"><b class="ypt">오늘</b>${L.length ? L.map((x) => `<span class="wpr" style="--c:${kc(x)}">${EZ.til(EZ.kx(x), 38)}<b class="f1 el">${x.n}</b><em class="n">${x.m}</em></span>`).join("") : '<span class="wpr"><b>휴식</b></span>'}</div></div><div class="wpq"><h2 class="d d24">휴대폰에서 시작</h2><img src="img/qr.png" alt="robom.kr QR 코드" width="188" height="188"><b>찍으면 오늘 할 것이 열려요</b></div></div>`);
+    const nx = [1, 2, 3, 4, 5, 6].map((i) => iso(dadd(T0, i))).flatMap((k) => day(k).filter((x) => !x.done).map((x) => [k, x])).slice(0, 3);
+    sheet(`<div class="wph"><div class="wpf"><div class="app" data-th="${S.th}"><b class="ypt">오늘</b>${L.length ? L.map((x) => `<span class="wpr" style="--c:${kc(x)}">${EZ.til(EZ.kx(x), 38)}<b class="f1 el">${x.n}</b><em class="n">${x.m}</em></span>`).join("") : '<span class="wpr"><b>휴식</b></span>'}${nx.map(([k, x], i) => `${!i || nx[i - 1][0] !== k ? `<small class="wpd">${wdn(k)}</small>` : ""}<span class="wpr s" style="--c:${kc(x)}"><b class="f1 el">${x.n}</b><em class="n">${x.m}</em></span>`).join("")}</div></div><div class="wpq"><h2 class="d d24">휴대폰에서 시작</h2>${svst()}<img src="img/qr.png" alt="robom.kr QR 코드" width="188" height="188"><b>찍으면 오늘 화면</b></div></div>`);
   };
   const P0 = paint;
   paint = function(an) {
-    if (!ON) return P0(an);
+    if (!ON) {
+      const r = P0(an);
+      if (PCK()) fixb();
+      return r;
+    }
     const c = cur(), mi = stack.map((x) => !!WM[x.n]).lastIndexOf(true), m = stack[mi], pn = !WM[c.n];
     const big2 = ["player", "qdone", "setdone"].includes(c.n);
     app.classList.toggle("pn", pn && !big2);
@@ -80,10 +85,17 @@
     Mv.scan(wm);
   }
   const wre = () => {
+    const op = $(".wtr.op");
     const m = stack[stack.map((x) => !!WM[x.n]).lastIndexOf(true)];
     draw(m);
     rail();
+    if (op) $(".wtr")?.classList.add("op");
   };
+  const PCK = () => window.KIND ? window.KIND !== "phone" : ON;
+  {
+    const h = A.hub;
+    A.hub = (...q) => PCK() ? X.phone() : h(...q);
+  }
   function fixb() {
     const L = [...app.querySelectorAll('[data-a^="goit|"],[data-a^="begin|"],[data-a^="pg17go|"],[data-a^="wn|n"],[data-a^="cbeg|"]')];
     L.forEach((b) => {
@@ -106,11 +118,11 @@
   const sh0 = sheet;
   sheet = function(...q) {
     sh0(...q);
-    if (ON) fixb();
+    if (PCK()) fixb();
   };
   const F20 = window.FX2;
   window.FX2 = (k, id, m, rd, g) => {
-    if (!ON) return F20(k, id, m, rd, g);
+    if (!PCK()) return F20(k, id, m, rd, g);
     const y = tfind(k, id), t = y && y.m === +m;
     return `<button class="btn gh zf1" ${a("tocal", id, m, k, rd || "")}>다른 날</button>${k === "str" ? `<button class="btn gh" ${g}>${ic("play", 18, 1)}따라 하기</button>` : ""}<button class="btn go" ${t ? a("del", y.u) : y ? a("tset", y.u, id, m, rd || "") : a("tget", k, id, m, rd || "")}>${t ? "오늘에서 빼기" : y ? hm(m) + "으로" : ic("plus", 20) + "오늘"}</button>`;
   };
@@ -142,7 +154,7 @@
     return o.filter((z) => z[1] - z[0] > 1);
   };
   const sv = () => `${skv()}<h2 class="h2 wgh">뛰기 좋은 때</h2><div class="wgr">${runs().slice(0, 4).map(([s, e]) => {
-    const m = W.find((q) => q.h === s), on = SK.h >= s && SK.h < e, l = Math.max(...W.filter((q) => q.h >= s && q.h < e).map((q) => q.t));
+    const m = { t: Math.min(...W.filter((q) => q.h >= s && q.h < e).map((q) => q.t)) }, on = SK.h >= s && SK.h < e, l = Math.max(...W.filter((q) => q.h >= s && q.h < e).map((q) => q.t));
     return `<button class="${on ? "on" : ""}" data-w="wh|${s}"><small>${s >= 24 ? "내일" : "오늘"}</small><b>${s === SK.n0 ? "지금" : hh(s)}부터 ${hh(e).replace(/^(새벽|아침|오후|저녁|밤|낮) /, (z) => hh(s).startsWith(z) ? "" : z)}</b><span class="n">${Math.min(m.t, l)}°${l !== m.t ? " ~ " + Math.max(m.t, l) + "°" : ""}</span></button>`;
   }).join("") || '<b class="mut">실내 추천</b>'}</div>`;
   WN.today = () => {
@@ -261,7 +273,7 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
   };
   X.lib = (k) => {
     WS.lib = k;
-    wre();
+    lre();
   };
   X.lg = (g) => {
     WS.lg = g;
@@ -293,8 +305,8 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
   X.open = () => $(".wtr").classList.toggle("op");
   X.mv1 = (k) => go("mvv", { k });
   const sum = (L) => {
-    const r = L.filter((x) => x.k === "run").reduce((s, x) => s + dmin(x), 0), h = L.filter((x) => x.k === "str").length;
-    return { r, h, dn: L.filter((x) => x.done).length, n: L.length };
+    const R = L.filter((x) => x.k === "run"), r = R.reduce((s, x) => s + dmin(x), 0), h = L.filter((x) => x.k === "str").length;
+    return { r, h, dr: R.filter((x) => x.done).reduce((s, x) => s + dmin(x), 0), dn: L.filter((x) => x.done).length, n: L.length };
   };
   const chip = (x, k) => {
     const ms = !x.done && k < TODAY;
@@ -315,8 +327,8 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
       const D = Array.from({ length: 7 }, (_2, j) => iso(dadd(s, w * 7 + j))), z = sum(D.flatMap(day)), cr = D.includes(TODAY);
       return `<div class="wgw ${cr ? "cr" : ""}">${D.map((k) => {
         const L = day(k), d = pd(k), hot = k >= TODAY && nb(k);
-        return `<div class="wdy ${k === TODAY ? "tdy" : ""} ${d.getMonth() !== mo ? "ot" : ""} ${k < TODAY ? "pa" : ""}" data-day="${k}"><span class="wdn"><b class="n">${d.getDate()}</b>${k === TODAY ? "<em>오늘</em>" : ""}${hot ? '<i class="wht" title="힘든 날 연속">연속</i>' : ""}<button aria-label="${wdn(k)} 담기" ${a("add", k)}>${ic("plus", 16)}</button></span>${L.slice(0, 4).map((x) => chip(x, k)).join("")}${L.length > 4 ? `<small>+${L.length - 4}</small>` : ""}</div>`;
-      }).join("")}<div class="wsm">${z.n ? `<b class="n">${z.r ? z.r < 100 ? z.r : hmm(z.r) : 0}</b><small>${z.r < 100 ? "분" : "시간"}</small>${z.h ? `<span>${ic("gym", 15)}${z.h}</span>` : ""}${z.dn ? `<span class="ok">${ic("check", 15)}${z.dn}</span>` : ""}` : ""}</div></div>`;
+        return `<div class="wdy ${k === TODAY ? "tdy" : ""} ${d.getMonth() !== mo ? "ot" : ""} ${k < TODAY ? "pa" : ""}" data-day="${k}"><span class="wdn"><b class="n">${d.getDate()}</b>${k === TODAY ? "<em>오늘</em>" : ""}${hot ? '<i class="wht" title="힘든 날 연속">연속</i>' : ""}<button class="${!L.length && !Object.values(Plan.d).some((q) => q.length) && (k === TODAY || k === iso(dadd(T0, 1))) ? "big" : ""}" aria-label="${wdn(k)} 담기" ${a("add", k)}>${ic("plus", 16)}<b>훈련</b></button></span>${L.slice(0, 4).map((x) => chip(x, k)).join("")}${L.length > 4 ? `<small>+${L.length - 4}</small>` : ""}</div>`;
+      }).join("")}<div class="wsm">${z.n ? `${z.r >= 60 ? `<b class="n">${Math.floor(z.r / 60)}<small>시간</small></b>` : ""}${z.r < 60 || z.r % 60 ? `<b class="n">${z.r % 60}<small>분</small></b>` : ""}${z.h ? `<span>${ic("gym", 15)}${z.h}</span>` : ""}${z.dn ? `<span class="ok" title="한 것 / 계획">${ic("check", 15)}${z.dn}/${z.n}</span>` : ""}` : ""}</div></div>`;
     }).join("")}</div></section></div>`;
   };
   X.week = (i) => {
@@ -330,7 +342,13 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
     const c = $(".wpw .on");
     if (c) {
       const p = c.parentElement;
-      p.scrollLeft = c.offsetLeft - p.offsetLeft - p.clientWidth / 2 + 20;
+      const k = [...p.children], w = k.length > 1 ? k[1].offsetLeft - k[0].offsetLeft : 1;
+      p.scrollLeft = Math.ceil(Math.max(0, c.offsetLeft - k[0].offsetLeft - p.clientWidth / 2 + 20) / w) * w;
+    }
+    const g = $(".wgrd"), t = $(`[data-day="${TODAY}"]`);
+    if (g && t && g.dataset.sc !== "1" && g.scrollHeight > g.clientHeight + 20 && !g.scrollTop) {
+      g.dataset.sc = "1";
+      g.scrollTop = Math.max(0, t.getBoundingClientRect().top - g.getBoundingClientRect().top - g.clientHeight * 0.38);
     }
   };
   const libon = () => {
@@ -433,13 +451,15 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
     return `<div class="wnew"><section class="wna" data-k="na"><div class="wnt"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><h1 class="ypt">프로그램 만들기</h1></div>${Lq.map((q) => `<div class="wnq" data-q="${q}"><h2>${Q[q][0]}</h2>${q === "dist" ? `<div class="wd4">${[5, 10, 21, 42].map((d) => `<button class="${p.dist === d ? "on" : ""}" aria-pressed="${p.dist === d}" ${a("pq", "dist", d)}>${d === 42 ? "풀코스" : DN[d]}</button>`).join("")}</div>` : q === "when" ? `${pwk5(p)}<div id="pwc">${pwcell(p)}</div><div id="wtr">${ruler("wt", 15, 180, 5, 30, rlb)}</div><div id="pwv" hidden></div><div id="pwo">${pwopt(p)}</div>` : Q[q][1](p)}</div>`).join("")}</section>
 <section class="wnw" id="wnw" data-k="nw">${wprev()}</section></div>`;
   };
+  const real = (i) => ({ S: wkd(PR, i).flatMap((k, d) => day(k).map((x) => ({ d, k: x.k, id: x.k === "str" ? x.id : x.id, m: x.m }))) });
+  const PK5 = (p) => JSON.stringify([p.aim, p.dist, p.goal, p.tm, p.long, p.weeks, p.str, p.sm, p.lv, p.now, p.race && p.race.d]);
   function wprev() {
-    const p = PS.p, no = !p.race && p.aim === "race", n = wkgo(p), G = big(p), cn = PR.on && psm(p);
+    const p = PS.p, chg = PK5(p) !== PK5(PR), no = !p.race && p.aim === "race", n = wkgo(p), G = big(p), cn = PR.on && psm(p);
     if (no) return '<b class="mut wno">대회 선택</b>';
     const h = hon(p);
-    return `<div class="wnh"><div><h2 class="ypt"><b>${p.weeks}주</b> ${ptt(p)}</h2>${h ? `<p class="b">${h.t}</p>` : ""}</div><span class="f1"></span>${PR.on ? `<button class="wb" ${a("pgo", "")}><span>처음부터</span></button>` : ""}<button class="wb go" ${a("pgo", cn ? "1" : "")}><span>${cn ? "이어서 저장" : "계획 저장"}</span></button></div>
+    return `<div class="wnh"><div><h2 class="ypt"><b>${p.weeks}주</b> ${ptt(p)}</h2>${h ? `<p class="b">${h.t}</p>` : ""}</div><span class="f1"></span>${PR.on ? `<button class="wb" ${a("pgo", "")}><span>1주부터 새로</span></button>` : ""}<button class="wb go" ${a("pgo", cn ? "1" : "")}><span>${cn ? "이어서 저장" : "계획 저장"}</span></button></div>
 <div class="wnl"><div class="wnr hd"><b></b>${[...wk7].map((d) => `<b>${d}</b>`).join("")}<b></b></div>${Array.from({ length: n }, (_, i) => {
-      const w = wsim({ ...p, start: p.start && cn ? p.start : TODAY }, i), g = w.gone || 0, t = w.S.filter((x) => x.k === "run").reduce((s, x) => s + x.m, 0), ph = i === 0 || G[i].name !== G[i - 1].name;
+      const w = cn && (i <= wkno() || !chg) ? real(i) : wsim({ ...p, start: p.start && cn ? p.start : TODAY }, i), g = w.gone || 0, t = w.S.filter((x) => x.k === "run").reduce((s, x) => s + x.m, 0), ph = i === 0 || G[i].name !== G[i - 1].name;
       return `${ph ? `<h3>${G[i].name}</h3>` : ""}<div class="wnr"><b class="n">${i + 1}</b>${D0.map((d) => {
         const L = w.S.filter((x) => x.d === d);
         return `<span class="${L.length ? "" : "z"}">${L.map((x) => {
@@ -519,6 +539,46 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
       TS.cd = TODAY;
       paint("up");
       toast("저장 완료");
+    };
+  }
+  let sg = "";
+  const sig = () => JSON.stringify(Plan.d).length + JSON.stringify(Object.keys(Plan.d).map((k) => Plan.d[k].map((x) => x.u + x.m + (x.done ? 1 : 0) + x.id))) + PR.on + PR.weeks;
+  const syn = () => {
+    if (!ON) return;
+    const s = sig();
+    if (s !== sg) {
+      sg = s;
+      if (WM[(stack.at(-1) || {}).n] || tab === "train") wre();
+      else rail();
+    }
+  };
+  for (const k of ["mv", "del", "itm", "rep", "tget", "tset", "tadd", "put", "skip"]) if (A[k]) {
+    const o = A[k];
+    A[k] = (...q) => {
+      const r = o(...q);
+      syn();
+      return r;
+    };
+  }
+  document.addEventListener("click", () => ON && setTimeout(syn, 30));
+  const svst = () => {
+    const k = window.RB ? RB.saveState || "local" : "synced";
+    return `<span class="wph1 ${k}">${k === "synced" ? ic("check", 16) + "내 휴대폰에도 있음" : k === "sending" ? "보내는 중" : k === "offline" ? "이어지면 보냄" : "이 기기에 저장됨"}</span>`;
+  };
+  {
+    const f = A.item;
+    A.item = (u) => {
+      f(u);
+      if (!ON) return;
+      const q = Plan.find(u), x = q && q[2];
+      if (!x || !x.done) return;
+      const e = $("#layer .p");
+      if (!e) return;
+      const p = x.pm || lib && x.m, n = dmin(x), d = document.createElement("div");
+      d.className = "wcmp";
+      d.innerHTML = `<span><small>계획</small><b class="n">${p}<small>분</small></b></span><span><small>한 것</small><b class="n">${n}<small>분</small></b></span>`;
+      const r = e.querySelector(".row.sb");
+      r ? r.replaceWith(d) : e.append(d);
     };
   }
   window.WIDE = { X, WM, WN, WS, wre, draw, rail, btn, day, app, kc, get on() {

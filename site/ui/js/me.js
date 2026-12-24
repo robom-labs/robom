@@ -181,7 +181,7 @@ function rlog() {
     const c = COURSES[Run.o && Run.o.crs] || NOCRS(), q = rpth(c, Run.km), P = pxy(q, 14), z = P.at(-1);
     if (c.far || P.some((v) => v[0] < 4 || v[0] > 996 || v[1] < 4 || v[1] > 1296)) return cmap({ ...c, p: q }, 390, 300, void 0, 7);
     const d = "M" + P.map((v) => v.join(" ")).join("L");
-    return `<div style="position:absolute;left:50%;top:50%;transform:translate(${-z[0]}px,${-z[1]}px);width:1000px;height:1300px"><img src="img/map14.webp" width="1000" height="1300" alt="" style="max-width:none"><svg width="1000" height="1300" style="position:absolute;inset:0"><path d="${d}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ff4a34" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${z[0]}" cy="${z[1]}" r="10" fill="#ff4a34" stroke="#fff" stroke-width="4"/></svg></div>`;
+    return `<div style="position:absolute;left:50%;top:50%;transform:translate(${-z[0]}px,${-z[1]}px);width:1000px;height:1300px"><img src="${mimg(14)}" width="1000" height="1300" alt="네이버 지도" style="max-width:none"><svg width="1000" height="1300" style="position:absolute;inset:0"><path d="${d}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ff4a34" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${z[0]}" cy="${z[1]}" r="10" fill="#ff4a34" stroke="#fff" stroke-width="4"/></svg></div>`;
   };
 }
 const fsv = () => {

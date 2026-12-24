@@ -1,2 +1,137 @@
+// 새 화면이 쓰는 날씨 · 동네 · 지도 · 대회 찜. 모두 사이트가 이미 쓰는 lib 그대로(저장 키 · 위치 동의 규칙도 같음).
+// 화면(real-a.js)에는 값만 준다: 그림은 화면이 그린다. 위치는 브라우저 안에서만 쓰고 어디로도 보내지 않는다.
+import { NATION_KEY, distanceKm, findRegion } from "@/data/regions";
+import { fillFor, searchPlaces, type Row } from "@/components/region/region-model";
+import { LOCATION_TERMS_HREF } from "@/lib/auth/consents";
+import { dongListStatus, loadDongList, loadDongShapes, peekDongList, subscribeDongData, type DongPick } from "@/lib/dong-data";
+import { basePointOf, readHereNow, readWhereNow } from "@/lib/here";
+import { LOC_AUTO_FLAG, locAutoCheck, locAutoSnapshot, subscribeLocAuto } from "@/lib/loc-auto-site";
+import { acceptLocTerms, hasLocTerms } from "@/lib/loc-terms";
+import { autoLocateOnce, findMyRegion, setHome, setView, subscribeLocation } from "@/lib/region-store";
+import { WEB_LOCATE_ENABLED } from "@/lib/site";
+import { sunHours } from "@/lib/today-sky";
+import { WeatherUnavailableError, fetchWeather } from "@/lib/weather";
+import { fetchKmaMid, midRegId } from "@/lib/weather/kma-mid";
 import { offer } from "./rb";
-offer({});
+
+// ── 동네 ──
+type PlaceNow = { key: string; name: string; sido: string; city: string; region: { lat: number; lng: number }; at: [number, number]; level: string; fromHere: boolean };
+
+/** 지금 보는 동네(내 동네 → 지금 위치). 안 골랐거나 전국으로 보는 중이면 null. 이름은 동 → 시 · 군 · 구. */
+function placeNow(): PlaceNow | null {
+  const where = readWhereNow();
+  const base = basePointOf(where, readHereNow().point);
+  if (!where.shown || !base || where.shown.region.key === NATION_KEY) return null;
+  const { region, dong } = where.shown;
+  if (dong) void loadDongShapes(region.key);
+  return { key: region.key, name: dong?.name ?? region.city, sido: region.sido, city: region.city, region: { lat: region.lat, lng: region.lng }, at: [base.lat, base.lng], level: base.level, fromHere: where.fromHere };
+}
+
+const askServer = async () => {
+  const [{ getLiveDb }, { LIVE_TABLE }] = await Promise.all([import("@/lib/live/mode"), import("@/lib/live/api")]);
+  const db = await getLiveDb();
+  if (!db) return false;
+  const { data, error } = await db.query<{ key: string; enabled: boolean }>(LIVE_TABLE.featureFlags, { select: "key,enabled", filters: [{ col: "key", op: "eq", value: LOC_AUTO_FLAG }], limit: 1 });
+  return !error && (data ?? []).some((row) => row.key === LOC_AUTO_FLAG && row.enabled === true);
+};
+
+/** 동네가 바뀌면 알려 준다. 스위치 loc.auto 가 켜져 있고 약관 기록과 허락이 다 있으면 조용히 한 번 찾는다(사이트의 동네 칩과 같음). */
+function placeWatch(onChange: () => void) {
+  subscribeLocation(onChange);
+  subscribeDongData(onChange);
+  subscribeLocAuto(() => { if (locAutoSnapshot()) void autoLocateOnce(); onChange(); });
+  window.setTimeout(() => locAutoCheck(askServer), 1500);
+}
+
+type PlaceRow = { id: string; name: string; sub: string; fill?: string; key: string; dong: DongPick | null; km: number | null };
+const rowOf = (row: Row): PlaceRow => {
+  const { region } = row;
+  if (row.kind === "dong") return { id: `d${row.dong.id}`, name: row.dong.name, sub: `${region.sido} ${row.dong.gu}`, key: region.key, dong: { id: row.dong.id, name: row.dong.name }, km: row.km };
+  if (row.kind === "all") return { id: `a${region.key}`, name: `${region.city} 전체`, sub: region.sido, key: region.key, dong: null, km: null };
+  return { id: `g${region.key}`, name: region.label, sub: row.via ?? "", key: region.key, dong: null, km: row.km, ...(dongListStatus() === "ready" ? { fill: fillFor(region) } : {}) };
+};
+
+/** 동네 찾기. 동 목록은 스위치 loc.auto 가 켜졌을 때만(꺼짐이면 시 · 군 · 구까지). */
+async function placeFind(query: string, limit = 20): Promise<PlaceRow[]> {
+  if (locAutoSnapshot()) await loadDongList();
+  const now = placeNow();
+  return searchPlaces(query, locAutoSnapshot() ? peekDongList() : null, now ? { lat: now.at[0], lng: now.at[1] } : null).rows.slice(0, limit).map(rowOf);
+}
+
+function placeSet(key: string, dong: DongPick | null) {
+  setHome(key, dong);
+  setView("home");
+}
+
+/** 사람이 [내 위치]를 눌렀을 때만. 찾으면 내 동네가 비었을 때 그대로 내 동네가 된다(누른 것이 고른 것). */
+async function placeLocate(): Promise<{ ok: true } | { ok: false; reason: string }> {
+  if (locAutoSnapshot() && !hasLocTerms()) acceptLocTerms();
+  const found = await findMyRegion({ fresh: true });
+  if (!found.ok) return { ok: false, reason: found.reason };
+  setHome(found.region.key, found.dong);
+  setView("home");
+  return { ok: true };
+}
+
+// ── 날씨 ──
+export type UiHour = { date: string; h: number; t: number; mm: number; sn: number; pp: number; w: number; vec: number | null; hu: number; cloud: number };
+export type UiMid = { date: string; pop: number; am?: { pop: number; sky?: string }; pm?: { pop: number; sky?: string }; sky?: string };
+const one = (v: number) => Math.round(v * 10) / 10;
+
+/** 고른 동네(시 · 군 · 구)의 시간별 예보와 4~10일 뒤 중기예보. none = 그 동네 예보 파일이 아직 없음. */
+async function weather(place: Pick<PlaceNow, "key" | "sido" | "city" | "region">): Promise<{ ok: true; at: number; hours: UiHour[]; mid: UiMid[] } | { ok: false; none: boolean }> {
+  try {
+    const regId = midRegId(place.sido, place.city);
+    const [now, mid] = await Promise.all([fetchWeather({ key: place.key, ...place.region }), regId ? fetchKmaMid(regId) : null]);
+    const hours = now.hours.map((h) => ({
+      date: h.time.slice(0, 10), h: h.hour, t: Math.round(h.temp), sn: one(h.snow ?? 0), mm: (h.snow ?? 0) > 0 ? 0 : one(h.rain), pp: Math.round(h.pop), w: Math.round(h.wind),
+      vec: typeof h.vec === "number" ? h.vec : null, hu: Math.round(h.humidity), cloud: h.code >= 3 ? 2 : h.code >= 2 ? 1 : 0,
+    }));
+    return { ok: true, at: now.fetchedAt, hours, mid: mid?.days ?? [] };
+  } catch (error) {
+    return { ok: false, none: error instanceof WeatherUnavailableError };
+  }
+}
+
+/** 그날 그 동네의 해 뜨고 지는 시각(시 단위 소수, 한국 시각). */
+const sun = (at: readonly [number, number], iso: string) => sunHours(at[0], at[1], iso);
+
+// ── 네이버 지도(필요할 때만) ──
+const NAVER_KEY = process.env.NEXT_PUBLIC_NAVER_MAP_KEY_ID ?? "";
+type NaverMaps = { Map: new (el: HTMLElement, options: Record<string, unknown>) => { setCenter(c: unknown): void; setZoom(z: number): void }; LatLng: new (lat: number, lng: number) => unknown };
+let loading: Promise<NaverMaps> | null = null;
+let refused = !NAVER_KEY;
+const refusedCalls: (() => void)[] = [];
+
+/** 지도 스크립트를 한 번만 싣는다(components/WebMap.tsx 와 같은 열쇠 · 같은 규칙). 열쇠가 없거나 거절되면 reject. */
+function naver(again = false): Promise<NaverMaps> {
+  const page = window as unknown as { naver?: { maps?: NaverMaps }; navermap_authFailure?: () => void };
+  if (again && refused && NAVER_KEY) { refused = false; delete page.naver; }
+  if (refused) return Promise.reject(new Error("naver map refused"));
+  if (page.naver?.maps) return Promise.resolve(page.naver.maps);
+  return (loading ??= new Promise<NaverMaps>((resolve, reject) => {
+    const script = document.createElement("script");
+    const fail = () => { loading = null; script.remove(); reject(new Error("naver map unavailable")); };
+    const timer = window.setTimeout(fail, 12_000);
+    page.navermap_authFailure = () => { refused = true; window.clearTimeout(timer); fail(); refusedCalls.forEach((call) => call()); };
+    script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(NAVER_KEY)}`;
+    script.async = true;
+    script.onload = () => { window.clearTimeout(timer); if (page.naver?.maps) resolve(page.naver.maps); else fail(); };
+    script.onerror = () => { window.clearTimeout(timer); fail(); };
+    document.head.append(script);
+  }));
+}
+
+// ── 대회 찜 · 알림(로그인 전, 이 기기): 사이트와 같은 키 ──
+const ALERTS_KEY = "robom:race-alerts:v1";
+const readIds = () => { try { return (window.localStorage.getItem(ALERTS_KEY) ?? "").split(",").filter(Boolean); } catch { return []; } };
+const writeIds = (ids: readonly string[]) => { try { window.localStorage.setItem(ALERTS_KEY, ids.join(",")); window.dispatchEvent(new StorageEvent("storage", { key: ALERTS_KEY })); } catch { /* 이 화면에서만 */ } };
+
+offer({
+  kind: (window as unknown as { KIND?: "phone" | "tablet" | "pc" }).KIND ?? "pc", // 기기 종류(index.html 이 정하고, 앱이 바꿀 수 있다)
+  place: { now: placeNow, watch: placeWatch, find: placeFind, set: placeSet, locate: placeLocate, canLocate: () => WEB_LOCATE_ENABLED && "geolocation" in navigator, terms: LOCATION_TERMS_HREF, findRegion },
+  weather, sun,
+  naver: { load: naver, ok: () => !refused, onRefused: (call: () => void) => { refusedCalls.push(call); } },
+  raceAlerts: { read: readIds, write: writeIds },
+  distanceKm,
+});

@@ -1243,7 +1243,7 @@ R.run = (p) => {
   }
   const kz = x.km ? sg.reduce((q, s) => q + s.m * 60 / pc(s.c)[0], 0) / x.km : 1, mt = (v) => {
     if (v >= 100) return hm(v);
-    const q = v >= 10 ? Math.round(v) * 60 : Math.round(v * 12) * 5, z = Math.floor(q / 60);
+    const q = v >= 10 ? Math.round(v) * 60 : v < 0.4 ? Math.round(v * 60) : Math.round(v * 12) * 5, z = Math.floor(q / 60);
     return [z && z + "분", q % 60 && q % 60 + "초"].filter(Boolean).join(" ");
   }, ln = (s, k) => `<div class="row" style="min-height:52px;gap:12px"><i style="width:18px;height:8px;border-radius:4px;background:${TC[s.c]}"></i><b class="f1">${s.n}</b><span class="s14 mut">1km ${mmss(pc(s.c)[0] * kz)}</span><span class="n" style="font-size:20px;min-width:74px;text-align:right">${mt(s.m).replace(/(시간|분|초)/g, '<span class="un">$1</span>')}</span></div>`;
   return `${top_("", `<button class="ib" aria-label="즐겨찾기" style="color:${S.favs.includes(x.n) ? "var(--t)" : "inherit"}" ${a("fav", x.n)}>${ic("star", 24, S.favs.includes(x.n))}</button>`)}<div class="p" style="text-align:center"><h1 class="d d34">${x.n}</h1><p class="mut b" style="margin-top:6px">${phr(x)}</p><div style="display:grid;place-items:center;margin:26px 0 8px">${trk(310, sg, null, x.km ? `<span class="n" style="font-size:76px">${x.km}</span><b class="s14" style="margin-top:2px">km</b>` : `<span class="n" style="font-size:${m < 100 ? 76 : 64}px" id="rmv">${m < 100 ? m : hmm(m)}</span><b class="s14" id="rmu" style="margin-top:2px">${m < 100 ? "분" : "시간"}</b>`)}</div></div>${`<div class="p row sb" style="height:34px;margin-bottom:4px">${x.km ? `<b class="f1" style="text-align:center"><span id="rmv">${hm(m)}</span>, 1km <span id="rpk">${mmss(m * 60 / x.km)}</span></b><span hidden id="rcm"></span>` : `<span class="s14 b mut nw" style="width:92px">최소 ${hsh(x.a)}</span><span class="row" style="gap:6px;color:${isr(x, m) ? "var(--ok)" : "var(--mut)"}" id="rcm">${isr(x, m) ? ic("check", 16) : ""}<b>권장 ${rtx(x)}</b></span><span class="s14 b mut nw" style="width:92px;text-align:right">최대 ${hsh(x.b)}</span>`}</div>` + ruler("rd", x.a, x.b, 5, x.b - x.a > 150 ? 30 : 15, rlb, x.r)}<div class="p" style="margin-top:22px">${wybox(x)}${wrow("w", x.n)}<div style="padding:10px 0;border-top:1px solid var(--line)">${rows.map((r) => r.rep ? `<div style="border-left:3px solid ${TC[r.a.c]};padding-left:14px;margin:6px 0"><b class="s14" style="color:var(--act)">${r.rep}번 되풀이</b>${ln(r.a)}${ln(r.b)}</div>` : ln(r)).join("")}</div>${wrow("c", x.n)}</div>${rcrs(x)}<div style="height:90px"></div><div class="fix">${rfix(p)}</div>`;
@@ -1268,7 +1268,7 @@ Mn.run = (v, p) => {
     }, 260);
   });
 };
-const rcrs = (x) => {
+let rcrs = (x) => {
   const L = COURSES.filter((c) => !c.far && c.d != null && CP[x.g](c)).sort((p, q) => p.d - q.d).slice(0, 8);
   return L.length ? `<div class="p row sb" style="margin-top:22px;height:44px"><b class="s20 d">코스</b><button class="s14 b mut" style="height:44px;padding-left:20px" ${a("cfor", x.g)}>지도</button></div><div class="hs" style="gap:10px;margin-top:6px">${L.map((c) => ccard(c, () => a("crs2", COURSES.indexOf(c)))).join("")}</div>` : "";
 };
@@ -1470,7 +1470,7 @@ const wtc = () => {
   $("#wtr").style.opacity = v ? 1 : 0.35;
   $("#wtun").disabled = !WTS.ch;
   $("#wtun").style.opacity = WTS.ch ? 1 : 0.4;
-}, bigt2 = (v) => v < 100 ? `<span class="n">${v}</span><b>분</b>` : `<span class="n">${hmm(v)}</span><b>시간</b>`;
+}, bigt2 = (v) => v < 100 ? `<span class="n">${v}</span><b>분</b>` : `<span class="n">${Math.floor(v / 60)}</span><b>시간</b>${v % 60 ? `<span class="n" style="margin-left:8px">${v % 60}</span><b>분</b>` : ""}`;
 const wtm = () => mruler("wt", 15, 180, 5, WTS.T[WTS.s] || PS.lt || 40, (v) => {
   if (WTS.T[WTS.s] === v) return;
   WTS.T[WTS.s] = PS.lt = v;
@@ -1543,7 +1543,7 @@ function wtp() {
   const e = $("#wtp");
   if (!e) return;
   const i = WTS.i, L = wits(i).map(([k, x]) => ({ ...x, m: dmin(x), d: dm(pd(k).getDay()) })), ms = (PR.ms || {})[i], n = L.filter((x) => x.k === "str").length, h = WTS.u && hon(PR), same = !WTS.u && WTS.ch && PR.wt && PR.wt[i] && PR.wt[i - 1] && PR.wt[i] + "" === PR.wt[i - 1] + "";
-  e.innerHTML = `${wpv(L, WTS.T, WTS.g)}<p class="b wtl">${h ? h.t : WTS.ch ? wmsg() : ""}${ms && WTS.ch && PR.str ? ` <span class="nw">헬스 ${n}번</span>` : ""}</p>${h ? `<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${h.b.map(([n2, k]) => `<button class="chip" ${a("hon1", k)}>${n2}</button>`).join("")}</div>` : same ? `<button class="chip on" ${a("wtsv")}>평소 시간으로도 쓰기</button>` : ""}`;
+  e.innerHTML = `<b class="pql" style="margin-top:0">준비, 마무리 포함</b>${wpv(L, WTS.T, WTS.g)}<p class="b wtl">${h ? h.t : WTS.ch ? wmsg() : ""}${ms && WTS.ch && PR.str ? ` <span class="nw">헬스 ${n}번</span>` : ""}</p>${h ? `<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${h.b.map(([n2, k]) => `<button class="chip" ${a("hon1", k)}>${n2}</button>`).join("")}</div>` : same ? `<button class="chip on" ${a("wtsv")}>평소 시간으로도 쓰기</button>` : ""}`;
   Mv.scan(e);
 }
 A.wtsv = () => {

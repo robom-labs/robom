@@ -38,7 +38,7 @@ export const SWAPS = [
   { op: "init", file: "today", name: "W", to: "[]" },
   { op: "init", file: "today", name: "HEAD", to: "{}" },
   { op: "init", file: "today", name: "WE", to: "{h:kstHour(),m:{t:3,w:2,mm:0,sn:0,H:12,pm:null,pf:null,se:'겨울'}}" },
-  { op: "init", file: "today", name: "place", to: "()=>S.place||'동네'" },
+  { op: "init", file: "today", name: "place", to: "()=>PLACE||'동네'" },
   { op: "drop", file: "today", name: "R.today" },
   { op: "drop", file: "today", name: "Mn.today" },
   { op: "drop", file: "today", name: "A.day" },
@@ -54,6 +54,20 @@ export const SWAPS = [
   { op: "fn", file: "sky", name: "wsc", to: "{}" },
   { op: "init", file: "sky", name: "D10", to: "[]" },
   { op: "init", file: "train", name: "CK", to: "{d:T0.getDay(),h:kstHour()}" },
+  // 하늘(맑음 · 구름 · 흐림)은 예보의 하늘 값(cl)으로
+  { op: "text", file: "sky", from: "c.pp >= 30 ? 0.75", to: "c.pp >= 30 || c.cl > 1 ? 0.75 : c.cl ? 0.4" },
+  { op: "text", file: "sky", from: "c.pp < 40)", to: "c.pp < 40 && !(c.cl > 1))" },
+  { op: "text", file: "sky", from: "pm: m.pm,", to: "pm: m.pm, cl: m.cl," },
+  { op: "text", file: "look", from: '"어두움" : "맑음"', to: '"어두움" : x.cl > 1 ? "흐림" : x.cl ? "구름" : "맑음"' },
+  // 시작 화면: 지금 몇 분인지까지, 예보가 없으면 기온 글을 뺀다
+  { op: "text", file: "go17", from: "N0 = () => SK.n0 * 60", to: "N0 = () => { const d = kstNow(); return d.getUTCHours() * 60 + d.getUTCMinutes(); }" },
+  { op: "text", file: "go17", from: "|| W.at(-1);", to: "|| W.at(-1) || NOWX;" },
+  { op: "text", file: "go17", from: "o = [`${x.t}도`]", to: "o = x.t == null ? [] : [`${x.t}도`]" },
+  { op: "text", file: "go17", from: '<span style="left:${i / h * 100}%">', to: '<span style="left:${(k ? i - (n + i * 60) % 60 / 60 : 0) / h * 100}%">' },
+  // 뛰기 좋은 때의 기온은 그동안의 가장 낮은 값부터
+  { op: "text", file: "wide", from: "const m = W.find((q) => q.h === s), on", to: "const m = { t: Math.min(...W.filter((q) => q.h >= s && q.h < e).map((q) => q.t)) }, on" },
+  // ── 주소: 뒤로 가기는 real-a.js 가 듣는다
+  { op: "cut", file: "ui", starts: 'addEventListener("popstate"' },
   // ── 계획: 보기 프로그램과 보기 지난 날을 빼고, 처음 온 사람은 아무 계획도 없이
   { op: "init", file: "train", name: "PRD", to: '{aim:"time",lvl:1,dist:10,now:0,goal:0,weeks:8,days:3,long:0,str:2,sm:15,at:"pm",kind:"both",fin:0,race:null,rd:null,hurt:[],nd:10,tm:[60,0,60,0,60,0,100],start:TODAY,on:false,rw:5,wa:5}' },
   { op: "text", file: "train", from: "this.sample();", to: "" },
@@ -62,6 +76,15 @@ export const SWAPS = [
   { op: "init", file: "explore", name: "HERE", to: "[37.5663,126.978]" },
   { op: "init", file: "explore", name: "RXY", to: "[]" },
   { op: "cut", file: "explore", starts: "setTimeout(() => cload(\"near\")" },
+  // 찾은 것이 없을 때(real-a.js 의 NONE)
+  { op: "text", file: "explore", from: `'<b class="mut" style="display:block;text-align:center;padding:30px 0">맞는 대회가 없어요</b>'`, to: `NONE("rmap")` },
+  { op: "text", file: "explore", from: `'<b class="mut" style="padding:20px 0 30px">맞는 코스가 없어요</b>'`, to: `NONE("course")` },
+  { op: "text", file: "explore", from: `'<p class="mut b" style="padding:36px 0;text-align:center">맞는 코스가 없어요</p>'`, to: `NONE("course")` },
+  { op: "text", file: "explore", from: `'<p class="mut b" style="padding:40px 0;text-align:center">맞는 대회가 없어요</p>'`, to: `NONE("race")` },
+  { op: "cut", file: "explore", starts: "[14, 12].forEach((z) =>" },
+  { op: "text", file: "me", from: '<img src="img/map14.webp" width="1000" height="1300" alt=""', to: '<img src="${mimg(14)}" width="1000" height="1300" alt="네이버 지도"' },
+  { op: "text", file: "run", from: '<img src="img/map14.webp" width="1000" height="1300" alt=""', to: '<img src="${mimg(14)}" width="1000" height="1300" alt="네이버 지도"' },
+  { op: "text", file: "wide2", from: 'rgn() === "서울" || rgn() === "인천" || rgn() === "경기" ? 12 : RGK[rgn()] : 12', to: 'RGK[rgn()] : "kr"' },
   // ── 보기 사람 · 기록 · 정모 · 톡 · 글: 하나도 옮기지 않는다(진짜는 real-b.js 가 채운다)
   { op: "init", file: "meet", name: "JM", to: "[]" },
   { op: "init", file: "meet", name: "TKR", to: "[]" },
@@ -73,9 +96,10 @@ export const SWAPS = [
   { op: "init", file: "meet", name: "JP", to: "[]" },
   { op: "init", file: "me", name: "RC", to: "[]" },
   { op: "text", file: "meet", from: '{ p: q || "망원한강공원", at: c && !c.far ? c.p[0].slice() : j ? j.slice(1) : [37.5552, 126.8953]', to: '{ p: q || "", at: c ? c.p[0].slice() : j ? j.slice(1) : HERE.slice()' },
+  { op: "text", file: "meet", from: "c ? c.a : 37.5552, c ? c.g : 126.8953", to: "c ? c.a : HERE[0], c ? c.g : HERE[1]" },
   { op: "text", file: "meet", from: 'cph("여의도공원")', to: '""' },
   { op: "text", file: "meet", from: '|| {}).ph || "img/c2.webp"', to: '|| {}).ph || "img/runner.webp"' },
-  { op: "text", file: "wide2", from: "|| [0, 37.5552, 126.8953]).slice(1)", to: "|| [0, ...HERE]).slice(1)" },
+  { op: "text", file: "wide2", from: "|| [37.5552, 126.8953]", to: "|| HERE" },
   // 기록: 날짜는 x[5].dt("2026-01-03"), 없던 값(구간 · 달마다 · 최고 기록)은 지어내지 않는다
   { op: "text", file: "me", from: 'rcd = (x) => x[0] === T0.getDate() ? "오늘" : `12월 ${x[0]}일`', to: 'rcd = (x) => iso(recDay(x)) === TODAY ? "오늘" : md(recDay(x))' },
   { op: "text", file: "me", from: 'c ? c.n : "망원한강공원"', to: 'c ? c.n : "달리기"' },
@@ -96,13 +120,14 @@ export const SWAPS = [
   { op: "text", file: "run", from: '<div><span class="n">${Math.round(132 + at * 22 + ({ t: 14, f: 22 }[s.c] || 0))}</span><b>${ic("heart", 15, 1)}심박</b></div>', to: "" },
   { op: "drop", file: "run", name: "A.rfast" },
   // ── 큰 화면: 「휴대폰 · PC · 테마」 바꾸기 단추를 빼고 너비로 고른다(real-a.js)
+  { op: "cut", file: "tr17", starts: "{ const g = SLST.find(", deep: true },
   { op: "cut", file: "wide2", starts: "window.PCGO =", deep: true },
   { op: "cut", file: "wide2", starts: 'addEventListener("load"', deep: true },
 ];
 
 /** 진짜 자료가 와서 다시 정하는 것: const → let. */
 const AGAIN = {
-  ui: ["TODAY"], explore: ["mimg", "ckey", "cmap", "rst", "kch", "RL", "rsd", "rxy", "rkm", "near_", "cols", "mz"], meet: ["jz", "jmap"],
+  ui: ["TODAY"], explore: ["mimg", "ckey", "cmap", "rst", "kch", "RL", "rsd", "rxy", "rkm", "near_", "cols", "mz", "cload", "rgn", "rgd"], meet: ["jz", "jmap"], train: ["rcrs"],
 };
 const lets = new Set(SWAPS.filter((s) => s.op === "let").map((s) => `${s.file}:${s.name}`));
 for (const [file, names] of Object.entries(AGAIN)) for (const name of names) if (!lets.has(`${file}:${name}`)) SWAPS.push({ op: "let", file, name });
@@ -110,5 +135,5 @@ for (const [file, names] of Object.entries(AGAIN)) for (const name of names) if 
 /** 시안에만 있던 글자: 옮긴 js 와 만든 화면에 하나라도 남으면 만들기를 멈춘다. */
 export const LEFTOVER = [
   "성산동", "도윤", "서연", "민재", "하린", "유나", "태오",
-  "망원", "하늘공원", "시안", "빨리 보기", "오후 5시부터 비", "1:31:20", "3:18:05",
+  "망원", "하늘공원", "시안", "빨리 보기", "오후 5시부터 비", "1:31:20", "3:18:05", "37.5552",
 ];

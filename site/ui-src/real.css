@@ -1,0 +1,14 @@
+/* 진짜 자료에서만 쓰는 모양 */
+.ra0{min-height:min(420px,62vh);display:grid;align-content:center}
+#wm>.ra0{height:100%;min-height:0;margin:0}#wm>.ra0>.p{width:min(520px,100%);margin:0 auto}
+.ranm{position:absolute!important;left:0;top:0;transform-origin:0 0;pointer-events:none;max-width:none}
+.ral{position:absolute;inset:0;background:var(--sf)}.ral svg{width:100%;height:100%;display:block}
+[data-noloc] .wme,[data-noloc] #mp>i{display:none}
+.skr3{grid-template-columns:repeat(4,auto)}
+.ra1{display:flex;flex-direction:column;align-items:center;gap:14px;padding:34px 0;width:100%}
+.ramf{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;height:48px;padding:0 18px;border-radius:24px;display:flex;align-items:center;gap:8px;font-weight:800;background:var(--bg);color:var(--ink);box-shadow:var(--sh);white-space:nowrap}
+/* 하늘 위의 동네 이름은 제목과 같은 흰색 */
+.app[data-hr]:not([data-sc]):has(#view>.sky2) #tb{color:#fff}
+a.li{color:inherit;text-decoration:none}
+/* 진짜 화면은 어느 너비에서나 창 전체를 쓴다(눕힌 휴대폰에서도 틀 그림이 안 나오게) */
+.desk{display:block}.phone{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none;background:none;display:block}.phone .app{border-radius:0;height:100%}.side{display:none}

@@ -124,7 +124,7 @@ function Scene(cv, C, o) {
       b.fill();
     }
   }
-  const c0 = C.findIndex((c) => !wet(c) && c.pp < 40);
+  const c0 = C.findIndex((c) => !wet(c) && c.pp < 40 && !(c.cl > 1));
   if (c0 >= 0 && o.sun !== 0 && (c0 === 0 || dk(C[c0]))) {
     const c = C[c0], mo = dk(c), x = Math.max(o.sx || 34, c.x + (o.sx ? 0 : 6)), y = o.sy || top + 16, r = o.sr || 15, al = c.pm > 80 ? 0.45 : 1;
     const G = b.createRadialGradient(x, y, r * 0.6, x, y, r * (mo ? 4 : 7));
@@ -142,7 +142,7 @@ function Scene(cv, C, o) {
   }
   const CL = [];
   for (let x = -20; x < w + 20; x += o.mid ? 18 : 22) {
-    const cl = at((c) => wet(c) ? 1 : c.pp >= 30 ? 0.75 : c.pm > 80 ? 0 : 0, x);
+    const cl = at((c) => wet(c) ? 1 : c.pp >= 30 || c.cl > 1 ? 0.75 : c.cl ? 0.4 : c.pm > 80 ? 0 : 0, x);
     if (cl > 0.06) CL.push({ x: x + rnd() * 12, y: top + 6 + rnd() * 20, r: (16 + rnd() * 13) * (o.cl || 1), a: cl, d: at((c) => wet(c) ? Math.min(1, 0.45 + wet(c) / 14) : 0.1, x), k: at(dk, x), s: rnd() * 7 });
   }
   CL.forEach((c) => {
@@ -319,7 +319,7 @@ function skgo() {
 }
 const DG2 = { 0: "보통", 1: "나쁨" }, gcol = (g) => g === "좋음" ? "#1c8fe0" : g === "보통" ? "#12935a" : g === "나쁨" ? "#e07a00" : "#d8361f";
 function skv() {
-  const x = W.find((q) => q.h === SK.h) || W[0], now = x.h === SK.n0, f = Math.round(chill(x.t, x.w)), st = st2(x), lv = rlv(x), dg = (k) => SK.sc === "dust" ? gr(k ? x.pf : x.pm, k ? "pf" : "pm")[0] : now ? gr(k ? x.pf : x.pm, k ? "pf" : "pm")[0] : x.day ? DG2[1] : "보통", rd = { rain: "젖음", wet: "젖음", ice: "살얼음", snow: "눈길" }[st] || "마름", uv = x.uv < 3 ? "낮음" : x.uv < 6 ? "보통" : "높음";
+  const x = W.find((q) => q.h === SK.h) || W[0], now = x.h === SK.n0, f = Math.round(chill(x.t, x.w)), st = st2(x), lv = rlv(x), dg = (k) => gr(k ? x.pf : x.pm, k ? "pf" : "pm")[0], rd = { rain: "젖음", wet: "젖음", ice: "살얼음", snow: "눈길" }[st] || "마름", uv = x.uv < 3 ? "낮음" : x.uv < 6 ? "보통" : "높음";
   const c = (n, v, s, i = "", k = "") => `<div class="skc ${k}"><span>${n}</span><b class="n">${i}${v}</b><em>${s}</em></div>`, dot = (g) => `<i class="dt" style="background:${gcol(g)}"></i>`, dr = `<span class="dr4" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${lv[1] >= i ? "on" : ""}"></i>`).join("")}</span>`, un = (t) => `<small>${t}</small>`;
   return `<div class="row sb" style="height:34px"><b class="s18">${now ? "지금" : dayw(x.h) + hh(x.h)}</b><span class="skst ${st === "good" ? "ok" : "no"}">${st === "good" ? ic("check", 16) : ""}${ST2[st]}</span></div>
 <div class="skr2">${c("기온", x.t + "°", "체감 " + f + "°")}${c(x.sn ? "눈" : "비", `${x.pp}${un("%")}`, wet(x) ? `<b>${amt(x)}</b> ${lv[0]}${dr}` : x.pp >= 30 ? "올 수도 있어요" : "안 와요", "", "wide")}${c("바람", `${x.w}${un("m")}`, WD8[Math.round(x.vec / 45) % 8] + "풍", `<svg width="17" height="17" viewBox="0 0 20 20" style="transform:rotate(${x.vec + 180}deg);margin-right:3px"><path d="M10 2l5.5 15L10 13.6 4.5 17z" fill="currentColor"/></svg>`)}</div>
@@ -355,7 +355,7 @@ function dparts(d) {
     const L = W.filter((x) => x.day === d && x.h >= SK.n0 && x.H >= s && x.H < e);
     if (!L.length) return null;
     const pk = L.reduce((p, q) => wet(q) > wet(p) ? q : p), m = L[L.length >> 1], sm = (k) => Math.round(L.reduce((v, x) => v + (x[k] || 0), 0) * 10) / 10;
-    return { n, h: m.h, t: m.t, w: m.w, pm: m.pm, mm: pk.sn ? 0 : pk.mm, sn: pk.sn || 0, sum: pk.sn ? sm("sn") + "cm" : pk.mm ? sm("mm") + "mm" : "", pp: Math.max(...L.map((x) => x.pp)) };
+    return { n, h: m.h, t: m.t, w: m.w, pm: m.pm, cl: m.cl, mm: pk.sn ? 0 : pk.mm, sn: pk.sn || 0, sum: pk.sn ? sm("sn") + "cm" : pk.mm ? sm("mm") + "mm" : "", pp: Math.max(...L.map((x) => x.pp)) };
   }).filter(Boolean);
 }
 function twoday() {

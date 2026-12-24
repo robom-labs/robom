@@ -132,7 +132,6 @@ const back = () => {
   Run.quiet && Run.quiet();
   NAV.pop();
 };
-addEventListener("popstate", () => back());
 A.back = () => back();
 A.tab = (t) => tabgo(t);
 A.go = (...q) => {

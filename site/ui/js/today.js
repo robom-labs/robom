@@ -358,7 +358,7 @@ A.hrs = (d) => {
   }).join("")}</div>`);
   if (op) $(".sh").style.animation = "none";
 };
-const SDN = ["서울", "경기", "인천", "강원", "대전", "세종", "충북", "충남", "부산", "대구", "울산", "경북", "경남", "광주", "전북", "전남", "제주"], place = () => S.place || "동네";
+const SDN = ["서울", "경기", "인천", "강원", "대전", "세종", "충북", "충남", "부산", "대구", "울산", "경북", "경남", "광주", "전북", "전남", "제주"], place = () => PLACE || "동네";
 let DG = null;
 const loadD = async () => null;
 function plist(q) {

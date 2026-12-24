@@ -67,6 +67,25 @@
   }
   X.mz = (id, f) => VW[id + $("#" + id).dataset.z].zoom(+f);
   X.mh = (id) => VW[id + $("#" + id).dataset.z].home();
+  const nof = (f) => `<div class="wemp in"><b class="mut">없음</b>${btn("", "x", "거르기 지우기", `data-w="${f}|"`)}</div>`;
+  X.cclr = () => {
+    WS.cl = "";
+    WS.ct = [];
+    FT.cq = "";
+    FT.k = "all";
+    FT.fs = [];
+    FT.r = 10;
+    FT.sel = null;
+    wre();
+  };
+  X.rclr = () => {
+    FT.q = "";
+    FT.f = "all";
+    FT.op = 0;
+    FT.sel = null;
+    wre();
+  };
+  const ae = (x) => x > 860 ? "ar" : x < 140 ? "al" : "";
   const unp = (x, y, z) => {
     const J = PJ[z];
     return [(Math.atan(Math.exp((y - J.y[1]) / J.y[0])) - Math.PI / 4) * 360 / Math.PI, (x - J.x[1]) / J.x[0]];
@@ -90,10 +109,10 @@
       const q = x.d.slice(0, 7), h = q !== m ? `<h3>${+q.slice(0, 4) !== T0.getFullYear() ? q.slice(0, 4) + "년 " : ""}${+q.slice(5)}월</h3>` : "";
       m = q;
       return h + rrw(x);
-    }).join("") || '<b class="mut wno">없음</b>';
+    }).join("") || nof("rclr");
   };
   function rmapz() {
-    return FT.rg && !rq() ? rgn() === "서울" || rgn() === "인천" || rgn() === "경기" ? 12 : RGK[rgn()] : 12;
+    return FT.rg && !rq() ? RGK[rgn()] : "kr";
   }
   function rmk(L, z) {
     const G = [];
@@ -154,30 +173,36 @@
   };
   function wrace() {
     const L = rf(), z = rmapz(), cal = WS.rv === "cal" || !FT.rg && !rq(), mk = cal ? [] : rmk(L, z), H = pxy([HERE], 12)[0];
-    return `<div class="wrx"><aside class="wrl"><label class="wq">${ic("search", 18)}<input id="rq" placeholder="대회, 동네 이름" aria-label="대회 찾기" value="${esc(FT.q)}"></label><div class="wkd"><button class="${FT.rg ? "on" : ""}" data-w="rpk">${ic("pin", 16)}${FT.rg ? rgn() : "전국"}${ic("down", 14)}</button><button class="${FT.op ? "on" : ""}" aria-pressed="${!!FT.op}" data-w="rop">접수 중</button>${RKN.map(([k, n]) => `<button class="${FT.f === k ? "on" : ""}" aria-pressed="${FT.f === k}" data-w="rfl|${k}">${n}</button>`).join("")}</div><div class="wrn"><b>${L.length}개</b></div><div class="wll" id="rl" data-k="rl">${rlst(L)}</div></aside>
+    return `<div class="wrx"><aside class="wrl"><label class="wq">${ic("search", 18)}<input id="rq" placeholder="대회, 동네 이름" aria-label="대회 찾기" value="${esc(FT.q)}"></label><div class="wkd"><button class="${FT.rg ? "on" : ""}" data-w="rpk">${ic("pin", 16)}${FT.rg ? rgn() : "전국"}${ic("down", 14)}</button><button class="${FT.op ? "on" : ""}" aria-pressed="${!!FT.op}" data-w="rop">접수 중</button>${RKN.map(([k, n]) => `<button class="${FT.f === k ? "on" : ""}" aria-pressed="${FT.f === k}" data-w="rfl|${k}">${n}</button>`).join("")}</div><div class="wrn"><b>${L.length}개</b>${!FT.rg && !rq() ? "" : `<div class="wsg wrvw"><button class="${cal ? "" : "on"}" data-w="rv|map" ${!FT.rg && !rq() ? "hidden" : ""}>지도</button><button class="${cal ? "on" : ""}" data-w="rv|cal">달력</button></div>`}</div><div class="wll" id="rl" data-k="rl">${rlst(L)}</div></aside>
 <section class="wrm">${cal ? rcalx(L) : mapbox("rmx", z, `${z === 12 ? `<i class="wme" style="left:${H[0]}px;top:${H[1]}px"></i>` : ""}${mk.map((g) => {
       const x = g.L[0], on = g.L.some(ron);
-      return `<button class="wmk ${g.L.some((q) => rst(q)[0] === "open") ? "op" : ""} ${on ? "on" : ""}" style="left:${g.x}px;top:${g.y}px" data-rs="${g.L.map((q) => RACES.indexOf(q)).join(",")}" ${g.L.length > 1 ? `data-w="rgp|${g.L.map((q) => RACES.indexOf(q)).join(",")}"` : a("go", "race", JSON.stringify({ i: RACES.indexOf(x) }))}><b class="n">${g.L.length > 1 ? g.L.length : "D-" + diff(x.d)}</b>${g.L.length > 1 ? "" : `<span class="el">${x.n}</span>`}</button>`;
-    }).join("")}`)}${!FT.rg && !rq() ? "" : `<div class="wsg wrvw"><button class="${cal ? "" : "on"}" data-w="rv|map" ${!FT.rg && !rq() ? "hidden" : ""}>지도</button><button class="${cal ? "on" : ""}" data-w="rv|cal">달력</button></div>`}</section></div>`;
+      return `<button class="wmk ${ae(g.x)} ${g.L.some((q) => rst(q)[0] === "open") ? "op" : ""} ${on ? "on" : ""}" style="left:${g.x}px;top:${g.y}px" data-rs="${g.L.map((q) => RACES.indexOf(q)).join(",")}" ${g.L.length > 1 ? `data-w="rgp|${g.L.map((q) => RACES.indexOf(q)).join(",")}"` : a("go", "race", JSON.stringify({ i: RACES.indexOf(x) }))}><b class="n">${g.L.length > 1 ? g.L.length : "D-" + diff(x.d)}</b>${g.L.length > 1 ? "" : `<span class="el">${x.n}</span>`}</button>`;
+    }).join("")}`)}</section></div>`;
   }
   X.rgp = (s) => sheet(`<div class="p">${s.split(",").map((i) => rrw(RACES[+i])).join("")}</div>`);
   const cln = (c, z, w, cl_, o = "") => {
     const d = soft(rdp(pxy(c.p, z), 1.2));
     return `<g data-c="${COURSES.indexOf(c)}" class="${cl_}"><path d="${d}" stroke="#fff" stroke-width="${w + 5}"/><path d="${d}" class="ln" stroke-width="${w}" ${o}/><path d="${d}" stroke="transparent" stroke-width="26" pointer-events="stroke"/></g>`;
   };
+  const CLN = [["", "모든 길이"], ["d3k", "3km 아래"], ["d5k", "5km쯤"], ["d10k", "10km쯤"], ["d15k", "15km 위"]], CLF = { d3k: (c) => c.km < 3, d5k: (c) => c.km >= 3.5 && c.km <= 6.5, d10k: (c) => c.km >= 8 && c.km <= 12.5, d15k: (c) => c.km >= 15 };
   const CTG = [["lt", "밤 불빛"], ["wc", "화장실"], ["wt", "물"], ["l", "한 바퀴"]];
-  const cwl = () => cols().filter((c) => (WS.ct || []).every((k) => c[k]));
+  const cwl = () => cols().filter((c) => (WS.ct || []).every((k) => c[k]) && (!WS.cl || CLF[WS.cl](c)));
   const crw = (c) => {
     const i = COURSES.indexOf(c);
-    return `<button class="wcr ${FT.sel === i ? "on" : ""}" data-c="${i}" data-w="cs|${i}"><span class="wcp">${c.ph ? `<img src="${c.ph}" alt="" loading="lazy">` : rline(c.p, "var(--act)", 6)}</span><span class="f1"><b class="el">${c.n}</b><small class="el">${[c.k, c.l && "한 바퀴", c.lt && "밤 불빛"].filter(Boolean).join(", ")}</small></span><span class="wlm"><b class="n">${c.km}</b><small>${near_() && c.d != null ? `${c.d}km 앞` : "km"}</small></span></button>`;
+    return `<button class="wcr ${FT.sel === i ? "on" : ""}" data-c="${i}" data-w="cs|${i}"><span class="wcp">${c.ph ? `<img src="${c.ph}" alt="" loading="lazy">` : rline(c.p, "var(--act)", 6)}</span><span class="f1"><b class="el">${c.n}</b><small class="el">${[c.k, c.l && "한 바퀴", c.lt && "밤 불빛"].filter(Boolean).join(", ")}</small></span><span class="wlm"><b class="n">${c.km}<small>km</small></b><small>${near_() && c.d != null ? `${c.d}km 앞` : ""}</small></span></button>`;
   };
   function wcourse() {
     const L = cwl(), z = mz(), s = FT.sel != null ? COURSES[FT.sel] : null, H = near_() ? pxy([HERE], z)[0] : null;
     return `<div class="wcx">${mapbox("cmx", z, `<svg width="1000" height="1300" class="wcs">${L.filter((c) => c !== s).slice(0, 60).map((c) => cln(c, z, 4, "")).join("")}${s ? cln(s, z, 7, "on") : ""}</svg>${H ? `<i class="wme" style="left:${H[0]}px;top:${H[1]}px"></i>` : ""}${s ? ((p) => `<span class="wck" style="left:${p[0]}px;top:${p[1]}px"><b>출발</b></span>`)(pxy([s.p[0]], z)[0]) : ""}`)}
-<aside class="wcl"><label class="wq">${ic("search", 18)}<input id="cq" placeholder="코스, 동네 이름" aria-label="코스 찾기" value="${esc(FT.cq || "")}"></label><div class="wkd"><button class="on" ${a("reg")}>${ic("pin", 16)}${FT.reg}${ic("down", 14)}</button>${near_() ? [3, 5, 10].map((r) => `<button class="${FT.r === r ? "on" : ""}" ${a("rad", r)}>${r}km</button>`).join("") : ""}</div><div class="wkd">${CPN.map(([k, n]) => `<button class="${FT.k === k ? "on" : ""}" data-w="ck|${k}">${n}</button>`).join("")}</div><div class="wkd">${CTG.map(([k, n]) => `<button class="${(WS.ct || []).includes(k) ? "on" : ""}" aria-pressed="${(WS.ct || []).includes(k)}" data-w="ctg|${k}">${n}</button>`).join("")}</div><div class="wrn"><b>${L.length}곳</b></div><div class="wll" data-k="cl">${L.map(crw).join("") || '<b class="mut wno">없음</b>'}</div></aside></div>`;
+<aside class="wcl"><label class="wq">${ic("search", 18)}<input id="cq" placeholder="코스, 동네 이름" aria-label="코스 찾기" value="${esc(FT.cq || "")}"></label><div class="wkd"><button class="on" ${a("reg")}>${ic("pin", 16)}${FT.reg}${ic("down", 14)}</button>${near_() ? [3, 5, 10].map((r) => `<button class="${FT.r === r ? "on" : ""}" ${a("rad", r)}>${r}km 안</button>`).join("") : ""}</div><div class="wkd">${CLN.map(([k, n]) => `<button class="${(WS.cl || "") === k ? "on" : ""}" aria-pressed="${(WS.cl || "") === k}" data-w="cln|${k}">${n}</button>`).join("")}</div><div class="wkd">${CPN.map(([k, n]) => `<button class="${FT.k === k ? "on" : ""}" data-w="ck|${k}">${n}</button>`).join("")}</div><div class="wkd">${CTG.map(([k, n]) => `<button class="${(WS.ct || []).includes(k) ? "on" : ""}" aria-pressed="${(WS.ct || []).includes(k)}" data-w="ctg|${k}">${n}</button>`).join("")}</div><div class="wrn"><b>${L.length}곳</b></div><div class="wll" data-k="cl">${L.map(crw).join("") || nof("cclr")}</div></aside></div>`;
   }
   X.ck = (k) => {
     FT.k = k;
+    FT.sel = null;
+    wre();
+  };
+  X.cln = (k) => {
+    WS.cl = k;
     FT.sel = null;
     wre();
   };
@@ -238,7 +263,12 @@
       const r = cur().n === "race" && RACES[cur().p.i], z = $("#rmx")?.dataset.z, p = r && rxy(r), zz = z && (isNaN(z) ? z : +z);
       if (z) {
         const f = p && PJ[zz] ? pxy([p], zz)[0] : null;
-        mapup("rmx", f && f[0] > 0 && f[0] < 1e3 && f[1] > 0 && f[1] < 1300 ? f : null, { home: zz === 12 ? [pxy([HERE], 12)[0][0] + 60, pxy([HERE], 12)[0][1]] : [500, 650], k: 1.3, fk: r ? r.n : null });
+        mapup("rmx", f && f[0] > 0 && f[0] < 1e3 && f[1] > 0 && f[1] < 1300 ? f : null, { ...(() => {
+          const Q = [...w.querySelectorAll(".wmk")].map((e) => [parseFloat(e.style.left), parseFloat(e.style.top)]);
+          if (!Q.length) return { home: [500, 650], k: 1 };
+          const x = Q.map((q2) => q2[0]), y = Q.map((q2) => q2[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), bw = $("#rmx").clientWidth - 270, bh = $("#rmx").clientHeight - 150;
+          return { home: [(x0 + x1) / 2, (y0 + y1) / 2 - 14], k: cl(Math.min(bw / Math.max(60, x1 - x0), bh / Math.max(60, y1 - y0)), 0.4, 1.7) };
+        })(), fk: r ? r.n : null });
       }
       const q = $("#rq");
       q.oninput = () => {
@@ -265,10 +295,23 @@
   X.mt = (k) => {
     MT.t = k;
     if (stack.length > 1 || cur().n !== "meet") stack = [{ n: "meet", p: {} }];
-    if (k === "talk") return X.rm(WS.room && TKR.some((x) => x.id === WS.room) ? WS.room : TKR[0]?.id);
+    if (k === "talk") {
+      WS.ri = 0;
+      if (innerWidth < 900) {
+        WS.tl = 1;
+        stack = [{ n: "meet", p: {} }];
+        return paint("");
+      }
+      return X.rm(WS.room && TKR.some((x) => x.id === WS.room) ? WS.room : TKR[0]?.id);
+    }
     paint("up");
   };
-  const jxy = (x) => x.at || (JP.find((z) => x.p.startsWith(z[0].split(" ")[0])) || [0, ...HERE]).slice(1), jdy = (x) => x.d === 0 ? "오늘" : x.d === 1 ? "내일" : `${md(dadd(T0, x.d))} ${WD[dadd(T0, x.d).getDay()]}`;
+  const jxy = (x) => {
+    if (x.at) return x.at;
+    const c = COURSES.find((z) => z.n === x.p && !z.far) || COURSES.find((z) => !z.far && (z.n.startsWith(x.p) || x.p.startsWith(z.n)));
+    const j = JP.find((z) => z[0] === x.p) || JP.find((z) => x.p.startsWith(z[0]) || z[0].startsWith(x.p));
+    return j ? j.slice(1) : c ? [c.a, c.g] : JP.find((z) => x.p.startsWith(z[0].split(" ")[0]))?.slice(1) || HERE;
+  }, jdy = (x) => x.d === 0 ? "오늘" : x.d === 1 ? "내일" : `${md(dadd(T0, x.d))} ${WD[dadd(T0, x.d).getDay()]}`;
   const jon = (i) => cur().n === "jm" && cur().p.i === i;
   function wjm() {
     const mk = cur().n === "mkjm" || cur().n === "pinm", L = JM.map((x, i) => ({ ...x, i })).filter((x) => !x.off && (MT.d < 0 || x.d === MT.d)).sort((p, q) => p.d - q.d || (p.t < q.t ? -1 : 1));
@@ -279,18 +322,35 @@
     }).join("")}</div><div class="wll" data-k="jl">${L.map((x) => {
       const me = MT.joined[x.i], h = x.d !== l ? `<h3>${jdy(x)}${x.d > 1 ? "요일" : ""}</h3>` : "";
       l = x.d;
-      return `${h}<button class="wjr ${jon(x.i) ? "on" : ""}" data-j="${x.i}" data-w="jm|${x.i}"><span class="wjp" style="background-image:url(${cph(x.p)})"></span><span class="f1"><b class="el">${x.n}</b><small class="el">${jt(x.t)}, ${x.p}</small><span class="wjf">${x.w.slice(0, 4).map((w) => pv(w, 24)).join("")}<i>${x.w.length + (me ? 1 : 0)} / ${x.mx}</i></span></span><span class="wlm"><b class="n">${x.km}</b><small>km</small>${me ? `<em>${ic("check", 14)}참가</em>` : ""}</span></button>`;
+      return `${h}<button class="wjr ${jon(x.i) ? "on" : ""}" data-j="${x.i}" data-w="jm|${x.i}"><span class="wjp" style="background-image:url(${cph(x.p)})"></span><span class="f1"><b class="el">${x.n}</b><small class="el">${((wh) => wh && wh.mm ? `<span class="wrn_">${gi("drop", 14)}</span>` : "")(W.find((q) => q.day === x.d && q.H === +x.t.split(":")[0]))}${jt(x.t)}, ${x.p}</small><span class="wjf">${x.w.slice(0, 4).map((w) => pv(w, 24)).join("")}<i>${x.w.length + (me ? 1 : 0)} / ${x.mx}</i></span></span><span class="wlm"><b class="n">${x.km}</b><small>km</small>${me ? `<em>${ic("check", 14)}참가</em>` : ""}</span></button>`;
     }).join("") || '<b class="mut wno">없음</b>'}</div><div class="wfb">${btn("go", "plus", "정모 만들기", a("mkjm"))}</div></aside>
-<section class="wrm">${mapbox("jmx", 14, `${L.map((x) => {
-      const [X_, Y] = pxy([jxy(x)], 14)[0];
-      return X_ < 0 || X_ > 1e3 || Y < 0 || Y > 1300 ? "" : `<button class="wmk j ${jon(x.i) ? "on" : ""} ${MT.joined[x.i] ? "op" : ""}" style="left:${X_}px;top:${Y}px" data-j="${x.i}" data-w="jm|${x.i}"><b class="n">${x.t}</b><span class="el">${x.n}</span></button>`;
-    }).join("")}<i class="wme" style="left:${pxy([HERE], 14)[0][0]}px;top:${pxy([HERE], 14)[0][1]}px"></i>${mk ? ((p) => `<span class="wpn" style="left:${p[0]}px;top:${p[1]}px">${pinS(46)}</span>`)(pxy([NJ.at], 14)[0]) : ""}`)}${mk ? `<b class="wmh">${ic("pin", 18)}지도를 눌러 모일 곳</b>` : ""}</section></div>`;
+<section class="wrm">${mapbox("jmx", 14, `${(() => {
+      const G = [];
+      L.forEach((x) => {
+        const [X_, Y] = pxy([jxy(x)], 14)[0];
+        if (X_ < 0 || X_ > 1e3 || Y < 0 || Y > 1300) return;
+        const g = G.find((g2) => Math.abs(g2.x - X_) < 60 && Math.abs(g2.y - Y) < 28);
+        g ? g.L.push(x) : G.push({ x: X_, y: Y, L: [x] });
+      });
+      return G.map((g) => {
+        const x = g.L.find((q) => jon(q.i)) || g.L[0], on = g.L.some((q) => jon(q.i));
+        return `<button class="wmk j ${ae(g.x)} ${on ? "on" : ""} ${g.L.some((q) => MT.joined[q.i]) ? "op" : ""}" style="left:${g.x}px;top:${g.y}px" data-j="${g.L.map((q) => q.i).join(",")}" ${g.L.length > 1 && !on ? `data-w="jgp|${g.L.map((q) => q.i).join(",")}"` : `data-w="jm|${x.i}"`}><b class="n">${g.L.length > 1 && !on ? g.L.length + "개" : x.t}</b><span class="el">${g.L.length > 1 && !on ? x.p : x.n}</span></button>`;
+      }).join("");
+    })()}<i class="wme" style="left:${pxy([HERE], 14)[0][0]}px;top:${pxy([HERE], 14)[0][1]}px"></i>${mk ? ((p) => `<span class="wpn" style="left:${p[0]}px;top:${p[1]}px">${pinS(46)}</span>`)(pxy([NJ.at], 14)[0]) : ""}`)}${mk ? `<b class="wmh">${ic("pin", 18)}지도를 눌러 모일 곳</b>` : ""}</section></div>`;
   }
   X.jmo = (i) => {
     MT.t = "jm";
     MT.d = -1;
     stack = [{ n: "meet", p: {} }];
     go("jm", { i: +i });
+  };
+  X.jgp = (s) => sheet(`<div class="p">${s.split(",").map((i) => {
+    const x = JM[+i];
+    return `<button class="wjr" style="width:100%;margin:0 0 8px" data-w="jgo|${i}"><span class="wjp" style="background-image:url(${cph(x.p)})"></span><span class="f1"><b class="el">${x.n}</b><small class="el">${jdy(x)} ${jt(x.t)}</small></span><span class="wlm"><b class="n">${x.km}</b><small>km</small></span></button>`;
+  }).join("")}</div>`);
+  X.jgo = (i) => {
+    closeSheet();
+    X.jm(i);
   };
   X.jd = (i) => {
     MT.d = +i;
@@ -302,7 +362,18 @@
     while (stack.length > 1) stack.pop();
     on ? paint("") : go("jm", { i });
   };
+  X.tls = () => {
+    WS.tl = 1;
+    wre();
+  };
+  X.ri = () => {
+    WS.ri = WS.ri ? 0 : 1;
+    wre();
+  };
   X.rm = (id) => {
+    WS.tl = 0;
+    if (WS.room !== id) WS.ri = 0;
+    WS.fq = "";
     WS.room = id;
     MT.t = "talk";
     stack = [{ n: "meet", p: {} }, { n: "room", p: { id } }];
@@ -311,19 +382,66 @@
   const rjm = (x) => JM.findIndex((z) => !z.off && (z.room === x.id || !z.room && x.ph && z.p === x.ph));
   function wtalk() {
     const id = WS.room || (TKR[0] || {}).id, x = TKR.find((z) => z.id === id) || TKR[0];
-    if (!x) return `<div class="wrx"><aside class="wrl">${mseg()}</aside></div>`;
-    x.u = 0;
-    {
+    if (!x) return `<div class="wrx"><aside class="wrl">${mseg()}</aside><div class="wemp">${btn("go", "plus", "새 톡방", a("newt"))}${btn("", "flag", "정모 보기", 'data-w="mt|jm"')}</div></div>`;
+    const u0 = x.u;
+    if (!WS.tl) {
+      x.u = 0;
       const y = WS.r2 && TKR.find((z) => z.id === WS.r2);
       if (y) y.u = 0;
     }
     const j = rjm(x), q = JM[j], me = q && MT.joined[j], r2 = WS.r2 && TKR.find((z) => z.id === WS.r2 && z !== x), im = (MS[x.id] || []).filter((m) => m[3] && m[3].im).map((m) => m[3].im), wh = q && W.find((w) => w.day === q.d && w.H === +q.t.split(":")[0]);
-    return `<div class="wtk ${r2 ? "two" : ""}"><aside class="wrl">${mseg()}<div class="wll" data-k="tl">${TKR.map((t) => `<div class="wtr1 ${t === x || t === r2 ? "on" : ""}"><button data-w="rm|${t.id}">${t.w ? pv(t.w[0], 46) : `<span class="wjp s" style="background-image:url(${cph(t.ph)})"></span>`}<span class="f1"><b class="el">${esc(t.n)}</b><span class="wt2"><small class="el f1">${esc(t.l)}</small><small>${t.t.replace(/^오[전후] /, "")}</small></span></span>${t.u ? `<em class="wun n">${t.u}</em>` : ""}</button>${t !== x && t !== r2 ? `<button class="ib" aria-label="나란히 열기" title="나란히 열기" data-w="r2|${t.id}">${ic("split", 19)}</button>` : ""}</div>`).join("")}</div><div class="wfb">${btn("go", "plus", "새 톡방", a("newt"))}</div></aside>
-<section class="wrmx" id="wrm1">${R.room({ id: x.id })}</section>${r2 ? `<section class="wrmx r2" id="wrm2">${room2(r2)}</section>` : `<aside class="wri" data-k="ri">${q ? `<h3>정모</h3><div class="wrj"><span class="wrjm">${jmap(jxy(q), 320, 150)}</span><b class="s18 d">${q.n}</b><p>${jdy(q)}${q.d > 1 ? "요일" : ""} ${jt(q.t)}, ${q.p}</p>${wh ? `<p class="wwx">${wh.mm ? gi("drop", 17) : ic("sun", 17)}${wh.t}°${wh.mm ? `, 비 ${wh.mm}mm` : `, 비 ${wh.pp}%`}</p>` : ""}<div class="wrg">${(q.G || [{ km: q.km, pc: q.pc }]).map((g, i) => `<span><b class="n">${g.km}</b>km<small>${typeof g.pc === "number" ? pcs(g.pc) : g.pc}</small></span>`).join("")}</div><div class="wjf">${(me ? [-1, ...q.w] : q.w).slice(0, 6).map((w) => w < 0 ? fav_("me", 34, ME.n) : pv(w, 34)).join("")}<i>${q.w.length + (me ? 1 : 0)} / ${q.mx}</i></div><div class="row" style="gap:8px">${btn(me ? "" : "go", me ? "check" : "", me ? "참가 중" : "참가", `data-w="jn|${j}"`)}${btn("", "", "자세히", a("go", "jm", JSON.stringify({ i: j })))}</div></div>` : `<div class="wrj z">${btn("", "plus", "정모 만들기", a("mkjm"))}</div>`}<h3>사람 <span class="mut">${x.c}</span></h3><div class="wpp">${Array.from({ length: Math.min(7, x.c) }, (_, i) => `<span>${pv(i, 44)}<small>${PP[i][0]}</small></span>`).join("")}</div><h3>사진</h3><div class="wpc">${(im.length ? im : MYP().slice(x.id.length, x.id.length + 6)).slice(0, 9).map((p) => `<button data-w="pic|${p}" aria-label="사진 크게"><img src="${p}" alt="" loading="lazy"></button>`).join("")}</div></aside>`}</div>`;
+    return `<div class="wtk ${r2 ? "two" : ""} ${WS.tl ? "tl" : ""} ${WS.ri ? "ri" : ""}"><aside class="wrl">${mseg()}<div class="wll" data-k="tl">${TKR.map((t) => `<div class="wtr1 ${t === x || t === r2 ? "on" : ""}"><button data-w="rm|${t.id}">${t.w ? pv(t.w[0], 46) : `<span class="wjp s" style="background-image:url(${cph(t.ph)})"></span>`}<span class="f1"><b class="el">${esc(t.n)}</b><span class="wt2"><small class="el f1">${esc(t.l)}</small><small>${t.t.replace(/^오[전후] /, "")}</small></span></span>${t.u ? `<em class="wun n">${t.u}</em>` : ""}</button>${t !== x && t !== r2 ? `<button class="ib" aria-label="나란히 열기" title="나란히 열기" data-w="r2|${t.id}">${ic("split", 19)}</button>` : ""}</div>`).join("")}</div><div class="wfb">${btn("go", "plus", "새 톡방", a("newt"))}</div></aside>
+<section class="wrmx" id="wrm1">${rm1(x, u0)}</section>${r2 ? `<section class="wrmx r2" id="wrm2">${room2(r2)}</section>` : `<aside class="wri" data-k="ri"><button class="ib wrix" aria-label="닫기" data-w="ri|">${ic("x", 22)}</button>${q ? `<h3>정모</h3><div class="wrj"><span class="wrjm">${jmap(jxy(q), 320, 150)}</span><b class="s18 d">${q.n}</b><p>${jdy(q)}${q.d > 1 ? "요일" : ""} ${jt(q.t)}, ${q.p}</p>${wh ? `<p class="wwx">${wh.mm ? gi("drop", 17) : ic("sun", 17)}${wh.t}°${wh.mm ? `, 비 ${wh.mm}mm` : `, 비 ${wh.pp}%`}</p>` : ""}<div class="wrg">${(q.G || [{ km: q.km, pc: q.pc }]).map((g, i) => `<span><b class="n">${g.km}</b>km<small>${typeof g.pc === "number" ? pcs(g.pc) : g.pc}</small></span>`).join("")}</div><div class="wjf">${(me ? [-1, ...q.w] : q.w).slice(0, 6).map((w) => w < 0 ? fav_("me", 34, ME.n) : pv(w, 34)).join("")}<i>${q.w.length + (me ? 1 : 0)} / ${q.mx}</i></div><div class="row" style="gap:8px">${btn(me ? "" : "go", me ? "check" : "", me ? "참가 중" : "참가", `data-w="jn|${j}"`)}${btn("", "", "자세히", a("go", "jm", JSON.stringify({ i: j })))}</div></div>` : `<div class="wrj z">${btn("", "plus", "정모 만들기", a("mkjm"))}</div>`}<h3>사람 <span class="mut">${x.c}</span></h3><div class="wpp">${Array.from({ length: Math.min(7, x.c) }, (_, i) => `<button ${a("pp", i)}>${pv(i, 44)}<small>${PP[i][0]}</small></button>`).join("")}</div><h3>사진</h3><div class="wpc">${(im.length ? im : MYP().slice(x.id.length, x.id.length + 6)).slice(0, 9).map((p) => `<button data-w="pic|${p}" aria-label="사진 크게"><img src="${p}" alt="" loading="lazy"></button>`).join("")}</div></aside>`}</div>`;
   }
+  const tar = (h) => h.replace(/<input id="(mi2?)"([^>]*)>/, '<textarea id="$1" rows="1" class="wta"$2></textarea>');
+  const rm1 = (x, u) => {
+    const h = tar(R.room({ id: x.id })).replace(/(<button class="ib" aria-label="더 보기")/, `<button class="ib wfi" aria-label="글 찾기" data-w="fnd|">${ic("search", 22)}</button><button class="ib wri1" aria-label="정모와 사람" data-w="ri|">${ic("ppl", 22)}</button>$1`);
+    if (WS.tl) x.u = u;
+    return h;
+  };
+  X.fnd = () => {
+    const e = $("#wrm1");
+    if ($("#wfq")) {
+      $("#wfq").parentElement.remove();
+      fq("");
+      return;
+    }
+    const d = document.createElement("div");
+    d.className = "wfqb";
+    d.innerHTML = `<input id="wfq" type="search" placeholder="글 찾기" aria-label="글 찾기"><button class="ib" aria-label="닫기" data-w="fnd|">${ic("x", 20)}</button>`;
+    e.append(d);
+    const i = $("#wfq");
+    i.oninput = () => fq(i.value.trim());
+    i.onkeydown = (k) => {
+      if (k.key === "Escape") {
+        k.stopPropagation();
+        X.fnd();
+      }
+    };
+    i.focus();
+  };
+  const fq = (q) => {
+    const L = [...$("#ms").children];
+    let n = 0;
+    L.forEach((e) => {
+      const h = !q || e.textContent.includes(q);
+      e.style.display = h ? "" : "none";
+      n += h && q ? 1 : 0;
+    });
+    let z = $("#wfn");
+    if (q && !n) {
+      if (!z) {
+        z = document.createElement("b");
+        z.id = "wfn";
+        z.className = "mut wno";
+        z.textContent = "없음";
+        $("#ms").append(z);
+      }
+    } else z?.remove();
+  };
   const room2 = (x) => {
     x.u = 0;
-    return R.room({ id: x.id }).replace('id="ms"', 'id="ms2"').replace('id="mi"', 'id="mi2"').replace(/data-a="snd\|[^"]*"/, `data-w="snd2|${x.id}"`).replace(/<button class="ib" aria-label="뒤로"[^>]*>/, '<button class="ib" aria-label="닫기" data-w="r2|">').replace(/data-a="(rmore|rplus|emo)"/g, `data-w="rx|${x.id}|$1"`);
+    return tar(R.room({ id: x.id })).replace('id="ms"', 'id="ms2"').replace('id="mi"', 'id="mi2"').replace(/data-a="snd\|[^"]*"/, `data-w="snd2|${x.id}"`).replace(/<button class="ib" aria-label="뒤로"[^>]*>/, '<button class="ib" aria-label="닫기" data-w="r2|">').replace(/data-a="(rmore|rplus|emo)"/g, `data-w="rx|${x.id}|$1"`);
   };
   X.r2 = (id) => {
     WS.r2 = id || null;
@@ -356,14 +474,14 @@
     $("#wci")?.focus();
   };
   function wfeed() {
-    const C = [[], []], hh_ = [0, 0];
+    const nc = innerWidth >= 1680 ? 3 : 2, C = Array.from({ length: nc }, () => []), hh_ = Array(nc).fill(0);
     FD.forEach((x2, i2) => {
-      const h = x2.kd && x2.kd !== "run" ? x2.kd === "txt" || x2.kd === "ask" ? 0.6 : 1.3 : 1.55, k = hh_[0] <= hh_[1] ? 0 : 1;
+      const h = x2.kd && x2.kd !== "run" ? x2.kd === "txt" || x2.kd === "ask" ? 0.6 : 1.3 : 1.55, k = hh_.indexOf(Math.min(...hh_));
       hh_[k] += h;
       C[k].push(fpost(x2, i2).replace(/data-a="cm\|(\d+)"/g, 'data-w="cmt|$1"'));
     });
     const i = WS.cm != null && FD[WS.cm] ? WS.cm : null, x = i != null && FD[i];
-    return `<div class="wfd"><div class="wfs" data-k="fd"><div class="wft">${mseg()}<div class="wfp"><button class="row f1" ${a("post", "txt")}>${fav_("me", 44, ME.n)}<span class="mut">무슨 이야기를 올릴까요</span></button>${PK.filter((p) => p[0] !== "txt").map(([k, n, , ic_]) => `<button ${a("post", k)}>${ic2(ic_, 24)}${n}</button>`).join("")}</div></div><div class="wfc"><div>${C[0].join("")}</div><div>${C[1].join("")}</div></div></div>
+    return `<div class="wfd"><div class="wfs" data-k="fd"><div class="wft">${mseg()}<div class="wfp"><button class="row f1" ${a("post", "txt")}>${fav_("me", 44, ME.n)}<span class="mut">무슨 이야기를 올릴까요</span></button>${PK.filter((p) => p[0] !== "txt").map(([k, n, , ic_]) => `<button ${a("post", k)}>${ic2(ic_, 24)}${n}</button>`).join("")}</div></div>${FD.length ? `<div class="wfc c${nc}">${C.map((c) => `<div>${c.join("")}</div>`).join("")}</div>` : `<div class="wemp">${btn("go", "plus", "첫 글 쓰기", a("post", "txt"))}</div>`}</div>
 <aside class="wfr">${x ? `<div class="row" style="height:48px"><h3 class="f1" style="margin:0">댓글 ${x.c.length}</h3><button class="ib" aria-label="닫기" data-w="cmt|${i}">${ic("x", 22)}</button></div><div class="wll" data-k="cm">${x.x ? `<p class="wfx"><b>${x.w === "me" ? ME.n : PP[x.w][0]}</b> ${esc(x.x)}</p>` : ""}${x.c.map(([w, t]) => `<div class="wcm">${w === "me" ? fav_("me", 36, ME.n) : pv(w, 36)}<span><b>${w === "me" ? ME.n : PP[w][0]}</b><br>${esc(t)}</span></div>`).join("") || '<b class="mut wno">첫 댓글</b>'}</div><div class="wci1"><input id="wci" placeholder="댓글" aria-label="댓글"><button class="ib" aria-label="보내기" data-w="cs|${i}">${ic("send", 20)}</button></div>` : `<h3>다가오는 정모</h3>${JM.map((x2, i2) => ({ ...x2, i: i2 })).filter((x2) => !x2.off).sort((p, q) => p.d - q.d || (p.t < q.t ? -1 : 1)).slice(0, 5).map((x2) => `<button class="wjr" style="width:100%;margin:0 0 8px" data-w="jmo|${x2.i}"><span class="wjp" style="background-image:url(${cph(x2.p)})"></span><span class="f1"><b class="el">${x2.n}</b><small class="el">${jdy(x2)} ${jt(x2.t)}</small><small class="el">${x2.p}</small></span><span class="wlm"><b class="n">${x2.km}</b><small>km</small></span></button>`).join("")}`}</aside></div>`;
   }
   {
@@ -401,7 +519,7 @@
         re();
       }) });
       w.querySelectorAll(".wjr").forEach((e) => {
-        const m = w.querySelector(`.wmk[data-j="${e.dataset.j}"]`);
+        const m = [...w.querySelectorAll(".wmk")].find((k) => k.dataset.j.split(",").includes(e.dataset.j));
         e.onmouseenter = () => m?.classList.add("hv");
         e.onmouseleave = () => m?.classList.remove("hv");
       });
@@ -415,14 +533,54 @@
       };
     }
   };
+  const btl = (m, id) => {
+    (MS[id] || []).forEach((q, i) => {
+      const e = m.children[i];
+      if (!e || q[0] === "vote" || q[3]) return;
+      e.classList.add("wmsg");
+      const d = document.createElement("span");
+      d.className = "wbt";
+      d.innerHTML = `<button data-w="cpy|${id}|${i}">복사</button>${q[0] === "me" ? "" : `<button data-a="rm2|신고">신고</button>`}`;
+      q[0] === "me" ? e.prepend(d) : e.append(d);
+    });
+  };
+  X.cpy = (id, i) => {
+    const t = MS[id][+i][1];
+    (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast("복사함")).catch(() => toast("복사 못 함"));
+  };
+  const DR = {};
+  const drf = (e, id) => {
+    if (!e) return;
+    const d = DR[id];
+    if (d && d.n === (MS[id] || []).length) e.value = d.t;
+    else delete DR[id];
+    e.addEventListener("input", () => {
+      DR[id] = { t: e.value, n: (MS[id] || []).length };
+    });
+  };
   WN.room = (w, p) => {
     const m = $("#ms");
     if (!m) return;
+    drf($("#mi"), p.id || WS.room);
+    drf($("#mi2"), WS.r2);
     m.scrollTop = 1e6;
     const i = $("#mi");
-    i.onkeydown = (e) => {
-      if (e.key === "Enter" && !e.isComposing) A.snd(p.id || WS.room);
+    const ent = (i2, f) => {
+      const g = () => {
+        i2.style.height = "44px";
+        i2.style.height = Math.min(132, i2.scrollHeight) + "px";
+      };
+      i2.addEventListener("input", g);
+      g();
+      i2.onkeydown = (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          f();
+        }
+      };
     };
+    ent(i, () => A.snd(p.id || WS.room));
+    btl(m, p.id || WS.room);
     const b = $("#wrm1");
     b.ondragover = (e) => {
       e.preventDefault();
@@ -438,6 +596,13 @@
       MS[p.id || WS.room].push(["me", "", "방금", { im: u }]);
       wre();
     };
+    {
+      const bk = $('#wrm1 [aria-label="뒤로"]');
+      if (bk) {
+        bk.removeAttribute("data-a");
+        bk.dataset.w = "tls";
+      }
+    }
     const m2 = $("#ms2");
     if (m2) {
       const bk = $('#wrm2 [aria-label="뒤로"]');
@@ -448,9 +613,8 @@
         bk.innerHTML = ic("x", 22);
       }
       m2.scrollTop = 1e6;
-      $("#mi2").onkeydown = (e) => {
-        if (e.key === "Enter" && !e.isComposing) X.snd2(WS.r2);
-      };
+      ent($("#mi2"), () => X.snd2(WS.r2));
+      btl(m2, WS.r2);
     }
   };
   {

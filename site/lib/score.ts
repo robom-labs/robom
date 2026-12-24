@@ -15,6 +15,8 @@ export type HourWeather = {
   snow?: number;
   /** 바람(m/s) */
   wind: number;
+  /** 바람이 불어오는 쪽(도, 기상청 VEC: 북 0 · 동 90). 없으면 비어 있음 */
+  vec?: number;
   uv: number;
   /** WMO 날씨 코드 */
   code: number;
