@@ -48,6 +48,26 @@ test("옛 화면에서 짠 구간은 새 화면에서 끝냄 표시만 해도 �
   assert.deepEqual(block.workout.steps.map((step) => [step.kind, step.min]), steps.map((step) => [step.kind, step.min]));
 });
 
+test("밀려난 것, 옮기기 전 자리, 정모 시각도 저장에 남고 망가진 것은 버림", () => {
+  const out = { u: "u9", k: "run", id: "템포런", n: "템포런", m: 40, src: "p", must: 1, crs: 7 };
+  const item = run("u1", 30, { ev: { k: "2026-12-27", y: out }, ho: { k: DAY, lg: 1 }, jt: "20:00" });
+  const days = P.writeUi(empty(), { [DAY]: [item] }, env, NOW);
+  const again = (change) => { const file = JSON.parse(JSON.stringify({ v: 1, lines: days.lines, gone: days.gone })); change?.(file.lines[0].blocks[0].ui); return ui(read(JSON.stringify(file)))[DAY][0]; };
+  const back = again(), { crs, ...kept } = out;
+  assert.equal(crs, 7);
+  assert.deepEqual([back.ev, back.ho, back.jt], [{ k: "2026-12-27", y: kept }, { k: DAY, lg: 1 }, "20:00"]);
+  for (const bad of [null, 3, {}, { k: 1, y: out }, { k: DAY, y: { ...out, m: 0 } }, { k: DAY, y: { u: "u9" } }]) assert.equal(again((box) => { box.ev = bad; }).ev, undefined, JSON.stringify(bad));
+});
+
+test("밀려나 지워진 훈련은 같은 이름으로 되살아나 저장에 남음", () => {
+  const first = P.writeUi(empty(), { [DAY]: [run("u1")], "2026-12-27": [run("u2", 45)] }, env, NOW);
+  const now = ui(first), gone = { ...now, "2026-12-27": [] };
+  const cut = P.writeUi(first, gone, env, NOW + 1000, P.firstOf(now));
+  assert.equal((ui(cut)["2026-12-27"] ?? []).length, 0);
+  const live = P.writeUi(cut, { ...gone, "2026-12-27": [run("u2", 45)] }, env, NOW + 2000, P.firstOf(ui(cut)));
+  assert.deepEqual(ui(read(JSON.stringify({ v: 1, lines: live.lines, gone: live.gone })))["2026-12-27"].map((x) => [x.u, x.m]), [["u2", 45]]);
+});
+
 test("오늘 옮기기: 보낸 그대로 열리고 같은 훈련은 한 번만", () => {
   const items = [{ u: "u1", k: "run", id: "이지런", m: 30 }, { u: "u1", k: "run", id: "이지런", m: 30 }, { u: "s1", k: "str", id: "leg", m: 20, rd: 3, mv: ["squat"] }];
   const text = Q.packToday(items);

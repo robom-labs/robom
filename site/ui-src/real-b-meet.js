@@ -70,11 +70,12 @@ const plan = (gone = []) => {
     const x = JM[i], f = Plan.find(uOf(id)), on = MT.joined[i] && !x.off, ahead = soonMin(x) > -240;
     if (on && !f && ahead) {
       const sec = x.P[0] || 420, y = Plan.mk("run", FREE_, x.km === "자유" ? 60 : Math.max(10, Math.round((x.km * sec) / 300) * 5), "j");
-      Object.assign(y, { u: uOf(id), n: x.n });
+      Object.assign(y, { u: uOf(id), n: x.n, jt: x.t });
       (Plan.d[x.day] = Plan.d[x.day] || []).push(y);
       ch = 1;
     } else if (!on && f && !f[2].done && ahead && !x.cx && !x.off) { Plan.d[f[0]] = Plan.d[f[0]].filter((y) => y !== f[2]); ch = 1; }
   }
+  for (const [id, i] of MI) { const f = MT.joined[i] && !JM[i].off && Plan.find(uOf(id)); if (f && !f[2].done && f[2].jt !== JM[i].t) { f[2].jt = JM[i].t; ch = 1; } }
   for (const g of gone) {
     const f = Plan.find(uOf(g.id));
     if (f && !f[2].done && !f[2].n.startsWith("취소됨")) { f[2].n = `취소됨 ${f[2].n}`.slice(0, 40); ch = 1; }
@@ -82,8 +83,8 @@ const plan = (gone = []) => {
   if (ch) Plan.save();
   BX.tag();
 };
-/** 계획의 정모에 목록의 번호를 붙인다(정모 보기, 참가 취소 단추). */
-BX.tag = () => { for (const x of planned()) { const i = MI.get(x.u.slice(2)); if (i != null && !JM[i].off) x.jm = i; else delete x.jm; } };
+/** 계획의 정모가 목록의 몇 번인지(BX.tag 가 물어본다). */
+const mi = (id) => { const i = MI.get(id); return i != null && !JM[i].off ? i : null; };
 const meets = async () => {
   const r = await L.meets(HERE, RB.place.now()?.key ?? null, planned().map((x) => x.u.slice(2)));
   if (!r.ok) { G.noJm = !!r.gone; G.mErr = r.gone ? "" : r.text; return; }
@@ -260,8 +261,15 @@ const comments = async (i) => {
 
 // ── 받기 ──
 let going = null;
-const wipe = () => { shut(); JM.splice(0); MI.clear(); MT.joined = {}; TKR.splice(0); RI.clear(); FD.splice(0); ALL = []; for (const k in MS) delete MS[k]; };
-const load = () => (going ??= (async () => {
+const wipe = () => { shut(); JM.splice(0); MI.clear(); BX.tag(); MT.joined = {}; TKR.splice(0); RI.clear(); FD.splice(0); ALL = []; for (const k in MS) delete MS[k]; };
+/** 서버가 말이 없으면 8초만 기다리고 「다시」를 보인다. 그 뒤에 온 답은 새로 묻지 않았을 때만 쓴다. */
+let turn = 0;
+const load = () => (going ??= Promise.race([ask(++turn), new Promise((r) => setTimeout(r, 8000, "late"))]).then((x) => {
+  if (x === "late") quiet();
+  else if (!BX.who.status) setTimeout(() => { if (!BX.who.status) { quiet(); tick(); } }, 8000);
+}).finally(() => { going = null; G.at = Date.now(); }));
+const quiet = () => { if (G.k === "load") { G.k = "err"; G.text = "인터넷 연결을 봐 주세요"; } };
+const ask = async (my) => {
   const w = BX.who;
   try {
     if (!w.status) { G.k = "load"; return; }
@@ -273,7 +281,9 @@ const load = () => (going ??= (async () => {
     }
     if (!L || L.me.id !== w.id) {
       wipe();
-      L = await live.openLive({ id: w.id, nickname: w.nickname, region: w.region });
+      const N = await live.openLive({ id: w.id, nickname: w.nickname, region: w.region });
+      if (my !== turn) return;
+      L = N;
       if (!L) { G.k = "none"; return; }
       L.places().then((P) => { if (P.length) JP.splice(0, JP.length, ...P.map(([n, y, x]) => [safe(n), y, x])); }).catch(() => {});
       L.every(() => { if (G.k === "ok" && Date.now() - G.at > 5e4) load().then(tick); });
@@ -287,16 +297,18 @@ const load = () => (going ??= (async () => {
     else if (lock !== "ok") { wipe(); G.k = lock; return; }
     await meets();
     await Promise.all([rooms(), feed()]);
+    if (my !== turn) return;
     G.k = "ok";
-  } catch { if (G.k !== "ok") { G.k = "err"; G.text = "인터넷 연결을 봐 주세요"; } }
-})().finally(() => { going = null; G.at = Date.now(); }));
+    if (!going) tick();
+  } catch { if (my === turn && G.k !== "ok") { G.k = "err"; G.text = "인터넷 연결을 봐 주세요"; } }
+};
 const tick = () => {
   if (tab !== "meet") return;
   const n = cur().n;
   if (n === "room" || (wide() && MT.t === "talk")) { TKR.forEach(line); return; }
   if (["meet", "jm"].includes(n)) BX.soon();
 };
-A.mload = () => { G.k = "load"; redo(); load().then(redo); };
+A.mload = () => { G.k = "load"; redo(); if (!BX.who.status) BX.login().catch(() => {}); load().then(redo); };
 /** 화면을 열 때마다(30초 안에 받은 것은 그대로). */
 const fresh = () => { if (Date.now() - G.at > 3e4 && !going) load().then(() => { if (tab === "meet") tick(); }); };
 
@@ -565,7 +577,7 @@ A.blk = (k, q) => {
     const id = PP[k][2], r = await L.block(id);
     if (!r.ok) return bad(r);
     for (const [rid, o] of OPEN) { o.list = o.list.filter((m) => m.from !== id); fill(rid); }
-    for (let i = FD.length - 1; i >= 0; i--) if (FD[i].w === +k) FD.splice(i, 1); else FD[i].c = FD[i].c.filter((c) => c[0] !== +k);
+    for (let i = FD.length - 1; i >= 0; i--) if (FD[i].w === +k) FD.splice(i, 1); else { const x = FD[i], n = x.c.length; x.c = x.c.filter((c) => c[0] !== +k); x.cn = Math.max(0, x.cn - n + x.c.length); }
     redo();
     toast(`${nm(k)}님 차단함`);
     await Promise.all([rooms(), feed()]);
@@ -715,7 +727,7 @@ for (const k of ["story", "emo", "emk", "ems", "rph", "rps2", "rplus", "rpk", "n
 const sideH = (id) => {
   const x = RI.get(id), j = JM.findIndex((z) => z.room === id && !z.off), q = JM[j], on = q && MT.joined[j], P = OPEN.get(id)?.people || [];
   if (!x) return "";
-  return `<button class="ib wrix" aria-label="닫기" data-w="ri|">${ic("x", 22)}</button>${q ? `<h3>정모</h3><div class="wrj">${q.at ? `<span class="wrjm">${jmap(q.at, 320, 150)}</span>` : ""}<b class="s18 d">${q.n}</b><p>${dayN(q)} ${jt(q.t)}, ${q.p}</p><div class="wrg"><span><b class="n">${q.km}</b>${q.km === "자유" ? "" : "km"}<small>${q.P.length > 1 ? `${q.P.length}개 조` : q.pc}</small></span></div><div class="wjf"><i>${q.go} / ${q.mx}</i></div><div class="row" style="gap:8px">${q.mine ? "" : WIDE.btn(on ? "" : "go", on ? "check" : "", on ? "참가 중" : "참가", a("join", j))}${WIDE.btn("", "", "자세히", a("go", "jm", JSON.stringify({ i: j })))}</div></div>` : CUT.has(id) ? `<h3>정모</h3><div class="wrj"><b>취소됨</b></div>` : `<div class="wrj z">${WIDE.btn("", "plus", "정모 만들기", a("mkjm"))}</div>`}<h3>사람 <span class="mut">${x.c}</span></h3><div class="wpp">${P.slice(0, 12).map((p) => { const k = who(p.id, p.name); return k === "me" ? `<span class="me">${face("me", 44)}<small>나</small></span>` : `<button ${a("pp", k)}>${pv(k, 44)}<small class="el">${nm(k)}</small></button>`; }).join("")}</div>`;
+  return `<button class="ib wrix" aria-label="닫기" data-w="ri|">${ic("x", 22)}</button>${q ? `<h3>정모</h3><div class="wrj">${q.at ? `<span class="wrjm">${jmap(q.at, 320, 150)}</span>` : ""}<b class="s18 d">${q.n}</b><p>${dayN(q)} ${jt(q.t)}, ${q.p}</p>${jwx(q.d, q.t)}<div class="wrg"><span><b class="n">${q.km}</b>${q.km === "자유" ? "" : "km"}<small>${q.P.length > 1 ? `${q.P.length}개 조` : q.pc}</small></span></div><div class="wjf"><i>${q.go} / ${q.mx}</i></div><div class="row" style="gap:8px">${q.mine ? "" : WIDE.btn(on ? "" : "go", on ? "check" : "", on ? "참가 중" : "참가", a("join", j))}${WIDE.btn("", "", "자세히", a("go", "jm", JSON.stringify({ i: j })))}</div></div>` : CUT.has(id) ? `<h3>정모</h3><div class="wrj"><b>취소됨</b></div>` : `<div class="wrj z">${WIDE.btn("", "plus", "정모 만들기", a("mkjm"))}</div>`}<h3>사람 <span class="mut">${x.c}</span></h3><div class="wpp">${P.slice(0, 12).map((p) => { const k = who(p.id, p.name); return k === "me" ? `<span class="me">${face("me", 44)}<small>나</small></span>` : `<button ${a("pp", k)}>${pv(k, 44)}<small class="el">${nm(k)}</small></button>`; }).join("")}</div>`;
 };
 const side = (id) => { if (wide() && seen()[0] === id) { const e = $(".wtk > .wri"); if (e) e.innerHTML = sideH(id); } };
 const cmtH = (i) => { const x = FD[i]; return `<div class="row" style="height:48px"><h3 class="f1" style="margin:0">댓글 ${x.cn}</h3><button class="ib" aria-label="닫기" data-w="cmt|${i}">${ic("x", 22)}</button></div><div class="wll" data-k="cm"><p class="wfx" style="overflow-wrap:anywhere"><b>${nm(x.w)}</b> ${esc(x.x)}</p>${x.c.map((c) => crow(i, c)).join("") || `<b class="mut wno">${x.got || !x.cn ? "첫 댓글" : "불러오는 중"}</b>`}</div><div class="wci1"><input id="wci" placeholder="댓글" aria-label="댓글" maxlength="200"><button class="ib" aria-label="보내기" data-w="cs|${i}">${ic("send", 20)}</button></div>`; };
@@ -767,10 +779,17 @@ const wideOn = () => {
 /** BX.meet() 가 부른다: 처음 한 번 받고, 로그인이 바뀌면 다시. */
 export async function start(_, l) {
   live = l;
+  BX.mi = mi;
   REAL.wide(wideOn);
   paint = ((f) => (x) => { f(x); const s = seen(); shut(s); })(paint);
   BX.onWho.push(() => { G.k = G.k === "ok" && L?.me.id === BX.who.id ? "ok" : "load"; load().then(() => { if (tab === "meet") BX.soon(); }); });
   addEventListener("visibilitychange", () => { if (!document.hidden && G.k === "ok") fresh(); });
   REAL.days.push(() => { if (L) load().then(tick); });
   await load();
+}
+/** 정모 목록을 다시 받고, 제대로 받았으면 true. */
+export async function look() {
+  if (G.k !== "ok") await load();
+  else try { await meets(); BX.tag(); } catch { return false; }
+  return G.k === "ok" && !G.mErr;
 }

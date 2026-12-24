@@ -29,7 +29,6 @@ export const SWAPS = [
   // ── 날짜와 시각: 한국 시간
   { op: "let", file: "ui", name: "T0" },
   { op: "init", file: "ui", name: "T0", to: "kstDay()" },
-  { op: "text", file: "ui", from: 'favs: ["템포런", "롱런"]', to: "favs: []" }, // 즐겨찾기는 사람이 고른 것만
   { op: "init", file: "ui", name: "SIDE", to: "[]" },
   { op: "fn", file: "ui", name: "side", to: "{}" },
   { op: "drop", file: "ui", name: "A.side" },
@@ -69,6 +68,10 @@ export const SWAPS = [
   { op: "text", file: "go17", from: '<span style="left:${i / h * 100}%">', to: '<span style="left:${(k ? i - (n + i * 60) % 60 / 60 : 0) / h * 100}%">' },
   // 뛰기 좋은 때의 기온은 그동안의 가장 낮은 값부터
   { op: "text", file: "wide", from: "const m = W.find((q) => q.h === s), on", to: "const m = { t: Math.min(...W.filter((q) => q.h >= s && q.h < e).map((q) => q.t)) }, on" },
+  // 넓은 틀의 달력에서도 정모는 합계에 안 들고 자기 시각으로, 빈 즐겨찾기는 안 보이게(휴대폰과 같은 규칙)
+  { op: "text", file: "wide", from: 'const sum = (L) => {\n', to: 'const sum = (L0) => {\n    const L = L0.filter((x) => x.jm == null || x.done);\n' },
+  { op: "text", file: "wide", from: '<b class="el">${x.n}</b><i class="n">${dmin(x) < 100 ? dmin(x) : hmm(dmin(x))}</i></button>`;\n  };\n  function pstrip', to: '<b class="el">${x.jm != null && !x.done ? jnm(x) : x.n}</b>${x.jm != null && !x.done ? "" : `<i class="n">${dmin(x) < 100 ? dmin(x) : hmm(dmin(x))}</i>`}</button>`;\n  };\n  function pstrip' },
+  { op: "text", file: "wide", from: '["fav", "즐겨찾기", "star"]].map(([g, n, i])', to: '...(S.favs.length || WS.lg === "fav" ? [["fav", "즐겨찾기", "star"]] : [])].map(([g, n, i])' },
   // ── real-a.js 가 통째로 다시 정하는 것: 안 쓰는 원본과 보기 표를 뺀다
   // 몸통을 {} 로 비우면 안 된다: esbuild 가 빈 함수를 부르는 자리째 없애서 real-a.js 가 다시 정한 것이 안 불린다.
   { op: "fn", file: "sky", name: "skv", to: '{ return ""; }' },
@@ -151,7 +154,7 @@ export const SWAPS = [
 
 /** 진짜 자료가 와서 다시 정하는 것: const → let. */
 const AGAIN = {
-  ui: ["TODAY"], explore: ["mimg", "ckey", "cmap", "rst", "kch", "RL", "rsd", "rxy", "rkm", "near_", "cols", "mz", "cload", "rgn", "rgd"], meet: ["jz", "jmap"], train: ["rcrs"],
+  ui: ["TODAY"], explore: ["mimg", "ckey", "cmap", "rst", "kch", "RL", "rsd", "rxy", "rkm", "near_", "cols", "mz", "cload", "rgn", "rgd"], meet: ["jz", "jmap"], train: ["rcrs", "newb", "jnm"],
 };
 const lets = new Set(SWAPS.filter((s) => s.op === "let").map((s) => `${s.file}:${s.name}`));
 for (const [file, names] of Object.entries(AGAIN)) for (const name of names) if (!lets.has(`${file}:${name}`)) SWAPS.push({ op: "let", file, name });

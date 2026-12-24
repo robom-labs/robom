@@ -89,6 +89,8 @@ function savePlan(d: UiDays, env: PlanEnv, today: string, head: Record<string, u
     seen.add(item.u);
     if (date === today && item.u) (item.done ? doneIds : undone).push(item.u);
     const was = programFirst.get(item.u);
+    // 옮기거나 뺐다가 되돌린 것: 프로그램에서는 이미 가려졌으니 내 것으로 적어야 다시 열어도 남아요.
+    if (!was && item.pg && hidden.has(item.u)) delete item.pg;
     if (!was) continue;
     if (prog && stored && item.k === "run" && was.date === date && !!item.done !== !!was.done) stored = item.done ? prog.markDone(stored, date) : prog.unmark(stored, date);
     const plain = (x: UiItem) => sigOf({ ...x, done: undefined, did: undefined });

@@ -41,3 +41,19 @@
 @media (max-width:375px){.ymk{gap:7px}.ymk>b{font-size:14px;letter-spacing:-.05em}.ymk>button{padding:0 9px}}
 .app #toast.tup,.app:has(#layer.on .sh) #toast{bottom:auto!important;top:max(10px,env(safe-area-inset-top));z-index:45}
 .app:has(#hubx) #toast.tup{top:auto;bottom:calc(var(--dk,190px) + 6px)!important}
+.mxt{font-size:17px;color:var(--mut);margin:0 8px 0 0;vertical-align:baseline}
+.tm7 small.tmx{font-size:13px;font-weight:700;margin:0;line-height:1;color:inherit;opacity:.72}
+.tm7 .on{padding-top:7px;gap:1px}
+.tm7 .on .n{font-size:21px;line-height:1.05}
+.wrp{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;margin-top:10px;text-align:left}
+.wrp i{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.wrp i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:11px;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.wrp.on i{background:var(--act)}
+.wrp.on i::after{transform:translateX(18px)}
+#wnz .btn{margin-top:6px}
+.dyc:disabled{opacity:.42}
+.zjm{display:flex;align-items:center;gap:13px;width:100%;min-height:64px;margin-top:10px;text-align:left}
+.zjm b{display:block;font-size:17px}
+.zjm small{display:block;font-size:14px;color:var(--mut)}
+@media (max-height:780px){.lvn{justify-content:flex-start;padding-top:8px;gap:8px}.lvk .n{font-size:clamp(60px,10.4vh,84px)}.lv2 .n{font-size:clamp(38px,6vh,48px)}.lv2 b{margin-top:2px}}
+#app{--j:var(--e)}

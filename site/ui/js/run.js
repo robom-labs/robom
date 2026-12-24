@@ -110,12 +110,22 @@ const HM = { left: () => lft(), done: () => dne(), time() {
   const f = Plan.find(u);
   if (!f) return () => {
   };
-  const [k, i, x] = f, ub = hand(x, k, null);
+  const [k, i, x] = f, sn = x.ev && JSON.stringify([Plan.d, PR.dl || {}]), ub = hand(x, k, null);
   Plan.d[k].splice(i, 1);
+  if (x.ev && x.ev.k === k) {
+    dlx(k, x.ev.y);
+    dput(k, x.ev.y);
+  }
   Plan.save();
   return () => {
-    ub();
-    Plan.d[k].splice(i, 0, x);
+    if (sn) {
+      const [d, l] = JSON.parse(sn);
+      Plan.d = d;
+      PR.dl = l;
+    } else {
+      ub();
+      Plan.d[k].splice(i, 0, x);
+    }
     Plan.save();
   };
 }, go() {
@@ -457,7 +467,7 @@ const qas = (k, m, u) => {
   const q = QU.ask, f = q && Plan.find(q.u);
   if (!f || f[2].done) return "";
   const n = f[2].n, j = (n.charCodeAt(n.length - 1) - 44032) % 28;
-  return `<div class="pbx" id="qas" style="margin-top:18px;text-align:left"><b style="font-size:17px">${n} 완료로 표시</b>${pbtn([["아니요", ["qan", 0]], ["네", ["qan", 1], 1]])}</div>`;
+  return `<div class="pbx" id="qas" style="margin-top:18px;text-align:left"><b style="font-size:17px">${n} 완료로 표시</b>${pbtn([["아니요", ["qan", 0]], ["네", ["qan", 1]]])}</div>`;
 };
 A.qan = (y) => {
   const q = QU.ask;

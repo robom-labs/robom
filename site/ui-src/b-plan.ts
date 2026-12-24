@@ -13,6 +13,12 @@ export type UiItem = {
   must?: number; lg?: number; hd?: number; sk?: number; lost?: number; rc?: number | string; fl?: unknown;
   /** 고른 코스의 이름표(코스 자료의 i) */
   ci?: string;
+  /** 이것을 옮기느라 밀려난 것(다시 옮기면 되살아나요) */
+  ev?: { k: string; y: UiItem };
+  /** 옮기기 전 자리 */
+  ho?: { k: string; must?: number; lg?: number };
+  /** 참가한 정모의 시각("20:00"). 목록을 아직 못 받아도 정모로 보이게 */
+  jt?: string;
   /** 옛 프로그램(robom:plan:v2)에서 보여 주기만 하는 것 */
   pg?: number;
 };
@@ -120,14 +126,24 @@ const groupOfBlock = (block: Block): string => {
 };
 
 // ── 하나씩 ──
-const KEEP = ["src", "done", "did", "rd", "mv", "must", "lg", "hd", "sk", "rc", "ci"] as const;
+const KEEP = ["src", "done", "did", "rd", "mv", "must", "lg", "hd", "sk", "rc", "ci", "ev", "ho", "jt"] as const;
+/** 밀려난 것은 되살릴 때 쓰는 칸만(코스 번호처럼 이 화면에서만 맞는 것은 빼고). */
+const evicted = ({ k, y }: { k: string; y: UiItem }) => {
+  const out: Record<string, unknown> = { u: y.u, k: y.k, id: y.id, m: y.m, n: y.n };
+  for (const key of KEEP) if (key !== "ev" && y[key] !== undefined && y[key] !== null) out[key] = y[key];
+  return { k, y: out };
+};
+const isEvicted = (value: unknown): boolean => {
+  const { k, y } = (value ?? {}) as { k?: unknown; y?: Partial<UiItem> };
+  return typeof k === "string" && !!y && typeof y.u === "string" && (y.k === "run" || y.k === "str") && typeof y.id === "string" && typeof y.n === "string" && Number(y.m) > 0;
+};
 
 /** 새 화면의 것 → 블록. */
 export function blockOfItem(item: UiItem, env: PlanEnv): UiBlock {
   const title = Array.from(item.n || (item.k === "str" ? "헬스" : "달리기")).slice(0, 60).join("");
   const min = Math.max(1, Math.round(item.m));
   const ui: UiMark = { t: min, d: title, id: item.id };
-  for (const key of KEEP) if (item[key] !== undefined && item[key] !== null) (ui as Record<string, unknown>)[key] = item[key];
+  for (const key of KEEP) if (item[key] !== undefined && item[key] !== null) (ui as Record<string, unknown>)[key] = key === "ev" ? evicted(item.ev!) : item[key];
   if (item.k === "str") {
     const { rounds, rest, list } = env.moves(item);
     const moves: MoveRef[] = list.flatMap(({ k, v, hold }) => (MOVE_ID[k] ? [{ moveId: MOVE_ID[k], ...(hold ? { sec: Math.max(5, Math.round(v)) } : { reps: Math.max(1, Math.round(v)) }), sets: Math.max(1, rounds), restSec: Math.max(0, Math.round(rest)) }] : []));
@@ -148,7 +164,7 @@ export function itemOfBlock(block: UiBlock, env: PlanEnv): UiItem {
   const { ui } = block;
   if (ui && typeof ui.id === "string" && ui.t === min && ui.d === block.title) {
     const item: UiItem = { u: block.id, k: isStr(block) ? "str" : "run", id: ui.id, m: min, n: block.title };
-    for (const key of KEEP) if (ui[key] !== undefined) (item as Record<string, unknown>)[key] = ui[key];
+    for (const key of KEEP) if (ui[key] !== undefined && (key !== "ev" || isEvicted(ui.ev))) (item as Record<string, unknown>)[key] = ui[key];
     if (item.k === "run" && !env.knownRun(item.id)) item.id = env.customRun(block.title, min, segsOfSteps(block.workout?.steps ?? [], min), groupOfBlock(block));
     return item;
   }

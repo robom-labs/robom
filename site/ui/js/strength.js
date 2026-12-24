@@ -183,7 +183,7 @@ const hfk = (id) => {
   }
   return z.mv.length && sfit(m, z.mv, ...xmul(z.by, z.g)) ? "x" + m + "." + k : xmk(m, z.by, z.g);
 }, xre = (id, m) => hfi(hfk(id), m);
-if (!S.hfav) S.hfav = ["p.all", "u.safe"];
+if (!S.hfav) S.hfav = [];
 const hstar = (id, s = 22) => {
   const on = S.hfav.includes(hfk(id));
   return `<button class="ib" aria-label="즐겨찾기" aria-pressed="${on}" style="color:${on ? "var(--t)" : "var(--mut)"}" ${a("hfav", id)}>${ic("star", s, on)}</button>`;
@@ -204,7 +204,7 @@ if (!XS.r) XS.r = "all";
 const HG = [["rn", "러너에게 좋은 것"], ["all", "전신"], ["glute", "엉덩이"], ["thigh", "허벅지"], ["calf", "종아리"], ["core", "몸통"], ["up", "상체"]], BD = { s: -1, rot: 0, id: "", mx: 60, k: "" };
 const tmrw = () => (Plan.d[iso(dadd(T0, 1))] || []).find((x) => x.k === "run" && (isHd(x) || x.lg)), yst = () => (Plan.d[iso(dadd(T0, -1))] || []).filter((x) => x.k === "str" && x.done).flatMap((x) => x.mv || SET(x.id).mv), bno = () => PR.on ? hno(PR) : [];
 const hrun = (m, g = "rn", rot = 0) => {
-  const ev = g === "rn" && tmrw(), id = hmk(m, ev ? "up+core" : g, { no: bno(), late: g === "rn" ? yst() : [], rot });
+  const ev = g === "rn" && tmrw(), id = g === "rn" && newb() && xmk(f5(m), "u", "first", { no: bno(), rot }) || hmk(m, ev ? "up+core" : g, { no: bno(), late: g === "rn" ? yst() : [], rot });
   return { id, n: SET(id).n };
 };
 const bwhy = () => {
@@ -390,7 +390,7 @@ A.bg = (g) => {
   save();
   re();
 };
-const hsecs = () => [...S.hfav.length ? [["즐겨찾기", S.hfav.map((k) => hfi(k, XS.m))]] : [], ["목적", Object.keys(GU).map((u) => xmk(XS.m, "u", u))]];
+const hsecs = () => [...S.hfav.length ? [["즐겨찾기", S.hfav.map((k) => hfi(k, XS.m))]] : [], ["목적", Object.keys(GU).filter((u) => !S.hfav.includes("u." + u)).map((u) => xmk(XS.m, "u", u))]];
 const leads = (L) => {
   const u = /* @__PURE__ */ new Set();
   return L.map((id) => {

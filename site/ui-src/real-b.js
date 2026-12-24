@@ -47,7 +47,7 @@ const pull = () => {
   const r = B.plan.load(ENV, TODAY, S.pgh || []), fl = S.fls || {};
   Plan.d = r.d;
   for (const x of items()) {
-    if (/[<>&"'`|\\]/.test(x.n)) x.n = safe(x.n);
+    for (const y of x.ev ? [x, x.ev.y] : [x]) if (/[<>&"'`|\\]/.test(y.n)) y.n = safe(y.n);
     if (fl[x.u] != null) x.fl = fl[x.u];
   }
   crsf();
@@ -57,8 +57,26 @@ const pull = () => {
     setPR({ ...PRD, ...(PR.old === OLD ? PR : {}), ...p, on: true, race: race ? { n: "내 대회", d: race, own: 1 } : null });
   } else if (r.head && Number(r.head.ts) > (PR.ts || 0)) setPR({ ...PRD, ...["hurt", "ht", "now", "goal", "hk"].reduce((o, k) => (PR[k] === undefined ? o : { ...o, [k]: PR[k] }), {}), ...r.head });
   else if (PR.old || (PR.on && PR.ts && !items().some((x) => x.src === "p"))) { PR.on = false; delete PR.old; }
-  BX.tag?.();
+  tag();
 };
+/**
+ * 참가한 정모(j-)는 정모답게: 자기 시각에 따로 놓이고, 합계에서 빠지고, 날짜를 못 옮긴다.
+ * 정모 목록에 있으면 그 번호, 아직 못 받았거나(인터넷 끊김) 취소됐으면 저장해 둔 시각으로 만든 자리(JM["j-…"], 번호가 아니라 목록에는 안 보인다).
+ */
+BX.mi = () => null;
+const tag = BX.tag = () => {
+  for (const x of items()) {
+    if (!/^j-/.test(x.u)) continue;
+    const i = BX.mi(x.u.slice(2)), cx = /^취소됨/.test(x.n);
+    if (i != null && !cx) x.jm = i;
+    else if (/^\d\d:\d\d$/.test(x.jt)) { JM[x.u] = { t: x.jt, n: x.n, cx, off: 1 }; x.jm = x.u; }
+    else delete x.jm;
+  }
+};
+const cut = (x) => x?.jm != null && !x.done && JM[x.jm]?.cx;
+jnm = ((f) => (x) => (cut(x) ? "취소된 정모" : f(x)))(jnm);
+/** 첫 추천(걷뛰기, 첫 헬스)은 달린 기록이 거의 없는 사람에게만. */
+newb = ((f) => () => f() && ((PR.on && PR.aim === "start") || RC.filter((x) => x[2] >= 2).length < 3))(newb);
 /** 고른 코스는 이름표(ci)로 저장한다. 코스 자료를 받은 뒤에 번호(crs)를 찾는다. */
 const crsf = () => { for (const x of items()) if (x.ci && x.crs == null) { const i = COURSES.findIndex((c) => c.i === x.ci); if (i >= 0) x.crs = i; } };
 
@@ -150,12 +168,16 @@ BX.pic = B.photo();
 const login = BX.login = async () => {
   const w = BX.who = await B.auth.who();
   name();
-  if (w.id && (await B.auth.sync(w.id)) === "on") await B.auth.syncNow().catch(() => {});
-  RDY = 1;
-  pull();
-  recs();
-  roll();
-  soon();
+  const got = async () => {
+    if (w.id && (await B.auth.sync(w.id)) === "on") await B.auth.syncNow().catch(() => {});
+    RDY = 1;
+    pull();
+    recs();
+    roll();
+    soon();
+  };
+  // 서버가 말이 없어도 6초 뒤에는 나머지를 연다. 주마다 고치기(RDY)는 다른 기기 것을 받은 뒤에만.
+  await Promise.race([got(), new Promise((r) => setTimeout(r, 6000))]);
   for (const f of BX.onWho) f();
 };
 /** 로그인하러 가기. 끝나면 보던 화면으로 돌아온다. */
@@ -270,12 +292,38 @@ RB.qrToday = () => {
 }
 A.hub = ((f) => (...q) => { if (RB.saveState !== "local") B.auth.syncNow().catch(none); return f(...q); })(A.hub);
 B.auth.onSave(() => { const e = $(".wph1"); if (e && WIDE.X.phone) $("#layer").innerHTML && WIDE.X.phone(); });
-/** 참가한 정모(j-)를 계획에서 빼면 참가도 취소. 목록을 아직 안 받았으면 받고 나서. */
+/** 정모 목록을 받고 나서. 못 받으면 계획을 그대로 둔다(참가는 남았는데 계획에서만 빠지지 않게). */
+const meetThen = (f) => {
+  if (BX.who.status !== "member") return toast("로그인이 필요해요", null, ["로그인", BX.goLogin]);
+  // 서버가 말이 없으면 8초만 기다린다. 늦게 온 답으로는 아무것도 하지 않는다.
+  Promise.race([BX.meet().then((m) => m.look()), new Promise((r) => setTimeout(r, 8000))]).then((ok) => (ok ? f() : toast("인터넷 연결을 봐 주세요"))).catch(none);
+};
+/** 참가한 정모를 계획에서 빼면 참가도 취소. 취소된 정모는 계획에서만 뺀다. */
 A.del = ((f) => (u, q) => {
-  const x = /^j-/.test(u) && Plan.find(u)?.[2];
-  if (x && x.jm == null && !x.done && q !== 1 && BX.who.status === "member" && !/^취소됨/.test(x.n)) return void BX.meet().then(() => f(u, q)).catch(none);
-  return f(u, q);
+  const r = /^j-/.test(u) && Plan.find(u), x = r && r[2];
+  if (!x || x.done || q === 1) return f(u, q);
+  if (cut(x)) { const un = HM.cut(u); dend(); dref(); return toast("뺐어요", dun(un)); }
+  return typeof x.jm === "number" || r[0] < TODAY ? f(u, q) : meetThen(() => Plan.find(u) && f(u, q));
 })(A.del);
+A.jmgo = ((f) => (i) => {
+  if (!/^j-/.test(i)) return f(i);
+  meetThen(() => { const n = BX.mi(i.slice(2)); n == null ? toast("지난 정모예요") : f(n); });
+})(A.jmgo);
+A.item = ((f) => (u) => {
+  const r = Plan.find(u), x = r && r[2];
+  if (!cut(x)) return r && f(u);
+  kp();
+  toff();
+  dsh(`<div class="p"><div class="row" style="gap:16px">${EZ.til("j", 52)}<span class="f1"><b class="s20 d" style="display:block">취소된 정모</b><span class="mut s14">${dnm(r[0])} ${jt(JM[x.jm].t)}, ${x.n.replace(/^취소됨 /, "")}</span></span></div><button class="btn go" style="margin-top:18px" ${a("del", u)}>${ic("trash", 20)}빼기</button></div>`);
+})(A.item);
+/** 프로그램 화면의 ▶: 정모는 그 정모로 시작한다. */
+A.pg17go = ((f) => (u) => (Plan.find(u)?.[2].jm != null ? A.goit(u) : f(u)))(A.pg17go);
+/** 정모 시작도 진짜 재기(위치 약관, 앱)를 거친다. */
+A.goit = ((f) => (u) => {
+  const x = Plan.find(u)?.[2];
+  if (x?.jm == null) return x && f(u);
+  if (!cut(x)) ready(() => f(u))({ n: x.id, m: x.m, u });
+})(A.goit);
 // 회원이면 한가할 때 모임을 받아 둔다: 안 읽은 톡 수, 참가한 정모의 취소.
 BX.onWho.push(() => { if (BX.who.status === "member") (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => BX.meet().catch(none)); });
 REAL.days.push(() => { pull(); recs(); roll(); });

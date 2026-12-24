@@ -1,5 +1,7 @@
 (() => {
-  const { KD, strip, plain, lvl, lvt } = EZ, G = "eltfh", gk = () => G.includes(TS.g) && TS.g.length === 1 ? TS.g : "e", TOP = { e: ["이지런"], l: ["롱런"], t: ["템포런"], f: ["1km 반복"], h: ["언덕 반복"] };
+  const { KD, strip, plain, lvl, lvt } = EZ, G = "eltfh", gk = () => G.includes(TS.g) && TS.g.length === 1 ? TS.g : "e", TOP = { get e() {
+    return newb() ? ["걷뛰기"] : ["이지런"];
+  }, l: ["롱런"], t: ["템포런"], f: ["1km 반복"], h: ["언덕 반복"] };
   const top_1 = (p, q, g) => (TOP[g] || []).includes(q.n) - (TOP[g] || []).includes(p.n), of = (g, m) => LIB.filter((x) => x.g === g && !x.km && x.a <= m && x.b >= m).sort((p, q) => (g === "e" ? top_1(p, q, g) : 0) || isr(q, m) - isr(p, m) || top_1(p, q, g) || S.favs.includes(q.n) - S.favs.includes(p.n) || p.s - q.s);
   const mins = (m) => `<span><b class="n">${hmw(m)}</b>${m < 100 ? "분" : ""}</span>`;
   const card = (x, m, w) => {

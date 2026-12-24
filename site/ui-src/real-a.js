@@ -200,7 +200,7 @@ skv = function() {
   const t0 = twoday;
   twoday = () => {
     let d = 0;
-    return t0().replace(/<span class="row" style="gap:5px"><i class="dt"[^>]*><\/i>먼지 [^<]*<\/span>/g, () => {
+    return t0().replace(/<span class="row nw" style="gap:5px"><i class="dt"[^>]*><\/i>[^<]*먼지 [^<]*<\/span>/g, () => {
       const g = WX.air?.days[iso(dadd(T0, d++))], v = g ? Math.max(g.pm10 ?? -1, g.pm25 ?? -1) : -1;
       return v < 0 || (v < 2 && (g.pm10 == null || g.pm25 == null)) ? "" : `<span class="row" style="gap:5px"><i class="dt" style="background:${GDC[v]}"></i>먼지 ${RB.airGrades[v]}</span>`;
     });
@@ -435,7 +435,7 @@ async function rload() {
   try {
     const r = await fetch(UID.races);
     if (!r.ok) throw new Error(String(r.status));
-    RACES.splice(0, 1e9, ...(await r.json()).map((x) => ({ id: x.i, n: x.n, s: x.s, c: x.c, v: x.v || "", k: x.k, d: x.d, t: x.t, o: x.o, e: x.e, f: x.f || {}, url: x.u, off: x.w, tt: x.tt, at: x.p, px: x.px })));
+    RACES.splice(0, 1e9, ...(await r.json()).map((x) => ({ id: x.i, n: x.n, s: x.s, c: x.c, v: x.v || "", k: x.k, d: x.d, t: x.t || "", o: x.o, e: x.e, f: x.f || {}, url: x.u, off: x.w, tt: x.tt, at: x.p, px: x.px })));
     RCS.s = "ok";
     const ids = RB.raceAlerts.read(), had = new Set([...S.races, ...(S.rn || [])]);
     S.races = S.races.filter((n) => RACES.some((x) => x.n === n));

@@ -293,7 +293,7 @@
   function drawer() {
     const r = WS.lib === "run";
     return `<aside class="wlibr"><div class="wsg"><button class="${r ? "on" : ""}" data-w="lib|run">러닝</button><button class="${r ? "" : "on"}" data-w="lib|str">헬스</button></div>
-${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 찾기" aria-label="훈련 찾기" value="${esc(WS.lq)}"></label><div class="wkd">${[["all", "전체", "shoe"], ..."eltfh".split("").map((g) => [g, EZ.KD[g][1], EZ.KD[g][0]]), ["fav", "즐겨찾기", "star"]].map(([g, n, i]) => `<button class="${WS.lg === g ? "on" : ""}" style="--c:var(--${g === "h" ? "f" : "eltf".includes(g) ? g : "ink"})" aria-pressed="${WS.lg === g}" data-w="lg|${g}">${ic(i, 18)}${n}</button>`).join("")}</div><div class="wtm" role="group" aria-label="시간">${TMS.map(([m, n]) => `<button class="${WS.lm === m ? "on" : ""}" aria-pressed="${WS.lm === m}" data-w="lm|${m}">${n}</button>`).join("")}<i>분</i></div>` : `<div class="wkd">${HG.map(([g, n]) => `<button class="${WS.hg === g ? "on" : ""}" style="--c:var(--s)" aria-pressed="${WS.hg === g}" data-w="hg|${g}">${g === "rn" ? "추천" : n}</button>`).join("")}</div><div class="wtm" role="group" aria-label="시간">${[10, 15, 20, 30, 40, 60].map((m) => `<button class="${WS.hm === m ? "on" : ""}" aria-pressed="${WS.hm === m}" data-w="hm|${m}">${m}</button>`).join("")}<i>분</i></div>`}
+${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 찾기" aria-label="훈련 찾기" value="${esc(WS.lq)}"></label><div class="wkd">${[["all", "전체", "shoe"], ..."eltfh".split("").map((g) => [g, EZ.KD[g][1], EZ.KD[g][0]]), ...S.favs.length || WS.lg === "fav" ? [["fav", "즐겨찾기", "star"]] : []].map(([g, n, i]) => `<button class="${WS.lg === g ? "on" : ""}" style="--c:var(--${g === "h" ? "f" : "eltf".includes(g) ? g : "ink"})" aria-pressed="${WS.lg === g}" data-w="lg|${g}">${ic(i, 18)}${n}</button>`).join("")}</div><div class="wtm" role="group" aria-label="시간">${TMS.map(([m, n]) => `<button class="${WS.lm === m ? "on" : ""}" aria-pressed="${WS.lm === m}" data-w="lm|${m}">${n}</button>`).join("")}<i>분</i></div>` : `<div class="wkd">${HG.map(([g, n]) => `<button class="${WS.hg === g ? "on" : ""}" style="--c:var(--s)" aria-pressed="${WS.hg === g}" data-w="hg|${g}">${g === "rn" ? "추천" : n}</button>`).join("")}</div><div class="wtm" role="group" aria-label="시간">${[10, 15, 20, 30, 40, 60].map((m) => `<button class="${WS.hm === m ? "on" : ""}" aria-pressed="${WS.hm === m}" data-w="hm|${m}">${m}</button>`).join("")}<i>분</i></div>`}
 <div class="wll" id="wll" data-k="lib">${llist()}</div></aside>`;
   }
   const llist = () => {
@@ -341,13 +341,14 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
   };
   X.open = () => $(".wtr").classList.toggle("op");
   X.mv1 = (k) => go("mvv", { k });
-  const sum = (L) => {
+  const sum = (L0) => {
+    const L = L0.filter((x) => x.jm == null || x.done);
     const R = L.filter((x) => x.k === "run"), r = R.reduce((s, x) => s + dmin(x), 0), h = L.filter((x) => x.k === "str").length;
     return { r, h, dr: R.filter((x) => x.done).reduce((s, x) => s + dmin(x), 0), dn: L.filter((x) => x.done).length, n: L.length };
   };
   const chip = (x, k) => {
     const ms = !x.done && k < TODAY;
-    return `<button class="wci ${x.done ? "dn" : ms ? "ms" : ""} ${x.must ? "mu" : ""}" data-u="${x.u}" style="--c:${kc(x)}" ${a("item", x.u)} aria-label="${wdn(k)} ${x.n} ${hm(dmin(x))}${x.done ? ", 했어요" : ms ? ", 못 했어요" : ""}">${x.done ? ic("check", 14) : ic(EZ.KD[EZ.kx(x)][0], 14)}<b class="el">${x.n}</b><i class="n">${dmin(x) < 100 ? dmin(x) : hmm(dmin(x))}</i></button>`;
+    return `<button class="wci ${x.done ? "dn" : ms ? "ms" : ""} ${x.must ? "mu" : ""}" data-u="${x.u}" style="--c:${kc(x)}" ${a("item", x.u)} aria-label="${wdn(k)} ${x.n} ${hm(dmin(x))}${x.done ? ", 했어요" : ms ? ", 못 했어요" : ""}">${x.done ? ic("check", 14) : ic(EZ.KD[EZ.kx(x)][0], 14)}<b class="el">${x.jm != null && !x.done ? jnm(x) : x.n}</b>${x.jm != null && !x.done ? "" : `<i class="n">${dmin(x) < 100 ? dmin(x) : hmm(dmin(x))}</i>`}</button>`;
   };
   function pstrip() {
     if (!PR.on || pover()) return `<div class="wps0"><b class="ypt">목표</b>${[["5", "5km 완주"], ["10", "10km 완주"], ["21", "하프 완주"], ["42", "풀코스 완주"]].map(([d, t]) => `<button data-w="quick|${d}">${t}</button>`).join("")}<span class="f1"></span>${btn("go", "flag", PS.dr ? "이어서 만들기" : "프로그램 만들기", 'data-w="newp"')}</div>`;
