@@ -2,12 +2,14 @@
 // 1) 휴대폰: 나중 묶음 없이도 오늘 화면이 뜨고, 받기 전에 누른 탭 · 가운데 단추 · 주소(#train …)가 받은 뒤 이어진다
 // 2) 못 받으면 「다시」가 보이고, 받을 수 있게 된 뒤 누르면 보던 화면이 열린다
 // 3) PC: 넓은 틀로 바로 열린다
+// 4) 동네를 안 고른 손님: 서울 날씨라고 적힌 오늘 화면과 고르는 단추, 닫힌 피드라는 말은 어디에도 없다
 // 콘솔 오류 0. BASE_URL 을 주면 그 주소를 본다.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 
+const { NEW_UI_FEED_ON } = await import("../lib/site.ts");
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_NEW_UI_PORT ?? 4196);
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
@@ -18,7 +20,7 @@ const server = externalBase ? null : await startStaticServer({ port });
 const browser = await chromium.launch();
 
 /** gate.mode: "hold" 붙잡음 · "fail" 못 받음 · "" 보통 */
-async function visit(width, height, hash, mode, run) {
+async function visit(width, height, hash, mode, run, region = "서울 마포구") {
   const phone = width < 600, gate = { mode, held: [] }, errors = [];
   const context = await browser.newContext({ viewport: { width, height }, screen: { width, height }, isMobile: phone, hasTouch: phone, timezoneId: "Asia/Seoul", locale: "ko-KR" });
   await context.route((url) => !baseUrl.includes(url.host), (route) => route.abort());
@@ -28,7 +30,7 @@ async function visit(width, height, hash, mode, run) {
     if (gate.mode === "hold") return void gate.held.push(route);
     return route.continue();
   });
-  await context.addInitScript(() => localStorage.setItem("robom:region:v1", "서울 마포구"));
+  if (region) await context.addInitScript((name) => localStorage.setItem("robom:region:v1", name), region);
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => { if (message.type() === "error" && !/Failed to load resource|ERR_/.test(message.text())) errors.push(message.text()); });
@@ -87,6 +89,18 @@ await visit(1440, 900, "#train", "", async ({ page, text }) => {
   assert.doesNotMatch(await text(), WAIT);
 });
 
+for (const [width, height] of [[390, 844], [1440, 900]]) await visit(width, height, "", "", async ({ page, text }) => {
+  await page.locator('.npl [data-a="place"]').waitFor();
+  assert.equal((await page.locator("#tb .tbl").innerText()).trim(), "서울");
+  assert.match(await text(), /서울, /);
+  await until(page, "LATE.on === 1", "나중 묶음");
+  if (!NEW_UI_FEED_ON) for (const hash of ["train", "race", "course", "meet", "me"]) {
+    await page.evaluate((next) => { location.hash = next; }, hash);
+    await page.waitForTimeout(400);
+    assert.doesNotMatch((await text()).replaceAll("스피드", ""), /피드/, `${hash}: 닫힌 피드`);
+  }
+}, null);
+
 await browser.close();
 server?.close();
-console.log("새 화면 나중 묶음: 휴대폰 받기 전 누르기 · 주소 다섯 · 못 받음과 다시 · PC 통과");
+console.log("새 화면 나중 묶음: 휴대폰 받기 전 누르기 · 주소 다섯 · 못 받음과 다시 · PC · 동네 없는 손님 통과");

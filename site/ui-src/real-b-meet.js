@@ -317,7 +317,7 @@ const gate = () => {
   const T = (t, s, b = "") => box(`<span style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:30px;background:var(--sf);color:var(--ac)">${ic2("chat", 42)}</span><h2 class="d d24" style="margin:20px 0 6px">${t}</h2>${s ? `<p class="mut">${s}</p>` : ""}${b}`);
   const go_ = (n) => `${more_(a("mlogin"))}>${n}</button>`;
   if (G.k === "load") return box(`<b class="mut" role="status">불러오는 중</b>`);
-  if (G.k === "guest") return T(G.n ? `가까운 정모 ${G.n}개${G.few ? " 넘게" : ""}` : G.few ? "가까이에 정모가 있어요" : "같이 뛰는 사람들", "로그인하면 정모, 톡, 피드를 써요", go_("로그인"));
+  if (G.k === "guest") return T(G.n ? `가까운 정모 ${G.n}개${G.few ? " 넘게" : ""}` : G.few ? "가까이에 정모가 있어요" : "같이 뛰는 사람들", live.feedOn ? "로그인하면 정모, 톡, 피드를 써요" : "로그인하면 정모와 톡을 써요", go_("로그인"));
   if (G.k === "signup") return T("가입을 마쳐 주세요", "조금만 더 하면 돼요", go_("이어서 하기"));
   if (G.k === "teen") return T("만 19세부터", "정모와 톡은 만 19세부터 함께해요");
   if (G.k === "birthday") return T("올해 생일이 지났나요", "정모와 톡은 만 19세부터예요", `<div class="row" style="justify-content:center;gap:8px;margin-top:18px"><button class="btn gh" ${a("mbirth", 0)}>아직</button><button class="btn" ${a("mbirth", 1)}>지났어요</button></div>`);

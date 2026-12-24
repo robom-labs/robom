@@ -15,10 +15,11 @@ REAL.safe = (t) => String(t ?? "").replace(/[<>"`|\\]/g, "").replace(/&/g, "＆"
  * 나중 묶음(window.__UI.late). 오늘 화면이 뜬 뒤 한가할 때 미리 받고, 그 전에 누르면 바로 받아 하던 일을 잇는다.
  * 다 내려받은 것을 본 뒤에 차례로 돌린다(반만 돌지 않게): RB.late() → 스크립트들 → 끝줄이 REAL.late().
  */
+let LATE_GO;
 const LATE = {
   on: 0, p: null, ok: new Set(),
-  /** 첫 화면이 그려진 때. 뒤에 가려진 창은 그리지 않으므로 시간으로도 푼다. */
-  seen: new Promise((f) => { requestAnimationFrame(() => setTimeout(f)); setTimeout(f, 1000); }),
+  /** 돌려도 되는 때: 오늘 날씨가 그려진 뒤(REAL.go), 또는 사람이 나중 것을 눌렀을 때. 그 전에 돌리면 날씨가 늦게 뜬다. */
+  seen: new Promise((f) => { LATE_GO = f; }),
   load() {
     return (LATE.p ??= (async () => {
       const L = window.__UI.late.filter((u) => !LATE.ok.has(u));
@@ -41,6 +42,7 @@ const LATE = {
   },
   /** 단추: 받은 뒤에 f. 오래 걸리면 말하고, 못 받으면 「다시」. */
   run(f) {
+    LATE_GO();
     const t = setTimeout(() => toast("불러오는 중"), 400);
     LATE.slow(LATE.load()).then(f, () => toast("인터넷 연결을 봐 주세요", null, ["다시", () => LATE.again(() => LATE.run(f))])).finally(() => clearTimeout(t));
   },
@@ -57,6 +59,7 @@ const LATE = {
     if (c.wait === 2) return `<div class="ra1 ra2"><b>인터넷 연결을 봐 주세요</b><button class="chip on" style="height:48px" ${a("lagain")}>${ic("repeat", 18)}다시</button></div>`;
     if (!c.wait) {
       c.wait = 1;
+      LATE_GO();
       LATE.slow(LATE.load()).catch(() => { c.wait = 2; if (cur() === c) re(); });
     }
     return '<div class="ra1 ra2"><b class="mut" role="status">불러오는 중</b></div>';
@@ -107,7 +110,7 @@ Object.assign(REAL, {
     clock(1);
     placed(1);
     // PC 와 태블릿은 틀부터 나중 묶음이라 받은 뒤에 연다. 못 받으면 휴대폰 틀의 오늘이라도.
-    if (window.__UI.big) LATE.load().then(REAL.go, REAL.go);
+    if (window.__UI.big) { LATE_GO(); LATE.load().then(REAL.go, REAL.go); }
     else REAL.go();
   },
   go() {
@@ -115,15 +118,17 @@ Object.assign(REAL, {
     REAL.open(REAL.h0, 1);
     addEventListener("resize", () => { clearTimeout(REAL.rz); REAL.rz = setTimeout(REAL.fit, 120); });
     RB.place.watch(() => placed());
-    wload();
+    const w = wload();
     setInterval(clock, 15e3);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) { clock(); wload(); } });
     REAL.up = 1;
     if (window.ROBOM) REAL.post({ t: "ready" });
     if (LATE.on) return REAL.join();
     addEventListener("online", () => { if (!LATE.on) A.lagain(); });
-    // 받기는 지금부터, 돌리기는 오늘이 한 번 그려진 뒤에(LATE.seen).
+    // 받기는 지금부터, 돌리기는 날씨가 그려진 뒤에(늦어도 1.5초).
     LATE.load().catch(() => {});
+    w.catch(() => {}).then(() => requestAnimationFrame(() => setTimeout(LATE_GO)));
+    setTimeout(LATE_GO, 1500);
   },
   /** 나중 묶음의 끝줄. 화면이 이미 떠 있으면 자료를 잇고 기다리던 화면을 연다. */
   late() {
@@ -247,7 +252,8 @@ function wput() {
   const t1 = iso(dadd(T0, 1));
   for (const h of D.hours) {
     const day = h.date === TODAY ? 0 : h.date === t1 ? 1 : -1;
-    if (day >= 0) W.push({ h: h.h + 24 * day, H: h.h, day, t: h.t, mm: h.mm, pp: h.pp, w: h.w, pm: null, pf: null, hu: h.hu, uv: null, vec: h.vec, sn: h.sn, cl: h.cloud });
+    // 등급만 아는 시각(예보의 마지막 하루)은 시간별 칸에 넣지 않는다: 낡은 예보일 때만 생기고, 그때는 아래에서 「다시」가 된다.
+    if (day >= 0 && !h.lv) W.push({ h: h.h + 24 * day, H: h.h, day, t: h.t, mm: h.mm, pp: h.pp, w: h.w, pm: null, pf: null, hu: h.hu, uv: null, vec: h.vec, sn: h.sn, cl: h.cloud });
   }
   // 막 나온 예보에 지금 시각이 아직 없으면 바로 다음 시각 값을 쓴다(두 시간까지만).
   if (W.length && !W.some((x) => x.h === SK.n0)) {
@@ -257,9 +263,10 @@ function wput() {
   if (W.filter((x) => x.h >= SK.n0).length < 20 || !W.some((x) => x.h === SK.n0) || W.at(-1).h < 47) W.length = 0;
   W.forEach(airput);
 }
+/** 동네를 고르기 전에 보여 주는 곳. */
+const SEOUL = { key: "서울 중구", sido: "서울", city: "중구", region: { lat: 37.564, lng: 126.998 } };
 async function wload(force) {
-  const p = RB.place.now();
-  if (!p) { WX.s = "no"; WX.d = WX.air = null; WX.k = ""; wput(); return; }
+  const p = RB.place.now() || SEOUL;
   if (WX.k === p.key && WX.d && !force && Date.now() - WX.at < 30 * 6e4) return;
   const n = ++WX.n, was = WX.k === p.key && WX.d;
   if (!was) { WX.d = WX.air = null; WX.s = "wait"; wput(); }
@@ -357,16 +364,19 @@ A.hrs = (d) => {
 /** 「지금 있는 곳」 단추 곁에는 늘 위치 약관이 있다(누르면 약관 기록이 남는 사이트 규칙 — lib/loc-terms). */
 const LTERM = `<a class="s13 b mut" style="display:inline-block;padding:14px 0;text-decoration:underline" href="${RB.place.terms}">위치 약관</a>`;
 
-/** 날씨가 없을 때: 동네를 안 골랐으면 고르기, 못 받았으면 다시. */
+/** 동네를 고르기 전: 서울 날씨를 보여 주고(왼쪽 위와 하늘 글에 「서울」), 하늘 바로 아래에서 고르게 한다. */
+const nopl = () => (PLC.on ? "" : `<div class="p npl">${RB.place.canLocate() ? `<button class="chip" ${a("here")}>${ic("locate", 18)}지금 있는 곳</button>` : ""}<button class="chip" ${a("place")}>${ic("search", 18)}동네 찾기</button>${RB.place.canLocate() ? LTERM : ""}</div>`);
+/** 날씨를 못 받았을 때. */
 const wnone = () => {
-  const s = RB.place.now() ? WX.s : "no", bt = (n, act, i, cl = "") => `<button class="btn ${cl}" style="flex:1" ${a(act)}>${ic(i, 20)}${n}</button>`;
-  if (s === "wait" || !s) return '<div class="hero ra0" aria-busy="true"></div>';
-  return `<div class="hero ra0"><div class="p"><h1 class="d d34">${s === "no" ? "어디에서 달려요?" : s === "none" ? "아직 예보가 없는 동네예요" : "날씨를 못 받았어요"}</h1><div class="row" style="gap:8px;margin-top:22px">${s === "no" ? (RB.place.canLocate() ? bt("지금 있는 곳", "here", "locate", "go") : "") + bt("동네 찾기", "place", "search", "gh") : s === "none" ? bt("다른 동네", "place", "pin", "gh") : bt("다시", "wagain", "repeat", "go")}</div>${s === "no" && RB.place.canLocate() ? LTERM : ""}</div></div>`;
+  const s = WX.s, bt = (n, act, i, cl = "") => `<button class="btn ${cl}" style="flex:1" ${a(act)}>${ic(i, 20)}${n}</button>`;
+  if (s === "wait" || !s) return `<div class="hero ra0" aria-busy="true"></div>${nopl()}`;
+  return `<div class="hero ra0"><div class="p"><h1 class="d d34">${s === "none" ? "아직 예보가 없는 동네예요" : "날씨를 못 받았어요"}</h1><div class="row" style="gap:8px;margin-top:22px">${s === "none" ? bt("다른 동네", "place", "pin", "gh") : bt("다시", "wagain", "repeat", "go")}</div></div></div>${nopl()}`;
 };
 const wday = (view, mount) => {
   const v = view.today, m = mount.today;
   // 받은 날수만큼만 적는다(중기예보는 나온 때에 따라 9~10일).
-  view.today = (...q) => (W.length ? v(...q).replace("앞으로 10일", () => `앞으로 ${WX.n10}일`) : wnone());
+  const here = (h) => (PLC.on ? h : h.replace("</h1><p>", "</h1><p>서울, ").replace(/<div class="(?:p skvp|wtg)"/, (t) => nopl() + t));
+  view.today = (...q) => (W.length ? here(v(...q)).replace("앞으로 10일", () => `앞으로 ${WX.n10}일`) : wnone());
   mount.today = (...q) => W.length && m(...q);
 };
 wday(R, Mn);
@@ -379,7 +389,7 @@ function placed(first) {
   if (!first && k === PLC.k) return;
   PLC.k = k;
   PLC.on = !!p;
-  PLACE = p ? p.name : "";
+  PLACE = p ? p.name : "서울";
   PLC.rg = p ? sdof(p.sido, p.city) : "";
   HERE = p ? p.at.slice() : RCT[REAL.rgn()].slice();
   $("#app").toggleAttribute("data-noloc", !p);
@@ -419,7 +429,7 @@ A.setp = (i) => {
 A.here = async () => {
   toast("위치를 찾고 있어요");
   const r = await RB.place.locate();
-  if (r.ok) { closeSheet(); PLC.pick = 0; return toast(PLACE || "찾았어요"); }
+  if (r.ok) { closeSheet(); PLC.pick = 0; return toast(RB.place.now()?.name || "찾았어요"); }
   toast({ denied: "브라우저 설정에서 위치를 허용해 주세요", far: "국내에서만 찾을 수 있어요" }[r.reason] || "위치를 못 찾았어요", null, r.reason === "far" ? null : ["이름으로 찾기", () => ($("#pq") ? $("#pq").focus() : A.place())]);
 };
 

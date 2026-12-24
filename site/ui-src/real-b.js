@@ -208,6 +208,8 @@ REAL.wide(() => {
   WM.meet = WM.room = () => { BX.meet().then(() => re()).catch(none); return blank; };
   WN.meet = WN.room = none;
 });
+// 피드가 닫혀 있으면 이어 하기가 끝난 화면에서도 올리기 단추를 뺀다.
+R.qdone = ((f) => (p) => (BX.feedOk ? f(p) : f(p).replace(/<button class="btn gh" data-a="torec[^>]*>[^<]*<\/button>/, "")))(R.qdone);
 // 달리기 시작은 진짜 재기가 준비된 뒤에만.
 const ready = (f) => (...q) => (BX.on ? BX.on.go(() => f(...q), q[0]) : void BX.more().then((m) => m.go(() => f(...q), q[0])).catch(none));
 Run.begin = ready(Run.begin);
