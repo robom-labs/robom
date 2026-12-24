@@ -50,6 +50,7 @@
         i.className = "yfl";
         i.style.cssText = `left:${r.left - q.left + r.width / 2 - 14}px;top:${r.top - q.top}px;--c:${cc(b.dataset.k === "str" ? { k: "str" } : { k: "run", id: b.dataset.id })}`;
         $("#app").append(i);
+        setTimeout(() => i.remove(), 900);
         i.animate([{ transform: "none" }, { transform: `translate(${(t.left + t.width / 2 - r.left - r.width / 2) * 0.4}px,-46px) scale(1.08)`, offset: 0.35 }, { transform: `translate(${t.left + t.width / 2 - r.left - r.width / 2}px,${t.top - r.top}px) scale(.35)`, opacity: 0.5 }], { duration: 560, easing: "cubic-bezier(.4,.1,.3,1)" }).onfinish = () => {
           i.remove();
           s.animate([{ transform: "scale(1)" }, { transform: "scale(1.09)" }, { transform: "scale(1)" }], { duration: 240 });

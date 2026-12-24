@@ -77,6 +77,10 @@ export const SWAPS = [
   { op: "cut", file: "today", starts: "A.hrs = " },
   ...["cload", "cmap", "rst", "RL", "rxy", "rkm", "rgd", "rsd", "mimg", "ckey", "RCY", "RSD"].map((name) => ({ op: "init", file: "explore", name, to: "0" })),
   ...["jmap", "jz"].map((name) => ({ op: "init", file: "meet", name, to: "0" })),
+  // ── 움직임: 줄임 동작이면 안 하고, 끝 알림이 안 와도 남지 않게(tests/reduced-motion-root)
+  { op: "text", file: "meet", from: "        h.animate(", to: '        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) h.animate(' },
+  { op: "text", file: "train", from: ".onfinish = () => g.remove();", to: ".onfinish = () => g.remove();\n  setTimeout(() => g.remove(), 700);" },
+  { op: "text", file: "tr17", from: '        $("#app").append(i);\n', to: '        $("#app").append(i);\n        setTimeout(() => i.remove(), 900);\n' },
   // ── 주소: 뒤로 가기는 real-a.js 가 듣는다
   { op: "cut", file: "ui", starts: 'addEventListener("popstate"' },
   // ── 계획: 보기 프로그램과 보기 지난 날을 빼고, 처음 온 사람은 아무 계획도 없이

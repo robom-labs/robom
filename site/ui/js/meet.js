@@ -561,7 +561,7 @@ Mn.meet = (v) => {
       const n = Date.now();
       if (n - t < 320) {
         const i = e.dataset.like, h = $(".bh", e);
-        h.animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: 1, transform: "scale(1.1)", offset: 0.3 }, { opacity: 1, transform: "scale(1)", offset: 0.6 }, { opacity: 0, transform: "scale(1)" }], { duration: 800 });
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) h.animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: 1, transform: "scale(1.1)", offset: 0.3 }, { opacity: 1, transform: "scale(1)", offset: 0.6 }, { opacity: 0, transform: "scale(1)" }], { duration: 800 });
         if (!FD[i].lkd) {
           FD[i].lkd = true;
           setTimeout(re, 800);

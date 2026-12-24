@@ -640,6 +640,7 @@ function fly(b) {
   $("#app").append(g);
   const x = q.left + q.width / 2 - r.left - r.width / 2, y = q.top + q.height / 2 - r.top - r.height / 2;
   g.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${x * 0.3}px,${y * 0.35 - 26}px) scale(1.05)`, opacity: 1, offset: 0.4 }, { transform: `translate(${x}px,${y}px) scale(.3)`, opacity: 0.2 }], { duration: 420, easing: "cubic-bezier(.4,.1,.5,1)" }).onfinish = () => g.remove();
+  setTimeout(() => g.remove(), 700);
 }
 const dnew = (k, id, m, rd) => {
   const x = Plan.mk(k, id, +m);

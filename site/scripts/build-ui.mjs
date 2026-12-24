@@ -115,7 +115,7 @@ async function importUi(from) {
   next["js/moves.js"] = await tidy(movesOnly(from), "moves.js");
   // 화면 파일은 "주석 빼기 → 바꾸기 표" 차례: 표의 자리는 빈칸이 고른 모양에서 찾는다.
   for (const n of names) next[`js/${n}.js`] = await tidy(LATE.reduce((text, [a, b]) => text.replaceAll(a, b), swap(n, await tidy(read(join(from, "js", `${n}.js`)), n))), n);
-  for (const c of css) next[c] = stripCss(read(join(from, c)));
+  for (const c of css) next[c] = stripCss(read(join(from, c))).replace(/(animation-delay:[^;}!]+)!important/g, "$1"); // 줄임 동작의 0s 를 이기지 않게(tests/reduced-motion-root)
   const left = LEFTOVER.filter((word) => Object.values(next).some((text) => text.includes(word)));
   if (left.length) throw new Error(`보기 글자가 남음: ${left.join(", ")} — scripts/ui-swaps.mjs 에 더해 주세요`);
   rmSync(join(UI, "js"), { recursive: true, force: true });
