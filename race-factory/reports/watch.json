@@ -1,18 +1,18 @@
 {
- "generatedAt": "2026-12-23T01:59:21.536Z",
- "today": "2026-12-23",
+ "generatedAt": "2026-12-24T02:07:43.892Z",
+ "today": "2026-12-24",
  "note": "규칙(정규식)으로 본 후보예요. 공식 페이지를 직접 확인하기 전에는 대회 자료를 바꾸지 않아요(race-factory/ROUTINE.md).",
  "counts": {
   "urls": 618,
   "ok": 394,
   "failed": 143,
   "skipped": 81,
-  "flagged": 99,
+  "flagged": 102,
   "byKind": {
-   "new_date": 6,
+   "new_date": 5,
    "date_mismatch": 0,
    "ended": 10,
-   "changed": 90,
+   "changed": 93,
    "dead": 4
   }
  },
@@ -26,7 +26,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-23",
-     "signature": "changed:http://kw-marathon.com/theme/krf/content/samil/01_02.php:411fa3a472f73a82",
+     "signature": "changed:http://kw-marathon.com/theme/krf/content/samil/01_02.php:4da66aad9b7c0c7e",
      "detail": {
       "url": "http://kw-marathon.com/theme/krf/content/samil/01_02.php"
      }
@@ -110,7 +110,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-18",
-     "signature": "changed:http://31day.co.kr/:52e836411f8b939b",
+     "signature": "changed:http://31day.co.kr/:828a352c69666d64",
      "detail": {
       "url": "http://31day.co.kr/"
      }
@@ -130,38 +130,8 @@
       "candidates": [
        {
         "date": "2027-03-01",
-        "snippet": "는 2027 3.1절 108주년 기념 마라톤 2027년 3월 1일(월) 출발 국립인천대학교",
+        "snippet": "Y · INCHEON 2027 03 . 01 2027년 3월 1일 월요일 집결 · 출발 국",
         "url": "http://31day.co.kr/",
-        "strong": false
-       }
-      ]
-     }
-    }
-   }
-  },
-  {
-   "id": "saehan-media-marathon",
-   "name": "새한미디어 마라톤",
-   "status": "미정",
-   "date": null,
-   "checked": "2026-12-10",
-   "kinds": {
-    "changed": {
-     "since": "2026-12-22",
-     "signature": "changed:http://sh-run.co.kr/:9aa2ce8b49a71cf9",
-     "detail": {
-      "url": "http://sh-run.co.kr/"
-     }
-    },
-    "new_date": {
-     "since": "2026-12-23",
-     "signature": "new_date:2027-03-07",
-     "detail": {
-      "candidates": [
-       {
-        "date": "2027-03-07",
-        "snippet": "대한독립마라톤 WITH 백범 김구 선생 일시 2027년 3월 7일(일) 오전 출발 장소 충",
-        "url": "http://sh-run.co.kr/",
         "strong": true
        }
       ]
@@ -178,7 +148,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-16",
-     "signature": "changed:http://runsongdo.co.kr/entryperson.php:e98dc491658572e8",
+     "signature": "changed:http://runsongdo.co.kr/entryperson.php:669b43640c05af47",
      "detail": {
       "url": "http://runsongdo.co.kr/entryperson.php"
      }
@@ -458,7 +428,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-19",
-     "signature": "changed:http://new-spring.kr/:5cf78707440ce969",
+     "signature": "changed:http://new-spring.kr/:26987ec57098f19a",
      "detail": {
       "url": "http://new-spring.kr/"
      }
@@ -586,7 +556,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-14",
-     "signature": "changed:https://dadaeporun.kr/sub/register.php:406f47e6a9aa4518",
+     "signature": "changed:https://dadaeporun.kr/sub/register.php:ac68cc439120b98f",
      "detail": {
       "url": "https://dadaeporun.kr/sub/register.php"
      }
@@ -650,7 +620,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-16",
-     "signature": "changed:https://rocknrun.kr/coolvalleytrailrace_info:41bef58f2c461e6c",
+     "signature": "changed:https://rocknrun.kr/coolvalleytrailrace_info:e2248be86f56d92e",
      "detail": {
       "url": "https://rocknrun.kr/coolvalleytrailrace_info"
      }
@@ -813,6 +783,22 @@
      "signature": "changed:http://www.irunman.kr/sub5_91.php:a78776aaf50b4183",
      "detail": {
       "url": "http://www.irunman.kr/sub5_91.php"
+     }
+    }
+   }
+  },
+  {
+   "id": "gumi-park-chunghee-marathon",
+   "name": "구미 박정희 마라톤대회",
+   "status": "미정",
+   "date": null,
+   "checked": "2026-12-10",
+   "kinds": {
+    "changed": {
+     "since": "2026-12-24",
+     "signature": "changed:https://www.gumi.go.kr/portal/board/post/view.do?mid=0504020000&idx=829062&bcIdx=211:0fd6641a207ff9a7",
+     "detail": {
+      "url": "https://www.gumi.go.kr/portal/board/post/view.do?mid=0504020000&idx=829062&bcIdx=211"
      }
     }
    }
@@ -1018,7 +1004,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-16",
-     "signature": "changed:https://rocknrun.kr/coolvalleytrailrace:e34e2a24fbf806ba",
+     "signature": "changed:https://rocknrun.kr/coolvalleytrailrace:4cca433109671c28",
      "detail": {
       "url": "https://rocknrun.kr/coolvalleytrailrace"
      }
@@ -1034,7 +1020,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-16",
-     "signature": "changed:https://rocknrun.kr/jangsunighttrail-info:3b747ac26938cb97",
+     "signature": "changed:https://rocknrun.kr/jangsunighttrail-info:add3853b3c08da46",
      "detail": {
       "url": "https://rocknrun.kr/jangsunighttrail-info"
      }
@@ -1050,7 +1036,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-16",
-     "signature": "changed:https://rocknrun.kr/REDFOODRACE:2eac3f283d0d26e1",
+     "signature": "changed:https://rocknrun.kr/REDFOODRACE:e10e0b66e6ad82e2",
      "detail": {
       "url": "https://rocknrun.kr/REDFOODRACE"
      }
@@ -1066,7 +1052,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-16",
-     "signature": "changed:https://rocknrun.kr/:31266f588bc87429",
+     "signature": "changed:https://rocknrun.kr/:b3989f8e4b7541c5",
      "detail": {
       "url": "https://rocknrun.kr/"
      }
@@ -1082,7 +1068,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-16",
-     "signature": "changed:https://rocknrun.kr/JTR_registration:e2c09fcc47a91733",
+     "signature": "changed:https://rocknrun.kr/JTR_registration:73c23ad22a9fe0aa",
      "detail": {
       "url": "https://rocknrun.kr/JTR_registration"
      }
@@ -1146,7 +1132,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-16",
-     "signature": "changed:https://rocknrun.kr/Jinangowon_Forestival:a855b0f4cddd030c",
+     "signature": "changed:https://rocknrun.kr/Jinangowon_Forestival:99b67e3da5f6bcc6",
      "detail": {
       "url": "https://rocknrun.kr/Jinangowon_Forestival"
      }
@@ -1322,9 +1308,41 @@
    "kinds": {
     "changed": {
      "since": "2026-12-16",
-     "signature": "changed:https://rocknrun.kr/2026NTR_INFO:687b04e50834f12e",
+     "signature": "changed:https://rocknrun.kr/2026NTR_INFO:b789f445125ef182",
      "detail": {
       "url": "https://rocknrun.kr/2026NTR_INFO"
+     }
+    }
+   }
+  },
+  {
+   "id": "nanum-race-busan",
+   "name": "2027 나눔레이스 in 부산",
+   "status": "예정",
+   "date": "2027-03-14",
+   "checked": "2026-12-10",
+   "kinds": {
+    "changed": {
+     "since": "2026-12-24",
+     "signature": "changed:https://k-player.or.kr/busan2027/apply:8cf2460fad52d3ca",
+     "detail": {
+      "url": "https://k-player.or.kr/busan2027/apply"
+     }
+    }
+   }
+  },
+  {
+   "id": "nanum-race-seoul",
+   "name": "2027 나눔레이스 in 서울",
+   "status": "예정",
+   "date": "2027-03-07",
+   "checked": "2026-12-10",
+   "kinds": {
+    "changed": {
+     "since": "2026-12-24",
+     "signature": "changed:https://k-player.or.kr/seoul2027/apply:2cf928f7631cd1d9",
+     "detail": {
+      "url": "https://k-player.or.kr/seoul2027/apply"
      }
     }
    }
@@ -1357,6 +1375,22 @@
      "signature": "changed:https://polarbearrun.kr/:fc15f48c4b52ce42",
      "detail": {
       "url": "https://polarbearrun.kr/"
+     }
+    }
+   }
+  },
+  {
+   "id": "saehan-media-marathon",
+   "name": "새한미디어 마라톤",
+   "status": "미정",
+   "date": null,
+   "checked": "2026-12-10",
+   "kinds": {
+    "changed": {
+     "since": "2026-12-22",
+     "signature": "changed:http://sh-run.co.kr/:a6b5540c44af9f7f",
+     "detail": {
+      "url": "http://sh-run.co.kr/"
      }
     }
    }
@@ -1418,7 +1452,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-22",
-     "signature": "changed:https://sjmelon.kr/sub3_1.php:a3b1088ba5fee191",
+     "signature": "changed:https://sjmelon.kr/sub3_1.php:90e5cf96fd4dd987",
      "detail": {
       "url": "https://sjmelon.kr/sub3_1.php"
      }
@@ -1450,7 +1484,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-14",
-     "signature": "changed:https://snrun.co.kr/registration:27cb7c4a9de59dab",
+     "signature": "changed:https://snrun.co.kr/registration:ecda8a210751ed3a",
      "detail": {
       "url": "https://snrun.co.kr/registration"
      }
@@ -1642,7 +1676,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-16",
-     "signature": "changed:https://rocknrun.kr/YEOSUTRAILRACE_info:e178b420da406da0",
+     "signature": "changed:https://rocknrun.kr/YEOSUTRAILRACE_info:7ef4b1222e711cbc",
      "detail": {
       "url": "https://rocknrun.kr/YEOSUTRAILRACE_info"
      }
@@ -1674,7 +1708,7 @@
    "kinds": {
     "changed": {
      "since": "2026-12-16",
-     "signature": "changed:https://rocknrun.kr/YEOSUTRAILRACE:e178b420da406da0",
+     "signature": "changed:https://rocknrun.kr/YEOSUTRAILRACE:7ef4b1222e711cbc",
      "detail": {
       "url": "https://rocknrun.kr/YEOSUTRAILRACE"
      }
@@ -1753,697 +1787,697 @@
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=335",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 8
+   "failStreak": 9
   },
   {
    "url": "http://mtrailrun.kr/run/1100.asp?T=3&wgu=1&wma=335",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "http://run1080.com/new/index.php?no=4104&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=336",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 8
+   "failStreak": 9
   },
   {
    "url": "http://mtrailrun.kr/run/1100.asp?T=3&wgu=1&wma=336",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "http://r.dgrunner.co.kr/run/9000.asp?T=1",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 8
+   "failStreak": 9
   },
   {
    "url": "https://r.dgrunner.co.kr:9023/run/1100.asp?T=3&wgu=1",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=337",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 8
+   "failStreak": 9
   },
   {
    "url": "http://mtrailrun.kr/run/1100.asp?T=3&wgu=1&wma=337",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "http://run1080.com/new/index.php?no=4094&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=338",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 8
+   "failStreak": 9
   },
   {
    "url": "http://mtrailrun.kr/run/1100.asp?T=3&wgu=1&wma=338",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "http://run1080.com/new/index.php?no=4092&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://run1080.com/new/index.php?no=4097&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://run1080.com/new/index.php?no=4102&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://run1080.com/new/index.php?no=4095&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://www.chocorun.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "https://www.chocorun.kr:9024/run/1100.asp?T=3&wgu=1",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=339",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 8
+   "failStreak": 9
   },
   {
    "url": "http://mtrailrun.kr/run/1100.asp?T=3&wgu=1&wma=339",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "http://run1080.com/new/index.php?no=4096&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://run1080.com/new/index.php?no=4088&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://dkrun.co.kr/page/introduce",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://dkrun.co.kr/marathon/individual",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://daegumarathon.daegu.go.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "https://daegumarathon.daegu.go.kr/korAply/index.do",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=340",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 8
+   "failStreak": 9
   },
   {
    "url": "http://mtrailrun.kr/run/1100.asp?T=3&wgu=1&wma=340",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://run1080.com/new/index.php?no=4101&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=341",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 8
+   "failStreak": 9
   },
   {
    "url": "http://mtrailrun.kr/run/1100.asp?T=3&wgu=1&wma=341",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "http://run1080.com/new/index.php?no=4098&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://run1080.com/new/index.php?no=4103&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://mtrailrun.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 8
+   "failStreak": 9
   },
   {
    "url": "http://mtrailrun.kr/run/1100.asp?T=3&wgu=1&wma=342",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "https://www.ulsanmaeilmara.com/",
-   "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "status": "ERR_TLS_CERT_ALTNAME_INVALID",
+   "failStreak": 16
   },
   {
    "url": "https://www.ulsanmaeilmara.com/html/03_apply/guide.php",
-   "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "status": "ERR_TLS_CERT_ALTNAME_INVALID",
+   "failStreak": 16
   },
   {
    "url": "http://run1080.com/new/index.php?no=4089&mode=view&page=&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://run1080.com/new/index.php?no=4111&mode=view&page=1&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "https://ycrun.com/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://ycrun.com/page/apply_individual",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
+  },
+  {
+   "url": "https://surally2406.webmaker21.kr/competition/list?ca_id=01",
+   "status": "UND_ERR_CONNECT_TIMEOUT",
+   "failStreak": 1
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=343",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 8
+   "failStreak": 9
   },
   {
    "url": "http://mtrailrun.kr/run/1100.asp?T=3&wgu=1&wma=343",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "https://soaam.runningdr.co.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://soaam.runningdr.co.kr/marathon/individual",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://www.bsama.co.kr/run/1001.asp?T=3&wma=1",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "http://isunshintrail.com/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://isunshintrail.com/run/1100.asp?T=3&wgu=1",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=333",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=12",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://runbs.co.kr",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://vrun.kr/index.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "http://gprun.com/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://gprun.com/sub/join/guide.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://xn--439a68tboh.kr/index.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "https://www.geoje.go.kr/board/view.geoje?boardId=BBS_0000028&menuCd=DOM_000008902003004000&contentsSid=12979&paging=ok&startPage=1&dataSid=306287093",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=322",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "https://egg-run.com/",
    "status": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://egg-run.com/apply/apply.php",
    "status": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://www.run1080.com/new/?no=4081&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "http://31marathon.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://najurun.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=323",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=09",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "https://www.djrun.kr:9015/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://www.run1080.com/new/?no=4076&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=332",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "http://marathonworld.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://www.metarun.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=334",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 8
+   "failStreak": 9
   },
   {
    "url": "https://www.djmarathon.co.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://www.djmarathon.co.kr/marathon_application/app2.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=06",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "http://dhultra.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://ulmarathon.co.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "https://sybrun.com/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://sybrun.com/marathon_application/app2.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=9",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "http://www.greenstep.co.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://www.run1080.com/new/?no=4067&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=330",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "http://ndru200.co.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "https://www.boseong.go.kr/tour/festivity/marathon",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=324",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=321",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=318",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "http://www.buanmarathon.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=11",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "http://gj100k.org/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=04",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "https://amarunsb.com/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://amarunsb.com/marathon_application/app2.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=10",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "http://ssrun.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://xn--js0b99nl8d01ed7b48jylb.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "https://sejongrun.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://sejongrun.kr/marathon_application/app2.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "https://sjrun.com/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "https://www.sc-marathon.kr/",
    "status": "ECONNRESET",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://marathon.jejusori.net/",
    "status": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "https://asanmarathon.co.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://asanmarathon.co.kr/marathon_application/app2.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "https://asiarun.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://yangjurun.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://yangjurun.kr/sub/join/guide.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://xn--js0bk9fwvdgzcd5e88r2kcx06a.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 7
+   "failStreak": 8
   },
   {
    "url": "http://run1080.com/new/index.php?no=4064&mode=view&page=1&sub=sub05_m01_c01",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=326",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "http://ysrun.co.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://www.culturecityiksan.or.kr/2024/inner.php?sMenu=F1000&mode=view&no=371",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
-  },
-  {
-   "url": "http://www.incheonmarathon.co.kr/",
-   "status": 522,
-   "failStreak": 1
+   "failStreak": 12
   },
   {
    "url": "http://dhrun.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://www.e-powermarathon.com/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=2",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 11
+   "failStreak": 12
   },
   {
    "url": "http://www.jeongnamjin.net/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "http://www.xn--ob0bs4k27c8xc9da633vynbkyur2ft5hckl.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "https://phrun.co.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://phrun.co.kr/sub/join/guide.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://cjapplemarathon.com/index.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://cjapplemarathon.com/marathon_application/app2.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "https://www.jejumarathon.com/",
    "status": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://www.jejumarathon.com/menu3/02",
    "status": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "https://bjlee.casports.or.kr/",
    "status": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://bjlee.casports.or.kr/apply",
    "status": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://www.bsama.co.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "https://ptportmarathon.com/",
    "status": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://ptportmarathon.com/apply/apply.php",
    "status": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=325",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 5
+   "failStreak": 6
   },
   {
    "url": "http://energyrun.co.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://energyrun.co.kr/marathon_application/app2.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "https://pohangmarathon.com/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://pohangmarathon.com/marathon_application/app2.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://hangangmarathon.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "https://happytrailrun.com/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://www.xn--q20bn3kn1bd06bl9e.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   },
   {
    "url": "https://amarunhs.com/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 15
+   "failStreak": 16
   },
   {
    "url": "https://amarunhs.com/marathon_application/app2.asp",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 14
+   "failStreak": 15
   },
   {
    "url": "http://xn--299a84k68cg1cr8pi6h5qsd0i.kr/",
    "status": "UND_ERR_CONNECT_TIMEOUT",
-   "failStreak": 1
+   "failStreak": 2
   }
  ],
  "skipped": [
