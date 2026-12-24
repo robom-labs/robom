@@ -4,7 +4,9 @@
 let LINK = (url) => { window.open(url, "_blank", "noopener"); };
 
 /** hooks = 화면이 처음 뜬 뒤 한 번, days = 한국 날짜가 바뀔 때마다. real-b.js 는 여기에 함수를 더한다. */
-const REAL = { hooks: [], days: [] };
+const REAL = { hooks: [], days: [], wides: [] };
+/** 넓은 틀(ui/js/wide*.js, window.WIDE)을 고치는 일은 이 안에서. 휴대폰에서는 그 파일을 처음에 받지 않고, 받은 뒤에 차례로 돈다. */
+REAL.wide = (f) => { window.WIDE ? f() : REAL.wides.push(f); };
 
 // 아래는 이 파일만 쓰는 이름이라 한 칸 안에 둔다(화면 원본의 이름과 겹쳐도 되게).
 {
@@ -12,6 +14,7 @@ const UID = window.__UI.data;
 
 /** 틀은 너비로. 휴대폰은 눕혀도 휴대폰 틀, 접는 휴대폰을 펴면(짧은 변 600 이상) 넓은 틀. */
 const wideOn = () => innerWidth >= 768 && !(window.KIND === "phone" && Math.min(screen.width, screen.height) < 600);
+const wOn = () => !!window.WIDE?.on;
 
 // ── 시작 · 주소(#today · train · race · course · meet · me) ──
 Object.assign(REAL, {
@@ -33,14 +36,23 @@ Object.assign(REAL, {
   /** 넓은 틀과 휴대폰 틀. 창 크기가 바뀌면 다시 맞춘다. */
   fit() {
     const on = wideOn();
-    if (on !== !!WIDE.on) { projs(); WIDE.set(on); }
+    if (on === wOn()) return;
+    if (window.WIDE) { projs(); WIDE.set(on); return; }
+    // 접는 휴대폰을 편 때: 넓은 틀을 그때 받는다. 못 받으면 하던 화면 그대로.
+    if (REAL.wl) return;
+    const e = document.createElement("script");
+    e.src = window.__UI.wide;
+    e.onload = () => { REAL.wl = 0; for (const f of REAL.wides.splice(0)) f(); REAL.fit(); };
+    e.onerror = () => { REAL.wl = 0; e.remove(); };
+    REAL.wl = 1;
+    document.head.append(e);
   },
   /** 기기 종류(phone · tablet · pc)를 앱이 알려 주면 바꾼다. 웹은 index.html 이 정한다. */
   kind(k) {
     if (!["phone", "tablet", "pc"].includes(k) || k === window.KIND) return;
     window.KIND = RB.kind = k;
     const on = wideOn();
-    on !== !!WIDE.on ? REAL.fit() : wre_();
+    on !== wOn() ? REAL.fit() : wre_();
   },
   /** 주소 끝(#race 같은)으로 화면을 연다. 모르는 것은 오늘. */
   open(h, first) {
@@ -49,7 +61,7 @@ Object.assign(REAL, {
     if (!first) { tabgo(t); if (h === "me") go("me"); return; }
     tab = t;
     stack = [{ n: t, p: {} }];
-    wideOn() ? WIDE.set(true) : paint("");
+    window.WIDE && wideOn() ? WIDE.set(true) : paint("");
     if (h === "me") go("me");
   },
   hash() {
@@ -177,6 +189,7 @@ ten = function() {
     if (i < 2 || L.length > 20) rows.push([q, half(L.filter((x) => x.H < 12)), half(L.filter((x) => x.H >= 12)), Math.min(...T), Math.max(...T)]);
     else if (m) rows.push(m.am && m.pm ? [q, [midk(m.am.sky), m.am.pop], [midk(m.pm.sky), m.pm.pop]] : [q, [midk(m.sky), m.pop], 1]);
   }
+  WX.n10 = rows.length;
   const cell = (c, cls = "") => `<span class="tc ${c[0]} ${cls}">${c[0] ? wi(c[0]) : '<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="비 올 확률" style="opacity:.45"><path d="M10 2.500c3 4 5 6.200 5 9a5 5 0 0 1-10 0c0-2.800 2-5 5-9z"/></svg>'}<span>${c[1] >= 20 || !c[0] || "rnx".includes(c[0]) ? `<b class="n">${c[1]}%</b>` : `<b class="ds">${WNM[c[0]]}</b>`}${c[2] ? `<em>${c[2]}</em>` : ""}</span></span>`;
   return `<div class="ten"><div class="tr th"><span></span><span>오전</span><span>오후</span><span></span></div>${rows.map(([q, am, pm, lo, hi]) => `<div class="tr ${q.getDay() % 6 ? "" : "we"}"><span class="td"><b>${WD[q.getDay()]}</b><i>${q.getDate()}일</i></span>${pm === 1 ? cell(am, "all") : (am ? cell(am) : '<span class="tc past">지남</span>') + (pm ? cell(pm) : '<span class="tc past">지남</span>')}<span class="tt n">${lo == null ? "" : `<i>${lo}°</i><b>${hi}°</b>`}</span></div>`).join("")}</div>`;
 };
@@ -192,14 +205,23 @@ A.hrs = (d) => {
   if (op) $(".sh").style.animation = "none";
 };
 
+/** 「지금 있는 곳」 단추 곁에는 늘 위치 약관이 있다(누르면 약관 기록이 남는 사이트 규칙 — lib/loc-terms). */
+const LTERM = `<a class="s13 b mut" style="display:inline-block;padding:14px 0;text-decoration:underline" href="${RB.place.terms}">위치 약관</a>`;
+
 /** 날씨가 없을 때: 동네를 안 골랐으면 고르기, 못 받았으면 다시. */
 const wnone = () => {
   const s = RB.place.now() ? WX.s : "no", bt = (n, act, i, cl = "") => `<button class="btn ${cl}" style="flex:1" ${a(act)}>${ic(i, 20)}${n}</button>`;
   if (s === "wait" || !s) return '<div class="hero ra0" aria-busy="true"></div>';
-  return `<div class="hero ra0"><div class="p"><h1 class="d d34">${s === "no" ? "어디에서 달려요?" : s === "none" ? "아직 예보가 없는 동네예요" : "날씨를 못 받았어요"}</h1><div class="row" style="gap:8px;margin-top:22px">${s === "no" ? (RB.place.canLocate() ? bt("지금 있는 곳", "here", "locate", "go") : "") + bt("동네 찾기", "place", "search", "gh") : s === "none" ? bt("다른 동네", "place", "pin", "gh") : bt("다시", "wagain", "repeat", "go")}</div></div></div>`;
+  return `<div class="hero ra0"><div class="p"><h1 class="d d34">${s === "no" ? "어디에서 달려요?" : s === "none" ? "아직 예보가 없는 동네예요" : "날씨를 못 받았어요"}</h1><div class="row" style="gap:8px;margin-top:22px">${s === "no" ? (RB.place.canLocate() ? bt("지금 있는 곳", "here", "locate", "go") : "") + bt("동네 찾기", "place", "search", "gh") : s === "none" ? bt("다른 동네", "place", "pin", "gh") : bt("다시", "wagain", "repeat", "go")}</div>${s === "no" && RB.place.canLocate() ? LTERM : ""}</div></div>`;
 };
-for (const [o, p] of [[R, "today"], [WIDE.WM, "today"]]) { const f = o[p]; o[p] = (...q) => (W.length ? f(...q) : wnone()); }
-for (const o of [Mn, WIDE.WN]) { const f = o.today; o.today = (...q) => W.length && f(...q); }
+const wday = (view, mount) => {
+  const v = view.today, m = mount.today;
+  // 받은 날수만큼만 적는다(중기예보는 나온 때에 따라 9~10일).
+  view.today = (...q) => (W.length ? v(...q).replace("앞으로 10일", () => `앞으로 ${WX.n10}일`) : wnone());
+  mount.today = (...q) => W.length && m(...q);
+};
+wday(R, Mn);
+REAL.wide(() => wday(WIDE.WM, WIDE.WN));
 
 // ── 동네 ──
 /** 동네가 바뀌었을 때: 기준점 · 지도 · 가까운 코스를 다시 맞춘다. */
@@ -233,7 +255,7 @@ const pdraw = async (q) => {
   $("#pl").innerHTML = L.map((x, i) => `<button class="li" style="min-height:56px" ${a("setp", i)}><span class="f1"><b>${esc(x.name)}</b> <span class="s14 mut">${esc(x.sub)}</span></span>${x.fill ? ic("right", 18) : ""}</button>`).join("") || (q.trim().length > 1 ? '<b class="mut" style="display:block;padding:22px 0">없는 이름이에요</b>' : `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 0 10px">${[...new Set(SDN.map((k) => (/광주|전남/.test(k) ? "전남광주" : k)))].map((k) => `<button class="chip" style="justify-content:center;height:46px;padding:0" ${a("psd", k)}>${k}</button>`).join("")}</div>`);
 };
 A.place = () => {
-  sheet(`<div class="p"><h2 class="h2">동네</h2><div class="row" style="background:var(--sf);border-radius:min(20px,var(--r));height:52px;padding:0 14px;gap:8px">${ic("search", 20)}<input id="pq" class="f1" style="height:52px;min-width:0" aria-label="동네 찾기" placeholder="동, 구, 시 이름" autocomplete="off"></div>${RB.place.canLocate() ? `<div class="row" style="gap:12px;margin:10px 0 6px"><button class="btn gh" style="flex:1" ${a("here")}>${ic("locate", 20)}지금 있는 곳</button><a class="s13 b mut" style="padding:14px 0;text-decoration:underline" href="${RB.place.terms}">위치 약관</a></div>` : '<div style="height:10px"></div>'}<div id="pl"></div></div>`, () => {
+  sheet(`<div class="p"><h2 class="h2">동네</h2><div class="row" style="background:var(--sf);border-radius:min(20px,var(--r));height:52px;padding:0 14px;gap:8px">${ic("search", 20)}<input id="pq" class="f1" style="height:52px;min-width:0" aria-label="동네 찾기" placeholder="동, 구, 시 이름" autocomplete="off"></div>${RB.place.canLocate() ? `<div class="row" style="gap:12px;margin:10px 0 6px"><button class="btn gh" style="flex:1" ${a("here")}>${ic("locate", 20)}지금 있는 곳</button>${LTERM}</div>` : '<div style="height:10px"></div>'}<div id="pl"></div></div>`, () => {
     const q = $("#pq");
     let t;
     q.oninput = () => { clearTimeout(t); t = setTimeout(() => pdraw(q.value), 90); };
@@ -285,7 +307,7 @@ const inpj = (P, z) => pxy(P, z).every((q) => q[0] > 4 && q[0] < 996 && q[1] > 4
     const z = z0(), c = FT.sel != null ? COURSES[FT.sel] : null;
     if (!c || (near_() && inpj(c.p, z))) return z;
     if (SEL.i !== FT.sel + "/" + z) {
-      const b = bbox(c.p), w = WIDE.on;
+      const b = bbox(c.p), w = wOn();
       SEL.i = FT.sel + "/" + z;
       pj("sel", bmid(b), Math.max(PJ[z].z, zfit(b, w ? 520 : 290, w ? 520 : 330, 16)));
     }
@@ -502,13 +524,18 @@ const cneed = (k = near_() ? "near" : RGK[FT.reg]) => {
   });
 };
 const cwait = (h) => (CLD[near_() ? "near" : RGK[FT.reg]] ? h : h.replace(/ 코스 0곳</, " 코스<").replace(/<b>0곳<\/b>/, "<b></b>").replace(/<div class="(ra1|wemp in)">[\s\S]*?<\/div>/, ""));
-for (const [o, f] of [[R, R.find], [WIDE.WM, WIDE.WM.find]]) o.find = (p = {}, ...q) => {
-  if (p.t) FT.t = p.t;
-  if (FT.t !== "course") return rwait(f(p, ...q));
-  if (near_() && !PLC.on) FT.reg = rgn();
-  cneed();
-  return cwait(f(p, ...q));
+const wfind = (o) => {
+  const f = o.find;
+  o.find = (p = {}, ...q) => {
+    if (p.t) FT.t = p.t;
+    if (FT.t !== "course") return rwait(f(p, ...q));
+    if (near_() && !PLC.on) FT.reg = rgn();
+    cneed();
+    return cwait(f(p, ...q));
+  };
 };
+wfind(R);
+REAL.wide(() => wfind(WIDE.WM));
 for (const k of ["pinm", "mkjm"]) { const f = R[k]; R[k] = (...q) => { cneed("near"); return f(...q); }; }
 {
   const r0 = A.regs, h0 = A.mhome, f0 = A.cfor, r1 = rcrs;

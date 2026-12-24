@@ -456,7 +456,7 @@ Mn.today = () => {
   }
   $$(".ddc canvas").forEach((c) => {
     const P = dparts(+c.dataset.d), w = c.clientWidth;
-    Scene(c, P.map((p, i) => ({ ...p, x: (i + 0.5) / P.length * w })), { base: c.clientHeight, top: 2, mx: 26, mid: 1, snow: P.some((p) => p.sn), sun: 0, cl: 0.62, nmax: 60 });
+    Scene(c, (P.length > 1 ? P : [P[0], P[0]]).map((p, i, q) => ({ ...p, x: (i + 0.5) / q.length * w })), { base: c.clientHeight, top: 2, mx: 26, mid: 1, snow: P.some((p) => p.sn), sun: 0, cl: 0.62, nmax: 60 });
   });
 };
 A.days = () => {

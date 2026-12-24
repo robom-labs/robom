@@ -3,58 +3,63 @@ const CU = (k, w) => k === "walk" && w !== "c" ? "팔을 흔들며 가볍게" : 
 const WC = S.wc || (S.wc = { w: 1, wm: 5, c: 1, cm: 5, ws: 0, cs: 0 });
 const WK = { w: "준비운동", c: "마무리운동" };
 const SG = { up: "몸 데우기", mob: "관절 풀기", act: "근육 깨우기", pot: "속도 올리기", low: "숨 가라앉히기", str: "근육 늘리기", br: "깊은 호흡" };
-const WP = { mob: ["ankle", "hipcir", "legswing", "twist", "hipopen", "hamsw", "armsw", "openarm"], act: ["squat", "lungetw", "calf", "sidelg", "sideleg"], pot: ["buttk", "highk"], str: ["calfst", "quadst", "hamst", "hipflx", "fig4", "soleus", "sidebd", "chestst", "fold"] };
-const wph = (L) => [...L.filter(mvk), ...L.filter((k) => !mvk(k))];
+const WP = { up: ["walk", "march", "armdrv"], mob: ["ankle", "hipcir", "legswing", "twist", "hipopen", "hamsw", "armsw", "openarm", "goodm", "toe"], act: ["squat", "lungetw", "calf", "sidelg", "sideleg", "lunge", "bandw", "calfb"], pot: ["buttk", "highk", "armdrv"], str: ["calfst", "quadst", "hamst", "hipflx", "fig4", "soleus", "sidebd", "chestst", "fold"], soft: ["goodm", "legswing", "calf", "twist"] };
+const wpc = (k) => (mvk(k) || [""])[0];
 function wseq(k, min, fast, seed = 0) {
   const tot = min * 60, o = [], put = (id, s, g) => {
-    if (MOVES[id].side) o.push({ k: id, s: Math.round(s / 2), g }, { k: id + "_R", s: Math.round(s / 2), g });
+    const M = MOVES[id], p = o.at(-1);
+    if (p && wpc(p.k) === wpc(id)) {
+      p.s += Math.round(s / (M.side ? 2 : 1));
+      return;
+    }
+    if (M.side) o.push({ k: id, s: Math.round(s / 2), g }, { k: id + "_R", s: Math.round(s / 2), g });
     else o.push({ k: id, s: Math.round(s), g });
   };
-  const pick = (L, n, keep = 0) => {
-    const h = L.slice(0, keep), t = L.slice(keep), r = t.map((_, i) => t[(i + seed) % t.length]), c = h.concat(r).slice(0, n);
-    return L.filter((x) => c.includes(x));
+  const own = (L) => L.filter((x, i) => mvk(x) && L.findIndex((y) => wpc(y) === wpc(x)) === i), turn = (L, keep = 0) => {
+    const h = L.slice(0, keep), t = L.slice(keep);
+    return h.concat(t.map((_, i) => t[(i + seed) % t.length]));
   };
-  const fill = (L0, b, per, g, keep, max = 99) => {
-    const L = wph(L0);
-    const n = Math.max(1, Math.min(L.length, max, Math.round(b / per)));
-    for (const id of pick(L, n, keep)) put(id, b / n, g);
+  const fill = (L, b, per, g, keep = 0, most = 2) => {
+    L = own(L);
+    if (!L.length) return b;
+    const q = turn(L, keep), n = Math.max(1, Math.min(L.length > 1 ? L.length * most : 1, Math.round(b / per))), c = n < L.length ? L.filter((x) => q.slice(0, n).includes(x)) : null;
+    for (let i = 0; i < n; i++) put(c ? c[i] : L[i % L.length], b / n, g);
+    return 0;
+  };
+  const calm = (b, g) => {
+    const n = Math.max(1, Math.round(b / 100)), w = mvk("walk") ? "walk" : "march", m = own(["walk", "march", "breath"]).filter((x) => wpc(x) !== wpc(w) && (g === "low" || x !== "breath"))[0] || (g === "low" ? "" : "armdrv");
+    if (n < 2 || !m) return put(w, b, g);
+    const c = 30 * (n - 1);
+    for (let i = 0; i < n; i++) {
+      if (i) put(m, 30, g);
+      put(w, (b - c) / n, g);
+    }
   };
   if (k === "w") {
-    const sh = fast ? [0.2, 0.36, 0.2, 0.24] : [0.26, 0.4, 0.2, 0.14], up = tot * sh[0];
-    if (!mvk("walk") && mvk("march")) put("march", up, "up");
-    else {
-      put("walk", up * 0.5, "up");
-      put("march", up * 0.5, "up");
-    }
-    fill(WP.mob, tot * sh[1], 40, "mob", min > 5 ? 2 : 1);
+    const sh = fast ? [0.2, 0.36, 0.2, 0.24] : [0.26, 0.4, 0.2, 0.14];
+    calm(tot * sh[0], "up");
+    const L = WP.mob;
+    fill(L, tot * sh[1], min > 5 ? 46 : 40, "mob", min > 5 ? 2 : 1);
     fill(WP.act, tot * sh[2], 36, "act", 1);
-    const pb = tot * sh[3], n = Math.max(2, Math.round(pb / 32));
-    for (let i = 0; i < n; i++) put(min > 5 && i % 3 === 2 ? "walk" : WP.pot[(i - (i > 2 ? 1 : 0)) % 2], pb / n, "pot");
+    fill(WP.pot, tot * sh[3], min > 5 ? 32 : 21, "pot", 9, 4);
   } else {
-    if (k === "c") put("walk", { 5: 60, 10: 150, 15: 240 }[min] || tot * 0.22, "low");
+    if (k === "c") calm({ 5: 60, 10: 150, 15: 240 }[min] || tot * 0.22, "low");
     else {
-      put("march", Math.min(90, tot * 0.12), "up");
+      calm(Math.min(90, tot * 0.12), "up");
       fill(WP.mob, tot * 0.3, 42, "mob", 1);
     }
     const br = min > 5 ? 40 : 24;
-    let left = tot - br - o.reduce((a2, x) => a2 + x.s, 0);
-    const L = wph(WP.str), two = (x) => MOVES[x].side ? 56 : 28;
-    const c = [];
+    let left = tot - br - o.reduce((a2, x) => a2 + x.s, 0), L = own(WP.str);
+    if (L.length < 4) L = own([...L, ...WP.soft]);
+    const two = (x) => MOVES[x].side ? 56 : 30, q = turn(L, 3), n0 = left, c = [];
     let s = 0;
-    for (const id of [...L.slice(0, 3), ...L.slice(3).map((_, i, q2) => q2[(i + seed) % q2.length])]) {
-      if (s + two(id) > left + 14) break;
-      c.push(id);
-      s += two(id);
+    while (c.length < 40 && s + two(q[c.length % q.length]) * 0.5 <= n0) {
+      s += two(q[c.length % q.length]);
+      c.push(q[c.length % q.length]);
     }
-    const q = L.filter((x) => c.includes(x));
-    for (const id of q) put(id, Math.min(two(id) * 1.08, two(id) * left / s), "str");
-    left -= o.filter((x) => x.g === "str").reduce((a2, x) => a2 + x.s, 0);
-    for (const id of ["calfst", "quadst", "hamst", "hipflx"]) {
-      if (left < 40) break;
-      put(id, Math.min(60, left), "str");
-      left -= 60;
-    }
-    put("breath", br + Math.max(0, left > 0 && left < 40 ? left : 0), "br");
+    const one = c.length <= q.length ? L.filter((x) => c.includes(x)) : c;
+    for (const id of one) put(id, two(id) * left / s, "str");
+    put("breath", br, "br");
   }
   return o;
 }
@@ -67,6 +72,7 @@ function wrow(k, name) {
   return `<div style="padding:12px 0;border-top:1px solid var(--line)">${wmini(k)}</div>`;
 }
 const wsh = (m) => m != null && m <= 10, won = (k, m) => wsh(m) ? !!WC["h" + k] : !!WC[k], wadd = (m) => (won("w", m) ? WC.wm : 0) + (won("c", m) ? WC.cm : 0);
+const wln = (sm = null) => [won("w", sm) && "준비 " + WC.wm + "분", won("c", sm) && "마무리 " + WC.cm + "분"].filter(Boolean).join(", "), wlp = (sm = null) => wln(sm) ? `<p class="zba">${wln(sm)}</p>` : "";
 const wall = (m, sm = null) => {
   const z = wadd(sm);
   return m ? `<small>모두 ${hm(m + z)}</small>` : z ? `<small>앞뒤로 ${z}분</small>` : "";
@@ -162,15 +168,17 @@ Run.begin = (o) => {
 };
 A.wskip = () => {
   Snd.stop();
+  pltk();
   wend();
 };
 const qpush = (n, p) => {
   stack.push({ n, p, full: 1 });
   paint("up");
 };
+const qlft = () => lft().filter((x) => !QU.log.some((o) => o.pu === x.u));
 const qstep = (o) => {
   QU.log.push(o);
-  if (QU.on && lft().length && !o.cut) {
+  if (QU.on && qlft().length && !o.cut) {
     qpush("qnext", {});
     cur().stay = () => {
       A.qstop();
@@ -186,23 +194,43 @@ const qcool = () => {
   qend();
 };
 const qend = () => {
-  const L = QU.log, o = L.at(-1);
+  const L0 = QU.log, L = L0.filter((o2) => o2.k === "run" || o2.c), o = L.at(-1) || L0.at(-1);
   QU.on = 0;
   wcback();
   if (!o) return;
   QU.fd = 0;
   L.length > 1 ? qpush("qdone", { L: L.slice() }) : o.k === "run" ? qpush("rdone", {}) : qpush("pdone", { s: o.s, m: o.m, n: o.c, id: o.id });
 };
+A.pagn = () => {
+  const r = QU.re;
+  stack.pop();
+  if (!r) return paint("up");
+  if (r.on) {
+    QU.on = 1;
+    QU.log = QU.log.filter((o) => o.k === "run" || o.c);
+  }
+  WS.next = null;
+  go("player", r.p, { full: 1, up: 1 });
+};
 A.qgo = () => {
   stack.pop();
-  qrun(lft()[0].u);
+  qrun(qlft()[0].u);
 };
 A.qstop = () => {
   stack.pop();
   qcool();
 };
+const wadn = () => {
+  const w = S.wu || (S.wu = {});
+  w[TODAY] = Math.round((w[TODAY] || 0) + PL.sec);
+  PL.sec = 0;
+  save();
+};
 const wend = () => {
-  const k = PL.wc, nx = WS.next;
+  const k = PL.wc, nx = WS.next, e0 = PL.sec;
+  wadn();
+  PL.sec = e0;
+  if (!nx) QU.re = { p: cur().p };
   PL.key = null;
   stack.pop();
   WS.next = null;
@@ -214,6 +242,8 @@ A.rend = () => {
   const o = Run.o, e = Run.e, cut = e < 60, n = o.n === FREE_ ? FREE_ : o.n;
   if (!cut) {
     const z = dlog("run", n, Math.max(1, Math.round(e / 60)), o.u);
+    z.dk = +Run.km.toFixed(2);
+    Plan.save();
     Run.lu = z.u;
     qas("run", Math.max(1, Math.round(e / 60)), z.src === "p" || o.u);
   }
@@ -223,37 +253,66 @@ A.rend = () => {
   stack.pop();
   qstep({ k: "run", u: cut ? "" : Run.lu, id: n, n: n === FREE_ && o.g ? o.g[0] + " 달리기" : n, m: Math.round(e / 60), km: Run.km, cut: cut || e <= 120 && !QU.on });
 };
+const slog = (id, m, u, e) => {
+  const y = tfind("str", id);
+  let f = u && Plan.find(u);
+  if (!f || f[2].done) f = y && Plan.find(y.u);
+  if (f && !f[2].done && e < f[2].m * 30) {
+    const x = Plan.mk("str", id, f[2].m);
+    x.done = 1;
+    x.did = m;
+    (Plan.d[TODAY] = tdl()).push(x);
+    dsrt(TODAY);
+    if (e < 60) x.sc = Math.round(e);
+    Plan.save();
+    return { z: x, left: f[2].u };
+  }
+  const z = dlog("str", id, m, u);
+  if (e < 60) z.sc = Math.round(e);
+  else delete z.sc;
+  Plan.save();
+  return { z };
+};
 const pdone = () => {
-  if (PL.snd) Snd.play("g_done");
-  const e = PL.sec, cut = e < 60, m = Math.max(1, Math.round(e / 60)), c = PL.dm.size, id = cur().p.id;
-  let lu = "";
+  const e = PL.sec, c = PL.dm.size, cut = !c, m = Math.max(1, Math.round(e / 60)), id = cur().p.id;
+  let lu = "", pu = "";
+  if (PL.snd && c) Snd.play("g_done");
+  QU.re = { p: cur().p, on: QU.on };
   if (id && !cut) {
-    const z = dlog("str", id, m, PL.u);
+    const { z, left } = slog(id, m, PL.u, e);
     lu = z.u;
-    qas("str", m, z.src === "p" || PL.u);
+    pu = left || "";
+    qas("str", m, z.src === "p" || PL.u || left);
   }
   if (!QU.on) Object.assign(QU, { log: [], c: PL.cl });
   PL.key = null;
   stack.pop();
-  qstep({ k: "str", u: lu, id, n: id ? SET(id).n : "", m, c, s: Math.round(e), cut });
+  qstep({ k: "str", u: lu, pu, id, n: id ? SET(id).n : "", m, c, s: Math.round(e), cut });
 };
 A.plst = () => {
   closeSheet();
   Snd.stop();
   if (!PL.wc && PL.st[PL.i]) {
     pltk();
-    if (PL.sec >= 60) return pdone();
+    if (PL.dm.size) return pdone();
+  }
+  if (PL.wc) {
+    pltk();
+    wadn();
   }
   PL.key = null;
   stack.pop();
-  if (QU.on && QU.log.length) return qend();
+  if (QU.on && QU.log.length || PL.wc === "c" && WS.next && QU.log.length) {
+    WS.next = null;
+    return qend();
+  }
   QU.on = 0;
   wcback();
   paint("up");
 };
 const qtx = (o) => o.k === "run" ? `${o.km.toFixed(2)}km, ${o.m}분` : `${o.s < 60 ? o.s + "초" : o.m + "분"}, ${o.c}가지`;
 R.qnext = () => {
-  const o = QU.log.at(-1), L = lft(), x = L[0];
+  const o = QU.log.at(-1), L = qlft(), x = L[0];
   return `<div class="top sub"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button></div><div class="p" style="padding-top:4px"><div class="qok"><span>${ic("check", 18)}</span><b class="el">${o.n}</b><small>${qtx(o)}</small></div></div><div class="qst">${m3(x.k === "str" ? hreel(x)[0] : "run", "", { live: 1 })}</div><div class="p" style="text-align:center"><b class="mut">다음은</b><h1 class="d d34" style="margin-top:2px">${x.n}</h1><p class="b mut" style="margin-top:6px">${hm(x.m)}, ${x.k === "str" ? hsub2(x) : phr(lib(x.id))}</p>${L[1] ? `<p class="s14 b mut" style="margin-top:10px">그다음 ${L[1].n} ${hm(L[1].m)}</p>` : ""}</div><div class="fix"><button class="btn gh" ${a("qstop")}>끝내기</button><button class="btn go" ${a("qgo")}>${ic("play", 22, 1)}계속</button></div>`;
 };
 R.qdone = ({ L }) => {

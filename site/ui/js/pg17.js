@@ -63,7 +63,7 @@
       const al = ga();
       f = `<button class="ygo1" ${a("hub")}><span>${al ? `<b>${say(N0() + al)}</b>에 ${gn() || "알려 드려요"}` : `지금 ${G17.inD() ? "시작하면" : "나가면"} <b>${say(G17.end(), 0)}</b>에 끝나요`}</span>${ic(al ? "bell" : "right", 18)}</button>`;
     }
-    return `<div class="ycd" style="--c:${cc(x)}"><div class="ych0"><div><small>${dn}${x.must ? "<i>중요</i>" : ""}${x.done ? '<i class="yok">완료</i>' : late ? '<i class="ylt">놓침</i>' : ""}</small><h2>${x.n} <span>${hm(dmin(x))}</span></h2></div>${td ? `<button class="ypy" aria-label="${x.n} 시작 화면으로" ${a("pg17go", x.u)}>${ic("play", 22, 1)}</button>` : ""}</div>
+    return `<div class="ycd" style="--c:${cc(x)}"><div class="ych0"><div><small>${dn}${x.must ? "<i>중요</i>" : ""}${x.done ? '<i class="yok">완료</i>' : late ? '<i class="ylt">놓침</i>' : ""}</small><h2>${x.n} <span>${xtx(x)}</span></h2></div>${td ? `<button class="ypy" aria-label="${x.n} 시작 화면으로" ${a("pg17go", x.u)}>${ic("play", 22, 1)}</button>` : ""}</div>
 <button class="yvw" aria-label="${x.n} 자세히" ${a("item", x.u)}>${x.k === "str" ? mvs(x) : wave(x)}<span>${dsc(x)}</span></button>
 ${x.done ? "" : `<div class="yac">${can ? `<button ${a("pday", x.u)}>${ic("cal", 17)}날 옮기기</button>` : ""}${k > TODAY || late ? `<button ${a("mv", x.u, TODAY)}>오늘 하기</button>` : ""}<button ${a("del", x.u)}>빼기</button></div>`}${f}</div>`;
   }

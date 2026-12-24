@@ -1,10 +1,10 @@
 (() => {
   const { KD, strip, plain, lvl, lvt } = EZ, G = "eltfh", gk = () => G.includes(TS.g) && TS.g.length === 1 ? TS.g : "e", TOP = { e: ["이지런"], l: ["롱런"], t: ["템포런"], f: ["1km 반복"], h: ["언덕 반복"] };
   const top_1 = (p, q, g) => (TOP[g] || []).includes(q.n) - (TOP[g] || []).includes(p.n), of = (g, m) => LIB.filter((x) => x.g === g && !x.km && x.a <= m && x.b >= m).sort((p, q) => (g === "e" ? top_1(p, q, g) : 0) || isr(q, m) - isr(p, m) || top_1(p, q, g) || S.favs.includes(q.n) - S.favs.includes(p.n) || p.s - q.s);
-  const mins = (m) => `<span><b class="n">${m < 100 ? m : hmm(m)}</b>${m < 100 ? "분" : ""}</span>`;
+  const mins = (m) => `<span><b class="n">${hmw(m)}</b>${m < 100 ? "분" : ""}</span>`;
   const card = (x, m, w) => {
     const y = tfind("run", x.n);
-    return `<div class="zrc"><button class="zto" ${a("go", "run", JSON.stringify({ n: x.n, m }))}><span class="ztg"><i>${w}</i></span><b class="ztn">${x.n}</b></button>${strip(segs(x.n, m))}<div class="ztb">${mins(m)}${lvt(lvl(x, m))}<span class="ztt"><button class="zlt ${y ? "on" : ""}" ${a("tadd", "run", x.n, m)}>${y ? ic("check", 18) + "담음" : "나중에"}</button><button class="zgo" ${a("begin", x.n, m)}>${ic("play", 20, 1)}시작</button></span></div></div>`;
+    return `<div class="zrc"><button class="zto" ${a("go", "run", JSON.stringify({ n: x.n, m }))}><span class="ztg"><i>${w}</i></span><b class="ztn">${x.n}</b></button>${strip(segs(x.n, m))}<div class="ztb">${mins(m)}${lvt(lvl(x, m))}<span class="ztt"><button class="zlt ${y ? "on" : ""}" ${a("tadd", "run", x.n, m)}>${y ? ic("check", 18) + "담음" : "나중에"}</button><button class="zgo" ${a("begin", x.n, m)}>${ic("play", 20, 1)}시작</button></span></div>${wlp()}</div>`;
   };
   const plan = (n) => {
     const x = lft().find((x2) => x2.k === "run" && x2.id !== n && x2.id !== FREE_);

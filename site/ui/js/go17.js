@@ -79,10 +79,10 @@
       const id = r < 20 ? "짧은 이지런" : r <= 90 ? "이지런" : "롱런";
       x = { k: "run", id, n: id, m: r, one: 1 };
     }
-    const h = p.s && p.s.m === s ? p.s : hrun(s), y = { k: "str", id: h.id, n: SET(h.id).n, m: s, sub: hsub2({ id: h.id }), rd: SET(h.id).rd, one: 1, ...p.s ? { pu: p.s.u } : {} };
+    const ky = "both|" + s, h = p.s && p.s.m === s ? p.s : HSX.sw && HSX.sw.key === ky ? HSX.sw : hrun(s), y = { k: "str", key: ky, id: h.id, ...h.mv ? { mv: h.mv } : {}, n: SET(h.id).n, m: s, sub: hsub2({ id: h.id }), rd: SET(h.id).rd, one: 1, ...p.s ? { pu: p.s.u } : {} };
     return BT.o === "r" ? [x, y] : [y, x];
   };
-  const items = () => HB.c === "day" ? lft() : HB.c === "both" ? both() : HB.c === "str" ? [{ ...hsel(), one: 1 }] : [{ k: "free", n: FRE.m === "f" ? FRE.f : FRE.m === "d" ? `${fdn(FRE.d)} 달리기` : FRE.m === "n" ? "자유 달리기" : "달리기", m: FRE.m === "t" ? FRE.t : FRE.m === "f" ? FRE.fm : FRE.m === "d" ? Math.round(FRE.d * (pc("e")[0] + pc("e")[1]) / 120) : 0, about: FRE.m === "d", one: 1, ...FRE.m === "f" ? { k: "run", id: FRE.f } : {} }];
+  const items = () => HB.c === "day" ? lft() : HB.c === "both" ? both() : HB.c === "str" ? [{ ...hsel(), one: 1, key: "str|" + (HSX.k || "") + "|" + HSX.m }] : [{ k: "free", n: FRE.m === "f" ? FRE.f : FRE.m === "d" ? `${fdn(FRE.d)} 달리기` : FRE.m === "n" ? "자유 달리기" : "달리기", m: FRE.m === "t" ? FRE.t : FRE.m === "f" ? FRE.fm : FRE.m === "d" ? Math.round(FRE.d * (pc("e")[0] + pc("e")[1]) / 120) : 0, about: FRE.m === "d", one: 1, ...FRE.m === "f" ? { k: "run", id: FRE.f } : {} }];
   const wc = (k) => {
     const sm = hsm(hsel());
     return won(k, sm) ? WC[k + "m"] : 0;
@@ -124,11 +124,63 @@
     const v = wc(k), n = k === "w" ? "준비운동" : "마무리운동", on = G.row === k;
     return `<div class="yr ysm ${on ? "yon" : ""}" data-m="${v}"><span class="ytm"></span><button class="ycp ${v ? "yw" : "yno"}" aria-hidden="true" tabindex="-1" ${a("g17w", k)}>${sv(k === "w" ? "up" : "dn")}</button><div class="ynm"><button class="ybt" aria-expanded="${on}" ${a("g17w", k)}><b>${n}</b><span class="ymn">${v ? v + "분" : "없음"}</span></button>${on ? `<div class="ych">${[0, 5, 10, 15].map((m) => `<button class="${v === m ? "on" : ""}" aria-pressed="${v === m}" ${a("g17s", k, m)}>${m ? m + "분" : "없음"}</button>`).join("")}</div>` : ""}</div></div>`;
   }
+  const hqs = (x) => {
+    const S_ = SET(x.id), L = x.mv || S_.mv;
+    return L.map((k) => ({ k, v: (S_.q || []).find((z) => z.k === k)?.v || sbase(k) }));
+  };
+  const hmvl = (x) => {
+    if (x.k !== "str") return "";
+    const q = hqs(x), sw = /^x\d/.test(x.id) || x.u;
+    return `<div class="yml">${q.map((z, i) => {
+      const o = G.sw === i;
+      return `<div class="ymk"><span class="ymp">${m3(z.k)}</span><b>${MOVES[z.k].n}</b><span class="ymx">${z.v}${MOVES[z.k].hold ? "초" : "번"}${MOVES[z.k].side ? "씩" : ""}</span>${sw ? `<button class="${o ? "on" : ""}" aria-label="${MOVES[z.k].n} 바꾸기" aria-expanded="${o}" ${a("g17sw", i)}>바꾸기</button>` : ""}</div>${o ? `<div class="ywx3">${xlk(z.k, q.map((y) => y.k)).slice(0, 3).map((k) => `<button ${a("g17sp", i, k, x.u || "")}><span class="ymp">${m3(k)}</span><b>${MOVES[k].n}</b></button>`).join("")}</div>` : ""}`;
+    }).join("")}</div>`;
+  };
+  A.g17hx = () => {
+    G.hx = !G.hx;
+    G.sw = null;
+    G.row = "";
+    hdraw();
+  };
+  A.g17sw = (i) => {
+    G.sw = G.sw === +i ? null : +i;
+    hdraw();
+  };
+  A.g17sp = (i, k, u) => {
+    i = +i;
+    G.sw = null;
+    const x = items().find((z) => z.k === "str" && (z.u || "") === (u || ""));
+    if (!x) return;
+    const f = (x.u || x.pu) && Plan.find(x.u || x.pu);
+    if (f && f[2].m === x.m) {
+      const y = f[2], o2 = { ...y }, mv2 = (y.mv || SET(y.id).mv).slice();
+      mv2[i] = k;
+      if (/^x\d/.test(y.id) && !y.mv) {
+        const p3 = xpar(y.id), vs2 = { ...p3.vs };
+        delete vs2[p3.mv[i]];
+        y.id = xstr(p3.m, p3.by, p3.g, mv2, vs2);
+      } else y.mv = mv2;
+      if (y.src === "p") y.hd = 1;
+      dref();
+      return toast("동작 바꿈", dun(() => {
+        for (const q in y) delete y[q];
+        Object.assign(y, o2);
+      }));
+    }
+    const o = HSX.sw, p = xpar(x.id), mv = p.mv.slice(), vs = { ...p.vs };
+    delete vs[mv[i]];
+    mv[i] = k;
+    HSX.sw = { key: x.key, id: xstr(p.m, p.by, p.g, mv, vs) };
+    hdraw();
+    toast("동작 바꿈", () => {
+      HSX.sw = o;
+    });
+  };
   function irow(x, i, n) {
-    const on = G.o === x.u && !x.one, r = reps(x), o = x.u && hold_(x), km = x.k === "run" && x.id !== FREE_ && lib(x.id).km, d = "";
-    return `<div class="yr yit ${on ? "yon" : ""}" data-m="${x.m}" data-u="${x.u || ""}"><span class="ytm"></span><button class="ycp" style="--c:${cc(x)}" aria-hidden="true" tabindex="-1" ${x.one ? "" : a("g17o", x.u)}><em>${sv(kind(x), 21)}</em>${r ? `<u class="yrp">${"<i></i>".repeat(r)}</u>` : ""}</button><div class="ynm"><${x.one ? "div" : "button"} class="ybt" ${x.one ? "" : `aria-expanded="${on}" ${a("g17o", x.u)}`}><b>${x.n}${x.src === "p" || x.must ? '<i class="ykk">프로그램</i>' : ""}${d ? `<small>${d}</small>` : ""}</b><span class="ymn">${o ? `<s>${o}</s> ` : ""}${x.m ? (x.about ? "약 " : "") + hm(x.m) : ""}</span></${x.one ? "div" : "button"}>${on ? `<div class="ych">${km ? "" : step(["g17m", x.u], x.n)}${i ? `<button ${a("hfst", x.u)}>먼저</button>` : ""}<button ${a("item", x.u)}>자세히</button><button ${a("g17d", x.u)}>빼기</button></div>` : ""}</div></div>`;
+    const hx = x.k === "str" && x.one && G.hx, ex = x.k === "str" && x.one, on = G.o === x.u && !x.one, r = reps(x), o = x.u && hold_(x), km = x.k === "run" && x.id !== FREE_ && lib(x.id).km, d = "";
+    return `<div class="yr yit ${on || hx ? "yon" : ""}" data-m="${x.m}" data-u="${x.u || ""}"><span class="ytm"></span><button class="ycp" style="--c:${cc(x)}" aria-hidden="true" tabindex="-1" ${ex ? a("g17hx") : x.one ? "" : a("g17o", x.u)}><em>${sv(kind(x), 21)}</em>${r ? `<u class="yrp">${"<i></i>".repeat(r)}</u>` : ""}</button><div class="ynm"><${x.one && !ex ? "div" : "button"} class="ybt" ${ex ? `aria-expanded="${!!hx}" ${a("g17hx")}` : x.one ? "" : `aria-expanded="${on}" ${a("g17o", x.u)}`}><b>${x.n}${x.src === "p" || x.must ? '<i class="ykk">프로그램</i>' : ""}${d ? `<small>${d}</small>` : ""}</b><span class="ymn">${o ? `<s>${o}</s> ` : ""}${x.m ? (x.about ? "약 " : "") + hm(x.m) : ""}</span>${x.k === "str" ? `<i class="ymc">${ic("down", 17)}</i>` : ""}</${x.one && !ex ? "div" : "button"}>${on ? `<div class="ych">${km ? "" : step(["g17m", x.u], x.n)}${i ? `<button ${a("hfst", x.u)}>먼저</button>` : ""}<button ${a("item", x.u)}>자세히</button><button ${a("g17d", x.u)}>빼기</button>${x.rc ? "" : ((d2) => d2 ? `<button ${a("g17to", x.u, d2)}>${dnm(d2)}로</button>` : "")(saf(x))}${x.src === "p" && !x.rc ? `<button ${a("g17sk", x.u)}>건너뛰기</button>` : ""}</div>` : ""}${on || hx ? hmvl(x) : ""}</div></div>`;
   }
-  const drow = (x) => `<div class="yr ysm ydn"><span class="ytm"></span><span class="ycp yck">${ic("check", 19)}</span><div class="ynm"><button class="ybt" ${a("item", x.u)}><b>${x.n}</b><span class="ymn">완료</span></button></div></div>`;
+  const drow = (x) => `<div class="yr ysm ydn"><span class="ytm"></span><span class="ycp yck">${ic("check", 19)}</span><div class="ynm"><button class="ybt" ${a("item", x.u)}><b>${x.n}<small>${xtx(x)}${x.dk ? `, ${x.dk}km` : ""}</small></b><span class="ymn">완료</span></button></div></div>`;
   const lng = () => {
     const a2 = iso(dadd(T0, -30));
     return Math.max(0, ...Object.keys(Plan.d).filter((k) => k >= a2 && k < TODAY).flatMap((k) => Plan.d[k].filter((x) => x.done && x.k === "run").map(dmin))) || 30;
@@ -206,15 +258,10 @@
   const kmv = () => {
     const R2 = kls();
     return R2.length === 1 ? saf(R2[0]) || null : null;
-  }, ksw = (k) => (Plan.d[k] || []).filter((y) => y.k === "run" && !y.done);
-  const kov = (x, to) => {
-    const D = Plan.d[to] || [], E = ksw(to), h = D.find((y) => y.k === "str" && !y.done), T = PR.on && !pover() ? room(wT(PR, wkno())[dm(pd(to).getDay())]) : 999, ov = tdm(D.filter((y) => !E.includes(y))) + tdm([x]) - T;
-    return ov > 0 && h && h.m > 10 ? [h, Math.max(10, h.m - ov)] : null;
   };
   const kwd = (x, to) => {
-    if (!to) return [];
-    const E = ksw(to), h = kov(x, to);
-    return [E.length && `${dnm(to)} ${E.map((y) => y.n).join(", ")} → ${x.n}`, h && `${E.length ? "" : dnm(to) + " "}헬스 ${h[0].m}분 → ${h[1]}분`].filter(Boolean);
+    const y = to && ezof(x, to);
+    return y ? [mvsay(x, y, to)] : [];
   };
   let KD = null;
   const ksg = () => JSON.stringify([Object.entries(Plan.d).filter((z) => z[1].length).sort((p, q) => p[0] < q[0] ? -1 : 1), PR.dl || {}]), kdn = () => KD && KD.d === TODAY && KD.sig === ksg() ? KD : null, kbk = (o) => {
@@ -232,37 +279,20 @@
     const L = kls(), to = k === "m" ? kmv() : null;
     if (k === "l" || !L.length || k === "m" && !to) return dref();
     const o = JSON.stringify([Plan.d, PR.dl || {}]), c = HB.c, x = L[0], r = krw(L);
-    let T = [], E = [];
+    let T = [], s = `${r.t} 건너뜀`;
     if (to) {
-      E = ksw(to);
       T = kwd(x, to);
-      const h = kov(x, to);
-      for (const y of E) {
-        hand(y, to, TODAY);
-        dcut(y.u);
-      }
-      hand(x, TODAY, to);
-      dcut(x.u);
-      dput(to, x);
-      for (const y of E) dput(TODAY, y);
-      if (h) HM.setMin(h[0].u, h[1]);
-    } else for (const y of L) {
-      hand(y, TODAY, null);
-      dcut(y.u);
-    }
+      s = mvto(x.u, to).say;
+    } else for (const y of L) mvout(y.u);
     HB.c = c;
     Plan.save();
     dref();
-    KD = { d: TODAY, kp: k, o, r, T, e: E.length === 1 ? E[0].u : "", sig: ksg() };
+    KD = { d: TODAY, kp: k, o, r, T, sig: ksg() };
     hdraw();
-    toast(to ? `${x.n}, ${dnm(to)}` : `${r.t} 건너뜀`, () => {
+    toast(s, () => {
       kbk(o);
       dref();
     });
-  };
-  const kfr = () => {
-    const f = KD && KD.d === TODAY && KD.e && Plan.find(KD.e);
-    return f && f[0] === TODAY && !f[2].done ? KD.e : void 0;
   };
   const krw = (L) => {
     const to = kmv(), n = L[0].n;
@@ -431,6 +461,8 @@
     }
     G.auto = 0;
     G.o = null;
+    G.hx = 0;
+    G.sw = null;
     G.ad = 0;
     G.row = "";
     hdraw();
@@ -467,12 +499,13 @@
     e.innerHTML = `<div class="yra" aria-hidden="true"></div><div class="ysf" aria-hidden="true"></div><div class="yhx"><button class="ib" aria-label="뒤로" ${a("g17b")}>${ic("back", 24)}</button><div class="seg" role="tablist">${[["day", "오늘"], ["free", "러닝"], ["str", "헬스"], ["both", "둘 다"]].map(([k, t2]) => `<button role="tab" aria-selected="${HB.c === k}" class="${HB.c === k ? "on" : ""}" ${a("hc", k)}>${t2}</button>`).join("")}</div><button class="yco" aria-label="코치 ${v.n}, 바꾸기" ${a("hout", "coach")}><span>${ic("voice", 20)}</span></button></div><div class="yhh"><h1 class="yh1"></h1><div class="ysr"><p class="ysb" role="status"></p>${ioc()}</div>${fitr()}</div><div class="ytl">${body()}</div>${ctl()}<div class="ydk0">${empty() ? "" : dock()}<div class="ybs"></div></div>`;
     tick();
     fit();
+    Mv.scan(e);
     const t = e.querySelector(".ytl");
     t.scrollTop = sy;
     const on = t.querySelector(".yon");
     if (on) {
-      const r = on.offsetTop + on.offsetHeight - t.scrollTop - t.clientHeight;
-      if (r > 0) t.scrollTop += r + 8;
+      const o = on.querySelector(".ywx3") || on, top_ = o.offsetTop - (o === on ? 0 : 60), r = o.offsetTop + o.offsetHeight - t.scrollTop - t.clientHeight;
+      if (r > 0) t.scrollTop += Math.min(r + 8, top_ - t.scrollTop - 4);
     }
     e.querySelectorAll(".ygs").forEach((z, i) => z.scrollLeft = gx[i] || 0);
     drag();
@@ -481,6 +514,7 @@
       b.innerHTML = body();
       fit();
       tick();
+      Mv.scan(b);
     };
     if (HB.c === "free" && FRE.m === "d") mruler("g17r", 1, 50, 1, Math.max(1, Math.min(50, Math.round(FRE.d))), (z) => {
       if (z === Math.round(FRE.d)) return;
@@ -557,6 +591,8 @@
     if (HB.c === k) return;
     HB.c = k;
     G.hf = 0;
+    G.hx = 0;
+    G.sw = null;
     if (k === "both") BT.m = bdf();
     G.o = null;
     G.ad = 0;
@@ -568,6 +604,7 @@
     hdraw();
   };
   A.g17o = (u) => {
+    G.sw = null;
     G.o = G.o === u ? null : u;
     G.row = "";
     G.ad = 0;
@@ -581,6 +618,17 @@
   A.g17d = (u) => {
     G.o = null;
     A.del(u);
+  };
+  A.g17to = (u, k) => {
+    G.o = null;
+    A.mv(u, k);
+  };
+  A.g17sk = (u) => {
+    G.o = null;
+    const r = mvout(u);
+    if (!r) return;
+    dref();
+    toast(`${r.x.n} 건너뜀`, dun(r.undo));
   };
   A.g17p = () => {
     G.ad = G.ad ? 0 : 1;
@@ -665,10 +713,12 @@
     toast("알림 꺼짐");
   };
   const up = () => {
-    if (!$("#hubx") || !(G.row || G.ad || G.o)) return 0;
+    if (!$("#hubx") || !(G.row || G.ad || G.o || G.hx)) return 0;
     G.row = "";
     G.ad = 0;
     G.o = null;
+    G.hx = 0;
+    G.sw = null;
     hdraw();
     return 1;
   };
@@ -689,7 +739,10 @@
         const U = bo.map((x2) => {
           const f = x2.pu && Plan.find(x2.pu);
           if (!f) return dput(TODAY, dnew(x2.k, x2.id, x2.m, x2.rd), 1).u;
-          if (f[2].m !== x2.m) HM.setMin(x2.pu, x2.m);
+          if (f[2].m !== x2.m) {
+            HM.setMin(x2.pu, x2.m);
+            if (x2.k === "str" && f[2].id !== x2.id) Object.assign(f[2], { id: x2.id, n: x2.n, m: x2.m, rd: x2.rd });
+          }
           return x2.pu;
         });
         [...U].reverse().forEach((u) => HM.move(u));
@@ -700,7 +753,7 @@
     };
   }
   document.addEventListener("pointerdown", (e) => {
-    if ($("#hubx") && $("#toast.on") && !e.target.closest("#toast")) toff();
+    if ($("#hubx") && $("#toast.on") && !e.target.closest("#toast,.seg [role=tab]")) toff();
   }, true);
   {
     let v = S.hid === TODAY ? 1 : 0;
@@ -727,5 +780,5 @@
     G.ad = 1;
     hdraw();
   };
-  window.G17 = { kfr, bdf, kls, kwd, BT, both, rrm, lng, kmv, saf, G, inD, ga, gn, kw, sky, dark, ct, wsay, inn, SP, mx, sv, kind, cc, reps, dsc, say, clk, N0, total, end: () => N0() + (gn() ? 0 : ga() || 0) + tdm(lft()) + wadd(qsm()) };
+  window.G17 = { bdf, kls, kwd, BT, both, rrm, lng, kmv, saf, G, inD, ga, gn, kw, sky, dark, ct, wsay, inn, SP, mx, sv, kind, cc, reps, dsc, say, clk, N0, total, end: () => N0() + (gn() ? 0 : ga() || 0) + tdm(lft()) + wadd(qsm()) };
 })();

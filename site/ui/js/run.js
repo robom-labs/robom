@@ -141,7 +141,7 @@ const FDK = [5, 10, 15, 21.1, 30, 42.2], FMT = [30, 60, 90, 120, 180, 240], FRE 
 const HB = { c: null };
 const hrl = (g) => g === "q" ? LIB.filter((z) => !z.km && z.r[0] <= 20).sort((p, q) => p.r[0] - q.r[0]) : LIB.filter((z) => !z.km && z.g === g);
 const hsub2 = (x) => `${(x.mv || SET(x.id).mv).length}가지, ${x.rd || SRD(x.id)}바퀴`;
-const hsid = () => HSX.k ? hfi(HSX.k, HSX.m) : hrun(HSX.m).id;
+const hsid = () => HSX.sw && HSX.sw.key === "str|" + (HSX.k || "") + "|" + HSX.m ? HSX.sw.id : HSX.k ? hfi(HSX.k, HSX.m) : hrun(HSX.m).id;
 function hsel() {
   if (HB.c === "str") {
     const id = hsid(), s = SET(id);
@@ -163,11 +163,12 @@ A.hub = () => {
   HB.c = "day";
   FRE.m = "n";
   HSX.k = null;
+  HSX.sw = null;
   hub();
 };
 const hback = () => hub();
 const hstp = (big, u, o) => `<span class="hss"><button class="ib" aria-label="줄이기" ${a("hadj", -1)}>${ic("minus", 20)}</button><span class="nw">${o ? `<s>${o}</s>` : ""}<span class="n">${big}</span><b>${u}</b></span><button class="ib" aria-label="늘리기" ${a("hadj", 1)}>${ic("plus", 20)}</button></span>`;
-const hmm2 = (v) => v < 100 ? [v, "분"] : [hmm(v), "시간"], hold_ = (x) => {
+const hmm2 = (v) => v < 100 ? [v, "분"] : v % 60 ? [`${Math.floor(v / 60)}<b class="hu">시간</b> ${v % 60}`, "분"] : [v / 60, "시간"], hold_ = (x) => {
   const z = HB.sn;
   return z && x.u && z.sig === hsig() && z.it[x.u] > x.m ? z.it[x.u] : 0;
 };
@@ -257,12 +258,12 @@ function hallr() {
   const [t, O] = hopt();
   if (t < 25) return "";
   const now = HB.sn && HB.sn.sig === hsig() ? HB.sn.t : t;
-  return `<div class="row wmi"><b>모두</b><div class="sg3 f1">${[...O, t].map((v) => `<button class="${now === v ? "on" : ""}" aria-pressed="${now === v}" ${a("hall", v)}>${v < 100 ? v + "분" : hmm(v)}</button>`).join("")}</div></div>`;
+  return `<div class="row wmi"><b>모두</b><div class="sg3 f1">${[...O, t].map((v) => `<button class="${now === v ? "on" : ""}" aria-pressed="${now === v}" ${a("hall", v)}>${hm(v)}</button>`).join("")}</div></div>`;
 }
 A.hall = (t) => {
   const z = HM.fit(+t);
   dref();
-  if (z.less) toast(z.say || `${z.all < 100 ? z.all + "분" : hmm(z.all)}으로 변경`, () => HM.unfit());
+  if (z.less) toast(z.say || `${hm(z.all)}으로 변경`, () => HM.unfit());
   else toff();
 };
 const wcback = () => {
@@ -648,7 +649,7 @@ const rdone = () => {
 };
 R.rdone = () => {
   const c = COURSES[Run.o && Run.o.crs] || NOCRS();
-  return `<div style="position:relative;height:56%;margin-top:calc(-1*var(--tp));overflow:hidden;background:var(--sf)"><button class="ib" aria-label="뒤로" style="position:absolute;left:6px;top:calc(var(--tp) - 4px);z-index:3;color:${Run.ind ? "var(--ink)" : "#fff"}" ${a("back")}>${ic("back", 24)}</button>${Run.ind ? `<div style="position:absolute;inset:40px 0 90px">${m3("run", "", { live: 1 })}</div>` : `<img src="${c.ph}" alt="" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,20,.05),rgba(8,12,20,.66))"></div><div style="position:absolute;left:24px;right:24px;top:40px;height:46%">${rline(c.p, "#fff")}</div>`}<div style="position:absolute;left:24px;bottom:20px;color:${Run.ind ? "var(--ink)" : "#fff"}"><span class="n" style="font-size:96px">${Run.km.toFixed(2)}</span><b class="s20"> km</b></div></div><div class="p"><div class="row" style="margin-top:20px">${[["시간", mmss(Run.e)], ["1km", mmss(Run.km > 0.02 ? Run.e / Run.km : 0)], ["칼로리", Math.round(Run.km * 62)]].map(([k, v]) => `<div class="f1"><span class="s14 mut b">${k}</span><div class="n" style="font-size:34px">${v}</div></div>`).join("")}</div>${qask()}${feels()}</div><div class="fix"><button class="btn gh" ${a("torec")}>피드에 올리기</button><button class="btn" ${a("rsv")}>저장</button></div>`;
+  return `<div style="position:relative;height:56%;margin-top:calc(-1*var(--tp));overflow:hidden;background:var(--sf)"><button class="ib" aria-label="뒤로" style="position:absolute;left:6px;top:calc(var(--tp) - 4px);z-index:3;color:${Run.ind ? "var(--ink)" : "#fff"}" ${a("back")}>${ic("back", 24)}</button>${Run.ind ? `<div style="position:absolute;inset:40px 0 90px">${m3("run", "", { live: 1 })}</div>` : `<img src="${c.ph}" alt="" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,20,.05),rgba(8,12,20,.66))"></div><div class="rdl">${rline(c.p, "#fff")}</div>`}<div style="position:absolute;left:24px;bottom:20px;color:${Run.ind ? "var(--ink)" : "#fff"}"><span class="n" style="font-size:96px">${Run.km.toFixed(2)}</span><b class="s20"> km</b></div></div><div class="p"><div class="row" style="margin-top:20px">${[["시간", mmss(Run.e)], ["1km", mmss(Run.km > 0.02 ? Run.e / Run.km : 0)], ["칼로리", Math.round(Run.km * 62)]].map(([k, v]) => `<div class="f1"><span class="s14 mut b">${k}</span><div class="n" style="font-size:34px">${v}</div></div>`).join("")}</div>${qask()}${feels()}</div><div class="fix"><button class="btn gh" ${a("torec")}>피드에 올리기</button><button class="btn" ${a("rsv")}>저장</button></div>`;
 };
 const feels = () => `<b style="display:block;margin:22px 0 10px;text-align:left">몸 상태</b><div class="row" style="gap:8px">${["가뿐", "적당", "힘듦"].map((x, i) => `<button class="chip" style="flex:1;height:52px;border-radius:26px;font-size:16px;justify-content:center" ${a("feel", i)}>${x}</button>`).join("")}</div>`;
 A.feel = (i, b) => {

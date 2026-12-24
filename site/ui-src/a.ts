@@ -127,7 +127,36 @@ const ALERTS_KEY = "robom:race-alerts:v1";
 const readIds = () => { try { return (window.localStorage.getItem(ALERTS_KEY) ?? "").split(",").filter(Boolean); } catch { return []; } };
 const writeIds = (ids: readonly string[]) => { try { window.localStorage.setItem(ALERTS_KEY, ids.join(",")); window.dispatchEvent(new StorageEvent("storage", { key: ALERTS_KEY })); } catch { /* 이 화면에서만 */ } };
 
+// ── QR(PC 「휴대폰으로」 창) ──
+const QUIET = 4; // 둘레 빈칸(칸 수). 카메라가 읽는 데 필요한 너비.
+let qrLib: typeof import("qrcode") | null = null;
+let qrNo = 0;
+const qrBody = (text: string, lib: typeof import("qrcode")) => {
+  // 짧은 주소는 M, 길면 칸이 덜 촘촘한 L.
+  const { modules } = lib.create(text, { errorCorrectionLevel: text.length > 120 ? "L" : "M" });
+  const side = modules.size + QUIET * 2;
+  let path = "";
+  for (let row = 0; row < modules.size; row += 1) for (let column = 0; column < modules.size; column += 1) if (modules.get(row, column)) path += `M${column + QUIET} ${row + QUIET}h1v1h-1z`;
+  return { side, inner: `<path fill="#fff" d="M0 0h${side}v${side}H0z"/><path fill="#000" d="${path}"/>` };
+};
+/** 글 → QR svg 글. 그리개는 처음 부를 때 받는다: 그때는 빈 svg 를 먼저 주고, 받는 대로 화면의 그 자리를 채운다. */
+function qrSvg(text: string | Promise<string>): string {
+  const wrap = (side: number, inner: string, id = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}" width="188" height="188" shape-rendering="crispEdges"${id}>${inner}</svg>`;
+  if (qrLib && typeof text === "string") { const { side, inner } = qrBody(text, qrLib); return wrap(side, inner); }
+  const id = `qr${(qrNo += 1)}`;
+  void Promise.all([text, import("qrcode")]).then(([value, lib]) => {
+    qrLib = "create" in lib ? lib : (lib as unknown as { default: typeof import("qrcode") }).default;
+    const at = document.querySelector(`svg[data-qr="${id}"]`);
+    if (!at) return;
+    const { side, inner } = qrBody(value, qrLib);
+    at.setAttribute("viewBox", `0 0 ${side} ${side}`);
+    at.innerHTML = inner;
+  }).catch(() => { document.querySelector(`svg[data-qr="${id}"]`)?.closest("span")?.remove(); });
+  return wrap(1, "", ` data-qr="${id}"`);
+}
+
 offer({
+  qrSvg,
   kind: (window as unknown as { KIND?: "phone" | "tablet" | "pc" }).KIND ?? "pc", // 기기 종류(index.html 이 정하고, 앱이 바꿀 수 있다)
   place: { now: placeNow, watch: placeWatch, find: placeFind, set: placeSet, locate: placeLocate, canLocate: () => WEB_LOCATE_ENABLED && "geolocation" in navigator, terms: LOCATION_TERMS_HREF, findRegion },
   weather, sun,

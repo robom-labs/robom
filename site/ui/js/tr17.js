@@ -29,7 +29,7 @@
     const k = TS.cd, d = pd(k), L = (Plan.d[k] || []).filter((x) => !x.lost), past = k < TODAY;
     return `${k === TODAY ? misd() : ""}<div class="p" id="week"><div data-day="${k}"><div class="row sb" style="margin:18px 0 6px;min-height:44px"><h2 class="ypt" style="font-size:20px;margin:0"><b>${k === TODAY ? "오늘" : md(d) + " " + WD[d.getDay()] + "요일"}</b></h2></div>${L.map((x) => {
       const c = x.done ? "ydd" : past ? "yms" : "";
-      return `<button class="it ycr" data-u="${x.u}" ${a("item", x.u)} aria-label="${x.n} ${hm(dmin(x))}${x.done ? ", 했어요" : past ? ", 못 했어요" : ""}"><span class="yk ${c}" style="--c:${cc(x)};height:${Math.max(44, Math.min(92, 26 + dmin(x) * 0.8)).toFixed(0)}px">${x.done ? ic("check", 18) : sv(kind(x), 20)}</span><span class="f1"><b>${x.n}${x.must ? "<em>중요</em>" : ""}</b><small>${dsc(x)}</small></span><b class="nw">${hm(dmin(x))}</b></button>`;
+      return `<button class="it ycr" data-u="${x.u}" ${a("item", x.u)} aria-label="${x.n} ${hm(dmin(x))}${x.done ? ", 했어요" : past ? ", 못 했어요" : ""}"><span class="yk ${c}" style="--c:${cc(x)};height:${Math.max(44, Math.min(92, 26 + dmin(x) * 0.8)).toFixed(0)}px">${x.done ? ic("check", 18) : sv(kind(x), 20)}</span><span class="f1"><b>${x.n}${x.must ? "<em>중요</em>" : ""}</b><small>${dsc(x)}</small></span><b class="nw">${xtx(x)}</b></button>`;
     }).join("")}<button class="ycr" ${a("add", k)}><span class="yk yka">${ic("plus", 19)}</span><span class="f1"><b style="font-weight:600">${L.length ? "더 담기" : past ? "한 것 적기" : "쉬는 날, 담기"}</b></span></button></div></div>${iso(dadd(pd(TS.ws), 6)) < TODAY ? "" : `<div class="p" style="margin-top:14px"><button class="btn gh" ${a("fillw")}>${ic("repeat", 20)}이 주 채우기</button></div>`}`;
   };
   const b0 = band;

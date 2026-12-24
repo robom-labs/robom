@@ -207,7 +207,7 @@ Mn.find = (v) => {
 };
 R.race = ({ i }) => {
   const x = RACES[i], [k, s] = rst(x), d = pd(x.d), op = k === "open", D = diff(x.d), my = S.races.includes(x.n), f = x.f || {};
-  return `${top_("", `<button class="ib" aria-label="내 대회에 담기" style="${my ? "color:var(--act)" : ""}" ${a("rfav", i)}>${ic("heart", 24, my)}</button>`)}<div class="p"><div class="n" style="font-size:96px;color:var(--act);margin-top:6px">D-${D}</div><h1 class="d d28" style="margin-top:8px">${x.n}</h1><div class="col" style="gap:14px;margin-top:22px"><div class="row"><span class="mut">${ic("cal")}</span><b>${md(d)} ${WD[d.getDay()]}요일${x.t ? " " + x.t : ""}</b></div><div class="row"><span class="mut">${ic("pin")}</span><b class="f1">${x.s} ${x.c}${x.v ? ", " + x.v : ""}</b></div><div class="row"><span class="mut">${ic("bell")}</span><b style="color:${op ? "var(--ok)" : "inherit"}">${op && s !== "접수 중" ? "접수 중, " : ""}${s}${x.e ? `<span class="mut" style="font-weight:500"> (${k === "soon" && x.o ? md(pd(x.o)) + "부터" : md(pd(x.e)) + "까지"})</span>` : ""}</b></div></div>${((p) => {
+  return `${top_("", `<button class="ib" aria-label="내 대회에 담기" style="${my ? "color:var(--act)" : ""}" ${a("rfav", i)}>${ic("heart", 24, my)}</button>`)}<div class="p"><div class="n" style="font-size:96px;color:var(--act);margin-top:6px">D-${D}</div><h1 class="d d28" style="margin-top:8px">${x.n}</h1><div class="col" style="gap:14px;margin-top:22px"><div class="row"><span class="mut">${ic("cal")}</span><b>${md(d)} ${WD[d.getDay()]}요일${x.t ? " " + x.t : ""}</b></div><div class="row"><span class="mut">${ic("pin")}</span><b class="f1">${[x.s, x.c].filter(Boolean).join(" ")}${x.v ? ", " + x.v : ""}</b></div><div class="row"><span class="mut">${ic("bell")}</span><b style="color:${op ? "var(--ok)" : "inherit"}">${op && s !== "접수 중" ? "접수 중, " : ""}${s}${x.e ? `<span class="mut" style="font-weight:500"> (${k === "soon" && x.o ? md(pd(x.o)) + "부터" : md(pd(x.e)) + "까지"})</span>` : ""}</b></div></div>${((p) => {
     if (!p) return "";
     const [X, Y] = pxy([p], 12)[0];
     return X > 20 && X < 980 && Y > 20 && Y < 1280 ? `<span style="display:block;position:relative;height:150px;border-radius:var(--r);overflow:hidden;margin-top:20px;background:var(--sf)">${jmap(p, 350, 150)}</span>` : "";
@@ -222,12 +222,17 @@ A.apply = (o, i) => {
   toast(j < 0 ? "알림을 켰어요" : "알림을 껐어요");
 };
 A.rprog = (i) => {
-  const x = RACES[i], w = Math.max(4, Math.min(20, Math.round(diff(x.d) / 7))), k = x.k.join();
-  PS.q = 0;
-  PS.p = { ...PR, dist: /풀|42/.test(k) ? 42 : /하프|half/i.test(k) ? 21 : /10/.test(k) ? 10 : 5, weeks: w };
-  A.pq("dist", PS.p.dist);
-  PS.p.weeks = [4, 8, 12, 16, 20].reduce((a2, b) => Math.abs(b - w) < Math.abs(a2 - w) ? b : a2);
-  PS.q = 0;
+  const x = RACES[i], k = x.k.join(), p = pbase();
+  Object.assign(p, { aim: "race", dist: /풀|42/.test(k) ? 42 : /하프|half/i.test(k) ? 21 : /10/.test(k) ? 10 : 5, now: 0, fin: 0, gt: 0 });
+  pfix(p, "dist");
+  p.race = { n: x.n, d: x.d };
+  pfix(p, "race");
+  PS.p = p;
+  PS.q = PSQ(p).includes("lvl") ? "lvl" : PSQ(p)[1] || "when";
+  PS.back = 0;
+  PS.w2 = null;
+  PS.ts = null;
+  PS.dr = 1;
   go("newp", {}, { full: 1, up: 1 });
 };
 R.myrace = () => {

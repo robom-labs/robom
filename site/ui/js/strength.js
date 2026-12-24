@@ -1,6 +1,6 @@
 const SETS = [["w1", "온몸 헬스", "온몸", 6, "squat sldl plank pushup calf sideleg bridge bandw"], ["w2a", "하체 헬스", "다리", 6, "squat sldl lunge calf toe bridge bandw"], ["w2b", "몸통 헬스", "코어", 6, "bandw kneeup superm plank sideplank pushup birddog goodm"], ["w3a", "다리 힘", "다리", 5, "squat lunge sldl calfb toe calf"], ["w3b", "몸통 힘", "코어", 5, "bandw deadbug sideplank slbr birddog plank"], ["w3c", "상체와 자세", "상체", 5, "armdrv pushup goodm superm plank birddog sideplank"], ["leg", "튼튼한 다리", "다리", 4, "squat lunge sldl calf"], ["core", "단단한 몸통", "코어", 4, "plank sideplank deadbug birddog bridge"], ["hip", "엉덩이 힘", "엉덩이", 4, "sideleg sldl bridge squat bandw"], ["knee", "무릎 지키기", "다리", 4, "sideleg squat bridge calf bandw"], ["calfs", "탄탄한 발목", "종아리", 3, "calf sldl lunge toe"], ["up", "팔치기 힘", "상체", 3, "armdrv pushup plank birddog"]].map(([id, n, g, c, l]) => ({ id, n, g, L: l.split(" "), get mv() {
   const o = this.L.filter(mvk);
-  return (o.length < c ? o.concat(this.L.filter((k) => !mvk(k))) : o).slice(0, c);
+  return (o.length < 2 ? this.L : o).slice(0, c);
 } }));
 const SET = (id) => /^x\d/.test(id) ? xset(id) : SETS.find((x) => x.id === id) || SETS[0];
 const SRD = (id) => /^x\d/.test(id) ? SET(id).rd : /^w\d/.test(id) ? 3 : 2, mvs_ = (k) => {
@@ -10,7 +10,7 @@ const SRD = (id) => /^x\d/.test(id) ? SET(id).rd : /^w\d/.test(id) ? 3 : 2, mvs_
 SETS.forEach((x) => x.m = setm(x.id));
 const CUE = { toe: "뒤꿈치로 서서 발끝을 당겨 올려요", calfb: "무릎을 살짝 굽힌 채로 뒤꿈치를 들어요", slbr: "골반이 기울지 않게 똑바로 올려요", kneeup: "선 다리로 땅을 밀며 무릎을 올려요", armdrv: "팔꿈치를 뒤로, 어깨는 내리고", goodm: "등을 편 채 엉덩이를 뒤로 밀어요", superm: "멀리 뻗으며 낮게 들어 올려요", bandw: "낮은 자세 그대로 옆으로 한 걸음씩", squat: "엉덩이를 뒤로, 무릎은 발끝 쪽으로", lunge: "몸통은 곧게, 앞무릎은 발목 위로", sldl: "등은 평평하게, 뒤로 길게", calf: "끝까지 올리고 천천히 내려요", bridge: "엉덩이를 꽉 조이고 잠깐 멈춰요", deadbug: "허리가 바닥에서 뜨지 않게", plank: "머리부터 발끝까지 한 줄로", sideplank: "골반이 처지지 않게", birddog: "손끝과 발끝을 멀리 밀어요", pushup: "가슴부터 바닥으로", sideleg: "몸은 가만히, 다리만 옆으로", march: "무릎을 허리 높이까지", legswing: "힘을 빼고 크게 흔들어요", quadst: "무릎끼리 붙이고 골반은 앞으로" };
 const RG12 = [["glutes", "엉덩이", 205, "앞으로 미는 힘"], ["hipside", "옆엉덩이", 250, "골반 균형"], ["quads", "허벅지 앞", 24, "착지 충격 흡수"], ["hams", "허벅지 뒤", 205, "뒤로 차는 힘, 속도"], ["inner", "안쪽 허벅지", 18, "무릎 안쪽 무너짐 방지"], ["calves", "종아리", 196, "땅을 튕기는 힘"], ["shin", "정강이", 30, "발끝 걸림 방지"], ["core", "배", 18, "허리 버티기"], ["side", "옆구리", 60, "몸통 비틀림 방지"], ["back", "등", 190, "편한 호흡"], ["chest", "가슴", 20, "곧은 팔치기"], ["arms", "팔과 어깨", 40, "팔치기 박자"]];
-const SMV = () => Object.keys(MOVES).filter((k) => CUE[k] && !/_R$/.test(k) && !["준비", "마무리"].includes(MOVES[k].g) && !["march", "legswing", "quadst", "run", "stand"].includes(k));
+const SMV = () => Object.keys(MOVES).filter((k) => CUE[k] && !/_R$/.test(k) && !["준비", "마무리"].includes(MOVES[k].g) && !["march", "legswing", "quadst", "run", "stand"].includes(k) && mvk(k));
 const rmv = (g) => {
   const q = g === "arms" ? ["arms", "shoulders"] : [g];
   return SMV().filter((k) => MOVES[k].tint.some((t) => q.includes(t))).sort((x, y) => Math.min(...q.map((t) => (MOVES[x].tint.indexOf(t) + 9) % 9)) - Math.min(...q.map((t) => (MOVES[y].tint.indexOf(t) + 9) % 9)));
@@ -213,7 +213,7 @@ const bwhy = () => {
   const w = x.lg || lib(x.id).g === "l" ? "긴 달리기" : "빠른 달리기";
   return XS.g === "rn" ? `내일 ${w}라 다리는 쉬어요` : `내일 ${w}가 있어요`;
 };
-const bkey = () => [XS.m, XS.g, BD.rot, TODAY, !!tmrw(), bno(), S.hl].join("|"), bmk = () => {
+const bkey = () => [S.who, XS.m, XS.g, BD.rot, TODAY, !!tmrw(), bno(), S.hl].join("|"), bmk = () => {
   const k = bkey();
   if (BD.k !== k || !BD.id) {
     BD.k = k;
@@ -334,20 +334,27 @@ A.brot = () => {
     BD.s = -1;
   });
 };
-const xgrd = (L, f, ...x) => `<div class="xsg">${L.map((q) => `<button ${a(f, ...x, q)}><span class="xsi">${m3(q)}</span><b class="s14">${MOVES[q].n}</b></button>`).join("")}</div>`, xlk = (k, no) => {
-  const t = MOVES[k].tint, g = Object.keys(GP).find((y) => y !== "all" && y !== "rn" && GP[y][1].includes(t[0])), gl = g ? [...GP[g][3], ...GP[g][4]] : [];
-  return SMV().filter((q) => !no.includes(q)).map((q, j) => [(mvk(q) ? 0 : 200) - (GP[g] && GP[g][3].includes(q) ? 100 - gl.indexOf(q) : gl.includes(q) ? 40 : 0) + MOVES[q].tint.filter((y) => t.includes(y)).length * -10 - (MOVES[q].tint[0] === t[0] ? 15 : 0) + j * 0.1, q]).sort((p, q) => p[0] - q[0]).slice(0, 6).map((y) => y[1]);
+const xgrd = (L, f, ...x) => `<div class="xsg">${L.map((q) => `<button ${a(f, ...x, q)}><span class="xsi">${m3(q)}</span><b class="s14">${MOVES[q].n}</b></button>`).join("")}</div>`;
+const XKIN = { quads: ["quads", "glutes", "hams", "hipside"], glutes: ["glutes", "hams", "quads", "hipside"], hams: ["hams", "glutes", "quads"], hipside: ["hipside", "glutes", "side"], calves: ["calves", "shin"], shin: ["shin", "calves"], core: ["core", "side", "back"], side: ["side", "core", "hipside"], back: ["back", "core", "hams"], chest: ["chest", "shoulders", "arms"], shoulders: ["shoulders", "chest", "arms"], arms: ["arms", "shoulders", "chest"] }, xlk = (k, no) => {
+  const t = MOVES[k].tint, K = XKIN[t[0]] || [t[0]], st = STAND.includes(k), L = SMV().filter((q) => q !== k && !no.includes(q)).map((q, j) => {
+    const T = MOVES[q].tint, i = K.indexOf(T[0]), n = T.filter((y) => t.includes(y)).length;
+    return [(i < 0 ? 0 : 60 - i * 12) + n * 20 + (STAND.includes(q) === st ? 9 : 0) - (i < 0 && n ? 25 : 0) - j * 0.1, q, i >= 0 || n, i >= 0];
+  }).sort((p, q) => q[0] - p[0]), A2 = L.filter((y) => y[3]), B = A2.length > 1 ? A2 : L.filter((y) => y[2]);
+  return (B.length ? B : L).slice(0, 6).map((y) => y[1]);
 };
 A.bsw = (i) => {
   const p = xpar(BD.id);
   sheet(`<div class="p"><h2 class="h2">${MOVES[p.mv[i]].n} 대신</h2>${xgrd(xlk(p.mv[i], p.mv), "bswp", i)}</div>`);
 };
 A.bswp = (i, k) => {
-  const p = xpar(BD.id), mv = p.mv.slice(), vs = { ...p.vs };
+  const o = BD.id, p = xpar(o), mv = p.mv.slice(), vs = { ...p.vs };
   delete vs[mv[i]];
   mv[i] = k;
   closeSheet();
   bset2(mv, vs);
+  toast("동작 바꿈", () => {
+    BD.id = o;
+  });
 };
 A.badd = () => {
   const p = xpar(BD.id);
@@ -413,7 +420,7 @@ const srq = (m) => [10, 20, 30, BD.mx].map((v) => `<button class="${m === v ? "o
 const xmvs = (r) => r === "all" ? SMV().sort((x, y) => !!mvk(y) - !!mvk(x)) : [...new Set(GP[r][1].flatMap((t) => SMV().filter((k) => MOVES[k].tint.includes(t)).sort((x, y) => MOVES[x].tint.indexOf(t) - MOVES[y].tint.indexOf(t))))].sort((x, y) => !!mvk(y) - !!mvk(x) || GP[r][1].includes(MOVES[y].tint[0]) - GP[r][1].includes(MOVES[x].tint[0]));
 const ocard = (k) => {
   const on = XS.p.find((z) => z.k === k);
-  return `<div class="ocd ${on ? "on" : ""}"><button class="ocp" aria-label="${MOVES[k].n}" ${a("go", "mvv", JSON.stringify({ k, v: on && on.v, rd: XS.rd, pk: 1 }))}>${mvk(k) ? m3(k, "", { live: 1 }) : '<span class="mut b s14">사진 준비 중</span>'}</button><div class="row"><b class="f1">${MOVES[k].n}</b><button class="adb ${on ? "on" : ""}" aria-label="${MOVES[k].n} ${on ? "빼기" : "담기"}" aria-pressed="${!!on}" ${a("xp", k)}>${ic(on ? "check" : "plus", 20)}</button></div></div>`;
+  return `<div class="ocd ${on ? "on" : ""}"><button class="ocp" aria-label="${MOVES[k].n}" ${a("go", "mvv", JSON.stringify({ k, v: on && on.v, rd: XS.rd, pk: 1 }))}>${mvk(k) ? m3(k, "", { live: 1 }) : m3(k)}</button><div class="row"><b class="f1">${MOVES[k].n}</b><button class="adb ${on ? "on" : ""}" aria-label="${MOVES[k].n} ${on ? "빼기" : "담기"}" aria-pressed="${!!on}" ${a("xp", k)}>${ic(on ? "check" : "plus", 20)}</button></div></div>`;
 };
 function strBody() {
   return XS.v === "one" ? `<div class="p ocg" id="ocg">${xmvs(XS.r).map(ocard).join("")}</div>` : `<div class="p" id="bld" style="padding-top:12px">${bbox()}</div><div class="p" id="hlist">${hlist(hrow)}</div>`;
@@ -576,7 +583,7 @@ const sbod = (k) => {
   const t = MOVES[k].tint, v = bview(t[0]);
   return `${bfig(v, t)}<b class="s14">${t.slice(0, 2).map(RN).join(", ")}</b>`;
 };
-const sttl = ({ x, q, mm }) => `<span class="f1"><h1 class="d d28">${x.n}</h1><b class="mut" style="display:block;margin-top:4px">${q.length}가지, ${q.rd}바퀴${x.rs ? `, ${x.rs}초 쉼` : ""}</b></span><span class="nw"><span class="n" style="font-size:56px">${mm}</span><b> 분</b></span>`;
+const sttl = ({ x, q, mm }) => `<span class="f1"><h1 class="d d28">${x.n}</h1><b class="mut" style="display:block;margin-top:4px">${q.length}가지, ${q.rd}바퀴${x.rs ? `, ${x.rs}초 쉼` : ""}</b>${wlp(mm)}</span><span class="nw"><span class="n" style="font-size:56px">${mm}</span><b> 분</b></span>`;
 const srows = ({ x, q, s }) => q.map((z, i) => {
   const M = MOVES[z.k], on = i === s;
   return `<div class="srw ${on ? "on" : ""}"><div class="row" style="gap:12px"><button class="row f1" style="gap:14px" aria-pressed="${on}" ${a("sts", i)}><span class="xth">${m3(z.k)}</span><span class="f1"><b>${M.n}</b>${on ? `<span class="s14 mut" style="display:block;margin-top:2px">${CUE[z.k] || ""}</span>` : ""}</span></button>${on ? "" : `<span class="nw" style="text-align:right">${xval(z)}</span>`}</div>${on ? `<div class="row srx"><button class="ib" aria-label="줄이기" ${a("sx", i, -1)}>${ic("minus", 20)}</button><span class="nw" style="min-width:62px;text-align:center"><span class="n" style="font-size:30px">${z.v}</span><b class="s14">${M.hold ? "초" : "번"}${M.side ? "씩" : ""}</b></span><button class="ib" aria-label="늘리기" ${a("sx", i, 1)}>${ic("plus", 20)}</button>${x.x ? `<button class="chip" style="margin-left:auto" ${a("swm", i)}>${ic("repeat", 18)}다른 동작</button>` : ""}</div>` : ""}</div>`;
@@ -664,12 +671,16 @@ A.swm = (i) => {
   sheet(`<div class="p"><h2 class="h2">${MOVES[k].n} 대신</h2><div class="xsg">${L.map((q) => `<button ${a("swp", i, q)}><span class="xsi">${m3(q)}</span><b class="s14">${MOVES[q].n}</b><span class="s13 mut b" style="display:block">${RN(MOVES[q].tint[0])}</span></button>`).join("")}</div></div>`);
 };
 A.swp = (i, k) => {
-  const p = cur().p, z = xpar(p.id), mv = z.mv.slice();
+  const p = cur().p, b = p.id, s = p.s, z = xpar(p.id), mv = z.mv.slice();
   mv[i] = k;
   p.id = xstr(z.m, z.by, z.g, mv);
   p.s = +i;
   closeSheet();
   sup();
+  toast("동작 바꿈", () => {
+    p.id = b;
+    p.s = s;
+  });
 };
 const PL = {};
 R.player = (p) => {
@@ -813,4 +824,4 @@ A.plct = () => {
   closeSheet();
   if (!PL.run) A.plp();
 };
-R.pdone = (p) => `<div class="top sub"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button></div><div style="height:150px">${m3("stand", "", { live: 1 })}</div><div class="p" style="text-align:center"><h1 class="d d34">잘했어요</h1><p class="b mut" style="margin-top:8px">${p.s != null && p.s < 60 ? p.s + "초" : p.m + "분"}, ${p.n}가지 동작</p>${p.id ? qask() + feels() : ""}</div><div class="fix"><button class="btn" ${a("back")}>끝</button></div>`;
+R.pdone = (p) => !p.n ? `<div class="top sub"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button></div><div style="height:150px">${m3("stand", "", { live: 1 })}</div><div class="p" style="text-align:center"><h1 class="d d34">${p.id ? SET(p.id).n : QU.re && QU.re.p.t || ""}</h1></div><div class="fix"><button class="btn gh" ${a("back")}>끝</button>${QU.re ? `<button class="btn go" ${a("pagn")}>${ic("play", 20, 1)}이어 하기</button>` : ""}</div>` : `<div class="top sub"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button></div><div style="height:150px">${m3("stand", "", { live: 1 })}</div><div class="p" style="text-align:center"><h1 class="d d34">잘했어요</h1><p class="b mut" style="margin-top:8px">${p.s != null && p.s < 60 ? p.s + "초" : p.m + "분"}, ${p.n}가지 동작</p>${p.id ? qask() + feels() : ""}</div><div class="fix"><button class="btn" ${a("back")}>끝</button></div>`;

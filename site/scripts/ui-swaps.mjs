@@ -58,6 +58,8 @@ export const SWAPS = [
   { op: "text", file: "sky", from: "c.pp >= 30 ? 0.75", to: "c.pp >= 30 || c.cl > 1 ? 0.75 : c.cl ? 0.4" },
   { op: "text", file: "sky", from: "c.pp < 40)", to: "c.pp < 40 && !(c.cl > 1))" },
   { op: "text", file: "sky", from: "pm: m.pm,", to: "pm: m.pm, cl: m.cl," },
+  // 밤 9시부터는 오늘 남은 때가 하나뿐이라 그림에 점이 하나다 → 같은 값 둘로
+  { op: "text", file: "sky", from: "P.map((p, i) => ({ ...p, x: (i + 0.5) / P.length * w }))", to: "(P.length > 1 ? P : [P[0], P[0]]).map((p, i, q) => ({ ...p, x: (i + 0.5) / q.length * w }))" },
   { op: "text", file: "look", from: '"어두움" : "맑음"', to: '"어두움" : x.cl > 1 ? "흐림" : x.cl ? "구름" : "맑음"' },
   // 시작 화면: 지금 몇 분인지까지, 예보가 없으면 기온 글을 뺀다
   { op: "text", file: "go17", from: "N0 = () => SK.n0 * 60", to: "N0 = () => { const d = kstNow(); return d.getUTCHours() * 60 + d.getUTCMinutes(); }" },
@@ -96,10 +98,8 @@ export const SWAPS = [
   { op: "init", file: "meet", name: "JP", to: "[]" },
   { op: "init", file: "me", name: "RC", to: "[]" },
   { op: "text", file: "meet", from: '{ p: q || "망원한강공원", at: c && !c.far ? c.p[0].slice() : j ? j.slice(1) : [37.5552, 126.8953]', to: '{ p: q || "", at: c ? c.p[0].slice() : j ? j.slice(1) : HERE.slice()' },
-  { op: "text", file: "meet", from: "c ? c.a : 37.5552, c ? c.g : 126.8953", to: "c ? c.a : HERE[0], c ? c.g : HERE[1]" },
   { op: "text", file: "meet", from: 'cph("여의도공원")', to: '""' },
   { op: "text", file: "meet", from: '|| {}).ph || "img/c2.webp"', to: '|| {}).ph || "img/runner.webp"' },
-  { op: "text", file: "wide2", from: "|| [37.5552, 126.8953]", to: "|| HERE" },
   // 기록: 날짜는 x[5].dt("2026-01-03"), 없던 값(구간 · 달마다 · 최고 기록)은 지어내지 않는다
   { op: "text", file: "me", from: 'rcd = (x) => x[0] === T0.getDate() ? "오늘" : `12월 ${x[0]}일`', to: 'rcd = (x) => iso(recDay(x)) === TODAY ? "오늘" : md(recDay(x))' },
   { op: "text", file: "me", from: 'c ? c.n : "망원한강공원"', to: 'c ? c.n : "달리기"' },
@@ -137,3 +137,8 @@ export const LEFTOVER = [
   "성산동", "도윤", "서연", "민재", "하린", "유나", "태오",
   "망원", "하늘공원", "시안", "빨리 보기", "오후 5시부터 비", "1:31:20", "3:18:05", "37.5552",
 ];
+
+/** 표를 다 바꾼 뒤 남은 글자(여러 곳에 나올 수 있는 것). 보기 자리 좌표는 어디에 있든 고른 동네로. */
+export const LATE = [["37.5552", "HERE[0]"], ["126.8953", "HERE[1]"]];
+/** 넓은 틀(PC · 태블릿)에서만 쓰는 화면 파일: 따로 묶어 휴대폰은 처음에 받지 않는다. */
+export const WIDE_JS = ["wide", "wide2"];

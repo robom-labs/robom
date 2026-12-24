@@ -4,20 +4,43 @@
   function mapbox(id, z, inner, cls = "") {
     return `<div class="wmap ${cls}" id="${id}" data-z="${z}"><div class="wmin"><img src="${mimg(z)}" width="1000" height="1300" alt="네이버 지도" draggable="false">${inner}</div><div class="wmz"><button aria-label="크게" data-w="mz|${id}|1.35">${ic("plus", 20)}</button><button aria-label="작게" data-w="mz|${id}|.74">${ic("minus", 20)}</button><button aria-label="내 위치로" data-w="mh|${id}">${ic("locate", 20)}</button></div></div>`;
   }
+  function decl(b) {
+    if (!b.isConnected) return;
+    const L = [...b.querySelectorAll(".wmk")], B = b.getBoundingClientRect(), P = [];
+    L.forEach((e) => e.classList.remove("mini", "dn"));
+    L.sort((p, q) => q.classList.contains("on") - p.classList.contains("on") || parseFloat(p.style.top) - parseFloat(q.style.top));
+    for (const e of L) {
+      const r0 = e.getBoundingClientRect();
+      if (r0.right < B.left || r0.left > B.right || r0.bottom < B.top || r0.top > B.bottom) continue;
+      const hit = () => {
+        const r = e.getBoundingClientRect();
+        return r.right > B.right - 2 || r.left < B.left + 2 || r.top < B.top + 2 || P.some((p) => r.left < p.right + 3 && r.right > p.left - 3 && r.top < p.bottom + 1 && r.bottom > p.top - 1);
+      };
+      const T = [[], ["dn"], ["mini"], ["mini", "dn"]];
+      for (const c of T) {
+        e.classList.remove("mini", "dn");
+        e.classList.add(...c);
+        if (!hit()) break;
+      }
+      P.push(e.getBoundingClientRect());
+    }
+  }
   function mapup(id, foc, o = {}) {
     const b = $("#" + id);
     if (!b) return;
-    const m = b.firstElementChild, w = b.clientWidth, h = b.clientHeight, L = o.l || 0, mn = Math.max(w / 1e3, h / 1300), key = id + b.dataset.z, v = VW[key] || (VW[key] = {});
+    const m = b.firstElementChild, w = b.clientWidth, h = b.clientHeight, L = o.l || 0, Rr = innerWidth < 1100 && app.classList.contains("pn") && cur().n !== "mkjm" ? 404 : 0, mn = Math.max(w / 1e3, h / 1300), key = id + b.dataset.z, v = VW[key] || (VW[key] = {});
     const set = (x, y, k, an) => {
       k = cl(k, mn, 3);
       v.k = k;
-      v.x = cl(x, w - 1e3 * k, L * 0.9);
+      v.x = cl(x, w - Rr - 1e3 * k, L * 0.9);
       v.y = cl(y, h - 1300 * k, 0);
       m.style.transition = an ? "transform .32s cubic-bezier(.2,.8,.2,1)" : "";
       m.style.transform = `translate(${v.x}px,${v.y}px) scale(${k})`;
       m.style.setProperty("--k", 1 / k);
+      clearTimeout(v.dt);
+      v.dt = setTimeout(() => decl(b), an ? 360 : 60);
     };
-    const cen = (x, y, k = v.k, an = 1) => set((w + L) / 2 - x * k, h / 2 - y * k, k, an);
+    const cen = (x, y, k = v.k, an = 1) => set((w + L - (w - Rr > 120 ? Rr : 0)) / 2 - x * k, h / 2 - y * k, k, an);
     v.cen = cen;
     v.zoom = (f) => {
       const cx = (w + L) / 2, cy = h / 2, k = cl(v.k * f, mn, 3);
@@ -127,6 +150,11 @@
     return G;
   }
   function rcalx(L) {
+    const sel = stack.at(-1).n === "race" && RACES[stack.at(-1).p.i];
+    if (sel && WS.cs !== sel.d) {
+      WS.cs = sel.d;
+      WS.cm = sel.d.slice(0, 8) + "01";
+    }
     const f = WS.cm ? pd(WS.cm) : pd((L[0]?.d || TODAY).slice(0, 8) + "01"), s = dadd(f, -dm(f.getDay())), mo = f.getMonth(), n = Math.ceil((dm(f.getDay()) + new Date(f.getFullYear(), mo + 1, 0).getDate()) / 7);
     return `<div class="wrcal"><div class="wch"><h2 class="ypt">${f.getFullYear()}년 ${mo + 1}월</h2><button class="ib" aria-label="지난달" data-w="rcm|-1">${ic("back")}</button><button class="ib" aria-label="다음 달" data-w="rcm|1">${ic("right")}</button></div><div class="wgrd"><div class="wgh7 s">${[..."월화수목금토일"].map((d) => `<b>${d}</b>`).join("")}</div>${Array.from({ length: n }, (_, w) => `<div class="wgw s">${Array.from({ length: 7 }, (_2, j) => {
       const k = iso(dadd(s, w * 7 + j)), Q = L.filter((x) => x.d === k), d = pd(k);
@@ -141,7 +169,10 @@
   X.rday = (k) => sheet(`<div class="p"><h2 class="h2">${md(pd(k))} ${WD[pd(k).getDay()]}요일</h2>${rf().filter((x) => x.d === k).map(rrw).join("")}</div>`);
   X.rv = (k) => {
     WS.rv = k;
-    wre();
+    if (stack.length > 1) {
+      stack.splice(1);
+      paint("");
+    } else wre();
   };
   X.rfl = (k) => {
     FT.f = k;
@@ -186,7 +217,10 @@
   };
   const CLN = [["", "모든 길이"], ["d3k", "3km 아래"], ["d5k", "5km쯤"], ["d10k", "10km쯤"], ["d15k", "15km 위"]], CLF = { d3k: (c) => c.km < 3, d5k: (c) => c.km >= 3.5 && c.km <= 6.5, d10k: (c) => c.km >= 8 && c.km <= 12.5, d15k: (c) => c.km >= 15 };
   const CTG = [["lt", "밤 불빛"], ["wc", "화장실"], ["wt", "물"], ["l", "한 바퀴"]];
-  const cwl = () => cols().filter((c) => (WS.ct || []).every((k) => c[k]) && (!WS.cl || CLF[WS.cl](c)));
+  const cwl = () => {
+    const L = cols().filter((c) => (WS.ct || []).every((k) => c[k]) && (!WS.cl || CLF[WS.cl](c))), t = { d5k: 5, d10k: 10 }[WS.cl];
+    return t ? L.slice().sort((p, q) => Math.abs(p.km - t) - Math.abs(q.km - t)) : L;
+  };
   const crw = (c) => {
     const i = COURSES.indexOf(c);
     return `<button class="wcr ${FT.sel === i ? "on" : ""}" data-c="${i}" data-w="cs|${i}"><span class="wcp">${c.ph ? `<img src="${c.ph}" alt="" loading="lazy">` : rline(c.p, "var(--act)", 6)}</span><span class="f1"><b class="el">${c.n}</b><small class="el">${[c.k, c.l && "한 바퀴", c.lt && "밤 불빛"].filter(Boolean).join(", ")}</small></span><span class="wlm"><b class="n">${c.km}<small>km</small></b><small>${near_() && c.d != null ? `${c.d}km 앞` : ""}</small></span></button>`;
@@ -310,7 +344,7 @@
     if (x.at) return x.at;
     const c = COURSES.find((z) => z.n === x.p && !z.far) || COURSES.find((z) => !z.far && (z.n.startsWith(x.p) || x.p.startsWith(z.n)));
     const j = JP.find((z) => z[0] === x.p) || JP.find((z) => x.p.startsWith(z[0]) || z[0].startsWith(x.p));
-    return j ? j.slice(1) : c ? [c.a, c.g] : JP.find((z) => x.p.startsWith(z[0].split(" ")[0]))?.slice(1) || HERE;
+    return j ? j.slice(1) : c ? [c.a, c.g] : JP.find((z) => x.p.startsWith(z[0].split(" ")[0]))?.slice(1) || [HERE[0], HERE[1]];
   }, jdy = (x) => x.d === 0 ? "오늘" : x.d === 1 ? "내일" : `${md(dadd(T0, x.d))} ${WD[dadd(T0, x.d).getDay()]}`;
   const jon = (i) => cur().n === "jm" && cur().p.i === i;
   function wjm() {
@@ -334,7 +368,7 @@
       });
       return G.map((g) => {
         const x = g.L.find((q) => jon(q.i)) || g.L[0], on = g.L.some((q) => jon(q.i));
-        return `<button class="wmk j ${ae(g.x)} ${on ? "on" : ""} ${g.L.some((q) => MT.joined[q.i]) ? "op" : ""}" style="left:${g.x}px;top:${g.y}px" data-j="${g.L.map((q) => q.i).join(",")}" ${g.L.length > 1 && !on ? `data-w="jgp|${g.L.map((q) => q.i).join(",")}"` : `data-w="jm|${x.i}"`}><b class="n">${g.L.length > 1 && !on ? g.L.length + "개" : x.t}</b><span class="el">${g.L.length > 1 && !on ? x.p : x.n}</span></button>`;
+        return `<button class="wmk j ${ae(g.x)} ${on ? "on" : ""} ${g.L.some((q) => MT.joined[q.i]) ? "op" : ""}" style="left:${g.x}px;top:${g.y}px" data-j="${g.L.map((q) => q.i).join(",")}" ${g.L.length > 1 && !on ? `data-w="jgp|${g.L.map((q) => q.i).join(",")}"` : `data-w="jm|${x.i}"`}><b class="n">${g.L.length > 1 && !on ? g.L.length + "개" : (x.d === 0 ? "오늘" : x.d === 1 ? "내일" : WD[dadd(T0, x.d).getDay()]) + " " + x.t}</b><span class="el">${g.L.length > 1 && !on ? x.p : x.n}</span></button>`;
       }).join("");
     })()}<i class="wme" style="left:${pxy([HERE], 14)[0][0]}px;top:${pxy([HERE], 14)[0][1]}px"></i>${mk ? ((p) => `<span class="wpn" style="left:${p[0]}px;top:${p[1]}px">${pinS(46)}</span>`)(pxy([NJ.at], 14)[0]) : ""}`)}${mk ? `<b class="wmh">${ic("pin", 18)}지도를 눌러 모일 곳</b>` : ""}</section></div>`;
   }
@@ -378,6 +412,7 @@
     MT.t = "talk";
     stack = [{ n: "meet", p: {} }, { n: "room", p: { id } }];
     paint("");
+    if (matchMedia("(hover:hover)").matches) $("#mi")?.focus({ preventScroll: true });
   };
   const rjm = (x) => JM.findIndex((z) => !z.off && (z.room === x.id || !z.room && x.ph && z.p === x.ph));
   function wtalk() {
@@ -469,7 +504,7 @@
   };
   X.pic = (p) => sheet(`<img src="${p}" alt="" style="width:100%;display:block">`);
   X.cmt = (i) => {
-    WS.cm = WS.cm === +i ? null : +i;
+    WS.fc = WS.fc === +i ? null : +i;
     wre();
     $("#wci")?.focus();
   };
@@ -480,7 +515,7 @@
       hh_[k] += h;
       C[k].push(fpost(x2, i2).replace(/data-a="cm\|(\d+)"/g, 'data-w="cmt|$1"'));
     });
-    const i = WS.cm != null && FD[WS.cm] ? WS.cm : null, x = i != null && FD[i];
+    const i = WS.fc != null && FD[WS.fc] ? WS.fc : null, x = i != null && FD[i];
     return `<div class="wfd"><div class="wfs" data-k="fd"><div class="wft">${mseg()}<div class="wfp"><button class="row f1" ${a("post", "txt")}>${fav_("me", 44, ME.n)}<span class="mut">무슨 이야기를 올릴까요</span></button>${PK.filter((p) => p[0] !== "txt").map(([k, n, , ic_]) => `<button ${a("post", k)}>${ic2(ic_, 24)}${n}</button>`).join("")}</div></div>${FD.length ? `<div class="wfc c${nc}">${C.map((c) => `<div>${c.join("")}</div>`).join("")}</div>` : `<div class="wemp">${btn("go", "plus", "첫 글 쓰기", a("post", "txt"))}</div>`}</div>
 <aside class="wfr">${x ? `<div class="row" style="height:48px"><h3 class="f1" style="margin:0">댓글 ${x.c.length}</h3><button class="ib" aria-label="닫기" data-w="cmt|${i}">${ic("x", 22)}</button></div><div class="wll" data-k="cm">${x.x ? `<p class="wfx"><b>${x.w === "me" ? ME.n : PP[x.w][0]}</b> ${esc(x.x)}</p>` : ""}${x.c.map(([w, t]) => `<div class="wcm">${w === "me" ? fav_("me", 36, ME.n) : pv(w, 36)}<span><b>${w === "me" ? ME.n : PP[w][0]}</b><br>${esc(t)}</span></div>`).join("") || '<b class="mut wno">첫 댓글</b>'}</div><div class="wci1"><input id="wci" placeholder="댓글" aria-label="댓글"><button class="ib" aria-label="보내기" data-w="cs|${i}">${ic("send", 20)}</button></div>` : `<h3>다가오는 정모</h3>${JM.map((x2, i2) => ({ ...x2, i: i2 })).filter((x2) => !x2.off).sort((p, q) => p.d - q.d || (p.t < q.t ? -1 : 1)).slice(0, 5).map((x2) => `<button class="wjr" style="width:100%;margin:0 0 8px" data-w="jmo|${x2.i}"><span class="wjp" style="background-image:url(${cph(x2.p)})"></span><span class="f1"><b class="el">${x2.n}</b><small class="el">${jdy(x2)} ${jt(x2.t)}</small><small class="el">${x2.p}</small></span><span class="wlm"><b class="n">${x2.km}</b><small>km</small></span></button>`).join("")}`}</aside></div>`;
   }
@@ -505,7 +540,7 @@
       const c = cur(), mk = c.n === "mkjm" || c.n === "pinm", j = c.n === "jm" && JM[c.p.i], p = mk ? NJ.at : j && jxy(j);
       mapup("jmx", p ? pxy([p], 14)[0] : null, { home: pxy([HERE], 14)[0], k: 1.05, fk: mk ? "mk" : j ? c.p.i : null, click: mk && ((x, y) => {
         NJ.at = unp(x, y, 14);
-        let b = null, bd = 0.5;
+        let b = null, bd = 3;
         for (const q of JP) {
           const d = Math.hypot((q[1] - NJ.at[0]) * 111.2, (q[2] - NJ.at[1]) * 88.3);
           if (d < bd) bd = d, b = q[0];
@@ -529,7 +564,7 @@
       Mn.meet(w);
       const e = $("#wci");
       if (e) e.onkeydown = (v) => {
-        if (v.key === "Enter" && !v.isComposing) X.cs(WS.cm);
+        if (v.key === "Enter" && !v.isComposing) X.cs(WS.fc);
       };
     }
   };

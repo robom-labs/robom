@@ -245,9 +245,9 @@ const swl = (L) => L.map(([k, n, s]) => `<div class="li" style="min-height:64px"
 SW.auto ??= 1;
 SW.keep ??= 1;
 SW.buz ??= 1;
-const ST = { rset: () => ["달릴 때", swl([["auto", "서면 저절로 멈추기", "신호등에서도 편하게"], ["keep", "화면 계속 켜 두기"], ["buz", "1km마다 진동"], ["here", "정모에서 내 자리 보이기", "달리는 동안만"]])], noti: () => ["알림", swl([["rain", "비 오기 전에", "한 시간 전에 알려요"], ["plan", "오늘 훈련"], ["race", "대회 접수"], ["talk", "새 톡"], ["like", "응원과 댓글"], ["night", "밤에는 조용히", "밤 10시에서 아침 7시"]])], who: () => ["사진 모델", `<div class="row" style="gap:12px">${[["f", "여자"], ["m", "남자"]].map(([k, n]) => `<button class="f1" style="text-align:center" aria-pressed="${(S.who || "f") === k}" ${a("whs", k)}><span style="display:block;height:230px;border-radius:min(22px,var(--r));background:var(--sf);overflow:hidden;box-shadow:0 0 0 ${(S.who || "f") === k ? "3px var(--act)" : "0 transparent"}"><img src="look/me_${k}.webp" alt="" style="height:100%;width:100%;object-fit:contain"></span><b style="display:block;margin-top:10px">${n}</b></button>`).join("")}</div>`], brd: () => ["옷 브랜드", `<div class="bdg">${BRD.map(([k, n, e]) => {
+const ST = { rset: () => ["달릴 때", swl([["auto", "서면 저절로 멈추기", "신호등에서도 편하게"], ["keep", "화면 계속 켜 두기"], ["buz", "1km마다 진동"], ["here", "정모에서 내 자리 보이기", "달리는 동안만"]])], noti: () => ["알림", swl([["rain", "비 오기 전에", "한 시간 전에 알려요"], ["plan", "오늘 훈련"], ["race", "대회 접수"], ["talk", "새 톡"], ["like", "응원과 댓글"], ["night", "밤에는 조용히", "밤 10시에서 아침 7시"]])], who: () => ["사진 모델", `<div class="row" style="gap:12px">${[["f", "여자"], ["m", "남자"]].map(([k, n]) => `<button class="f1" style="text-align:center" aria-pressed="${(S.who || "f") === k}" ${a("whs", k)}><span style="display:block;height:230px;border-radius:min(22px,var(--r));background:var(--sf);overflow:hidden;box-shadow:0 0 0 ${(S.who || "f") === k ? "3px var(--act)" : "0 transparent"}"><img src="look/me_${k}.webp" alt="" style="height:100%;width:100%;object-fit:contain"></span><b style="display:block;margin-top:10px">${n}</b></button>`).join("")}</div>`], brd: () => ["옷 브랜드", `<div class="bdg">${BRD.filter((b) => brpic(b[0])).map(([k, n, e]) => {
   const o = (S.br || "nike") === k, f = brpic(k);
-  return `<button class="${o ? "on" : ""}" aria-pressed="${o}" ${a("brs", k)}><span class="bdp">${f ? `<img src="look/${f}.webp" alt="">` : `<b>${e}</b><small>사진 준비 중</small>`}</span><b class="row bdn">${o ? ic("check", 18) : ""}${n}</b></button>`;
+  return `<button class="${o ? "on" : ""}" aria-pressed="${o}" ${a("brs", k)}><span class="bdp"><img src="look/${f}.webp" alt=""></span><b class="row bdn">${o ? ic("check", 18) : ""}${n}</b></button>`;
 }).join("")}</div>`], priv: () => ["도움말과 약관", [["물어보기", "내 기록 내려받기"], ["이용약관", "개인정보 처리방침", "위치기반서비스 약관", "오픈소스 라이선스"], ["로그아웃", "탈퇴하기"]].map((L) => `<div class="sgp">${L.map((n) => `<button class="li" style="min-height:50px;padding:4px 0" ${n === "물어보기" ? a("st", "ask") : a("pv", n)}><b class="f1" ${n === "탈퇴하기" ? 'style="color:var(--mut)"' : ""}>${n}</b>${/아웃|탈퇴/.test(n) ? "" : `<span class="mut">${ic("right", 18)}</span>`}</button>`).join("")}</div>`).join("")], ask: () => ["물어보기", `<textarea aria-label="물어볼 것" rows="5" placeholder="불편한 점이나 바라는 점" style="width:100%;background:var(--sf);border-radius:18px;padding:16px 18px;resize:none;display:block"></textarea><button class="btn" style="margin-top:12px" ${a("asks")}>보내기</button>`] };
 A.st = (k) => {
   const [t, h] = ST[k]();
@@ -268,9 +268,8 @@ A.brs = (k) => {
 A.whs = (k) => {
   S.who = k;
   save();
+  closeSheet();
   re();
-  A.st("who");
-  $(".sh").style.animation = "none";
 };
 A.swt = (k, b) => {
   SW[k] = SW[k] ? 0 : 1;

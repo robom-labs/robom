@@ -29,12 +29,34 @@
       tabgo("find", "find", { t: k });
     } else tabgo(k);
   };
-  X.phone = () => {
-    const L = lft();
+  X.pcrs = (i, m) => {
+    const c = COURSES[+i], L = day(TODAY), o = L.find((x) => x.crs === +i && !x.done);
+    if (!o) {
+      const x = Plan.mk("run", "이지런", +m, "me");
+      x.crs = +i;
+      dput(TODAY, x);
+      Plan.save();
+    }
+    closeSheet();
+    wre();
+    X.phone(+i);
+  };
+  X.phone = (ci) => {
+    const L = lft(), cc = ci != null && COURSES[ci];
+    if (cc) L.sort((p, q) => (q.crs === ci) - (p.crs === ci));
     const nx = [1, 2, 3, 4, 5, 6].map((i) => iso(dadd(T0, i))).flatMap((k) => day(k).filter((x) => !x.done).map((x) => [k, x])).slice(0, 3);
-    sheet(`<div class="wph"><div class="wpf"><div class="app" data-th="${S.th}"><b class="ypt">오늘</b>${L.length ? L.map((x) => `<span class="wpr" style="--c:${kc(x)}">${EZ.til(EZ.kx(x), 38)}<b class="f1 el">${x.n}</b><em class="n">${x.m}</em></span>`).join("") : '<span class="wpr"><b>휴식</b></span>'}${nx.map(([k, x], i) => `${!i || nx[i - 1][0] !== k ? `<small class="wpd">${wdn(k)}</small>` : ""}<span class="wpr s" style="--c:${kc(x)}"><b class="f1 el">${x.n}</b><em class="n">${x.m}</em></span>`).join("")}</div></div><div class="wpq"><h2 class="d d24">휴대폰에서 시작</h2>${svst()}<img src="img/qr.png" alt="robom.kr QR 코드" width="188" height="188"><b>찍으면 오늘 화면</b></div></div>`);
+    sheet(`<div class="wph"><div class="wpf"><div class="app" data-th="${S.th}"><b class="ypt">오늘</b>${L.length ? L.map((x) => `<span class="wpr" style="--c:${kc(x)}">${EZ.til(EZ.kx(x), 38)}<b class="f1 el">${x.n}${x.crs != null && COURSES[x.crs] ? `<small class="el">${COURSES[x.crs].n}</small>` : ""}</b><em class="n">${x.m}</em></span>${x.crs != null && x.crs === ci ? `<span class="wpm">${cmap(COURSES[ci], 220, 96)}</span>` : ""}`).join("") : '<span class="wpr"><b>휴식</b></span>'}${nx.map(([k, x], i) => `${!i || nx[i - 1][0] !== k ? `<small class="wpd">${wdn(k)}</small>` : ""}<span class="wpr s" style="--c:${kc(x)}"><b class="f1 el">${x.n}</b><em class="n">${x.m}</em></span>`).join("")}</div></div><div class="wpq"><h2 class="d d24">휴대폰에서 시작</h2>${svst()}${window.RB && RB.qrSvg ? `<span class="wqr" role="img" aria-label="robom.kr QR 코드">${RB.qrSvg(RB.qrToday ? RB.qrToday() : "https://robom.kr/m/#today")}</span>` : `<img src="img/qr.png" alt="robom.kr QR 코드" width="188" height="188">`}<b>찍으면 오늘 화면</b></div></div>`);
   };
   const P0 = paint;
+  const crsf = () => {
+    const v = $("#view"), t = v.querySelector(".top"), m = t && t.nextElementSibling, im = v.querySelector(":scope>img");
+    if (!m || !/310px/.test(m.getAttribute("style") || "")) return;
+    if (im) {
+      im.style.margin = "0";
+      im.style.height = "230px";
+      m.replaceWith(im);
+    } else m.remove();
+  };
   paint = function(an) {
     if (!ON) {
       const r = P0(an);
@@ -58,6 +80,7 @@
     app.dataset.wn = m.n;
     app.toggleAttribute("data-nb", big2);
     tbw();
+    if (c.n === "crs") crsf();
     draw(m, an);
     rail();
     fixb();
@@ -69,11 +92,11 @@
   function draw(m, an) {
     const keep = {};
     wm.querySelectorAll("[data-k]").forEach((e) => keep[e.dataset.k] = [e.scrollTop, e.scrollLeft]);
-    const same = wm.dataset.n === m.n + (m.n === "meet" ? MT.t : "") + (m.n === "find" ? FT.t : "");
+    const same2 = wm.dataset.n === m.n + (m.n === "meet" ? MT.t : "") + (m.n === "find" ? FT.t : "");
     wm.dataset.n = m.n + (m.n === "meet" ? MT.t : "") + (m.n === "find" ? FT.t : "");
-    wm.className = an && !same ? "in" : "";
+    wm.className = an && !same2 ? "in" : "";
     wm.innerHTML = WM[m.n](m.p || {}, m);
-    if (same) wm.querySelectorAll("[data-k]").forEach((e) => {
+    if (same2) wm.querySelectorAll("[data-k]").forEach((e) => {
       const k = keep[e.dataset.k];
       if (k) {
         e.scrollTop = k[0];
@@ -110,8 +133,9 @@
         b.remove();
         return;
       }
-      b.dataset.a = "";
-      b.dataset.w = "phone";
+      const cb = b.dataset.a.split("|");
+      b.removeAttribute("data-a");
+      b.dataset.w = cb[0] === "cbeg" ? `pcrs|${cb[1]}|${cb[2]}` : "phone";
       b.innerHTML = `${ic("phone", 20)}휴대폰에서 시작`;
     });
   }
@@ -318,7 +342,7 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
     return `<div class="wpg"><div class="wpt"><h1 class="ypt">${PG17.goal(PR)}</h1><span><b>${no + 1}주차</b> / ${n}주${r && r.d >= TODAY ? `, D-${diff(r.d)}` : ""}</span></div><div class="wpw" role="group" aria-label="${n}주" data-k="pw">${Array.from({ length: n }, (_, i) => {
       const f = i < no ? wfoot(i) : 0;
       return `<button class="${i === no ? "no" : ""} ${i === cw ? "on" : ""} ${f === 2 ? "ok" : f === 1 ? "hf" : ""}" aria-label="${i + 1}주차" data-w="week|${i}">${f === 2 ? ic("check", 16) : i === n - 1 ? ic("flag", 16) : i + 1}</button>`;
-    }).join("")}</div>${btn("", "tune", "바꾸기", a("pgset"))}</div>`;
+    }).join("")}</div>${btn("", "tune", "목표 바꾸기", a("pgset"))}</div>`;
   }
   WM.train = () => {
     const f = TS.cm ? pd(TS.cm) : pd(TS.cd.slice(0, 8) + "01"), s = dadd(f, -dm(f.getDay())), mo = f.getMonth(), rows = Math.ceil((dm(f.getDay()) + new Date(f.getFullYear(), mo + 1, 0).getDate()) / 7);
@@ -451,20 +475,50 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
     return `<div class="wnew"><section class="wna" data-k="na"><div class="wnt"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><h1 class="ypt">프로그램 만들기</h1></div>${Lq.map((q) => `<div class="wnq" data-q="${q}"><h2>${Q[q][0]}</h2>${q === "dist" ? `<div class="wd4">${[5, 10, 21, 42].map((d) => `<button class="${p.dist === d ? "on" : ""}" aria-pressed="${p.dist === d}" ${a("pq", "dist", d)}>${d === 42 ? "풀코스" : DN[d]}</button>`).join("")}</div>` : q === "when" ? `${pwk5(p)}<div id="pwc">${pwcell(p)}</div><div id="wtr">${ruler("wt", 15, 180, 5, 30, rlb)}</div><div id="pwv" hidden></div><div id="pwo">${pwopt(p)}</div>` : Q[q][1](p)}</div>`).join("")}</section>
 <section class="wnw" id="wnw" data-k="nw">${wprev()}</section></div>`;
   };
-  const real = (i) => ({ S: wkd(PR, i).flatMap((k, d) => day(k).map((x) => ({ d, k: x.k, id: x.k === "str" ? x.id : x.id, m: x.m }))) });
+  const dry = (p0) => {
+    const o = Plan.d, sv2 = [S.plan, S.prog], cn = !!psm(p0), p = JSON.parse(JSON.stringify(p0));
+    try {
+      Plan.d = JSON.parse(JSON.stringify(o));
+      if (!cn) for (const k in Plan.d) Plan.d[k] = Plan.d[k].filter((x) => x.src !== "p" || x.done || k < TODAY).map((x) => x.src === "p" ? { ...x, src: "o" } : x);
+      for (const k of ["wt", "ad", "dl", "rep", "off", "ht", "ask", "ms", "wa", "hk", "sk3", "vd0", "tt"]) delete p[k];
+      p.start = cn ? PR.start : TODAY;
+      p.on = true;
+      p.rw = 0;
+      Plan.fill(p);
+      return big(p).map((_, i) => ({ S: wkd(p, i).flatMap((k, d) => (Plan.d[k] || []).filter((x) => !x.lost && (cn || x.src === "p")).map((x) => ({ d, k: x.k, id: x.id, n: x.n, m: dmin(x) }))), gone: !cn && i === 0 ? dm(T0.getDay()) : 0 }));
+    } finally {
+      Plan.d = o;
+      [S.plan, S.prog] = sv2;
+      save();
+    }
+  };
   const PK5 = (p) => JSON.stringify([p.aim, p.dist, p.goal, p.tm, p.long, p.weeks, p.str, p.sm, p.lv, p.now, p.race && p.race.d]);
+  const same = (p) => PR.on && psm(p) && PK5(p) === PK5(PR), real = (i) => ({ S: wkd(PR, i).flatMap((k, d) => day(k).filter((x) => !x.lost).map((x) => ({ d, k: x.k, id: x.id, n: x.n, m: dmin(x) }))) });
+  {
+    const f = A.pgo;
+    A.pgo = (q) => {
+      if (ON && q === "1" && same(PS.p)) {
+        PS.p = null;
+        PS.dr = 0;
+        stack = [{ n: "train", p: {} }];
+        paint("");
+        return toast("그대로");
+      }
+      return f(q);
+    };
+  }
   function wprev() {
-    const p = PS.p, chg = PK5(p) !== PK5(PR), no = !p.race && p.aim === "race", n = wkgo(p), G = big(p), cn = PR.on && psm(p);
+    const p = PS.p, DY = same(p) ? Array.from({ length: wkgo(p) }, (_, i) => real(i)) : dry(p), no = !p.race && p.aim === "race", n = wkgo(p), G = big(p), cn = PR.on && psm(p);
     if (no) return '<b class="mut wno">대회 선택</b>';
     const h = hon(p);
-    return `<div class="wnh"><div><h2 class="ypt"><b>${p.weeks}주</b> ${ptt(p)}</h2>${h ? `<p class="b">${h.t}</p>` : ""}</div><span class="f1"></span>${PR.on ? `<button class="wb" ${a("pgo", "")}><span>1주부터 새로</span></button>` : ""}<button class="wb go" ${a("pgo", cn ? "1" : "")}><span>${cn ? "이어서 저장" : "계획 저장"}</span></button></div>
+    return `<div class="wnh"><div><h2 class="ypt"><b>${p.weeks}주</b> ${ptt(p)}</h2>${p.race ? `<p class="b">${esc(p.race.n)}, ${md(pd(p.race.d))}</p>` : ""}${h ? `<p class="b">${h.t}</p>` : ""}</div><span class="f1"></span>${cn ? `<button class="wb" ${a("pgo", "")}><span>1주부터 새로</span></button>` : ""}<button class="wb go" ${a("pgo", cn ? "1" : "")}><span>${cn ? "이어서 저장" : "계획 저장"}</span></button></div>
 <div class="wnl"><div class="wnr hd"><b></b>${[...wk7].map((d) => `<b>${d}</b>`).join("")}<b></b></div>${Array.from({ length: n }, (_, i) => {
-      const w = cn && (i <= wkno() || !chg) ? real(i) : wsim({ ...p, start: p.start && cn ? p.start : TODAY }, i), g = w.gone || 0, t = w.S.filter((x) => x.k === "run").reduce((s, x) => s + x.m, 0), ph = i === 0 || G[i].name !== G[i - 1].name;
+      const w = DY[i] || { S: [] }, g = w.gone || 0, t = w.S.filter((x) => x.k === "run").reduce((s, x) => s + x.m, 0), ph = i === 0 || G[i].name !== G[i - 1].name;
       return `${ph ? `<h3>${G[i].name}</h3>` : ""}<div class="wnr"><b class="n">${i + 1}</b>${D0.map((d) => {
         const L = w.S.filter((x) => x.d === d);
         return `<span class="${L.length ? "" : "z"}">${L.map((x) => {
           const y = { k: x.k, id: x.id };
-          return `<i style="--c:${kc(y)}"><b class="el">${x.k === "str" ? "헬스" : x.id}</b><em class="n">${x.m}</em></i>`;
+          return `<i style="--c:${kc(y)}"><b class="el">${x.k === "str" ? "헬스" : x.n || x.id}</b><em class="n">${x.m}</em></i>`;
         }).join("")}${i === 0 && d < g ? "<small>지남</small>" : ""}</span>`;
       }).join("")}<b class="n t">${t ? hmm(t) : ""}</b></div>`;
     }).join("")}</div>`;
@@ -562,7 +616,7 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
   }
   document.addEventListener("click", () => ON && setTimeout(syn, 30));
   const svst = () => {
-    const k = window.RB ? RB.saveState || "local" : "synced";
+    const v = window.RB && RB.saveState, k = window.RB ? (typeof v === "function" ? v() : v) || "local" : "synced";
     return `<span class="wph1 ${k}">${k === "synced" ? ic("check", 16) + "내 휴대폰에도 있음" : k === "sending" ? "보내는 중" : k === "offline" ? "이어지면 보냄" : "이 기기에 저장됨"}</span>`;
   };
   {
@@ -637,7 +691,9 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
       return;
     }
     const t = /INPUT|TEXTAREA/.test(document.activeElement?.tagName || "");
-    if (e.key === "Escape") {
+    if (e.key === "Escape" && WS.fc != null && tab === "meet" && MT.t === "feed" && !$("#layer").innerHTML && stack.length === 1) {
+      X.cmt(WS.fc);
+    } else if (e.key === "Escape") {
       if ($("#layer").innerHTML || stack.length > 1) back();
     } else if (!t && e.key === "/") {
       const q = $("#wq,#rq,#cq");

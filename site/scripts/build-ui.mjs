@@ -13,7 +13,7 @@ import { gzipSync } from "node:zlib";
 import { build, transform } from "esbuild";
 import ts from "typescript";
 import { writeUiData } from "./lib/ui-data.mjs";
-import { EVERY, LEFTOVER, MOVE_JS, SKIP_JS, STAGE_JS, SWAPS } from "./ui-swaps.mjs";
+import { EVERY, LATE, LEFTOVER, MOVE_JS, SKIP_JS, STAGE_JS, SWAPS, WIDE_JS } from "./ui-swaps.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const UI = join(SITE, "ui");
@@ -114,7 +114,7 @@ async function importUi(from) {
   };
   next["js/moves.js"] = await tidy(movesOnly(from), "moves.js");
   // 화면 파일은 "주석 빼기 → 바꾸기 표" 차례: 표의 자리는 빈칸이 고른 모양에서 찾는다.
-  for (const n of names) next[`js/${n}.js`] = await tidy(swap(n, await tidy(read(join(from, "js", `${n}.js`)), n)), n);
+  for (const n of names) next[`js/${n}.js`] = await tidy(LATE.reduce((text, [a, b]) => text.replaceAll(a, b), swap(n, await tidy(read(join(from, "js", `${n}.js`)), n))), n);
   for (const c of css) next[c] = stripCss(read(join(from, c)));
   const left = LEFTOVER.filter((word) => Object.values(next).some((text) => text.includes(word)));
   if (left.length) throw new Error(`보기 글자가 남음: ${left.join(", ")} — scripts/ui-swaps.mjs 에 더해 주세요`);
@@ -124,7 +124,6 @@ async function importUi(from) {
   put(join(UI, "order.json"), `${JSON.stringify({ css, js: ["moves", ...names] }, null, 1)}\n`);
 
   // 그림 · 소리: 화면이 부르는 것만.
-  const code = [...names, "moves"].map((n) => read(join(UI, "js", `${n}.js`))).join("\n");
   const mv = readdirSync(join(from, "mv")).filter((f) => f.endsWith(".webp"));
   const clips = vm.runInNewContext(`${read(join(from, "js", "mvs.js"))};MVS`); // [너비, 높이, 장수, 칸, 되풀이, mv2 이면 1]
   const lost = Object.keys(clips).filter((k) => !existsSync(join(from, clips[k][5] ? "mv2" : "mv", `${k}.webp`)));
@@ -136,7 +135,7 @@ async function importUi(from) {
     ...looks.map((k) => `look/${k}.webp`),
     ...readdirSync(join(from, "look")).filter((f) => /^me_.*\.webp$/.test(f)).map((f) => `look/${f}`),
     ...readdirSync(join(from, "face")).filter((f) => /^me_[fm]\.webp$/.test(f)).map((f) => `face/${f}`),
-    ...readdirSync(join(from, "img")).filter((f) => f === "runner.webp" || f === "qr.png").map((f) => `img/${f}`),
+    ...readdirSync(join(from, "img")).filter((f) => f === "runner.webp").map((f) => `img/${f}`),
     ...readdirSync(join(from, "snd")).filter((f) => f.endsWith(".mp3")).map((f) => `snd/${f}`),
   ];
   for (const dir of DIRS) {
@@ -192,10 +191,17 @@ async function buildUi() {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   const real = ["real-a.js", ...(WITHOUT_B ? [] : ["real-b.js"])].filter((f) => existsSync(join(SRC, f)));
-  const code = [PRELUDE, ...order.js.map((n) => read(join(UI, "js", `${n}.js`))), ...real.map((f) => read(join(SRC, f))), "REAL.start();"].join("\n;\n");
-  const app = (await transform(`(()=>{${code}\n})();`, { loader: "js", minify: true, charset: "utf8", legalComments: "none", target: "es2022", logLevel: "error" })).code;
-  const appName = `js/app-${sha(app)}.js`;
-  put(join(OUT, appName), app);
+  // 화면 js 는 세 파일: 모두가 받는 것(app) · 넓은 틀(wide, 휴대폰은 처음에 안 받음) · 진짜 자료(real). 전역 이름을 나눠 쓰는 보통 스크립트라 차례만 지키면 된다.
+  const pack = async (name, parts) => {
+    const text = (await transform(parts.join("\n;\n"), { loader: "js", minify: true, charset: "utf8", legalComments: "none", target: "es2022", logLevel: "error" })).code;
+    const file = `js/${name}-${sha(text)}.js`;
+    put(join(OUT, file), text);
+    return file;
+  };
+  const screens = (names) => names.map((n) => read(join(UI, "js", `${n}.js`)));
+  const appName = await pack("app", [PRELUDE, ...screens(order.js.filter((n) => !WIDE_JS.includes(n)))]);
+  const wideName = await pack("wide", screens(order.js.filter((n) => WIDE_JS.includes(n))));
+  const realName = await pack("real", [...real.map((f) => read(join(SRC, f))), "REAL.start();"]);
 
   const css = (await transform([...order.css.map((c) => read(join(UI, c))), existsSync(join(SRC, "real.css")) ? read(join(SRC, "real.css")) : ""].join("\n"), { loader: "css", minify: true, charset: "utf8", target: "es2022", logLevel: "error" })).code;
   const cssName = `css/app-${sha(css)}.css`;
@@ -209,16 +215,20 @@ async function buildUi() {
     .replace("<!--css-->", `<link rel="stylesheet" href="${cssName}">`)
     .replace("<!--js-->", [
       ...lib.first.slice(1).map((p) => `<link rel="modulepreload" href="${p}">`),
-      `<script>window.__UI=${JSON.stringify({ data })}</script>`,
+      `<script>window.__UI=${JSON.stringify({ data, wide: wideName })}</script>`,
       `<script type="module" src="${lib.entry}"></script>`,
       `<script defer src="${appName}"></script>`,
+      // 넓은 틀은 휴대폰이 아니거나 이미 넓은 창일 때만. 글로 써 넣어야 아래 줄과 차례가 지켜진다.
+      `<script>if(KIND!=="phone"||Math.min(screen.width,screen.height)>=600)document.write('<script defer src="${wideName}"><\\/script>')</script>`,
+      `<script defer src="${realName}"></script>`,
     ].join("\n"));
   put(join(OUT, "index.html"), html);
 
   const gz = (p) => gzipSync(readFileSync(join(OUT, p)), { level: 9 }).length;
-  const rows = [["화면 js", gz(appName)], ["화면 css", gz(cssName)], ["사이트 lib(처음)", lib.first.reduce((n, p) => n + gz(p), 0)], ["index.html", gz("index.html")]];
+  const rows = [["화면 js", gz(appName) + gz(realName)], ["화면 css", gz(cssName)], ["사이트 lib(처음)", lib.first.reduce((n, p) => n + gz(p), 0)], ["index.html", gz("index.html")]];
   const total = rows.reduce((n, [, v]) => n + v, 0);
   console.log(`만듦: public/m/ — 처음 받는 js+css ${kb(total)}(gzip) = ${rows.map(([n, v]) => `${n} ${kb(v)}`).join(" · ")}`);
+  console.log(`넓은 틀(PC · 태블릿만 더 받음) ${kb(gz(wideName))}`);
   const LIMIT = 250 * 1024;
   if (total > LIMIT) throw new Error(`처음 받는 양 ${kb(total)} > 250KB`);
 }
