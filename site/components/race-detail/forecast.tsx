@@ -44,7 +44,7 @@ function useStartForecast(race: Where): { on: boolean; hour: number; forecast: F
       const file = await forecastFile(race.lat, race.lng);
       const cell = file?.hours.find((item) => item.time === at);
       if (cell) {
-        const line = rainForDay(cell.pop, cell.rain, left, cell.snow);
+        const line = rainForDay(cell.pop, cell.rain, left, cell.snow, cell.grade);
         if (live) setResult({ key, forecast: { state: "ready", text: `${line.text} · ${Math.round(cell.temp)}°`, note: line.note } });
         return;
       }

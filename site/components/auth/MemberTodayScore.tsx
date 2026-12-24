@@ -4,7 +4,7 @@
 import { OverlayButton } from "@/components/shell";
 import { Chip, buttonClass } from "@/components/ui";
 import { useRegion } from "@/lib/region-store";
-import { bestWindow, outfitFor, reasonChips } from "@/lib/score";
+import { bestWindow, isWet, outfitFor, reasonChips } from "@/lib/score";
 import { useWeather, weatherFailText } from "@/lib/use-weather";
 
 export function MemberTodayScore() {
@@ -24,7 +24,7 @@ export function MemberTodayScore() {
           <dl className="ui-dl">
             <dt>기온</dt><dd>{Math.round(now.temp)}° · 체감 {Math.round(now.feel)}°</dd>
             <dt>뛰기 좋은 시간</dt><dd>{bestWindow(view)} · {view.best.score}점</dd>
-            <dt>옷차림</dt><dd>{outfitFor(now.feel, now.rain >= 0.3 || now.pop >= 60)}</dd>
+            <dt>옷차림</dt><dd>{outfitFor(now.feel, isWet(now))}</dd>
           </dl>
           {reasonChips(now).length > 0 && <p className="row mb-why">{reasonChips(now).map((word) => <Chip key={word} tone="line">{word}</Chip>)}</p>}
         </>

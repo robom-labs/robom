@@ -3,7 +3,6 @@ import { currentSession, forgetThisBrowser, signOut } from "@/lib/auth/session";
 import { readDays, subscribeDays, undoDays, writeDays } from "@/lib/blocks/store";
 import { needsLogin, saveState, subscribeServerSave } from "@/lib/live/server-save";
 import { kindOf, patchRun, readLog, removeRun, subscribeLog } from "@/lib/records/quick";
-import { PHOTO_KEY } from "./b-photo";
 import { firstOf, markDone, programHead, readHead, readUi, sigOf, withHead, writeUi, type DoneFacts, type PlanEnv, type UiDays, type UiItem } from "./b-plan";
 import type * as Program from "./b-program";
 import { QR_HOME, openToday, packToday, qrId } from "./b-qr";
@@ -89,6 +88,8 @@ function savePlan(d: UiDays, env: PlanEnv, today: string, head: Record<string, u
     seen.add(item.u);
     if (date === today && item.u) (item.done ? doneIds : undone).push(item.u);
     const was = programFirst.get(item.u);
+    // 옮기거나 뺐다가 되돌린 것: 프로그램에서는 이미 가려졌으니 내 것으로 적어야 다시 열어도 남아요.
+    if (!was && item.pg && hidden.has(item.u)) delete item.pg;
     if (!was) continue;
     if (prog && stored && item.k === "run" && was.date === date && !!item.done !== !!was.done) stored = item.done ? prog.markDone(stored, date) : prog.unmark(stored, date);
     const plain = (x: UiItem) => sigOf({ ...x, done: undefined, did: undefined });
@@ -178,15 +179,12 @@ async function appInbox() {
   return installAppRecords({ win: window as unknown as Parameters<typeof installAppRecords>[0]["win"] });
 }
 
-const okPhoto = (value: string | null) => (value && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : null);
-
 offer({
   b: {
     plan: { load: loadPlan, save: savePlan, end: endProgram, bring: bringProgram, on: onPlan, ready: loadProgram, has: () => !!read(PLAN_KEY), undoSync, canUndoSync },
     log: { read: () => readLog(), on: subscribeLog, patch: patchRun, remove: removeRun, kind: kindOf },
     auth: { who: whoAmI, sync: startSync, out: () => signOut("local"), forget: forgetThisBrowser, needsLogin, onSave: subscribeServerSave,
       flush: async () => (saveState() === "local" ? 0 : (await runner()).flushAccount()), syncNow: async () => { if (saveState() !== "local") await (await runner()).syncNow(); } },
-    photo: () => okPhoto(read(PHOTO_KEY)),
     inbox: appInbox,
     qr: { home: QR_HOME, id: qrId, pack: packToday, open: openToday },
     // 화면 조각: 달리기와 나(real-b-more), 모임(real-b-meet). 쓸 때 받아요.

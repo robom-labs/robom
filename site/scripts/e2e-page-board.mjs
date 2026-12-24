@@ -220,6 +220,7 @@ try {
       // 모임 화면 탭 줄(시안 2판 MeetA): 정모 · 톡 · 피드 3칸. 게시판에서 [피드] → 모임 피드 탭.
       await open(page, "/meet/", ".mt-tabs");
       await page.locator('.mt-tabs a[href="/meet/chat/"]').waitFor();
+      await page.locator(".mt-tabs [data-board-tab]").waitFor(); // 게시판 칸은 서버 스위치 답을 받은 뒤에 나온다
       const tabs = await page.locator(".mt-tabs > *").allInnerTexts();
       assert.deepEqual(tabs.map((label) => label.replace(/\s*\d+$/, "").trim()), ["정모", "톡", "게시판", "피드"], `${width}: 모임 탭 줄(게시판이 켜진 빌드)`);
       await open(page, "/board/", ".bd-meetsw");

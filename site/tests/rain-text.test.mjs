@@ -1,7 +1,10 @@
 // 비·눈 한 줄(lib/weather/rain-text.ts, MASTER_PLAN §15-18) 단위 시험. `node --experimental-strip-types --test` 로 돈다.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hourRange, rainIntensity, rainShort, rainWindow } from "../lib/weather/rain-text.ts";
+import { register } from "node:module";
+
+register("./support/ts-resolve.mjs", import.meta.url);
+const { hourRange, rainIntensity, rainShort, rainWindow } = await import("../lib/weather/rain-text.ts");
 
 const h = (hour, pop, rain = 0, snow) => ({ hour, pop, rain, ...(snow === undefined ? {} : { snow }) });
 

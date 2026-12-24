@@ -88,6 +88,10 @@ test("e2e-page 스크립트 자신이 바뀌면 그 스크립트만 돈다(이�
   for (const script of ["e2e-page-train.mjs", "e2e-page-train-week.mjs", "e2e-page-log.mjs", "e2e-page-meet.mjs"]) assert.deepEqual((await run(`site/scripts/${script}`)).scripts, [script]);
 });
 
+test("새 화면 파일이 바뀌면 새 화면 시험만 돈다", async () => {
+  for (const file of ["site/ui/js/sky.js", "site/ui-src/real-a.js"]) assert.deepEqual((await run(file)).scripts, ["e2e-page-new-ui.mjs"]);
+});
+
 test("일 나누기: 두 브라우저 모두, 전체면 모든 스크립트가 어느 일엔가 들어간다", async () => {
   const result = await run("site/app/layout.tsx");
   const { include } = await buildMatrix(result);

@@ -12,7 +12,9 @@ import { WEB_LOCATE_ENABLED } from "@/lib/site";
 import { sunHours } from "@/lib/today-sky";
 import { WeatherUnavailableError, fetchWeather } from "@/lib/weather";
 import { AIR_GRADES, airHere, fetchAir, type AirHere } from "@/lib/weather/air";
-import { fetchKmaMid, midRegId } from "@/lib/weather/kma-mid";
+import { fetchKmaMid, fetchKmaMidTemps, midRegId } from "@/lib/weather/kma-mid";
+import { snows, type HourLevel } from "@/lib/weather/kma-level";
+import { readPhoto } from "./b-photo";
 import { offer } from "./rb";
 
 // ── 동네 ──
@@ -85,20 +87,20 @@ async function air(place: Pick<PlaceNow, "key" | "at">): Promise<AirHere | null>
 }
 
 // ── 날씨 ──
-export type UiHour = { date: string; h: number; t: number; mm: number; sn: number; pp: number; w: number; vec: number | null; hu: number; cloud: number };
-export type UiMid = { date: string; pop: number; am?: { pop: number; sky?: string }; pm?: { pop: number; sky?: string }; sky?: string };
+export type UiHour = { date: string; h: number; t: number; mm: number | null; sn: number | null; pp: number; w: number | null; lv?: HourLevel; vec: number | null; hu: number; cloud: number };
+export type UiMid = { date: string; pop: number; am?: { pop: number; sky?: string }; pm?: { pop: number; sky?: string }; sky?: string; lo?: number; hi?: number };
 const one = (v: number) => Math.round(v * 10) / 10;
 
 /** 고른 동네(시 · 군 · 구)의 시간별 예보와 4~10일 뒤 중기예보. none = 그 동네 예보 파일이 아직 없음. */
 async function weather(place: Pick<PlaceNow, "key" | "sido" | "city" | "region">): Promise<{ ok: true; at: number; hours: UiHour[]; mid: UiMid[] } | { ok: false; none: boolean }> {
   try {
     const regId = midRegId(place.sido, place.city);
-    const [now, mid] = await Promise.all([fetchWeather({ key: place.key, ...place.region }), regId ? fetchKmaMid(regId) : null]);
+    const [now, mid, temps] = await Promise.all([fetchWeather({ key: place.key, ...place.region }), regId ? fetchKmaMid(regId) : null, fetchKmaMidTemps(place.key)]);
     const hours = now.hours.map((h) => ({
-      date: h.time.slice(0, 10), h: h.hour, t: Math.round(h.temp), sn: one(h.snow ?? 0), mm: (h.snow ?? 0) > 0 ? 0 : one(h.rain), pp: Math.round(h.pop), w: Math.round(h.wind),
+      date: h.time.slice(0, 10), h: h.hour, t: Math.round(h.temp), sn: h.grade?.snow ? null : one(h.snow ?? 0), mm: snows(h) ? 0 : h.rain == null ? null : one(h.rain), pp: Math.round(h.pop), w: h.wind == null ? null : Math.round(h.wind), ...(h.grade ? { lv: h.grade } : {}),
       vec: typeof h.vec === "number" ? h.vec : null, hu: Math.round(h.humidity), cloud: h.code >= 3 ? 2 : h.code >= 2 ? 1 : 0,
     }));
-    return { ok: true, at: now.fetchedAt, hours, mid: mid?.days ?? [] };
+    return { ok: true, at: now.fetchedAt, hours, mid: (mid?.days ?? []).map((d) => ({ ...d, lo: temps[d.date]?.[0], hi: temps[d.date]?.[1] })) };
   } catch (error) {
     return { ok: false, none: error instanceof WeatherUnavailableError };
   }
@@ -174,4 +176,5 @@ offer({
   naver: { load: naver, ok: () => !refused, onRefused: (call: () => void) => { refusedCalls.push(call); } },
   raceAlerts: { read: readIds, write: writeIds },
   distanceKm,
+  photo: readPhoto,
 });

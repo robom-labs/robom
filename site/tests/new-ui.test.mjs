@@ -44,7 +44,8 @@ test("검색 로봇은 그대로, 앱 안 브라우저와 CUBOT 휴대폰은 사
   for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)", "Mozilla/5.0 (compatible; Daumoa/4.0)", "Mozilla/5.0 (compatible; bingbot/2.0)", "facebookexternalhit/1.1; kakaotalk-scrap/1.0"]) {
     assert.equal(both("/races/", ua), null, ua);
   }
-  for (const ua of [`${PHONE} KAKAOTALK 25.1.0`, `${PHONE} DaumApps/8.0`, "Mozilla/5.0 (Linux; Android 13; CUBOT P80) Chrome/120 Mobile", `${PHONE} RobomApp/1.0`]) assert.equal(both("/races/", ua), "/m/#race", ua);
+  for (const ua of [`${PHONE} KAKAOTALK 25.1.0`, `${PHONE} DaumApps/8.0`, "Mozilla/5.0 (Linux; Android 13; CUBOT P80) Chrome/120 Mobile", `${PHONE} RobomApp/2.0`]) assert.equal(both("/races/", ua), "/m/#race", ua);
+  assert.equal(both("/races/", `${PHONE} RobomApp/1.0`), null, "옛 로봄 앱(105판까지)은 옛 화면");
   assert.equal(byScript("/races/", PHONE, true), null, "시험용 붙잡기");
 });
 
@@ -67,7 +68,16 @@ test("스위치 하나: 빌드 값 on · off, 없으면 lib/site.ts 의 기본�
 
 test("새 화면이 쓰는 저장 키는 방침에 적은 것뿐", () => {
   const { js } = JSON.parse(readFileSync(`${SITE}ui/order.json`, "utf8"));
-  const files = [...js.map((n) => `ui/js/${n}.js`), "ui-src/real-a.js"];
+  const files = [...js.map((n) => `ui/js/${n}.js`), "ui-src/real-a.js", "ui-src/real-a-late.js"];
   const keys = new Set(files.flatMap((f) => [...readFileSync(`${SITE}${f}`, "utf8").matchAll(/(?:local|session)Storage\.(?:get|set|remove)Item\(\s*([^,)]+)/g)].map((m) => m[1])));
   assert.deepEqual([...keys], [JSON.stringify(NEW_UI_STORE_KEY)]);
+});
+
+test("처음 받는 묶음에는 오늘 화면과 틀만, 한도는 235KB", async () => {
+  const { FIRST_JS, WIDE_JS } = await import("../scripts/ui-swaps.mjs");
+  const { js } = JSON.parse(readFileSync(`${SITE}ui/order.json`, "utf8"));
+  assert.deepEqual(FIRST_JS.filter((n) => !js.includes(n) || WIDE_JS.includes(n)), []);
+  for (const n of ["train", "strength", "run", "warm", "explore", "meet", "me", "go17"]) assert.equal(FIRST_JS.includes(n), false, n);
+  const limit = readFileSync(`${SITE}scripts/build-ui.mjs`, "utf8").match(/const LIMIT = (\d+) \* 1024;/);
+  assert.ok(limit && Number(limit[1]) <= 235);
 });

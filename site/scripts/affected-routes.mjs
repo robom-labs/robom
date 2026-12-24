@@ -80,6 +80,8 @@ SCRIPT_ROUTES["e2e-page-save-off.mjs"] = /^\/(plan|train|log|today)\//;
 SCRIPT_ROUTES["e2e-page-train-week.mjs"] = /^\/(plan|train)\//;
 // 같은 아이디로 이어 보기: PC ↔ 휴대폰 두 브라우저가 가짜 서버 하나로 훈련 · 기록 · 프로그램을 주고받음(lib/account-sync · components/account).
 SCRIPT_ROUTES["e2e-page-account-sync.mjs"] = /^\/(plan|train)\//;
+// 새 화면(/m/): 앱 라우터 쪽이 아니라 주소로는 안 걸린다. ui · ui-src 가 바뀌면 아래에서 바로 고른다.
+SCRIPT_ROUTES["e2e-page-new-ui.mjs"] = /^\/m\//;
 
 // ── 2. 화면에 닿지 않는 파일(바뀌어도 e2e 를 고르지 않음). 단위 시험·lint·형 검사는 늘 돈다. ──
 const NO_RENDER = [
@@ -210,6 +212,7 @@ export async function affected({ changed, base }) {
     if (SHARED.some((rule) => rule.test(path))) { markFull(`공용 ${path}`); continue; }
     if (!path.startsWith("site/")) { markFull(`사이트 밖 ${path}`); continue; }
     const file = path.slice("site/".length);
+    if (/^ui(-src)?\//.test(file)) { scripts.add("e2e-page-new-ui.mjs"); continue; }
     if (RACE_KEYED.has(file)) {
       // 대회마다 따로인 자료(장소 · 코스 선): 바뀐 대회의 상세 쪽만 + 이 자료를 부르는 다른 쪽. 대회 상세 나머지 쪽은 대표 쪽이 보고,
       // 전체는 next 에 들어온 뒤 · 밤 검사 · main PR 이 본다(races.json 과 같은 규칙). 40개가 넘게 바뀌면 예전처럼 그 틀의 모든 쪽.
@@ -298,6 +301,7 @@ SCRIPT_SECONDS["e2e-page-region.mjs"] = 40;
 // ⑳ 20-M1 정모 지도 2판: 3폭 × 회원 · 2폭 × (다시 찾기 · ◎ · 손님).
 SCRIPT_SECONDS["e2e-page-save-off.mjs"] = 60;
 SCRIPT_SECONDS["e2e-page-account-sync.mjs"] = 40;
+SCRIPT_SECONDS["e2e-page-new-ui.mjs"] = 40;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");

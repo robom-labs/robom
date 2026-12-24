@@ -1,6 +1,7 @@
 // 새 화면(/m/)의 자료: 계획 저장(훈련 하나씩), 오늘 옮기기 주소, 거리 재기, 끝난 달리기 기록.
 //   node --experimental-strip-types --test tests/new-ui-data.test.mjs
 import assert from "node:assert/strict";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { register } from "node:module";
 import test from "node:test";
 
@@ -48,6 +49,44 @@ test("옛 화면에서 짠 구간은 새 화면에서 끝냄 표시만 해도 �
   assert.deepEqual(block.workout.steps.map((step) => [step.kind, step.min]), steps.map((step) => [step.kind, step.min]));
 });
 
+test("밀려난 것, 옮기기 전 자리, 정모 시각도 저장에 남고 망가진 것은 버림", () => {
+  const out = { u: "u9", k: "run", id: "템포런", n: "템포런", m: 40, src: "p", must: 1, crs: 7 };
+  const item = run("u1", 30, { ev: { k: "2026-12-27", y: out }, ho: { k: DAY, lg: 1 }, jt: "20:00" });
+  const days = P.writeUi(empty(), { [DAY]: [item] }, env, NOW);
+  const again = (change) => { const file = JSON.parse(JSON.stringify({ v: 1, lines: days.lines, gone: days.gone })); change?.(file.lines[0].blocks[0].ui); return ui(read(JSON.stringify(file)))[DAY][0]; };
+  const back = again(), { crs, ...kept } = out;
+  assert.equal(crs, 7);
+  assert.deepEqual([back.ev, back.ho, back.jt], [{ k: "2026-12-27", y: kept }, { k: DAY, lg: 1 }, "20:00"]);
+  for (const bad of [null, 3, {}, { k: 1, y: out }, { k: DAY, y: { ...out, m: 0 } }, { k: DAY, y: { u: "u9" } }]) assert.equal(again((box) => { box.ev = bad; }).ev, undefined, JSON.stringify(bad));
+});
+
+test("대회 날의 거리, 헬스 묶음, 이따가, 정모 시각은 저장과 기기 합치기를 거쳐도 남음", () => {
+  const long = "x40.p.all~squat:14.lunge:12.calfb:16.sldl:10.slbr:12.pushup:10.sideplank:30.superm:14.bandw:20.goodm:14.rd:4";
+  const mine = { [DAY]: [run("r1", 60, { src: "p", rc: 1, must: 1, rl: "10km", n: "봄 달리기" }), { ...run("s1", 40, { src: "p", sid: long, lt: 1 }), k: "str", id: long, n: "온몸 헬스" }, run("j-1", 50, { src: "j", jt: "20:00" })] };
+  const mark = (days) => Object.fromEntries(ui(days)[DAY].map((x) => [x.u, [x.id, x.rl, x.sid, x.lt, x.jt, x.rc]]));
+  const want = { r1: ["이지런", "10km", undefined, undefined, undefined, 1], s1: [long, undefined, long, 1, undefined, undefined], "j-1": ["이지런", undefined, undefined, undefined, "20:00", undefined] };
+  const a = P.writeUi(empty(), mine, env, NOW), text = (days) => JSON.stringify({ v: 1, lines: days.lines, gone: days.gone });
+  assert.deepEqual(mark(read(text(a))), want);
+  // 다른 기기가 같은 날 다른 훈련을 더해도
+  const now = ui(a), b = P.writeUi(read(text(a)), { [DAY]: [...now[DAY], run("u9", 20)] }, env, NOW + 1000, P.firstOf(now));
+  now[DAY][0].m = 65;
+  const c = P.writeUi(a, now, env, NOW + 2000);
+  const both = Days.mergeLines(c, b);
+  const got = mark(both);
+  delete got.u9;
+  assert.deepEqual(got, want);
+  assert.equal(ui(both)[DAY].length, 4);
+});
+
+test("밀려나 지워진 훈련은 같은 이름으로 되살아나 저장에 남음", () => {
+  const first = P.writeUi(empty(), { [DAY]: [run("u1")], "2026-12-27": [run("u2", 45)] }, env, NOW);
+  const now = ui(first), gone = { ...now, "2026-12-27": [] };
+  const cut = P.writeUi(first, gone, env, NOW + 1000, P.firstOf(now));
+  assert.equal((ui(cut)["2026-12-27"] ?? []).length, 0);
+  const live = P.writeUi(cut, { ...gone, "2026-12-27": [run("u2", 45)] }, env, NOW + 2000, P.firstOf(ui(cut)));
+  assert.deepEqual(ui(read(JSON.stringify({ v: 1, lines: live.lines, gone: live.gone })))["2026-12-27"].map((x) => [x.u, x.m]), [["u2", 45]]);
+});
+
 test("오늘 옮기기: 보낸 그대로 열리고 같은 훈련은 한 번만", () => {
   const items = [{ u: "u1", k: "run", id: "이지런", m: 30 }, { u: "u1", k: "run", id: "이지런", m: 30 }, { u: "s1", k: "str", id: "leg", m: 20, rd: 3, mv: ["squat"] }];
   const text = Q.packToday(items);
@@ -93,4 +132,12 @@ test("끝난 달리기: 1분 안쪽은 안 남기고, 길은 80점까지, 실내
   assert.equal(made.line.length, 80);
   assert.deepEqual([made.km, made.sec, made.splits.length, made.feeling, made.blockId], [5.21, 1822, 2, "right", "u1"]);
   assert.equal(R.runRecord({ date: DAY, km: 3, sec: 1200, path, indoor: true }).line, undefined);
+});
+
+test("동작 그림마다 목록에 쓸 한 장면이 있음", () => {
+  const ui = new URL("../ui/", import.meta.url), clips = new Function(`${readFileSync(new URL("js/mvs.js", ui), "utf8")};return MVS`)();
+  for (const [k, clip] of Object.entries(clips)) {
+    assert.ok(existsSync(new URL(`${clip[5] ? "mv2" : "mv"}/${k}.webp`, ui)), `${k} 움직이는 그림`);
+    assert.ok(statSync(new URL(`still/${k}.webp`, ui)).size < 40_000, `${k} 한 장면은 작게`);
+  }
 });

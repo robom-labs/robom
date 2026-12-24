@@ -1,12 +1,11 @@
-// 진짜 계획 · 기록 · 로그인 · 앱 다리. 화면 원본(ui/js)과 real-a.js 뒤에 이어 붙어 그 안의 이름을 다시 정한다.
+// 진짜 계획 · 기록 · 로그인 · 앱 다리. 화면 원본(ui/js)과 real-a-late.js 뒤에 이어 붙어 그 안의 이름을 다시 정한다.
 // 원칙: 저장은 옛 화면이 쓰던 자리 그대로(ui-src/b.ts), 없는 값은 지어내지 않는다. 처음 받는 양을 아끼려고 달리기와 나(real-b-more.js), 모임(real-b-meet.js)은 쓸 때 받는다.
 /** 세 파일이 나눠 쓰는 것. */
 const BX = { who: { status: "" }, onWho: [], on: null };
 
 if (window.RB && RB.b) {
 const B = RB.b;
-/** 바깥에서 온 글(이름, 제목)을 화면 글에 끼워도 되게. 원본에는 글을 그대로 끼우는 자리가 있다. */
-const safe = BX.safe = (t) => String(t ?? "").replace(/[<>"`|\\]/g, "").replace(/&/g, "＆").replace(/'/g, "’").trim();
+const safe = BX.safe = REAL.safe;
 const items = () => Object.values(Plan.d).flat();
 
 // 이 저장(robom:ui:v1)에는 화면 설정만. 계획과 기록은 제자리(블록 줄, 기록)에 있다.
@@ -47,7 +46,7 @@ const pull = () => {
   const r = B.plan.load(ENV, TODAY, S.pgh || []), fl = S.fls || {};
   Plan.d = r.d;
   for (const x of items()) {
-    if (/[<>&"'`|\\]/.test(x.n)) x.n = safe(x.n);
+    for (const y of x.ev ? [x, x.ev.y] : [x]) if (/[<>&"'`|\\]/.test(y.n)) y.n = safe(y.n);
     if (fl[x.u] != null) x.fl = fl[x.u];
   }
   crsf();
@@ -57,8 +56,34 @@ const pull = () => {
     setPR({ ...PRD, ...(PR.old === OLD ? PR : {}), ...p, on: true, race: race ? { n: "내 대회", d: race, own: 1 } : null });
   } else if (r.head && Number(r.head.ts) > (PR.ts || 0)) setPR({ ...PRD, ...["hurt", "ht", "now", "goal", "hk"].reduce((o, k) => (PR[k] === undefined ? o : { ...o, [k]: PR[k] }), {}), ...r.head });
   else if (PR.old || (PR.on && PR.ts && !items().some((x) => x.src === "p"))) { PR.on = false; delete PR.old; }
-  BX.tag?.();
+  tag();
 };
+/**
+ * 참가한 정모(j-)는 정모답게: 자기 시각에 따로 놓이고, 합계에서 빠지고, 날짜를 못 옮긴다.
+ * 정모 목록에 있으면 그 번호, 아직 못 받았거나(인터넷 끊김) 취소됐으면 저장해 둔 시각으로 만든 자리(JM["j-…"], 번호가 아니라 목록에는 안 보인다).
+ */
+BX.mi = () => null;
+const tag = BX.tag = () => {
+  // 대회 날은 대회 이름과 거리로: 앞 판에서 저장한 것도, 저장하며 글자가 바뀐 것(& 따위)도(누르면 그 대회가 열리게).
+  if (PR.on && PR.race) {
+    const n = REAL.qt(PR.race.n).replace(/[<>`|\\]/g, "");
+    if (PR.race.n !== n) PR.race.n = n;
+    for (const x of Plan.d[PR.race.d] || []) if (x.rc && x.src === "p" && !x.done) { x.n = n; x.rl ||= rdl(PR.dist); }
+  }
+  // 이따가(lt)는 오늘 것에만.
+  for (const k in Plan.d) if (k !== TODAY) for (const x of Plan.d[k]) delete x.lt;
+  for (const x of items()) {
+    if (!/^j-/.test(x.u)) continue;
+    const i = BX.mi(x.u.slice(2)), cx = /^취소됨/.test(x.n);
+    if (i != null && !cx) x.jm = i;
+    else if (/^\d\d:\d\d$/.test(x.jt)) { JM[x.u] = { t: x.jt, n: x.n, cx, off: 1 }; x.jm = x.u; }
+    else delete x.jm;
+  }
+};
+const cut = (x) => x?.jm != null && !x.done && JM[x.jm]?.cx;
+jnm = ((f) => (x) => (cut(x) ? "취소된 정모" : f(x)))(jnm);
+/** 첫 추천(걷뛰기, 첫 헬스)은 달린 기록이 거의 없는 사람에게만. */
+newb = ((f) => () => f() && ((PR.on && PR.aim === "start") || RC.filter((x) => x[2] >= 2).length < 3))(newb);
 /** 고른 코스는 이름표(ci)로 저장한다. 코스 자료를 받은 뒤에 번호(crs)를 찾는다. */
 const crsf = () => { for (const x of items()) if (x.ci && x.crs == null) { const i = COURSES.findIndex((c) => c.i === x.ci); if (i >= 0) x.crs = i; } };
 
@@ -139,23 +164,19 @@ B.log.on(() => { pull(); recs(); soon(); });
 // 원본에 빠진 그림(실내 달리기).
 IC.run ??= I2.run[1];
 const name = () => { ME.n = safe(BX.who.nickname || S.nm).slice(0, 16) || "나"; };
-BX.pic = B.photo();
-/** 얼굴 자리(fav_): 나는 내 사진, 사진이 없는 사람은 이름 첫 글자. 없는 그림을 부르지 않게 화면에 넣는 글에서 바꾼다. */
-{
-  const P = Element.prototype, D = Object.getOwnPropertyDescriptor(P, "innerHTML");
-  Object.defineProperty(P, "innerHTML", { ...D, set(h) {
-    D.set.call(this, typeof h === "string" && h.includes('src="face/') ? h.replace(/<img src="face\/([^"]*)\.webp" data-n="([^"]*)" onerror="[^"]*" alt="[^"]*" width="(\d+)[^>]*>/g, (_, k, n, w) => (k[0] === "m" && k[1] === "e" && BX.pic ? `<img src="${BX.pic}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<b style="color:var(--mut);width:100%;text-align:center;font-size:${Math.round(w * 0.4)}px">${n}</b>`)) : h);
-  } });
-}
 const login = BX.login = async () => {
   const w = BX.who = await B.auth.who();
   name();
-  if (w.id && (await B.auth.sync(w.id)) === "on") await B.auth.syncNow().catch(() => {});
-  RDY = 1;
-  pull();
-  recs();
-  roll();
-  soon();
+  const got = async () => {
+    if (w.id && (await B.auth.sync(w.id)) === "on") await B.auth.syncNow().catch(() => {});
+    RDY = 1;
+    pull();
+    recs();
+    roll();
+    soon();
+  };
+  // 서버가 말이 없어도 6초 뒤에는 나머지를 연다. 주마다 고치기(RDY)는 다른 기기 것을 받은 뒤에만.
+  await Promise.race([got(), new Promise((r) => setTimeout(r, 6000))]);
   for (const f of BX.onWho) f();
 };
 /** 로그인하러 가기. 끝나면 보던 화면으로 돌아온다. */
@@ -195,6 +216,8 @@ REAL.wide(() => {
   WM.meet = WM.room = () => { BX.meet().then(() => re()).catch(none); return blank; };
   WN.meet = WN.room = none;
 });
+// 피드가 닫혀 있으면 이어 하기가 끝난 화면에서도 올리기 단추를 뺀다.
+R.qdone = ((f) => (p) => (BX.feedOk ? f(p) : f(p).replace(/<button class="btn gh" data-a="torec[^>]*>[^<]*<\/button>/, "")))(R.qdone);
 // 달리기 시작은 진짜 재기가 준비된 뒤에만.
 const ready = (f) => (...q) => (BX.on ? BX.on.go(() => f(...q), q[0]) : void BX.more().then((m) => m.go(() => f(...q), q[0])).catch(none));
 Run.begin = ready(Run.begin);
@@ -202,32 +225,18 @@ qgo = ready(qgo);
 
 // ── 앱 다리 ──
 BX.app = null;
-const wv = window.ReactNativeWebView;
-BX.post = (m) => { try { wv?.postMessage(JSON.stringify(m)); } catch { /* 앱이 아님 */ } };
-if (/RobomApp\//.test(navigator.userAgent) && wv) {
-  document.documentElement.dataset.robomApp = "1";
-  LINK = (url) => BX.post({ t: "open", url });
+BX.post = REAL.post;
+if (REAL.msgs) {
   B.inbox().catch(none);
-  window.ROBOM = {
-    on(m) {
-      if (typeof m === "string") try { m = JSON.parse(m); } catch { return; }
-      if (!m || typeof m !== "object") return;
-      if (m.t === "init") {
-        const first = !BX.app;
-        BX.app = m;
-        const px = (v) => (Number.isFinite(+v) ? Math.max(0, Math.min(120, +v)) : 0);
-        if (m.safe) $("#app").style.setProperty("--tp", `max(14px,${px(m.safe.t)}px)`);
-        if (m.kind) REAL.kind(m.kind);
-        if (!first) login().catch(none);
-      } else if (m.t === "back") {
-        if (!$("#layer").innerHTML && stack.length < 2 && tab === "today") return false;
-        back();
-        return true;
-      } else if (m.t === "done") BX.more().then((x) => x.done(Array.isArray(m.items) ? m.items : [])).catch(none);
-      else if (m.t === "loc") BX.onLoc?.(m);
-    },
+  REAL.onmsg = (m) => {
+    if (m.t === "init") {
+      const first = !BX.app;
+      BX.app = m;
+      if (!first) login().catch(none);
+    } else if (m.t === "done") BX.more().then((x) => x.done(Array.isArray(m.items) ? m.items : [])).catch(none);
+    else if (m.t === "loc") BX.onLoc?.(m);
   };
-  REAL.hooks.push(() => BX.post({ t: "ready" }));
+  for (const m of REAL.msgs.splice(0)) REAL.onmsg(m);
 }
 
 // ── PC 의 QR 로 온 오늘 할 것 ──
@@ -257,6 +266,8 @@ REAL.open = ((f) => (h, first) => {
   f(m ? "today" : h, first);
   if (m) setTimeout(() => take(m[1]), 60);
 })(REAL.open);
+// 이 묶음보다 먼저 열린 주소(휴대폰)도 한 번 묻는다.
+if (REAL.up && REAL.h0.startsWith("today~")) REAL.hooks.push(() => { const m = /^today~([\w-]+)$/.exec(REAL.h0); if (m) setTimeout(() => take(m[1]), 60); });
 /** 휴대폰으로 넘기는 주소. 다른 기기로 이어지는 계정이면 오늘 화면 주소만. */
 RB.qrToday = () => {
   const L = RB.saveState === "local" ? lft().filter((x) => x.m >= 5 && x.m <= 360) : [];
@@ -270,12 +281,38 @@ RB.qrToday = () => {
 }
 A.hub = ((f) => (...q) => { if (RB.saveState !== "local") B.auth.syncNow().catch(none); return f(...q); })(A.hub);
 B.auth.onSave(() => { const e = $(".wph1"); if (e && WIDE.X.phone) $("#layer").innerHTML && WIDE.X.phone(); });
-/** 참가한 정모(j-)를 계획에서 빼면 참가도 취소. 목록을 아직 안 받았으면 받고 나서. */
+/** 정모 목록을 받고 나서. 못 받으면 계획을 그대로 둔다(참가는 남았는데 계획에서만 빠지지 않게). */
+const meetThen = (f) => {
+  if (BX.who.status !== "member") return toast("로그인이 필요해요", null, ["로그인", BX.goLogin]);
+  // 서버가 말이 없으면 8초만 기다린다. 늦게 온 답으로는 아무것도 하지 않는다.
+  Promise.race([BX.meet().then((m) => m.look()), new Promise((r) => setTimeout(r, 8000))]).then((ok) => (ok ? f() : toast("인터넷 연결을 봐 주세요"))).catch(none);
+};
+/** 참가한 정모를 계획에서 빼면 참가도 취소. 취소된 정모는 계획에서만 뺀다. */
 A.del = ((f) => (u, q) => {
-  const x = /^j-/.test(u) && Plan.find(u)?.[2];
-  if (x && x.jm == null && !x.done && q !== 1 && BX.who.status === "member" && !/^취소됨/.test(x.n)) return void BX.meet().then(() => f(u, q)).catch(none);
-  return f(u, q);
+  const r = /^j-/.test(u) && Plan.find(u), x = r && r[2];
+  if (!x || x.done || q === 1) return f(u, q);
+  if (cut(x)) { const un = HM.cut(u); dend(); dref(); return toast("뺐어요", dun(un)); }
+  return typeof x.jm === "number" || r[0] < TODAY ? f(u, q) : meetThen(() => Plan.find(u) && f(u, q));
 })(A.del);
+A.jmgo = ((f) => (i) => {
+  if (!/^j-/.test(i)) return f(i);
+  meetThen(() => { const n = BX.mi(i.slice(2)); n == null ? toast("지난 정모예요") : f(n); });
+})(A.jmgo);
+A.item = ((f) => (u) => {
+  const r = Plan.find(u), x = r && r[2];
+  if (!cut(x)) return r && f(u);
+  kp();
+  toff();
+  dsh(`<div class="p"><div class="row" style="gap:16px">${EZ.til("j", 52)}<span class="f1"><b class="s20 d" style="display:block">취소된 정모</b><span class="mut s14">${dnm(r[0])} ${jt(JM[x.jm].t)}, ${x.n.replace(/^취소됨 /, "")}</span></span></div><button class="btn go" style="margin-top:18px" ${a("del", u)}>${ic("trash", 20)}빼기</button></div>`);
+})(A.item);
+/** 프로그램 화면의 ▶: 정모는 그 정모로 시작한다. */
+A.pg17go = ((f) => (u) => (Plan.find(u)?.[2].jm != null ? A.goit(u) : f(u)))(A.pg17go);
+/** 정모 시작도 진짜 재기(위치 약관, 앱)를 거친다. */
+A.goit = ((f) => (u) => {
+  const x = Plan.find(u)?.[2];
+  if (x?.jm == null) return x && f(u);
+  if (!cut(x)) ready(() => f(u))({ n: x.id, m: x.m, u });
+})(A.goit);
 // 회원이면 한가할 때 모임을 받아 둔다: 안 읽은 톡 수, 참가한 정모의 취소.
 BX.onWho.push(() => { if (BX.who.status === "member") (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => BX.meet().catch(none)); });
 REAL.days.push(() => { pull(); recs(); roll(); });
@@ -285,4 +322,35 @@ REAL.hooks.push(() => {
   setTimeout(() => login().catch(() => { RDY = 1; roll(); }), 0);
   (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => BX.more().catch(none));
 });
+}
+
+// ── 동작 그림 받기 ──
+// 움직이는 한 벌은 그 동작이 화면 안에 있을 때만 받는다. 멈춘 그림과 받는 동안은 한 장면짜리(still/).
+{
+  const draw = Mv.draw, im = {};
+  const one = (k) => (im[k] ??= (() => { const i = new Image(); i.decoding = "async"; i.onload = () => Mv.kick(); i.src = `still/${k}.webp`; return i; })());
+  const has = (i) => i && i.complete && i.naturalWidth;
+  const seen = (c) => { const r = c.getBoundingClientRect(); return r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth; };
+  /** 멈춘 한 장: 자리는 mvp.js 의 draw 와 같은 셈. */
+  const put = (c) => {
+    const o = c._m, i = one(o.k), d = Math.min(2, devicePixelRatio || 1), W = Math.round(c.clientWidth * d), H = Math.round(c.clientHeight * d);
+    if (!W || !H) return 0;
+    const w = i.naturalWidth, h = i.naturalHeight, id = has(i) ? `s${o.k}` : "";
+    if (o.f === id && c.width === W && c.height === H) return !!id;
+    o.f = id; c.width = W; c.height = H; // 크기를 넣으면 지워진다: 앞 동작의 그림이 새 이름 밑에 남지 않게
+    if (!id) return 0;
+    const g = c.getContext("2d"), z = Math.min(W / w, H / h) * 0.94, y = H - h * z;
+    if (o.fl) { g.translate(W, 0); g.scale(-1, 1); }
+    g.imageSmoothingQuality = "high";
+    g.drawImage(i, (W - w * z) / 2, y - y * (o.mid || c.clientHeight < 130 ? 0.5 : 0.12), w * z, h * z);
+    return 1;
+  };
+  Mv.draw = (c, t) => {
+    const o = c._m;
+    if (o.still) return put(c);
+    if (!has(Mv.im[o.k])) { if (seen(c)) Mv.load(o.k); return put(c), 0; }
+    // 따라 하기: 지금 것을 다 받은 뒤, 다음에 나올 다른 동작 하나만 미리.
+    if (c.id === "plc" && PL.st) { const n = PL.st.slice(PL.i + 1).map((s) => mvk(s.k)?.[0]).find((k) => k && k !== o.k); if (n) Mv.load(n); }
+    return draw(c, t);
+  };
 }

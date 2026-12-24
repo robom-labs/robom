@@ -2,6 +2,7 @@
 // 파일은 scripts/kma-forecast.mjs 가 public/weather-data/kma/<nx>-<ny>.json 으로 만든다. 없으면(404) "준비 중".
 import type { HourWeather } from "../score";
 import { kmaForecastPath, toKmaGrid } from "./kma-grid";
+import { fillLevels } from "./kma-level";
 
 export const KMA_PROVIDER = { name: "기상청", credit: "기상청 자료", url: "https://www.weather.go.kr/", licence: "공공누리 제1유형" } as const;
 
@@ -26,5 +27,5 @@ export async function fetchKmaForecast(lat: number, lng: number, signal: AbortSi
   if (!response.ok) throw new Error(`weather HTTP ${response.status}`);
   const doc: unknown = await response.json();
   if (!isKmaForecastFile(doc)) throw new Error("weather file shape");
-  return doc;
+  return { ...doc, hours: fillLevels(doc.base, doc.hours) };
 }

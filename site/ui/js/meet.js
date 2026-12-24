@@ -60,13 +60,24 @@ const jt = (t) => {
   const [h, m] = t.split(":");
   return hh(+h) + (+m ? ` ${+m}분` : "");
 };
+const jwc = (d, t) => {
+  const H = +t.split(":")[0], w = W.find((q) => q.day === d && q.H === H);
+  if (w) {
+    const r2 = w.sn || w.mm;
+    return `<span class="jwc ${r2 ? "on" : ""}">${r2 ? gi("drop", 17) : ic("sun", 17)}${w.t}°${r2 ? ` ${w.sn ? "눈" : "비"}` : ""}</span>`;
+  }
+  const z = D10[d];
+  if (!z || d < 2) return "";
+  const c = z[H < 12 ? 2 : 3], r = "rnx".includes(c[0]);
+  return `<span class="jwc ${r ? "on" : ""}">${r ? gi("drop", 17) : ic("sun", 17)}${H < 12 ? z[4] : z[5]}°${r ? ` ${c[0] === "n" ? "눈" : "비"}` : ""}</span>`;
+};
 function jmB() {
   const L = JM.map((x, i) => ({ ...x, i })).filter((x) => !x.off && (MT.d < 0 || x.d === MT.d)).sort((p, q) => p.d - q.d || (p.t < q.t ? -1 : 1));
   let last = -1;
   return `<div class="p" style="padding-top:4px">${L.map((x) => {
     const d = dadd(T0, x.d), me = MT.joined[x.i], k = x.w.length + (me ? 1 : 0), h = x.d !== last ? `<h2 class="d d20" style="margin:${last < 0 ? 2 : 22}px 0 10px">${x.d === 0 ? "오늘" : x.d === 1 ? "내일" : md(d) + " " + WD[d.getDay()] + "요일"}</h2>` : "";
     last = x.d;
-    return `${h}<div class="card" style="border-radius:var(--r);overflow:hidden;background:var(--sf);margin-bottom:14px;position:relative"><button style="display:block;width:100%" ${a("go", "jm", JSON.stringify({ i: x.i }))}><span style="display:block;height:150px;position:relative"><img src="${cph(x.p)}" alt="${x.p}" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,20,.0) 30%,rgba(8,12,20,.7))"></span><span style="position:absolute;left:16px;bottom:10px;right:16px;color:#fff"><b class="s20 el" style="display:block">${jt(x.t)}, ${x.p}</b></span></span><span class="row" style="padding:14px 16px 0"><span class="f1"><b class="el" style="display:block;font-size:17px">${x.n}</b><span class="s14 mut el" style="display:block;margin-top:2px">${x.G && x.G.length > 1 ? `${x.G.length}개 조로 나눠 뛰어요` : `1km에 ${x.pc}`}</span></span><span class="nw b"><span class="n" style="font-size:28px">${x.km}</span>km</span></span></button><div class="row" style="padding:10px 12px 12px 16px"><span class="row f1" style="gap:0">${x.w.slice(0, 4).map((w, j) => `<span style="margin-left:${j ? -10 : 0}px;border-radius:50%;border:2px solid var(--sf)">${pv(w, 34)}</span>`).join("")}<span class="s14 mut b" style="margin-left:8px">${k}명 가요</span></span>${me ? `<span class="row b s14" style="gap:4px;color:var(--ok)">${ic("check", 18)}${x.mine ? "내 정모" : "참가 중"}</span>${x.mine ? "" : `<button class="btn sm" style="background:var(--bg);color:var(--ink)" ${a("join", x.i)}>취소</button>`}` : `<button class="btn sm" ${a("join", x.i)}>참가</button>`}</div></div>`;
+    return `${h}<div class="card" style="border-radius:var(--r);overflow:hidden;background:var(--sf);margin-bottom:14px;position:relative"><button style="display:block;width:100%" ${a("go", "jm", JSON.stringify({ i: x.i }))}><span style="display:block;height:150px;position:relative"><img src="${cph(x.p)}" alt="${x.p}" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,20,.0) 30%,rgba(8,12,20,.7))"></span><span style="position:absolute;left:16px;bottom:10px;right:16px;color:#fff;display:flex;align-items:flex-end;gap:10px"><b class="s20 el f1" style="display:block">${jt(x.t)}, ${x.p}</b>${jwc(x.d, x.t)}</span></span><span class="row" style="padding:14px 16px 0"><span class="f1"><b class="el" style="display:block;font-size:17px">${x.n}</b><span class="s14 mut el" style="display:block;margin-top:2px">${x.G && x.G.length > 1 ? `${x.G.length}개 조로 나눠 뛰어요` : `1km에 ${x.pc}`}</span></span><span class="nw b"><span class="n" style="font-size:28px">${x.km}</span>km</span></span></button><div class="row" style="padding:10px 12px 12px 16px"><span class="row f1" style="gap:0">${x.w.slice(0, me ? 2 : 4).map((w, j) => `<span style="margin-left:${j ? -10 : 0}px;border-radius:50%;border:2px solid var(--sf)">${pv(w, 34)}</span>`).join("")}<span class="s14 mut b" style="margin-left:8px;white-space:nowrap">${k}명 가요</span></span>${me ? `<span class="row b s14" style="gap:4px;color:var(--ok)">${ic("check", 18)}${x.mine ? "내 정모" : "참가 중"}</span>${x.mine ? "" : `<button class="btn sm" style="background:var(--bg);color:var(--ink)" ${a("join", x.i)}>취소</button>`}` : `<button class="btn sm" ${a("join", x.i)}>참가</button>`}</div></div>`;
   }).join("") || `<div style="text-align:center;padding:50px 0"><b class="s20">이날은 아직 없어요</b><button class="btn" style="margin-top:18px" ${a("mkjm")}>정모 만들기</button></div>`}</div>`;
 }
 const jcal = (i, on) => {
@@ -80,16 +91,53 @@ const jcal = (i, on) => {
   }
   Plan.save();
 };
-A.join = (i) => {
+const jrn = (i) => {
+  const k = iso(dadd(T0, JM[i].d));
+  return (Plan.d[k] || []).filter((x) => x.k === "run" && !x.done && !x.lost && !x.sk && x.jm == null && !rday(x));
+};
+const jmvk = (i) => {
+  const k = iso(dadd(T0, JM[i].d)), x = jrn(i).find((x2) => x2.src === "p" && (x2.must || isHd(x2)));
+  if (!x || isHd(x) && /인터벌|템포|언덕/.test(JM[i].n)) return null;
+  const to = HM.safe(x, k);
+  return to ? [x, to] : null;
+}, josa = (n) => {
+  const c = (n.charCodeAt(n.length - 1) - 44032) % 28;
+  return c > 0 ? "은" : "는";
+};
+A.join = (i, sw) => {
+  sw = typeof sw === "string" ? sw : "";
   const o = !MT.joined[i], go_in = () => {
     MT.joined[i] = true;
     jcal(i, 1);
     return jroom(i);
   };
   if (o) {
+    const L = jrn(i), k2 = iso(dadd(T0, JM[i].d));
+    if (L.length && !sw) return sheet(`<div class="p"><h2 class="d d24">${dnm(k2)} 러닝</h2><div class="col" style="gap:10px;margin:16px 0">${L.map((x) => `<div class="row" style="gap:12px">${EZ.til(EZ.kx(x), 46)}<b class="f1">${x.n}</b><b>${hm(x.m)}</b></div>`).join("")}<div class="row" style="gap:12px">${EZ.til("j", 46)}<span class="f1"><b style="display:block">${jt(JM[i].t)} 정모</b><span class="s14 mut">${JM[i].n}</span></span><b>${JM[i].km === "자유" ? "" : JM[i].km + "km"}</b></div></div><div class="col" style="gap:10px">${((z) => z ? `<button class="btn go" ${a("join", i, "mv")}>${z[0].n}${josa(z[0].n)} ${dnm(z[1])}로</button><button class="btn gh"` : '<button class="btn go"')(jmvk(i))} ${a("join", i, "sw")}>정모로 바꾸기</button><button class="btn gh" ${a("join", i, "both")}>둘 다</button></div></div>`);
+    const sn = JSON.stringify([Plan.d, PR.dl || {}]), T = TKR.length;
+    if ($(".sh")) closeSheet();
+    const mz = sw === "mv" && jmvk(i);
+    let ms = "";
+    if (mz) {
+      ms = mvto(mz[0].u, mz[1]).say;
+      L.filter((x) => x !== mz[0]).forEach((x) => mvout(x.u));
+    }
+    if (sw === "sw") L.forEach((x) => mvout(x.u));
     const nw = go_in();
+    dref();
     re();
-    return toast(nw ? "참가, 새 톡방" : "참가");
+    return toast(mz ? ms : hwarn(sw === "sw" ? `${L[0].n} 대신 정모` : nw ? "참가, 새 톡방" : "참가", k2), () => {
+      MT.joined[i] = false;
+      const [d, l] = JSON.parse(sn);
+      Plan.d = d;
+      PR.dl = l;
+      Plan.save();
+      if (TKR.length > T) {
+        const z = TKR.findIndex((z2) => z2.id === "j" + i);
+        if (z >= 0) TKR.splice(z, 1);
+      }
+      re();
+    });
   }
   MT.joined[i] = false;
   jcal(i, 0);

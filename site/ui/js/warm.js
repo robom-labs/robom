@@ -152,6 +152,13 @@ function qgo() {
 }
 A.goit = (u) => {
   const f = Plan.find(u);
+  if (f[2].jm != null) {
+    closeSheet();
+    toff();
+    WS.on = false;
+    Object.assign(QU, { on: 1, log: [], c: 0 });
+    return qrun(u);
+  }
   dcut(u);
   dput(TODAY, f[2], 1);
   Plan.save();

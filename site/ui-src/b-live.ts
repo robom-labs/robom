@@ -36,7 +36,12 @@ const missing = (result: { ok: boolean; error?: { raw?: string } }) => !result.o
 const codesNear = (at: readonly [number, number], key: string | null) => regionsNear({ lat: at[0], lng: at[1], key }, null, 30);
 
 /** 손님: 동네 둘레의 정모 수만(내용 없이). 서버가 안 되면 null. */
+/** 손님에게 가까운 정모 수를 물을지. 운영 서버에 meetup_counts_in(20261212140000)이 아직 없어 404 만 남는다. 적용한 뒤에 켠다. */
+const GUEST_COUNT_ON: boolean = false;
+/** 피드를 여는 스위치(lib/site.ts). 화면 글에서 피드라는 말을 뺄 때도 본다. */
+export const feedOn = NEW_UI_FEED_ON;
 export async function guestCount(at: readonly [number, number], key: string | null): Promise<{ n: number; few: boolean } | null> {
+  if (!GUEST_COUNT_ON) return null;
   const db = await getLiveDb();
   if (!db) return null;
   const result = await countMeetupsIn(db, codesNear(at, key));

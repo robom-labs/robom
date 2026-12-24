@@ -3,6 +3,7 @@
 // 날씨 나누기는 lib/today-model.ts skyKind · skyWord 와 같은 기준(WMO 코드 · 비 0.3mm · 확률 60%)만 쓴다. 때(5가지) 고르기는 화면 쪽 계산이 한다.
 import table from "@/data/sky-art.json";
 import type { HourWeather } from "./score";
+import { rainAtLeast } from "./weather/kma-level";
 
 /** 그림 날씨 6가지(art-v25 이름): 맑음 · 구름 · 흐림 · 비 · 눈 · 안개 */
 export type ArtWeather = "clear" | "cloud" | "overcast" | "rain" | "snow" | "fog";
@@ -21,10 +22,10 @@ export const SKY_ART_BUDGET = table.budget as Record<ArtOrient, Record<string, n
 export const SKY_ART_BYTES = table.bytes as Record<string, readonly number[]>;
 
 /** 한 시간 날씨 → 그림 날씨. 눈·비 기준은 skyKind, 흐림·안개·구름은 skyWord 와 같다. */
-export function artWeather(hour: Pick<HourWeather, "code" | "rain" | "pop"> & { snow?: number }): ArtWeather {
+export function artWeather(hour: Pick<HourWeather, "code" | "rain" | "pop" | "grade"> & { snow?: number }): ArtWeather {
   const c = hour.code;
   if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "snow";
-  if (hour.rain >= 0.3 || hour.pop >= 60 || (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return "rain";
+  if (rainAtLeast(hour, 0.3) || hour.pop >= 60 || (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return "rain";
   if (c === 45 || c === 48) return "fog";
   if (c === 3) return "overcast";
   if (c >= 1) return "cloud";
