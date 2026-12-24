@@ -295,6 +295,44 @@ const mruler = (id, min, max, st, val, cb) => {
       cb(v);
     }
   }, { passive: true });
+  let g = null;
+  const z = () => s.getBoundingClientRect().width / s.offsetWidth || 1;
+  s.style.cursor = "grab";
+  s.style.userSelect = "none";
+  s.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button) return;
+    e.preventDefault();
+    e.stopPropagation();
+    g = [e.clientX, s.scrollLeft, 0];
+    try {
+      s.setPointerCapture(e.pointerId);
+    } catch {
+    }
+  });
+  s.addEventListener("pointermove", (e) => {
+    if (!g) return;
+    const d = (e.clientX - g[0]) / z();
+    if (Math.abs(d) > 3) g[2] = 1;
+    if (g[2]) s.scrollLeft = g[1] - d;
+  });
+  const up = (e) => {
+    if (!g) return;
+    const q = g;
+    g = null;
+    if (!q[2]) {
+      const r = s.getBoundingClientRect();
+      s.scrollLeft = q[1] + Math.round(((e.clientX - r.left) / z() - s.clientWidth / 2) / 16) * 16;
+    }
+  };
+  s.addEventListener("pointerup", up);
+  s.addEventListener("pointercancel", () => {
+    g = null;
+  });
+  s.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    s.scrollLeft += Math.sign(e.deltaY) * 16;
+  }, { passive: false });
 };
 let PD = 0;
 addEventListener("pointerdown", () => {

@@ -30,12 +30,21 @@
     } else tabgo(k);
   };
   X.pcrs = (i, m) => {
-    const c = COURSES[+i], L = day(TODAY), o = L.find((x) => x.crs === +i && !x.done);
+    const L = day(TODAY), o = L.find((x) => x.crs === +i && !x.done), z = L.find((x) => x.pcr && !x.done);
     if (!o) {
       const x = Plan.mk("run", "이지런", +m, "me");
       x.crs = +i;
+      x.pcr = 1;
+      if (z) Plan.d[TODAY] = L.filter((y) => y !== z);
       dput(TODAY, x);
       Plan.save();
+      toast(`${COURSES[+i].n} 오늘에 담음`, () => {
+        dcut(x.u);
+        if (z) dput(TODAY, z);
+        Plan.save();
+        closeSheet();
+        wre();
+      });
     }
     closeSheet();
     wre();
@@ -342,7 +351,7 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
     return `<div class="wpg"><div class="wpt"><h1 class="ypt">${PG17.goal(PR)}</h1><span><b>${no + 1}주차</b> / ${n}주${r && r.d >= TODAY ? `, D-${diff(r.d)}` : ""}</span></div><div class="wpw" role="group" aria-label="${n}주" data-k="pw">${Array.from({ length: n }, (_, i) => {
       const f = i < no ? wfoot(i) : 0;
       return `<button class="${i === no ? "no" : ""} ${i === cw ? "on" : ""} ${f === 2 ? "ok" : f === 1 ? "hf" : ""}" aria-label="${i + 1}주차" data-w="week|${i}">${f === 2 ? ic("check", 16) : i === n - 1 ? ic("flag", 16) : i + 1}</button>`;
-    }).join("")}</div>${btn("", "tune", "목표 바꾸기", a("pgset"))}</div>`;
+    }).join("")}</div>${btn("", "tune", "목표 바꾸기", a("newp")) + `<button class="ib" aria-label="더 보기" title="더 보기" ${a("pgset")}>${ic("more", 22)}</button>`}</div>`;
   }
   WM.train = () => {
     const f = TS.cm ? pd(TS.cm) : pd(TS.cd.slice(0, 8) + "01"), s = dadd(f, -dm(f.getDay())), mo = f.getMonth(), rows = Math.ceil((dm(f.getDay()) + new Date(f.getFullYear(), mo + 1, 0).getDate()) / 7);

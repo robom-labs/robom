@@ -133,7 +133,7 @@
     const q = hqs(x), sw = /^x\d/.test(x.id) || x.u;
     return `<div class="yml">${q.map((z, i) => {
       const o = G.sw === i;
-      return `<div class="ymk"><span class="ymp">${m3(z.k)}</span><b>${MOVES[z.k].n}</b><span class="ymx">${z.v}${MOVES[z.k].hold ? "초" : "번"}${MOVES[z.k].side ? "씩" : ""}</span>${sw ? `<button class="${o ? "on" : ""}" aria-label="${MOVES[z.k].n} 바꾸기" aria-expanded="${o}" ${a("g17sw", i)}>바꾸기</button>` : ""}</div>${o ? `<div class="ywx3">${xlk(z.k, q.map((y) => y.k)).slice(0, 3).map((k) => `<button ${a("g17sp", i, k, x.u || "")}><span class="ymp">${m3(k)}</span><b>${MOVES[k].n}</b></button>`).join("")}</div>` : ""}`;
+      return `<div class="ymk"><span class="ymp">${m3(z.k)}</span><b>${MOVES[z.k].n}</b><span class="ymx">${z.v}${MOVES[z.k].hold ? "초" : "번"}</span>${sw ? `<button class="${o ? "on" : ""}" aria-label="${MOVES[z.k].n} 바꾸기" aria-expanded="${o}" ${a("g17sw", i)}>바꾸기</button>` : ""}</div>${o ? `<div class="ywx3">${xlk(z.k, q.map((y) => y.k)).slice(0, 3).map((k) => `<button ${a("g17sp", i, k, x.u || "")}><span class="ymp">${m3(k)}</span><b>${MOVES[k].n}</b></button>`).join("")}</div>` : ""}`;
     }).join("")}</div>`;
   };
   A.g17hx = () => {

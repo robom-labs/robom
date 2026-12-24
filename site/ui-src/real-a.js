@@ -41,7 +41,9 @@ Object.assign(REAL, {
     // 접는 휴대폰을 편 때: 넓은 틀을 그때 받는다. 못 받으면 하던 화면 그대로.
     if (REAL.wl) return;
     const e = document.createElement("script");
-    e.src = window.__UI.wide;
+    const [js, css] = window.__UI.wide;
+    e.src = js;
+    document.head.insertAdjacentHTML("beforeend", `<link rel="stylesheet" href="${css}">`);
     e.onload = () => { REAL.wl = 0; for (const f of REAL.wides.splice(0)) f(); REAL.fit(); };
     e.onerror = () => { REAL.wl = 0; e.remove(); };
     REAL.wl = 1;

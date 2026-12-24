@@ -6,19 +6,34 @@
   }
   function decl(b) {
     if (!b.isConnected) return;
-    const L = [...b.querySelectorAll(".wmk")], B = b.getBoundingClientRect(), P = [];
-    L.forEach((e) => e.classList.remove("mini", "dn"));
+    const L = [...b.querySelectorAll(".wmk")], B0 = b.getBoundingClientRect(), V = $("#view").getBoundingClientRect(), z = B0.width / b.clientWidth || 1, mk = new DOMMatrix(getComputedStyle(b.firstElementChild).transform).a || 1, B = { left: B0.left, top: B0.top, bottom: B0.bottom, right: app.classList.contains("pn") && V.width && V.left > B0.left + 40 ? Math.min(B0.right, V.left) : B0.right }, cl_ = b.parentElement.querySelector(".wcl");
+    if (cl_) B.left = cl_.getBoundingClientRect().right;
+    const P = [];
+    L.forEach((e) => {
+      e.classList.remove("wlbs", "wlbd", "wlbe");
+      e.style.translate = "";
+      e.style.visibility = "";
+    });
     L.sort((p, q) => q.classList.contains("on") - p.classList.contains("on") || parseFloat(p.style.top) - parseFloat(q.style.top));
+    const M = b.firstElementChild.getBoundingClientRect();
     for (const e of L) {
-      const r0 = e.getBoundingClientRect();
-      if (r0.right < B.left || r0.left > B.right || r0.bottom < B.top || r0.top > B.bottom) continue;
-      const hit = () => {
+      const ax = M.left + parseFloat(e.style.left) * mk * z, ay = M.top + parseFloat(e.style.top) * mk * z;
+      if (ax < B.left + 4 || ax > B.right - 4 || ay < B.top + 4 || ay > B.bottom - 2) {
+        e.style.visibility = "hidden";
+        continue;
+      }
+      const fit = () => {
+        e.style.translate = "";
+        const r = e.getBoundingClientRect(), d = r.right > B.right - 6 ? B.right - 6 - r.right : r.left < B.left + 6 ? B.left + 6 - r.left : 0;
+        if (d) e.style.translate = `${d / z / mk}px 0`;
+        e.classList.toggle("wlbe", Math.abs(d) > 12);
+      }, hit = () => {
+        fit();
         const r = e.getBoundingClientRect();
-        return r.right > B.right - 2 || r.left < B.left + 2 || r.top < B.top + 2 || P.some((p) => r.left < p.right + 3 && r.right > p.left - 3 && r.top < p.bottom + 1 && r.bottom > p.top - 1);
+        return r.top < B.top + 2 || r.right > B.right - 2 || r.left < B.left + 2 || P.some((p) => r.left < p.right + 3 && r.right > p.left - 3 && r.top < p.bottom + 1 && r.bottom > p.top - 1);
       };
-      const T = [[], ["dn"], ["mini"], ["mini", "dn"]];
-      for (const c of T) {
-        e.classList.remove("mini", "dn");
+      for (const c of [[], ["wlbd"], ["wlbs"], ["wlbs", "wlbd"]]) {
+        e.classList.remove("wlbs", "wlbd");
         e.classList.add(...c);
         if (!hit()) break;
       }
@@ -38,7 +53,11 @@
       m.style.transform = `translate(${v.x}px,${v.y}px) scale(${k})`;
       m.style.setProperty("--k", 1 / k);
       clearTimeout(v.dt);
-      v.dt = setTimeout(() => decl(b), an ? 360 : 60);
+      v.dt = setTimeout(() => {
+        decl(b);
+        clearTimeout(v.d2);
+        v.d2 = setTimeout(() => decl(b), 380);
+      }, an ? 360 : 60);
     };
     const cen = (x, y, k = v.k, an = 1) => set((w + L - (w - Rr > 120 ? Rr : 0)) / 2 - x * k, h / 2 - y * k, k, an);
     v.cen = cen;
@@ -149,6 +168,10 @@
     });
     return G;
   }
+  const rsn = (n) => {
+    const q = n.match(/"([^"]+)"/);
+    return q ? q[1] : n.replace(/^\d{4}\s*/, "").replace(/^제\d+회\s*/, "").replace(/^(서울|경기|인천|부산|대구|대전|광주|울산)\s+/, "").replace(/\s?(국제)?(마라톤|트레일런|레이스|대회).*$/, "") || n;
+  };
   function rcalx(L) {
     const sel = stack.at(-1).n === "race" && RACES[stack.at(-1).p.i];
     if (sel && WS.cs !== sel.d) {
@@ -158,7 +181,7 @@
     const f = WS.cm ? pd(WS.cm) : pd((L[0]?.d || TODAY).slice(0, 8) + "01"), s = dadd(f, -dm(f.getDay())), mo = f.getMonth(), n = Math.ceil((dm(f.getDay()) + new Date(f.getFullYear(), mo + 1, 0).getDate()) / 7);
     return `<div class="wrcal"><div class="wch"><h2 class="ypt">${f.getFullYear()}년 ${mo + 1}월</h2><button class="ib" aria-label="지난달" data-w="rcm|-1">${ic("back")}</button><button class="ib" aria-label="다음 달" data-w="rcm|1">${ic("right")}</button></div><div class="wgrd"><div class="wgh7 s">${[..."월화수목금토일"].map((d) => `<b>${d}</b>`).join("")}</div>${Array.from({ length: n }, (_, w) => `<div class="wgw s">${Array.from({ length: 7 }, (_2, j) => {
       const k = iso(dadd(s, w * 7 + j)), Q = L.filter((x) => x.d === k), d = pd(k);
-      return `<div class="wdy ${k === TODAY ? "tdy" : ""} ${d.getMonth() !== mo ? "ot" : ""}"><span class="wdn"><b class="n">${d.getDate()}</b></span>${Q.slice(0, 4).map((x) => `<button class="wci r ${rst(x)[0]} ${ron(x) ? "sel" : ""}" ${a("go", "race", JSON.stringify({ i: RACES.indexOf(x) }))}><b class="el">${x.n}</b></button>`).join("")}${Q.length > 4 ? `<button class="wmr" data-w="rday|${k}">+${Q.length - 4}</button>` : ""}</div>`;
+      return `<div class="wdy ${k === TODAY ? "tdy" : ""} ${d.getMonth() !== mo ? "ot" : ""}"><span class="wdn"><b class="n">${d.getDate()}</b></span>${Q.slice(0, 4).map((x) => `<button class="wci r ${rst(x)[0]} ${ron(x) || x.d === WS.cs ? "sel" : ""}" aria-label="${esc(x.n)}" ${a("go", "race", JSON.stringify({ i: RACES.indexOf(x) }))}><b class="el ln">${x.n}</b><b class="el sn">${rsn(x.n)}</b></button>`).join("")}${Q.length > 4 ? `<button class="wmr" data-w="rday|${k}">+${Q.length - 4}</button>` : ""}</div>`;
     }).join("")}</div>`).join("")}</div></div>`;
   }
   X.rcm = (n) => {
@@ -169,6 +192,11 @@
   X.rday = (k) => sheet(`<div class="p"><h2 class="h2">${md(pd(k))} ${WD[pd(k).getDay()]}요일</h2>${rf().filter((x) => x.d === k).map(rrw).join("")}</div>`);
   X.rv = (k) => {
     WS.rv = k;
+    const c = stack.at(-1);
+    if (k === "cal" && c.n === "race" && RACES[c.p.i]) {
+      WS.cs = RACES[c.p.i].d;
+      WS.cm = WS.cs.slice(0, 8) + "01";
+    }
     if (stack.length > 1) {
       stack.splice(1);
       paint("");
@@ -414,7 +442,7 @@
     paint("");
     if (matchMedia("(hover:hover)").matches) $("#mi")?.focus({ preventScroll: true });
   };
-  const rjm = (x) => JM.findIndex((z) => !z.off && (z.room === x.id || !z.room && x.ph && z.p === x.ph));
+  const rjm = (x) => jmof(x);
   function wtalk() {
     const id = WS.room || (TKR[0] || {}).id, x = TKR.find((z) => z.id === id) || TKR[0];
     if (!x) return `<div class="wrx"><aside class="wrl">${mseg()}</aside><div class="wemp">${btn("go", "plus", "새 톡방", a("newt"))}${btn("", "flag", "정모 보기", 'data-w="mt|jm"')}</div></div>`;
@@ -426,7 +454,7 @@
     }
     const j = rjm(x), q = JM[j], me = q && MT.joined[j], r2 = WS.r2 && TKR.find((z) => z.id === WS.r2 && z !== x), im = (MS[x.id] || []).filter((m) => m[3] && m[3].im).map((m) => m[3].im), wh = q && W.find((w) => w.day === q.d && w.H === +q.t.split(":")[0]);
     return `<div class="wtk ${r2 ? "two" : ""} ${WS.tl ? "tl" : ""} ${WS.ri ? "ri" : ""}"><aside class="wrl">${mseg()}<div class="wll" data-k="tl">${TKR.map((t) => `<div class="wtr1 ${t === x || t === r2 ? "on" : ""}"><button data-w="rm|${t.id}">${t.w ? pv(t.w[0], 46) : `<span class="wjp s" style="background-image:url(${cph(t.ph)})"></span>`}<span class="f1"><b class="el">${esc(t.n)}</b><span class="wt2"><small class="el f1">${esc(t.l)}</small><small>${t.t.replace(/^오[전후] /, "")}</small></span></span>${t.u ? `<em class="wun n">${t.u}</em>` : ""}</button>${t !== x && t !== r2 ? `<button class="ib" aria-label="나란히 열기" title="나란히 열기" data-w="r2|${t.id}">${ic("split", 19)}</button>` : ""}</div>`).join("")}</div><div class="wfb">${btn("go", "plus", "새 톡방", a("newt"))}</div></aside>
-<section class="wrmx" id="wrm1">${rm1(x, u0)}</section>${r2 ? `<section class="wrmx r2" id="wrm2">${room2(r2)}</section>` : `<aside class="wri" data-k="ri"><button class="ib wrix" aria-label="닫기" data-w="ri|">${ic("x", 22)}</button>${q ? `<h3>정모</h3><div class="wrj"><span class="wrjm">${jmap(jxy(q), 320, 150)}</span><b class="s18 d">${q.n}</b><p>${jdy(q)}${q.d > 1 ? "요일" : ""} ${jt(q.t)}, ${q.p}</p>${wh ? `<p class="wwx">${wh.mm ? gi("drop", 17) : ic("sun", 17)}${wh.t}°${wh.mm ? `, 비 ${wh.mm}mm` : `, 비 ${wh.pp}%`}</p>` : ""}<div class="wrg">${(q.G || [{ km: q.km, pc: q.pc }]).map((g, i) => `<span><b class="n">${g.km}</b>km<small>${typeof g.pc === "number" ? pcs(g.pc) : g.pc}</small></span>`).join("")}</div><div class="wjf">${(me ? [-1, ...q.w] : q.w).slice(0, 6).map((w) => w < 0 ? fav_("me", 34, ME.n) : pv(w, 34)).join("")}<i>${q.w.length + (me ? 1 : 0)} / ${q.mx}</i></div><div class="row" style="gap:8px">${btn(me ? "" : "go", me ? "check" : "", me ? "참가 중" : "참가", `data-w="jn|${j}"`)}${btn("", "", "자세히", a("go", "jm", JSON.stringify({ i: j })))}</div></div>` : `<div class="wrj z">${btn("", "plus", "정모 만들기", a("mkjm"))}</div>`}<h3>사람 <span class="mut">${x.c}</span></h3><div class="wpp">${Array.from({ length: Math.min(7, x.c) }, (_, i) => `<button ${a("pp", i)}>${pv(i, 44)}<small>${PP[i][0]}</small></button>`).join("")}</div><h3>사진</h3><div class="wpc">${(im.length ? im : MYP().slice(x.id.length, x.id.length + 6)).slice(0, 9).map((p) => `<button data-w="pic|${p}" aria-label="사진 크게"><img src="${p}" alt="" loading="lazy"></button>`).join("")}</div></aside>`}</div>`;
+<section class="wrmx" id="wrm1">${rm1(x, u0)}</section>${r2 ? `<section class="wrmx r2" id="wrm2">${room2(r2)}</section>` : `<aside class="wri" data-k="ri"><button class="ib wrix" aria-label="닫기" data-w="ri|">${ic("x", 22)}</button>${q ? `<h3>정모</h3><div class="wrj"><span class="wrjm">${jmap(jxy(q), 320, 150)}</span><b class="s18 d">${q.n}</b><p>${jdy(q)}${q.d > 1 ? "요일" : ""} ${jt(q.t)}, ${q.p}</p>${wh ? `<p class="wwx">${wh.mm ? gi("drop", 17) : ic("sun", 17)}${wh.t}°${wh.mm ? `, 비 ${wh.mm}mm` : `, 비 ${wh.pp}%`}</p>` : ""}<div class="wrg">${(q.G || [{ km: q.km, pc: q.pc }]).map((g, i) => `<span><b class="n">${g.km}</b>km<small>${typeof g.pc === "number" ? pcs(g.pc) : g.pc}</small></span>`).join("")}</div><div class="wjf">${(me ? [-1, ...q.w] : q.w).slice(0, 6).map((w) => w < 0 ? fav_("me", 34, ME.n) : pv(w, 34)).join("")}<i>${q.w.length + (me ? 1 : 0)} / ${q.mx}</i></div><div class="row" style="gap:8px">${btn(me ? "" : "go", me ? "check" : "", me ? "참가 중" : "참가", `data-w="jn|${j}"`)}${btn("", "", "자세히", a("go", "jm", JSON.stringify({ i: j })))}</div></div>` : `<div class="wrj z">${btn("", "plus", "정모 만들기", a("mkjm"))}</div>`}<h3>사람 <span class="mut">${x.c}</span></h3><div class="wpp">${mem(x).slice(0, 8).map((i) => i < 0 ? `<span class="me">${fav_("me", 44, ME.n)}<small>나</small></span>` : `<button class="${bl(i) ? "bl" : ""}" ${a("pp", i)}>${pv(i, 44)}<small>${bl(i) ? "차단" : PP[i][0]}</small></button>`).join("")}</div><h3>사진</h3><div class="wpc">${(im.length ? im : MYP().slice(x.id.length, x.id.length + 6)).slice(0, 9).map((p) => `<button data-w="pic|${p}" aria-label="사진 크게"><img src="${p}" alt="" loading="lazy"></button>`).join("")}</div></aside>`}</div>`;
   }
   const tar = (h) => h.replace(/<input id="(mi2?)"([^>]*)>/, '<textarea id="$1" rows="1" class="wta"$2></textarea>');
   const rm1 = (x, u) => {
@@ -481,6 +509,7 @@
   X.r2 = (id) => {
     WS.r2 = id || null;
     wre();
+    if (id && matchMedia("(hover:hover)").matches) $("#mi2")?.focus({ preventScroll: true });
   };
   X.rx = (id, f) => {
     const o = WS.room;
@@ -511,13 +540,14 @@
   function wfeed() {
     const nc = innerWidth >= 1680 ? 3 : 2, C = Array.from({ length: nc }, () => []), hh_ = Array(nc).fill(0);
     FD.forEach((x2, i2) => {
+      if (bl(x2.w)) return;
       const h = x2.kd && x2.kd !== "run" ? x2.kd === "txt" || x2.kd === "ask" ? 0.6 : 1.3 : 1.55, k = hh_.indexOf(Math.min(...hh_));
       hh_[k] += h;
       C[k].push(fpost(x2, i2).replace(/data-a="cm\|(\d+)"/g, 'data-w="cmt|$1"'));
     });
     const i = WS.fc != null && FD[WS.fc] ? WS.fc : null, x = i != null && FD[i];
     return `<div class="wfd"><div class="wfs" data-k="fd"><div class="wft">${mseg()}<div class="wfp"><button class="row f1" ${a("post", "txt")}>${fav_("me", 44, ME.n)}<span class="mut">무슨 이야기를 올릴까요</span></button>${PK.filter((p) => p[0] !== "txt").map(([k, n, , ic_]) => `<button ${a("post", k)}>${ic2(ic_, 24)}${n}</button>`).join("")}</div></div>${FD.length ? `<div class="wfc c${nc}">${C.map((c) => `<div>${c.join("")}</div>`).join("")}</div>` : `<div class="wemp">${btn("go", "plus", "첫 글 쓰기", a("post", "txt"))}</div>`}</div>
-<aside class="wfr">${x ? `<div class="row" style="height:48px"><h3 class="f1" style="margin:0">댓글 ${x.c.length}</h3><button class="ib" aria-label="닫기" data-w="cmt|${i}">${ic("x", 22)}</button></div><div class="wll" data-k="cm">${x.x ? `<p class="wfx"><b>${x.w === "me" ? ME.n : PP[x.w][0]}</b> ${esc(x.x)}</p>` : ""}${x.c.map(([w, t]) => `<div class="wcm">${w === "me" ? fav_("me", 36, ME.n) : pv(w, 36)}<span><b>${w === "me" ? ME.n : PP[w][0]}</b><br>${esc(t)}</span></div>`).join("") || '<b class="mut wno">첫 댓글</b>'}</div><div class="wci1"><input id="wci" placeholder="댓글" aria-label="댓글"><button class="ib" aria-label="보내기" data-w="cs|${i}">${ic("send", 20)}</button></div>` : `<h3>다가오는 정모</h3>${JM.map((x2, i2) => ({ ...x2, i: i2 })).filter((x2) => !x2.off).sort((p, q) => p.d - q.d || (p.t < q.t ? -1 : 1)).slice(0, 5).map((x2) => `<button class="wjr" style="width:100%;margin:0 0 8px" data-w="jmo|${x2.i}"><span class="wjp" style="background-image:url(${cph(x2.p)})"></span><span class="f1"><b class="el">${x2.n}</b><small class="el">${jdy(x2)} ${jt(x2.t)}</small><small class="el">${x2.p}</small></span><span class="wlm"><b class="n">${x2.km}</b><small>km</small></span></button>`).join("")}`}</aside></div>`;
+<aside class="wfr">${x ? `<div class="row" style="height:48px"><h3 class="f1" style="margin:0">댓글 ${x.c.length}</h3><button class="ib" aria-label="닫기" data-w="cmt|${i}">${ic("x", 22)}</button></div><div class="wll" data-k="cm">${x.x ? `<p class="wfx"><b>${x.w === "me" ? ME.n : PP[x.w][0]}</b> ${esc(x.x)}</p>` : ""}${x.c.filter((q) => !bl(q[0])).map(([w, t]) => `<div class="wcm">${w === "me" ? fav_("me", 36, ME.n) : pv(w, 36)}<span><b>${w === "me" ? ME.n : PP[w][0]}</b><br>${esc(t)}</span></div>`).join("") || '<b class="mut wno">첫 댓글</b>'}</div><div class="wci1"><input id="wci" placeholder="댓글" aria-label="댓글"><button class="ib" aria-label="보내기" data-w="cs|${i}">${ic("send", 20)}</button></div>` : `<h3>다가오는 정모</h3>${JM.map((x2, i2) => ({ ...x2, i: i2 })).filter((x2) => !x2.off).sort((p, q) => p.d - q.d || (p.t < q.t ? -1 : 1)).slice(0, 5).map((x2) => `<button class="wjr" style="width:100%;margin:0 0 8px" data-w="jmo|${x2.i}"><span class="wjp" style="background-image:url(${cph(x2.p)})"></span><span class="f1"><b class="el">${x2.n}</b><small class="el">${jdy(x2)} ${jt(x2.t)}</small><small class="el">${x2.p}</small></span><span class="wlm"><b class="n">${x2.km}</b><small>km</small></span></button>`).join("")}`}</aside></div>`;
   }
   {
     const o = X.cs;

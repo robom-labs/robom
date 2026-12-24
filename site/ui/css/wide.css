@@ -134,9 +134,16 @@ body.wide #pcx{right:auto;left:50%;bottom:auto;top:11px;transform:translateX(-50
 .wide #wm>div.wrx{max-width:none!important;border:0!important}
 @media(max-width:1099px){.app.wide.pn[data-wn=find] #wm,.app.wide.pn[data-wn=meet] #wm{right:0}.app.wide.pn[data-wn=find] #view,.app.wide.pn[data-wn=meet] #view{box-shadow:var(--sh)}.wide.pn .wrx{grid-template-columns:330px 1fr}}
 @media(max-width:899px){.wide.pn .wrx{grid-template-columns:300px 1fr}}
-.wmk.mini .el{display:none}.wmk.dn{transform:translate(-50%,10px) scale(var(--k,1));transform-origin:50% 0}.wmk.ar.dn{transform:translate(-86%,10px) scale(var(--k,1));transform-origin:86% 0}.wmk.al.dn{transform:translate(-14%,10px) scale(var(--k,1));transform-origin:14% 0}.wmk.dn:after{display:none}
+.wmk.wlbs .el{display:none}.wmk.wlbd{transform:translate(-50%,10px) scale(var(--k,1));transform-origin:50% 0}.wmk.ar.wlbd{transform:translate(-86%,10px) scale(var(--k,1));transform-origin:86% 0}.wmk.al.wlbd{transform:translate(-14%,10px) scale(var(--k,1));transform-origin:14% 0}.wmk.wlbd:after{display:none}
 .wmk .el{max-width:none}
 .wcl .wll b.el,.wrl .wll b.el,.wjr small.el{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
 .wpr b small{display:block;font-size:13px;color:var(--mut);font-weight:600}.wpm{display:block;height:96px;border-radius:14px;overflow:hidden;position:relative}
 .wdr{gap:4px!important;scroll-padding:0 16px}.wdr button{flex:0 0 calc((100% - 28px)/8)!important;min-width:0!important;width:auto!important;padding:0!important}
 .wqr{display:block;width:204px;height:204px;padding:8px;background:#fff;border-radius:20px}.wqr svg{width:100%;height:100%;display:block}
+body.wide .phone .app.thm{height:823px;width:390px;border-radius:0}
+.wmk.wlbe:after{display:none}
+.wpp .bl{opacity:.45}.wpp .me{display:grid;justify-items:center;gap:4px}
+.wci.r .sn{display:none!important}@container (max-width:124px){.wci.r .ln{display:none!important}.wci.r .sn{display:block!important}.wci .el{overflow-wrap:break-word}}
+@container (max-width:92px){.wci{padding:4px 3px}.wci .el{letter-spacing:-.05em}}
+.wdr button:first-child{font-size:14px}
+@media(max-width:1099px){.wcl .wkd{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding:0 16px}.wcl .wkd::-webkit-scrollbar{display:none}.wcl .wkd button{flex:none}}

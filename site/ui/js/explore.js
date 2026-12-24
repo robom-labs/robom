@@ -29,17 +29,7 @@ const cadd = (L, r) => {
   }
 };
 const CLD = {};
-let cload = async (k) => {
-  if (CLD[k]) return;
-  const j = await fetch(`data/cx_${k}.json`).then((r) => r.json());
-  if (k === "near") cadd(j);
-  else {
-    const [a2, g] = j.c;
-    PJ[k] = { x: [j.kx, 500 - g * j.kx], y: [j.ky, 650 - mer(a2) * j.ky] };
-    cadd(j.L, k);
-  }
-  CLD[k] = 1;
-};
+let cload = 0;
 const CG = (k) => /강변|해변|호수|하천/.test(k) ? "w" : k === "공원" ? "p" : /운동장|실내/.test(k) ? "t" : "m";
 const trn = (c) => {
   if (c.tn != null) return c.tn;
@@ -60,17 +50,8 @@ const cfs = (x) => (CP[FT.k] || CP.all)(x) && Object.entries(FS).every(([g, o]) 
   const on = (FT.fs || []).filter((k) => o[k]);
   return !on.length || (g === "조건" ? on.every((k) => o[k][1](x)) : on.some((k) => o[k][1](x)));
 });
-let mimg = (z) => `img/${typeof z === "number" ? "map" + z : "r_" + z}.webp`, ckey = (c) => c.far ? Object.keys(c.rs)[0] : c.d <= 3.2 ? 14 : 12;
-let cmap = (c, w, h, z = ckey(c), wd = 6) => {
-  let P = pxy(c.p, z);
-  const ou = P.some((q) => q[0] < 4 || q[0] > 996 || q[1] < 4 || q[1] > 1296);
-  if (ou && z === 14) {
-    z = 12;
-    P = pxy(c.p, 12);
-  }
-  const X = P.map((q) => q[0]), Y = P.map((q) => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), k = Math.max(w / 1e3, Math.min(z === 14 ? 1.7 : 2.1, (w - 44) / (x1 - x0 + 1), (h - 44) / (y1 - y0 + 1))), cx = Math.min(1e3 - w / 2 / k, Math.max(w / 2 / k, (x0 + x1) / 2)), cy = Math.min(1300 - h / 2 / k, Math.max(h / 2 / k, (y0 + y1) / 2)), d = "M" + P.map((q) => q.join(" ")).join("L");
-  return `<span style="position:absolute;left:50%;top:50%;width:0;height:0"><span style="position:absolute;display:block;width:1000px;height:1300px;transform-origin:0 0;transform:scale(${k.toFixed(3)}) translate(${-cx.toFixed(1)}px,${-cy.toFixed(1)}px)"><img src="${mimg(z)}" width="1000" height="1300" alt="" loading="lazy" style="max-width:none;display:block"><svg width="1000" height="1300" style="position:absolute;left:0;top:0"><path d="${d}" fill="none" stroke="#fff" stroke-width="${(wd * 1.8 / k).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ff3d26" stroke-width="${(wd / k).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X[0]}" cy="${Y[0]}" r="${(wd * 1.1 / k).toFixed(1)}" fill="#fff" stroke="#ff3d26" stroke-width="${(wd * 0.7 / k).toFixed(1)}"/></svg></span></span>`;
-};
+let mimg = 0, ckey = 0;
+let cmap = 0;
 R.find = (p) => {
   if (p.t) {
     FT.t = p.t;
@@ -87,10 +68,7 @@ A.ft = (k) => {
   cur().y = 0;
   paint("up");
 };
-let rst = (x) => {
-  const e = x.e ? diff(x.e) : null, o = x.o ? diff(x.o) : null;
-  return o != null && o > 0 ? ["soon", `${o}일 뒤 접수`] : e != null && e < 0 ? ["end", "접수 끝"] : e != null ? ["open", e === 0 ? "오늘 마감" : `마감 ${e}일 전`] : o != null ? ["open", "접수 중"] : ["tbd", "접수 전"];
-};
+let rst = 0;
 let kch = (x) => x.k.length > 1 && x.k.every((k) => /^트레일 ?\d/.test(k)) ? ["트레일 " + x.k.map((k) => k.replace(/[^\d.]/g, "")).join(", ") + "km"] : x.k.map((k) => k.replace(/^10K$/i, "10km").replace(/^5K$/i, "5km").replace(/K$/, "km").replace(/^풀$/, "풀코스")).slice(0, 4);
 COURSES.forEach((x) => {
   x.n = x.n.replace(/ ?\(.*\)/, "").replace(/·/g, ", ").replace(/ 구간$/, "").replace(/^한강 (강북|강남) /, "한강 ");
@@ -99,7 +77,7 @@ RACES.forEach((x) => {
   x.n = x.n.replace(/·/g, " ");
   x.v = (x.v || "").replace(/·/g, ", ");
 });
-let RL = () => RACES.filter((x) => x.d >= TODAY).sort((p, q) => p.d < q.d ? -1 : 1);
+let RL = 0;
 function rcard(x) {
   const i = RACES.indexOf(x), [k, s] = rst(x), d = pd(x.d), op = k === "open", my = S.races.includes(x.n), u = op && x.e && diff(x.e) <= 7;
   return `<div class="card" style="border-radius:var(--r);background:${op ? "var(--up)" : "var(--sf)"};${op ? `box-shadow:0 0 0 1.5px var(--line),0 8px 22px rgba(17,20,26,.07)` : ""};display:flex;overflow:hidden;position:relative"><button class="row f1" style="gap:14px;padding:14px 0 14px 14px;align-items:stretch" ${a("go", "race", JSON.stringify({ i }))}><span class="col" style="width:58px;align-items:center;justify-content:center;border-radius:min(16px,var(--r));flex:none;${op ? "background:var(--go);color:var(--ongo)" : "background:var(--bg)"}"><span class="n" style="font-size:34px">${d.getDate()}</span><b class="s13">${WD[d.getDay()]}</b></span><span class="f1"><b class="s13" style="color:${op ? u ? "var(--act)" : "var(--ok)" : "var(--mut)"}">${op && s !== "접수 중" ? "접수 중, " : ""}${s}</b><b style="display:block;margin:3px 0 4px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${x.n}</b><span class="s14 mut el" style="display:block">${x.s} ${x.c}${((q) => q < 60 ? `, 여기서 ${Math.max(1, Math.round(q))}km` : "")(rkm(x))}</span><span class="s14 b el" style="display:block;margin-top:4px">${kch(x).join(", ")}</span></span></button><button class="ib" style="margin:4px;${my ? "color:var(--act)" : "color:var(--mut)"}" aria-label="내 대회에 담기" aria-pressed="${my}" ${a("rfav", i)}>${ic("heart", 22, my)}</button></div>`;
@@ -127,12 +105,9 @@ function races() {
   }
   return `<div class="hero"><div style="height:8px"></div>${fseg()}<div class="p row" style="margin-top:14px;gap:8px"><button class="ib" aria-label="내 주변 대회 지도" style="order:2;width:auto;padding:0 14px;height:48px;gap:6px;display:flex;align-items:center;border-radius:24px;background:var(--btn);color:var(--onbtn)" ${a("rmgo")}>${ic("map", 20)}<b class="s14 nw">내 주변</b></button><div class="row f1" style="min-width:0;background:${hro() ? "var(--up)" : "var(--sf)"};border-radius:min(24px,var(--r));height:48px;padding:0 14px;color:var(--ink)">${ic("search", 20)}<input id="rq" aria-label="대회 찾기" class="f1" style="height:48px" placeholder="대회 이름, 지역" value="${esc(FT.q)}"></div></div><div style="height:12px"></div><div class="p row" style="gap:8px;margin-bottom:8px"><div class="rgs"><button class="${FT.rg ? "on" : ""}" aria-pressed="${!!FT.rg}" ${a("rgm")}>${ic("pin", 18)}${rgn()}</button><button class="${FT.rg ? "on" : ""} rgd" aria-label="지역 바꾸기" ${a("rgo")}>${ic("down", 18)}</button><button class="${FT.rg ? "" : "on"}" aria-pressed="${!FT.rg}" ${a("rga")}>전국</button></div><button class="chip ${FT.op ? "on" : ""}" style="flex:1;justify-content:center;height:46px;padding:0 8px" aria-pressed="${!!FT.op}" ${a("rt", "op")}>${FT.op ? ic("check", 17) : ""}접수 중만 ${no}</button></div>${chips(RKN, FT.f, "rf")}</div><div class="p" id="rl">${h || NONE("race")}</div>`;
 }
-let rgn = () => S.rgn || "서울", rsd = (x) => x.s === "전남광주" ? /[시군]$/.test(x.c || "") && !/광주/.test(x.c) ? "전남" : "광주" : x.s;
+let rgn = () => S.rgn || "서울", rsd = 0;
 const RCT = { 서울: [37.566, 126.978], 경기: [37.4, 127.1], 인천: [37.456, 126.705], 강원: [37.75, 128.3], 대전: [36.351, 127.385], 세종: [36.487, 127.282], 충북: [36.75, 127.7], 충남: [36.6, 126.9], 부산: [35.18, 129.075], 대구: [35.871, 128.601], 울산: [35.54, 129.3], 경북: [36.35, 128.8], 경남: [35.35, 128.35], 광주: [35.16, 126.852], 전북: [35.75, 127.12], 전남: [34.9, 126.99], 제주: [33.4, 126.55] };
-let rgd = (x, g) => {
-  const p = RCY[x.c] || RCT[rsd(x)], q = RCT[g];
-  return p ? Math.hypot((p[0] - q[0]) * 111.2, (p[1] - q[1]) * 90) : 9999;
-};
+let rgd = 0;
 A.rgm = () => {
   if (FT.rg) return A.rgo();
   FT.rg = 1;
@@ -239,14 +214,8 @@ R.myrace = () => {
   const L = RL().filter((x) => S.races.includes(x.n));
   return `${top_("내 대회")}<div class="p">${L.length ? L.map((x, j) => `<button class="row" style="width:100%;align-items:flex-end;padding:18px 0;border-bottom:1px solid var(--line);gap:18px" ${a("go", "race", JSON.stringify({ i: RACES.indexOf(x) }))}><span class="n" style="font-size:${j ? 44 : 76}px;color:${j ? "inherit" : "var(--act)"};min-width:${j ? 84 : 140}px">D-${diff(x.d)}</span><span class="f1" style="padding-bottom:4px"><b>${x.n}</b><br><span class="s14 mut">${md(pd(x.d))}, ${x.s}</span></span></button>`).join("") : `<div style="text-align:center;padding-top:40px"><div style="height:130px">${m3("run", "", { live: 1 })}</div><h1 class="d d24">나갈 대회를 담아 보세요</h1><button class="btn" style="margin-top:20px" ${a("torace")}>대회 보기</button></div>`}</div>`;
 };
-const RXY = [], RCY = { 경주시: [35.856, 129.225], 금산군: [36.109, 127.488], 여수시: [34.76, 127.662], 서귀포시: [33.254, 126.56], 제주시: [33.5, 126.531], 고흥군: [34.605, 127.275], 청주시: [36.642, 127.489], 밀양시: [35.504, 128.746], 전주시: [35.824, 127.148], 금정구: [35.243, 129.092], 대덕구: [36.397, 127.435], 무주군: [36.007, 127.661], 창녕군: [35.545, 128.492], 해운대구: [35.169, 129.136], 사하구: [35.047, 128.966], 성주군: [35.919, 128.283], 포항시: [36.019, 129.344], 아산시: [36.79, 127.002], 영도구: [35.091, 129.068], 춘천시: [37.881, 127.73], 합천군: [35.567, 128.166], 영광군: [35.277, 126.512], 장수군: [35.647, 127.521], 군산시: [35.968, 126.737], 영주시: [36.806, 128.624], 김제시: [35.804, 126.881], 기장군: [35.191, 129.213], 음성군: [36.94, 127.69] }, RSD = { 세종: [36.487, 127.282], 대구: [35.871, 128.601], 제주: [33.4, 126.55], 울산: [35.54, 129.3], 전남광주: [35.146, 126.923], 서울: [37.566, 126.978] };
-let rxy = (x) => {
-  const q = RXY.find((r) => r[0].test((x.v || "") + x.n));
-  return q ? [q[1], q[2]] : RCY[x.c] || RSD[x.s] || null;
-}, rkm = (x) => {
-  const p = rxy(x);
-  return p ? Math.hypot((p[0] - HERE[0]) * 111.2, (p[1] - HERE[1]) * 88.3) : 9999;
-};
+const RXY = [], RCY = 0, RSD = 0;
+let rxy = 0, rkm = 0;
 const RP = { q: "", sel: null, up: 0, op: 0, f: "all" };
 R.rmap = () => {
   const q = RP.q.trim(), all = RL().filter(RKF[RP.f] || RKF.all).filter((x) => (!RP.op || rst(x)[0] === "open") && (!q || (x.n + x.s + x.c + x.v).includes(q))).map((x) => [rkm(x), x]).sort((p, r) => p[0] - r[0]), V = {}, G = {};

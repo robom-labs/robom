@@ -34,10 +34,10 @@
 .rdl{position:absolute;left:52px;right:52px;top:calc(var(--tp) + 48px);bottom:136px}.rdl svg{overflow:visible}
 .ybt .ymc{display:grid;place-items:center;width:22px;height:22px;opacity:.75;margin-left:-4px;transition:transform .2s}.ybt[aria-expanded=true] .ymc{transform:rotate(180deg)}
 .yml{flex:none;margin:2px 0 8px}
-.ymk{display:flex;align-items:center;gap:10px;min-height:56px}.ymk>b{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.25}.ymx{font-size:14px;font-weight:600;white-space:nowrap;opacity:.9}
-.ymk>button{height:36px;padding:0 12px;border-radius:18px;background:var(--ygl);font-size:14px;font-weight:600;white-space:nowrap;position:relative}.ymk>button:before{content:"";position:absolute;inset:-4px 0}.ymk>button.on{background:var(--yg);color:#fff}.ydk .ymk>button.on{color:#14161c}
+.ymk{display:flex;align-items:center;gap:10px;min-height:56px}.ymk>b{flex:1;min-width:0;letter-spacing:-.03em;font-size:14.5px;font-weight:600;line-height:1.25}.ymx{font-size:14px;font-weight:600;white-space:nowrap;opacity:.9}
+.ymk>button{height:36px;padding:0 11px;border-radius:18px;background:var(--ygl);font-size:14px;font-weight:600;white-space:nowrap;position:relative}.ymk>button:before{content:"";position:absolute;inset:-4px 0}.ymk>button.on{background:var(--yg);color:#fff}.ydk .ymk>button.on{color:#14161c}
 .ymp{display:block;width:48px;height:48px;flex:none;border-radius:min(13px,var(--r));background:var(--bg);overflow:hidden;padding:3px}
 .ywx3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:2px 0 8px}.ywx3 button{text-align:center;min-width:0}.ywx3 .ymp{width:100%;height:76px}.ywx3 b{display:block;font-size:13px;font-weight:600;line-height:1.25;margin-top:4px}
-@media (max-width:375px){.ymk{gap:8px}.ymk>b{font-size:14px}.ymk>button{padding:0 10px}}
+@media (max-width:375px){.ymk{gap:7px}.ymk>b{font-size:14px;letter-spacing:-.05em}.ymk>button{padding:0 9px}}
 .app #toast.tup,.app:has(#layer.on .sh) #toast{bottom:auto!important;top:max(10px,env(safe-area-inset-top));z-index:45}
 .app:has(#hubx) #toast.tup{top:auto;bottom:calc(var(--dk,190px) + 6px)!important}

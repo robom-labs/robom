@@ -266,8 +266,13 @@ function big(p) {
   else {
     const wd = n > 1 ? D0.filter((d) => p.tm[d]).map(jd) : wdd(2, p.long), b = build({ ...p, kind: "run", weeks: W0, wd, long: wd.includes(p.long) ? p.long : wd[0], days: wd.length, str: 0, hurt: [] }), Lg = longs(p.lvl || 0, p.dist, W0, p.m0), fast = p.aim === "time" || p.aim === "race";
     G = b.W.map((w, i) => {
-      const s = w.s.filter((x) => !/대회처럼/.test(x.id)), fin = i === W0 - 1 && w.s.find((x) => /대회처럼/.test(x.id)), lj = wd.includes(p.long) ? p.long : wd[0], hd = s.filter((x) => "tfh".includes(lib(x.id).g)), ez = s.filter((x) => lib(x.id).g === "e" && x.d !== lj), easy = ez.length ? Math.max(...ez.map((x) => x.m)) : 30, ok = fast && !(H && i < 3);
-      return { i, ph: w.ph, name: H && !i ? "달리기 쉬는 주" : w.name, lv: b.lv, long: Lg[i], key: ok && hd[0] ? hd[0].id : null, km: hd[0]?.m, key2: ok && hd[1] ? hd[1].id : null, km2: hd[1]?.m, easy, cap: Math.max(Lg[i] + easy, s.filter((x) => x.d !== lj).reduce((q, x) => q + x.m, 0) + Lg[i]), nr: H && !i ? 1 : 0, fin: fin ? p.aim === "start" ? { id: "이지런", m: 30 } : { id: fin.id, m: fin.m, rc: p.race ? 1 : 0 } : null };
+      const s = w.s.filter((x) => !/대회처럼/.test(x.id)), fin = i === W0 - 1 && w.s.find((x) => /대회처럼/.test(x.id)), lj = wd.includes(p.long) ? p.long : wd[0], hd = s.filter((x) => "tfh".includes(lib(x.id).g)), ez = s.filter((x) => lib(x.id).g === "e" && x.d !== lj), ok = fast && !(H && i < 3);
+      let easy = ez.length ? Math.max(...ez.map((x) => x.m)) : 30;
+      if (w.ph === 3 && i) {
+        easy = Math.max(15, Math.min(easy, 25));
+        Lg[i] = Math.min(Lg[i], Math.max(20, f5((p.tm[p.long] || Lg[i]) * (fin ? 0.5 : 0.7))));
+      }
+      return { i, ph: w.ph, name: H && !i ? "달리기 쉬는 주" : w.name, lv: b.lv, long: Lg[i], key: ok && hd[0] ? hd[0].id : null, km: hd[0]?.m, key2: ok && hd[1] ? hd[1].id : null, km2: hd[1]?.m, easy, cap: Math.max(Lg[i] + easy, s.filter((x) => x.d !== lj).reduce((q, x) => q + x.m, 0) * (w.ph === 3 ? 0.8 : 1) + Lg[i]), nr: H && !i ? 1 : 0, fin: fin ? p.aim === "start" ? { id: "이지런", m: 30 } : { id: fin.id, m: fin.m, rc: p.race ? 1 : 0 } : null };
     });
     G[W0 - 1].rd = p.rd == null ? null : dm(p.rd);
   }
@@ -704,6 +709,11 @@ const mvout = (u) => {
 A.mv = (u, k) => {
   const f = Plan.find(u);
   if (!f) return;
+  if (f[2].jm != null && k !== f[0]) {
+    dend();
+    dref();
+    return toast("정모 날짜는 못 바꿔요");
+  }
   if (f[0] === k) return dend();
   const r = mvto(u, k);
   dend();
@@ -713,6 +723,11 @@ A.mv = (u, k) => {
 A.del = (u, q) => {
   const f = Plan.find(u);
   if (!f) return;
+  if (f[2].jm != null && !f[2].done && q !== 1 && MT.joined[f[2].jm]) {
+    dend();
+    if (JM[f[2].jm].mine) return go("jm", { i: f[2].jm });
+    return A.join(f[2].jm);
+  }
   const [k, , x] = f, un = HM.cut(u);
   if (q === 1) return;
   dend();
@@ -1039,9 +1054,16 @@ A.item = (u) => {
   dsh(`<div class="p"><button class="row" style="gap:16px;width:100%;text-align:left" aria-label="${x.n} 자세히" ${fr ? a("close") : a("itgo", u)}>${mv ? `<span style="width:92px;height:96px;flex:none">${m3(mv[0], "", { live: 1 })}</span>` : trk(104, segs(x.id, x.m), null)}<span class="f1"><b class="s20 d" style="display:block">${x.must ? pill : ""}${x.n}</b><span class="mut s14">${x.done ? dnm2(k) + " 완료" : mv ? mv.length + "가지 동작" : ""}</span></span>${fr ? "" : ic("right", 20)}</button>
 ${x.done ? `<div class="row sb" style="margin-top:18px"><b>시간</b><span class="n" style="font-size:34px">${x.sc ? x.sc : hmn(dmin(x))}${x.sc ? '<b class="s14"> 초</b>' : dmin(x) < 100 ? '<b class="s14"> 분</b>' : ""}</span></div><div class="row" style="margin-top:18px;gap:8px"><button class="btn gh" style="flex:.7" ${a("del", u)}>${ic("trash", 20)}빼기</button>${fr ? "" : `<button class="btn go" style="flex:1.3" ${a("again", u)}>${ic("repeat", 20)}오늘 또 하기</button>`}</div>` : `<div class="row sb" style="margin-top:18px"><span><b>시간</b>${mv ? `<span class="s14 b mut" style="display:block">${NB[x.rd || SRD(x.id)]} 바퀴</span>` : `<span class="s14 b" style="display:block;color:${isr(lib(x.id), x.m) ? "var(--ok)" : "var(--mut)"}">권장 ${rtx(lib(x.id))}</span>`}</span><span class="row" style="gap:6px"><button class="ib" style="background:var(--sf)" aria-label="줄이기" ${a("itm", u, -1)}>${ic("minus")}</button><span class="nw" style="min-width:84px;text-align:center"><span class="n" style="font-size:34px">${hmn(x.m)}</span>${x.m < 100 ? '<b class="s14"> 분</b>' : ""}</span><button class="ib" style="background:var(--sf)" aria-label="늘리기" ${a("itm", u, 1)}>${ic("plus")}</button></span></div>
 ${mv ? `<b style="display:block;margin:14px 0 8px">동작</b><div class="hs" style="margin:0 -20px">${mv.map((q, j) => `<button style="width:92px;flex:none;text-align:center;position:relative" ${a("itr", u, j)} aria-label="${MOVES[q].n} 빼기"><span style="display:block;height:92px;background:var(--sf);border-radius:16px;overflow:hidden">${m3(q)}</span><span class="s13 b el" style="display:block;margin-top:4px">${MOVES[q].n}</span><span style="position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:13px;background:var(--bg);display:grid;place-items:center">${ic("x", 15)}</span></button>`).join("")}<button style="width:92px;height:92px;flex:none;border-radius:16px;background:var(--sf);display:grid;place-items:center" aria-label="동작 더하기" ${a("ita", u)}>${ic("plus", 26)}</button></div>` : ""}
-<b style="display:block;margin:18px 0 8px">날짜</b><div class="dy7">${ds.map((q) => dayc(q, q === k, "mv", u)).join("")}</div>
+${x.jm != null ? `<div class="itb" style="margin-top:18px"><button ${a("jmgo", x.jm)}>${ic("ppl", 20)}<b>정모 보기</b></button><button ${a("del", u)}>${ic("trash", 20)}<b>참가 취소</b></button></div>${k === TODAY ? `<button class="btn go" style="margin-top:12px" ${a("goit", u)}>${ic("play", 20, 1)}이것부터 시작</button>` : ""}` : `<b style="display:block;margin:18px 0 8px">날짜</b><div class="dy7">${ds.map((q) => dayc(q, q === k, "mv", u)).join("")}</div>
 <div class="itb"><button ${a("adsw", u)}>${ic(mv ? "swap" : "swap", 20)}<b>다른 훈련으로</b></button><button ${a("rep", u)}>${ic("repeat", 20)}<b>매주</b></button><button ${a("del", u)}>${ic("trash", 20)}<b>빼기</b></button></div>
-<button class="btn go" style="margin-top:12px" ${k === TODAY ? a("goit", u) : a("mv", u, TODAY)}>${k === TODAY ? ic("play", 20, 1) + "이것부터 시작" : ic("cal", 20) + "오늘로 가져오기"}</button>`}</div>`);
+<button class="btn go" style="margin-top:12px" ${k === TODAY ? a("goit", u) : a("mv", u, TODAY)}>${k === TODAY ? ic("play", 20, 1) + "이것부터 시작" : ic("cal", 20) + "오늘로 가져오기"}</button>`}`}</div>`);
+};
+A.jmgo = (i) => {
+  closeSheet();
+  tab = "meet";
+  MT.t = "jm";
+  stack = [{ n: "meet", p: {} }, { n: "jm", p: { i: +i } }];
+  paint("");
 };
 const dnm2 = (k) => k === TODAY ? "오늘" : k === iso(dadd(T0, -1)) ? "어제" : md(pd(k)).replace(/^.*월 /, "") + "에";
 const NB = ["", "한", "두", "세", "네", "다섯"], hmn = hmw;

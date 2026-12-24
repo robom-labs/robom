@@ -68,6 +68,14 @@ export const SWAPS = [
   { op: "text", file: "go17", from: '<span style="left:${i / h * 100}%">', to: '<span style="left:${(k ? i - (n + i * 60) % 60 / 60 : 0) / h * 100}%">' },
   // 뛰기 좋은 때의 기온은 그동안의 가장 낮은 값부터
   { op: "text", file: "wide", from: "const m = W.find((q) => q.h === s), on", to: "const m = { t: Math.min(...W.filter((q) => q.h >= s && q.h < e).map((q) => q.t)) }, on" },
+  // ── real-a.js 가 통째로 다시 정하는 것: 안 쓰는 원본과 보기 표를 뺀다
+  // 몸통을 {} 로 비우면 안 된다: esbuild 가 빈 함수를 부르는 자리째 없애서 real-a.js 가 다시 정한 것이 안 불린다.
+  { op: "fn", file: "sky", name: "skv", to: '{ return ""; }' },
+  { op: "fn", file: "sky", name: "ten", to: '{ return ""; }' },
+  { op: "init", file: "sky", name: "d10", to: "0" },
+  { op: "cut", file: "today", starts: "A.hrs = " },
+  ...["cload", "cmap", "rst", "RL", "rxy", "rkm", "rgd", "rsd", "mimg", "ckey", "RCY", "RSD"].map((name) => ({ op: "init", file: "explore", name, to: "0" })),
+  ...["jmap", "jz"].map((name) => ({ op: "init", file: "meet", name, to: "0" })),
   // ── 주소: 뒤로 가기는 real-a.js 가 듣는다
   { op: "cut", file: "ui", starts: 'addEventListener("popstate"' },
   // ── 계획: 보기 프로그램과 보기 지난 날을 빼고, 처음 온 사람은 아무 계획도 없이
@@ -142,3 +150,4 @@ export const LEFTOVER = [
 export const LATE = [["37.5552", "HERE[0]"], ["126.8953", "HERE[1]"]];
 /** 넓은 틀(PC · 태블릿)에서만 쓰는 화면 파일: 따로 묶어 휴대폰은 처음에 받지 않는다. */
 export const WIDE_JS = ["wide", "wide2"];
+export const WIDE_CSS = "css/wide.css";

@@ -13,7 +13,7 @@ import { gzipSync } from "node:zlib";
 import { build, transform } from "esbuild";
 import ts from "typescript";
 import { writeUiData } from "./lib/ui-data.mjs";
-import { EVERY, LATE, LEFTOVER, MOVE_JS, SKIP_JS, STAGE_JS, SWAPS, WIDE_JS } from "./ui-swaps.mjs";
+import { EVERY, LATE, LEFTOVER, MOVE_JS, SKIP_JS, STAGE_JS, SWAPS, WIDE_CSS, WIDE_JS } from "./ui-swaps.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const UI = join(SITE, "ui");
@@ -163,6 +163,8 @@ let bestRec=()=>[],PAGE=()=>{},NONE=()=>"",PLACE="";`;
 
 const NEXT_PUBLIC = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEY", "AUTH_NAVER", "GARMIN_CLIENT_ID", "NAVER_MAP_KEY_ID", "LAUNCH_PHASE", "BUILD_DAY", "BUILD_SHA", "WEATHER_DEV_FALLBACK"];
 
+const REACT_HOOKS = ["useCallback", "useEffect", "useId", "useMemo", "useRef", "useState", "useSyncExternalStore"];
+
 /** 사이트 lib 를 묶어 window.RB 로. b.ts 가 없으면 빈 것으로 본다. 무거운 것은 부를 때 받는 조각으로 나뉜다. */
 async function buildLib() {
   const define = { "process.env": "{}", "process.env.NODE_ENV": '"production"', global: "globalThis" };
@@ -173,6 +175,10 @@ async function buildLib() {
     plugins: [{
       name: "robom-ui-b",
       setup(b) {
+        // 이 묶음은 React 로 그리지 않는다. lib 파일에 함께 든 훅(use…)이 이름만 부르므로 빈 것으로 바꿔 몸집을 줄인다.
+        b.onResolve({ filter: /^react$/ }, () => ({ path: "react", namespace: "hooks" }));
+        b.onResolve({ filter: /^react-dom/ }, () => ({ errors: [{ text: "화면 묶음(ui-src)에서는 React 로 그릴 수 없음" }] }));
+        b.onLoad({ filter: /.*/, namespace: "hooks" }, () => ({ contents: REACT_HOOKS.map((name) => `export const ${name}=()=>{throw new Error("no react")};`).join(""), loader: "js" }));
         b.onResolve({ filter: /^virtual:ui-b$/ }, () => (!WITHOUT_B && existsSync(join(SRC, "b.ts")) ? { path: join(SRC, "b.ts") } : { path: "ui-b", namespace: "empty" }));
         b.onLoad({ filter: /.*/, namespace: "empty" }, () => ({ contents: "export {};", loader: "js" }));
       },
@@ -203,9 +209,16 @@ async function buildUi() {
   const wideName = await pack("wide", screens(order.js.filter((n) => WIDE_JS.includes(n))));
   const realName = await pack("real", [...real.map((f) => read(join(SRC, f))), "REAL.start();"]);
 
-  const css = (await transform([...order.css.map((c) => read(join(UI, c))), existsSync(join(SRC, "real.css")) ? read(join(SRC, "real.css")) : ""].join("\n"), { loader: "css", minify: true, charset: "utf8", target: "es2022", logLevel: "error" })).code;
-  const cssName = `css/app-${sha(css)}.css`;
-  put(join(OUT, cssName), css);
+  // css 도 둘로: 모두가 받는 것과 넓은 틀 것. 진짜용 고침(real.css)은 늘 맨 뒤에 와야 해서 두 파일 끝에 다 붙인다.
+  const fix = existsSync(join(SRC, "real.css")) ? read(join(SRC, "real.css")) : "";
+  const paint = async (name, files) => {
+    const text = (await transform([...files.map((c) => read(join(UI, c))), fix].join("\n"), { loader: "css", minify: true, charset: "utf8", target: "es2022", logLevel: "error" })).code;
+    const file = `css/${name}-${sha(text)}.css`;
+    put(join(OUT, file), text);
+    return file;
+  };
+  const cssName = await paint("app", order.css.filter((c) => c !== WIDE_CSS));
+  const wideCss = await paint("wide", order.css.filter((c) => c === WIDE_CSS));
 
   const lib = await buildLib();
   const data = await writeUiData(SITE, OUT);
@@ -215,11 +228,11 @@ async function buildUi() {
     .replace("<!--css-->", `<link rel="stylesheet" href="${cssName}">`)
     .replace("<!--js-->", [
       ...lib.first.slice(1).map((p) => `<link rel="modulepreload" href="${p}">`),
-      `<script>window.__UI=${JSON.stringify({ data, wide: wideName })}</script>`,
+      `<script>window.__UI=${JSON.stringify({ data, wide: [wideName, wideCss] })}</script>`,
       `<script type="module" src="${lib.entry}"></script>`,
       `<script defer src="${appName}"></script>`,
       // 넓은 틀은 휴대폰이 아니거나 이미 넓은 창일 때만. 글로 써 넣어야 아래 줄과 차례가 지켜진다.
-      `<script>if(KIND!=="phone"||Math.min(screen.width,screen.height)>=600)document.write('<script defer src="${wideName}"><\\/script>')</script>`,
+      `<script>if(KIND!=="phone"||Math.min(screen.width,screen.height)>=600)document.write('<link rel="stylesheet" href="${wideCss}"><script defer src="${wideName}"><\\/script>')</script>`,
       `<script defer src="${realName}"></script>`,
     ].join("\n"));
   put(join(OUT, "index.html"), html);
@@ -228,7 +241,7 @@ async function buildUi() {
   const rows = [["화면 js", gz(appName) + gz(realName)], ["화면 css", gz(cssName)], ["사이트 lib(처음)", lib.first.reduce((n, p) => n + gz(p), 0)], ["index.html", gz("index.html")]];
   const total = rows.reduce((n, [, v]) => n + v, 0);
   console.log(`만듦: public/m/ — 처음 받는 js+css ${kb(total)}(gzip) = ${rows.map(([n, v]) => `${n} ${kb(v)}`).join(" · ")}`);
-  console.log(`넓은 틀(PC · 태블릿만 더 받음) ${kb(gz(wideName))}`);
+  console.log(`넓은 틀(PC · 태블릿만 더 받음) ${kb(gz(wideName) + gz(wideCss))}`);
   const LIMIT = 250 * 1024;
   if (total > LIMIT) throw new Error(`처음 받는 양 ${kb(total)} > 250KB`);
 }

@@ -348,16 +348,6 @@ A.fth = (k) => {
   re();
 };
 const HR = { d: 0 };
-A.hrs = (d) => {
-  HR.d = +d || 0;
-  const L = W.filter((x) => x.day === HR.d && x.h >= SK.n0), sun = (n, t) => `<div class="row" style="height:36px;gap:10px;color:var(--mut)"><i style="flex:1;height:1px;background:var(--line)"></i><b class="s13">${n} ${t}</b><i style="flex:1;height:1px;background:var(--line)"></i></div>`;
-  const op = $(".sh .hrh"), HG = "display:grid;grid-template-columns:64px 26px 38px minmax(0,1fr) 34px 38px;align-items:center;column-gap:6px;";
-  sheet(`<div class="p"><div class="hrh"><div class="row" style="gap:8px">${[["0", "오늘"], ["1", "내일"]].map(([k, n]) => `<button class="chip ${+k === HR.d ? "on" : ""}" style="flex:1;justify-content:center;height:46px" aria-pressed="${+k === HR.d}" ${a("hrs", k)}>${n}</button>`).join("")}</div><div class="s13 b mut nw" style="${HG}height:34px"><span></span><span></span><span>기온</span><span>비 올 확률</span><span>바람</span><span style="text-align:right">먼지</span></div></div>${L.map((x, i) => {
-    const q0 = wet(L[i - 1] || {}) && x.H !== 18, q1 = wet(L[i + 1] || {}) && L[i + 1].H !== 18, lv = (v) => ["좋음", "보통", "나쁨", "매우 나쁨"].indexOf(v), g = [gr(x.pm, "pm")[0], gr(x.pf, "pf")[0]].sort((p, q) => lv(q) - lv(p))[0], bad = /나쁨/.test(g);
-    return (x.H === 8 ? sun("일출", "오전 7:43") : x.H === 18 ? sun("일몰", "오후 5:17") : "") + `<div style="${HG}min-height:48px;border-radius:${q0 ? 0 : 14}px ${q0 ? 0 : 14}px ${q1 ? 0 : 14}px ${q1 ? 0 : 14}px;${wet(x) ? "background:color-mix(in srgb,var(--rn) 12%,transparent);margin:0 -10px;padding:0 10px" : ""}"><b class="nw ${x.h === SK.n0 ? "" : "s14"}">${x.h === SK.n0 ? "지금" : hh(x.h)}</b><span>${wic(x, 24).replaceAll("#fff", "var(--x)").replaceAll("#bfe0ff", "var(--rn)")}</span><span class="n" style="font-size:21px">${x.t}°</span><b class="s14 nw" style="color:var(--rn)">${x.pp ? x.pp + "%" : ""}${wet(x) ? ` <span style="font-weight:600">${amt(x)}</span>` : ""}</b><span class="s14 mut nw">${x.w}m</span><b class="s13 nw" style="text-align:right;color:${bad ? "var(--act)" : g === "좋음" ? "var(--ok)" : "var(--mut)"}">${g}</b></div>`;
-  }).join("")}</div>`);
-  if (op) $(".sh").style.animation = "none";
-};
 const SDN = ["서울", "경기", "인천", "강원", "대전", "세종", "충북", "충남", "부산", "대구", "울산", "경북", "경남", "광주", "전북", "전남", "제주"], place = () => PLACE || "동네";
 let DG = null;
 const loadD = async () => null;

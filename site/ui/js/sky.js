@@ -6,7 +6,7 @@ function wsc(k) {
 }
 const SKL = () => W.filter((x) => x.h >= SK.n0 && x.h <= SK.n0 + 8), dayw = (h) => h >= 24 ? "내일 " : "";
 const st2 = (x) => x.sn ? "snow" : stof(x);
-const ST2 = { good: "뛰기 좋아요", rain: "비가 와요", snow: "눈이 와요", wet: "길이 젖어 있어요", ice: "길이 얼 수 있어요", dust: "미세먼지가 나빠요", rest: "한밤이에요" };
+const ST2 = { good: "뛰기 좋아요", rain: "비가 와요", snow: "눈이 와요", wet: "길이 젖어 있어요", ice: "길이 얼 수 있어요", dust: "미세먼지가 나빠요", rest: "한밤이에요" }, dst = (x) => x.pm > 80 ? "미세먼지가 나빠요" : "초미세먼지가 나빠요";
 const ngood = () => {
   const z = W.filter((x) => x.h >= SK.n0), i = z.findIndex((x) => st2(x) === "good");
   if (i < 0) return null;
@@ -24,7 +24,7 @@ function skt() {
     if (i === 0) return [`${end}에 ${rn(n)} 그쳐요`, `지금 ${rlv(n)[0]}${pk !== n ? `, ${hh(pk.h)}에 가장 세요` : ""}<br>${end}까지 모두 ${sum}${u}`];
     return [`${dayw(L[i].h)}${hh(L[i].h)}부터 ${rn(pk)}`, `${rlv(pk)[0]}, 모두 ${sum}${u}<br>${Z.length > 1 ? hh(pk.h) + "에 가장 세고 " : ""}${end}에 그쳐요`];
   }
-  if (st2(n) === "dust") return ["미세먼지가 나빠요", gt || "오늘은 실내에서 뛰어요"];
+  if (st2(n) === "dust") return [dst(n), gt || "오늘은 실내에서 뛰어요"];
   if (night(n.h)) return ["비 없는 맑은 밤이에요", `${n.t}도, 바람 ${n.w}m. 내일 아침까지 비 없어요`];
   return ["지금 뛰기 좋아요", "밤까지 비 없이 맑아요"];
 }
@@ -319,11 +319,7 @@ function skgo() {
 }
 const DG2 = { 0: "보통", 1: "나쁨" }, gcol = (g) => g === "좋음" ? "#1c8fe0" : g === "보통" ? "#12935a" : g === "나쁨" ? "#e07a00" : "#d8361f";
 function skv() {
-  const x = W.find((q) => q.h === SK.h) || W[0], now = x.h === SK.n0, f = Math.round(chill(x.t, x.w)), st = st2(x), lv = rlv(x), dg = (k) => gr(k ? x.pf : x.pm, k ? "pf" : "pm")[0], rd = { rain: "젖음", wet: "젖음", ice: "살얼음", snow: "눈길" }[st] || "마름", uv = x.uv < 3 ? "낮음" : x.uv < 6 ? "보통" : "높음";
-  const c = (n, v, s, i = "", k = "") => `<div class="skc ${k}"><span>${n}</span><b class="n">${i}${v}</b><em>${s}</em></div>`, dot = (g) => `<i class="dt" style="background:${gcol(g)}"></i>`, dr = `<span class="dr4" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${lv[1] >= i ? "on" : ""}"></i>`).join("")}</span>`, un = (t) => `<small>${t}</small>`;
-  return `<div class="row sb" style="height:34px"><b class="s18">${now ? "지금" : dayw(x.h) + hh(x.h)}</b><span class="skst ${st === "good" ? "ok" : "no"}">${st === "good" ? ic("check", 16) : ""}${ST2[st]}</span></div>
-<div class="skr2">${c("기온", x.t + "°", "체감 " + f + "°")}${c(x.sn ? "눈" : "비", `${x.pp}${un("%")}`, wet(x) ? `<b>${amt(x)}</b> ${lv[0]}${dr}` : x.pp >= 30 ? "올 수도 있어요" : "안 와요", "", "wide")}${c("바람", `${x.w}${un("m")}`, WD8[Math.round(x.vec / 45) % 8] + "풍", `<svg width="17" height="17" viewBox="0 0 20 20" style="transform:rotate(${x.vec + 180}deg);margin-right:3px"><path d="M10 2l5.5 15L10 13.6 4.5 17z" fill="currentColor"/></svg>`)}</div>
-<div class="skr3">${c("미세먼지", dg(0), now ? x.pm : "예보", dot(dg(0)))}${c("초미세", dg(1), now ? x.pf : "예보", dot(dg(1)))}${c("습도", x.hu + "%", x.hu > 80 ? "눅눅" : x.hu < 35 ? "건조" : "알맞음")}${c("자외선", uv, "지수 " + x.uv)}${c("길바닥", rd, rd === "마름" ? "잘 붙어요" : "미끄러워요")}</div>`;
+  return "";
 }
 const wmmk = () => {
   const L = SKL(), pk = Math.max(...L.map(wet));
@@ -370,8 +366,8 @@ function twoday() {
     const G2 = G.sort((p, q) => q[1] - q[0] - (p[1] - p[0])).slice(0, 2).filter((z) => z[1] - z[0] > 1).sort((p, q) => p[0] - q[0]), gtx = G2.map(([s, e]) => {
       const p = !d && s === SK.n0 ? "지금" : hh(s), q = hh(e), k = p.split(" ")[0];
       return q.startsWith(k + " ") ? p.replace("시", "") + "~" + q.slice(k.length + 1) : p + "~" + q;
-    }).join(", "), dst = SK.sc === "dust" ? "나쁨" : d ? "나쁨" : "보통";
-    return `<button class="dd" ${a("hrs", d)} aria-label="${d ? "내일" : "오늘"} 한 시간마다 보기"><span class="row ddh"><b class="s18">${d ? "내일" : "오늘"}</b><span class="n">${Math.min(...t)}° ~ ${Math.max(...t)}°</span><span class="row" style="gap:5px"><i class="dt" style="background:${gcol(dst)}"></i>먼지 ${dst}</span><span class="f1"></span>${ic("right", 18)}</span>
+    }).join(", "), dst2 = SK.sc === "dust" ? "나쁨" : d ? "나쁨" : "보통";
+    return `<button class="dd" ${a("hrs", d)} aria-label="${d ? "내일" : "오늘"} 한 시간마다 보기"><span class="row ddh"><b class="s18">${d ? "내일" : "오늘"}</b><span class="n">${Math.min(...t)}° ~ ${Math.max(...t)}°</span><span class="row" style="gap:5px"><i class="dt" style="background:${gcol(dst2)}"></i>먼지 ${dst2}</span><span class="f1"></span>${ic("right", 18)}</span>
 <span class="ddc"><canvas data-d="${d}"></canvas>${P.map((p, i) => `<span class="ddp" style="left:${(i + 0.5) / P.length * 100}%;width:${100 / P.length}%"><b>${p.n}</b><span class="n">${p.t}°</span><i>${p.pp}%</i><em>${p.sum || "&nbsp;"}</em></span>`).join("")}</span>
 <span class="ddg">${G2.length ? `${ic("check", 17)}<b>${gtx} 뛰기 좋아요</b>` : "<b>쉬거나 실내에서 뛰어요</b>"}</span></button>`;
   }).join("");
@@ -391,19 +387,9 @@ A.we = (h) => {
 };
 const D10 = [];
 const D1N = { s: "맑음", c: "흐림", r: "비", n: "눈", x: "비나 눈" }, d1i = (k, s = 28) => ({ s: `<circle cx="14" cy="14" r="6" fill="#ffbe2e"/><g stroke="#ffbe2e" stroke-width="2.2" stroke-linecap="round"><path d="M14 3v2M14 23v2M3 14h2M23 14h2M6.2 6.2l1.4 1.4M20.4 20.4l1.4 1.4M21.8 6.2l-1.4 1.4M7.6 20.4l-1.4 1.4"/></g>`, c: `<path d="M8 21a5 5 0 010-10 7 7 0 0113.200 1.500A4.300 4.300 0 0120.500 21z" fill="#9fb0c6"/>`, r: `<path d="M8 17a4.600 4.600 0 010-9.200A6.600 6.600 0 0120.600 9.300 3.900 3.900 0 0120 17z" fill="#8fa3bf"/><g stroke="#1f6fff" stroke-width="2.300" stroke-linecap="round"><path d="M9.500 20l-1 3.500M14.500 20l-1 3.500M19.500 20l-1 3.500"/></g>`, n: `<path d="M8 17a4.600 4.600 0 010-9.200A6.600 6.600 0 0120.600 9.300 3.900 3.900 0 0120 17z" fill="#a9b9d0"/><g fill="#5fa8f5"><circle cx="9" cy="22" r="1.700"/><circle cx="14" cy="24" r="1.700"/><circle cx="19" cy="22" r="1.700"/></g>`, x: `<path d="M8 17a4.600 4.600 0 010-9.200A6.600 6.600 0 0120.600 9.300 3.900 3.900 0 0120 17z" fill="#8fa3bf"/><path d="M10 20l-1 3.500" stroke="#1f6fff" stroke-width="2.300" stroke-linecap="round"/><circle cx="18" cy="22.500" r="1.800" fill="#5fa8f5"/>` })[k];
-const d10 = (d) => {
-  const L = W.filter((x) => x.day === d && x.h >= SK.n0), half = (q) => {
-    const Z = L.filter(q);
-    if (!Z.length) return 0;
-    const pk = Z.reduce((p, x) => wet(x) > wet(p) ? x : p), pp = Math.max(...Z.map((x) => x.pp)), sm = Math.round(Z.reduce((v, x) => v + wet(x), 0) * 10) / 10;
-    return wet(pk) ? [pk.sn ? "n" : "r", pp, sm + (pk.sn ? "cm" : "mm")] : [pp >= 30 ? "c" : "s", pp];
-  }, t = L.map((x) => x.t);
-  return [half((x) => x.H < 12), half((x) => x.H >= 12), Math.min(...t), Math.max(...t)];
-};
+const d10 = 0;
 function ten() {
-  const D10_ = D10.map((r, i) => i < 2 ? [r[0], r[1], ...d10(i)] : r);
-  const cell = (c, cls = "") => `<span class="tc ${c[0]} ${cls}"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" role="img" aria-label="${D1N[c[0]]}">${d1i(c[0])}</svg><span>${c[1] >= 20 || "rnx".includes(c[0]) ? `<b class="n">${c[1]}%</b>` : `<b class="ds">${D1N[c[0]]}</b>`}${c[2] ? `<em>${c[2]}</em>` : ""}</span></span>`;
-  return `<div class="ten"><div class="tr th"><span></span><span>오전</span><span>오후</span><span></span></div>${D10_.map(([d, n, am, pm, lo, hi]) => `<div class="tr ${d === "토" || d === "일" ? "we" : ""}"><span class="td"><b>${d}</b><i>${n}일</i></span>${pm === 1 ? cell(am, "all") : (am ? cell(am) : '<span class="tc past">지남</span>') + cell(pm)}<span class="tt n"><i>${lo}°</i><b>${hi}°</b></span></div>`).join("")}</div>`;
+  return "";
 }
 R.today = () => {
   const [t, s] = skt();

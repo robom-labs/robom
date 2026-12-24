@@ -4,7 +4,7 @@ const wkey = (x) => {
   const f = chill(x.t, x.w), dk = dark(x.H);
   if (x.sn || f <= -5) return "frz";
   if (x.mm) return f >= 20 ? "hot" : "rain";
-  if (x.pm > 80) return "dust";
+  if (x.pm > 80 || x.pf > 35) return "dust";
   if (dk && f < 14) return "night";
   if (f >= 20) return "hot";
   if (f >= 11) return "mild";
