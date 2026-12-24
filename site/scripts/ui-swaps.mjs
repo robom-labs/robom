@@ -136,6 +136,7 @@ export const SWAPS = [
   { op: "text", file: "me", from: "sh: 1,", to: "sh: 0," },
   { op: "text", file: "me", from: "Array.from({ length: Math.floor(x[2]) }, (_, j) => p * (1 + 0.045 * Math.sin(j * 1.7 + i) + 0.02 * Math.cos(j * 2.9) - 0.012 * (j / (x[2] || 1))))", to: "[]" },
   { op: "init", file: "wide2", name: "YR", deep: true, to: "() => Array.from({ length: 12 }, (_, m) => Math.round(RC.reduce((q, x) => { const d = recDay(x); return d.getMonth() === m && d.getFullYear() === T0.getFullYear() ? q + x[2] : q; }, 0)))" },
+  { op: "text", file: "meet", from: '</span></span><b>${JM[i].km}km</b>', to: '</span></span><b>${JM[i].km === "자유" ? "" : JM[i].km + "km"}</b>' },
   // 정모 이름은 한 가지로: 참가한 것은 「참가 중」, 참가 전 단추는 「참가」.
   { op: "text", file: "wide2", from: '${me ? `<em>${ic("check", 14)}참가</em>` : ""}', to: '${me ? `<em>${ic("check", 14)}참가 중</em>` : ""}' },
   { op: "text", file: "wide2", from: "mx = Math.max(...Y)", to: "mx = Math.max(1, ...Y), M0 = T0.getMonth()" },

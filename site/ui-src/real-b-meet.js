@@ -357,7 +357,17 @@ const near_ = () => JM.map((x, i) => ({ ...x, i })).filter((x) => !x.off && x.d 
 const jbtn = (x) => (MT.joined[x.i] ? `<span class="row b s14" style="gap:4px;color:var(--ok)">${ic("check", 18)}${x.mine ? "내 정모" : "참가 중"}</span>${x.mine ? "" : `<button class="btn sm" style="background:var(--bg);color:var(--ink)" ${a("join", x.i)}>참가 취소</button>`}` : x.go >= x.mx ? `<b class="s14 mut">다 찼어요</b>` : `<button class="btn sm" ${a("join", x.i)}>참가</button>`);
 /** 모이는 곳이 아는 코스면 그 사진. 모르는 곳에는 사진을 지어 넣지 않는다. */
 const pho = (n) => COURSES.find((c) => c.n === n && c.ph)?.ph || "";
-const jcard = (x) => `<div class="card" style="border-radius:var(--r);overflow:hidden;background:var(--sf);margin-bottom:14px;position:relative"><button style="display:block;width:100%;text-align:left" ${a("go", "jm", JSON.stringify({ i: x.i }))}>${pho(x.p) ? `<span style="display:block;height:150px;position:relative"><img src="${pho(x.p)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,20,.0) 30%,rgba(8,12,20,.7))"></span><span style="position:absolute;left:16px;bottom:10px;right:16px;color:#fff"><b class="s20 el" style="display:block">${jt(x.t)}, ${x.p}</b></span></span>` : `<b class="s20 el" style="display:block;padding:18px 16px 0">${jt(x.t)}, ${x.p}</b>`}<span class="row" style="padding:14px 16px 0"><span class="f1" style="min-width:0"><b class="el" style="display:block;font-size:17px">${x.n}</b><span class="s14 mut el" style="display:block;margin-top:2px">${x.P.length > 1 ? `${x.P.length}개 조로 나눠 뛰어요` : x.P[0] ? `1km에 ${x.pc}` : x.P.length ? "걷다 뛰다" : "편하게"}</span></span><span class="nw b">${x.km === "자유" ? "거리 자유" : `<span class="n" style="font-size:28px">${x.km}</span>km`}</span></span></button><div class="row" style="padding:10px 12px 12px 16px;min-height:62px"><span class="s14 mut b f1">${x.go} / ${x.mx}명</span>${jbtn(x)}</div></div>`;
+/** 정모 때의 날씨: 받은 예보가 이 근처(30km)일 때만. 시간별 예보가 있으면 그 시각, 없으면 그날 오전이나 오후 예보. */
+const jwe = (x) => {
+  const { wx, midk, hk, wi } = REAL;
+  if (wx.s !== "ok" || !x.at || RB.distanceKm({ lat: x.at[0], lng: x.at[1] }, { lat: HERE[0], lng: HERE[1] }) > 30) return "";
+  const H = +x.t.slice(0, 2), near = (z) => Math.abs(z.h - H), h = wx.d.hours.filter((z) => z.date === x.day && near(z) < 2).sort((p, q) => near(p) - near(q))[0];
+  const m = h ? null : wx.d.mid.find((z) => z.date === x.day);
+  if (!h && !m) return "";
+  const k = h ? hk({ sn: h.sn || h.lv?.snow, mm: h.mm || h.lv?.rain, cl: h.cloud }) : midk(((H < 12 ? m.am : m.pm) || m).sky), t = h ? h.t : H < 12 ? m.lo : m.hi, w = { n: "눈", r: "비", x: "비" }[k];
+  return `<span class="jwc ${w ? "on" : ""}">${k ? wi(k, 22, H < 6 || H > 18) : ""}${t == null ? "" : `${t}°`}${w ? ` ${w}` : ""}</span>`;
+};
+const jcard = (x) => `<div class="card" style="border-radius:var(--r);overflow:hidden;background:var(--sf);margin-bottom:14px;position:relative"><button style="display:block;width:100%;text-align:left" ${a("go", "jm", JSON.stringify({ i: x.i }))}>${pho(x.p) ? `<span style="display:block;height:150px;position:relative"><img src="${pho(x.p)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,20,.0) 30%,rgba(8,12,20,.7))"></span><span style="position:absolute;left:16px;bottom:10px;right:16px;color:#fff;display:flex;align-items:flex-end;gap:10px"><b class="s20 el f1" style="display:block">${jt(x.t)}, ${x.p}</b>${jwe(x)}</span></span>` : `<span class="row" style="gap:10px;padding:18px 16px 0"><b class="s20 el f1" style="display:block">${jt(x.t)}, ${x.p}</b>${jwe(x).replace("jwc", "jwc jwd")}</span>`}<span class="row" style="padding:14px 16px 0"><span class="f1" style="min-width:0"><b class="el" style="display:block;font-size:17px">${x.n}</b><span class="s14 mut el" style="display:block;margin-top:2px">${x.P.length > 1 ? `${x.P.length}개 조로 나눠 뛰어요` : x.P[0] ? `1km에 ${x.pc}` : x.P.length ? "걷다 뛰다" : "편하게"}</span></span><span class="nw b">${x.km === "자유" ? "거리 자유" : `<span class="n" style="font-size:28px">${x.km}</span>km`}</span></span></button><div class="row" style="padding:10px 12px 12px 16px;min-height:62px"><span class="s14 mut b f1">${x.go} / ${x.mx}명</span>${jbtn(x)}</div></div>`;
 jmB = () => {
   if (G.mErr) return box(`<b>${safe(G.mErr)}</b><br>${more_(a("mload"))}>다시</button>`);
   const N = near_().filter((x) => MT.d < 0 || x.d === MT.d);
@@ -390,18 +400,45 @@ R.jm = ({ i }) => {
 const got = {};
 Mn.jm = ((f) => (v, p) => { f?.(v, p); const x = JM[p.i]; if (G.k !== "ok" || !x || got[x.id] === x.go) return; got[x.id] = x.go; members(p.i).then(() => { if (cur().n === "jm" && cur().p.i === p.i) redo(); }); })(Mn.jm);
 const after = async () => { await meets(); await rooms(); G.at = Date.now(); redo(); };
+/** 그날 러닝이 있으면 먼저 묻는다(묻는 창은 시안의 것): sw 정모로 바꾸기 · both 둘 다 · mv 훈련을 다른 날로. 계획은 참가가 된 뒤에만 고친다. */
+const askJ = A.join;
+const swap = (i, q) => {
+  const L = jrn(i), mz = q === "mv" && jmvk(i), U = [];
+  if (!L.length || q === "both" || (q === "mv" && !mz)) return { U, say: "" };
+  const m = mz && mvto(mz[0].u, mz[1]);
+  if (m) U.push(m);
+  for (const x of L) if (!mz || x !== mz[0]) U.push(mvout(x.u));
+  Plan.save();
+  return { U, say: m ? m.say : "", n: L[0].n };
+};
 A.join = (i, q) => {
   i = +i;
   if (!can()) return;
   const x = JM[i];
-  if (!MT.joined[i]) return single("join", async () => {
-    const r = await L.join(x.id);
-    if (!r.ok) return bad(r, () => A.join(i));
-    MT.joined[i] = true;
-    delete got[x.id];
-    await after();
-    toast("참가 중", null, x.room ? ["톡방", () => go("room", { id: x.room }, { full: 1 })] : null);
-  });
+  if (!MT.joined[i]) {
+    const how = ["sw", "both", "mv"].includes(q) ? q : "";
+    if (!how && jrn(i).length) return askJ(i);
+    if ($(".sh")) closeSheet();
+    return single("join", async () => {
+      const r = await L.join(x.id);
+      if (!r.ok) return bad(r, () => A.join(i, how));
+      MT.joined[i] = true;
+      delete got[x.id];
+      const s = swap(i, how);
+      await after();
+      const undo = () => single("join", async () => {
+        const r2 = await L.leave(x.id);
+        if (!r2.ok) return bad(r2);
+        MT.joined[i] = false;
+        x.mem = x.mem.filter((k) => k !== "me");
+        delete got[x.id];
+        for (const u of s.U.reverse()) u.undo();
+        Plan.save();
+        await after();
+      });
+      toast(s.say || hwarn(s.n ? `${s.n} 대신 정모` : "참가 중", x.day), s.U.length && soonMin(x) >= 120 ? undo : null, !s.U.length && x.room ? ["톡방", () => go("room", { id: x.room }, { full: 1 })] : null);
+    });
+  }
   const late = soonMin(x) < 120;
   if (late && q !== "1") return sheet(`<div class="p"><h2 class="h2">지금 취소할까요</h2><p>출발까지 2시간이 안 남았어요. 취소하면 러닝 온도가 0.3도 내려가고 다시 참가할 수 없어요.</p><button class="btn go" style="margin-top:16px" ${a("join", i, 1)}>참가 취소</button></div>`);
   closeSheet();

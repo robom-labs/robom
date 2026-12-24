@@ -406,6 +406,10 @@ function placed(first) {
   re();
 }
 const sdof = (s, c) => (s === "전남광주" ? (/^(동구|서구|남구|북구|광산구)$/.test(c) ? "광주" : "전남") : s);
+/** 대회 이름의 곧은 따옴표는 굽은 것으로(화면 글 안에서 안 끊기고, 계획에 저장해도 같은 이름). */
+REAL.qt = (n) => String(n).replace(/"([^"]*)"/g, "“$1”").replace(/"/g, "");
+/** 다른 묶음(real-b-meet.js)도 쓰는 날씨. */
+Object.assign(REAL, { wx: WX, midk, hk, wi });
 REAL.rgn = () => S.rgn || PLC.rg || "서울";
 
 const PQ = { L: [], n: 0 };

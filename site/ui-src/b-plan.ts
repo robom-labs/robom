@@ -19,6 +19,12 @@ export type UiItem = {
   ho?: { k: string; must?: number; lg?: number };
   /** 참가한 정모의 시각("20:00"). 목록을 아직 못 받아도 정모로 보이게 */
   jt?: string;
+  /** 대회 날의 거리("10km", "하프"). 있으면 옮기거나 뺄 수 없어요 */
+  rl?: string;
+  /** 프로그램이 고른 헬스 묶음 */
+  sid?: string;
+  /** 오늘 이따가 */
+  lt?: number;
   /** 옛 프로그램(robom:plan:v2)에서 보여 주기만 하는 것 */
   pg?: number;
 };
@@ -126,7 +132,7 @@ const groupOfBlock = (block: Block): string => {
 };
 
 // ── 하나씩 ──
-const KEEP = ["src", "done", "did", "rd", "mv", "must", "lg", "hd", "sk", "rc", "ci", "ev", "ho", "jt"] as const;
+const KEEP = ["src", "done", "did", "rd", "mv", "must", "lg", "hd", "sk", "rc", "ci", "ev", "ho", "jt", "rl", "sid", "lt"] as const;
 /** 밀려난 것은 되살릴 때 쓰는 칸만(코스 번호처럼 이 화면에서만 맞는 것은 빼고). */
 const evicted = ({ k, y }: { k: string; y: UiItem }) => {
   const out: Record<string, unknown> = { u: y.u, k: y.k, id: y.id, m: y.m, n: y.n };

@@ -1,6 +1,7 @@
 (() => {
   const nm = (k, id) => k === "str" ? SET(id).n : id, sub = (k, id, m) => k === "str" ? `${SET(id).mv.length}가지 동작` : EZ.plain(lib(id), m), ty = (k, id) => k === "str" ? "s" : lib(id).g;
   let W = {};
+  const wmo = (L) => L.map((d) => dm(pd(d).getDay())).sort((p, q) => p - q).map((i) => MW[i]).join(", ");
   const line = (ic_, b, s, f, c = "") => `<button class="wn ${c}" ${f}><span class="zsi">${ic(ic_, 22, ic_ === "play" ? 1 : 0)}</span><span class="f1"><b>${b}</b></span></button>`;
   function when(k, id, m, rd) {
     W = { k, id, m: +m, rd: rd ? +rd : void 0, ds: [], w: 0 };
@@ -13,7 +14,7 @@ ${y ? line("x", "빼기", "", a("wn", "x")) : line("check", "오늘", "", a("wn"
   function wdr() {
     const e = $("#wnz");
     if (!e) return;
-    const L = D7().slice(1), z = L.filter((d) => W.ds.includes(d)), t = z.map((d) => WD[pd(d).getDay()]).join(", ");
+    const L = D7().slice(1), z = L.filter((d) => W.ds.includes(d)), t = wmo(z);
     e.innerHTML = `<div class="dy7">${L.map((d) => {
       const y = tfind(W.k, W.id, d);
       return dayc(d, !y && W.ds.includes(d), "wnd").replace("<button", y ? "<button disabled" : "<button");
@@ -38,7 +39,8 @@ ${y ? line("x", "빼기", "", a("wn", "x")) : line("check", "오늘", "", a("wn"
     }
     closeSheet();
     dref();
-    toast(W.w ? `매주 ${L.map((q) => WD[pd(q).getDay()]).join(", ")}, 8주` : L.length > 1 ? `${L.map((q) => WD[pd(q).getDay()]).join(", ")}에 담음` : `${dnm(d)}에 담음`, dun(() => U.forEach((u) => dcut(u))), ["달력", () => {
+    const KS = U.map((u) => Plan.find(u)[0]);
+    toast(hwarn(W.w ? `매주 ${wmo(L)}, 8주` : L.length > 1 ? `${wmo(L)}에 담음` : `${dnm(d)}에 담음`, ...KS), dun(() => U.forEach((u) => dcut(u))), ["달력", () => {
       while (stack.length > 1) back();
       TS.cd = d;
       tabgo("train", "train", { t: "cal" });
@@ -93,6 +95,13 @@ ${y ? line("x", "빼기", "", a("wn", "x")) : line("check", "오늘", "", a("wn"
     const x = lft()[0];
     return x && leftd().some((k) => k > TODAY) ? `<button class="chip" ${a("pday", x.u)}>${ic("cal", 18)}미루기</button>` : "";
   };
+  const nxr = () => {
+    if (lft().length) return "";
+    const z = hnext();
+    if (!z) return "";
+    const [k, x] = z, d = k === iso(dadd(T0, 1)) ? "내일" : diff(k) < 7 ? WD[pd(k).getDay()] + "요일" : md(pd(k));
+    return `<button class="zjm" ${a("item", x.u)} aria-label="다음 ${d} ${x.n} ${hm(x.m)}">${EZ.til(EZ.kx(x), 46)}<span class="f1"><b>${d}</b><small class="el">${x.jm != null ? `${jnm(x)}, ${x.n}` : `${x.n} ${hm(x.m)}`}</small></span>${ic("right", 20)}</button>`;
+  };
   const o = R.train;
   R.train = (p) => {
     const h = o(p);
@@ -103,7 +112,7 @@ ${y ? line("x", "빼기", "", a("wn", "x")) : line("check", "오늘", "", a("wn"
     }
     const i = h.indexOf('<div class="yhr0">');
     if (i < 0) return h;
-    return `${h.slice(0, i)}<div class="yhr0"><h1 class="ypt" style="margin-top:6px"><b>운동</b></h1></div></div><div class="ypg zpg">${lft().length || dne().length || jml().length ? EZ.today() + (lft().length ? `<div class="wm">${pbt()}</div>` : "") + '<div style="height:14px"></div>' : ""}${way("e", "shoe", "러닝", "", a("tt", "run"))}${way("s", "gym", "헬스", "", a("tt", "str"))}${way("f", "flag", PS.dr ? "목표 이어서" : "목표", "", a("newp"))}</div>`;
+    return `${h.slice(0, i)}<div class="yhr0"><h1 class="ypt" style="margin-top:6px"><b>운동</b></h1></div></div><div class="ypg zpg">${lft().length || dne().length || jml().length ? EZ.today() + (lft().length ? `<div class="wm">${pbt()}</div>` : "") + '<div style="height:14px"></div>' : ((q) => q ? q + '<div style="height:14px"></div>' : "")(nxr())}${way("e", "shoe", "러닝", "", a("tt", "run"))}${way("s", "gym", "헬스", "", a("tt", "str"))}${way("f", "flag", PS.dr ? "목표 이어서" : "목표", "", a("newp"))}</div>`;
   };
   window.WAY = { when, way };
 })();

@@ -57,3 +57,10 @@
 .zjm small{display:block;font-size:14px;color:var(--mut)}
 @media (max-height:780px){.lvn{justify-content:flex-start;padding-top:8px;gap:8px}.lvk .n{font-size:clamp(60px,10.4vh,84px)}.lv2 .n{font-size:clamp(38px,6vh,48px)}.lv2 b{margin-top:2px}}
 #app{--j:var(--e)}
+.aim small.ams{font-size:14px;margin-top:3px}
+.jwc{display:inline-flex;align-items:center;gap:4px;flex:none;font-weight:700;font-size:15px;line-height:1.3;color:#fff}.jwc.on{color:#9fd0ff}
+.app[data-tab=train] .seg button:not(.tb){min-width:0;padding:0 9px;text-align:center}.app[data-tab=train] .seg button:not(.tb):after{left:9px;right:9px}
+@media (max-height:780px){.ygo .ytl{gap:3px;padding-bottom:6px}.ygo .ysm{min-height:40px}.ygo .ysm .ycp{height:40px}.ygo .ytm{padding-top:10px}.ygo .ygs{margin-top:2px}.ygo .ybs{margin-top:6px}.ygo .yb{height:52px}.ygo .ydk0{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+.yrw .rul .sc{-webkit-mask-image:linear-gradient(90deg,transparent 14px,#000 48px,#000 calc(100% - 48px),transparent calc(100% - 14px));mask-image:linear-gradient(90deg,transparent 14px,#000 48px,#000 calc(100% - 48px),transparent calc(100% - 14px))}
+.zaw small em{font-style:normal;font-weight:800;color:var(--ink)}
+.ybt .ykk{display:inline-block;white-space:nowrap}

@@ -64,8 +64,8 @@ const xpar = (id) => {
     return k;
   }).filter((k) => MOVES[k]);
   return { m: +m, by, g, mv, vs };
-}, xstr = (m, by, g, mv, vs = {}) => `x${m}.${by}.${g}~${mv.map((k) => vs[k] ? k + ":" + vs[k] : k).join(".")}`, xmul = (by, g) => by === "u" ? GU[g].slice(5) : by === "v" ? VR[g.split("-")[1]].slice(1) : [1, 1], gname = (G) => {
-  const t = G.map((x) => GP[x][0].replace("종아리와 발목", "종아리"));
+}, xstr = (m, by, g, mv, vs = {}) => `x${m}.${by}.${g}~${mv.map((k) => vs[k] ? k + ":" + vs[k] : k).join(".")}${vs.rd ? ".rd:" + vs.rd : ""}`, xmul = (by, g) => by === "u" ? GU[g].slice(5) : by === "v" ? VR[g.split("-")[1]].slice(1) : [1, 1], gname = (G) => {
+  const lg = G.includes("glute") && G.includes("thigh"), t = [...lg ? ["다리"] : [], ...G.filter((x) => !lg || x !== "glute" && x !== "thigh").map((x) => GP[x][0].replace("종아리와 발목", "종아리"))];
   return t.length > 2 ? `부위 ${t.length}곳` : t.join(", ");
 };
 const xnm = (by, g) => by === "c" ? "내가 고른 헬스" : by === "u" ? GU[g][4] : by === "v" ? `${gname(g.split("-")[0].split("+"))} ${VR[g.split("-")[1]][0]}` : gname(g.split("+")) + " 헬스";
@@ -145,6 +145,53 @@ const hmk = (m, g, { no = [], late = [], rot = 0, z = 0 } = {}) => {
   }
   return xmk(5, "p", "core");
 };
+const STP = [[0, 2, 0.85, 6, "자세 익히기"], [0, 2, 1, 6, "횟수 늘리기"], [0, 3, 1, 6, "바퀴 늘리기"], [0, 3, 1, 8, "동작 늘리기"], [1, 3, 0.85, 8, "힘 키우기"], [1, 3, 1, 8, "횟수 늘리기"], [1, 3, 1.2, 8, "횟수 늘리기"], [1, 4, 1.1, 8, "바퀴 늘리기"], [1, 4, 1.2, 8, "횟수 늘리기"], [1, 4, 1.2, 10, "동작 늘리기"], [1, 4, 1.3, 10, "횟수 늘리기"]], STM = { A: ["squat calf toe bridge birddog plank bandw goodm", "lunge calfb sldl slbr pushup sideplank superm bandw"], B: ["squat bandw goodm bridge plank birddog calf toe", "squat sldl lunge slbr deadbug superm calf sideplank"], L: ["squat calf bandw bridge plank toe goodm sideplank", "lunge calfb sldl slbr sideplank bandw squat plank"], U: ["armdrv superm birddog pushup", "pushup superm armdrv birddog deadbug"] };
+const stx = (k, s, lt, M, no = []) => {
+  const [h, r0, f0, n0] = STP[s], ez = STM[k][0].split(" "), hd = STM[k][1].split(" "), ok = (q) => mvk(q) && !no.includes(q), rd = r0, f = f0;
+  if (!s && !lt && k === "A" && !no.length && M >= 10) return xmk(10, "u", "first");
+  if (lt) {
+    const z = xpar(stx(k, s, 0, M, no)), q0 = SET(xstr(z.m, z.by, z.g, z.mv, z.vs)), R2 = Math.max(1, q0.rd - 1), q = q0.q.map(({ k: k2, v }) => ({ k: k2, v: MOVES[k2].hold ? Math.max(15, f5(v * 0.85)) : EVEN.includes(k2) ? Math.max(6, Math.floor(v * 0.42) * 2) : Math.max(5, Math.floor(v * 0.85)) })), w = xsec(q, R2, 0), g = R2 * q.length - 1;
+    for (let m = 5; m <= M; m += 5) {
+      const rs = (m * 60 - w) / g;
+      if (rs >= 12 && (rs <= 75 || m === 5)) return xstr(m, z.by, z.g, z.mv, { ...Object.fromEntries(q.map((y) => [y.k, y.v])), rd: R2 });
+    }
+  }
+  let P = (h ? hd : ez).map((q, i) => ok(q) ? q : ok(ez[i]) ? ez[i] : 0).filter(Boolean);
+  P = [.../* @__PURE__ */ new Set([...P, ...ez, ...h ? hd : []])].filter(ok);
+  if (P.length < 3) P = [.../* @__PURE__ */ new Set([...P, ...GP.up[3], ...GP.core[3]])].filter(ok);
+  const vl = (q, f2) => {
+    const v = sbase(q) * f2;
+    return MOVES[q].hold ? Math.max(15, Math.min(60, Math.round(v / 5) * 5)) : EVEN.includes(q) ? Math.max(6, Math.round(v / 2) * 2) : Math.max(5, Math.round(v));
+  };
+  for (let R2 = rd; R2; R2--) for (let n = Math.min(n0, k === "U" ? h ? 5 : 4 : 10, P.length); n >= Math.min(3, P.length); n--) for (let e = f; e >= Math.min(f, 0.8); e -= 0.08) {
+    const mv = sord(P.slice(0, n)), q = mv.map((z) => ({ k: z, v: vl(z, e) })), w = xsec(q, R2, 0), g = R2 * n - 1;
+    for (let m = 5; m <= M; m += 5) {
+      const rs = (m * 60 - w) / g;
+      if (rs >= (m + 5 > M ? 12 : s > 2 ? M > 39 ? 40 : 26 : 18) && rs <= 60) return xstr(m, ...h || s ? ["p", { A: "all", B: "all", L: "glute+thigh+core", U: "up" }[k]] : k === "L" || k === "U" ? ["p", k === "L" ? "glute+thigh+core" : "up"] : ["u", "first"], mv, { ...Object.fromEntries(q.map((z) => [z.k, z.v])), rd: R2 });
+    }
+  }
+  return hmk(M, k === "U" ? "up" : "all", { no });
+};
+const xez = (m, no, nm, rot = 0) => {
+  const id = xmk(m, "u", "first", { no, rot });
+  if (!id || !nm) return id;
+  const z = SET(id);
+  return xstr(z.m, "p", "rn", z.mv, { ...Object.fromEntries(z.q.map((q) => [q.k, q.v])), rd: z.rd });
+};
+const stw = (id) => {
+  const z = SET(id);
+  return z.rd * z.q.reduce((s, q) => s + q.v / sbase(q.k), 0);
+}, stm = (s, M, no) => {
+  let o = 0, b = 0;
+  for (let i = 0; i <= s; i++) {
+    const w = stw(stx("A", i, 0, M, no));
+    if (w > b || !i || i === 2 && w > b - 0.01 || i === 4) {
+      o = i;
+      b = w;
+    }
+  }
+  return o;
+};
 const XC = {}, hd_ = (k) => MOVES[k].hold;
 function xset(id) {
   if (XC[id]) return XC[id];
@@ -153,13 +200,13 @@ function xset(id) {
     const q2 = mv.map((k) => ({ k, v: vs[k] || sbase(k) })), rs2 = 20;
     return XC[id] = { id, n: mv.length === 1 ? MOVES[mv[0]].n : xnm(by, g), g: "맞춤", m: Math.max(1, Math.round(xsec(q2, +g, rs2) / 60)), mv, rd: +g, rs: rs2, q: q2, x: 0, c: 1 };
   }
-  const f = sfit(m, mv, ...xmul(by, g)) || { rd: 2, rs: srs(m), q: mv.map((k) => ({ k, v: sbase(k) })) }, ed = Object.keys(vs).length;
+  const f = sfit(m, mv, ...xmul(by, g)) || { rd: 2, rs: srs(m), q: mv.map((k) => ({ k, v: sbase(k) })) }, ed = Object.keys(vs).length, rd = vs.rd || f.rd;
   let q = f.q, rs = f.rs, M = m;
   if (ed || S.hl) {
-    const g0 = f.rd * mv.length - 1, ws = (q2) => xsec(q2, f.rd, 0) - 4;
-    q = q.map((z) => ({ k: z.k, v: vs[z.k] || (S.hl ? Math.max(hd_(z.k) ? 15 : 4, Math.min(hd_(z.k) ? 60 : 30, z.v + S.hl * (hd_(z.k) ? 5 : 2))) : z.v) }));
+    const g0 = rd * mv.length - 1, ws = (q2) => xsec(q2, rd, 0) - 4;
+    q = q.map((z) => ({ k: z.k, v: vs[z.k] && !(vs.rd && S.hl) ? vs[z.k] : (z.v = vs[z.k] || z.v, S.hl ? Math.max(hd_(z.k) ? 15 : 4, Math.min(hd_(z.k) ? 60 : 30, z.v + S.hl * (hd_(z.k) ? 5 : 2))) : z.v) }));
     rs = Math.max(8, Math.min(75, Math.round((m * 60 - 4 - ws(q)) / Math.max(1, g0))));
-    const e = xsec(q, f.rd, rs) / 60;
+    const e = xsec(q, rd, rs) / 60;
     if (Math.abs(e - m) > 0.6) {
       if (!ed) {
         q = f.q;
@@ -167,13 +214,13 @@ function xset(id) {
       } else M = Math.max(1, Math.round(e));
     }
   }
-  return XC[id] = { id, n: xnm(by, g), g: "맞춤", m: M, mv, rd: f.rd, rs, q, x: 1 };
+  return XC[id] = { id, n: xnm(by, g), g: "맞춤", m: M, mv, rd, rs, q, x: 1 };
 }
 const xsec = (q, rd, rs) => 4 + rd * q.reduce((s, z) => s + wsec(z.k, z.v) * (MOVES[z.k].side ? 2 : 1) + rs + (MOVES[z.k].side ? 6 : 0), 0) - rs;
 const hfk = (id) => {
   if (!/^x\d/.test(id)) return id;
   const z = xpar(id);
-  return z.by + "." + z.g + (z.by !== "c" && xmk(z.m, z.by, z.g) === id ? "" : "~" + id.split("~")[1]);
+  return z.by + "." + z.g + (z.by !== "c" && [xmk(z.m, z.by, z.g), xpl(z.m, z.by, z.g)].includes(id) ? "" : "~" + id.split("~")[1]);
 }, hfi = (k, m) => {
   if (!/^[puvc]\./.test(k)) return k;
   const z = xpar("x" + m + "." + k);
@@ -181,8 +228,8 @@ const hfk = (id) => {
     const id = "x" + m + "." + k;
     return "x" + SET(id).m + "." + k;
   }
-  return z.mv.length && sfit(m, z.mv, ...xmul(z.by, z.g)) ? "x" + m + "." + k : xmk(m, z.by, z.g);
-}, xre = (id, m) => hfi(hfk(id), m);
+  return z.mv.length && sfit(m, z.mv, ...xmul(z.by, z.g)) ? "x" + m + "." + k : xpl(m, z.by, z.g);
+}, xre = (id, m) => hfi(hfk(/\.rd:/.test(id) ? id.replace(/\.rd:\d+|:\d+/g, "") : id), m);
 if (!S.hfav) S.hfav = [];
 const hstar = (id, s = 22) => {
   const on = S.hfav.includes(hfk(id));
@@ -202,9 +249,12 @@ if (!XS.p) XS.p = [];
 if (!XS.rd) XS.rd = 2;
 if (!XS.r) XS.r = "all";
 const HG = [["rn", "러너에게 좋은 것"], ["all", "전신"], ["glute", "엉덩이"], ["thigh", "허벅지"], ["calf", "종아리"], ["core", "몸통"], ["up", "상체"]], BD = { s: -1, rot: 0, id: "", mx: 60, k: "" };
-const tmrw = () => (Plan.d[iso(dadd(T0, 1))] || []).find((x) => x.k === "run" && (isHd(x) || x.lg)), yst = () => (Plan.d[iso(dadd(T0, -1))] || []).filter((x) => x.k === "str" && x.done).flatMap((x) => x.mv || SET(x.id).mv), bno = () => PR.on ? hno(PR) : [];
+const tmrw = () => (Plan.d[iso(dadd(T0, 1))] || []).find((x) => x.k === "run" && (isHd(x) || x.lg)), yst = () => (Plan.d[iso(dadd(T0, -1))] || []).filter((x) => x.k === "str" && x.done).flatMap((x) => x.mv || SET(x.id).mv), bno = () => PR.on ? hno(PR) : [], sdn = () => Object.values(Plan.d).reduce((n, L) => n + L.filter((x) => x.k === "str" && x.done).length, 0), hez = () => sdn() < 4 ? ["lunge", "sldl", "slbr", "calfb"] : [], xpl = (m, by, g, o = {}) => {
+  const z = hez(), n = o.no || [];
+  return z.length && (xmk(m, by, g, { ...o, no: [...n, ...z] }) || xmk(m, by, g, { ...o, no: [...n, "lunge", "sldl"] })) || xmk(m, by, g, o);
+};
 const hrun = (m, g = "rn", rot = 0) => {
-  const ev = g === "rn" && tmrw(), id = g === "rn" && newb() && xmk(f5(m), "u", "first", { no: bno(), rot }) || hmk(m, ev ? "up+core" : g, { no: bno(), late: g === "rn" ? yst() : [], rot });
+  const ev = g === "rn" && tmrw(), id = g === "rn" && (newb() || !sdn()) && xez(f5(m), bno(), sdn(), rot) || hmk(m, ev ? "up+core" : g, { no: [...bno(), ...hez()], late: g === "rn" ? yst() : [], rot });
   return { id, n: SET(id).n };
 };
 const bwhy = () => {
@@ -672,8 +722,9 @@ A.swm = (i) => {
 };
 A.swp = (i, k) => {
   const p = cur().p, b = p.id, s = p.s, z = xpar(p.id), mv = z.mv.slice();
+  if (z.vs.rd) delete z.vs[mv[i]];
   mv[i] = k;
-  p.id = xstr(z.m, z.by, z.g, mv);
+  p.id = xstr(z.m, z.by, z.g, mv, z.vs.rd ? z.vs : {});
   p.s = +i;
   closeSheet();
   sup();

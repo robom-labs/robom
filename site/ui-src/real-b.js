@@ -64,6 +64,14 @@ const pull = () => {
  */
 BX.mi = () => null;
 const tag = BX.tag = () => {
+  // 대회 날은 대회 이름과 거리로: 앞 판에서 저장한 것도, 저장하며 글자가 바뀐 것(& 따위)도(누르면 그 대회가 열리게).
+  if (PR.on && PR.race) {
+    const n = REAL.qt(PR.race.n).replace(/[<>`|\\]/g, "");
+    if (PR.race.n !== n) PR.race.n = n;
+    for (const x of Plan.d[PR.race.d] || []) if (x.rc && x.src === "p" && !x.done) { x.n = n; x.rl ||= rdl(PR.dist); }
+  }
+  // 이따가(lt)는 오늘 것에만.
+  for (const k in Plan.d) if (k !== TODAY) for (const x of Plan.d[k]) delete x.lt;
   for (const x of items()) {
     if (!/^j-/.test(x.u)) continue;
     const i = BX.mi(x.u.slice(2)), cx = /^취소됨/.test(x.n);

@@ -59,6 +59,24 @@ test("밀려난 것, 옮기기 전 자리, 정모 시각도 저장에 남고 망
   for (const bad of [null, 3, {}, { k: 1, y: out }, { k: DAY, y: { ...out, m: 0 } }, { k: DAY, y: { u: "u9" } }]) assert.equal(again((box) => { box.ev = bad; }).ev, undefined, JSON.stringify(bad));
 });
 
+test("대회 날의 거리, 헬스 묶음, 이따가, 정모 시각은 저장과 기기 합치기를 거쳐도 남음", () => {
+  const long = "x40.p.all~squat:14.lunge:12.calfb:16.sldl:10.slbr:12.pushup:10.sideplank:30.superm:14.bandw:20.goodm:14.rd:4";
+  const mine = { [DAY]: [run("r1", 60, { src: "p", rc: 1, must: 1, rl: "10km", n: "봄 달리기" }), { ...run("s1", 40, { src: "p", sid: long, lt: 1 }), k: "str", id: long, n: "온몸 헬스" }, run("j-1", 50, { src: "j", jt: "20:00" })] };
+  const mark = (days) => Object.fromEntries(ui(days)[DAY].map((x) => [x.u, [x.id, x.rl, x.sid, x.lt, x.jt, x.rc]]));
+  const want = { r1: ["이지런", "10km", undefined, undefined, undefined, 1], s1: [long, undefined, long, 1, undefined, undefined], "j-1": ["이지런", undefined, undefined, undefined, "20:00", undefined] };
+  const a = P.writeUi(empty(), mine, env, NOW), text = (days) => JSON.stringify({ v: 1, lines: days.lines, gone: days.gone });
+  assert.deepEqual(mark(read(text(a))), want);
+  // 다른 기기가 같은 날 다른 훈련을 더해도
+  const now = ui(a), b = P.writeUi(read(text(a)), { [DAY]: [...now[DAY], run("u9", 20)] }, env, NOW + 1000, P.firstOf(now));
+  now[DAY][0].m = 65;
+  const c = P.writeUi(a, now, env, NOW + 2000);
+  const both = Days.mergeLines(c, b);
+  const got = mark(both);
+  delete got.u9;
+  assert.deepEqual(got, want);
+  assert.equal(ui(both)[DAY].length, 4);
+});
+
 test("밀려나 지워진 훈련은 같은 이름으로 되살아나 저장에 남음", () => {
   const first = P.writeUi(empty(), { [DAY]: [run("u1")], "2026-12-27": [run("u2", 45)] }, env, NOW);
   const now = ui(first), gone = { ...now, "2026-12-27": [] };

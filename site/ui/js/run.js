@@ -7,6 +7,7 @@ const LT = { hi: ["shoulders"], a1: [], a2: ["back", "core"], a3: ["chest"], a4:
 const VL = { "m1": ["자, 어깨 한번 툭 떨어뜨리고. 좋아요, 지금 그 리듬이에요. 시선은 이십 미터 앞, 거기만 봐요.", "허리 펴고, 턱 살짝 당기고. 좋아요, 그대로.", "숨은 두 번 들이쉬고, 두 번 뱉고. 하나 둘, 하나 둘.", "팔은 앞으로 말고 뒤로 치는 거예요. 툭, 툭.", "힘든 거 정상이에요. 지금부터 느는 거예요."], "f2": ["와, 벌써 삼 킬로미터예요! 저 앞에 가로등 보이죠? 거기까지만 살짝 올려 볼게요. 가요!", "우리 어깨 한번 돌리고 가요. 와, 훨씬 낫죠?", "입으로 후 하고 길게 뱉어 봐요. 오, 좋아요!", "지금 발소리 엄청 가벼워요. 이대로만 가요.", "여기서 멈추면 아깝잖아요. 저 나무까지만요!"], "m5": ["고개 들어. 허리 세워. 누가 벌써 걸으래. 백 미터만 더 가. 지금 가.", "허리 세워. 구부정하면 숨이 안 들어가.", "뱉어. 끝까지 뱉어. 그래야 들어온다.", "발 끌지 마. 땅을 짧게 치고 떼.", "힘들어? 다들 힘들어. 한 발 더."], "f3": ["많이 힘들죠. 알아요. 근데 여기까지 온 것도 당신이에요. 한 걸음만, 그다음에 또 한 걸음.", "고개만 살짝 들어 볼까요. 하늘이 조금 보이죠.", "숨이 가쁘면 잠깐 늦춰도 돼요. 괜찮아요.", "손에 힘이 들어갔네요. 달걀 쥐듯이 살살.", "오늘 여기 나온 것만으로 이미 잘한 거예요."], "m4": ["오 킬로미터를 지났습니다! 이십육 분 사십 초, 어제보다 빠릅니다. 자, 이제 다리를 건넙니다.", "자, 어깨가 내려갑니다. 자세가 살아납니다.", "호흡이 안정적입니다. 두 번 들이쉬고, 두 번 내쉽니다.", "보폭이 짧아졌습니다. 아주 영리한 선택입니다.", "마지막 고비입니다. 그런데 멈추지 않습니다!"], "f1": ["골반이 뒤로 빠졌어요. 배꼽을 살짝 앞으로 민다고 생각해 보세요. 네, 훨씬 가벼워졌죠.", "발이 몸보다 앞에 떨어지고 있어요. 조금만 더 아래로 내려 보세요.", "코로 들이쉬고 입으로 길게. 배가 먼저 움직이면 맞아요.", "무릎이 안쪽으로 모이지 않게, 두 번째 발가락 쪽으로요.", "종아리가 당기면 보폭을 줄여 보세요. 금방 풀려요."], "m6": ["천천히 가도 괜찮아요. 오늘은 기록 말고, 발소리만 한번 들어 볼까요. 툭, 툭, 툭.", "어깨에 얹어 둔 하루를, 여기 내려놓고 가요.", "숨소리가 고르네요. 밤공기가 도와주나 봐요.", "발끝 말고, 발 전체로 가만히 디뎌 봐요.", "생각이 많으면 그냥 두세요. 달리다 보면 흩어져요."], "f4": ["음, 어깨가 귀까지 올라갔네요. 내려요. 뛰는 건 다린데 왜 어깨가 고생해요.", "턱 들지 마요. 숨길 막혀요.", "후, 길게. 네, 그렇게요.", "쿵쿵 소리 나죠. 살살 내려놔요.", "포기는 나중에 해요. 지금은 뛰어요."] };
 const VT = ["hi", "a2", "a3", "a5", "b2"], vsay = (L) => S.coach === "g" ? ["g_" + L, LN[L], L] : ((i) => [i ? `v_${S.coach}_${i}` : `v_${S.coach}`, VL[S.coach][i], VT[i]])(Run.li < 2 ? 0 : (Run.li - 2) % 4 + 1);
 const vo = () => VO.find((x) => x.k === S.coach) || VO[0];
+const wlk = (s) => /걷기|걸어|쉬기/.test(s.n || ""), pcw = (s) => wlk(s) ? [690, 720] : pc(s.c);
 const Run = { cho: null, pick(k) {
   const it = lft().find((x) => x.k === "run");
   if (k === "today" && it) return { n: it.id, m: it.m };
@@ -23,7 +24,7 @@ const Run = { cho: null, pick(k) {
   this.T = this.sg.reduce((x, s) => x + s.m, 0) * 60;
   {
     const X = LIB.find((x) => x.n === o.n);
-    this.kz = X && X.km ? this.sg.reduce((q, s) => q + s.m * 60 / pc(s.c)[0], 0) / X.km : 1;
+    this.kz = X && X.km ? this.sg.reduce((q, s) => q + s.m * 60 / pcw(s)[0], 0) / X.km : 1;
   }
   this.e = 0;
   this.km = 0;
@@ -59,15 +60,58 @@ const HM = { left: () => lft(), done: () => dne(), time() {
   PR.dl = JSON.parse(z.dl);
   Object.assign(WC, z.wc);
   S.wcb = z.wc;
-  const less = t < z.tot, say = less ? squeeze(t) : "";
+  const less = t < z.tot, K0 = less ? lft().filter((x) => x.k === "run" && x.src === "p" && (x.must || isHd(x))).map((x) => ({ ...x })) : [];
+  let say = less ? squeeze(t) : "";
   z.t = t;
+  z.kp = z.or = null;
+  const g = K0.find((k) => {
+    const y = lft().find((x) => x.u === k.u);
+    return y && y.id !== k.id;
+  });
+  if (g && isHd(lft().find((x) => x.u === g.u))) lft().find((x) => x.u === g.u).hd = 1;
+  else if (g) {
+    const y = lft().find((x) => x.u === g.u);
+    delete y.must;
+    delete y.lg;
+    y.hd = 1;
+    z.or = g;
+    z.base = JSON.stringify([Plan.d, PR.dl || {}]);
+    say = HM.keep("m") || say;
+  }
   Plan.save();
   z.sig = hsig();
   return { all: htot(), less, say };
 }, unfit() {
   const z = HB.sn;
   return z && z.sig === hsig() ? HM.fit(z.tot) : null;
-}, was: (x) => hold_(x), move(u, i = 0) {
+}, keep(k) {
+  const z = HB.sn;
+  if (!z || !z.or) return "";
+  const [d, l] = JSON.parse(z.base);
+  Plan.d = d;
+  PR.dl = l;
+  const x = { ...z.or, u: z.or.u + "k" };
+  delete x.lt;
+  let say = "";
+  if (k !== "x") Plan.d[TODAY].push(x);
+  const to = k === "m" ? HM.safe(x) : null;
+  if (k === "m" && !to) k = "l";
+  if (k === "l") {
+    x.lt = 1;
+    x.hd = 1;
+    say = `${x.n} 이따가`;
+  } else if (k === "m") say = mvto(x.u, to).say;
+  else {
+    const f = lft().find((y) => y.u === z.or.u);
+    hand({ ...z.or }, TODAY, null);
+    say = `${x.n} 건너뜀`;
+  }
+  z.kp = k;
+  z.to = to || z.to || null;
+  Plan.save();
+  z.sig = hsig();
+  return say;
+}, safe: () => null, was: (x) => hold_(x), move(u, i = 0) {
   const f = Plan.find(u);
   if (!f || f[0] !== TODAY) return;
   const D = dne(), L = lft().filter((x) => x.u !== u);
@@ -499,7 +543,7 @@ function live() {
   const o = $("#lv");
   if (!o) return Run.quiet();
   if (Run.cd > 0) {
-    o.innerHTML = `<button class="ib" aria-label="뒤로" style="position:absolute;left:6px;top:calc(var(--tp) - 4px);z-index:2" ${a("back")}>${ic("back", 24)}</button><div style="flex:1;display:grid;place-items:center;background:var(--hero)"><div style="text-align:center"><span class="n" style="font-size:240px;color:var(--act)">${Run.cd}</span><div class="b s20" style="margin-top:10px">${Run.ln}</div></div></div>`;
+    o.innerHTML = `<button class="ib" aria-label="뒤로" style="position:absolute;left:6px;top:calc(var(--tp) - 4px);z-index:2" ${a("back")}>${ic("back", 24)}</button><div class="cd3" style="position:absolute;inset:0;display:grid;place-items:center;background:var(--hero)"><div style="text-align:center"><span class="n" style="font-size:240px;color:var(--act)">${Run.cd}</span><div class="b s20" style="margin-top:10px">${Run.ln}</div></div></div>`;
     return;
   }
   const e = Run.e, at = Math.min(0.9999, e / Run.T);
@@ -508,7 +552,7 @@ function live() {
     if (b + Run.sg[i].m * 60 > e) break;
     b += Run.sg[i].m * 60;
   }
-  const s = Run.sg[i], nx = Run.sg[i + 1], lf = b + s.m * 60 - e, tg = pc(s.c).map((v2) => v2 * Run.kz), pa = tg[0] + 6 * Math.sin(e / 17), L0 = Run.line || "hi", [, LT_, L] = vsay(L0), v = vo();
+  const s = Run.sg[i], nx = Run.sg[i + 1], lf = b + s.m * 60 - e, tg = pcw(s).map((v2) => v2 * Run.kz), pa = tg[0] + 6 * Math.sin(e / 17), L0 = Run.line || "hi", [, LT_, L] = vsay(L0), v = vo();
   o.innerHTML = `<div class="row p" style="height:44px;gap:8px;padding-left:6px"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><span class="row s14 b f1" style="gap:6px;color:var(--ok)">${Run.ind ? `<span style="color:var(--mut)">실내</span>` : `<i style="width:9px;height:9px;border-radius:5px;background:currentColor"></i><span class="nw" style="color:var(--mut)">GPS${COURSES[Run.o.crs] ? " " + COURSES[Run.o.crs].n : ""}</span>`}</span>${Run.ind ? "" : `<button class="ib" aria-label="지도" style="${Run.map ? "background:var(--btn);color:var(--onbtn)" : ""}" ${a("rmap")}>${ic("map")}</button>`}</div>
 <div style="display:grid;place-items:center;margin-top:12px">${trk(352, Run.sg, at, `<span class="n" style="font-size:${e >= 3600 ? 66 : 84}px">${mmss(e)}</span>`, { th: 22 })}</div>
 <div class="p" style="text-align:center;margin-top:16px"><div class="d d28" style="color:${s.c === "f" || s.c === "t" ? "var(--act)" : "inherit"}">${s.n}${Run.o.free ? "" : ` <span class="n" style="font-size:34px">${Run.o.g && Run.o.g[1] ? Math.max(0, Run.o.g[1] - Run.km).toFixed(2) + "km" : mmss(lf)}</span>`}</div><p class="mut b" style="margin-top:2px;min-height:23px">${nx && !Run.o.free ? `다음은 ${nx.n}` : ""}</p></div>
@@ -613,7 +657,7 @@ Mn.live = () => {
       if (b + x.m * 60 > Run.e) break;
       b += x.m * 60;
     }
-    Run.km += d * Run.sp / pc(s.c)[0] / Run.kz;
+    Run.km += d * Run.sp / pcw(s)[0] / Run.kz;
     Run.lt += d;
     if (Run.e >= Run.T && !Run.o.free) return A.rend();
     if (!Snd.cur && Run.lt > (S.talk === 2 ? 9 : 24) && !PD) speak();

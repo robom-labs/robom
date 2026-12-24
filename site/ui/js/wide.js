@@ -525,7 +525,7 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
     const p = PS.p, DY = same(p) ? Array.from({ length: wkgo(p) }, (_, i) => real(i)) : dry(p), no = !p.race && p.aim === "race", n = wkgo(p), G = big(p), cn = PR.on && psm(p);
     if (no) return '<b class="mut wno">대회 선택</b>';
     const h = hon(p);
-    return `<div class="wnh"><div><h2 class="ypt"><b>${p.weeks}주</b> ${ptt(p)}</h2>${p.race ? `<p class="b">${esc(p.race.n)}, ${md(pd(p.race.d))}</p>` : ""}${h ? `<p class="b">${h.t}</p>` : ""}</div><span class="f1"></span>${cn ? `<button class="wb" ${a("pgo", "")}><span>1주부터 새로</span></button>` : ""}<button class="wb go" ${a("pgo", cn ? "1" : "")}><span>${cn ? "이어서 저장" : "계획 저장"}</span></button></div>
+    return `<div class="wnh"><div><h2 class="ypt"><b>${p.weeks}주</b> ${ptt(p)}</h2>${p.race ? `<p class="b">${esc(p.race.n)}, ${md(pd(p.race.d))}</p>` : ""}${h ? `<p class="b">${h.t}</p>` : ""}</div><span class="f1"></span>${cn ? `<button class="wb" ${a("pgsv", "")}><span>1주부터 새로</span></button>` : ""}<button class="wb go" ${a("pgsv", cn ? "1" : "")}><span>${cn ? "이어서 저장" : "계획 저장"}</span></button></div>
 <div class="wnl"><div class="wnr hd"><b></b>${[...wk7].map((d) => `<b>${d}</b>`).join("")}<b></b></div>${Array.from({ length: n }, (_, i) => {
       const w = DY[i] || { S: [] }, g = w.gone || 0, t = w.S.filter((x) => x.k === "run").reduce((s, x) => s + x.m, 0), ph = i === 0 || G[i].name !== G[i - 1].name;
       return `${ph ? `<h3>${G[i].name}</h3>` : ""}<div class="wnr"><b class="n">${i + 1}</b>${D0.map((d) => {

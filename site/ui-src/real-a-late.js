@@ -146,7 +146,7 @@ async function rload() {
   try {
     const r = await fetch(UID.races);
     if (!r.ok) throw new Error(String(r.status));
-    RACES.splice(0, 1e9, ...(await r.json()).map((x) => ({ id: x.i, n: x.n, s: x.s, c: x.c, v: x.v || "", k: x.k, d: x.d, t: x.t || "", o: x.o, e: x.e, f: x.f || {}, url: x.u, off: x.w, tt: x.tt, at: x.p, px: x.px })));
+    RACES.splice(0, 1e9, ...(await r.json()).map((x) => ({ id: x.i, n: REAL.qt(x.n), s: x.s, c: x.c, v: x.v || "", k: x.k, d: x.d, t: x.t || "", o: x.o, e: x.e, f: x.f || {}, url: x.u, off: x.w, tt: x.tt, at: x.p, px: x.px })));
     RCS.s = "ok";
     const ids = RB.raceAlerts.read(), had = new Set([...S.races, ...(S.rn || [])]);
     S.races = S.races.filter((n) => RACES.some((x) => x.n === n));
