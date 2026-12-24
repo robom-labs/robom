@@ -1,0 +1,82 @@
+(() => {
+  const nm = (k, id) => k === "str" ? SET(id).n : id, sub = (k, id, m) => k === "str" ? `${SET(id).mv.length}가지 동작` : EZ.plain(lib(id), m), ty = (k, id) => k === "str" ? "s" : lib(id).g;
+  let W = {};
+  const line = (ic_, b, s, f, c = "") => `<button class="wn ${c}" ${f}><span class="zsi">${ic(ic_, 22, ic_ === "play" ? 1 : 0)}</span><span class="f1"><b>${b}</b></span></button>`;
+  function when(k, id, m, rd) {
+    W = { k, id, m: +m, rd: rd ? +rd : void 0 };
+    const y = tfind(k, id), n = lft().length;
+    sheet(`<div class="p" id="wn"><div class="row" style="gap:12px;margin-bottom:8px">${EZ.til(ty(k, id), 48)}<span class="f1"><b class="s20" style="display:block">${nm(k, id)} ${hm(+m)}</b></span></div>
+${y ? line("play", "시작", "", a("wn", "n"), "go") : ""}
+${y ? line("x", "빼기", "", a("wn", "x")) : line("check", "오늘", "", a("wn", "t"))}
+<p class="wnp">${ic("cal", 20)}<b>다른 날</b></p><div class="dy7">${D7().slice(1).map((d) => dayc(d, false, "wnd")).join("")}</div></div>`);
+  }
+  A.tadd = (k, id, m) => when(k, id, m);
+  A.wnd = (d) => {
+    const x = dput(d, dnew(W.k, W.id, W.m, W.rd));
+    closeSheet();
+    dref();
+    toast(`${dnm(d)}에 담음`, dun(() => dcut(x.u)), ["달력", () => {
+      while (stack.length > 1) back();
+      TS.cd = d;
+      tabgo("train", "train", { t: "cal" });
+    }]);
+  };
+  A.wn = (q) => {
+    const { k, id, m, rd } = W;
+    closeSheet();
+    if (q === "n") {
+      const y = tfind(k, id);
+      if (y) return A.pg17go(y.u);
+      return k === "str" ? (QU.fr = 1, sgo({ id, m, rd })) : A.begin(id, m);
+    }
+    if (q === "x") {
+      const y = tfind(k, id);
+      if (y) {
+        A.del(y.u);
+        if ($("#bld") || $("#rlist")) re();
+      }
+      return;
+    }
+    const x = dput(TODAY, dnew(k, id, m, rd)), D = Plan.d[TODAY];
+    D.splice(D.indexOf(x), 1);
+    D.push(x);
+    Plan.save();
+    dref();
+    if ($("#bld") || $("#rlist")) re();
+    dsay(x);
+  };
+  function tip() {
+    if (S.tip20 || !$("#bar .st")) return;
+    S.tip20 = 1;
+    save();
+    const e = document.createElement("div");
+    e.id = "t20";
+    e.innerHTML = "<b>담은 것은 여기서 시작해요</b>";
+    $("#app").append(e);
+    setTimeout(() => e.remove(), 5200);
+  }
+  A.bput = () => {
+    const id = BD.id, y = tfind("str", id);
+    if (y && y.id !== id) {
+      A.tset(y.u, id, SET(id).m);
+      re();
+      return;
+    }
+    when("str", id, SET(id).m);
+  };
+  const wk = [["월", "편하게", "e"], ["수", "빠르게", "f"], ["금", "헬스", "s"], ["일", "오래", "l"]];
+  const way = (c, i, b, s, f, x = "") => `<button class="wy" style="--c:var(--${c})" ${f}><span class="row" style="gap:13px">${`<span class="ztl" style="width:52px;height:52px">${ic(i, 28)}</span>`}<span class="f1"><b>${b}</b></span>${ic("right", 20)}</span></button>`;
+  const o = R.train;
+  R.train = (p) => {
+    const h = o(p);
+    if (TS.t !== "prog") return h;
+    if (PR.on) {
+      if (pover()) return h;
+      return h.replace("<!--more-->", !lft().length ? "" : `<div class="wm"><button class="chip" ${a("g17x")}>${ic("plus", 18)}더 하기</button></div>`);
+    }
+    const i = h.indexOf('<div class="yhr0">');
+    if (i < 0) return h;
+    return `${h.slice(0, i)}<div class="yhr0"><h1 class="ypt" style="margin-top:6px"><b>운동</b></h1></div></div><div class="ypg zpg">${lft().length || dne().length ? EZ.today() + '<div style="height:14px"></div>' : ""}${way("e", "shoe", "러닝", "", a("tt", "run"))}${way("s", "gym", "헬스", "", a("tt", "str"))}${way("f", "flag", PS.dr ? "목표 이어서" : "목표", "", a("newp"))}</div>`;
+  };
+  window.WAY = { when, way };
+})();

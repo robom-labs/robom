@@ -1,0 +1,42 @@
+{
+ "css": [
+  "css/app.css",
+  "css/today.css",
+  "css/train.css",
+  "css/c17.css",
+  "css/c19.css",
+  "css/c21.css",
+  "css/wide.css"
+ ],
+ "js": [
+  "moves",
+  "data",
+  "outfit",
+  "mvs",
+  "mvp",
+  "ui",
+  "looks",
+  "look",
+  "today",
+  "sky",
+  "train",
+  "more",
+  "bodyfig",
+  "strength",
+  "run",
+  "warm",
+  "explore",
+  "meet",
+  "me",
+  "go17",
+  "pg17",
+  "tr17",
+  "ez19",
+  "ln20",
+  "ez23",
+  "tb21",
+  "nav",
+  "wide",
+  "wide2"
+ ]
+}

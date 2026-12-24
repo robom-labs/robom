@@ -1,0 +1,114 @@
+// 시안 → 진짜 화면으로 옮길 때 바꾸는 표(scripts/build-ui.mjs --from 이 쓴다). 시안이 바뀌어도 이 표만으로 다시 옮겨진다.
+// site/ui/ 는 이 표가 만든 결과라 손으로 고치지 않는다. 화면 동작을 바꾸려면 ui-src/real-*.js 에서 덮어쓴다.
+//   init  맨 위 const/let 이름의 처음 값을 바꾼다(보기 자료를 비울 때)
+//   fn    맨 위 function 이름의 몸을 바꾼다
+//   let   맨 위 const 묶음을 let 으로(진짜 자료가 와서 값이 바뀌는 것)
+//   drop  맨 위 A.이름 = … / R.이름 = … 문장을 뺀다(뒤 파일이 다시 정하는 옛것 · 진짜용이 새로 정하는 것)
+//   text  글자를 그대로 바꾼다(없으면 멈춘다)
+//   cut   맨 위 문장 가운데 이 글자로 시작하는 것을 뺀다(deep: 안쪽 문장까지 찾는다)
+
+/** 옮기지 않는 파일: 목록 화면, 3D 몸 덩어리, 묶음 소리(소리는 mp3 하나씩 쓸 때 받는다). */
+export const SKIP_JS = new Set(["list", "bodymesh", "snd"]);
+/** 3D 무대는 쓰지 않고(동작은 사진), 여기서 동작 이름 · 시간만 뽑아 moves.js 하나로 만든다. */
+export const MOVE_JS = ["body", "moves3d", "moves_stand", "moves_str"];
+export const STAGE_JS = "stage";
+
+/** 모든 js 에. 저장 이름은 사이트 규칙(robom:…:v1)으로. */
+export const EVERY = [
+  ["robom:draft8", "robom:ui:v1"],
+  ["robom:r1", "robom:ui-retry"],
+  // 고른 코스 없이 뛸 때: 보기 코스 대신 "코스 없음"
+  [/COURSES\.find\(\((\w+)\) => \1\.n\.startsWith\("망원한강"\)\) \|\| COURSES\[2\]/g, "NOCRS()"],
+  [/ \|\| COURSES\[2\]/g, " || null"],
+];
+
+export const SWAPS = [
+  // ── 자료: 대회와 코스는 실행할 때 진짜 자료로 채운다(real-a.js)
+  { op: "assign", file: "data", name: "RACES", to: "[]" },
+  { op: "assign", file: "data", name: "COURSES", to: "[]" },
+  // ── 날짜와 시각: 한국 시간
+  { op: "let", file: "ui", name: "T0" },
+  { op: "init", file: "ui", name: "T0", to: "kstDay()" },
+  { op: "init", file: "ui", name: "SIDE", to: "[]" },
+  { op: "fn", file: "ui", name: "side", to: "{}" },
+  { op: "drop", file: "ui", name: "A.side" },
+  { op: "init", file: "ui", name: "start", to: "()=>{}" },
+  { op: "init", file: "ui", name: "ME", to: "{n:'나',c:'#c4412b'}" },
+  // ── 날씨: 34시간 보기 날씨를 빼고 진짜 예보로 채운다
+  { op: "init", file: "today", name: "W", to: "[]" },
+  { op: "init", file: "today", name: "HEAD", to: "{}" },
+  { op: "init", file: "today", name: "WE", to: "{h:kstHour(),m:{t:3,w:2,mm:0,sn:0,H:12,pm:null,pf:null,se:'겨울'}}" },
+  { op: "init", file: "today", name: "place", to: "()=>S.place||'동네'" },
+  { op: "drop", file: "today", name: "R.today" },
+  { op: "drop", file: "today", name: "Mn.today" },
+  { op: "drop", file: "today", name: "A.day" },
+  { op: "drop", file: "today", name: "A.days" },
+  { op: "drop", file: "today", name: "A.rnow" },
+  { op: "drop", file: "today", name: "A.place" },
+  { op: "drop", file: "today", name: "A.setp" },
+  { op: "drop", file: "today", name: "A.here" },
+  { op: "fn", file: "today", name: "plist", to: "{}" },
+  { op: "init", file: "today", name: "loadD", to: "async()=>null" },
+  { op: "init", file: "sky", name: "SKW0", to: "[]" },
+  { op: "init", file: "sky", name: "SK", to: "{h:kstHour(),n0:kstHour(),sc:'',hint:0}" },
+  { op: "fn", file: "sky", name: "wsc", to: "{}" },
+  { op: "init", file: "sky", name: "D10", to: "[]" },
+  { op: "init", file: "train", name: "CK", to: "{d:T0.getDay(),h:kstHour()}" },
+  // ── 계획: 보기 프로그램과 보기 지난 날을 빼고, 처음 온 사람은 아무 계획도 없이
+  { op: "init", file: "train", name: "PRD", to: '{aim:"time",lvl:1,dist:10,now:0,goal:0,weeks:8,days:3,long:0,str:2,sm:15,at:"pm",kind:"both",fin:0,race:null,rd:null,hurt:[],nd:10,tm:[60,0,60,0,60,0,100],start:TODAY,on:false,rw:5,wa:5}' },
+  { op: "text", file: "train", from: "this.sample();", to: "" },
+  // ── 지도와 코스
+  { op: "let", file: "explore", name: "HERE" },
+  { op: "init", file: "explore", name: "HERE", to: "[37.5663,126.978]" },
+  { op: "init", file: "explore", name: "RXY", to: "[]" },
+  { op: "cut", file: "explore", starts: "setTimeout(() => cload(\"near\")" },
+  // ── 보기 사람 · 기록 · 정모 · 톡 · 글: 하나도 옮기지 않는다(진짜는 real-b.js 가 채운다)
+  { op: "init", file: "meet", name: "JM", to: "[]" },
+  { op: "init", file: "meet", name: "TKR", to: "[]" },
+  { op: "init", file: "meet", name: "MS", to: "{}" },
+  { op: "init", file: "meet", name: "FD", to: "[]" },
+  { op: "init", file: "meet", name: "MYF", to: "[]" },
+  { op: "init", file: "meet", name: "PP", to: "[]" },
+  { op: "init", file: "meet", name: "VT0", to: "{q:'',o:[]}" },
+  { op: "init", file: "meet", name: "JP", to: "[]" },
+  { op: "init", file: "me", name: "RC", to: "[]" },
+  { op: "text", file: "meet", from: '{ p: q || "망원한강공원", at: c && !c.far ? c.p[0].slice() : j ? j.slice(1) : [37.5552, 126.8953]', to: '{ p: q || "", at: c ? c.p[0].slice() : j ? j.slice(1) : HERE.slice()' },
+  { op: "text", file: "meet", from: 'cph("여의도공원")', to: '""' },
+  { op: "text", file: "meet", from: '|| {}).ph || "img/c2.webp"', to: '|| {}).ph || "img/runner.webp"' },
+  { op: "text", file: "wide2", from: "|| [0, 37.5552, 126.8953]).slice(1)", to: "|| [0, ...HERE]).slice(1)" },
+  // 기록: 날짜는 x[5].dt("2026-01-03"), 없던 값(구간 · 달마다 · 최고 기록)은 지어내지 않는다
+  { op: "text", file: "me", from: 'rcd = (x) => x[0] === T0.getDate() ? "오늘" : `12월 ${x[0]}일`', to: 'rcd = (x) => iso(recDay(x)) === TODAY ? "오늘" : md(recDay(x))' },
+  { op: "text", file: "me", from: 'c ? c.n : "망원한강공원"', to: 'c ? c.n : "달리기"' },
+  { op: "text", file: "me", from: "{ ind, ci: c ? c.i : null", to: "{ ind, dt: TODAY, ci: c ? c.i : null" },
+  { op: "text", file: "me", from: "12월에 ${RC.length}번", to: "${RC.length}번" },
+  { op: "text", file: "me", from: "new Date(2026, 11, x[0])", to: "recDay(x)" },
+  { op: "text", file: "me", from: "sh: 1,", to: "sh: 0," },
+  { op: "text", file: "me", from: "Array.from({ length: Math.floor(x[2]) }, (_, j) => p * (1 + 0.045 * Math.sin(j * 1.7 + i) + 0.02 * Math.cos(j * 2.9) - 0.012 * (j / (x[2] || 1))))", to: "[]" },
+  { op: "init", file: "wide2", name: "YR", deep: true, to: "() => Array.from({ length: 12 }, (_, m) => Math.round(RC.reduce((q, x) => { const d = recDay(x); return d.getMonth() === m && d.getFullYear() === T0.getFullYear() ? q + x[2] : q; }, 0)))" },
+  { op: "text", file: "wide2", from: "mx = Math.max(...Y)", to: "mx = Math.max(1, ...Y), M0 = T0.getMonth()" },
+  { op: "text", file: "wide2", from: '<b>12월</b><span class="n">${Y[11]}</span>', to: '<b>${M0 + 1}월</b><span class="n">${Y[M0]}</span>' },
+  { op: "text", file: "wide2", from: 'i === 11 ? "on"', to: 'i === M0 ? "on"' },
+  { op: "text", file: "wide2", from: '<h2 class="h2">최고 기록</h2><div class="wmb">${[["5km", "19:42"], ["10km", PR.now && PR.dist === 10 ? mmss(PR.now) : "41:00"], ["하프", "1:31:20"], ["풀코스", "3:18:05"]].map(([n, v]) => `<div><b>${n}</b><span class="n">${v}</span></div>`).join("")}</div>', to: '${((B) => B.length ? `<h2 class="h2">최고 기록</h2><div class="wmb">${B.map(([n, v]) => `<div><b>${n}</b><span class="n">${v}</span></div>`).join("")}</div>` : "")(bestRec())}' },
+  { op: "text", file: "me", from: 'toast("시안이라 여기까지만 보여요")', to: "PAGE(n)" },
+  { op: "text", file: "me", from: 'toast("시안이라 실제로 바뀌지는 않아요")', to: "" },
+  // ── 달리는 화면: 빨리 보기와 지어낸 심박을 뺀다
+  { op: "text", file: "run", from: '<button class="chip" style="height:44px" ${a("rfast")} aria-label="시안에서 빨리 보기">${Run.sp > 1 ? "20배로 보는 중" : "빨리 보기"}</button>', to: "" },
+  { op: "text", file: "run", from: '<div><span class="n">${Math.round(132 + at * 22 + ({ t: 14, f: 22 }[s.c] || 0))}</span><b>${ic("heart", 15, 1)}심박</b></div>', to: "" },
+  { op: "drop", file: "run", name: "A.rfast" },
+  // ── 큰 화면: 「휴대폰 · PC · 테마」 바꾸기 단추를 빼고 너비로 고른다(real-a.js)
+  { op: "cut", file: "wide2", starts: "window.PCGO =", deep: true },
+  { op: "cut", file: "wide2", starts: 'addEventListener("load"', deep: true },
+];
+
+/** 진짜 자료가 와서 다시 정하는 것: const → let. */
+const AGAIN = {
+  ui: ["TODAY"], explore: ["mimg", "ckey", "cmap", "rst", "kch", "RL", "rsd", "rxy", "rkm", "near_", "cols", "mz"], meet: ["jz", "jmap"],
+};
+const lets = new Set(SWAPS.filter((s) => s.op === "let").map((s) => `${s.file}:${s.name}`));
+for (const [file, names] of Object.entries(AGAIN)) for (const name of names) if (!lets.has(`${file}:${name}`)) SWAPS.push({ op: "let", file, name });
+
+/** 시안에만 있던 글자: 옮긴 js 와 만든 화면에 하나라도 남으면 만들기를 멈춘다. */
+export const LEFTOVER = [
+  "성산동", "도윤", "서연", "민재", "하린", "유나", "태오",
+  "망원", "하늘공원", "시안", "빨리 보기", "오후 5시부터 비", "1:31:20", "3:18:05",
+];
