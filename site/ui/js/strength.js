@@ -145,15 +145,15 @@ const hmk = (m, g, { no = [], late = [], rot = 0, z = 0 } = {}) => {
   }
   return xmk(5, "p", "core");
 };
-const STP = [[0, 2, 0.85, 6, "자세 익히기"], [0, 2, 1, 6, "횟수 늘리기"], [0, 3, 1, 6, "바퀴 늘리기"], [0, 3, 1, 8, "동작 늘리기"], [1, 3, 0.85, 8, "힘 키우기"], [1, 3, 1, 8, "횟수 늘리기"], [1, 3, 1.2, 8, "횟수 늘리기"], [1, 4, 1.1, 8, "바퀴 늘리기"], [1, 4, 1.2, 8, "횟수 늘리기"], [1, 4, 1.2, 10, "동작 늘리기"], [1, 4, 1.3, 10, "횟수 늘리기"]], STM = { A: ["squat calf toe bridge birddog plank bandw goodm", "lunge calfb sldl slbr pushup sideplank superm bandw"], B: ["squat bandw goodm bridge plank birddog calf toe", "squat sldl lunge slbr deadbug superm calf sideplank"], L: ["squat calf bandw bridge plank toe goodm sideplank", "lunge calfb sldl slbr sideplank bandw squat plank"], U: ["armdrv superm birddog pushup", "pushup superm armdrv birddog deadbug"] };
+const STP = [[0, 2, 0.85, 6, "자세 익히기"], [0, 2, 1, 6, "횟수 늘리기"], [0, 3, 1, 6, "바퀴 늘리기"], [0, 3, 1, 8, "동작 늘리기"], [1, 3, 0.85, 8, "힘 키우기"], [2, 3, 1, 8, "힘 키우기"], [3, 3, 1.1, 8, "힘 키우기"], [3, 3, 1.2, 8, "횟수 늘리기"], [3, 4, 1.1, 8, "바퀴 늘리기"], [3, 4, 1.2, 8, "횟수 늘리기"], [4, 4, 1.2, 10, "동작 늘리기"], [4, 4, 1.3, 10, "횟수 늘리기"]], HWV = [["lunge", "sldl"], ["calfb", "slbr"], ["sideplank", "pushup"], ["deadbug", "superm"]], STM = { A: ["squat calf toe bridge birddog plank bandw goodm", "lunge calfb sldl slbr pushup sideplank superm bandw"], B: ["squat bandw goodm bridge plank birddog calf toe", "squat sldl lunge slbr deadbug superm calf sideplank"], L: ["squat calf bandw bridge plank toe goodm sideplank", "lunge calfb sldl slbr sideplank bandw squat plank"], U: ["armdrv superm birddog pushup", "pushup superm armdrv birddog deadbug"] };
 const stx = (k, s, lt, M, no = []) => {
-  const [h, r0, f0, n0] = STP[s], ez = STM[k][0].split(" "), hd = STM[k][1].split(" "), ok = (q) => mvk(q) && !no.includes(q), rd = r0, f = f0;
+  const [h, r0, f0, n0] = STP[s], ez = STM[k][0].split(" "), hd = STM[k][1].split(" "), ok = (q) => q && mvk(q) && !no.includes(q) && (ez.includes(q) || !HWV.slice(h).some((L) => L.includes(q))), rd = r0, f = f0;
   if (!s && !lt && k === "A" && !no.length && M >= 10) return xmk(10, "u", "first");
   if (lt) {
     const z = xpar(stx(k, s, 0, M, no)), q0 = SET(xstr(z.m, z.by, z.g, z.mv, z.vs)), R2 = Math.max(1, q0.rd - 1), q = q0.q.map(({ k: k2, v }) => ({ k: k2, v: MOVES[k2].hold ? Math.max(15, f5(v * 0.85)) : EVEN.includes(k2) ? Math.max(6, Math.floor(v * 0.42) * 2) : Math.max(5, Math.floor(v * 0.85)) })), w = xsec(q, R2, 0), g = R2 * q.length - 1;
-    for (let m = 5; m <= M; m += 5) {
+    for (let m = Math.max(5, f5(z.m * 0.8)); m <= M; m += 5) {
       const rs = (m * 60 - w) / g;
-      if (rs >= 12 && (rs <= 75 || m === 5)) return xstr(m, z.by, z.g, z.mv, { ...Object.fromEntries(q.map((y) => [y.k, y.v])), rd: R2 });
+      if (rs >= 12) return xstr(m, z.by, z.g, z.mv, { ...Object.fromEntries(q.map((y) => [y.k, y.v])), rd: R2 });
     }
   }
   let P = (h ? hd : ez).map((q, i) => ok(q) ? q : ok(ez[i]) ? ez[i] : 0).filter(Boolean);
@@ -185,7 +185,7 @@ const stw = (id) => {
   let o = 0, b = 0;
   for (let i = 0; i <= s; i++) {
     const w = stw(stx("A", i, 0, M, no));
-    if (w > b || !i || i === 2 && w > b - 0.01 || i === 4) {
+    if (w > b || !i || i === 2 && w > b - 0.01 || i === 4 && s > 3) {
       o = i;
       b = w;
     }

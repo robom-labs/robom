@@ -68,7 +68,7 @@ const HM = { left: () => lft(), done: () => dne(), time() {
     const y = lft().find((x) => x.u === k.u);
     return y && y.id !== k.id;
   });
-  if (g && isHd(lft().find((x) => x.u === g.u))) lft().find((x) => x.u === g.u).hd = 1;
+  if (g && ((q) => isHd(q) || /걷뛰기/.test(q.id) && /걷뛰기/.test(g.id))(lft().find((x) => x.u === g.u))) lft().find((x) => x.u === g.u).hd = 1;
   else if (g) {
     const y = lft().find((x) => x.u === g.u);
     delete y.must;
@@ -364,7 +364,7 @@ function squeeze(t) {
     }
   }
   for (const x of rn()) if (ov() > 0) {
-    const R2 = Math.max(10, x.m - c5(ov())), k = R2 >= 25 && "tfh".includes(lib(x.id).g) && kpick(x.id, x.m, R2) || { id: R2 >= 20 ? "이지런" : "짧은 이지런", m: R2 };
+    const R2 = Math.max(10, x.m - c5(ov())), k = R2 >= 25 && !newb() && "tfh".includes(lib(x.id).g) && kpick(x.id, x.m, R2) || shr(x, R2);
     if (k.m < x.m) {
       Object.assign(x, k, { n: k.id });
       h(x);

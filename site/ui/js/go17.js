@@ -82,9 +82,19 @@
         s = W0 - r;
         x = { ...R2, one: 1, pu: R2.u };
       }
-    } else if (R2) x = { ...R2, m: r, one: 1, pu: R2.u };
+    } else if (R2) {
+      const z = newb() || /걷뛰기/.test(R2.id) ? shr(R2, r) : { id: R2.id, m: r };
+      r = z.m;
+      s = W0 - r;
+      x = { ...R2, ...z, n: z.id, one: 1, pu: R2.u };
+    }
     if (!x) {
-      const id = newb() ? r < 15 ? "짧은 걷뛰기" : r <= 40 ? NW() : "걷뛰기" : r < 20 ? "짧은 이지런" : r <= 90 ? "이지런" : "롱런";
+      const z = newb() ? wrn(r, ctg()) : 0;
+      if (z) {
+        r = z.m;
+        s = W0 - r;
+      }
+      const id = z ? z.id : r < 20 ? "짧은 이지런" : r <= 90 ? "이지런" : "롱런";
       x = { k: "run", id, n: id, m: r, one: 1 };
     }
     const ky = "both|" + s, h = p.s && p.s.m === s ? p.s : HSX.sw && HSX.sw.key === ky ? HSX.sw : hrun(s), y = { k: "str", key: ky, id: h.id, ...h.mv ? { mv: h.mv } : {}, n: SET(h.id).n, m: s, sub: hsub2({ id: h.id }), rd: SET(h.id).rd, one: 1, ...p.s ? { pu: p.s.u } : {} };
@@ -199,7 +209,7 @@
   A.g24r = (v) => {
     v = +v;
     const e0 = exs(), sn = JSON.stringify(Plan.d), y = lft().filter((x) => x.k === "run").at(-1);
-    if (y && y.id !== FREE_ && lib(y.id).g === "e" && !lib(y.id).km && y.m + v <= lib(y.id).b) {
+    if (y && y.id !== FREE_ && lib(y.id).g === "e" && !lib(y.id).km && y.m + v <= lib(y.id).b && (/걷뛰기/.test(y.id) || y.m + v <= ctg())) {
       y.m += v;
       if (y.src === "p") y.hd = 1;
     } else {
@@ -245,7 +255,7 @@
     const i = PR.on && !pover() ? wkof(at) : -1, ks = (i >= 0 ? wkd(PR, i).filter((k) => k > TODAY) : D7().slice(1)).filter((k) => k !== at).sort((p, q) => (p < at) - (q < at) || (p < q ? -1 : 1)), H = (k) => k !== at && (Plan.d[k] || []).some((y) => isHd(y) || y.lg), own = HB.c === "free" && FRE.m === "f" && isHd({ k: "run", id: FRE.f, m: FRE.fm });
     const own_ = own, ok = (k, sw) => {
       const T = i >= 0 ? room(wT(PR, i)[dm(pd(k).getDay())]) : 999, L = Plan.d[k] || [];
-      if (T < x.m || PR.on && offd(PR, k) || L.some((y) => y.done || y.must || isHd(y))) return 0;
+      if (T < x.m || PR.on && offd(PR, k) || L.some((y) => y.done || y.must || isHd(y) || y.k === x.k && y.id === x.id && y.m >= x.m)) return 0;
       if (x.k === "str") return !L.some((y) => y.k === "str") && tdm(L) + x.m <= T;
       if (!sw && L.some((y) => y.k === "run")) return 0;
       if (isHd(x)) {

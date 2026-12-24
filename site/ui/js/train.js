@@ -270,6 +270,19 @@ const WRU = [[1, "처음 걷뛰기"], [2, "2분씩 걷뛰기"], [5, "5분씩 걷
   }
   return L && m >= 60 ? "롱런" : m < 20 ? "짧은 이지런" : "이지런";
 };
+const ctg = () => {
+  if (!newb()) return 999;
+  if (!PR.on) return 1;
+  const G = big(PR), i = Math.min(G.length - 1, wkno());
+  return pover() ? G.at(-1).c || 1 : wkw(PR, i).c || Math.max(1, ...G.slice(0, i + 1).map((w) => w.c || 0));
+}, wrn = (m, c) => {
+  const z = WRU.filter((z2) => z2[0] <= c && lib(z2[1]).a <= m).at(-1);
+  return z ? { id: z[1], m: Math.min(m, lib(z[1]).b) } : { id: "짧은 걷뛰기", m };
+}, shr = (x, m) => {
+  const c = ctg(), W = /걷뛰기/.test(x.id), u = W ? (WRU.find((z) => z[1] === x.id) || [x.id === "걷뛰기" ? 4 : 1])[0] : 0;
+  if (W && u <= c && m >= lib(x.id).a && m <= lib(x.id).b) return { id: x.id, m };
+  return W || m > c || c < 20 ? wrn(m, W ? Math.min(c, u) : c) : { id: m < 20 ? "짧은 이지런" : "이지런", m };
+};
 const wk0 = (p) => dm((p === PR && p.start ? pd(p.start) : T0).getDay());
 const BC = /* @__PURE__ */ new Map();
 function big(p) {
@@ -279,16 +292,35 @@ function big(p) {
   let G;
   if (p.aim === "str") {
     const k = W0 - Math.floor(W0 / 4), s0 = p.hb || 0, M = Math.max(10, Math.min(60, ...fitS(p.tm, { i: 0, s: 0 }, { str: p.str }, []).S.map((x) => f5(room(p.tm[x.d])))));
-    let j = 0, ps = -1;
+    let j = 0, ps = -1, pw = 0;
     G = Array.from({ length: W0 }, (_, i) => {
       const lt = i % 4 === 3 ? 1 : 0;
       if (!lt) j++;
-      const s = stm(Math.min(STP.length - 1, (k === 5 && j > 3 ? j : j - 1) + s0), M, hno(p)), rp2 = !lt && s === ps;
+      let s = stm(Math.min(STP.length - 1, (k === 5 && j > 3 ? j : j - 1) + s0), M, hno(p));
+      while (s && STP[s][0] > pw + 1) s--;
+      pw = Math.max(pw, STP[s][0]);
+      const rp2 = !lt && s === ps;
       if (!lt) ps = s;
       return { i, ph: Math.min(2, Math.floor(i / W0 * 3)), name: lt ? "가볍게 쉬는 주" : rp2 ? "힘 지키기" : s0 && !i ? "몸 만들기" : STP[s][4], st: 1, lv: 1, s, lt };
     });
+    let pv = 0, pn = 0, mx = null;
     G.forEach((w) => {
-      const S2 = fitS(p.tm, { ...w, no: hno(p) }, { str: p.str }, []).S;
+      const see = () => fitS(p.tm, { ...w, no: hno(p) }, { str: p.str }, []).S, sum = (S3) => S3.reduce((q, x) => q + x.m, 0);
+      if (w.lt && mx) w.mx = mx;
+      let S2 = see();
+      if (!w.lt) {
+        const hi = S2.length === pn ? pv + 10 : 999;
+        for (let k2 = 0; k2 < 60 && sum(S2) > hi; k2++) {
+          const x = S2.slice().sort((a2, b) => b.m - a2.m || b.d - a2.d)[0];
+          if (x.m <= 5) break;
+          w.mx = w.mx || Object.fromEntries(S2.map((z) => [z.d, z.m]));
+          w.mx[x.d] = x.m - 5;
+          S2 = see();
+        }
+        pv = sum(S2);
+        pn = S2.length;
+        mx = Object.fromEntries(S2.map((z) => [z.d, z.m]));
+      }
       w.cap = S2.reduce((q, x) => q + x.m, 0);
     });
   } else {
@@ -307,7 +339,7 @@ function big(p) {
   }
   for (const r of rp.slice().sort((x, y) => x - y)) G.splice(r, 0, { ...G[Math.max(0, r - 1)] });
   G = G.map((w, i) => ({ ...w, at: i }));
-  if (p.aim !== "str") G.push({ i: 9, at: G.length, ph: 3, lv: 1, name: "몸 푸는 주", rec: 1, easy: 25, cap: 50, long: 0 });
+  if (p.aim !== "str") G.push({ i: 9, at: G.length, ph: 3, lv: 1, name: "몸 푸는 주", rec: 1, easy: 25, cap: 50, long: 0, ...G.length && !G.at(-1).lv ? { c: G.at(-1).c || 1 } : {} });
   if (BC.size > 400) BC.clear();
   BC.set(K, G);
   wnam(p, G);
@@ -480,7 +512,7 @@ function fit(T, w, q = {}) {
       const x = c[0], y = c.filter((d) => d > x + 1).at(-1);
       for (const d of [x, y]) if (d != null && S2.filter((z) => z.k === "run" && !z.own).length < 2) {
         const m = f5(Math.min(25, R2[d]));
-        put({ d, k: "run", id: m < 20 ? "짧은 이지런" : "이지런", m });
+        put({ d, k: "run", id: w.c ? enm({ c: w.c }, m) : m < 20 ? "짧은 이지런" : "이지런", m });
       }
     }
     return { S: S2.filter((x) => !fx.includes(x)), miss: 0 };
@@ -512,7 +544,7 @@ function fit(T, w, q = {}) {
       }
     }
     if (k) {
-      put({ d, k: "run", ...k, must: 1 });
+      put({ d, k: "run", ...k, ...rm(d) > 3 ? { must: 1 } : {} });
       cap -= k.m;
     }
     if (w.key2 && nd >= 5) {
@@ -589,7 +621,7 @@ function fitS(T, w, q, S2) {
     if (!h.gone) ty = nr ? ty === "L" ? "U" : "L" : nx ? "L" : "AB"[(odd + cn) % 2];
     if (!h.k || h.src === "p") cn++;
     if (h.k || !best.includes(h.d)) return;
-    const id = stx(ty, w.s || 0, w.lt, Math.max(10, f5(Math.min(60, R2[h.d]))), w.no);
+    const id = stx(ty, w.s || 0, w.lt, Math.max(w.mx ? 5 : 10, Math.min(w.mx ? w.mx[h.d] ?? Math.max(...Object.values(w.mx)) : 60, f5(Math.min(60, R2[h.d])))), w.no);
     S2.push({ d: h.d, k: "str", sid: id, m: SET(id).m, z: 0, ...mu < 2 ? { must: 1 } : {} });
     mu++;
     n--;
@@ -886,7 +918,7 @@ const mvto = (u, k) => {
   if (x.ho && k === x.ho.k) delete x.ho;
   dcut(u);
   dput(k, x);
-  return { x, y, say: hwarn(y ? mvsay(x, y, k) : (k === TODAY ? "오늘로" : dnm(k) + "로") + " 이동", k), undo() {
+  return { x, y, say: hwarn(y && !(y.id === x.id && y.m === x.m) ? mvsay(x, y, k) : (k === TODAY ? "오늘로" : dnm(k) + "로") + " 이동", k), undo() {
     const [d, l] = JSON.parse(sn);
     Plan.d = d;
     PR.dl = l;
@@ -1060,9 +1092,9 @@ const mswap = (y) => {
   const ks = wkd(PR, wkno()).filter((k) => k >= TODAY), hdk = (k) => (Plan.d[k] || []).some((x) => isHd(x) && (x.done || k >= TODAY));
   for (const k of ks) {
     const e = (Plan.d[k] || []).find((x) => x.src === "p" && !x.done && !x.must && x.k === "run" && lib(x.id).g === "e");
-    if (!e) continue;
+    if (!e || e.id === y.id && e.m >= y.m) continue;
     if (isHd(y) && (hdk(iso(dadd(pd(k), -1))) || hdk(iso(dadd(pd(k), 1))))) continue;
-    const T = wT(PR, wkno())[dm(pd(k).getDay())], R2 = Math.max(e.m, room(T) - (Plan.d[k] || []).filter((x) => x !== e && !x.done).reduce((s, x) => s + x.m, 0)), z = y.m <= R2 ? { id: y.id, m: y.m } : "tfh".includes(lib(y.id).g) ? kpick(y.id, y.m, R2) : { id: R2 >= lib(y.id).a ? y.id : R2 < 20 ? "짧은 이지런" : "이지런", m: f5(R2) };
+    const T = wT(PR, wkno())[dm(pd(k).getDay())], R2 = Math.max(e.m, room(T) - (Plan.d[k] || []).filter((x) => x !== e && !x.done).reduce((s, x) => s + x.m, 0)), z = y.m <= R2 ? { id: y.id, m: y.m } : "tfh".includes(lib(y.id).g) ? kpick(y.id, y.m, R2) : R2 >= lib(y.id).a ? { id: y.id, m: f5(R2) } : shr(y, f5(R2));
     if (z) return { k, e, z };
   }
   return null;
@@ -1584,7 +1616,7 @@ const wits = (i) => wkd(PR, i).flatMap((k) => (Plan.d[k] || []).filter((x) => x.
   const L = wmu(i), d = L.filter((z) => z[1].done).length;
   return !d ? 0 : d >= L.length ? 2 : 1;
 };
-const pill = '<i class="kk">중요</i>', wdn = (k) => k === TODAY ? "오늘" : WD[pd(k).getDay()] + "요일", leftd = () => wkd(PR, wkno()).filter((k) => k >= TODAY);
+const pill = '<i class="kk">중요</i>', wdn = (k) => k === TODAY ? "오늘" : WD[pd(k).getDay()] + "요일", leftd = () => PR.on ? wkd(PR, wkno()).filter((k) => k >= TODAY) : D7();
 const mring = (x, s) => x.k === "str" ? `<span style="display:block;width:${s}px;height:${s}px">${m3((x.mv || SET(x.id).mv).filter(mvk)[0], "", { live: 1 })}</span>` : trk(s, segs(x.id, x.m), null, `<span class="nw" style="margin-top:-2px"><span class="n" style="font-size:${dmin(x) < 100 ? 36 : 28}px">${hmn(dmin(x))}</span>${dmin(x) < 100 ? '<b class="s13 mut">분</b>' : ""}</span>`, { th: 11 });
 function mtile([k, x]) {
   const dn = x.done, late = k < TODAY && !dn, can = late && leftd().length;
