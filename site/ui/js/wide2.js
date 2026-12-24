@@ -384,7 +384,7 @@
     }).join("")}</div><div class="wll" data-k="jl">${L.map((x) => {
       const me = MT.joined[x.i], h = x.d !== l ? `<h3>${jdy(x)}${x.d > 1 ? "요일" : ""}</h3>` : "";
       l = x.d;
-      return `${h}<button class="wjr ${jon(x.i) ? "on" : ""}" data-j="${x.i}" data-w="jm|${x.i}"><span class="wjp" style="background-image:url(${cph(x.p)})"></span><span class="f1"><b class="el">${x.n}</b><small class="el">${((wh) => wh && wh.mm ? `<span class="wrn_">${gi("drop", 14)}</span>` : "")(W.find((q) => q.day === x.d && q.H === +x.t.split(":")[0]))}${jt(x.t)}, ${x.p}</small><span class="wjf">${x.w.slice(0, 4).map((w) => pv(w, 24)).join("")}<i>${x.w.length + (me ? 1 : 0)} / ${x.mx}</i></span></span><span class="wlm"><b class="n">${x.km}</b><small>km</small>${me ? `<em>${ic("check", 14)}참가</em>` : ""}</span></button>`;
+      return `${h}<button class="wjr ${jon(x.i) ? "on" : ""}" data-j="${x.i}" data-w="jm|${x.i}"><span class="wjp" style="background-image:url(${cph(x.p)})"></span><span class="f1"><b class="el">${x.n}</b><small class="el">${((wh) => wh && wh.mm ? `<span class="wrn_">${gi("drop", 14)}</span>` : "")(W.find((q) => q.day === x.d && q.H === +x.t.split(":")[0]))}${jt(x.t)}, ${x.p}</small><span class="wjf">${x.w.slice(0, 4).map((w) => pv(w, 24)).join("")}<i>${x.w.length + (me ? 1 : 0)} / ${x.mx}</i></span></span><span class="wlm"><b class="n">${x.km}</b><small>km</small>${me ? `<em>${ic("check", 14)}참가 중</em>` : ""}</span></button>`;
     }).join("") || '<b class="mut wno">없음</b>'}</div><div class="wfb">${btn("go", "plus", "정모 만들기", a("mkjm"))}</div></aside>
 <section class="wrm">${mapbox("jmx", 14, `${(() => {
       const G = [];

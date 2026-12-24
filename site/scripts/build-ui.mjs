@@ -13,7 +13,7 @@ import { gzipSync } from "node:zlib";
 import { build, transform } from "esbuild";
 import ts from "typescript";
 import { writeUiData } from "./lib/ui-data.mjs";
-import { EVERY, LATE, LEFTOVER, MOVE_JS, SKIP_JS, STAGE_JS, SWAPS, WIDE_CSS, WIDE_JS } from "./ui-swaps.mjs";
+import { EVERY, FIRST_FIX, FIRST_JS, FIRST_MAY, FIRST_NAMES, LATE, LEFTOVER, MOVE_JS, SKIP_JS, STAGE_JS, SWAPS, WIDE_CSS, WIDE_JS } from "./ui-swaps.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const UI = join(SITE, "ui");
@@ -192,15 +192,100 @@ async function buildLib() {
   const rel = (path) => relative(OUT, resolve(SITE, path));
   const first = [entry];
   for (const i of first) for (const imp of result.metafile.outputs[i].imports) if (imp.kind === "import-statement" && !first.includes(imp.path)) first.push(imp.path);
-  return { entry: rel(entry), first: first.map((p) => rel(p)) };
+  // 나중 묶음의 lib(b.ts): 처음 것에 이미 든 조각은 뺀다.
+  const late = outputs.filter(([, o]) => /ui-b$|ui-src\/b\.ts$/.test(o.entryPoint ?? "")).map(([p]) => p);
+  for (const i of late) for (const imp of result.metafile.outputs[i].imports) if (imp.kind === "import-statement" && !late.includes(imp.path) && !first.includes(imp.path)) late.push(imp.path);
+  return { entry: rel(entry), first: first.map((p) => rel(p)), late: late.map((p) => rel(p)) };
+}
+
+/** 이 문장이 맨 위에 만드는 이름(const · let · function · class · window.이름 =). */
+function topNames(st) {
+  const names = [], add = (n) => (ts.isIdentifier(n) ? names.push(n.text) : n.elements.forEach((e) => e.name && add(e.name)));
+  if (ts.isVariableStatement(st)) st.declarationList.declarations.forEach((d) => add(d.name));
+  else if ((ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st)) && st.name) names.push(st.name.text);
+  return names;
+}
+const tree = (name, text) => ts.createSourceFile(`${name}.js`, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+
+/**
+ * 화면 파일을 먼저 받는 것과 나중 것으로 가른다. 차례는 order.json 그대로.
+ * 먼저 것이 나중 이름을 부르면 아직 없는 이름이라 화면이 멈춘다 → 표(FIRST_MAY)에 없는 자리는 여기서 잡는다.
+ */
+function splitUi(files, first, late) {
+  const out = { first: [], hoist: [], late: [] };
+  for (const [name, text] of files) {
+    if (FIRST_JS.includes(name)) { out.first.push([name, FIRST_FIX.reduce((t, [a, b]) => t.replaceAll(a, b), text)]); continue; }
+    const want = new Set(FIRST_NAMES[name] ?? []), t = tree(name, text), rest = [];
+    let from = 0;
+    if (want.size) for (const st of t.statements) {
+      const names = topNames(st);
+      if (!names.some((n) => want.has(n))) continue;
+      names.forEach((n) => want.delete(n));
+      rest.push(text.slice(from, st.getStart(t)));
+      if (ts.isVariableStatement(st)) {
+        // 한 문장에 여럿이면 그 이름만 떼어 낸다.
+        const kind = st.declarationList.getText(t).match(/^\w+/)[0], [go, stay] = [true, false].map((y) => st.declarationList.declarations.filter((d) => ts.isIdentifier(d.name) && FIRST_NAMES[name].includes(d.name.text) === y).map((d) => d.getText(t)));
+        if (go.length + stay.length !== st.declarationList.declarations.length) throw new Error(`ui-swaps FIRST_NAMES: ${name}.js 의 ${names.join(", ")} 를 못 떼어 냄`);
+        out.hoist.push([name, `${kind} ${go.join(", ")};`]);
+        if (stay.length) rest.push(`${kind} ${stay.join(", ")};`);
+      } else out.hoist.push([name, st.getText(t)]);
+      from = st.end;
+    }
+    if (want.size) throw new Error(`ui-swaps FIRST_NAMES: ${name}.js 에서 ${[...want].join(", ")} 를 못 찾음`);
+    out.late.push([name, rest.join("") + text.slice(from)]);
+  }
+  for (const [a] of FIRST_FIX) if (!files.some(([n, t]) => FIRST_JS.includes(n) && t.includes(a))) throw new Error(`ui-swaps FIRST_FIX: ${a} 를 못 찾음`);
+
+  // ── 부르는 자리 보기 ──
+  const heads = (list) => new Set(list.flatMap(([n, t]) => { const f = tree(n, t); return [...f.statements.flatMap(topNames), ...[...t.matchAll(/\bwindow\.(\w+) = /g)].map((m) => m[1])]; }));
+  const early = [...out.hoist, ...out.first, ...first], mine = heads(early), theirs = new Set([...heads([...out.late, ...late])].filter((n) => !mine.has(n)));
+  const bad = [];
+  for (const [name, text] of early) {
+    const f = tree(name, text);
+    const walk = (node, top, seen) => {
+      if (ts.isFunctionLike(node) || ts.isBlock(node) || ts.isForStatement(node) || ts.isForOfStatement(node) || ts.isForInStatement(node) || ts.isCatchClause(node)) seen = new Set([...seen, ...locals(node)]);
+      if (ts.isIdentifier(node) && theirs.has(node.text) && !seen.has(node.text) && isUse(node)) {
+        const may = FIRST_MAY[name] ?? {};
+        if (![...top, ""].some((n) => may[n]?.includes(node.text))) bad.push(`${name}.js ${top[0] ?? ""}: ${node.text}`);
+      }
+      ts.forEachChild(node, (c) => walk(c, top, seen));
+    };
+    for (const st of f.statements) {
+      if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) walk(d, ts.isIdentifier(d.name) ? [d.name.text] : [], new Set());
+      else walk(st, topNames(st), new Set());
+    }
+  }
+  if (bad.length) throw new Error(`먼저 받는 파일이 나중 이름을 부름(ui-swaps 의 FIRST_* 표를 봐 주세요):\n  ${[...new Set(bad)].join("\n  ")}`);
+  return out;
+}
+/** 값으로 쓴 이름인가(칸 이름 · 속성 이름이 아니라). */
+function isUse(id) {
+  const p = id.parent;
+  if (ts.isPropertyAccessExpression(p)) return p.name !== id;
+  if (ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p) || ts.isGetAccessor(p) || ts.isSetAccessor(p)) return p.name !== id;
+  return !(ts.isBindingElement(p) && p.propertyName === id);
+}
+/** 이 칸 안에서 만든 이름(안쪽 함수의 것은 빼고). */
+function locals(scope) {
+  const names = [], add = (n) => (ts.isIdentifier(n) ? names.push(n.text) : n.elements.forEach((e) => e.name && add(e.name)));
+  const look = (node) => {
+    if ((ts.isVariableDeclaration(node) || ts.isParameter(node)) && node.name) add(node.name);
+    if (ts.isFunctionDeclaration(node) && node.name) names.push(node.name.text);
+    if (node !== scope && ts.isFunctionLike(node)) return;
+    ts.forEachChild(node, look);
+  };
+  look(scope);
+  return names;
 }
 
 async function buildUi() {
   const order = JSON.parse(read(join(UI, "order.json")));
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
-  const real = ["real-a.js", ...(WITHOUT_B ? [] : ["real-b.js"])].filter((f) => existsSync(join(SRC, f)));
-  // 화면 js 는 세 파일: 모두가 받는 것(app) · 넓은 틀(wide, 휴대폰은 처음에 안 받음) · 진짜 자료(real). 전역 이름을 나눠 쓰는 보통 스크립트라 차례만 지키면 된다.
+  const source = (list) => list.filter((n) => existsSync(join(SRC, `${n}.js`))).map((n) => [n, read(join(SRC, `${n}.js`))]);
+  const realFirst = source(["real-a"]), realLate = source(["real-a-late", ...(WITHOUT_B ? [] : ["real-b"])]);
+  // 화면 js 는 네 파일: 먼저 받는 것(app: 틀과 오늘 화면) · 나중 묶음(late: 훈련 · 헬스 · 달리기 · 대회 · 코스 · 모임 · 나) · 넓은 틀(wide) · 진짜 자료(real).
+  // 전역 이름을 나눠 쓰는 보통 스크립트라 늘 이 차례로 돈다. 받는 때는 ui-src/real-a.js 의 LATE 가 정한다.
   const all = [];
   const pack = async (name, parts) => {
     all.push(...parts);
@@ -209,11 +294,13 @@ async function buildUi() {
     put(join(OUT, file), text);
     return file;
   };
-  const screens = (names) => names.map((n) => read(join(UI, "js", `${n}.js`)));
-  const appName = await pack("app", [PRELUDE, ...screens(order.js.filter((n) => !WIDE_JS.includes(n)))]);
-  const wideName = await pack("wide", screens(order.js.filter((n) => WIDE_JS.includes(n))));
-  const realName = await pack("real", [...real.map((f) => read(join(SRC, f))), "REAL.start();"]);
-  // 세 파일은 전역을 나눠 쓴다: 같은 이름을 두 번 만들면(const · let) 브라우저가 뒤 파일을 통째로 버린다. 이어 붙여 읽어 미리 잡는다.
+  const files = order.js.map((n) => [n, read(join(UI, "js", `${n}.js`))]), only = (list) => list.map(([, text]) => text);
+  const { first, hoist, late } = splitUi(files.filter(([n]) => !WIDE_JS.includes(n)), realFirst, realLate);
+  const appName = await pack("app", [PRELUDE, ...only(hoist), ...only(first), ...only(realFirst), "REAL.start();"]);
+  const lateName = await pack("late", ["LATE.open();", ...only(late)]);
+  const wideName = await pack("wide", only(files.filter(([n]) => WIDE_JS.includes(n))));
+  const realName = await pack("real", ["if (window.WIDE) for (const f of REAL.wides.splice(0)) f();", ...only(realLate), "REAL.late();"]);
+  // 네 파일은 전역을 나눠 쓴다: 같은 이름을 두 번 만들면(const · let) 브라우저가 뒤 파일을 통째로 버린다. 이어 붙여 읽어 미리 잡는다.
   await transform(all.join("\n;\n"), { loader: "js", target: "es2022", logLevel: "error" });
 
   // css 도 둘로: 모두가 받는 것과 넓은 틀 것. 진짜용 고침(real.css)은 늘 맨 뒤에 와야 해서 두 파일 끝에 다 붙인다.
@@ -235,22 +322,23 @@ async function buildUi() {
     .replace("<!--css-->", `<link rel="stylesheet" href="${cssName}">`)
     .replace("<!--js-->", [
       ...lib.first.slice(1).map((p) => `<link rel="modulepreload" href="${p}">`),
-      `<script>window.__UI=${JSON.stringify({ data, wide: [wideName, wideCss] })}</script>`,
+      `<script>window.__UI=${JSON.stringify({ data, wide: [wideName, wideCss], late: [lateName, realName], lib: lib.late })}</script>`,
       `<script type="module" src="${lib.entry}"></script>`,
       `<script defer src="${appName}"></script>`,
-      // 넓은 틀은 휴대폰이 아니거나 이미 넓은 창일 때만. 글로 써 넣어야 아래 줄과 차례가 지켜진다.
-      `<script>if(KIND!=="phone"||Math.min(screen.width,screen.height)>=600)document.write('<link rel="stylesheet" href="${wideCss}"><script defer src="${wideName}"><\\/script>')</script>`,
-      `<script defer src="${realName}"></script>`,
+      // 넓은 틀은 휴대폰이 아니거나 이미 넓은 창일 때만. 그때는 나중 묶음도 처음에 다 쓰므로 미리 받기를 같이 건다.
+      `<script>if(KIND!=="phone"||Math.min(screen.width,screen.height)>=600){__UI.big=1;__UI.late.splice(1,0,__UI.wide[0]);document.write('<link rel="stylesheet" href="${wideCss}">${lib.late.map((p) => `<link rel="modulepreload" href="${p}">`).join("")}'+__UI.late.map(u=>'<link rel="preload" as="script" href="'+u+'">').join(""))}</script>`,
     ].join("\n"));
   put(join(OUT, "index.html"), html);
 
   const gz = (p) => gzipSync(readFileSync(join(OUT, p)), { level: 9 }).length;
-  const rows = [["화면 js", gz(appName) + gz(realName)], ["화면 css", gz(cssName)], ["사이트 lib(처음)", lib.first.reduce((n, p) => n + gz(p), 0)], ["index.html", gz("index.html")]];
+  const rows = [["화면 js", gz(appName)], ["화면 css", gz(cssName)], ["사이트 lib(처음)", lib.first.reduce((n, p) => n + gz(p), 0)], ["index.html", gz("index.html")]];
   const total = rows.reduce((n, [, v]) => n + v, 0);
   console.log(`만듦: public/m/ — 처음 받는 js+css ${kb(total)}(gzip) = ${rows.map(([n, v]) => `${n} ${kb(v)}`).join(" · ")}`);
+  const sum = (list) => list.reduce((n, p) => n + gz(p), 0);
+  console.log(`오늘 화면이 뜬 뒤 미리 받는 묶음 ${kb(sum([lateName, realName, ...lib.late]))} = 화면 js ${kb(gz(lateName))} · 진짜 자료 js ${kb(gz(realName))} · 사이트 lib ${kb(sum(lib.late))}`);
   console.log(`넓은 틀(PC · 태블릿만 더 받음) ${kb(gz(wideName) + gz(wideCss))}`);
-  const LIMIT = 250 * 1024;
-  if (total > LIMIT) throw new Error(`처음 받는 양 ${kb(total)} > 250KB`);
+  const LIMIT = 235 * 1024;
+  if (total > LIMIT) throw new Error(`처음 받는 양 ${kb(total)} > 235KB`);
 }
 
 if (option("--from") !== undefined) {

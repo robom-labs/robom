@@ -1,12 +1,11 @@
-// 진짜 계획 · 기록 · 로그인 · 앱 다리. 화면 원본(ui/js)과 real-a.js 뒤에 이어 붙어 그 안의 이름을 다시 정한다.
+// 진짜 계획 · 기록 · 로그인 · 앱 다리. 화면 원본(ui/js)과 real-a-late.js 뒤에 이어 붙어 그 안의 이름을 다시 정한다.
 // 원칙: 저장은 옛 화면이 쓰던 자리 그대로(ui-src/b.ts), 없는 값은 지어내지 않는다. 처음 받는 양을 아끼려고 달리기와 나(real-b-more.js), 모임(real-b-meet.js)은 쓸 때 받는다.
 /** 세 파일이 나눠 쓰는 것. */
 const BX = { who: { status: "" }, onWho: [], on: null };
 
 if (window.RB && RB.b) {
 const B = RB.b;
-/** 바깥에서 온 글(이름, 제목)을 화면 글에 끼워도 되게. 원본에는 글을 그대로 끼우는 자리가 있다. */
-const safe = BX.safe = (t) => String(t ?? "").replace(/[<>"`|\\]/g, "").replace(/&/g, "＆").replace(/'/g, "’").trim();
+const safe = BX.safe = REAL.safe;
 const items = () => Object.values(Plan.d).flat();
 
 // 이 저장(robom:ui:v1)에는 화면 설정만. 계획과 기록은 제자리(블록 줄, 기록)에 있다.
@@ -157,14 +156,6 @@ B.log.on(() => { pull(); recs(); soon(); });
 // 원본에 빠진 그림(실내 달리기).
 IC.run ??= I2.run[1];
 const name = () => { ME.n = safe(BX.who.nickname || S.nm).slice(0, 16) || "나"; };
-BX.pic = B.photo();
-/** 얼굴 자리(fav_): 나는 내 사진, 사진이 없는 사람은 이름 첫 글자. 없는 그림을 부르지 않게 화면에 넣는 글에서 바꾼다. */
-{
-  const P = Element.prototype, D = Object.getOwnPropertyDescriptor(P, "innerHTML");
-  Object.defineProperty(P, "innerHTML", { ...D, set(h) {
-    D.set.call(this, typeof h === "string" && h.includes('src="face/') ? h.replace(/<img src="face\/([^"]*)\.webp" data-n="([^"]*)" onerror="[^"]*" alt="[^"]*" width="(\d+)[^>]*>/g, (_, k, n, w) => (k[0] === "m" && k[1] === "e" && BX.pic ? `<img src="${BX.pic}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<b style="color:var(--mut);width:100%;text-align:center;font-size:${Math.round(w * 0.4)}px">${n}</b>`)) : h);
-  } });
-}
 const login = BX.login = async () => {
   const w = BX.who = await B.auth.who();
   name();
@@ -224,32 +215,18 @@ qgo = ready(qgo);
 
 // ── 앱 다리 ──
 BX.app = null;
-const wv = window.ReactNativeWebView;
-BX.post = (m) => { try { wv?.postMessage(JSON.stringify(m)); } catch { /* 앱이 아님 */ } };
-if (/RobomApp\//.test(navigator.userAgent) && wv) {
-  document.documentElement.dataset.robomApp = "1";
-  LINK = (url) => BX.post({ t: "open", url });
+BX.post = REAL.post;
+if (REAL.msgs) {
   B.inbox().catch(none);
-  window.ROBOM = {
-    on(m) {
-      if (typeof m === "string") try { m = JSON.parse(m); } catch { return; }
-      if (!m || typeof m !== "object") return;
-      if (m.t === "init") {
-        const first = !BX.app;
-        BX.app = m;
-        const px = (v) => (Number.isFinite(+v) ? Math.max(0, Math.min(120, +v)) : 0);
-        if (m.safe) $("#app").style.setProperty("--tp", `max(14px,${px(m.safe.t)}px)`);
-        if (m.kind) REAL.kind(m.kind);
-        if (!first) login().catch(none);
-      } else if (m.t === "back") {
-        if (!$("#layer").innerHTML && stack.length < 2 && tab === "today") return false;
-        back();
-        return true;
-      } else if (m.t === "done") BX.more().then((x) => x.done(Array.isArray(m.items) ? m.items : [])).catch(none);
-      else if (m.t === "loc") BX.onLoc?.(m);
-    },
+  REAL.onmsg = (m) => {
+    if (m.t === "init") {
+      const first = !BX.app;
+      BX.app = m;
+      if (!first) login().catch(none);
+    } else if (m.t === "done") BX.more().then((x) => x.done(Array.isArray(m.items) ? m.items : [])).catch(none);
+    else if (m.t === "loc") BX.onLoc?.(m);
   };
-  REAL.hooks.push(() => BX.post({ t: "ready" }));
+  for (const m of REAL.msgs.splice(0)) REAL.onmsg(m);
 }
 
 // ── PC 의 QR 로 온 오늘 할 것 ──
@@ -279,6 +256,8 @@ REAL.open = ((f) => (h, first) => {
   f(m ? "today" : h, first);
   if (m) setTimeout(() => take(m[1]), 60);
 })(REAL.open);
+// 이 묶음보다 먼저 열린 주소(휴대폰)도 한 번 묻는다.
+if (REAL.up && REAL.h0.startsWith("today~")) REAL.hooks.push(() => { const m = /^today~([\w-]+)$/.exec(REAL.h0); if (m) setTimeout(() => take(m[1]), 60); });
 /** 휴대폰으로 넘기는 주소. 다른 기기로 이어지는 계정이면 오늘 화면 주소만. */
 RB.qrToday = () => {
   const L = RB.saveState === "local" ? lft().filter((x) => x.m >= 5 && x.m <= 360) : [];

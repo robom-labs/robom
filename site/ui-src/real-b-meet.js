@@ -400,7 +400,7 @@ A.join = (i, q) => {
     MT.joined[i] = true;
     delete got[x.id];
     await after();
-    toast("참가", null, x.room ? ["톡방", () => go("room", { id: x.room }, { full: 1 })] : null);
+    toast("참가 중", null, x.room ? ["톡방", () => go("room", { id: x.room }, { full: 1 })] : null);
   });
   const late = soonMin(x) < 120;
   if (late && q !== "1") return sheet(`<div class="p"><h2 class="h2">지금 취소할까요</h2><p>출발까지 2시간이 안 남았어요. 취소하면 러닝 온도가 0.3도 내려가고 다시 참가할 수 없어요.</p><button class="btn go" style="margin-top:16px" ${a("join", i, 1)}>참가 취소</button></div>`);

@@ -3,7 +3,6 @@ import { currentSession, forgetThisBrowser, signOut } from "@/lib/auth/session";
 import { readDays, subscribeDays, undoDays, writeDays } from "@/lib/blocks/store";
 import { needsLogin, saveState, subscribeServerSave } from "@/lib/live/server-save";
 import { kindOf, patchRun, readLog, removeRun, subscribeLog } from "@/lib/records/quick";
-import { PHOTO_KEY } from "./b-photo";
 import { firstOf, markDone, programHead, readHead, readUi, sigOf, withHead, writeUi, type DoneFacts, type PlanEnv, type UiDays, type UiItem } from "./b-plan";
 import type * as Program from "./b-program";
 import { QR_HOME, openToday, packToday, qrId } from "./b-qr";
@@ -180,15 +179,12 @@ async function appInbox() {
   return installAppRecords({ win: window as unknown as Parameters<typeof installAppRecords>[0]["win"] });
 }
 
-const okPhoto = (value: string | null) => (value && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : null);
-
 offer({
   b: {
     plan: { load: loadPlan, save: savePlan, end: endProgram, bring: bringProgram, on: onPlan, ready: loadProgram, has: () => !!read(PLAN_KEY), undoSync, canUndoSync },
     log: { read: () => readLog(), on: subscribeLog, patch: patchRun, remove: removeRun, kind: kindOf },
     auth: { who: whoAmI, sync: startSync, out: () => signOut("local"), forget: forgetThisBrowser, needsLogin, onSave: subscribeServerSave,
       flush: async () => (saveState() === "local" ? 0 : (await runner()).flushAccount()), syncNow: async () => { if (saveState() !== "local") await (await runner()).syncNow(); } },
-    photo: () => okPhoto(read(PHOTO_KEY)),
     inbox: appInbox,
     qr: { home: QR_HOME, id: qrId, pack: packToday, open: openToday },
     // 화면 조각: 달리기와 나(real-b-more), 모임(real-b-meet). 쓸 때 받아요.

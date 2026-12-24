@@ -13,6 +13,7 @@ import { sunHours } from "@/lib/today-sky";
 import { WeatherUnavailableError, fetchWeather } from "@/lib/weather";
 import { AIR_GRADES, airHere, fetchAir, type AirHere } from "@/lib/weather/air";
 import { fetchKmaMid, midRegId } from "@/lib/weather/kma-mid";
+import { readPhoto } from "./b-photo";
 import { offer } from "./rb";
 
 // ── 동네 ──
@@ -174,4 +175,5 @@ offer({
   naver: { load: naver, ok: () => !refused, onRefused: (call: () => void) => { refusedCalls.push(call); } },
   raceAlerts: { read: readIds, write: writeIds },
   distanceKm,
+  photo: readPhoto,
 });
