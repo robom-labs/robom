@@ -17,23 +17,24 @@ REAL.safe = (t) => String(t ?? "").replace(/[<>"`|\\]/g, "").replace(/&/g, "＆"
  */
 let LATE_GO;
 const LATE = {
-  on: 0, p: null, ok: new Set(),
+  on: 0, p: null, n: 0, mod: 0, ok: new Set(),
   /** 돌려도 되는 때: 오늘 날씨가 그려진 뒤(REAL.go), 또는 사람이 나중 것을 눌렀을 때. 그 전에 돌리면 날씨가 늦게 뜬다. */
   seen: new Promise((f) => { LATE_GO = f; }),
   load() {
     return (LATE.p ??= (async () => {
-      const L = window.__UI.late.filter((u) => !LATE.ok.has(u));
+      // 한 번 못 받은 주소는 브라우저가 기억해 다시 받지 않는다. 다시 받을 때는 끝에 번호를 붙인다.
+      const L = window.__UI.late.filter((u) => !LATE.ok.has(u)), at = (u) => (LATE.n ? `${u}?${LATE.n}` : u);
       const put = (tag, o) => new Promise((ok, no) => {
         const e = Object.assign(document.createElement(tag), o);
         e.onload = ok;
         e.onerror = () => { e.remove(); no(new Error("late")); };
         document.head.append(e);
       });
-      if (!window.__UI.big) for (const u of window.__UI.lib.splice(0)) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: u }));
-      await Promise.all([RB.late(), ...L.map((u) => put("link", { rel: "preload", as: "script", href: u }))]);
+      if (!window.__UI.big && !LATE.n) for (const u of window.__UI.lib) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: u }));
+      await Promise.all([RB.late().catch((e) => { LATE.mod = 1; throw e; }), ...L.map((u) => put("link", { rel: "preload", as: "script", href: at(u) }))]);
       await LATE.seen;
-      for (const u of L) { await put("script", { src: u }); LATE.ok.add(u); }
-    })().catch((e) => { LATE.p = null; throw e; }));
+      for (const u of L) { await put("script", { src: at(u) }); LATE.ok.add(u); }
+    })().catch((e) => { LATE.p = null; LATE.n++; throw e; }));
   },
   /** 나중 묶음의 첫 줄: 이제부터 없는 이름은 정말 없는 것. */
   open() {
@@ -48,9 +49,13 @@ const LATE = {
   },
   /** 대답이 없으면 15초까지만. */
   slow: (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("late")), 15e3))]),
-  /** 다시. 한 번 못 받은 묶음은 브라우저가 같은 쪽에서 다시 받지 않는다. 사이트가 닿으면 새로 연다(주소 끝 #train 이 남아 보던 화면으로 온다). */
+  /** 다시. 모듈(RB.late)은 같은 쪽에서 다시 못 받고, 거듭 안 되면 새로 올린 뒤라 옛 묶음이 없는 것일 수 있다: 사이트가 닿으면 새로 연다(주소 끝 #train 이 남는다). */
   async again(f) {
-    if (!LATE.p && await fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => r.ok, () => false)) location.reload();
+    if (!LATE.p && (LATE.mod || LATE.n > 2) && await fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => r.ok, () => false)) {
+      // 사파리는 못 받은 모듈을 새로 연 뒤에도 기억한다. 먼저 새로 받아 그 기억을 바꾼다.
+      await Promise.all(window.__UI.lib.map((u) => fetch(u, { cache: "reload" }).catch(() => 0)));
+      location.reload();
+    }
     else f();
   },
   /** 화면: 받는 동안의 자리. 받으면 그 화면이 이어진다. */
@@ -91,7 +96,7 @@ if (/RobomApp\//.test(navigator.userAgent) && window.ReactNativeWebView) {
     },
   };
 }
-A.lagain = () => LATE.again(() => { if (cur().wait) { delete cur().wait; re(); } });
+A.lagain = () => LATE.again(() => { if (cur().wait) { delete cur().wait; re(); } else LATE.load().catch(() => {}); });
 Object.setPrototypeOf(R, new Proxy({}, { get: (_, k) => (typeof k === "string" ? LATE.wait : undefined) }));
 Object.setPrototypeOf(A, new Proxy({}, { get: (_, k) => (typeof k === "string" ? (...q) => LATE.run(() => A[k]?.(...q)) : undefined) }));
 

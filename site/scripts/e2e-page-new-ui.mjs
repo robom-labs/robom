@@ -5,7 +5,7 @@
 // 4) 동네를 안 고른 손님: 서울 날씨라고 적힌 오늘 화면과 고르는 단추, 닫힌 피드라는 말은 어디에도 없다
 // 콘솔 오류 0. BASE_URL 을 주면 그 주소를 본다.
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 
@@ -17,7 +17,7 @@ const LATE = /\/m\/js\/(?:late|wide|real)-/;
 const WAIT = /불러오는 중/, LOST = /인터넷 연결을 봐 주세요/;
 
 const server = externalBase ? null : await startStaticServer({ port });
-const browser = await chromium.launch();
+const browser = await (process.env.BROWSER === "webkit" ? webkit : chromium).launch();
 
 /** gate.mode: "hold" 붙잡음 · "fail" 못 받음 · "" 보통 */
 async function visit(width, height, hash, mode, run, region = "서울 마포구") {
