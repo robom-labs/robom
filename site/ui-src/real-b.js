@@ -1,0 +1,288 @@
+// 진짜 계획 · 기록 · 로그인 · 앱 다리. 화면 원본(ui/js)과 real-a.js 뒤에 이어 붙어 그 안의 이름을 다시 정한다.
+// 원칙: 저장은 옛 화면이 쓰던 자리 그대로(ui-src/b.ts), 없는 값은 지어내지 않는다. 처음 받는 양을 아끼려고 달리기와 나(real-b-more.js), 모임(real-b-meet.js)은 쓸 때 받는다.
+/** 세 파일이 나눠 쓰는 것. */
+const BX = { who: { status: "" }, onWho: [], on: null };
+
+if (window.RB && RB.b) {
+const B = RB.b;
+/** 바깥에서 온 글(이름, 제목)을 화면 글에 끼워도 되게. 원본에는 글을 그대로 끼우는 자리가 있다. */
+const safe = BX.safe = (t) => String(t ?? "").replace(/[<>"`|\\]/g, "").replace(/&/g, "＆").replace(/'/g, "’").trim();
+const items = () => Object.values(Plan.d).flat();
+
+// 이 저장(robom:ui:v1)에는 화면 설정만. 계획과 기록은 제자리(블록 줄, 기록)에 있다.
+Object.defineProperty(S, "toJSON", { value() { const o = { ...this }; for (const k of ["plan", "rcx", "fdx", "cn"]) delete o[k]; return o; } });
+
+// ── 계획 ──
+/** 옛 화면에서 만든 훈련(우리 목록에 없는 이름). 목록에는 안 보이고 이름으로만 찾는다. */
+const MINE = new Map();
+const nat = (n) => Array.prototype.find.call(LIB, (x) => x.n === n);
+Object.defineProperty(LIB, "find", { configurable: true, value(f, t) { return Array.prototype.find.call(this, f, t) || [...MINE.values()].find((x) => f.call(t, x)); } });
+const ENV = {
+  knownRun: (n) => { if (n === FREE_) return { a: 1, b: 9999 }; const x = nat(n); return x ? { a: x.a ?? 0, b: x.b ?? 9999 } : null; },
+  customRun(title, min, L, g) {
+    const n0 = safe(title).slice(0, 40) || "달리기", key = JSON.stringify([min, L]);
+    let id = nat(n0) ? `${n0} ${min}분` : n0;
+    for (let i = 2; nat(id) || (MINE.has(id) && MINE.get(id).key !== key); i++) id = `${n0} ${min}분${i > 2 ? ` ${i - 1}` : ""}`;
+    if (!MINE.has(id)) {
+      const r = { a: Math.min(10, min), b: Math.max(120, min), r: [min, min] };
+      MINE.set(id, { n: id, g, p: g, s: 3, d: "내가 만든 훈련", m: min, ...r, key });
+      RX[id] = { ...r, mk: () => L.map((x) => [x.c, x.m, x.n]) };
+      PH[id] = "내가 만든 훈련";
+    }
+    return id;
+  },
+  segs: (id, m) => (id === FREE_ ? [{ c: "e", m, n: "편하게" }] : segs(id, m)),
+  group: (id) => (id === FREE_ ? "e" : lib(id).g),
+  moves(x) {
+    const s = SET(x.id), q = s.q || [];
+    return { rounds: x.rd || SRD(x.id), rest: s.rs || 20, list: (x.mv || s.mv).filter((k) => MOVES[k]).map((k) => ({ k, v: q.find((z) => z.k === k)?.v || sbase(k), hold: !!MOVES[k].hold })) };
+  },
+  strId(m, rd, L) { const K = L.filter((x) => MOVES[x.k]); return K.length ? xstr(m, "c", rd, K.map((x) => x.k), Object.fromEntries(K.filter((x) => x.v).map((x) => [x.k, Math.round(x.v)]))) : ""; },
+  anyStr: (m) => hrun(Math.max(5, Math.min(60, m))).id,
+};
+/** OLD: 옛 화면의 프로그램(지금 보여 주는 것). ENDED: 방금 끝낸 것(되돌리기). RDY: 다른 기기 것까지 받아서 주마다 고치기를 해도 되는 때. */
+let OLD = "", ENDED = null, RDY = 0, DRY = 0;
+const setPR = (v) => { for (const k in PR) delete PR[k]; Object.assign(PR, v); };
+const pull = () => {
+  const r = B.plan.load(ENV, TODAY, S.pgh || []), fl = S.fls || {};
+  Plan.d = r.d;
+  for (const x of items()) {
+    if (/[<>&"'`|\\]/.test(x.n)) x.n = safe(x.n);
+    if (fl[x.u] != null) x.fl = fl[x.u];
+  }
+  crsf();
+  OLD = r.program ? r.program.old : "";
+  if (r.program) {
+    const { race, ...p } = r.program;
+    setPR({ ...PRD, ...(PR.old === OLD ? PR : {}), ...p, on: true, race: race ? { n: "내 대회", d: race, own: 1 } : null });
+  } else if (r.head && Number(r.head.ts) > (PR.ts || 0)) setPR({ ...PRD, ...["hurt", "ht", "now", "goal", "hk"].reduce((o, k) => (PR[k] === undefined ? o : { ...o, [k]: PR[k] }), {}), ...r.head });
+  else if (PR.old || (PR.on && PR.ts && !items().some((x) => x.src === "p"))) { PR.on = false; delete PR.old; }
+  BX.tag?.();
+};
+/** 고른 코스는 이름표(ci)로 저장한다. 코스 자료를 받은 뒤에 번호(crs)를 찾는다. */
+const crsf = () => { for (const x of items()) if (x.ci && x.crs == null) { const i = COURSES.findIndex((c) => c.i === x.ci); if (i >= 0) x.crs = i; } };
+
+Plan.mk = ((f) => function (...q) { const x = f.apply(this, q); x.u += Math.random().toString(36).slice(2, 6); return x; })(Plan.mk);
+Plan.init = function () {
+  if (!PR.start) setPR({ ...PRD });
+  pull();
+  B.plan.ready().then((more) => { if (more) { pull(); soon(); } });
+};
+Plan.save = function () {
+  if (DRY) return;
+  let back = 0;
+  if (OLD && (!PR.on || PR.old !== OLD)) {
+    ENDED = { id: OLD, v: B.plan.end() };
+    OLD = "";
+    delete PR.old;
+    for (const x of items()) delete x.pg;
+  } else if (!OLD && PR.old) {
+    if (ENDED && ENDED.id === PR.old) { B.plan.bring(ENDED.v); OLD = PR.old; ENDED = null; back = 1; } else delete PR.old;
+  }
+  const fl = {};
+  for (const x of items()) {
+    if (x.crs != null && COURSES[x.crs]) x.ci = COURSES[x.crs].i;
+    if (x.fl != null) fl[x.u] = x.fl;
+  }
+  S.fls = Object.fromEntries(Object.entries(fl).slice(-300));
+  const r = B.plan.save(Plan.d, ENV, TODAY, !OLD && (PR.on || PR.ts) ? PR : null, S.pgh || []);
+  S.pgh = r.hidden.slice(-400);
+  if (r.ts && !OLD) PR.ts = r.ts;
+  S.prog = PR;
+  save();
+  if (back) pull();
+  if (!r.ok) toast("저장하지 못했어요. 저장 공간을 봐 주세요");
+};
+Plan.fill = ((f) => function (p, ...q) {
+  // 만들기 화면의 미리 보기(다른 프로그램 값)는 저장하지 않는다.
+  if (p !== PR) { DRY++; try { return f.call(this, p, ...q); } finally { DRY--; } }
+  delete PR.old;
+  return f.call(this, p, ...q);
+})(Plan.fill);
+roll = ((f) => () => { if (RDY && !OLD) f(); })(roll);
+
+/** 글을 쓰거나 창을 열거나 달리는 중에는 다시 그리기를 미룬다(자료는 바로 바뀌어 있다). */
+let SO = 0;
+const busy = () => $("#layer").innerHTML || document.activeElement?.matches("input,textarea") || ["live", "player", "qnext", "qdone", "rdone", "pdone", "newp", "mkjm", "pinm", "post", "wts"].includes(cur()?.n);
+const soon = BX.soon = () => {
+  clearTimeout(SO);
+  if (!cur()) return;
+  if (busy()) SO = setTimeout(soon, 1200);
+  else re();
+};
+const sig = () => JSON.stringify(Object.entries(Plan.d).filter(([k, L]) => k >= TODAY && L.length).map(([, L]) => L.map((x) => [x.u, x.n, x.m, !!x.done])));
+B.plan.on(() => {
+  const was = sig();
+  pull();
+  if (was !== sig() && RB.saveState !== "local" && B.plan.canUndoSync()) toast("다른 기기에서 바뀜", () => B.plan.undoSync());
+  soon();
+});
+
+// ── 기록 ──
+/** 달린 길 하나하나는 코스처럼 그리되 코스 목록에는 넣지 않는다. */
+const LINES = new Map();
+Object.defineProperty(COURSES, "find", { configurable: true, value(f, t) { return Array.prototype.find.call(this, f, t) || [...LINES.values()].find((x) => f.call(t, x)); } });
+const recs = () => {
+  const by = new Map(items().map((x) => [x.u, x.n]));
+  LINES.clear();
+  const L = B.log.read().filter((r) => B.log.kind(r) !== "strength").sort((p, q) => (p.date < q.date ? 1 : p.date > q.date ? -1 : (q.startAt || q.at) - (p.startAt || p.at)));
+  RC.splice(0, RC.length, ...L.map((r) => {
+    const i = r.line && r.line.length > 1 ? "r" + r.id : null, n = safe(by.get(r.blockId)) || (B.log.kind(r) === "walk" ? "걷기" : "달리기");
+    if (i) LINES.set(i, { i, n, p: r.line, ph: "", k: "", far: 1 });
+    return [+r.date.slice(8), n, +r.km.toFixed(2), mmss(r.sec), 1, { ind: i ? 0 : 1, dt: r.date, ci: i, sp: (r.splits || []).map((s) => s.sec), id: r.id, r }];
+  }));
+};
+bestRec = () => [];
+B.log.on(() => { pull(); recs(); soon(); });
+
+// ── 나 ──
+// 원본에 빠진 그림(실내 달리기).
+IC.run ??= I2.run[1];
+const name = () => { ME.n = safe(BX.who.nickname || S.nm).slice(0, 16) || "나"; };
+BX.pic = B.photo();
+/** 얼굴 자리(fav_): 나는 내 사진, 사진이 없는 사람은 이름 첫 글자. 없는 그림을 부르지 않게 화면에 넣는 글에서 바꾼다. */
+{
+  const P = Element.prototype, D = Object.getOwnPropertyDescriptor(P, "innerHTML");
+  Object.defineProperty(P, "innerHTML", { ...D, set(h) {
+    D.set.call(this, typeof h === "string" && h.includes('src="face/') ? h.replace(/<img src="face\/([^"]*)\.webp" data-n="([^"]*)" onerror="[^"]*" alt="[^"]*" width="(\d+)[^>]*>/g, (_, k, n, w) => (k[0] === "m" && k[1] === "e" && BX.pic ? `<img src="${BX.pic}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<b style="color:var(--mut);width:100%;text-align:center;font-size:${Math.round(w * 0.4)}px">${n}</b>`)) : h);
+  } });
+}
+const login = BX.login = async () => {
+  const w = BX.who = await B.auth.who();
+  name();
+  if (w.id && (await B.auth.sync(w.id)) === "on") await B.auth.syncNow().catch(() => {});
+  RDY = 1;
+  pull();
+  recs();
+  roll();
+  soon();
+  for (const f of BX.onWho) f();
+};
+/** 로그인하러 가기. 끝나면 보던 화면으로 돌아온다. */
+BX.goLogin = () => {
+  if (BX.app) return BX.post({ t: "login" });
+  location.href = BX.who.next || `/login/?next=${encodeURIComponent("/m/" + location.hash)}`;
+};
+
+// ── 나중에 받는 조각 ──
+const fetchOnce = (get) => {
+  let p = null, ok = null;
+  return () => ok ? Promise.resolve(ok) : (p ??= get().then((m) => (ok = m), (e) => { p = null; toast("인터넷 연결을 봐 주세요"); throw e; }));
+};
+BX.more = fetchOnce(() => B.more().then(([m, x]) => { BX.on = m; m.start(B, x); return m; }));
+BX.meet = fetchOnce(() => B.meet().then(async ([m, live]) => { await m.start(B, live); return m; }));
+const none = () => {};
+/** 받기 전에는 빈 화면, 받으면 진짜로. 받는 조각이 이 이름들을 다시 정한다. */
+const later = (o, names, get, h) => {
+  for (const k of names) {
+    const f = (...q) => { get().then(() => { if (o[k] !== f) (o === A ? o[k](...q) : re()); }).catch(none); return h || ""; };
+    BX.raw[k + (o === R ? "" : "@")] = o[k];
+    o[k] = f;
+  }
+};
+BX.raw = {};
+const blank = `<div style="min-height:60vh"></div>`;
+later(R, ["me", "rec", "recd", "conn"], BX.more, top_("나") + blank);
+later(A, ["prof", "pv", "st"], BX.more);
+later(R, ["meet", "jm", "room", "mkjm", "pinm", "post"], BX.meet, blank);
+later(A, ["mkjm", "newt", "postk", "post", "torec"], BX.meet);
+for (const k of ["meet", "room", "mkjm", "pinm", "post", "live"]) { BX.raw["Mn." + k] = Mn[k]; }
+for (const k of ["meet", "room", "mkjm", "pinm", "post"]) Mn[k] = none;
+REAL.wide(() => {
+  const { WM, WN } = WIDE;
+  BX.wide = { me: WM.me, meet: WM.meet, room: WM.room, nmeet: WN.meet, nroom: WN.room };
+  WM.me = () => { BX.more().then(() => re()).catch(none); return blank; };
+  WM.meet = WM.room = () => { BX.meet().then(() => re()).catch(none); return blank; };
+  WN.meet = WN.room = none;
+});
+// 달리기 시작은 진짜 재기가 준비된 뒤에만.
+const ready = (f) => (...q) => (BX.on ? BX.on.go(() => f(...q), q[0]) : void BX.more().then((m) => m.go(() => f(...q), q[0])).catch(none));
+Run.begin = ready(Run.begin);
+qgo = ready(qgo);
+
+// ── 앱 다리 ──
+BX.app = null;
+const wv = window.ReactNativeWebView;
+BX.post = (m) => { try { wv?.postMessage(JSON.stringify(m)); } catch { /* 앱이 아님 */ } };
+if (/RobomApp\//.test(navigator.userAgent) && wv) {
+  document.documentElement.dataset.robomApp = "1";
+  LINK = (url) => BX.post({ t: "open", url });
+  B.inbox().catch(none);
+  window.ROBOM = {
+    on(m) {
+      if (typeof m === "string") try { m = JSON.parse(m); } catch { return; }
+      if (!m || typeof m !== "object") return;
+      if (m.t === "init") {
+        const first = !BX.app;
+        BX.app = m;
+        const px = (v) => (Number.isFinite(+v) ? Math.max(0, Math.min(120, +v)) : 0);
+        if (m.safe) $("#app").style.setProperty("--tp", `max(14px,${px(m.safe.t)}px)`);
+        if (m.kind) REAL.kind(m.kind);
+        if (!first) login().catch(none);
+      } else if (m.t === "back") {
+        if (!$("#layer").innerHTML && stack.length < 2 && tab === "today") return false;
+        back();
+        return true;
+      } else if (m.t === "done") BX.more().then((x) => x.done(Array.isArray(m.items) ? m.items : [])).catch(none);
+      else if (m.t === "loc") BX.onLoc?.(m);
+    },
+  };
+  REAL.hooks.push(() => BX.post({ t: "ready" }));
+}
+
+// ── PC 의 QR 로 온 오늘 할 것 ──
+const known = (x) => (x.k === "run" ? x.id === FREE_ || !!nat(x.id) : SETS.some((s) => s.id === x.id) || (/^x\d/.test(x.id) && xpar(x.id).mv.length > 0 && Object.hasOwn({ c: 1, p: 1, u: 1, v: 1 }, xpar(x.id).by)));
+const named = (x) => (x.k === "run" ? x.id : SET(x.id).n);
+const take = (text) => {
+  const all = B.qr.open(text).filter((x) => { try { return known(x) && !!named(x); } catch { return false; } }), L = all.filter((x) => !items().some((y) => B.qr.id(y.u) === x.u));
+  if (!all.length) return toast("담을 것이 없어요");
+  if (!L.length) return toast("이미 담겨 있어요");
+  sheet(`<div class="p"><h2 class="h2">오늘에 담기</h2>${L.map((x) => `<div class="li" style="min-height:56px"><b class="f1 el">${esc(named(x))}</b><b class="nw mut">${hm(x.m)}</b></div>`).join("")}<button class="btn go" style="margin-top:14px" ${a("qrin")}>담기</button></div>`);
+  A.qrin = () => {
+    closeSheet();
+    for (const x of L) {
+      const y = dput(TODAY, dnew(x.k, x.id, x.m, x.rd));
+      y.u = x.u;
+      if (x.mv) y.mv = x.mv.filter((k) => MOVES[k]);
+      if (x.ci) y.ci = x.ci;
+    }
+    crsf();
+    dref();
+    re();
+    toast(`${L.length}개 담음`, () => { for (const x of L) dcut(x.u); Plan.save(); });
+  };
+};
+REAL.open = ((f) => (h, first) => {
+  const m = /^today~([\w-]+)$/.exec(h);
+  f(m ? "today" : h, first);
+  if (m) setTimeout(() => take(m[1]), 60);
+})(REAL.open);
+/** 휴대폰으로 넘기는 주소. 다른 기기로 이어지는 계정이면 오늘 화면 주소만. */
+RB.qrToday = () => {
+  const L = RB.saveState === "local" ? lft().filter((x) => x.m >= 5 && x.m <= 360) : [];
+  return L.length ? `${B.qr.home}~${B.qr.pack(L.map((x) => ({ ...x, id: x.k === "run" && !nat(x.id) ? FREE_ : x.id, ci: x.crs != null ? COURSES[x.crs]?.i : x.ci })))}` : B.qr.home;
+};
+
+// ── 시작 ──
+{
+  const f = paint;
+  paint = (x) => { crsf(); f(x); };
+}
+A.hub = ((f) => (...q) => { if (RB.saveState !== "local") B.auth.syncNow().catch(none); return f(...q); })(A.hub);
+B.auth.onSave(() => { const e = $(".wph1"); if (e && WIDE.X.phone) $("#layer").innerHTML && WIDE.X.phone(); });
+/** 참가한 정모(j-)를 계획에서 빼면 참가도 취소. 목록을 아직 안 받았으면 받고 나서. */
+A.del = ((f) => (u, q) => {
+  const x = /^j-/.test(u) && Plan.find(u)?.[2];
+  if (x && x.jm == null && !x.done && q !== 1 && BX.who.status === "member" && !/^취소됨/.test(x.n)) return void BX.meet().then(() => f(u, q)).catch(none);
+  return f(u, q);
+})(A.del);
+// 회원이면 한가할 때 모임을 받아 둔다: 안 읽은 톡 수, 참가한 정모의 취소.
+BX.onWho.push(() => { if (BX.who.status === "member") (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => BX.meet().catch(none)); });
+REAL.days.push(() => { pull(); recs(); roll(); });
+name();
+REAL.hooks.push(() => {
+  recs();
+  setTimeout(() => login().catch(() => { RDY = 1; roll(); }), 0);
+  (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => BX.more().catch(none));
+});
+}
