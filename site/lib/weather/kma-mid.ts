@@ -1,11 +1,12 @@
 // 기상청 중기예보(육상, 4~10일 뒤 하루 비 올 확률)를 읽는다. 빌드 때 scripts/kma-forecast.mjs 가
 // public/weather-data/kma-mid/<regId>.json 으로 만든다(공공데이터포털 중기예보 조회서비스, 단기예보와 같은 열쇠). 양(mm)은 없다.
+// 최저 · 최고 기온은 시 · 군 구역이 달라 kma-mid/ta.json 하나에 따로 있다(중기기온).
 // 화면: "비 60%" + 작은 "양은 3일 전부터"(rain-text.ts rainForDay). 파일이 없으면(404) null.
 
 /** 반나절 · 하루의 비 올 확률과 하늘 글(기상청 글 그대로). */
 export type KmaMidHalf = { pop: number; sky?: string };
 /** pop = 그날 높은 쪽 확률. am · pm = 오전 · 오후로 온 날만, sky = 하루로 온 날만. 옛 파일에는 없다. */
-export type KmaMidDay = { date: string; pop: number; am?: KmaMidHalf; pm?: KmaMidHalf; sky?: string };
+export type KmaMidDay = { date: string; pop: number; am?: KmaMidHalf; pm?: KmaMidHalf; sky?: string; /** 지난 발표에서 이어받은 줄만: 그 발표 시각 */ tmFc?: string };
 export type KmaMidFile = { v: 1; provider: "kma-mid"; regId: string; tmFc: string; fetchedAt: number; days: KmaMidDay[] };
 
 /** 강원 영동(동해안) 시·군. 나머지 강원은 영서. */
@@ -43,6 +44,24 @@ export async function fetchKmaMid(regId: string, signal?: AbortSignal): Promise<
     return isKmaMidFile(doc) ? doc : null;
   } catch {
     return null;
+  }
+}
+
+/** 시 · 군 · 구 열쇠 → 기온 구역, 구역 → 날짜 → [최저, 최고]. */
+export type KmaMidTempFile = { v: 1; provider: "kma-mid-ta"; tmFc: string; fetchedAt: number; zones: Record<string, string>; temps: Record<string, Record<string, [low: number, high: number, tmFc?: string]>> };
+export const KMA_MID_TEMP_PATH = "/weather-data/kma-mid/ta.json";
+export function isKmaMidTempFile(value: unknown): value is KmaMidTempFile {
+  const doc = value as Partial<KmaMidTempFile> | null;
+  return Boolean(doc && doc.v === 1 && doc.provider === "kma-mid-ta" && doc.zones && doc.temps);
+}
+/** 그 시 · 군 · 구의 나흘 뒤부터 최저 · 최고 기온. 없으면 빈 것(화면은 그 칸을 비운다). */
+export async function fetchKmaMidTemps(key: string, signal?: AbortSignal): Promise<Record<string, [low: number, high: number, tmFc?: string]>> {
+  try {
+    const response = await fetch(KMA_MID_TEMP_PATH, { signal, credentials: "omit", referrerPolicy: "no-referrer" });
+    const doc: unknown = response.ok ? await response.json() : null;
+    return isKmaMidTempFile(doc) ? doc.temps[doc.zones[key] ?? ""] ?? {} : {};
+  } catch {
+    return {};
   }
 }
 

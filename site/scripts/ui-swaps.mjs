@@ -29,7 +29,6 @@ export const SWAPS = [
   // ── 날짜와 시각: 한국 시간
   { op: "let", file: "ui", name: "T0" },
   { op: "init", file: "ui", name: "T0", to: "kstDay()" },
-  { op: "text", file: "ui", from: 'favs: ["템포런", "롱런"]', to: "favs: []" }, // 즐겨찾기는 사람이 고른 것만
   { op: "init", file: "ui", name: "SIDE", to: "[]" },
   { op: "fn", file: "ui", name: "side", to: "{}" },
   { op: "drop", file: "ui", name: "A.side" },
@@ -69,6 +68,10 @@ export const SWAPS = [
   { op: "text", file: "go17", from: '<span style="left:${i / h * 100}%">', to: '<span style="left:${(k ? i - (n + i * 60) % 60 / 60 : 0) / h * 100}%">' },
   // 뛰기 좋은 때의 기온은 그동안의 가장 낮은 값부터
   { op: "text", file: "wide", from: "const m = W.find((q) => q.h === s), on", to: "const m = { t: Math.min(...W.filter((q) => q.h >= s && q.h < e).map((q) => q.t)) }, on" },
+  // 넓은 틀의 달력에서도 정모는 합계에 안 들고 자기 시각으로, 빈 즐겨찾기는 안 보이게(휴대폰과 같은 규칙)
+  { op: "text", file: "wide", from: 'const sum = (L) => {\n', to: 'const sum = (L0) => {\n    const L = L0.filter((x) => x.jm == null || x.done);\n' },
+  { op: "text", file: "wide", from: '<b class="el">${x.n}</b><i class="n">${dmin(x) < 100 ? dmin(x) : hmm(dmin(x))}</i></button>`;\n  };\n  function pstrip', to: '<b class="el">${x.jm != null && !x.done ? jnm(x) : x.n}</b>${x.jm != null && !x.done ? "" : `<i class="n">${dmin(x) < 100 ? dmin(x) : hmm(dmin(x))}</i>`}</button>`;\n  };\n  function pstrip' },
+  { op: "text", file: "wide", from: '["fav", "즐겨찾기", "star"]].map(([g, n, i])', to: '...(S.favs.length || WS.lg === "fav" ? [["fav", "즐겨찾기", "star"]] : [])].map(([g, n, i])' },
   // ── real-a.js 가 통째로 다시 정하는 것: 안 쓰는 원본과 보기 표를 뺀다
   // 몸통을 {} 로 비우면 안 된다: esbuild 가 빈 함수를 부르는 자리째 없애서 real-a.js 가 다시 정한 것이 안 불린다.
   { op: "fn", file: "sky", name: "skv", to: '{ return ""; }' },
@@ -133,6 +136,9 @@ export const SWAPS = [
   { op: "text", file: "me", from: "sh: 1,", to: "sh: 0," },
   { op: "text", file: "me", from: "Array.from({ length: Math.floor(x[2]) }, (_, j) => p * (1 + 0.045 * Math.sin(j * 1.7 + i) + 0.02 * Math.cos(j * 2.9) - 0.012 * (j / (x[2] || 1))))", to: "[]" },
   { op: "init", file: "wide2", name: "YR", deep: true, to: "() => Array.from({ length: 12 }, (_, m) => Math.round(RC.reduce((q, x) => { const d = recDay(x); return d.getMonth() === m && d.getFullYear() === T0.getFullYear() ? q + x[2] : q; }, 0)))" },
+  { op: "text", file: "meet", from: '</span></span><b>${JM[i].km}km</b>', to: '</span></span><b>${JM[i].km === "자유" ? "" : JM[i].km + "km"}</b>' },
+  // 정모 이름은 한 가지로: 참가한 것은 「참가 중」, 참가 전 단추는 「참가」.
+  { op: "text", file: "wide2", from: '${me ? `<em>${ic("check", 14)}참가</em>` : ""}', to: '${me ? `<em>${ic("check", 14)}참가 중</em>` : ""}' },
   { op: "text", file: "wide2", from: "mx = Math.max(...Y)", to: "mx = Math.max(1, ...Y), M0 = T0.getMonth()" },
   { op: "text", file: "wide2", from: '<b>12월</b><span class="n">${Y[11]}</span>', to: '<b>${M0 + 1}월</b><span class="n">${Y[M0]}</span>' },
   { op: "text", file: "wide2", from: 'i === 11 ? "on"', to: 'i === M0 ? "on"' },
@@ -151,7 +157,7 @@ export const SWAPS = [
 
 /** 진짜 자료가 와서 다시 정하는 것: const → let. */
 const AGAIN = {
-  ui: ["TODAY"], explore: ["mimg", "ckey", "cmap", "rst", "kch", "RL", "rsd", "rxy", "rkm", "near_", "cols", "mz", "cload", "rgn", "rgd"], meet: ["jz", "jmap"], train: ["rcrs"],
+  ui: ["TODAY"], explore: ["mimg", "ckey", "cmap", "rst", "kch", "RL", "rsd", "rxy", "rkm", "near_", "cols", "mz", "cload", "rgn", "rgd"], meet: ["jz", "jmap"], train: ["rcrs", "newb", "jnm"],
 };
 const lets = new Set(SWAPS.filter((s) => s.op === "let").map((s) => `${s.file}:${s.name}`));
 for (const [file, names] of Object.entries(AGAIN)) for (const name of names) if (!lets.has(`${file}:${name}`)) SWAPS.push({ op: "let", file, name });
@@ -167,3 +173,22 @@ export const LATE = [["37.5552", "HERE[0]"], ["126.8953", "HERE[1]"]];
 /** 넓은 틀(PC · 태블릿)에서만 쓰는 화면 파일: 따로 묶어 휴대폰은 처음에 받지 않는다. */
 export const WIDE_JS = ["wide", "wide2"];
 export const WIDE_CSS = "css/wide.css";
+
+/**
+ * 먼저 받는 화면 파일: 오늘 화면(날씨 · 옷차림)과 틀. 나머지는 모두 나중 묶음(ui-src/real-a.js 의 LATE)이다.
+ * 새로 생긴 화면 파일은 저절로 나중 묶음에 든다.
+ */
+export const FIRST_JS = ["outfit", "ui", "looks", "look", "today", "sky", "tb21"];
+/** 나중 파일에 있지만 먼저 필요한 이름: 그 문장만 앞으로 옮긴다. */
+export const FIRST_NAMES = { moves: ["Stage"], explore: ["HERE", "RCT"] };
+/** 먼저 받는 파일이 나중 이름을 부르는 자리: 아직 없으면 건너뛰게 바꾼다(없으면 만들기를 멈춘다). */
+export const FIRST_FIX = [
+  ["Run.quiet && Run.quiet()", 'typeof Run !== "undefined" && Run.quiet && Run.quiet()'],
+  ["Mv.scan(", 'typeof Mv !== "undefined" && Mv.scan('],
+];
+/** 먼저 받는 파일이 불러도 되는 나중 이름: 있는지 먼저 보거나(typeof · LATE.on), 나중 화면만 부르는 함수 안이다. 표에 없는 것이 나오면 만들기를 멈춘다. */
+export const FIRST_MAY = {
+  ui: { NAV: ["TS", "FT", "MT"], tabgo: ["Run"], back: ["Run", "g16up"], bar: ["bdg", "lft", "band"], paint: ["Mv"], sheet: ["Mv"], toast: ["hdraw"], m3: ["mvk", "MOVES"], m3d: ["MOVES"] },
+  moves: { Stage: ["MOVES"] },
+  "real-a": { "": ["Plan", "FT"] },
+};

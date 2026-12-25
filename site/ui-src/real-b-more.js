@@ -328,7 +328,7 @@ const pic = () => {
   i.onchange = async () => {
     const u = i.files[0] && (await X.pickPhoto(i.files[0]));
     if (!u) return i.files[0] && toast("이 사진은 못 써요. 다른 사진을 골라 주세요");
-    BX.pic = u;
+    REAL.pic = u;
     const n = $("#mn")?.value;
     re();
     A.prof();

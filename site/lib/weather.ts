@@ -27,7 +27,10 @@ function readCache(key: string): Weather | null {
   try {
     const saved = window.sessionStorage.getItem(CACHE_PREFIX + key);
     if (!saved) return null;
-    const { savedAt, ...parsed } = JSON.parse(saved) as Weather & { savedAt: number };
+    const { savedAt, ...parsed } = JSON.parse(saved) as Weather & { savedAt: number; levels?: 1 };
+    // levels: 등급 번호를 가려 담은 것(kma-level). 그 전에 담은 것은 새로 받는다.
+    if (!parsed.levels) return null;
+    delete parsed.levels;
     return Date.now() - savedAt < CACHE_MS && Array.isArray(parsed.hours) && parsed.provider ? parsed : null;
   } catch {
     return null;
@@ -47,7 +50,7 @@ export function lastWeatherAt(key: string): number | null {
 
 function writeCache(weather: Weather) {
   // 기상청 파일의 fetchedAt 은 빌드 때 시각이라, 캐시가 신선한지는 브라우저가 저장한 시각(savedAt)으로 본다.
-  try { window.sessionStorage.setItem(CACHE_PREFIX + weather.key, JSON.stringify({ ...weather, savedAt: Date.now() })); } catch { /* 저장 공간이 막혀 있어도 화면은 그대로 쓴다 */ }
+  try { window.sessionStorage.setItem(CACHE_PREFIX + weather.key, JSON.stringify({ ...weather, levels: 1, savedAt: Date.now() })); } catch { /* 저장 공간이 막혀 있어도 화면은 그대로 쓴다 */ }
 }
 
 async function getJson(url: string, signal: AbortSignal) {

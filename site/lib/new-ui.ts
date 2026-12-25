@@ -9,8 +9,8 @@ export const NEW_UI_ROUTES: Readonly<Record<string, string>> = {
   "/": "today", "/today/": "today", "/train/": "train", "/plan/": "train", "/races/": "race", "/places/": "course", "/meet/": "meet", "/me/": "me",
 };
 
-/** 검색 로봇 · 미리 보기 로봇. "CUBOT" 은 휴대폰 이름이라 먼저 지운다. 카카오톡 · 다음 앱 안 브라우저는 사람이다. */
-const BOTS = /bot|crawl|spider|slurp|yeti|daumoa|scrap|facebookexternalhit|lighthouse|pagespeed|google-inspectiontool/i;
+/** 검색 로봇 · 미리 보기 로봇, 그리고 옛 로봄 앱(RobomApp/1.x, 105판까지): 앱이 제 하단바에 옛 화면을 담아 단추 줄이 겹친다. 새 앱은 RobomApp/2.x 로 오고 사람과 같게 넘긴다. "CUBOT" 은 휴대폰 이름이라 먼저 지운다. 카카오톡 · 다음 앱 안 브라우저는 사람이다. */
+const BOTS = /bot|crawl|spider|slurp|yeti|daumoa|scrap|facebookexternalhit|lighthouse|pagespeed|google-inspectiontool|robomapp\/1\./i;
 /** 광고 · 공유가 붙이는 꼬리표뿐인 ? 는 없는 것과 같다. */
 const TAGS = /^(utm_\w+|fbclid|gclid|gbraid|wbraid|n_\w+|igshid|igsh)$/;
 

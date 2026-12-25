@@ -1,4 +1,6 @@
 // 러닝 점수: 한 시간의 날씨로 0~100점과 깎인 이유를 계산한다. (시험판 today/score.js 를 타입과 함께 옮긴 것)
+import { rainAtLeast, sureWind, type HourLevel } from "./weather/kma-level";
+
 export type HourWeather = {
   /** 그 시각(한국 시간) "YYYY-MM-DDTHH:00" */
   time: string;
@@ -9,12 +11,14 @@ export type HourWeather = {
   dew: number;
   /** 비 올 확률(%) */
   pop: number;
-  /** 강수량(mm/h) */
-  rain: number;
+  /** 강수량(mm/h). 등급만 알면 null(grade.rain) */
+  rain: number | null;
   /** 적설(cm/h, 기상청 SNO). 없거나 모르면 비어 있음 */
   snow?: number;
-  /** 바람(m/s) */
-  wind: number;
+  /** 바람(m/s). 등급만 알면 null(grade.wind) */
+  wind: number | null;
+  /** 예보의 마지막 하루: 비 · 눈 · 바람이 숫자가 아니라 등급으로만 온다(lib/weather/kma-level). 없으면 숫자로 다 안다. */
+  grade?: HourLevel;
   /** 바람이 불어오는 쪽(도, 기상청 VEC: 북 0 · 동 90). 없으면 비어 있음 */
   vec?: number;
   uv: number;
@@ -51,7 +55,8 @@ export function scoreHour(h: HourWeather): HourScore {
   if (h.humidity >= 85 && h.temp > 5) cut(4, "습해요");
   if (h.pop >= 30 && h.pop < 60) cut((h.pop - 30) * 0.3, "비가 올 수도 있어요");
   if (h.temp > 15 && h.dew > 15) cut((h.dew - 15) * 2.5, "습해요");
-  if (h.wind > 3) cut(Math.min(25, (h.wind - 3) * 4), "바람이 세요");
+  const wind = sureWind(h);
+  if (wind > 3) cut(Math.min(25, (wind - 3) * 4), "바람이 세요");
   if (h.pm25 != null && h.pm25 > 15) cut(h.pm25 <= 35 ? (h.pm25 - 15) * 0.5 : 10 + (h.pm25 - 35) * 0.6, h.pm25 > 35 ? "초미세먼지가 나빠요" : "초미세먼지가 보통이에요");
   if (h.uv >= 8) cut(8, "햇볕이 강해요");
   if (!h.light) cut(6, "어두워요");
@@ -59,8 +64,8 @@ export function scoreHour(h: HourWeather): HourScore {
   let cap = 100;
   let capWhy = "";
   const thunder = h.code >= 95;
-  const heavy = h.rain >= 4;
-  const wet = h.rain >= 0.3 || h.pop >= 60;
+  const heavy = rainAtLeast(h, 4);
+  const wet = rainAtLeast(h, 0.3) || h.pop >= 60;
   if (wet) { cap = 49; capWhy = "비가 와요"; }
   if (thunder || heavy) { cap = 29; capWhy = thunder ? "천둥·번개가 쳐요" : "비가 많이 와요"; }
   if (h.pm25 != null && h.pm25 > 75) { cap = Math.min(cap, 29); capWhy = "초미세먼지가 매우 나빠요"; }
@@ -142,10 +147,10 @@ export function reasonChips(hour: ScoredHour) {
 }
 
 /** 비가 오는 시간인지(점수 규칙과 같은 기준: 비 0.3mm 이상이거나 확률 60% 이상). */
-export const isWet = (hour: Pick<HourWeather, "rain" | "pop">) => hour.rain >= 0.3 || hour.pop >= 60;
+export const isWet = (hour: Pick<HourWeather, "rain" | "pop" | "grade">) => rainAtLeast(hour, 0.3) || hour.pop >= 60;
 
 /** 비 소식으로 알리는 시간: 기상청 가능성 '보통' 이상(확률 40% 이상). 지금 시각만은 실제 비(0.3mm 이상)도 본다. 비 한 줄·윗줄 칩·비 알림이 같은 기준을 쓴다. */
-export const isRainy = (hour: Pick<HourWeather, "rain" | "pop">, isNow = false) => hour.pop >= 40 || (isNow && hour.rain >= 0.3);
+export const isRainy = (hour: Pick<HourWeather, "rain" | "pop" | "grade">, isNow = false) => hour.pop >= 40 || (isNow && rainAtLeast(hour, 0.3));
 
 /** 지금부터 오늘 안에 비가 오는 첫 때. 비 소식이 없으면 null. 윗줄의 비 칩이 쓴다. */
 export function rainAhead(view: TodayView) {

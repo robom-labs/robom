@@ -68,7 +68,7 @@
 ${x.done ? "" : `<div class="yac">${can ? `<button ${a("pday", x.u)}>${ic("cal", 17)}날 옮기기</button>` : ""}${k > TODAY || late ? `<button ${a("mv", x.u, TODAY)}>오늘 하기</button>` : ""}<button ${a("del", x.u)}>빼기</button></div>`}${f}</div>`;
   }
   const tot = (i) => {
-    const L = wkd(PR, i).flatMap(day), n = L.reduce((s, x) => s + dmin(x), 0), h = Math.floor(n / 60), m = n % 60;
+    const L = wkd(PR, i).flatMap(day).filter((x) => x.jm == null || x.done), n = L.reduce((s, x) => s + dmin(x), 0), h = Math.floor(n / 60), m = n % 60;
     return `${h ? h + "시간 " : ""}${m ? m + "분" : h ? "" : "0분"}`.trim();
   };
   const foot = () => `<div class="yft4">${[["prall", "list", "모든 주"], ["newp", "flag", "목표"], ["wtu0", "cal", "되는 시간"], ["prest", "moon", "쉬어 가기"], ["poff", "x", "끝내기"]].map(([f, c, n]) => `<button ${f === "prall" ? a("go", "prog") : a(f)}>${ic(c, 21)}<b>${n}</b></button>`).join("")}</div>`;

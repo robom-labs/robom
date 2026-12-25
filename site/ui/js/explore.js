@@ -76,11 +76,14 @@ COURSES.forEach((x) => {
 RACES.forEach((x) => {
   x.n = x.n.replace(/·/g, " ");
   x.v = (x.v || "").replace(/·/g, ", ");
+  x.s = x.s || "";
+  x.c = x.c || "";
+  x.t = x.t || "";
 });
 let RL = 0;
 function rcard(x) {
   const i = RACES.indexOf(x), [k, s] = rst(x), d = pd(x.d), op = k === "open", my = S.races.includes(x.n), u = op && x.e && diff(x.e) <= 7;
-  return `<div class="card" style="border-radius:var(--r);background:${op ? "var(--up)" : "var(--sf)"};${op ? `box-shadow:0 0 0 1.5px var(--line),0 8px 22px rgba(17,20,26,.07)` : ""};display:flex;overflow:hidden;position:relative"><button class="row f1" style="gap:14px;padding:14px 0 14px 14px;align-items:stretch" ${a("go", "race", JSON.stringify({ i }))}><span class="col" style="width:58px;align-items:center;justify-content:center;border-radius:min(16px,var(--r));flex:none;${op ? "background:var(--go);color:var(--ongo)" : "background:var(--bg)"}"><span class="n" style="font-size:34px">${d.getDate()}</span><b class="s13">${WD[d.getDay()]}</b></span><span class="f1"><b class="s13" style="color:${op ? u ? "var(--act)" : "var(--ok)" : "var(--mut)"}">${op && s !== "접수 중" ? "접수 중, " : ""}${s}</b><b style="display:block;margin:3px 0 4px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${x.n}</b><span class="s14 mut el" style="display:block">${x.s} ${x.c}${((q) => q < 60 ? `, 여기서 ${Math.max(1, Math.round(q))}km` : "")(rkm(x))}</span><span class="s14 b el" style="display:block;margin-top:4px">${kch(x).join(", ")}</span></span></button><button class="ib" style="margin:4px;${my ? "color:var(--act)" : "color:var(--mut)"}" aria-label="내 대회에 담기" aria-pressed="${my}" ${a("rfav", i)}>${ic("heart", 22, my)}</button></div>`;
+  return `<div class="card" style="border-radius:var(--r);background:${op ? "var(--up)" : "var(--sf)"};${op ? `box-shadow:0 0 0 1.5px var(--line),0 8px 22px rgba(17,20,26,.07)` : ""};display:flex;overflow:hidden;position:relative"><button class="row f1" style="gap:14px;padding:14px 0 14px 14px;align-items:stretch" ${a("go", "race", JSON.stringify({ i }))}><span class="col" style="width:58px;align-items:center;justify-content:center;border-radius:min(16px,var(--r));flex:none;${op ? "background:var(--go);color:var(--ongo)" : "background:var(--bg)"}"><span class="n" style="font-size:34px">${d.getDate()}</span><b class="s13">${WD[d.getDay()]}</b></span><span class="f1"><b class="s13" style="color:${op ? u ? "var(--act)" : "var(--ok)" : "var(--mut)"}">${op && s !== "접수 중" ? "접수 중, " : ""}${s}</b><b style="display:block;margin:3px 0 4px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${x.n}</b><span class="s14 mut el" style="display:block">${[x.s, x.c].filter(Boolean).join(" ")}${((q) => q < 60 ? `, 여기서 ${Math.max(1, Math.round(q))}km` : "")(rkm(x))}</span><span class="s14 b el" style="display:block;margin-top:4px">${kch(x).join(", ")}</span></span></button><button class="ib" style="margin:4px;${my ? "color:var(--act)" : "color:var(--mut)"}" aria-label="내 대회에 담기" aria-pressed="${my}" ${a("rfav", i)}>${ic("heart", 22, my)}</button></div>`;
 }
 const kk = (x) => x.k.filter((k) => !/트레일/.test(k)), RKF = { all: () => 1, "5": (x) => kk(x).some((k) => /^5(\.0)?K/i.test(k)), "10": (x) => kk(x).some((k) => /^10K/i.test(k)), half: (x) => kk(x).some((k) => /하프|half|^21/i.test(k)), long: (x) => kk(x).some((k) => /^(25|30|31|32|35)K/i.test(k)), full: (x) => kk(x).some((k) => /풀|full|^42/i.test(k)), trail: (x) => x.k.some((k) => /트레일/.test(k)) }, RKN = [["all", "모든 거리"], ["5", "5km"], ["10", "10km"], ["half", "하프"], ["long", "32km"], ["full", "풀코스"], ["trail", "트레일"]];
 function races() {
@@ -186,8 +189,10 @@ R.race = ({ i }) => {
     if (!p) return "";
     const [X, Y] = pxy([p], 12)[0];
     return X > 20 && X < 980 && Y > 20 && Y < 1280 ? `<span style="display:block;position:relative;height:150px;border-radius:var(--r);overflow:hidden;margin-top:20px;background:var(--sf)">${jmap(p, 350, 150)}</span>` : "";
-  })(RXY.some((r) => r[0].test((x.v || "") + x.n)) && rxy(x))}<div class="sec"><h2>거리</h2>${x.k.map((z) => `<div class="li" style="min-height:54px"><b class="f1">${z.replace(/K$/, "km").replace(/^풀$/, "풀코스")}</b><span class="n" style="font-size:22px">${f[z] ? f[z].toLocaleString() : ""}</span>${f[z] ? '<span class="s14 mut" style="margin-left:-8px">원</span>' : ""}</div>`).join("")}</div><button class="row" style="width:100%;margin-top:24px;background:var(--sf);border-radius:var(--r);padding:0 18px 0 6px;min-height:104px" ${a("rprog", i)}><span style="width:92px;height:100px;flex:none">${m3("run")}</span><span class="f1"><b class="s20 d">이 대회까지<br>프로그램 만들기</b></span>${ic("right")}</button></div><div style="height:90px"></div><div class="fix"><button class="btn ${op ? "go" : "gh"}" ${a("apply", op ? 1 : 0, i)}>${op ? "신청하러 가기" : (S.rn || []).includes(x.n) ? ic("check", 20) + (k === "end" ? "내년에 알려 드려요" : "접수 열리면 알려 드려요") : ic("bell", 20) + (k === "end" ? "내년에 알려 주기" : "접수 열리면 알려 주기")}</button></div>`;
+  })(RXY.some((r) => r[0].test((x.v || "") + x.n)) && rxy(x))}${x.k.length ? `<div class="sec"><h2>거리</h2>` : ""}${x.k.map((z) => `<div class="li" style="min-height:54px"><b class="f1">${z.replace(/K$/, "km").replace(/^풀$/, "풀코스")}</b><span class="n" style="font-size:22px">${f[z] ? f[z].toLocaleString() : ""}</span>${f[z] ? '<span class="s14 mut" style="margin-left:-8px">원</span>' : ""}</div>`).join("")}${x.k.length ? "</div>" : ""}${rpok(x) ? `<button class="row" style="width:100%;margin-top:24px;background:var(--sf);border-radius:var(--r);padding:0 18px 0 6px;min-height:104px" ${rmine(x) ? a("rgop") : a("rprog", i)}><span style="width:92px;height:100px;flex:none">${m3("run")}</span><span class="f1"><b class="s20 d">${rmine(x) ? "내 프로그램 보기" : "이 대회까지<br>프로그램 만들기"}</b></span>${ic("right")}</button>` : ""}</div><div style="height:90px"></div><div class="fix"><button class="btn ${op ? "go" : "gh"}" ${a("apply", op ? 1 : 0, i)}>${op ? "신청하러 가기" : (S.rn || []).includes(x.n) ? ic("check", 20) + (k === "end" ? "내년에 알려 드려요" : "접수 열리면 알려 드려요") : ic("bell", 20) + (k === "end" ? "내년에 알려 주기" : "접수 열리면 알려 주기")}</button></div>`;
 };
+const rmine = (x) => !!(PR.on && PR.race && PR.race.n === x.n && PR.race.d === x.d);
+A.rgop = () => tabgo("train", "train", { t: "prog" });
 A.apply = (o, i) => {
   if (+o) return toast("대회 신청 누리집이 열려요");
   const n = RACES[i].n, L = S.rn || (S.rn = []), j = L.indexOf(n);
@@ -196,13 +201,31 @@ A.apply = (o, i) => {
   re();
   toast(j < 0 ? "알림을 켰어요" : "알림을 껐어요");
 };
-A.rprog = (i) => {
-  const x = RACES[i], k = x.k.join(), p = pbase();
-  Object.assign(p, { aim: "race", dist: /풀|42/.test(k) ? 42 : /하프|half/i.test(k) ? 21 : /10/.test(k) ? 10 : 5, now: 0, fin: 0, gt: 0 });
-  pfix(p, "dist");
+const rdo = (x) => {
+  const L = x.k.map((k) => [kch({ k: [k] })[0], rdi({ k: [k] })[0]]), R2 = L.filter((z) => z[1]), n = (k) => {
+    const v = parseFloat(k.replace(/[^\d.]/g, ""));
+    return v ? v < 7.5 ? 5 : v < 15.5 ? 10 : v < 31 ? 21 : 42 : 0;
+  }, T = R2.length ? R2 : x.k.map((k) => [kch({ k: [k] })[0], n(k)]).filter((z) => z[1]), o = [];
+  (T.length ? T : [5, 10, 21, 42].map((d) => [DN[d], d])).forEach((z) => o.some((q) => q[1] === z[1]) || o.push(z));
+  return o.sort((p, q) => p[1] - q[1]);
+}, rpok = (x) => diff(x.d) >= 10 && rwk(x.d) <= 26;
+A.rprog = (i, d) => {
+  d = +d > 0 ? +d : null;
+  const x = RACES[i], O = rdo(x);
+  if (d == null && O.length > 1 && window.WIDE && WIDE.on) d = O.at(-1)[1];
+  if (d == null && O.length > 1) return sheet(`<div class="p"><h2 class="h2">거리</h2><div class="col" style="gap:10px;margin-top:14px">${O.map(([n, v]) => `<button class="li" style="background:var(--sf);border:0;border-radius:var(--r);padding:0 18px;min-height:64px" ${a("rprog", i, v)}><b class="f1 s20">${n}</b>${ic("right")}</button>`).join("")}</div></div>`);
+  closeSheet();
+  const p = ptm(pbase());
+  PS.p = p;
+  pfix(p, "");
+  if (p.aim !== "race") {
+    p.aim = "race";
+    pfix(p, "aim");
+  }
+  p.dist = +(d ?? O[0][1]);
+  pfix(p, "rdist");
   p.race = { n: x.n, d: x.d };
   pfix(p, "race");
-  PS.p = p;
   PS.q = PSQ(p).includes("lvl") ? "lvl" : PSQ(p)[1] || "when";
   PS.back = 0;
   PS.w2 = null;
@@ -212,7 +235,7 @@ A.rprog = (i) => {
 };
 R.myrace = () => {
   const L = RL().filter((x) => S.races.includes(x.n));
-  return `${top_("내 대회")}<div class="p">${L.length ? L.map((x, j) => `<button class="row" style="width:100%;align-items:flex-end;padding:18px 0;border-bottom:1px solid var(--line);gap:18px" ${a("go", "race", JSON.stringify({ i: RACES.indexOf(x) }))}><span class="n" style="font-size:${j ? 44 : 76}px;color:${j ? "inherit" : "var(--act)"};min-width:${j ? 84 : 140}px">D-${diff(x.d)}</span><span class="f1" style="padding-bottom:4px"><b>${x.n}</b><br><span class="s14 mut">${md(pd(x.d))}, ${x.s}</span></span></button>`).join("") : `<div style="text-align:center;padding-top:40px"><div style="height:130px">${m3("run", "", { live: 1 })}</div><h1 class="d d24">나갈 대회를 담아 보세요</h1><button class="btn" style="margin-top:20px" ${a("torace")}>대회 보기</button></div>`}</div>`;
+  return `${top_("내 대회")}<div class="p">${L.length ? L.map((x, j) => `<button class="row" style="width:100%;align-items:flex-end;padding:18px 0;border-bottom:1px solid var(--line);gap:18px" ${a("go", "race", JSON.stringify({ i: RACES.indexOf(x) }))}><span class="n" style="font-size:${j ? 44 : 76}px;color:${j ? "inherit" : "var(--act)"};min-width:${j ? 84 : 140}px">D-${diff(x.d)}</span><span class="f1" style="padding-bottom:4px"><b>${x.n}</b><br><span class="s14 mut">${[md(pd(x.d)), x.s].filter(Boolean).join(", ")}</span></span></button>`).join("") : `<div style="text-align:center;padding-top:40px"><div style="height:130px">${m3("run", "", { live: 1 })}</div><h1 class="d d24">나갈 대회를 담아 보세요</h1><button class="btn" style="margin-top:20px" ${a("torace")}>대회 보기</button></div>`}</div>`;
 };
 const RXY = [], RCY = 0, RSD = 0;
 let rxy = 0, rkm = 0;
@@ -239,7 +262,7 @@ R.rmap = () => {
   const H = pxy([HERE], 12)[0], g = RP.sel && G[RP.sel], L = g ? g.L.map((x) => [rkm(x), x]).sort((p, r) => p[1].d < r[1].d ? -1 : 1) : all, upn = g || RP.up;
   return `<div style="position:absolute;inset:0;overflow:hidden;background:#e9efe6"><div id="mp" style="position:absolute;left:0;top:0;width:1000px;height:1300px;touch-action:none"><img src="${mimg(12)}" width="1000" height="1300" alt="네이버 지도" draggable="false" style="max-width:none;display:block;user-select:none"><i style="position:absolute;left:${H[0] - 9}px;top:${H[1] - 9}px;width:18px;height:18px;border-radius:9px;background:#2f5bea;border:3.500px solid #fff;box-shadow:0 0 0 8px rgba(47,91,234,.2)"></i>${Object.entries(G).map(([id, z]) => {
     const on = RP.sel === id, op = z.L.some((x) => rst(x)[0] === "open");
-    return `<button style="position:absolute;left:${z.x}px;top:${z.y}px;transform:translate(-50%,-100%);padding:0 0 9px;z-index:${on ? 3 : 1}" aria-label="${z.L[0].v || z.L[0].c} 대회 ${z.L.length}개" ${a("rps", id)}><span class="row" style="gap:5px;height:40px;min-width:44px;justify-content:center;padding:0 12px;border-radius:20px;background:${on ? "#12151c" : op ? "#ff4a34" : "#5b6679"};color:#fff;box-shadow:0 4px 12px rgba(10,14,24,.35);border:2px solid #fff">${ic("flag", 16)}<span class="n" style="font-size:19px">${z.L.length}</span></span><i style="position:absolute;left:50%;bottom:3px;width:11px;height:11px;transform:translateX(-50%) rotate(45deg);background:${on ? "#12151c" : op ? "#ff4a34" : "#5b6679"};z-index:-1"></i></button>`;
+    return `<button style="position:absolute;left:${z.x}px;top:${z.y}px;transform:translate(-50%,-100%);padding:0 0 9px;z-index:${on ? 3 : 1}" aria-label="${z.L[0].v || z.L[0].c || z.L[0].s} 대회 ${z.L.length}개" ${a("rps", id)}><span class="row" style="gap:5px;height:40px;min-width:44px;justify-content:center;padding:0 12px;border-radius:20px;background:${on ? "#12151c" : op ? "#ff4a34" : "#5b6679"};color:#fff;box-shadow:0 4px 12px rgba(10,14,24,.35);border:2px solid #fff">${ic("flag", 16)}<span class="n" style="font-size:19px">${z.L.length}</span></span><i style="position:absolute;left:50%;bottom:3px;width:11px;height:11px;transform:translateX(-50%) rotate(45deg);background:${on ? "#12151c" : op ? "#ff4a34" : "#5b6679"};z-index:-1"></i></button>`;
   }).join("")}</div>
 <div class="row" style="position:absolute;left:12px;right:12px;top:calc(var(--tp) + 6px);gap:8px"><button class="ib" aria-label="뒤로" style="width:48px;height:48px;background:var(--bg);color:var(--ink);box-shadow:var(--sh)" ${a("back")}>${ic("back", 24)}</button><div class="row f1" style="background:var(--bg);color:var(--ink);border-radius:24px;height:48px;padding:0 14px;gap:8px;box-shadow:var(--sh);min-width:0">${ic("search", 20)}<input id="rpq" class="f1" style="height:48px;min-width:0" aria-label="대회 찾기" placeholder="대회 이름, 지역" value="${esc(RP.q)}"></div></div>
 <button class="ib" aria-label="내 위치로" style="position:absolute;right:16px;bottom:calc(${upn ? "52% + 14px" : "84px"} + env(safe-area-inset-bottom));width:48px;height:48px;background:var(--bg);color:var(--ink);box-shadow:var(--sh)" ${a("mhome2")}>${ic("locate")}</button>

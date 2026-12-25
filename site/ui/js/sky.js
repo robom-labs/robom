@@ -363,11 +363,18 @@ function twoday() {
       if (z && z[1] === x.h) z[1] = x.h + 1;
       else G.push([x.h, x.h + 1]);
     });
-    const G2 = G.sort((p, q) => q[1] - q[0] - (p[1] - p[0])).slice(0, 2).filter((z) => z[1] - z[0] > 1).sort((p, q) => p[0] - q[0]), gtx = G2.map(([s, e]) => {
+    const G2 = G.sort((p, q) => q[1] - q[0] - (p[1] - p[0])).slice(0, 2).filter((z) => z[1] - z[0] > 1).sort((p, q) => p[0] - q[0]), gt2 = ([s, e]) => {
       const p = !d && s === SK.n0 ? "지금" : hh(s), q = hh(e), k = p.split(" ")[0];
       return q.startsWith(k + " ") ? p.replace("시", "") + "~" + q.slice(k.length + 1) : p + "~" + q;
-    }).join(", "), dst2 = SK.sc === "dust" ? "나쁨" : d ? "나쁨" : "보통";
-    return `<button class="dd" ${a("hrs", d)} aria-label="${d ? "내일" : "오늘"} 한 시간마다 보기"><span class="row ddh"><b class="s18">${d ? "내일" : "오늘"}</b><span class="n">${Math.min(...t)}° ~ ${Math.max(...t)}°</span><span class="row" style="gap:5px"><i class="dt" style="background:${gcol(dst2)}"></i>먼지 ${dst2}</span><span class="f1"></span>${ic("right", 18)}</span>
+    }, gtx = G2.map(gt2).join(", "), dl = (x) => [gr(x.pm, "pm")[0], gr(x.pf, "pf")[0]].some((g) => /나쁨/.test(g)), dr = [];
+    L.forEach((x) => {
+      if (!dl(x)) return;
+      const z = dr.at(-1);
+      if (z && z[1] === x.h) z[1] = x.h + 1;
+      else dr.push([x.h, x.h + 1]);
+    });
+    const dst2 = dr.length ? "나쁨" : "보통", dtx = dr.length ? dr[0][1] - dr[0][0] === L.length ? "" : gt2(dr[0]).replace(/^(새벽|아침) (?=\d+시~)/, "") + " " : "";
+    return `<button class="dd" ${a("hrs", d)} aria-label="${d ? "내일" : "오늘"} 한 시간마다 보기"><span class="row ddh"><b class="s18">${d ? "내일" : "오늘"}</b><span class="n nw">${Math.min(...t)}° ~ ${Math.max(...t)}°</span><span class="row nw" style="gap:5px"><i class="dt" style="background:${gcol(dst2)}"></i>${dtx}먼지 ${dst2}</span><span class="f1"></span>${ic("right", 18)}</span>
 <span class="ddc"><canvas data-d="${d}"></canvas>${P.map((p, i) => `<span class="ddp" style="left:${(i + 0.5) / P.length * 100}%;width:${100 / P.length}%"><b>${p.n}</b><span class="n">${p.t}°</span><i>${p.pp}%</i><em>${p.sum || "&nbsp;"}</em></span>`).join("")}</span>
 <span class="ddg">${G2.length ? `${ic("check", 17)}<b>${gtx} 뛰기 좋아요</b>` : "<b>쉬거나 실내에서 뛰어요</b>"}</span></button>`;
   }).join("");
