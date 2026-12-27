@@ -1010,6 +1010,72 @@ window.TN12 = (() => {
     };
   }
   let RC = null;
+  let M13 = ["", 0], D13 = {};
+  window.LM13 = (f, n, z) => {
+    const e = (v, a2, b) => n < 0 ? v <= a2 : v >= b;
+    if (f === "rmn9") return e(TS.m, 5, 360);
+    if (f === "smn9") return e(Math.max(5, Math.min(60, P9.r5(XS.m || 20))), 5, 60);
+    if (f === "rcs12") {
+      if (!RC) return 0;
+      const L = [1.5, 1, 2, 3, 5, 10, 15, 20, 30];
+      return e(L.indexOf(RC.run || 1.5), 0, 8);
+    }
+    if (f === "rct12") {
+      if (!RC) return 0;
+      const L = G.RGL[RC.d];
+      return RC.m ? n < 0 && RC.g && RC.g <= L[0] : e(RC.t, L[0], L[1]);
+    }
+    if (f === "n6") {
+      const q = document.getElementById(z);
+      return q && e(+q.value || 0, +q.min || 5, +q.max || 900);
+    }
+    if (f === "njk") return e(NJ.G[z].km, 1, 50);
+    if (f === "njc") return e(NJ.G[z].pc, 210, 720);
+    if (f === "njp") return e(NJ.mx, 2, 100);
+    if (f === "lvm" || f === "w7n") {
+      const o2 = G.E5, p = o2 && o2.p;
+      if (!p || p.nv) return 0;
+      const i = Math.max(0, o2.i || 0), k0 = JSON.stringify(p), K0 = [f, n, o2.d, o2.i, TODAY, k0].join();
+      if (D13[K0] != null) return D13[K0];
+      const h0 = { ...o2 }, sg = () => JSON.stringify(G.gen(G.E5.p, i).R.map((z2) => [z2.d, z2.g, z2.m, z2.k])), a0 = sg(), en = G.en, tt = window.toast;
+      if (Object.keys(D13).length > 40) D13 = {};
+      let r = 0;
+      G.en = () => {
+      };
+      window.toast = () => {
+      };
+      try {
+        A[f](String(n));
+        r = sg() === a0 ? 1 : 0;
+      } catch {
+      } finally {
+        G.en = en;
+        window.toast = tt;
+        for (const k in p) delete p[k];
+        Object.assign(p, JSON.parse(k0));
+        for (const k in o2) if (!(k in h0)) delete o2[k];
+        Object.assign(o2, h0);
+      }
+      return D13[K0] = r;
+    }
+    const pr = on();
+    if (!pr) return 0;
+    if (f === "dn12") {
+      const x = DK && mn12(day(pr, DK));
+      if (!x) return 0;
+      return pr.p.nv ? e(x.m, 10, 120) : e(kvr(x), hr(x.g) && !x.lg && x.src === "p9" ? 4 : 2, x.src === "p9" ? 70 : 1e9);
+    }
+    if (f === "w7x") {
+      const i = T9.W9.i;
+      if (pr.p.nv) return e((K.get(pr, i) || {}).mn || pr.p.mn || 20, 10, 120);
+      const t = Math.round(K.wt(pr, i));
+      if (n > 0) return t >= 400 || T9.ks7(pr, i).every((q) => q < TODAY || off(pr, q));
+      const k = [pr.id, i, t, TODAY, JSON.stringify(T9.ks7(pr, i).map((q) => (Plan.d[q] || []).map((x) => [x.u, x.m, x.done ? 1 : 0, x.g])))].join();
+      if (M13[0] !== k) M13 = [k, min7(i)];
+      return t <= M13[1];
+    }
+    return 0;
+  };
   const SP = { 5: 10, 10: 30, 21: 60, 42: 300 }, eq = (d, v, n) => {
     const t = P9.tm(P9.DM[n], P9.v0(P9.DM[d], v)), L = G.RGL[n], s = SP[n];
     return Math.max(L[0], Math.min(L[1], Math.round(t / s) * s));
@@ -1251,6 +1317,7 @@ window.TN12 = (() => {
     A.w7v = (v) => go1(v);
     A.w7x = (d) => {
       if (wide() || on().p.nv) return ox(d);
+      if (+d < 0 && LM13("w7x", -1)) return;
       const t = K.wt(on(), T9.W9.i), z = t >= 100 ? 10 : 5;
       go1(Math.max(5, Math.min(400, +d > 0 ? Math.floor(t / z) * z + z : Math.ceil(t / z) * z - z)));
     };

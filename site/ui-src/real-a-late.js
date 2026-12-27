@@ -13,7 +13,7 @@ REAL.tick = (h, old) => {
 /** 동네에 맞춰 지도와 가까운 코스를 다시 잡는다. */
 REAL.placed = (first) => {
   const p = PLC.on;
-  if (p && NJ.at == null) NJ.at = HERE.slice();
+  if (p && NJ.at == null) NJ.at = PLC.mid.slice(); // 정모 자리는 모두에게 보이니 내 위치가 아니라 동네 가운데에서
   projs();
   RP.x = MP.x = null;
   CLD.near = 0;
@@ -144,24 +144,77 @@ RB.naver.onRefused(() => { NMS.clear(); projs(); re(); });
 
 // ── 대회 ──
 const RCS = { s: "wait" };
+/**
+ * 내 대회(담은 것 · 알림 켠 것 · 직접 적은 것)는 날짜와 거리까지 저장한다(S.rcs, 저장할 때마다 지금 것으로).
+ * 대회 목록은 화면이 뜬 뒤에 온다. 그 사이나 끝내 못 받은 때에도 훈련이 대회 주를 보통 주로 다시 나누지 않게, 이것으로 먼저 채운다.
+ */
+const RCF = ["id", "n", "s", "c", "v", "k", "d", "t", "o", "e", "f", "url", "off", "tt", "at", "px", "own"];
+const rmine = (x) => S.races.includes(x.n) || (S.rn || []).includes(x.n);
+RACES.splice(0, 1e9, ...(Array.isArray(S.rcs) ? S.rcs : []).filter((x) => x && typeof x.n === "string" && /^\d{4}-\d\d-\d\d$/.test(x.d) && Array.isArray(x.k) && rmine(x)).map((x) => ({ ...x, s: x.s || "", c: x.c || "", v: x.v || "", t: x.t || "", f: x.f || {} })));
+/** 사이트의 대회 id 가운데 이미 읽은 것. 여기 없는 것만 「옛 화면에서 새로 담은 것」으로 더한다(뺀 대회가 다시 살아나지 않게). */
+let RSN = Array.isArray(S.rsn) ? S.rsn : [];
+for (const [k, get] of [["rcs", () => RACES.filter(rmine).map((x) => Object.fromEntries(RCF.filter((f) => x[f] != null).map((f) => [f, x[f]])))], ["rsn", () => RSN.slice()]]) Object.defineProperty(S, k, { enumerable: true, configurable: true, get, set() { /* 늘 위에서 셈한다 */ } });
+/** 이름만 있고 날짜를 모르는 내 대회가 있나(날짜를 함께 적기 전의 저장). */
+const rlost = () => RCS.s !== "ok" && S.races.some((n) => !RACES.some((x) => x.n === n));
 async function rload() {
   RCS.s = "wait";
+  const was = JSON.stringify(S.rcs), lost = rlost();
   try {
     const r = await fetch(UID.races);
     if (!r.ok) throw new Error(String(r.status));
-    RACES.splice(0, 1e9, ...(await r.json()).map((x) => ({ id: x.i, n: REAL.qt(x.n), s: x.s, c: x.c, v: x.v || "", k: x.k, d: x.d, t: x.t || "", o: x.o, e: x.e, f: x.f || {}, url: x.u, off: x.w, tt: x.tt, at: x.p, px: x.px })));
+    const L = (await r.json()).map((x) => ({ id: x.i, n: REAL.qt(x.n), s: x.s, c: x.c, v: x.v || "", k: x.k, d: x.d, t: x.t || "", o: x.o, e: x.e, f: x.f || {}, url: x.u, off: x.w, tt: x.tt, at: x.p, px: x.px }));
+    if (!L.length) throw new Error("empty");
+    // 이미 있던 것(내 대회)은 제자리에서 새것으로: 열어 둔 대회 화면은 번호로 찾는다. 직접 적은 것은 목록에 없으니 그대로.
+    let moved = 0;
+    const sg = S.races.join("|"), head = RACES.map((x) => {
+      const y = x.own ? null : L.find((z) => z.id === x.id) || L.find((z) => z.n === x.n);
+      if (y && y.n !== x.n) { // 대회 이름이 바뀜: 담은 것과 고른 거리가 따라간다
+        for (const q of [S.races, S.rn || []]) if (q.includes(x.n)) q.splice(q.indexOf(x.n), 1, y.n);
+        if (S.rk8?.[x.n]) { S.rk8[y.n] = S.rk8[x.n]; delete S.rk8[x.n]; }
+      }
+      if (y && S.races.includes(y.n) && (y.d !== x.d || y.k.join() !== x.k.join())) moved = 1;
+      return x.own ? x : y;
+    }).filter(Boolean);
+    RACES.splice(0, 1e9, ...new Set([...head, ...L]));
     RCS.s = "ok";
+    if (sg !== S.races.join("|")) for (const p of S.p9?.L || []) if (p.rsg === sg) p.rsg = S.races.join("|");
     const ids = RB.raceAlerts.read(), had = new Set([...S.races, ...(S.rn || [])]);
     S.races = S.races.filter((n) => RACES.some((x) => x.n === n));
-    for (const x of RACES) if (ids.includes(x.id) && !had.has(x.n)) S.races.push(x.n);
+    for (const x of RACES) if (x.id && ids.includes(x.id) && !RSN.includes(x.id) && !had.has(x.n)) S.races.push(x.n);
+    RSN = ids;
+    // 대회 날이나 종목이 바뀌었으면 새 날짜로 다시 나눈다.
+    const pr = moved && T9.on9();
+    if (pr && pr.lv && !pr.df) { PG5.blk(pr, T9.wkN(pr)); T9.fill9(pr); }
     save();
   } catch { RCS.s = "err"; }
-  if (["find", "race", "rmap", "myrace"].includes(cur().n) || tab === "find") wre_();
+  if (["find", "race", "rmap", "myrace"].includes(cur().n) || tab === "find" || lost || was !== JSON.stringify(S.rcs)) wre_();
+}
+{
+  // 날짜를 모르는 내 대회가 있으면 목록이 올 때까지 훈련을 열지 않는다: 열면 대회 주가 보통 주로 다시 나뉜다. 한 번 받으면 날짜가 저장되어 다시는 안 온다.
+  const f = R.train, g = window.T9_wk;
+  R.train = (...q) => (rlost() ? `<div class="ra1 ra2">${RCS.s === "err" ? `<b>인터넷 연결을 봐 주세요</b><button class="chip on" style="height:48px" ${a("ragain")}>${ic("repeat", 18)}다시</button>` : '<b class="mut" role="status">불러오는 중</b>'}</div>` : f(...q));
+  if (g) window.T9_wk = (...q) => (rlost() ? undefined : g(...q));
 }
 A.ragain = () => { RCS.s = "wait"; re(); rload(); };
-/** 담은 대회와 알림은 사이트와 같은 자리(대회 id)에도 적는다. */
-const rkeep = () => RB.raceAlerts.write(RACES.filter((x) => S.races.includes(x.n) || (S.rn || []).includes(x.n)).map((x) => x.id));
+/** 담은 대회와 알림은 사이트와 같은 자리(대회 id)에도 적는다. 목록이 아직이면 모르는 id 는 그대로 둔다. */
+const rkeep = () => {
+  const L = RACES.filter((x) => x.id && rmine(x)).map((x) => x.id);
+  if (RCS.s !== "ok") L.unshift(...RB.raceAlerts.read().filter((i) => !RACES.some((x) => x.id === i)));
+  RB.raceAlerts.write(L);
+  RSN = [...new Set([...RSN, ...L])];
+  save();
+};
 for (const k of ["rfav", "apply"]) { const f = A[k]; A[k] = (...q) => { f(...q); rkeep(); }; }
+{
+  // 직접 적는 대회: 이름은 다시 열어도 남으므로 태그가 될 글자를 빼고, 목록이 아직 비었으면 본뜰 줄을 잠깐 둔다.
+  const f = A.r7s;
+  A.r7s = (...q) => {
+    const e = $("#r7n"), t = RACES.length ? null : { id: "", n: "", s: "", c: "", v: "", k: [], d: "", t: "", o: null, e: null, f: {}, url: "", off: "", at: null };
+    if (e) e.value = REAL.safe(e.value);
+    if (t) RACES.push(t);
+    try { return f(...q); } finally { if (t) RACES.splice(RACES.indexOf(t), 1); save(); }
+  };
+}
 
 /** 접수 상태(사이트와 같은 규칙: 시작일만 알고 마감일을 모르면 단정하지 않는다). */
 rst = (x) => {
@@ -201,7 +254,7 @@ rgd = (x, g) => { const p = x.at, q = RCT[g]; return p ? Math.hypot((p[0] - q[0]
 const rwait = (h) => {
   if (RCS.s === "ok") return h;
   const e = RCS.s === "err" ? `<div class="col" style="align-items:center;gap:14px;padding:44px 0"><b class="mut">대회를 못 받았어요</b><button class="chip on" style="height:48px" ${a("ragain")}>${ic("repeat", 18)}다시</button></div>` : "";
-  return h.replace(/(id="rl"[^>]*>)[\s\S]*?(?=<\/div><\/aside>|<\/div>$)/, (_, p) => p + e).replace(/<b>0개<\/b>/, "<b></b>").replace(/접수 중만 0/, "접수 중만");
+  return h.replace(/(id="rl"[^>]*>)[\s\S]*?(?=<\/div><\/aside>|<\/div>$)/, (_, p) => p + e).replace(/<b>\d+개<\/b>/, "<b></b>").replace(/접수 중만 \d+/, "접수 중만");
 };
 
 /** 찾은 것이 없을 때: 「없음」과, 거른 것이 있으면 「거르기 지우기」. k: race(목록) · rmap(지도) · course. */
@@ -216,6 +269,9 @@ A.fclr = (k) => {
   if ($("#layer").innerHTML) closeSheet();
   re();
 };
+
+// 「대회 코스」를 누르면 늘 목록부터다(r218.js both). 나중 묶음이 오기 전에 눌렀거나 주소로 곧바로 연 때(#race, #course)는 그 단추의 새 동작이 안 돌아 지도로 열린다: 처음 값을 목록으로 둔다.
+if (window.MX9 && !$("#app.wide")) for (const k of ["race", "course"]) Object.assign(MX9.Q[k], { s: 1, l218: 1 });
 
 // ── 코스 ──
 const COL = { n: 0, err: 0 };

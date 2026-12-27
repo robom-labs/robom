@@ -48,20 +48,65 @@ const N90 = (() => {
     q.a = { i, t: e, v: f > 0 ? r5(b9[1] + 50) : r5(b9[0] - 55) };
     return q.a.v;
   }
-  const P7 = {};
-  window.C7P = P7;
-  fetch("snd90/pn.json").then((r) => r.ok ? r.json() : null).then((j) => j && Object.assign(P7, j)).catch(() => {
+  const pull9 = window.pull9 = (u, bl) => {
+    const c = new AbortController();
+    let t;
+    const k = () => {
+      clearTimeout(t);
+      t = setTimeout(() => c.abort(), 12e3);
+    };
+    k();
+    return fetch(u, { signal: c.signal }).then(async (r) => {
+      if (!r.ok) throw 0;
+      const B = [], R2 = r.body.getReader();
+      for (; ; ) {
+        const x = await R2.read();
+        if (x.done) break;
+        k();
+        B.push(x.value);
+      }
+      const b = new Blob(B, { type: r.headers.get("content-type") || "" });
+      return bl ? b : JSON.parse(await b.text());
+    }).finally(() => clearTimeout(t));
+  }, RQ9 = {}, get9 = window.get9 = (u, ok, no) => {
+    const q = RQ9[u] || (RQ9[u] = { n: 0, t: 0 });
+    if (ok) q.ok = ok;
+    if (no) q.no = no;
+    if (q.d || q.b || q.n && Date.now() - q.t < Math.min(q.g, 1e4)) return;
+    q.b = 1;
+    clearTimeout(q.w);
+    pull9(u).then((j) => {
+      q.b = 0;
+      q.d = 1;
+      q.ok(j);
+    }).catch(() => {
+      if (q.d) return;
+      q.b = 0;
+      q.t = Date.now();
+      q.g = Math.min(6e4, 2500 * 2 ** q.n++);
+      q.w = setTimeout(() => {
+        q.t = 0;
+        get9(u);
+      }, q.g);
+      q.no && q.no();
+    });
+  };
+  addEventListener("online", () => {
+    for (const u in RQ9) if (!RQ9[u].d) {
+      RQ9[u].t = 0;
+      get9(u);
+    }
   });
+  const P7 = {}, pn9 = () => get9("snd90/pn.json", (j) => Object.assign(P7, j));
+  window.C7P = P7;
+  pn9();
   const C7U = window.C7U = {};
-  let C7L = "";
   const pk7 = () => {
     const k = (window.C90 ? C90.key() : "dj") + "_" + (S.cg || "m");
-    if (C7L === k || !P7["pn_" + k + "_ok"]) return;
-    C7L = k;
-    fetch(`snd90/pnk_${k}.json`).then((r) => r.ok ? r.json() : null).then((j) => {
-      if (j) for (const n in j) C7U[n] = URL.createObjectURL(new Blob([Uint8Array.from(atob(j[n]), (c) => c.charCodeAt(0))], { type: "audio/mpeg" }));
-    }).catch(() => {
-      C7L = "";
+    pn9();
+    if (!P7["pn_" + k + "_ok"]) return;
+    get9(`snd90/pnk_${k}.json`, (j) => {
+      for (const n in j) C7U[n] = URL.createObjectURL(new Blob([Uint8Array.from(atob(j[n]), (c) => c.charCodeAt(0))], { type: "audio/mpeg" }));
     });
   };
   function voc7(st, pa, d, one) {
@@ -648,7 +693,7 @@ const N90 = (() => {
           X.sk = setTimeout(() => {
             if (lv() && phase() === "rn" && !Snd.cur) speak();
           }, 1200);
-        } else if (p === "rn" && CO.off && nw7() && S.talk > 1 && Run.lt > 5 && window.C90 && !C90.more()) Run.lt = C90.gap() - 1;
+        } else if (p === "rn" && CO.off && nw7() && (window.C90 ? C90.tv() : S.talk) > 1 && Run.lt > 5 && window.C90 && !C90.more()) Run.lt = C90.gap() - 1;
       }
       cad.sync();
     }
@@ -1055,14 +1100,14 @@ const N90 = (() => {
     } else Run.lt = C90.more() ? C90.gap() - CO.sum * 0.15 - 0.8 : -CO.sum * 0.15;
     tick();
   }, see3 = () => S.tm9 === "say" && !!lv(), ksay = (n, s) => {
-    if (!CO.off || see3()) out3(C90.km(n, s, S.talk < 1, see3()));
+    if (!CO.off || see3()) out3(C90.km(n, s, C90.tv() < 1, see3()));
   };
   function speak() {
     if (nw7() && window.C90 && C90.nx) {
       const q = X.kq;
       X.kq = null;
       if (q && q[3] === Run.o && performance.now() - q[2] < 25e3) return ksay(q[0], q[1]);
-      if (S.talk < 1 && (CO.off || Run.li > 0)) {
+      if (C90.tv() < 1 && (CO.off || Run.li > 0)) {
         Run.lt = 0;
         return;
       }
@@ -1080,7 +1125,7 @@ const N90 = (() => {
       return;
     }
     if (CO.off) {
-      if (nw7() && window.C90 && CO.off && S.talk > 0) {
+      if (nw7() && window.C90 && CO.off && C90.tv() > 0) {
         const t2 = C90.txt();
         Run.lt = 0;
         if (t2) {
@@ -1101,7 +1146,7 @@ const N90 = (() => {
     const [k, t] = vsay(Run.line);
     line(t);
     if (nw7() && window.C90) C90.mark(t);
-    if (S.talk > 0 || Run.li === 1) {
+    if ((nw7() && window.C90 ? C90.tv() : S.talk) > 0 || Run.li === 1) {
       X.lk = [k, t];
       Snd.play(k, () => {
         X.lk = null;

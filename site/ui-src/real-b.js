@@ -40,10 +40,10 @@ const ENV = {
   anyStr: (m) => hrun(Math.max(5, Math.min(60, m))).id,
 };
 /** OLD: 옛 화면의 프로그램(지금 보여 주는 것). ENDED: 방금 끝낸 것(되돌리기). RDY: 다른 기기 것까지 받아서 주마다 고치기를 해도 되는 때. */
-let OLD = "", ENDED = null, RDY = 0, DRY = 0;
+let OLD = "", ENDED = null, RDY = 0, DRY = 0, FROM = null; // FROM: 새 계획이 시작해서 옛 프로그램을 가린 날
 const setPR = (v) => { for (const k in PR) delete PR[k]; Object.assign(PR, v); };
 const pull = () => {
-  const r = B.plan.load(ENV, TODAY, S.pgh || []), fl = S.fls || {};
+  const r = B.plan.load(ENV, TODAY, S.pgh || [], FROM = B.plan.from(S.p9)), fl = S.fls || {};
   Plan.d = r.d;
   for (const x of items()) {
     for (const y of x.ev?.y ? [x, x.ev.y] : [x]) if (/[<>&"'`|\\]/.test(y.n)) y.n = safe(y.n);
@@ -123,6 +123,7 @@ Plan.save = function () {
   save();
   if (back) pull();
   if (!r.ok) toast("저장하지 못했어요. 저장 공간을 봐 주세요");
+  return r.ok;
 };
 Plan.fill = ((f) => function (p, ...q) {
   // 만들기 화면의 미리 보기(다른 프로그램 값)는 저장하지 않는다.
@@ -131,6 +132,14 @@ Plan.fill = ((f) => function (p, ...q) {
   return f.call(this, p, ...q);
 })(Plan.fill);
 roll = ((f) => () => { if (RDY && !OLD) f(); })(roll);
+// 새 계획을 만들거나 멈추거나 되돌리면 옛 프로그램의 앞날을 가리거나 다시 보인다. 새 계획은 옛 훈련이 없는 날들로 다시 놓는다.
+Plan.save = ((f) => function () {
+  const ok = f.call(this);
+  if (DRY || !OLD || ok === false || B.plan.from(S.p9) === FROM) return ok;
+  pull();
+  if (typeof T9 === "object" && (T9.on9() || T9.wt9())) T9.fill9();
+  return ok;
+})(Plan.save);
 
 /** 글을 쓰거나 창을 열거나 달리는 중에는 다시 그리기를 미룬다(자료는 바로 바뀌어 있다). */
 let SO = 0;
@@ -173,6 +182,7 @@ const name = () => { ME.n = safe(BX.who.nickname || S.nm).slice(0, 16) || "나";
 const login = BX.login = async () => {
   const w = BX.who = await B.auth.who();
   name();
+  signGo();
   const got = async () => {
     if (w.id && (await B.auth.sync(w.id)) === "on") await B.auth.syncNow().catch(none);
     RDY = 1;
@@ -205,9 +215,19 @@ BX.fresh = () => {
   addEventListener("storage", (e) => { if (!BX.gone && (e.key === K && e.newValue === null || e.key === null)) BX.fresh(); }); // 다른 창에서 나감
   addEventListener("pageshow", (e) => { if (e.persisted && !BX.gone && !had()) BX.fresh(); });
 }
+/** 가입이 덜 끝난 사람의 남은 쪽(약관, 나이 확인, 닉네임). 앱의 로그인은 사이트의 로그인 뒤 쪽을 안 거치므로 여기서 이어 준다. */
+const signStep = () => (BX.who.status === "signup" && /^\/welcome\//.test(BX.who.next || "") ? BX.who.next : "");
+/** 앱에서 처음 로그인하면 남은 쪽으로 한 번만 보낸다(뒤로 나온 사람을 다시 보내지 않게 그 사람 번호를 적어 둔다). 달리는 중에는 안 보낸다. */
+const signGo = () => {
+  const to = BX.app && signStep();
+  if (!to || !BX.who.sure || S.sgn === BX.who.id || $("#lv")) return; // 서버가 말이 없어 덜 마친 것으로 보일 때는 안 보낸다
+  S.sgn = BX.who.id;
+  save();
+  location.href = to;
+};
 /** 로그인하러 가기. 끝나면 보던 화면으로 돌아온다. */
 BX.goLogin = () => {
-  if (BX.app) return BX.post({ t: "login" });
+  if (BX.app && !signStep()) return BX.post({ t: "login" });
   location.href = BX.who.next || `/login/?next=${encodeURIComponent("/m/" + location.hash)}`;
 };
 
@@ -276,7 +296,8 @@ if (REAL.msgs) {
     if (m.t === "init") {
       const first = !BX.app;
       BX.app = m;
-      if (!first) login().catch(none);
+      if (first) signGo();
+      else login().catch(none);
     } else if (m.t === "done") BX.more().then((x) => x.done(Array.isArray(m.items) ? m.items : [])).catch(none);
     else if (m.t === "loc") BX.onLoc?.(m);
   };

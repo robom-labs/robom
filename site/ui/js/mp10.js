@@ -354,7 +354,7 @@
     const v = c.l ? c.km : c.km * 2;
     return v > d[0] - (d[0] ? 0 : 1) && v <= d[1];
   }, okk = (c) => !F().k || gg(c)[0] === F().k;
-  const src = () => at() != null && Q().only || [...M9.cl || [], ...mine12()];
+  const src = () => at() != null && Q().only && (document.querySelector("#app.wide") ? Q().only : Q().only = CS8.nearR(+at())) || [...M9.cl || [], ...mine12()];
   const pt9 = (c, p) => {
     if (c.u9) return c.u9;
     if (c.rv) {
@@ -611,7 +611,10 @@
     const p = org();
     return p ? dkm(c, p) : 0;
   }, whr = (c) => !M9.bs ? "" : BPo() ? `여기서 ${ft(far(c))}` : at() == null && window.RG7 && RG7.w() !== "me" && far(c) > 15 ? rg9(c).filter((v, i) => v && (i || v !== "서울")).join(" ") : at() == null ? `${place()}에서 ${ft(far(c))}` : `${at() != null ? big() ? "대회장" : "대회장에서" : "여기서"} ${ft(far(c))}`;
-  const NK = () => NK.s || (NK.s = new Set((CS8.J() || {}).nk || [])), lap = (c) => c.pl || c.rv || !c.km || NK().has(c.i) ? null : c.my ? [c.l ? "한 바퀴" : "전체", kc(c.km)] : /공원|호수|트랙/.test(c.ty) ? c.l ? ["한 바퀴", kc(c.km)] : c.nw ? ["전체", kc(c.km)] : null : /트레일|둘레길|언덕/.test(c.ty) ? [c.l ? "한 바퀴" : "전체", kc(c.km)] : null;
+  const NK = () => {
+    const J = CS8.J();
+    return J ? NK.s || (NK.s = new Set(J.nk || [])) : 0;
+  }, lap = (c) => c.pl || c.rv || !c.km || !c.my && (!NK() || NK().has(c.i)) ? null : c.my ? [c.l ? "한 바퀴" : "전체", kc(c.km)] : /공원|호수|트랙/.test(c.ty) ? c.l ? ["한 바퀴", kc(c.km)] : c.nw ? ["전체", kc(c.km)] : null : /트레일|둘레길|언덕/.test(c.ty) ? [c.l ? "한 바퀴" : "전체", kc(c.km)] : null;
   let C = null, seed = null, tapT = 0, tapL = 0;
   const ctr = () => {
     const b = X().ub();
@@ -1303,6 +1306,7 @@
     if (mx) mb.push([mx[0] - 16, mx[1] - 16, mx[0] + 16, mx[1] + 16]);
     if (bp) mb.push([bp[0] - 15, bp[1] - 15, bp[0] + 15, bp[1] + 15]);
     if (sp) mb.push([sp[0] - 19, sp[1] - 46, sp[0] + 19, sp[1] + 4]);
+    if (v && !document.querySelector("#app.wide")) mb.push([SX(v.x) - 32, SY(v.y) - 44, SX(v.x) + 32, SY(v.y) + 11]);
     cx = cx || document.createElement("canvas").getContext("2d");
     const L = [...on2 && V.includes(on2) ? [on2] : [], ...V.filter((c) => c !== on2)], lim = o.z < 9.9 ? NR.length : o.z < 10.6 ? 5 : (F().k ? 18 : 12) + (o.z < 11 ? -4 : 0);
     const smp = (c) => {
@@ -1344,6 +1348,7 @@
       for (const ps of c === on2 ? [0, 1] : [0]) {
         if (ps && Z.some((z) => z.c === on2)) break;
         if (ps && sp) T.unshift([sp[0], sp[1] + hh + 7]);
+        if (ps && v && !document.querySelector("#app.wide")) T.push([SX(v.x), SY(v.y) + hh + 17], [SX(v.x) + w + 36, SY(v.y) - 12], [SX(v.x) - w - 36, SY(v.y) - 12]);
         for (const [x, y] of T) {
           const r = [x - w, y - hh, x + w, y + hh];
           if (r[0] < PD + 3 || r[2] > W - PD - 3 || r[1] < PD || r[3] > bt - 2 || UI.some((b) => ov(b, r)) || (ps ? mb.slice(MK.length) : mb).some((b) => ov(b, r)) || Z.some((z) => ov(z.r, [r[0] - 4, r[1] - 2, r[2] + 4, r[3] + 2]))) continue;

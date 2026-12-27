@@ -19,7 +19,7 @@ import { readPhoto } from "./b-photo";
 import { offer } from "./rb";
 
 // ── 동네 ──
-type PlaceNow = { key: string; name: string; sido: string; city: string; region: { lat: number; lng: number }; at: [number, number]; level: string; fromHere: boolean };
+type PlaceNow = { key: string; name: string; sido: string; city: string; region: { lat: number; lng: number }; at: [number, number]; /** 동네 가운데(남에게 보이는 자리의 처음 값. 지금 위치가 아님) */ mid: [number, number]; level: string; fromHere: boolean };
 
 /** 지금 보는 동네(내 동네 → 지금 위치). 안 골랐거나 전국으로 보는 중이면 null. 이름은 동 → 시 · 군 · 구. */
 function placeNow(): PlaceNow | null {
@@ -27,8 +27,9 @@ function placeNow(): PlaceNow | null {
   const base = basePointOf(where, readHereNow().point);
   if (!where.shown || !base || where.shown.region.key === NATION_KEY) return null;
   const { region, dong } = where.shown;
+  const mid = basePointOf({ ...where, fromHere: false }, null) ?? region;
   if (dong) void loadDongShapes(region.key);
-  return { key: region.key, name: dong?.name ?? region.city, sido: region.sido, city: region.city, region: { lat: region.lat, lng: region.lng }, at: [base.lat, base.lng], level: base.level, fromHere: where.fromHere };
+  return { key: region.key, name: dong?.name ?? region.city, sido: region.sido, city: region.city, region: { lat: region.lat, lng: region.lng }, at: [base.lat, base.lng], mid: [mid.lat, mid.lng], level: base.level, fromHere: where.fromHere };
 }
 
 const askServer = async () => {

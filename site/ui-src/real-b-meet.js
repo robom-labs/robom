@@ -1,6 +1,6 @@
 // 정모, 톡, 피드의 진짜 자료. 모임을 처음 열 때만 받는다. 서버 창구는 ui-src/b-live.ts, 여기서는 원본 화면(ui/js/meet.js, wide2.js)의 목록을 채우고 이름을 다시 정한다.
 // 서버에 없는 것(조마다 다른 거리, 이야기 동그라미)은 그리지 않는다. 투표, 사진, 장소, 답장, 정모 고치기, 자리 알림, 친구는 real-b-talk9.js 가 켜진 것만 그린다.
-import { meetSpot, findRow, talkRow, commentRow, othersCheer, freeKm } from "./meet-shape.js";
+import { meetSpot, findRow, talkRow, commentRow, othersCheer, freeKm, openAt, MEET_MIN, meetCap, nearSpots, spotAt } from "./meet-shape.js";
 import { talk9 } from "./real-b-talk9.js";
 import { closed, oldRoom } from "./real-b-closed.js";
 let live = null, L = null, T9 = null;
@@ -29,7 +29,7 @@ const nm = (k) => (k === "me" || k < 0 ? ME.n : PP[k]?.[0] || "러너");
 const face = (k, s) => (k === "me" || k < 0 ? fav_("me", s, ME.n) : pv(k, s));
 
 // ── 규칙 동의와 안 됐을 때 ──
-const RULE = ["서로 존중해요. 나쁜 말은 안 보내져요. 3명이 신고하면 가려져요.", "연락처는 저절로 가려져요.", "정모 약속을 지켜요. 말없이 안 오면 러닝 온도가 1도 내려가요."];
+const RULE = ["서로 존중해요. 나쁜 말은 신고해 주세요. 3명이 신고하면 가려져요.", "연락처는 저절로 가려져요.", "정모 약속을 지켜요. 말없이 안 오면 러닝 온도가 1도 내려가요."];
 let RUN_ = null;
 const rules = (t, name, run) => {
   RUN_ = run;
@@ -278,7 +278,7 @@ const wipe = () => { shut(); JM.splice(0); MI.clear(); BX.tag(); MT.joined = {};
 /** 서버가 말이 없으면 8초만 기다리고 「다시」를 보인다. 그 뒤에 온 답은 새로 묻지 않았을 때만 쓴다. */
 let turn = 0;
 const load = () => (!live ? Promise.resolve() : going ??= Promise.race([ask(++turn), new Promise((r) => setTimeout(r, 8000, "late"))]).then((x) => {
-  if (x === "late") quiet();
+  if (x === "late") { quiet(); tick(); } // 기다리다 만 것도 화면에 바로(「다시」)
   else if (!BX.who.status) setTimeout(() => { if (!BX.who.status) { quiet(); tick(); } }, 8000);
 }).finally(() => { going = null; G.at = Date.now(); REAL.deep(); }));
 /** 폰 알림을 눌러 온 톡방이나 정모를 연다. 목록에 없으면(나갔거나 취소됨) 모임 화면 그대로. */
@@ -307,9 +307,9 @@ const ask = async (my) => {
       const N = await live.openLive({ id: w.id, nickname: w.nickname, region: w.region });
       if (my !== turn) return;
       L = N;
-      if (!L) { G.k = "none"; return; }
+      if (!L) { G.k = "err"; G.text = ""; return; }
       if (L.more) await T9?.start();
-      L.places().then((P) => { if (P.length) JP.splice(0, JP.length, ...P.map(([n, y, x]) => [safe(n), y, x])); }).catch(() => {});
+      spots();
       L.every(() => { if (G.k === "ok" && Date.now() - G.at > 5e4) load().then(tick); });
     }
     const k = await L.lock();
@@ -497,6 +497,10 @@ A.jdel = (i, q) => {
 };
 delete A.jed;
 
+/** 정모를 열 수 있는 로봄 장소 [이름, 위도, 경도, 번호]. */
+const SP = [];
+const spots = () => L?.places().then((P) => { if (!P.length) return; SP.splice(0, SP.length, ...P.map(([n, y, x, id]) => [safe(n), y, x, id])); JP.splice(0, JP.length, ...SP.map((s) => s.slice(0, 3))); }).catch(() => {});
+
 // ── 정모 만들기 ── 거리는 하나, 페이스만 조마다.
 A.mkjm = (pl) => {
   if (!can()) return;
@@ -504,7 +508,9 @@ A.mkjm = (pl) => {
   if (G.why) return toast(G.why);
   const n = typeof pl === "string" ? pl : "";
   BX.raw["mkjm@"](pl);
+  NJ.at = openAt(NJ.at, HERE, PLC.mid);
   if (!n) NJ.p = "";
+  NJ.mx = meetCap(NJ.mx); // 쓰다 만 정모에 남은 옛 정원
   redo();
 };
 const step = (l, f, ...x) => `<button class="ib" style="width:44px;height:44px;touch-action:manipulation" data-hold aria-label="${l}" ${a(f, ...x)}>${ic(/줄/.test(l) ? "minus" : "plus", 18)}</button>`;
@@ -517,12 +523,29 @@ const mkForm = () => {
   return (NJ.p ? x : x.replace('<b class="el" style="display:block"></b>', '<b class="el" style="display:block">모일 곳</b>').replace(">바꾸기</b>", ">고르기</b>")).replace('maxlength="24"', 'maxlength="40"');
 };
 A.njg = () => { const g = NJ.G.at(-1); NJ.G.push({ km: g.km, pc: Math.max(210, g.pc - 30) }); redo(); };
+A.njp = (n) => { NJ.mx = meetCap(NJ.mx + +n); const e = $("#gmx"); if (e) e.textContent = NJ.mx + "명"; };
+// 모이는 곳은 로봄 장소 목록에서만(live.pinAnywhere 가 꺼져 있는 동안). 지도에서 고른 자리가 목록의 장소가 아니면 가까운 곳을 보여 주고 고르게 한다.
+const setSpot = (s) => { NJ.p = s[0]; NJ.at = [s[1], s[2]]; };
+const askSpot = () => {
+  const N = nearSpots(SP, NJ.at);
+  if (!N.length) { spots(); return toast("모일 곳을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요"); }
+  sheet(`<div class="p"><h2 class="h2">가까운 모일 곳</h2>${N.map((s) => `<button class="li" style="min-height:56px" ${a("njs", s[3])}><b class="f1 el" style="min-width:0;text-align:left">${s[0]}</b><span class="s14 mut nw">${s[4] < 1 ? Math.max(10, Math.round(s[4] * 100) * 10) + "m" : s[4].toFixed(1) + "km"}</span></button>`).join("")}</div>`);
+};
+A.njs = (id) => {
+  const s = SP.find((z) => z[3] === id), c = cur();
+  if (!s) return;
+  closeSheet();
+  setSpot(s);
+  if (c.n === "pinm") { c.ok = 1; back(); } else redo();
+};
 A.njgo = () => {
   if (NJ.p && T9?.save()) return;
   if (!NJ.p) return wide() ? toast("지도에서 모일 곳을 골라 주세요") : A.njm();
-  const g = NJ.G[0], P = [...new Set(NJ.G.map((x) => x.pc))].sort((p, q) => p - q), p = NJ.p.replace(/ 근처$/, "");
+  const spot = live.pinAnywhere ? null : spotAt(SP, NJ.at, NJ.p);
+  if (!live.pinAnywhere && spot?.[0] !== NJ.p) return askSpot();
+  const g = NJ.G[0], P = [...new Set(NJ.G.map((x) => x.pc))].sort((p, q) => p - q), p = spot ? NJ.p : NJ.p.replace(/ 근처$/, "");
   single("make", async () => {
-    const r = await L.create({ pin: { lat: NJ.at[0], lon: NJ.at[1], label: NJ.p.slice(0, 40) }, hint: NJ.sp.trim() || null, regionCode: null, startsAt: `${iso(dadd(T0, NJ.d))}T${NJ.t}:00+09:00`, title: (NJ.n.trim() || `${p} ${g.km}km`).slice(0, 40), distanceM: Math.round(g.km * 1000), paceGroups: P.map((s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`), capacity: NJ.mx, withRoom: true });
+    const r = await L.create({ ...(spot ? { placeId: spot[3] } : { pin: { lat: NJ.at[0], lon: NJ.at[1], label: NJ.p.slice(0, 40) } }), hint: NJ.sp.trim() || null, regionCode: null, startsAt: `${iso(dadd(T0, NJ.d))}T${NJ.t}:00+09:00`, title: (NJ.n.trim() || `${p} ${g.km}km`).slice(0, 40), distanceM: Math.round(g.km * 1000), paceGroups: P.map((s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`), capacity: meetCap(NJ.mx), minMembers: MEET_MIN, withRoom: true });
     if (!r.ok) return bad(r, A.njgo);
     await meets();
     await rooms();
@@ -544,7 +567,12 @@ A.pmok = () => {
   const c = cur(), was = c.ok;
   c.ok = 1;
   if (T9?.pin()) { if (cur() === c) c.ok = was; return; }
-  if (!NJ.p.trim()) NJ.p = (!wide() && window.MP10?.nmAt?.(NJ.at[0], NJ.at[1], JP)) || "지도에서 고른 곳";
+  if (live.pinAnywhere) { if (!NJ.p.trim()) NJ.p = (!wide() && window.MP10?.nmAt?.(NJ.at[0], NJ.at[1], JP)) || "지도에서 고른 곳"; }
+  else {
+    const s = spotAt(SP, NJ.at, NJ.p);
+    if (!s) { c.ok = was; return askSpot(); }
+    setSpot(s);
+  }
   back();
 };
 
@@ -1006,6 +1034,7 @@ const wideOn = () => {
 /** BX.meet() 가 부른다: 처음 한 번 받고, 로그인이 바뀌면 다시. */
 export async function start(_, l) {
   live = l;
+  window.MT7D ??= { tk: [], nk: ["러너"] }; // 여기부터 불러오는 중, 다시, 빈 목록은 이 파일이 그린다
   if (!live.meetOn) closed({ G, redo, wide, RI });
   BX.mi = mi;
   REAL.wide(wideOn);

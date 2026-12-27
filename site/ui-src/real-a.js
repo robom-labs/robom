@@ -123,7 +123,7 @@ if (/RobomApp\//.test(navigator.userAgent) && window.ReactNativeWebView) {
       }
       if (m.t === "init") {
         const px = (v) => (Number.isFinite(+v) ? Math.max(0, Math.min(120, +v)) : 0);
-        if (m.safe) $("#app").style.setProperty("--tp", `max(14px,${px(m.safe.t)}px)`);
+        if (m.safe) document.documentElement.style.setProperty("--sat", `${px(m.safe.t)}px`); // 위 여백: 앱이 준 값(웹뷰가 env 를 0 으로 주는 휴대폰이 있다). css 는 묶을 때 이 이름을 먼저 본다
         if (m.kind) REAL.kind(m.kind);
       }
       REAL.onmsg(m);
@@ -428,6 +428,7 @@ REAL.wide(() => wday(WIDE.WM, WIDE.WN));
 /** 동네가 바뀌었을 때: 기준점 · 지도 · 가까운 코스를 다시 맞춘다. */
 function placed(first) {
   const p = RB.place.now(), k = p ? [p.key, p.name, p.at].join() : "";
+  PLC.mid = p ? p.mid : RCT[REAL.rgn()].slice(); // 동네 가운데(정모 지도의 첫 자리)
   if (!first && k === PLC.k) return;
   PLC.k = k;
   PLC.on = !!p;

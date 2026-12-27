@@ -65,7 +65,6 @@ export const SWAPS = [
   { op: "text", file: "o90", from: "vis = (q, ox, oy) => q.b[2]", to: "vis = (q, ox, oy) => !o.nv && q.b[2]" },
   // 대회 자료가 오기 전에 연 빈 목록을 계속 쓰지 않게.
   { op: "text", file: "o90", from: "k = s.mo + s.f + s.op;", to: "k = s.mo + s.f + s.op + RACES.length;" },
-  { op: "text", file: "explore", from: "let RL = 0;", to: "let RL = () => [];" },
   // 두 번 눌림 막기에서 「다시」는 뺀다: 스스로 바뀐 화면의 「다시」를 바로 눌러도 먹히지 않는 일이 없게.
   { op: "text", file: "ui", from: "if (!N5.ph()) return 0;\n  const n = performance.now(), d = n - NTX.l", to: "if (!N5.ph() || /^(lagain|bxre|mload)$/.test(b.dataset.a)) return 0;\n  const n = performance.now(), d = n - NTX.l" },
   { op: "text", file: "o90", from: "if (!RACES[0].u9)", to: "if (RACES[0] && !RACES[0].u9)" },
@@ -180,7 +179,7 @@ export const SWAPS = [
   { op: "text", file: "today", from: "const v = SUNT[T0.getMonth()][d2]", to: "const v = sv7[d2]" },
   { op: "text", file: "today", from: '[gr(x.pm, "pm")[0], gr(x.pf, "pf")[0]].sort((p, q) => lv(q) - lv(p))[0]', to: "gdn(x)" },
   { op: "text", file: "today", from: 'x.H === 8 ? sun("일출", "오전 7:43") : x.H === 18 ? sun("일몰", "오후 5:17") : ""', to: 'x === lt7 ? sun("일출", hm12(sv7[0])) : x === dk7 ? sun("일몰", hm12(sv7[1])) : ""' },
-  ...["cload", "cmap", "rst", "RL", "rxy", "rkm", "rgd", "rsd", "mimg", "ckey", "RCY", "RSD"].map((name) => ({ op: "init", file: "explore", name, to: "0" })),
+  ...["cload", "cmap", "rst", "rxy", "rkm", "rgd", "rsd", "mimg", "ckey", "RCY", "RSD"].map((name) => ({ op: "init", file: "explore", name, to: "0" })),
   ...["jmap", "jz"].map((name) => ({ op: "init", file: "meet", name, to: "0" })),
   // ── 먼지: 잰 값과 그날 예보를 가려 말한다(dusty · dwn · dsy 는 build-ui.mjs 의 PRELUDE)
   { op: "text", file: "look", from: "if (x.pm > 80 || x.pf > 35)", to: "if (dusty(x))" },
@@ -203,6 +202,7 @@ export const SWAPS = [
   { op: "init", file: "train", name: "PRD", to: '{aim:"time",lvl:1,dist:10,now:0,goal:0,weeks:8,days:3,long:0,str:2,sm:15,at:"pm",kind:"both",fin:0,race:null,rd:null,hurt:[],nd:10,tm:[60,0,60,0,60,0,100],start:TODAY,on:false,rw:5,wa:5}' },
   { op: "text", file: "train", from: "this.sample();", to: "" },
   // ── 지도와 코스
+  { op: "init", file: "explore", name: "RL", to: "() => []" },
   { op: "let", file: "explore", name: "HERE" },
   { op: "init", file: "explore", name: "HERE", to: "[37.5663,126.978]" },
   { op: "init", file: "explore", name: "RXY", to: "[]" },
@@ -291,10 +291,12 @@ export const SWAPS = [
   { op: "text", file: "ml5", from: 'return m.slice(0, 4) === "2026" ? [SG[+m.slice(5)], 1, "km"] : null;', to: "return null;" },
   { op: "text", file: "ml5", from: 'return [Math.round(SG[+w.slice(5, 7)] / 4.35), 1, "km"];', to: "return null;" },
   // ── 모임: 전국 견본 정모 · 톡방 · 글을 부르지 않고, 들어간 방에 지어낸 말을 넣지 않는다
-  { op: "cut", file: "mt207", starts: 'fetch("data/mt7.json")', deep: true },
+  { op: "init", file: "mt207", name: "ld7", to: "() => {}", deep: true }, // 받은 표시(window.MT7D)는 real-b-meet.js 가 단다
   { op: "text", file: "mt207", from: 'MS[id] = [[100 + h7(id, "a") % 60, "반가워요. 이번 주 토요일에 같이 뛰어요", "어제"], [100 + h7(id, "b") % 60, x.l, ago(x.m)]];', to: "MS[id] = [];" },
   // 말을 다 받기 전의 톡방: 목록의 마지막 말을 엉뚱한 사람이 쓴 것처럼 그리지 않고 비워 둔다
   ...["meet", "mo5"].map((file) => ({ op: "text", file, from: 'MS[x.id] = [[x.id === "hn" ? 3 : 1, x.l, x.t]]', to: "MS[x.id] = []" })),
+  // 이름을 모르는 사람(방을 나감, 아직 못 받음)의 얼굴 자리: 「undefined」 대신 「러너」의 첫 글자
+  { op: "text", file: "mo5", from: 'px">${PP[i % 7][0][0]}</i>', to: 'px">${(PP[i % 7][0] || "러너")[0]}</i>' },
   { op: "init", file: "mt207", name: "GU", deep: true, to: "{}" },
   { op: "text", file: "mt207", from: '(place() === "성산동" ? "서울 마포구" : "")', to: '""' },
   { op: "text", file: "mt207", from: 'x.id === "mw" ? "오늘 저녁 8시, 주차장 앞" : ""', to: '""' },

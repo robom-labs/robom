@@ -2,6 +2,7 @@
 // 서버 함수: supabase/migrations/20261227090000_v2s_talk_more.sql (스위치 일곱, 기본 꺼짐). 화면 쪽 문은 lib/site.ts NEW_UI_MORE_ON.
 // 위치는 지도에서 고른 장소만 보낸다. 「지금 내 위치」를 보내는 길은 만들지 않는다.
 import { LIVE_RPC, LIVE_TABLE } from "./api";
+import { BAD_WORD_TEXT, hasBadWord } from "./bad-words";
 import type { DbError, DbResult, LiveDb } from "./db";
 import { toLiveError, type LiveError } from "./errors";
 import type { LiveResult } from "./types";
@@ -38,10 +39,11 @@ export async function getExtras(db: LiveDb, ids: readonly string[]): Promise<Liv
   if (!ids.length) return { ok: true, data: new Map() };
   return done(await db.rpc<Row[]>(LIVE_RPC.messageExtras, { p_message_ids: ids.slice(0, 100) }), (rows) => new Map((rows ?? []).map((row) => [String(row.message_id), (row.extra ?? {}) as Extra])));
 }
-export const sendReply = async (db: LiveDb, room: string, body: string, to: string) =>
-  done(await db.rpc<Row>(LIVE_RPC.sendReply, { p_room_id: room, p_body: body, p_reply_to: to }), (raw) => ({ id: idOf(raw), body: String(raw?.body ?? body), masked: raw?.masked === true }));
+const NO_WORD: { ok: false; error: LiveError } = { ok: false, error: { code: "BANNED_WORD", text: BAD_WORD_TEXT } };
+export const sendReply = async (db: LiveDb, room: string, body: string, to: string): Promise<LiveResult<{ id: string; body: string; masked: boolean }>> =>
+  hasBadWord(body) ? NO_WORD : done(await db.rpc<Row>(LIVE_RPC.sendReply, { p_room_id: room, p_body: body, p_reply_to: to }), (raw) => ({ id: idOf(raw), body: String(raw?.body ?? body), masked: raw?.masked === true }));
 export const sendPoll = async (db: LiveDb, room: string, question: string, options: readonly string[]) =>
-  done(await db.rpc<Row>(LIVE_RPC.sendPoll, { p_room_id: room, p_question: question, p_options: options, p_multi: false }), idOf);
+  hasBadWord(question, ...options) ? NO_WORD : done(await db.rpc<Row>(LIVE_RPC.sendPoll, { p_room_id: room, p_question: question, p_options: options, p_multi: false }), idOf);
 export const votePoll = async (db: LiveDb, id: string, choices: readonly number[]) => done(await db.rpc<Poll>(LIVE_RPC.votePoll, { p_message_id: id, p_choices: choices }), (poll) => poll);
 export const sendPlace = async (db: LiveDb, room: string, place: { lat: number; lon: number; label: string }) =>
   done(await db.rpc<Row>(LIVE_RPC.sendPlace, { p_room_id: room, p_place_lat: place.lat, p_place_lon: place.lon, p_label: place.label }), idOf);

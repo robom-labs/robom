@@ -3,7 +3,7 @@ import { currentSession, forgetThisBrowser, signOut } from "@/lib/auth/session";
 import { readDays, subscribeDays, undoDays, writeDays } from "@/lib/blocks/store";
 import { needsLogin, saveState, subscribeServerSave } from "@/lib/live/server-save";
 import { kindOf, patchRun, readLog, removeRun, subscribeLog } from "@/lib/records/quick";
-import { firstOf, markDone, programHead, readHead, readUi, sigOf, withHead, writeUi, type DoneFacts, type PlanEnv, type UiDays, type UiItem } from "./b-plan";
+import { firstOf, markDone, newPlanFrom, programHead, readHead, readUi, sigOf, withHead, writeUi, type DoneFacts, type PlanEnv, type UiDays, type UiItem } from "./b-plan";
 import type * as Program from "./b-program";
 import { QR_HOME, openToday, packToday, qrId } from "./b-qr";
 import { naverUnder } from "./map-nv.js";
@@ -53,8 +53,11 @@ const facts = (today: string): DoneFacts => {
   return { ids: new Set(readDone(today).ids), runs, gyms };
 };
 
-/** 저장된 계획을 새 화면 모양으로. program = 옛 프로그램 머리(있으면). */
-function loadPlan(env: PlanEnv, today: string, hiddenIds: readonly string[] = []): { d: UiDays; program: ReturnType<typeof Program.programInfo> | null; head: Record<string, unknown> | null } {
+/**
+ * 저장된 계획을 새 화면 모양으로. program = 옛 프로그램 머리(있으면).
+ * from = 새 계획이 시작하는 날: 그날부터 옛 프로그램의 훈련은 이미 한 것만 보여요(프로그램 저장은 안 건드려서 옛 화면과 새 계획을 멈춘 뒤에는 그대로 나와요).
+ */
+function loadPlan(env: PlanEnv, today: string, hiddenIds: readonly string[] = [], from: string | null = null): { d: UiDays; program: ReturnType<typeof Program.programInfo> | null; head: Record<string, unknown> | null } {
   const days = readDays();
   const own = readUi(days, env, facts(today));
   first = firstOf(own);
@@ -66,8 +69,9 @@ function loadPlan(env: PlanEnv, today: string, hiddenIds: readonly string[] = []
     const ownDays = new Set(days.lines.filter((line) => line.blocks.some((block) => (block.kind === "run" || block.kind === "walk") && !block.suggested && !block.program && !block.ui?.id)).map((line) => line.date));
     const items = prog.programItems(stored, today, env, ids, ownDays, new Set(hiddenIds));
     const f = facts(today);
-    for (const [date, list] of Object.entries(items)) {
-      markDone(date, list, f);
+    for (const [date, all] of Object.entries(items)) {
+      markDone(date, all, f);
+      const list = from && date >= from ? all.filter((item) => item.done) : all;
       for (const item of list) programFirst.set(item.u, { ...item, date });
       own[date] = [...list, ...(own[date] ?? [])].sort((a, b) => Number(!!b.done) - Number(!!a.done));
     }
@@ -93,7 +97,8 @@ function savePlan(d: UiDays, env: PlanEnv, today: string, head: Record<string, u
     if (!was && item.pg && hidden.has(item.u)) delete item.pg;
     if (!was) continue;
     if (prog && stored && item.k === "run" && was.date === date && !!item.done !== !!was.done) stored = item.done ? prog.markDone(stored, date) : prog.unmark(stored, date);
-    const plain = (x: UiItem) => sigOf({ ...x, done: undefined, did: undefined });
+    // 날짜(date)는 프로그램 쪽에만 붙인 칸이라 견줄 때 빼요. 안 빼면 저장 한 번에 옛 훈련이 모두 고친 것이 돼요.
+    const plain = (x: UiItem) => sigOf({ ...x, date: undefined, done: undefined, did: undefined } as UiItem);
     if (was.date !== date || plain(was) !== plain(item)) { delete item.pg; hidden.add(item.u); programFirst.delete(item.u); } else if (item.done && item.k === "str") { delete item.pg; hidden.add(item.u); programFirst.delete(item.u); }
   }
   for (const id of programFirst.keys()) if (!seen.has(id)) { hidden.add(id); programFirst.delete(id); }
@@ -104,12 +109,13 @@ function savePlan(d: UiDays, env: PlanEnv, today: string, head: Record<string, u
   writing = true;
   try {
     if (next !== before) ok = writeDays(next) !== false;
+    // 못 적었으면 「저장된 모습」을 그대로 둬요. 다음 저장이 이번에 고친 것까지 다시 적어요.
+    if (ok) first = firstOf(d);
     if (prog && stored && stored !== planBefore) ok = prog.writePlan(stored) !== false && ok;
     const done = readDone(today);
     const ids = [...new Set([...done.ids.filter((id) => !undone.includes(id)), ...doneIds])];
     if (ids.length !== done.ids.length || ids.some((id) => !done.ids.includes(id))) writeDone({ ...done, ids });
   } finally { writing = false; }
-  first = firstOf(d);
   if (next !== before) mineAt = next.undo?.at ?? 0;
   return { ok, hidden: [...hidden], ts: Number(readHead(next)?.ts) || 0 };
 }
@@ -139,7 +145,7 @@ function onPlan(callback: () => void) {
 }
 
 // ── 로그인 · 이어 보기 ──
-export type Who = { status: "guest" | "signup" | "member"; id: string | null; nickname: string | null; region: string | null; provider: string | null; next: string | null };
+export type Who = { status: "guest" | "signup" | "member"; id: string | null; nickname: string | null; region: string | null; provider: string | null; next: string | null; /** 가입 상태를 서버에서 제대로 읽었나. 못 읽으면 덜 마친 것으로 보이니 저절로 보내지 않는다. */ sure?: boolean };
 const GUEST: Who = { status: "guest", id: null, nickname: null, region: null, provider: null, next: null };
 async function whoAmI(): Promise<Who> {
   try {
@@ -150,7 +156,7 @@ async function whoAmI(): Promise<Who> {
     if (!backend) return GUEST;
     const me = await loadMemberToday(backend);
     const next = me.state.deletionPending ? "/login/?e=deleted" : memberPageRedirect(me.state);
-    return { status: next ? "signup" : "member", id: session.user.id, nickname: me.nickname, region: me.regionLabel, provider: session.user.provider ?? null, next };
+    return { status: next ? "signup" : "member", id: session.user.id, nickname: me.nickname, region: me.regionLabel, provider: session.user.provider ?? null, next, sure: me.sure };
   } catch { return GUEST; }
 }
 
@@ -182,7 +188,7 @@ async function appInbox() {
 
 offer({
   b: {
-    plan: { load: loadPlan, save: savePlan, end: endProgram, bring: bringProgram, on: onPlan, ready: loadProgram, has: () => !!read(PLAN_KEY), undoSync, canUndoSync },
+    plan: { load: loadPlan, from: newPlanFrom, save: savePlan, end: endProgram, bring: bringProgram, on: onPlan, ready: loadProgram, has: () => !!read(PLAN_KEY), undoSync, canUndoSync },
     log: { read: () => readLog(), on: subscribeLog, patch: patchRun, remove: removeRun, kind: kindOf },
     auth: { who: whoAmI, sync: startSync, out: () => signOut("local"), forget: forgetThisBrowser, needsLogin, onSave: subscribeServerSave,
       flush: async () => (saveState() === "local" ? 0 : (await runner()).flushAccount()), syncNow: async () => { if (saveState() !== "local") await (await runner()).syncNow(); } },

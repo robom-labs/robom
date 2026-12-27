@@ -8,6 +8,7 @@
 import type { DbResult, LiveDb } from "./db";
 import { toLiveError, type LiveError } from "./errors";
 import { LIVE_RPC, LIVE_TABLE } from "./api";
+import { hasBadWord } from "./bad-words";
 import type { LiveResult } from "./types";
 
 type Row = Record<string, unknown>;
@@ -194,6 +195,7 @@ export async function listBoardComments(db: LiveDb, postId: string, options: { a
 export async function createBoardPost(db: LiveDb, input: { cat: BoardCat; title: string; body: string }, isAdmin = false): Promise<LiveResult<BoardSaved>> {
   const problem = postProblem(input, isAdmin);
   if (problem) return fail(problem);
+  if (hasBadWord(input.title, input.body)) return fail("BANNED_WORD");
   return done(await db.rpc<Row>(LIVE_RPC.createBoardPost, { p_cat: input.cat, p_title: input.title.trim(), p_body: input.body.trim() }), toSaved);
 }
 /** 빈 칸(undefined)은 그대로 둠. */
@@ -201,6 +203,7 @@ export async function updateBoardPost(db: LiveDb, postId: string, patch: { cat?:
   if (patch.cat !== undefined && !isCat(patch.cat, true)) return fail("INVALID_INPUT");
   if (patch.title !== undefined && (chars(patch.title.trim()) < BOARD_LIMITS.titleMin || chars(patch.title.trim()) > BOARD_LIMITS.titleMax)) return fail("INVALID_INPUT");
   if (patch.body !== undefined && (chars(patch.body.trim()) < 1 || chars(patch.body.trim()) > BOARD_LIMITS.bodyMax)) return fail("INVALID_INPUT");
+  if (hasBadWord(patch.title, patch.body)) return fail("BANNED_WORD");
   return done(await db.rpc<Row>(LIVE_RPC.updateBoardPost, {
     p_post_id: postId, p_cat: patch.cat ?? null, p_title: patch.title?.trim() ?? null, p_body: patch.body?.trim() ?? null,
   }), toSaved);
@@ -209,6 +212,7 @@ export async function updateBoardPost(db: LiveDb, postId: string, patch: { cat?:
 export async function addBoardComment(db: LiveDb, postId: string, body: string, parentId: string | null = null): Promise<LiveResult<BoardSaved & { parentId: string | null }>> {
   const text = body.trim();
   if (chars(text) < 1 || chars(text) > BOARD_LIMITS.commentMax) return fail("INVALID_INPUT");
+  if (hasBadWord(text)) return fail("BANNED_WORD");
   return done(await db.rpc<Row>(LIVE_RPC.addBoardComment, { p_post_id: postId, p_body: text, p_parent_id: parentId }), (raw) => ({ ...toSaved(raw), parentId: str(obj(raw).parent_id) }));
 }
 /** 추천(on=false 취소). 비추천 없음. */
@@ -273,6 +277,7 @@ export function certProblem(input: { title: string; body?: string; card?: unknow
 export async function createBoardCertPost(db: LiveDb, input: { title: string; body?: string; card?: unknown }): Promise<LiveResult<BoardCertSaved>> {
   const problem = certProblem(input);
   if (problem) return fail(problem);
+  if (hasBadWord(input.title, input.body)) return fail("BANNED_WORD");
   return doneCert(await db.rpc<Row>(LIVE_RPC.createBoardCertPost, { p_title: input.title.trim(), p_body: (input.body ?? "").trim(), p_card: input.card ?? null }), (raw) => {
     const route = obj(raw).route;
     return { ...toSaved(raw), route: route === "kept" || route === "off" || route === "age" ? route : null };
@@ -282,6 +287,7 @@ export async function createBoardCertPost(db: LiveDb, input: { title: string; bo
 export async function updateBoardCertPost(db: LiveDb, postId: string, patch: { title?: string; body?: string; dropRoute?: boolean }): Promise<LiveResult<BoardSaved>> {
   if (patch.title !== undefined && (chars(patch.title.trim()) < BOARD_LIMITS.titleMin || chars(patch.title.trim()) > BOARD_LIMITS.titleMax)) return fail("INVALID_INPUT");
   if (patch.body !== undefined && chars(patch.body.trim()) > BOARD_LIMITS.bodyMax) return fail("INVALID_INPUT");
+  if (hasBadWord(patch.title, patch.body)) return fail("BANNED_WORD");
   return doneCert(await db.rpc<Row>(LIVE_RPC.updateBoardCertPost, {
     p_post_id: postId, p_title: patch.title?.trim() ?? null, p_body: patch.body?.trim() ?? null, p_drop_route: patch.dropRoute === true,
   }), toSaved);

@@ -42,11 +42,11 @@ function installFakeLiveDb(me) {
       { id: "m2", room_id: ROOM, sender_id: P.한강토끼, body: "늦으면 (가림) 로 문자 주세요", sticker_id: null, masked: true, mask_kinds: ["phone"], status: "ACTIVE", created_at: iso(-2 * H) },
       { id: "m3", room_id: ROOM, sender_id: P.연남토끼, body: "장갑 챙길게요", sticker_id: null, masked: false, mask_kinds: [], status: "ACTIVE", created_at: iso(-1 * H) },
     ],
-    meet_places: [{ id: "p-mangwon", source: "robom", source_ref: "mangwon-hangang", name: "망원한강공원", category: "riverside", lat: 37.5546, lon: 126.8956, region_code: "서울 마포구", status: "ACTIVE" }],
+    meet_places: [{ id: "00000000-0000-4000-8000-00000000a001", source: "robom", source_ref: "mangwon-hangang", name: "망원한강공원", category: "riverside", lat: 37.5546, lon: 126.8956, region_code: "서울 마포구", status: "ACTIVE" }],
     meetups: [
-      { id: "u-next", host_id: P.새벽솔, room_id: ROOM, meet_place_id: "p-mangwon", region_code: "서울 마포구", title: "일요일 새벽 8K", description: "", starts_at: kstTomorrow7, distance_m: 8000, pace_label: "6:30", beginner_welcome: true, capacity: 15, going_count: 5, status: "recruiting", masked: false, attendance_checked_at: null },
-      { id: "u-host", host_id: me, room_id: null, meet_place_id: "p-mangwon", region_code: "서울 마포구", title: "토요일 한강 10K", description: "", starts_at: iso(-3 * H), distance_m: 10000, pace_label: "6:00", beginner_welcome: false, capacity: 10, going_count: 3, status: "recruiting", masked: false, attendance_checked_at: null },
-      { id: "u-done", host_id: P.마포러너, room_id: null, meet_place_id: "p-mangwon", region_code: "서울 마포구", title: "목요일 저녁 5K", description: "", starts_at: iso(-26 * H), distance_m: 5000, pace_label: "6:30", beginner_welcome: false, capacity: 12, going_count: 3, status: "completed", masked: false, attendance_checked_at: iso(-22 * H) },
+      { id: "u-next", host_id: P.새벽솔, room_id: ROOM, meet_place_id: "00000000-0000-4000-8000-00000000a001", region_code: "서울 마포구", title: "일요일 새벽 8K", description: "", starts_at: kstTomorrow7, distance_m: 8000, pace_label: "6:30", beginner_welcome: true, capacity: 15, going_count: 5, status: "recruiting", masked: false, attendance_checked_at: null },
+      { id: "u-host", host_id: me, room_id: null, meet_place_id: "00000000-0000-4000-8000-00000000a001", region_code: "서울 마포구", title: "토요일 한강 10K", description: "", starts_at: iso(-3 * H), distance_m: 10000, pace_label: "6:00", beginner_welcome: false, capacity: 10, going_count: 3, status: "recruiting", masked: false, attendance_checked_at: null },
+      { id: "u-done", host_id: P.마포러너, room_id: null, meet_place_id: "00000000-0000-4000-8000-00000000a001", region_code: "서울 마포구", title: "목요일 저녁 5K", description: "", starts_at: iso(-26 * H), distance_m: 5000, pace_label: "6:30", beginner_welcome: false, capacity: 12, going_count: 3, status: "completed", masked: false, attendance_checked_at: iso(-22 * H) },
     ],
     meetup_members: [
       { meetup_id: "u-next", user_id: me, is_host: false, status: "going" },
@@ -216,7 +216,7 @@ try {
       await page.waitForFunction(() => window.__liveCalls.some((call) => call.rpc === "create_meetup"));
       assert.equal((await calls(page, "create_meetup_at")).length, 1, `${width}: 핀 정모 열기 먼저 부름`);
       const made = (await calls(page, "create_meetup"))[0];
-      assert.equal(made.p_meet_place_id, "p-mangwon", `${width}: 로봄 장소 id → 서버 장소`);
+      assert.equal(made.p_meet_place_id, "00000000-0000-4000-8000-00000000a001", `${width}: 로봄 장소 id → 서버 장소`);
       assert.match(made.p_starts_at, /^\d{4}-\d{2}-\d{2}T07:00:00\+09:00$/);
     });
 

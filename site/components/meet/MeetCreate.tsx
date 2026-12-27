@@ -17,6 +17,7 @@ import { SIDO, findRegion } from "@/data/regions";
 import { createMeetup, errorText, resolvePlace } from "@/lib/live";
 import { createMeetupHere, hintSupported } from "@/lib/live/meet-find";
 import { clock12 } from "@/lib/meet-find";
+import { MEET_PIN_ANYWHERE_ON } from "@/lib/site";
 import { useBasePoint } from "@/lib/here";
 import type { LiveMeetState } from "./live";
 import { MeetPlaceStep, FILL_KM, placesNear, type PlaceDraft } from "./MeetPlaceStep";
@@ -134,9 +135,19 @@ export function MeetCreate({ open, onClose, onCreate, temp, live, edit }: { open
     if (live) {
       setBusy(true);
       setError("");
+      // 0) 스위치가 꺼져 있으면 로봄 장소에서만(약관 제14조): 고른 장소나 핀 300m 안 장소로 정한다.
+      let placeId: string | null = null;
+      if (!MEET_PIN_ANYWHERE_ON) {
+        const spot = draft.place ?? placesNear(draft.pin, FILL_KM)[0]?.place ?? null;
+        if (!spot) { setBusy(false); setError("로봄 장소 300m 안에서만"); return; }
+        const listed = await resolvePlace(live.db, spot.id);
+        if (!listed.ok || !listed.data) { setBusy(false); setError(listed.ok ? errorText("PLACE_NOT_READY") : listed.error.text); return; }
+        if (spot.name !== placeName) { setBusy(false); setDraft((prev) => ({ ...prev, place: spot, pin: { lat: spot.lat, lng: spot.lng }, name: spot.name })); setError(`모이는 곳: ${spot.name}`); return; } // 이름이 다르면 보여 주고 한 번 더 누르게
+        placeId = listed.data.id;
+      }
       // 1) 핀 + 장소 이름 + 눈에 띄는 것(create_meetup_at · 좌표는 정모 장소 · 소수 넷째 자리는 서버가 줄임)
       const at = await createMeetupHere(live.db, {
-        pin: { lat: draft.pin.lat, lon: draft.pin.lng, label: placeName }, regionCode: draft.regionKey, startsAt, title: name.slice(0, 40), capacity: cap,
+        ...(placeId ? { placeId } : { pin: { lat: draft.pin.lat, lon: draft.pin.lng, label: placeName } }), minMembers: MEET_RULES.minPeople, regionCode: draft.regionKey, startsAt, title: name.slice(0, 40), capacity: cap,
         description: paces.length > 1 ? `페이스 조 ${paces.join(" · ")}` : "", distanceM: Math.round(distance * 1000), paceGroups: paces, beginnerWelcome: beginner,
       }, hint || null);
       let meetupId: string | null = at.ok ? at.data.meetupId : null;

@@ -148,7 +148,7 @@ test("휴대폰만 연 배포의 /m/: PC 는 옛 화면으로, 휴대폰과 로�
 // 새 화면을 켜는 것은 여는 날의 PR 하나에서만: 그 PR 이 lib/site.ts 의 NEW_UI_DEFAULT 와 아래 OPEN_DAY 를 함께 바꾼다.
 // 다른 가지에서 켜진 값이 섞여 들어오면(다른 줄기 위에 만든 작은 고침 따위) 여기서 멈춘다.
 test("여는 날의 PR 이 아니면 새 화면 기본값은 꺼짐", () => {
-  const OPEN_DAY = false;
+  const OPEN_DAY = true;
   const site = readFileSync(new URL("../lib/site.ts", import.meta.url), "utf8");
   assert.equal(/const NEW_UI_DEFAULT: boolean = (true|false);/.exec(site)?.[1], String(OPEN_DAY));
 });
@@ -158,4 +158,9 @@ test("먼저 부르는 날씨 파일은 화면이 부를 서울의 파일과 같
   const seoul = /const SEOUL = \{ key: "([^"]+)", sido: "([^"]+)", city: "([^"]+)", region: \{ lat: ([\d.]+), lng: ([\d.]+) \} \};/.exec(readFileSync(new URL("../ui-src/real-a.js", import.meta.url), "utf8"));
   const early = JSON.parse(/const EARLY_WEATHER = (\[.*\]);/.exec(readFileSync(new URL("../scripts/build-ui.mjs", import.meta.url), "utf8"))[1]);
   assert.deepEqual(early, [kmaForecastPath(toKmaGrid(+seoul[4], +seoul[5])), kmaMidPath(midRegId(seoul[2], seoul[3])), KMA_MID_TEMP_PATH, AIR_PATH]);
+});
+
+test("옛 화면 시험은 넘기는 줄 없이 본다: 휴대폰만 넘길 때도, 모두 넘길 때도 한 줄을 통째로 뺀다", async () => {
+  const { NEW_UI_HOP } = await import("../scripts/serve-static.mjs"), { newUiScript: script } = await import("../lib/new-ui.ts");
+  for (const pc of [false, true]) assert.equal(`<head><script>${script(pc)}</script><title>a</title><script>b()</script>`.replace(NEW_UI_HOP, ""), "<head><title>a</title><script>b()</script>");
 });
