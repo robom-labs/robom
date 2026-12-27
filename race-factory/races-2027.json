@@ -729,6 +729,57 @@
     }
   },
   {
+    "id": "gangjin-banban-running-festa",
+    "name": "2027 반반 강진 러닝페스타",
+    "year": 2027,
+    "date": "2027-01-02",
+    "start_time": "10:00",
+    "sido": "전남",
+    "city": "강진군",
+    "venue": "강진만생태공원",
+    "type": "로드",
+    "distances": [
+      "10K",
+      "5K"
+    ],
+    "registration": {
+      "open": "2026-12-07T00:00:00+09:00",
+      "close": "2026-12-28T16:00:00+09:00"
+    },
+    "fee": {
+      "10K": 40000,
+      "5K": 25000
+    },
+    "capacity": 800,
+    "organizer": "강진군체육회, 강진군문화관광재단",
+    "official_url": "https://2027banbanrun.gangjinsports.co.kr/",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://2027banbanrun.gangjinsports.co.kr/",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "organizer",
+          "registration",
+          "fee",
+          "capacity"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "10K 10:00, 5K 10:15 출발. 종목마다 선착순 400명. 현장 접수 없음. 12/23부터 취소 불가. 신청은 공식 쪽의 네이버폼에서",
+    "prev_edition": null,
+    "course_notes": {
+      "10K": "주최 측 10K 코스는 그림으로만 안내, 출발·도착은 강진만생태공원",
+      "5K": "주최 측 5K 코스는 그림으로만 안내, 출발·도착은 강진만생태공원"
+    }
+  },
+  {
     "id": "daegu-new-year-naked-marathon",
     "name": "제19회 전국새해알몸마라톤대회",
     "year": 2027,
@@ -4437,6 +4488,52 @@
     "course_notes": {
       "10K": "공식 코스 지도(OSM 바탕 그림, 12/11 다시 봐도 같음)대로 동면 솔밭·신북사거리·천전IC를 돌면 약 11.5km 로 10km 와 3% 넘게 다름",
       "5K": "공식 코스 지도(12/11 다시 봐도 같음)대로 워나리교 하단 반환점까지 왕복하면 약 6.2km 로 5km 와 3% 넘게 다름"
+    }
+  },
+  {
+    "id": "spring-u-running-festa-namyangju",
+    "name": "제3회 봄바람 유러닝페스타",
+    "year": 2027,
+    "date": "2027-03-27",
+    "start_time": "09:00",
+    "sido": "경기",
+    "city": "남양주시",
+    "venue": "남양주 도농체육공원",
+    "type": "로드",
+    "distances": [
+      "10K",
+      "5K"
+    ],
+    "registration": {
+      "open": "2026-12-28T00:00:00+09:00",
+      "close": null
+    },
+    "fee": null,
+    "capacity": null,
+    "organizer": "유러닝페스타운영위원회",
+    "official_url": "https://urfesta.com/2027/",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://urfesta.com/2027/",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "organizer",
+          "registration"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "선착순이라 마감일 없음, 여는 시각 미표기. 참가비는 같은 쪽에 45,000원과 50,000원이 함께 있어 비움. 10K 커플런·4인 단체전, 5K 패밀리런도 있음. 첫 화면의 2024.03.27은 잘못 적힌 줄(요강은 3월 27일 토)",
+    "prev_edition": null,
+    "course_notes": {
+      "10K": "주최 측 10K 코스는 그림으로만 안내, 출발·도착은 남양주 도농체육공원",
+      "5K": "주최 측 5K 코스는 그림으로만 안내, 출발·도착은 남양주 도농체육공원"
     }
   },
   {
@@ -12319,24 +12416,23 @@
     "fee": null,
     "capacity": null,
     "organizer": "대전일보사, 대전광역시체육회",
-    "official_url": "https://www.tjrace.net/dorun/",
+    "official_url": "https://www.daejonilbo.com/",
     "registration_url": null,
     "sources": [
       {
-        "url": "https://www.tjrace.net/dorun/",
+        "url": "https://www.daejonilbo.com/news/articleView.html?idxno=2274089",
+        "checked": "2026-12-27",
         "fields": [
           "prev_edition",
-          "distances",
           "organizer"
-        ],
-        "checked": "2026-12-10"
+        ]
       }
     ],
     "status": "미정",
-    "verify": "공식 사이트는 제22회(2026-05-10 일 09:00 출발, 대전엑스포시민광장, 하프·10K 3만5천원·5K 1만5천원, 가족코스 별도)만 안내. 구 이름은 장소 기준. 종목·주최는 2026 기준. 2027 대회 미발표",
+    "verify": "대회 홈페이지가 해킹됐을 수 있다는 의심이 있어(12/27) 확인될 때까지 그 주소를 모두 빼고 주최사(대전일보) 주소를 둠. 2027 대회 미발표",
     "prev_edition": {
       "date": "2026-05-10",
-      "url": "https://www.tjrace.net/dorun/"
+      "url": "https://www.daejonilbo.com/news/articleView.html?idxno=2274089"
     }
   },
   {

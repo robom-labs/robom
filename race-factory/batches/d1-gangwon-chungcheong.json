@@ -1018,24 +1018,23 @@
       "fee": null,
       "capacity": null,
       "organizer": "대전일보사, 대전광역시체육회",
-      "official_url": "https://www.tjrace.net/dorun/",
+      "official_url": "https://www.daejonilbo.com/",
       "registration_url": null,
       "sources": [
         {
-          "url": "https://www.tjrace.net/dorun/",
+          "url": "https://www.daejonilbo.com/news/articleView.html?idxno=2274089",
+          "checked": "2026-12-27",
           "fields": [
             "prev_edition",
-            "distances",
             "organizer"
-          ],
-          "checked": "2026-12-10"
+          ]
         }
       ],
       "status": "미정",
-      "verify": "공식 사이트는 제22회(2026-05-10 일 09:00 출발, 대전엑스포시민광장, 하프·10K 3만5천원·5K 1만5천원, 가족코스 별도)만 안내. 구 이름은 장소 기준. 종목·주최는 2026 기준. 2027 대회 미발표",
+      "verify": "대회 홈페이지가 해킹됐을 수 있다는 의심이 있어(12/27) 확인될 때까지 그 주소를 모두 빼고 주최사(대전일보) 주소를 둠. 2027 대회 미발표",
       "prev_edition": {
         "date": "2026-05-10",
-        "url": "https://www.tjrace.net/dorun/"
+        "url": "https://www.daejonilbo.com/news/articleView.html?idxno=2274089"
       }
     },
     {

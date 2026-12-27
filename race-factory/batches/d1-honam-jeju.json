@@ -899,6 +899,57 @@
         "10K": "주최 측 2027 10K 코스 지도 발표 전, 출발·도착은 무안 낙지공원",
         "5K": "주최 측 2027 5K 코스 지도 발표 전, 출발·도착은 무안 낙지공원"
       }
+    },
+    {
+      "id": "gangjin-banban-running-festa",
+      "name": "2027 반반 강진 러닝페스타",
+      "year": 2027,
+      "date": "2027-01-02",
+      "start_time": "10:00",
+      "sido": "전남",
+      "city": "강진군",
+      "venue": "강진만생태공원",
+      "type": "로드",
+      "distances": [
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-12-07T00:00:00+09:00",
+        "close": "2026-12-28T16:00:00+09:00"
+      },
+      "fee": {
+        "10K": 40000,
+        "5K": 25000
+      },
+      "capacity": 800,
+      "organizer": "강진군체육회, 강진군문화관광재단",
+      "official_url": "https://2027banbanrun.gangjinsports.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://2027banbanrun.gangjinsports.co.kr/",
+          "checked": "2026-12-27",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "organizer",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "10K 10:00, 5K 10:15 출발. 종목마다 선착순 400명. 현장 접수 없음. 12/23부터 취소 불가. 신청은 공식 쪽의 네이버폼에서",
+      "prev_edition": null,
+      "course_notes": {
+        "10K": "주최 측 10K 코스는 그림으로만 안내, 출발·도착은 강진만생태공원",
+        "5K": "주최 측 5K 코스는 그림으로만 안내, 출발·도착은 강진만생태공원"
+      }
     }
   ],
   "blocked": [

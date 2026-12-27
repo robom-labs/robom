@@ -793,6 +793,52 @@
         "date": "2026-11-21",
         "url": "https://urfesta.com/"
       }
+    },
+    {
+      "id": "spring-u-running-festa-namyangju",
+      "name": "제3회 봄바람 유러닝페스타",
+      "year": 2027,
+      "date": "2027-03-27",
+      "start_time": "09:00",
+      "sido": "경기",
+      "city": "남양주시",
+      "venue": "남양주 도농체육공원",
+      "type": "로드",
+      "distances": [
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-12-28T00:00:00+09:00",
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "유러닝페스타운영위원회",
+      "official_url": "https://urfesta.com/2027/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://urfesta.com/2027/",
+          "checked": "2026-12-27",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "organizer",
+            "registration"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "선착순이라 마감일 없음, 여는 시각 미표기. 참가비는 같은 쪽에 45,000원과 50,000원이 함께 있어 비움. 10K 커플런·4인 단체전, 5K 패밀리런도 있음. 첫 화면의 2024.03.27은 잘못 적힌 줄(요강은 3월 27일 토)",
+      "prev_edition": null,
+      "course_notes": {
+        "10K": "주최 측 10K 코스는 그림으로만 안내, 출발·도착은 남양주 도농체육공원",
+        "5K": "주최 측 5K 코스는 그림으로만 안내, 출발·도착은 남양주 도농체육공원"
+      }
     }
   ],
   "blocked": [
