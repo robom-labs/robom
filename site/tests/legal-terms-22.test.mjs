@@ -155,8 +155,8 @@ test("지금 약관(2026-12-v1)은 그대로 남음: 제7장 · 제11조(무료 
   const json = JSON.stringify(TERMS_V1);
   for (const text of ["제7장 프리미엄", "**제11조(무료 한도)**", "[환불 안내](/refund/)", "유료 조항", "**제32조(분쟁·관할)**"]) assert.ok(json.includes(text), `지금 약관: ${text}`);
   assert.equal(TERMS_V1.version, LEGAL_VERSION);
-  // 새 약관은 지금 약관의 5 · 6장을 그대로 씀(글 한 곳).
-  for (const id of ["t5", "t6"]) assert.equal(TERMS_22.sections.find((s) => s.id === id), TERMS_V1.sections.find((s) => s.id === id));
+  // 새 약관은 지금 약관의 6장을 그대로 씀(글 한 곳). 5장은 모이는 곳 한 줄만 다름(tests/meet-place-notice.test.mjs).
+  for (const id of ["t6"]) assert.equal(TERMS_22.sections.find((s) => s.id === id), TERMS_V1.sections.find((s) => s.id === id));
 });
 
 test("접힘 이름: 시행일 전 '지금 약관' · 시행일부터 '이전 약관'(한국 날짜)", () => {

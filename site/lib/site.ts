@@ -32,8 +32,10 @@ export const NEW_UI_MORE_ON: boolean = false;
 export const UI_ERRORS_ON: boolean = false;
 /** 새 화면의 정모와 톡(휴대폰과 PC 가 같이 읽는다). 꺼져 있으면 정모는 목록과 「계획에 추가」만, 톡은 이미 들어간 방만 읽는다(쓰기는 이전 화면). 참가, 만들기, 보내기가 없다. 옛 화면(/meet/)에는 걸리지 않는다. 새 화면을 여는 날 NEW_UI_DEFAULT 와 같은 배포에서 함께 켠다. */
 export const NEW_UI_MEET_ON: boolean = true;
-/** 정모 장소를 지도 아무 곳에나 찍기. 약관 제14조(장소)를 고쳐 알린 뒤 시행일(2027년 1월 5일)에 사람이 켠다. 꺼져 있으면 로봄 장소 목록에서만 고른다. */
+/** 정모 장소를 지도 아무 곳에서나 고르기. 2027-01-05(data/legal.ts 의 MEET_PLACE_NOTICE) 전에는 켜지 않는다(tests/meet-place-notice.test.mjs). 핀을 집과 숙소 밖으로 옮기는 것과 서버의 정모 알림을 먼저 고친다. 꺼져 있으면 로봄 장소 목록에서만 고른다. */
 export const MEET_PIN_ANYWHERE_ON: boolean = false;
+/** 정모 장소의 건물 이름을 네이버 지도로 찾기. 2027-01-27(data/legal.ts 의 MEET_NAME_NOTICE) 전에는 켜지 않는다. 대표 계정과 무료 횟수를 확인하기 전에도 켜지 않는다. */
+export const MEET_NAVER_NAME_ON: boolean = false;
 /** PC 와 태블릿도 새 화면으로(휴대폰이 아닌 기기). 꺼져 있으면 PC 와 태블릿은 옛 화면 그대로이고 휴대폰만 넘어간다. 새 PC 화면이 다 되면 켠다. */
 export const NEW_UI_PC_ON: boolean = true;
 export const NEW_UI_ON: boolean = process.env.NEXT_PUBLIC_NEW_UI === "on" || (process.env.NEXT_PUBLIC_NEW_UI !== "off" && NEW_UI_DEFAULT);

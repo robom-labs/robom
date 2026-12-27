@@ -87,7 +87,7 @@ const sameIdNotice = p(`**[공지 ${koreanDate(SAME_ID_NOTICE.posted)}] ${SAME_I
 /** 공지 "톡과 피드에서 할 수 있는 것이 늘어요"(피드 · 톡 답장, 사진, 투표, 장소 · 정모 고치기, 자리 알림 · 친구 · 휴대폰 알림 · 화면 오류 알림). 받는 항목이 늘어 방침 15번의 30일 전 알림.
  *  null 이면 아직 안 알린 것 — 방침 화면은 지금 글 그대로. 시행일 전에는 lib/site.ts 의 NEW_UI_FEED_ON, NEW_UI_MORE_ON 과 서버 스위치를 켜지 않는다(tests/legal-together.test.mjs 가 본다).
  *  TODO(notice-day): 이 공지가 main 에 올라가는 날(ISO)을 적는다. 시행일은 이 날 + 30일로 저절로. */
-export const TOGETHER_NOTICE_POSTED: string | null = null;
+export const TOGETHER_NOTICE_POSTED: string | null = "2026-12-28";
 /** 모임 표에 더할 줄. */
 const TOGETHER_ROWS: readonly (readonly [string, string, string])[] = [
   ["피드 글(글, 달린 거리와 시간, 고른 코스나 대회, 사진 한 장), 댓글, 응원", "회원끼리 달린 이야기 나누기", "계약 이행"],
@@ -171,6 +171,17 @@ export const LEGAL_NUMBERS = {
   signupAge: 14,
 } as const;
 const N = LEGAL_NUMBERS;
+/** 공지 "정모 장소를 지도에서 고를 수 있어요". 약관 제4조②, 위치 약관 제3조②의 7일 전 알림. 저절로 켜지지 않는다: lib/site.ts 의 MEET_PIN_ANYWHERE_ON 을 시행일에 사람이 켠다.
+ *  TODO(notice-day): 이 공지가 main 에 올라가는 날. 배포가 다음 날로 넘어가면 이 날짜도 같이 옮긴다(시행일까지 7일이 안 남으면 시행일도). */
+export const MEET_PLACE_NOTICE = { title: "정모 장소를 지도에서 고를 수 있어요", posted: "2026-12-28", effective: "2027-01-05", prevUntil: "2027-01-04" } as const;
+/** 공지 "정모 장소의 이름을 네이버 지도로 찾아요". 고른 자리의 좌표와 주소가 네이버클라우드로 가므로 방침 15번의 30일 전 알림. 저절로 켜지지 않는다: lib/site.ts 의 MEET_NAVER_NAME_ON 을 시행일에 사람이 켠다.
+ *  TODO(notice-day): 이 공지가 main 에 올라가는 날. 배포가 다음 날로 넘어가면 이 날짜도 같이 옮긴다(시행일은 이 날 + 30일로 저절로). */
+export const MEET_NAME_NOTICE_POSTED = "2026-12-28";
+export const MEET_NAME_NOTICE = { title: "정모 장소의 이름을 네이버 지도로 찾아요", posted: MEET_NAME_NOTICE_POSTED, effective: isoPlusDays(MEET_NAME_NOTICE_POSTED, LOC_AUTO_NOTICE_DAYS) } as const;
+const MEET_NAME_FROM = koreanDate(MEET_NAME_NOTICE.effective);
+const meetNameNotice = p(`**[공지 ${koreanDate(MEET_NAME_NOTICE.posted)}] ${MEET_NAME_NOTICE.title}** — 시행 ${MEET_NAME_FROM}. 그날부터 정모 장소를 지도에서 고르면 그 자리의 건물 이름을 네이버 지도에서 찾음. 이름을 찾으려고 **지도에서 고른 자리의 좌표와 그 자리의 주소**가 네이버클라우드에 전달됨. 내 위치, 닉네임, 회원 번호는 보내지 않음. 그날 전에는 보내지 않고, 로봄이 가진 지도 자료로 채움.`);
+const MEET_PLACE_FROM = koreanDate(MEET_PLACE_NOTICE.effective), MEET_PLACE_UNTIL = koreanDate(MEET_PLACE_NOTICE.prevUntil);
+const meetPlaceNotice = p(`**[공지 ${koreanDate(MEET_PLACE_NOTICE.posted)}] ${MEET_PLACE_NOTICE.title}** — 시행 ${MEET_PLACE_FROM}. 정모를 열 때 지도에서 누구나 드나드는 곳을 직접 고를 수 있음. 역이나 가게처럼 건물 안이어도 됨. **집과 숙소는 지금처럼 안 됨.** 지도에서 집이나 숙소로 보이는 자리를 고르면 **핀이 가까운 바깥으로 옮겨질 수 있음.** 그 자리의 건물, 공원, 역 이름은 로봄이 가진 지도 자료로 채우고, 여는 사람이 고칠 수 있음. 고른 자리의 이름과 좌표(약 10m로 줄임), 적은 자세한 자리는 정모 글과 함께 저장하고 만 ${N.meetAge}세 이상 회원에게 보임(차단한 사이 제외). 받는 항목은 지금과 같고(장소 이름, 좌표, 자세한 자리) 고르는 방법만 늘어남. 여는 사람의 위치가 아님. 정모를 연 사람이 탈퇴하면 정모와 함께 지움. ${MEET_PLACE_UNTIL}까지는 지금처럼 로봄 목록에서 고름.`);
 export const TOGETHER_NOTICE = togetherNotice(TOGETHER_NOTICE_POSTED);
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -299,7 +310,7 @@ export const PRIVACY: LegalDocument = {
         ]),
         table("탈퇴할 때", ["순서", "내용"], [
           ["요청", "웹 [설정 › 계정 › 계정 지우기](/settings/), 로봄 앱 › 내 계정 › 계정 지우기, 또는 메일 · 요청하면 바로 로그아웃"],
-          ["삭제", `서버 탈퇴 처리가 **${N.deleteMinutes}분마다** 돌아 **보통 ${N.deleteMinutes}분 안** 삭제: 프로필, 동의 기록, 목표·플랜, 기록, 글·톡·이모티콘 기록, 정모 참석, 러닝 온도·원장, 제재 기록, 가린 원문, 기기·연결 정보 · 서버 장애 때도 **늦어도 ${N.deleteMaxDays}일 안**`],
+          ["삭제", `서버 탈퇴 처리가 **${N.deleteMinutes}분마다** 돌아 **보통 ${N.deleteMinutes}분 안** 삭제: 프로필, 동의 기록, 목표·플랜, 기록, 글·톡·이모티콘 기록, 내가 연 정모(장소와 글까지), 정모 참석, 러닝 온도·원장, 제재 기록, 가린 원문, 기기·연결 정보 · 서버 장애 때도 **늦어도 ${N.deleteMaxDays}일 안**`],
           ["되돌리기", "**없음**(30일 보관·되돌리기 없음)"],
           ["휴대폰", "휴대폰 안 자료(기록·달린 길)는 앱을 지우거나 앱 데이터를 삭제할 때 삭제 · 앱만 지우면 서버 자료는 남음"],
           ["백업", `사고 대비 암호화 백업에 **최대 ${N.backupDays}일** 남은 뒤 자동 삭제 · 복구 말고는 안 씀 · 백업으로 되살리면 탈퇴한 사람 자료는 다시 지움`],
@@ -334,11 +345,11 @@ export const PRIVACY: LegalDocument = {
           ["서버로 가는 것", "달린 길(좌표)은 서버로 보내지 않음 · 웹: 좌표 0 · 회원의 동네는 시·군·구만"],
           ["휴대폰에만 남는 것", "달린 길(좌표)"],
           ["다른 회원에게", "달린 길은 **본인만** 봄. 직접 만든 공유 그림은 출발·도착 근처 200m를 가림"],
-          ["정모 장소", "로봄 \"좋은 장소\" 목록의 공공장소 이름·좌표 · 회원의 위치가 아님"],
+          ["정모 장소", `로봄 "좋은 장소" 목록의 공공장소 이름·좌표 · ${MEET_PLACE_FROM}부터는 정모를 여는 사람이 지도에서 고른 자리의 이름·좌표(약 10m로 줄임)와 적은 자세한 자리도 · 회원의 위치가 아님 · 만 ${N.meetAge}세 이상 회원에게 보임(차단한 사이 제외) · 정모를 연 사람이 탈퇴하면 함께 지움`],
         ]),
         list([
           "**날씨**: 기상청 단기예보(공공데이터포털 data.go.kr)를 사이트를 만들 때 시·군·구 격자별 파일로 받아 둠. 미세먼지(한국환경공단 에어코리아)와 자외선(기상청 생활기상지수)도 같은 방식. 브라우저는 robom.kr 안의 파일만 읽음 → 기기 위치와 고른 동네가 날씨 제공처로 가지 않음.",
-          "**지도**: 네이버 지도(NAVER Maps). 지도를 볼 때 브라우저가 네이버에서 지도 그림을 받아 오며 접속 IP·보고 있는 지도 범위가 네이버클라우드에 전달될 수 있음. 로봄이 회원 좌표를 네이버에 보내지 않음. 달린 길 그림은 네이버 정적 지도를 쓰지 않고 로봄이 직접 그림.",
+          `**지도**: 네이버 지도(NAVER Maps). 지도를 볼 때 브라우저가 네이버에서 지도 그림을 받아 오며 접속 IP·보고 있는 지도 범위가 네이버클라우드에 전달될 수 있음. 회원의 위치는 네이버에 보내지 않음. ${MEET_NAME_FROM}부터 정모 장소를 고를 때는 **지도에서 고른 자리의 좌표와 그 자리의 주소**가 이름을 찾기 위해 전달됨(닉네임·회원 번호는 보내지 않음). 달린 길 그림은 네이버 정적 지도를 쓰지 않고 로봄이 직접 그림.`,
         ]),
       ],
       review: [
@@ -380,7 +391,7 @@ export const PRIVACY: LegalDocument = {
           ["GitHub, Inc.", "웹사이트(robom.kr) 올리기(GitHub Pages) · 암호화한 데이터베이스 백업 파일 보관(비공개 저장소)", "예(7번)"],
           ["Google LLC", "고객센터 메일(Gmail)", "예(7번)"],
           ...(TOGETHER_NOTICE ? [TOGETHER_NOTICE.entrust] : []),
-          ["네이버클라우드(주)", "지도 표시(NAVER Maps)", "아니요(국내)"],
+          ["네이버클라우드(주)", `지도 표시(NAVER Maps) · ${MEET_NAME_FROM}부터 정모 장소의 이름 찾기`, "아니요(국내)"],
         ]),
         list([
           "위탁 내용은 각 회사의 서비스 약관과 데이터 처리 조건(DPA)으로 정함. 맡기는 곳이나 일이 바뀌면 이 방침을 고쳐 알림.",
@@ -569,6 +580,8 @@ export const PRIVACY: LegalDocument = {
       blocks: [
         loginNotice,
         locUseNotice,
+        meetPlaceNotice,
+        meetNameNotice,
         locAutoNotice,
         accountSaveNotice,
         sameIdNotice,
@@ -582,6 +595,8 @@ export const PRIVACY: LegalDocument = {
           ["2판 고침", koreanDate(PRIVACY_UI_KEYS_POSTED), PRIVACY_UI_KEYS_TEXT],
           ["2판 고침", LOGIN_FROM, `로그인한 뒤에 볼 수 있음(대회, 코스, 날씨, 훈련 화면) · 새 앱의 [현재 위치]를 위치 글에 더함(휴대폰 안에서만, 서버로 안 보냄) · 가입할 때 받는 정보는 그대로(${koreanDate(LOGIN_NOTICE.posted)} 알림)`],
           ["2판 고침", LOC_USE_FROM, `웹 러닝의 거리 재기를 위치 글에 더함: 러닝을 시작하고 브라우저가 허락한 동안만, 이 기기 안에서만(${koreanDate(LOC_USE_NOTICE.posted)} 알림)`],
+          ["2판 고침", MEET_PLACE_FROM, `정모 장소를 지도에서도 고름: 고른 자리의 이름과 좌표, 자세한 자리를 정모 글과 함께 저장 · 여는 사람의 위치가 아님 · 받는 항목과 맡기는 곳은 그대로 · 탈퇴할 때 지우는 것에 빠져 있던 "내가 연 정모"를 적음(지우는 것은 전부터 그대로)(${koreanDate(MEET_PLACE_NOTICE.posted)} 알림)`],
+          ["2판 고침", MEET_NAME_FROM, `정모 장소의 이름 찾기: 지도에서 고른 자리의 좌표와 그 자리의 주소를 네이버클라우드에 보냄 · 회원의 위치는 보내지 않음 · 맡기는 회사는 그대로, 맡기는 일이 하나 늘어남(${koreanDate(MEET_NAME_NOTICE.posted)} 알림)`],
           ["2판 고침", ACCOUNT_SAVE_FROM, `계정에 저장하는 것이 늘어남: 플랜 진행, 내가 만든 훈련, 앱 기록 요약, 날짜별 훈련 블록 줄, 쉬는 날(${koreanDate(ACCOUNT_SAVE_NOTICE.posted)} 알림)`],
           ["2판 고침", SAME_ID_FROM, `같은 아이디로 이어 보기: 프로그램, 지금 기록과 목표, 훈련 화면 설정, 훈련 기록 요약(${koreanDate(SAME_ID_NOTICE.posted)} 알림)`],
           ...(TOGETHER_NOTICE ? [TOGETHER_NOTICE.change] : []),
@@ -907,6 +922,20 @@ const LOGIN_TERMS_CHANGE = [
   `가입하지 않은 사람. ${koreanDate(LOGIN_NOTICE.prevUntil)}까지는 대회·장소·날씨·소개 화면을, ${LOGIN_FROM}부터는 로그인 화면과 이용약관, 개인정보처리방침, 계정 삭제 안내를 볼 수 있음.`,
 ] as const;
 
+/** 정모 장소 알림으로 고치는 두 줄(시행일을 글 안에 적어 앞뒤 모두 맞음). */
+const MEET_PLACE_TERMS_CHANGES = [
+  [
+    "제14조(정모) 장소",
+    "로봄 \"좋은 장소\" 목록(공식 출처 공원·강변·트랙 등)과 운영자가 승인한 \"장소 추가 요청\"에서 고름 · 집 주소·건물 안·숙소 금지 · 지도는 네이버 지도",
+    `${MEET_PLACE_UNTIL}까지는 로봄 "좋은 장소" 목록(공식 출처 공원·강변·트랙 등)과 운영자가 승인한 "장소 추가 요청"에서 고르고 건물 안은 안 됨 · ${MEET_PLACE_FROM}부터는 지도에서 누구나 드나드는 곳을 직접 고를 수 있음(역이나 가게처럼 건물 안이어도 됨) · **집과 숙소는 금지**, 집이나 숙소로 보이는 자리를 고르면 가까운 바깥으로 옮겨질 수 있음 · 저절로 채워진 이름은 실제와 다를 수 있음 · 지도는 네이버 지도`,
+  ],
+  [
+    "하면 안 되는 일: 모이는 곳",
+    "정모 약속 어기기(노쇼), 집 주소·건물 안·숙소에서 모이자고 하기",
+    `정모 약속 어기기(노쇼), 집이나 숙소에서 모이자고 하기(${MEET_PLACE_UNTIL}까지는 건물 안도)`,
+  ],
+] as const;
+
 const TERMS_22_ARTICLE_11 = "**제11조(이용 요금과 한도)** ① 로봄의 모든 기능은 **지금 무료**. ② 로봄은 서비스를 오래 운영하기 위해 **일부 기능을 유료로 바꿀 수 있음**. ③ 유료로 바꾸거나 무료로 쓰는 범위를 줄일 때는 **적용 30일 전부터** 첫 화면과 알림으로 알리고, 바뀌기 전과 뒤를 나란히 보여 줌. ④ **무료가 저절로 유료로 넘어가지 않음** · 회원이 직접 고르고 결제할 때만 유료가 시작됨 · 결제 정보를 미리 받지 않음. ⑤ 유료로 바뀌어도 그 전에 남긴 **달린 기록은 지우지 않고** 계속 볼 수 있음 · 범위를 넘는 것(저장한 훈련·루틴·플랜, 만든 방 등)은 지우지 않고 잠가 두며, 회원이 열어 둘 것을 고를 수 있음. ⑥ 도배·부정 이용을 막고 서비스를 안정되게 운영하기 위한 **이용 한도**(만들 수 있는 방 수, 글·톡을 올리는 속도 등)를 두며 고객센터에 적음.";
 const TERMS_22_ARTICLE_24 = "**제24조(광고)** 지금 광고 없음. 광고를 넣게 되면 그 전에 이 약관과 처리방침을 고쳐 알림.";
 
@@ -924,6 +953,8 @@ export function terms22(notice: TermsNotice | null): LegalDocument {
     ? [
         loginNotice,
         table("로그인 알림에서 고친 곳", ["고친 곳", "지금 약관", "바뀐 약관"], [LOGIN_TERMS_CHANGE]),
+        meetPlaceNotice,
+        table("정모 장소 알림에서 고친 곳", ["고친 곳", "지금 약관", "바뀐 약관"], MEET_PLACE_TERMS_CHANGES),
         p(`**[공지 ${koreanDate(notice.posted)}] ${notice.title}** — 시행 ${koreanDate(notice.effective)}. 지금은 로봄의 모든 기능이 무료라서 이용 요금과 한도(제11조)를 새로 적고 결제 조항(옛 제7장)을 뺌 · 그 뒤 조 번호를 당김 · 게시물 뜻에 기록 카드를 더함(제3조) · 한도가 풀리는 쪽이라 회원에게 불리한 변경이 아님 · ${koreanDate(notice.prevUntil)}까지는 바뀌기 전 약관(이 화면 아래 접힘)이 적용됨.`),
         table("고친 곳 나란히 보기", ["고친 곳", "지금 약관", "바뀐 약관"], TERMS_22_CHANGES),
       ]
@@ -936,6 +967,7 @@ export function terms22(notice: TermsNotice | null): LegalDocument {
   ]);
   const t4 = rewrite(termsSection("t4"), [
     ["이용 제한(제15조) 중에는", "이용 제한(제20조) 중에는"],
+    [MEET_PLACE_TERMS_CHANGES[0][1], MEET_PLACE_TERMS_CHANGES[0][2]],
     ["참여 무료 3개 · 프리미엄 10개(크루방만 셈) · 운영 무료 1개 · 프리미엄 2개 · 공식 동네방은 한도 밖", "들어갈 수 있는 톡방 수 · 운영할 수 있는 크루방 수는 이용 한도로 정하며 고객센터에 적음 · 공식 동네방은 한도 밖"],
     ["한 사람이 동시에 여는 정모 3개까지", "한 사람이 동시에 열 수 있는 정모 수는 이용 한도로 정하며 고객센터에 적음"],
     ["이의 신청 1번**(제18조)", "이의 신청 1번**(제21조)"],
@@ -967,7 +999,7 @@ export function terms22(notice: TermsNotice | null): LegalDocument {
     description: `로봄 이용약관 · 만 ${N.signupAge}세 이상 가입 · 모임 만 ${N.meetAge}세 이상 · 1:1 대화 없음 · 3명 규칙 · 연락처 자동 가림 · 러닝 온도 · 방장 권한 · 제재와 이의 신청 · 이모티콘 · 이용 요금과 한도.`,
     version: TERMS_22_VERSION,
     effective,
-    sections: [{ ...t1, blocks: [...t1.blocks, ...noticeBlocks] }, t2, t3, t4, termsSection("t5"), termsSection("t6"), t7],
+    sections: [{ ...t1, blocks: [...t1.blocks, ...noticeBlocks] }, t2, t3, t4, rewrite(termsSection("t5"), [[MEET_PLACE_TERMS_CHANGES[1][1], MEET_PLACE_TERMS_CHANGES[1][2]]]), termsSection("t6"), t7],
   };
 }
 export const TERMS_22 = terms22(TERMS_22_NOTICE);
@@ -1004,6 +1036,8 @@ export const LOCATION_TERMS: LegalDocument = {
           "**제3조(효력과 변경)** ① 이 약관은 **웹 가입에서 받지 않고**, 새 로봄 앱에서 위치 기능(달린 길 기록 등)을 처음 쓸 때 **따로 한 줄로 동의**하면 효력이 생김(위치정보법 제19조제1항). 동의하지 않아도 위치 없는 기능(시간만 재기, 대회·장소 보기)은 사용. 웹의 \"현재 위치\"는 위치가 브라우저 밖으로 나가지 않아 **웹 가입에서 받지 않고**, 브라우저의 위치 허락으로 쓰며 위치 버튼이 있는 동네 고르기 창·설정·가입 화면에 이 약관 링크를 둠. 새 앱의 [현재 위치]와 웹 러닝의 거리 재기도 위치가 기기 밖으로 나가지 않아 휴대폰이나 브라우저의 위치 허락으로 씀. ② 바꿀 때는 시행 7일 전(불리하면 30일 전) 알리고 필요하면 다시 동의.",
         ]),
         locUseNotice,
+        meetPlaceNotice,
+        meetNameNotice,
         locAutoNotice,
       ],
       review: [
@@ -1026,7 +1060,7 @@ export const LOCATION_TERMS: LegalDocument = {
         list([
           "**웹(robom.kr)의 현재 위치**: 허락하면 [내 위치로 찾기] 등 위치 버튼을 누를 때 브라우저 안에서 기기 위치로 가까운 시·군·구를 찾아 날씨·러닝 점수를 보여 줌 · 좌표는 서버로 보내거나 서버에 저장·기록하지 않음 · 약 100m로 줄인 점은 이 탭에만 30분 기억(지금 위치로 보는 동안 같은 탭의 러닝 코스·모임 가까운 순과 대회 거리·[내 주변]에도 씀 · 탭을 닫거나 위치 허락을 끄거나 로그아웃하면 지움) · [맞아요]를 누르거나 직접 고른 내 동네(시·군·구 이름)는 이 브라우저에, 서버(회원)에는 시·군·구만 · 설정의 [위치 쓰지 않기] 또는 브라우저 위치 허락 끄기로 언제든 멈춤(허락을 끄면 이 탭에 둔 점도 지움 · 허락 상태를 알려 주지 않는 브라우저에서는 다음에 위치를 새로 찾을 때). 웹 러닝의 거리 재기 말고는 직접 고른 동네만 씀.",
           "달린 길(좌표)은 휴대폰 안에만.",
-          "정모 장소는 로봄 \"좋은 장소\" 목록의 공공장소 좌표 · 회원 위치가 아님 · 위치 공유 기능 없음.",
+          `정모 장소는 로봄 "좋은 장소" 목록의 공공장소 좌표, ${MEET_PLACE_FROM}부터는 여는 사람이 지도에서 고른 자리의 좌표도 · 회원 위치가 아님 · 위치 공유 기능 없음.`,
         ]),
       ],
     },
@@ -1050,7 +1084,7 @@ export const LOCATION_TERMS: LegalDocument = {
           "개인위치정보를 **다른 사람이나 회사에 제공하지 않음**.",
           "앞으로 제공이 필요한 기능(예: 톡방 위치 공유)을 만들면 받는 사람·목적을 알리고 **따로 동의**를 받고, 제공할 때마다 **바로 알림**(제19조제2항~제4항). 지금은 그런 기능 없음.",
           "회원이 직접 만든 기록 공유 그림(출발·도착 근처 200m 가림)을 다른 앱으로 보내는 것은 회원 스스로 하는 일.",
-          "지도는 네이버 지도 · 지도 그림을 받아 올 때 접속 IP·지도 범위가 네이버클라우드에 전달될 수 있음 · 로봄이 좌표를 보내지 않음. 날씨는 기상청 예보를 미리 받아 둔 시·군·구 격자 파일만 읽음.",
+          `지도는 네이버 지도 · 지도 그림을 받아 올 때 접속 IP·지도 범위가 네이버클라우드에 전달될 수 있음 · 로봄이 회원의 위치를 보내지 않음 · ${MEET_NAME_FROM}부터 정모 장소를 고를 때 지도에서 고른 자리의 좌표와 그 자리의 주소를 보냄(회원의 위치가 아님). 날씨는 기상청 예보를 미리 받아 둔 시·군·구 격자 파일만 읽음.`,
         ]),
       ],
       review: ["공유 카드·모임 기록 카드에 길이 보일 때 제3자 제공인지, 네이버 지도 표시가 위치정보 제공인지."],
