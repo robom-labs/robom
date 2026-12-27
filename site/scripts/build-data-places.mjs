@@ -5,6 +5,8 @@
 // - 선은 따로 lines/<칸>.json(0.2도 격자 — 지도를 가까이 당기거나 카드를 고를 때 그 칸만 받음). 점 간격 60m 넘는 곳은 선을 끊어 조각으로(직선으로 잇지 않음).
 // - 묶음이 보류(held)이거나 "검수 필요" 표시가 붙은 것은 넣지 않는다. 검수한 곳 200m 안(attachTo)은 새 카드 대신 그 카드의 "다른 자료" 줄로.
 // - 달리는 방향은 넣지 않는다(공식 차례가 없음 — 지어내지 않음).
+// - "한 바퀴"는 근거가 있을 때만(12/27): 1) 둘레의 절반 이상을 되짚는 선은 갔다 오는 길 — 한쪽만 남긴다. 2) 10~50% 되짚으면 그대로 두고 이름을 찍는다(사람이 보고 고침).
+//   3) 공원 경계선은 옆 15m 안에 길이 80% 이상 있을 때만(data/osm-park-paths.json, scripts/measure-park-paths.py), 폭이 평균 30m 아래로 가는 곳(양쪽 경계가 같은 길)도 아님. 아니면 길이를 비우고 경계 길이는 edgeKm 로만 남긴다(화면에 안 씀).
 // - --only 로 시·도를 더해 간다(작은 PR 로 나눠 넣기). 이미 넣은 시·도(data/data-places-index.json)는 매번 같이 다시 만든다.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -73,6 +75,59 @@ function splitAtGaps(path) {
   }
   if (piece.length >= 2) out.push(piece);
   return { pieces: out, cut };
+}
+
+// ── "한 바퀴"의 근거(맨 위 규칙 1~3)
+const PARK_PATHS = JSON.parse(readFileSync(join(root, "data/osm-park-paths.json"), "utf8")).share;
+const PATH_SHARE = 0.8, BACK_ALL = 0.5, BACK_SOME = 0.1, THIN_M = 30;
+/** 되짚는 몫(0~1): 선을 10m마다 짚어, 선을 따라 60m 넘게 떨어진 다른 자리가 12m 안에 있는 점의 몫. */
+function backShare(path) {
+  const kx = 111_320 * Math.cos(rad(path[0][0])), ky = 111_200, near = 12;
+  const points = [];
+  let s = 0;
+  for (let i = 1; i < path.length; i += 1) {
+    const [ay, ax] = [path[i - 1][0] * ky, path[i - 1][1] * kx], [by, bx] = [path[i][0] * ky, path[i][1] * kx];
+    const d = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(d / 10));
+    for (let j = 0; j < n; j += 1) points.push([ax + ((bx - ax) * j) / n, ay + ((by - ay) * j) / n, s + (d * j) / n]);
+    s += d;
+  }
+  const grid = new Map();
+  const key = (x, y) => `${Math.floor(x / near)}_${Math.floor(y / near)}`;
+  for (const p of points) { const k = key(p[0], p[1]); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p); }
+  const back = points.filter(([x, y, at]) => {
+    for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const [u, v, to] of grid.get(key(x + i * near, y + j * near)) ?? []) {
+      const gap = Math.abs(at - to);
+      if (Math.hypot(x - u, y - v) < near && Math.min(gap, s - gap) > 60) return true;
+    }
+    return false;
+  });
+  return back.length / points.length;
+}
+/** 갔다 오는 길의 한쪽: 선에서 서로 가장 먼 두 점 사이. */
+function oneWay(path) {
+  let best = 0, ends = [0, path.length - 1];
+  for (let i = 0; i < path.length; i += 1) for (let j = i + 1; j < path.length; j += 1) { const d = haversine(path[i], path[j]); if (d > best) { best = d; ends = [i, j]; } }
+  return path.slice(ends[0], ends[1] + 1);
+}
+/** 경계 안쪽의 평균 폭(m) = 넓이 × 2 / 둘레. */
+function meanWidth(path) {
+  const kx = 111_320 * Math.cos(rad(path[0][0])), ky = 111_200;
+  let area = 0;
+  path.forEach(([lat, lng], i) => { const [la, ln] = path[(i + 1) % path.length]; area += (lng - path[0][1]) * kx * (la - path[0][0]) * ky - (ln - path[0][1]) * kx * (lat - path[0][0]) * ky; });
+  return Math.abs(area) / (lengthM(path) + haversine(path.at(-1), path[0]));
+}
+const noLap = (record) => ({ ...record, loop: false, km: undefined, edgeKm: record.km });
+const lookAt = [];
+/** 근거를 따져 고친 기록: 길이를 비우거나(edgeKm) 한쪽만 남긴다. 운동장 트랙은 그대로. */
+function checkedLoop(record) {
+  if (!record.loop || record.kind === "운동장" || !record.path?.length) return record;
+  if (record.polygon && !(PARK_PATHS[record.id] >= PATH_SHARE)) return noLap(record);
+  if (record.extraPaths?.length) return record;
+  const back = backShare(record.path);
+  if (back >= BACK_ALL) { const path = oneWay(record.path); return { ...record, loop: false, path, km: lengthM(path) / 1000 }; }
+  if (record.polygon && meanWidth(record.path) <= THIN_M) return noLap(record);
+  if (back >= BACK_SOME) lookAt.push(`${record.id} ${record.name} ${Math.round(back * 100)}%`);
+  return record;
 }
 
 const reviewed = JSON.parse(readFileSync(join(root, "data/places.json"), "utf8")).places;
@@ -146,7 +201,8 @@ for (const source of SOURCES) {
   if (!existsSync(path)) continue;
   const data = JSON.parse(readFileSync(path, "utf8"));
   const hgAttach = source.file === "osm_hangang" ? hangangAttach(data.records) : undefined;
-  for (const record of data.records) {
+  for (const given of data.records) {
+    const record = checkedLoop(given);
     const attachTo = hgAttach ? hgAttach.get(record.id) : record.attachTo;
     const target = attachTo ? reviewedById.get(attachTo) : undefined;
     const sido = target ? target.sido : record.sido;
@@ -166,6 +222,7 @@ for (const source of SOURCES) {
     const card = { id: record.id, name: record.name.trim(), kind, src: source.src };
     if (typeof record.km === "number" && record.km > 0) card.km = Math.round(record.km * 1000) / 1000;
     if (record.loop) card.loop = true;
+    if (record.edgeKm > 0) card.edgeKm = Math.round(record.edgeKm * 1000) / 1000;
     if (source.file === "parks_std" && org) card.org = org;
     if ((record.flags ?? []).includes("오래된 자료")) card.old = true;
     if (record.polygon) card.edge = true;
@@ -191,7 +248,7 @@ for (const source of SOURCES) {
         if (kept.length > 1) line.pieces = kept.slice(1);
         const sum = kept.reduce((m, piece) => m + lengthM(piece), 0) / 1000;
         if (cut) { line.cut = true; count(source.src, "lineCut"); }
-        else card.km = Math.round(sum * 1000) / 1000;
+        else card[card.edgeKm ? "edgeKm" : "km"] = Math.round(sum * 1000) / 1000;
         // 선이 지난 OSM way id(길 차례 — 한강 다리~다리 구간): 끊기지 않은 한 조각 선에만 싣는다.
         if (record.osmWays?.length && kept.length === 1 && !cut) line.osmWays = record.osmWays;
         const cell = cellOf(card.lat, card.lng);
@@ -249,4 +306,5 @@ for (const [name, slug] of SIDO) {
 }
 writeFileSync(join(root, "data/data-places-index.json"), `${JSON.stringify(index, null, 1)}\n`);
 console.log(JSON.stringify(counts));
+if (lookAt.length) console.log(`되짚는 곳이 섞인 한 바퀴(사람이 볼 것) ${lookAt.length}곳: ${lookAt.join(" · ")}`);
 for (const [name, entry] of Object.entries(index.sido)) console.log(name, entry.public, entry.osm);

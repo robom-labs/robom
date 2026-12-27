@@ -32,11 +32,13 @@ export type DataPlace = {
   old?: boolean;
   /** 선이 공원 경계(둘레)라 실제 산책로와 다를 수 있음. */
   edge?: boolean;
+  /** 공원 경계선의 길이(km). 경계를 따라 달릴 길이 있는지 근거가 없어 km 를 비운 곳에만 있음 — "한 바퀴"나 코스 길이로 쓰지 않는다. */
+  edgeKm?: number;
   /** 선이 있음(lines/<칸>.json). */
   line?: boolean;
 };
 /** 검수한 곳 200m 안이라 그 카드의 "다른 자료" 줄로 붙은 자료. */
-export type DataAttach = Pick<DataPlace, "id" | "name" | "kind" | "src" | "km" | "loop" | "org" | "old" | "edge"> & { tier: DataTier };
+export type DataAttach = Pick<DataPlace, "id" | "name" | "kind" | "src" | "km" | "loop" | "org" | "old" | "edge" | "edgeKm"> & { tier: DataTier };
 export type DataLine = { path: [number, number][]; pieces?: [number, number][][]; cut?: boolean; osmWays?: number[] };
 
 type PointFile = { sources: Partial<Record<DataSourceKey, DataSource>>; places: Omit<DataPlace, "tier">[]; attach: Record<string, Omit<DataAttach, "tier">[]> };
