@@ -42,9 +42,9 @@ async function visit(width, height, hash, mode, run, region = "서울 마포구"
   });
   if (region) await context.addInitScript((name) => localStorage.setItem("robom:region:v1", name), region);
   const page = await context.newPage();
-  page.on("pageerror", (error) => errors.push(error.message));
   // 사파리(webkit)는 화면을 새로 열 때 끊긴 받기를 이렇게 적는다. 우리 주소끼리는 출처 막기가 없으므로 끊긴 것뿐이다. 다른 주소의 것은 그대로 오류로 센다.
   const cut = (line) => line.endsWith("due to access control checks.") && line.includes(`/${new URL(baseUrl).host}/`);
+  page.on("pageerror", (error) => { if (!cut(error.message)) errors.push(error.message); });
   page.on("console", (message) => { if (message.type() === "error" && !/Failed to load resource|ERR_/.test(message.text()) && !cut(message.text())) errors.push(message.text()); });
   const open = async () => { gate.mode = ""; for (const route of gate.held.splice(0)) await route.continue(); };
   const text = () => page.locator("#app").innerText();
