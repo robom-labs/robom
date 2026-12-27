@@ -239,7 +239,7 @@ const OLD_NAMES = {
 };
 
 // ── 방침 8번 ──
-const { PRIVACY, PRIVACY_FIX_PLAN_ME_POSTED, LEGAL_VERSION, SAME_ID_NOTICE, koreanDateOf } = await import("../data/legal.ts");
+const { PRIVACY, PRIVACY_FIX_PLAN_ME_POSTED, LEGAL_VERSION, SAME_ID_NOTICE, TOGETHER_NOTICE, koreanDateOf } = await import("../data/legal.ts");
 const NEXT = koreanDateOf(SAME_ID_NOTICE.effective);
 const storageSection = PRIVACY.sections.find((section) => section.id === "storage");
 const storageTable = storageSection.blocks.find((block) => block.kind === "table" && block.caption.startsWith("브라우저 저장소"));
@@ -433,7 +433,7 @@ test("방침 15번 바뀐 기록: 빠진 줄 정정 한 줄(바로 시행 · 날
   const week = changes[changes.indexOf(fix) + 1];
   assert.deepEqual([...week], ["2판 고침", fix[1], "훈련 화면 설정을 이 기기에 둠: 이 기기에 두는 것 표에 한 줄 더함 · 서버로 안 보냄 · 로그아웃 때 같이 지움 · 받는 항목·맡기는 곳은 그대로"]);
   // 시행일 차례: 2판 → 이 정정(12/15) · 훈련 화면 설정(같은 날) → 계정 저장(2027-01-13) → 같은 아이디로 이어 보기(그 공지 + 30일).
-  assert.deepEqual(changes.map((row) => row[0]), ["1판", `2판(${LEGAL_VERSION})`, "2판 고침", "2판 고침", "2판 고침", "2판 고침"]);
+  assert.deepEqual(changes.map((row) => row[0]), ["1판", `2판(${LEGAL_VERSION})`, "2판 고침", "2판 고침", "2판 고침", "2판 고침", ...(TOGETHER_NOTICE ? ["2판 고침"] : [])]);
   assert.equal(changes.indexOf(fix), 2);
   assert.match(read("data/legal.ts"), /\n export const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";|\nexport const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";/, "날짜는 한 곳에서만");
 });

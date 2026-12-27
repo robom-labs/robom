@@ -72,6 +72,39 @@ export const SAME_ID_NOTICE = { title: "같은 아이디로 훈련을 이어 봐
 const SAME_ID_FROM = koreanDate(SAME_ID_NOTICE.effective);
 const sameIdNotice = p(`**[공지 ${koreanDate(SAME_ID_NOTICE.posted)}] ${SAME_ID_NOTICE.title}** — 시행 ${SAME_ID_FROM}. 시행일부터 로그인한 회원의 **프로그램**(목표·기간·요일·했어요 표시), **지금 기록과 목표**, **훈련 화면 설정**, **훈련 기록 요약**(직접 적은 기록 포함 · 날짜·종류·거리·시간·느낌·케이던스·오르막·훈련 구성)을 계정에도 저장 · 쓰는 곳은 PC와 휴대폰에서 이어 보기 · 시행일 전에는 지금처럼 이 기기에만 저장(운영자 본인 계정에서만 먼저 시험) · 몸무게·나이·심박·달린 길(좌표)은 시행 뒤에도 서버로 보내지 않음 · 탈퇴하면 계정의 이 자료도 함께 삭제.`);
 
+/** 공지 "톡과 피드에서 할 수 있는 것이 늘어요"(피드 · 톡 답장, 사진, 투표, 장소 · 정모 고치기, 자리 알림 · 친구 · 휴대폰 알림 · 화면 오류 알림). 받는 항목이 늘어 방침 15번의 30일 전 알림.
+ *  null 이면 아직 안 알린 것 — 방침 화면은 지금 글 그대로. 시행일 전에는 lib/site.ts 의 NEW_UI_FEED_ON, NEW_UI_MORE_ON 과 서버 스위치를 켜지 않는다(tests/legal-together.test.mjs 가 본다).
+ *  TODO(notice-day): 이 공지가 main 에 올라가는 날(ISO)을 적는다. 시행일은 이 날 + 30일로 저절로. */
+export const TOGETHER_NOTICE_POSTED: string | null = "2026-12-28";
+/** 모임 표에 더할 줄. */
+const TOGETHER_ROWS: readonly (readonly [string, string, string])[] = [
+  ["피드 글(글, 달린 거리와 시간, 고른 코스나 대회, 사진 한 장), 댓글, 응원", "회원끼리 달린 이야기 나누기", "계약 이행"],
+  ["방장이 가린 글의 원문, 가린 기록(가린 사람, 때, 까닭)", "되돌리기, 다시 봐 달라는 요청 확인, 권한 남용 확인. 원문은 **운영자만 열람**", "계약 이행 및 정당한 이익"],
+  ["톡 답장(어느 말에 답했는지)", "대화 이어 보여 주기", "계약 이행"],
+  ["톡 사진(줄인 사진, 크기, 올린 때). 사진에 든 찍은 자리와 찍은 때는 이 기기에서 지우고 올림", "대화 전달", "계약 이행"],
+  ["톡 투표(제목, 항목, 내가 고른 것)", "정모 시간과 장소 정하기", "계약 이행"],
+  ["톡으로 보낸 장소(지도에서 고른 곳의 이름과 좌표). 내 위치가 아님", "만날 곳 알리기", "계약 이행"],
+  ["정모를 고친 기록(고친 때, 바뀐 칸), 자리 알림을 켠 정모", "참가한 사람에게 알리기, 자리가 나면 알리기", "계약 이행"],
+  ["친구 목록(내가 추가한 회원, 추가한 때)", "친구 모아 보기", "계약 이행"],
+  ["휴대폰 알림을 켠 기기의 알림 주소(토큰), 받을 알림의 종류", "정모와 톡 알림 보내기. 끄면 지움", "이용자의 별도 동의(기기의 알림 허락)"],
+  ["화면 오류 알림(오류의 종류, 난 자리(화면 파일과 줄), 화면 이름, 화면 판, 기기 종류). 회원 번호와 쓴 글은 넣지 않음", "고장 난 화면을 찾아 고치기", "정당한 이익"],
+];
+/** 알린 날(ISO) → 공지 글, 시행일, 표에 더할 줄, 지우는 때, 바뀐 기록 한 줄. null = 아직 안 알림. */
+export function togetherNotice(posted: string | null) {
+  if (posted === null) return null;
+  const effective = isoPlusDays(posted, ACCOUNT_SAVE_NOTICE_DAYS), from = koreanDate(effective), title = "톡과 피드에서 할 수 있는 것이 늘어요";
+  return {
+    title, posted, effective,
+    text: `**[공지 ${koreanDate(posted)}] ${title}** — 시행 ${from}. 시행일부터 **피드**(글, 사진 한 장, 댓글, 응원), **톡 답장, 사진, 투표, 장소 보내기**, **정모 고치기와 자리 알림**, **친구 목록**, **휴대폰 알림**, **화면 오류 알림**, **방장의 글 가리기**를 위해 1번 표의 항목을 받음. 휴대폰 알림은 Google(미국)을 거쳐 보내며, 톡의 글은 넣지 않음. 시행일 전에는 받지 않음. 톡 사진은 그 방 사람만, 피드 글은 만 ${LEGAL_NUMBERS.meetAge}세 이상 회원만 봄. 투표는 몇 명이 골랐는지만 보이고 누가 골랐는지는 안 보임. 친구 목록은 나만 보고 상대에게 알리지 않음. 기기가 잰 위치는 보내지 않음. 광고에 쓰거나 다른 회사에 팔지 않음.`,
+    rows: TOGETHER_ROWS.map(([what, why, basis]) => [`${what} · ${from}부터`, why, basis] as [string, string, string]),
+    erase: `피드 글, 댓글, 응원과 톡의 답장, 사진, 투표, 장소: 내가 지울 때와 탈퇴할 때 함께. 신고로 가린 것은 처리가 끝날 때까지. 톡 사진은 올린 지 90일이 지나면 파일을 지움(말 자리만 남음). 보내지 않고 남은 사진은 하루 뒤. 친구 목록과 자리 알림: 끄거나 탈퇴할 때. 알림 주소: 알림을 끄거나 로그아웃하거나 탈퇴할 때. 방장이 가린 글의 원문: 가린 지 90일 뒤. 화면 오류 알림: 90일 뒤(${from}부터).`,
+    entrust: ["Google LLC", `휴대폰 알림 보내기(Firebase Cloud Messaging) · ${from}부터`, "예(7번)"] as [string, string, string],
+    transfer: ["Google LLC(Google 개인정보 문의 페이지)", "미국", `알림을 켠 기기의 알림 주소(토큰), 알림 글(어느 방이나 정모에 새 소식이 있는지만. 톡의 글과 사진은 넣지 않음) · ${from}부터`, "알림을 보낼 때마다, 암호화 통신", "휴대폰 알림 · 알림을 끄거나 로그아웃할 때까지. 받지 않으려면 알림을 끔"] as [string, string, string, string, string],
+    tools: `웹에는 방문 통계 도구가 **꺼져 있음**. 켜기 전에 이 방침을 고치고 필요하면 동의를 받음. 화면이 멈춘 오류는 ${from}부터 종류와 화면 이름만 로봄 서버로 받음(다른 회사의 수집 도구는 쓰지 않음). 앱 사용 통계(Firebase)는 새 앱 출시 때 이 방침에 더함.`,
+    change: ["2판 고침", from, `받는 항목이 늘어남: 피드, 톡 답장과 사진과 투표와 장소, 정모 고치기와 자리 알림, 친구 목록, 휴대폰 알림, 화면 오류 알림, 방장이 가린 글의 원문. 맡기는 곳에 휴대폰 알림(Google)을 더함(${koreanDate(posted)} 알림)`] as [string, string, string],
+  };
+}
+
 /** 방침 8번 표 빠진 줄 정정(내 플랜 · 내 몸 값 등 이 기기에만 두는 것 · 로그아웃 때 같이 지움)을 올린 날 = 시행일.
  *  받는 항목 · 서버로 보내는 것 · 맡기는 곳은 그대로인 정정이고 이용자에게 유리해서 바로 시행해요(총괄 12/14).
  *  TODO(merge-day): main 에 올라가는 날로 서버 방이 이 상수만 고쳐요(7일 전 알림이 필요하면 +7일). */
@@ -116,6 +149,7 @@ export const LEGAL_NUMBERS = {
   signupAge: 14,
 } as const;
 const N = LEGAL_NUMBERS;
+export const TOGETHER_NOTICE = togetherNotice(TOGETHER_NOTICE_POSTED);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 개인정보 처리방침
@@ -196,6 +230,7 @@ export const PRIVACY: LegalDocument = {
           ["가리기 전 원문(연락처가 가려진 글만)", `신고 처리·사기 막기, **운영자만 열람**, 열람 기록 남김`, "정당한 이익"],
           ["모임 알림(정모 확정·취소, 방 열림·멈춤, 제재 결과 등)", "알림 전달", "계약 이행"],
           ["장소 추가 요청", "정모 장소 목록 넓히기", "계약 이행"],
+          ...(TOGETHER_NOTICE?.rows ?? []),
         ]),
         list([
           `다른 회원에게 보이는 것: 닉네임, 동네(시·군·구), 러닝 온도(만 ${N.meetAge}세 이상 회원에게만, 차단한 사이에는 안 보임), 내가 쓴 톡·정모 글, 방장 표시.`,
@@ -212,7 +247,7 @@ export const PRIVACY: LegalDocument = {
           ["접속 IP, 접속 시각, 브라우저·운영체제 종류, 요청 기록(서버 기록)", "보안, 오류 찾기, 부정 이용 막기, 요청 수 제한"],
           ["(앱 출시 뒤) 설치 번호, 기기 모델, 운영체제·앱 버전, 정품 앱 확인 결과", "기기 관리, 기록 조작 막기"],
         ]),
-        p("웹에는 방문 통계·오류 수집 도구가 **꺼져 있음**. 켜기 전에 이 방침을 고치고 필요하면 동의를 받음. 앱 사용 통계(Firebase)는 새 앱 출시 때 이 방침에 더함."),
+        p(TOGETHER_NOTICE ? TOGETHER_NOTICE.tools : "웹에는 방문 통계·오류 수집 도구가 **꺼져 있음**. 켜기 전에 이 방침을 고치고 필요하면 동의를 받음. 앱 사용 통계(Firebase)는 새 앱 출시 때 이 방침에 더함."),
         table("알림 동의(선택)", ["항목", "목적", "근거"], [
           ["소식 알림 동의 여부·시각(대회 접수·새 기능)", "소식 알림", "동의(같은 법 제15조제1항제1호, 정보통신망법 제50조)"],
           ["밤 알림(21시~08시) 동의 여부", "그 시간 광고성 알림", "동의(정보통신망법 제50조제3항)"],
@@ -236,6 +271,7 @@ export const PRIVACY: LegalDocument = {
         list([
           "회원 정보와 1번 자료: **탈퇴할 때까지**. 기록·글·플랜을 직접 지우면 바로 삭제.",
           "가입을 시작만 하고 프로필을 안 만든 빈 계정: 30일 뒤 삭제(서버 청소 작업을 켠 뒤부터).",
+          ...(TOGETHER_NOTICE ? [TOGETHER_NOTICE.erase] : []),
           `가리기 전 원문: **${N.maskedOriginalDays}일 뒤 자동 삭제**. 읽은 모임 알림: ${N.maskedOriginalDays}일 뒤 삭제.`,
           "러닝 온도 원장·제재 기록: 탈퇴할 때까지(탈퇴하면 함께 삭제).",
         ]),
@@ -320,6 +356,7 @@ export const PRIVACY: LegalDocument = {
           ["Supabase, Inc.", "로그인(인증), 데이터베이스, 파일 저장, 서버 함수(탈퇴 처리·모임 자동 작업)", "예(7번)"],
           ["GitHub, Inc.", "웹사이트(robom.kr) 올리기(GitHub Pages) · 암호화한 데이터베이스 백업 파일 보관(비공개 저장소)", "예(7번)"],
           ["Google LLC", "고객센터 메일(Gmail)", "예(7번)"],
+          ...(TOGETHER_NOTICE ? [TOGETHER_NOTICE.entrust] : []),
           ["네이버클라우드(주)", "지도 표시(NAVER Maps)", "아니요(국내)"],
         ]),
         list([
@@ -340,6 +377,7 @@ export const PRIVACY: LegalDocument = {
           ["GitHub, Inc.(privacy@github.com)", "미국", "웹사이트 접속 IP·브라우저 정보", "접속할 때, 암호화 통신", "웹사이트 제공 · GitHub 방침의 접속 기록 기간"],
           ["GitHub, Inc.(privacy@github.com)", "미국", "1번의 서버 저장 항목 전부(로봄이 암호를 건 백업 파일 — GitHub은 내용을 못 봄)", "백업할 때(서버를 크게 바꾸기 전 등), 암호화한 파일을 암호화 통신으로 올림", `사고 대비 복구 · **최대 ${N.backupDays}일** 뒤 삭제(외장 저장 장치의 같은 백업도 같은 기간)`],
           ["Google LLC(Google 개인정보 문의 페이지)", "미국", "고객센터 메일 내용·메일 주소", "문의할 때, 암호화 통신", "문의 답변 · 2번의 문의 기간"],
+          ...(TOGETHER_NOTICE ? [TOGETHER_NOTICE.transfer] : []),
         ]),
         list([
           "거부하는 방법과 효과: 위 이전은 서비스 제공에 꼭 필요함. 원하지 않으면 가입하지 않거나 탈퇴. 대회·장소·날씨처럼 로그인 없는 화면은 그대로 볼 수 있음.",
@@ -504,6 +542,7 @@ export const PRIVACY: LegalDocument = {
         locAutoNotice,
         accountSaveNotice,
         sameIdNotice,
+        ...(TOGETHER_NOTICE ? [p(TOGETHER_NOTICE.text)] : []),
         p("시행 **7일 전** robom.kr·앱 공지로 알림. 받는 항목이 늘거나 맡기는 곳·국외 이전이 바뀌거나 이용자에게 불리하면 **30일 전** 알리고 필요하면 다시 동의를 받음."),
         table("바뀐 기록", ["판", "시행일", "바뀐 것"], [
           ["1판", "2026년 7월 17일(12월 6일 고침)", "사이트 소개용. 회원가입·로그인 없음, 동네는 브라우저에만, 날씨는 기상청 자료(처음에는 Open-Meteo), 문의 메일"],
@@ -512,6 +551,7 @@ export const PRIVACY: LegalDocument = {
           ["2판 고침", koreanDate(PRIVACY_FIX_PLAN_ME_POSTED), PRIVACY_TRAIN_WEEK_TEXT],
           ["2판 고침", ACCOUNT_SAVE_FROM, `계정에 저장하는 것이 늘어남: 플랜 진행, 내가 만든 훈련, 앱 기록 요약, 날짜별 훈련 블록 줄, 쉬는 날(${koreanDate(ACCOUNT_SAVE_NOTICE.posted)} 알림)`],
           ["2판 고침", SAME_ID_FROM, `같은 아이디로 이어 보기: 프로그램, 지금 기록과 목표, 훈련 화면 설정, 훈련 기록 요약(${koreanDate(SAME_ID_NOTICE.posted)} 알림)`],
+          ...(TOGETHER_NOTICE ? [TOGETHER_NOTICE.change] : []),
         ], [PRIVACY_FIX_TEXT]),
       ],
     },
