@@ -4,20 +4,20 @@
     {
       "id": "iljasan-trail-running",
       "name": "일자산 트레일러닝대회",
-      "year": 2026,
-      "date": "2026-12-13",
-      "start_time": "09:30",
+      "year": 2027,
+      "date": "2027-11-28",
+      "start_time": null,
       "sido": "서울",
       "city": "강동구",
-      "venue": "일자산 일대(강동구 동남로 660)",
+      "venue": "일자산 일대",
       "type": "트레일",
       "distances": [
         "트레일8K",
-        "트레일4K"
+        "트레일5K"
       ],
       "registration": {
-        "open": "2026-10-10T00:00:00+09:00",
-        "close": "2026-12-09T23:59:00+09:00"
+        "open": null,
+        "close": null
       },
       "fee": null,
       "capacity": null,
@@ -26,35 +26,35 @@
       "registration_url": null,
       "sources": [
         {
-          "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20181203101612",
+          "checked": "2026-12-27",
           "fields": [
             "date",
-            "start_time",
             "venue",
-            "distances",
-            "registration",
-            "organizer"
+            "distances"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-27",
+          "fields": [
+            "date"
           ]
         },
         {
           "url": "http://www.koreatrail.net/home/main.php?link=docview&csno=20181203101612&doc=20240803133811_2890",
           "checked": "2026-12-10",
           "fields": [
-            "date",
-            "start_time",
-            "venue",
-            "distances",
-            "organizer"
+            "organizer",
+            "prev_edition"
           ]
         }
       ],
       "status": "확정",
-      "verify": "접수 마감(12/9). 접수 시각 미표기. 참가비는 공식 페이지 글로 안 보임. 키즈 트레일도 있음 · 이름은 긴 공식 이름(제2회 가을철 산불조심 대통령 표창 기념 일자산 트레일러닝대회)의 줄임",
-      "prev_edition": null,
-      "course_notes": {
-        "트레일8K": "트레일인데 주최 측 GPX 가 없음 · 모이는 곳은 공식 안내 주소(강동구 동남로 660)만 있고 OSM 에서 한 점으로 못 정함",
-        "트레일4K": "트레일인데 주최 측 GPX 가 없음 · 모이는 곳은 공식 안내 주소(강동구 동남로 660)만 있고 OSM 에서 한 점으로 못 정함"
+      "verify": "2026 제2회는 12/13에 끝남. 2027 출발 시각이 대회 쪽(09:00)과 일정표(09:30)에서 달라 비움. 접수는 아직 준비 중(12/27). 키즈 트레일도 있음",
+      "prev_edition": {
+        "date": "2026-12-13",
+        "url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20181203101612"
       }
     },
     {
@@ -759,13 +759,15 @@
       "id": "seoul-daemosan-guryongsan-trail",
       "name": "산불조심 대모산·구룡산 국수봉 트레일런",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-11-14",
+      "start_time": "09:00",
       "sido": "서울",
       "city": "강남구",
-      "venue": null,
+      "venue": "대모산, 구룡산 일대",
       "type": "트레일",
-      "distances": null,
+      "distances": [
+        "트레일10K"
+      ],
       "registration": {
         "open": null,
         "close": null
@@ -778,9 +780,19 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20200702232740",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
-            "prev_edition"
+            "date",
+            "start_time",
+            "distances"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "start_time"
           ]
         },
         {
@@ -791,8 +803,8 @@
           ]
         }
       ],
-      "status": "미정",
-      "verify": "2027 대회 일정 아직 없음. 2026은 11/15 대회",
+      "status": "확정",
+      "verify": "연맹 일정표와 대회 쪽의 날짜가 같음(12/27). 장소는 산 이름까지만 나옴. 모이는 곳과 접수 기간, 참가비는 글로 안 보여 비움",
       "prev_edition": {
         "date": "2026-11-15",
         "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
@@ -1344,7 +1356,7 @@
         }
       ],
       "status": "미정",
-      "verify": "2027 일정 아직 없음. 2026은 '5월 8일, 9일(금, 토)' 신라대학교 대운동장 출발, 50K·37K·24K·12K. 지난 대회 날짜는 이틀 중 첫날로 적음",
+      "verify": "12/27: 공식 첫 화면 알림 그림에 「2027년 5월 COMING SOON」만 있음. 날짜와 접수는 아직 없음. 2027 일정 아직 없음. 2026은 '5월 8일, 9일(금, 토)' 신라대학교 대운동장 출발, 50K·37K·24K·12K. 지난 대회 날짜는 이틀 중 첫날로 적음",
       "prev_edition": {
         "date": "2026-05-08",
         "url": "https://www.busan-50k.com/40"
