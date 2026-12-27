@@ -1,5 +1,5 @@
 "use client";
-// 내 플랜(모바일, 시안 2판 TrainA): 이번 주 → 오늘 카드(트랙 고리 · 분 · 이름 · [시작]) → 남은 날 한 줄씩(월요일부터) → 다음 주(접힘).
+// 내 플랜(모바일, 시안 2판 TrainA): 이번 주 → 오늘 카드(트랙 고리 · 분 · 이름 · [시작]) → 나머지 날 한 줄씩(일요일부터 토요일까지) → 다음 주(접힘).
 // 빈 날 ＋ → 고르기 판(여덟 칸). 넣으면 아래에 「○○를 넣었어요 되돌리기」.
 // 훈련 줄을 누르면(시안 2판 TrainB) 판: 옮기기 · 바꾸기 · 빼기 · 자세히. 옮기는 중에는 날마다 놓을 자리가 되고 아래 「○○ 옮기는 중 취소」.
 import { useEffect, useState } from "react";
@@ -74,14 +74,8 @@ export function Track({ tone, w = 44, big = false, label, item }: { tone: Tone; 
   );
 }
 
-/** 오늘 주(월~일)와 다음 주. 값은 일요일부터 두 주씩 와요. */
-function mondayWeeks(api: TrainWeekApi) {
-  const [a, b] = api.weeks;
-  if (!a) return { now: [] as DayCell[], next: [] as DayCell[] };
-  const sunday = a.cells[0]?.isToday;
-  if (sunday) return { now: [a.cells[0]], next: [...a.cells.slice(1), ...(b ? [b.cells[0]] : [])] };
-  return { now: [...a.cells.slice(1), ...(b ? [b.cells[0]] : [])], next: b ? b.cells.slice(1) : [] };
-}
+/** 이번 주(일~토)와 다음 주(일~토). [내 기록에 맞게 채우기] · 옮길 날의 「이번 주」와 같은 한 주예요. 월요일부터 끊으면 일요일에 오늘만 남고 여섯 날이 「다음 주」에 접혀요. */
+const twoWeeks = (api: TrainWeekApi): { now: readonly DayCell[]; next: readonly DayCell[] } => ({ now: api.weeks[0]?.cells ?? [], next: api.weeks[1]?.cells ?? [] });
 
 const amount = (cell: DayCell) => {
   const run = cell.run?.item;
@@ -109,7 +103,7 @@ export function PlanV3({ api, onPick, start = true }: { api: TrainWeekApi; onPic
     setMoving(null);
   };
   const rowProps = { api, onPick, onAct: setAct, moving: moving?.date ?? null, onDrop: drop };
-  const { now, next } = mondayWeeks(api);
+  const { now, next } = twoWeeks(api);
   const today = now.find((cell) => cell.isToday) ?? null;
   const rest = now.filter((cell) => !cell.isToday);
   const view = api.todayView;
