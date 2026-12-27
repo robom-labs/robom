@@ -130,6 +130,15 @@ test("다른 탭: 이 탭에만 둔 앞사람 글은 앞사람 칸으로 가고 
   assert.equal(settle({ local: l, tab: two, mine }, "google"), "same");
   settle({ local: l, tab: one, mine }, "kakao");
   assert.equal(one.getItem("robom:board-draft:v1"), "둘째 탭 글");
-  assert.equal(setAside({ local: l, tab: one, mine }, "kakao"), true);
+  assert.equal(setAside({ local: l, tab: one, mine }), true);
   assert.equal(l.getItem(PLAN), null);
+  // 치우다 꺼진 뒤에 앱이 계정을 바꿔도 온전한 칸을 남은 것으로 덮지 않는다
+  settle({ local: l, tab: one, mine }, "kakao"); setAside({ local: l, tab: one, mine });
+  l.setItem(OWNER_KEY, "-kakao"); l.setItem("robom:days:v1", "치우다 남은 것");
+  assert.equal(setAside({ local: l, tab: one, mine }), true);
+  settle({ local: l, tab: one, mine }, "kakao");
+  assert.deepEqual([l.getItem(PLAN), l.getItem("robom:days:v1")], ["카카오", null]);
+  // 누구 것인지 적을 자리도 없으면 로그인을 멈춘다
+  const tiny = new Area(); tiny.setItem(LOG, runs(["s", 1])); tiny.room = 60;
+  assert.equal(settle({ local: tiny, tab: new Area(), mine }, "kakao"), "full");
 });

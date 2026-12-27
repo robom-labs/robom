@@ -123,9 +123,11 @@ const hold = async (page, name, ms) => {
 for (const [what, tab] of [["자유 러닝", "f"], ["오늘 훈련", "t"]]) await visit(390, 844, "", "", async ({ page }) => {
   await until(page, "LATE.on === 1", "나중 묶음");
   if (tab === "t") await page.evaluate("(dput(TODAY, { u: 'e2e', k: 'run', id: '이지런', n: '이지런', m: 30, src: 'u' }, 1), Plan.save(), re())");
-  await page.locator('#bar [data-a^="hub"]').first().click();
-  await page.locator(`#hubx [data-a="s2g|${tab}"]`).click();
-  await page.locator('#hubx [data-a^="s2go"]').click();
+  // 시작 칸은 열린 뒤 0.4초 동안 [시작]을 안 받는다(▶ 를 두 번 눌러 곧바로 시작되는 것을 막음, st222.js A.s2go). 사람처럼 칸이 다 열린 뒤에 누른다.
+  const settled = () => page.waitForTimeout(600);
+  await page.locator('#bar [data-a^="hub"]').first().click(); await settled();
+  await page.locator(`#hubx [data-a="s2g|${tab}"]`).click(); await settled();
+  await page.locator('#hubx [data-a^="s2go"]').click(); await settled(); // 화면이 바뀐 바로 뒤 0.5초도 두 번 눌림으로 본다(ui.js)
   await page.locator('[data-a="wskip"]').filter({ visible: true }).first().click(); // 준비운동 건너뛰기
   await until(page, 'cur().n === "live" && Run.e >= 1', `${what}: 러닝 화면과 시간`);
   const from = await page.evaluate("Run.e");
@@ -179,6 +181,32 @@ await visit(390, 844, "", "", async ({ page }) => {
   await page.evaluate(member);
   await Promise.all([page.waitForEvent("load"), page.evaluate("RB.b.auth.forget(false)").catch(() => 0)]);
   await ready(page); await clean(page, "다른 계정");
+});
+
+// 7-2) 로그아웃 없이 다른 계정으로 들어왔다 돌아오기: 기록 수 · 거리 합 · 훈련이 그대로이고, 다른 계정과 다른 탭에는 비치지 않는다.
+await visit(390, 844, "", "", async ({ page }) => {
+  const MARK = "앞사람표시", ready = (at) => until(at, "typeof LATE !== 'undefined' && LATE.on === 1 && typeof BX !== 'undefined' && BX.on && BX.who.status", "준비");
+  await page.context().addInitScript(() => { window.__robomAuthMock = { signedIn: false, state: { termsOk: true, profileOk: true, quizOk: true, appSeen: true } }; });
+  await page.reload(); await ready(page);
+  const as = async (id, provider) => {
+    await page.evaluate(([userId, by]) => { const key = "robom-auth-mock:v1"; localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)), signedIn: !!userId, userId: userId ?? "", provider: by })); }, [id, provider]);
+    await page.reload(); await page.waitForTimeout(1200); await ready(page);
+  };
+  const look = (at) => at.evaluate((mark) => { const runs = JSON.parse(localStorage.getItem("robom:log:v1") ?? '{"runs":[]}').runs; return { runs: runs.length, km: runs.reduce((sum, run) => sum + run.km, 0), plan: window.eval("Object.values(Plan.d).flat().length"), seen: Object.entries(localStorage).some(([key, value]) => !key.startsWith("robom:kept:") && value.includes(mark)) }; }, MARK);
+  const FIRST = "11111111-1111-4111-8111-111111111111", SECOND = "22222222-2222-4222-8222-222222222222", mine = { runs: 2, km: 15.5, plan: 1, seen: true }, none = { runs: 0, km: 0, plan: 0, seen: false };
+  await as(FIRST, "kakao");
+  await page.evaluate("(dput(TODAY, { u: 'e2e', k: 'run', id: '이지런', n: '이지런', m: 30, src: 'u' }, 1), Plan.save())");
+  await page.evaluate((mark) => { window.eval(`S.nm = "${mark}"; S.mt5 = { dr: { r: "${mark} 쓰다 만 톡" } }; save(); 0`); localStorage.setItem("robom:log:v1", JSON.stringify({ v: 1, runs: [{ id: "r1", date: "2026-12-20", km: 5, sec: 1800, from: "typed" }, { id: "r2", date: "2026-12-22", km: 10.5, sec: 3900, from: "typed" }] })); }, MARK);
+  await page.reload(); await ready(page);
+  const other = await page.context().newPage();
+  await other.goto(`${baseUrl}/m/`); await ready(other);
+  assert.deepEqual([await look(page), await look(other)], [mine, mine], "처음 계정");
+  await as(null, "kakao"); assert.deepEqual(await look(page), mine, "로그인이 풀려도 그대로");
+  await as(SECOND, "google"); await other.waitForTimeout(2000); await ready(other);
+  assert.deepEqual([await look(page), await look(other)], [none, none], "다른 계정에는 안 보임");
+  await as(FIRST, "kakao"); await other.waitForTimeout(2000); await ready(other);
+  assert.deepEqual([await look(page), await look(other)], [mine, mine], "돌아오면 그대로");
+  await other.close();
 });
 
 // 8) 스위치를 켠 빌드: 첫 화면 주소에 오면 새 화면으로, 깊은 주소와 로봄 앱 안은 그대로

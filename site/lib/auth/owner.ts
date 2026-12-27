@@ -54,9 +54,21 @@ function join(kept: string, guest: string) {
 }
 const JOINED = new Set(["robom:log:v1", "robom:days:v1"]);
 
-/** 지금 자리에 있는 것을 who 의 칸으로 옮기고 자리를 비운다. */
-export function setAside({ local, tab, mine }: Areas, who: string): boolean {
-  const before = local.getItem(keptKey(who)), owner = local.getItem(OWNER_KEY);
+/** 옮기다 꺼졌으면(주인 칸이 "-번호") 그 번호의 칸이 온전하니 자리만 치운다. */
+function finish({ local, mine }: Areas): boolean {
+  const owner = local.getItem(OWNER_KEY);
+  if (!owner?.startsWith(MOVED)) return false;
+  if (readKept(local, ownerId(owner) ?? "")) clear(local, mine);
+  local.removeItem(OWNER_KEY);
+  return true;
+}
+
+/** 지금 자리에 있는 것을 주인의 칸으로 옮기고 자리를 비운다. 주인이 없으면 할 일 없음. */
+export function setAside(areas: Areas): boolean {
+  if (finish(areas)) return true;
+  const { local, tab, mine } = areas, who = local.getItem(OWNER_KEY), owner = who;
+  if (!who) return true;
+  const before = local.getItem(keptKey(who));
   const blob = JSON.stringify({ v: 1, local: take(local, mine), tab: take(tab, mine) } satisfies Kept);
   if (!put(local, keptKey(who), blob) || !put(local, OWNER_KEY, MOVED + who)) {
     try {
@@ -102,16 +114,10 @@ export function leaveTab({ local, tab, mine }: Areas, user: string | null): bool
 
 /** 로그인한 사람에게 자리를 맞춘다. 손님이 쓰던 것은 처음 로그인한 사람 것이 된다. */
 export function settle(areas: Areas, user: string): Settled {
-  const { local, tab, mine } = areas;
-  let owner = local.getItem(OWNER_KEY), changed = false;
-  if (owner?.startsWith(MOVED)) { // 옮기다 꺼졌다: 그 번호의 칸이 온전하니 자리만 치운다
-    if (readKept(local, ownerId(owner) ?? "")) clear(local, mine);
-    local.removeItem(OWNER_KEY);
-    owner = null;
-    changed = true;
-  }
+  const { local, tab } = areas;
+  let changed = finish(areas), owner = local.getItem(OWNER_KEY);
   if (owner && owner !== user) {
-    if (!setAside(areas, owner)) return "full";
+    if (!setAside(areas)) return "full";
     tab.removeItem(OWNER_KEY);
     owner = null;
     changed = true;
@@ -122,7 +128,7 @@ export function settle(areas: Areas, user: string): Settled {
   else if (kept) {
     if (!bringBack(areas, user, kept)) return "full";
     changed = true;
-  } else put(local, OWNER_KEY, user);
+  } else if (!put(local, OWNER_KEY, user)) return "full"; // 누구 것인지 못 적으면 다음 계정이 물려받는다
   put(tab, OWNER_KEY, user);
   return changed ? "changed" : "same";
 }

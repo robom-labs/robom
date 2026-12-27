@@ -58,9 +58,7 @@ function start() {
       getBackend: getAuthBackend,
       currentUserId: () => snapshot.user?.id ?? null,
       setAside: async () => {
-        const who = ownerId(window.localStorage.getItem(OWNER_KEY));
-        if (!who) return true;
-        const ok = await inTurn(() => setAside(areas(), who));
+        const ok = await inTurn(() => setAside(areas()));
         if (ok) freeze(); // 이 화면이 든 앞사람 것을 다시 못 쓰게. 이어지는 refresh 가 새로 연다
         return ok;
       },

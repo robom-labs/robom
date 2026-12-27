@@ -17,13 +17,13 @@ export function useLeaveAsk() {
   const close = () => setGo(null);
   return {
     ask: (next: () => void) => { if (hasUnsavedWork()) setGo(() => next); else next(); },
-    sheet: (
+    sheet: go && (
       <Sheet
-        open={Boolean(go)}
+        open
         onClose={close}
         title="로그아웃할까요?"
         description="이 기기의 기록과 훈련이 지워져요. 다시 로그인해도 돌아오지 않아요."
-        footer={<><Button variant="text" onClick={close}>취소</Button><Button variant="primary" onClick={() => { const next = go; close(); next?.(); }}>로그아웃</Button></>}
+        footer={<><Button variant="text" onClick={close}>취소</Button><Button variant="primary" onClick={() => { close(); go(); }}>로그아웃</Button></>}
       >{null}</Sheet>
     ),
   };
