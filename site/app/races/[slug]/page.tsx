@@ -12,13 +12,16 @@ import { NearKm } from "@/components/race-detail/units";
 import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RaceHeroDate, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
 import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
 import { AppShell } from "@/components/shell";
-import { A, Breadcrumb, DistanceChip, SectionTitle } from "@/components/ui";
+import { MovedLink } from "@/components/tools/MovedLink";
+import { movedToolScript } from "@/components/tools/MovedToolPage";
+import { A, Breadcrumb, DistanceChip, PageHeader, SectionTitle } from "@/components/ui";
 import { courseOf, coursesOf, venueOf } from "@/data/race-detail-courses";
 import { getRace, ORGANIZER_CHECK_NOTE, RACES, RACES_TODAY, registrationState, regText, toRow, type Race } from "@/data/races";
 import { distanceKm, locate, sidoByName } from "@/data/regions";
 import { daysUntil, formatFullDay } from "@/lib/dates";
 import { NEAR_PLACE_KM, RACE_DISTANCES, RACE_MONTHS, hasDistance, placePath, placesNearRace, racePoint } from "@/lib/race-collections";
 import { readableHost } from "@/lib/race-host";
+import { MOVED_RACES, raceIdNow } from "@/lib/race-moved";
 import { raceTitle } from "@/lib/race-seo";
 import { breadcrumbList, jsonLdSafe, pageMeta } from "@/lib/seo";
 import { OG_IMAGE, SITE_ORIGIN, won } from "@/lib/site";
@@ -29,7 +32,7 @@ import "./race-detail.css";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return RACES.map((race) => ({ slug: race.id }));
+  return [...RACES.map((race) => race.id), ...Object.keys(MOVED_RACES)].map((slug) => ({ slug }));
 }
 
 const where = (race: Race) => [race.sido, race.city, race.venue].filter(Boolean).join(" ");
@@ -49,9 +52,10 @@ function describe(race: Race) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const race = getRace((await params).slug);
+  const { slug } = await params;
+  const race = getRace(raceIdNow(slug));
   if (!race) return {};
-  return pageMeta({ title: raceTitle(race, RACES_TODAY), description: describe(race), path: `/races/${race.id}/` });
+  return pageMeta({ title: raceTitle(race, RACES_TODAY), description: describe(race), path: `/races/${race.id}/`, ...(race.id === slug ? {} : { index: false }) });
 }
 
 function structuredData(race: Race) {
@@ -117,9 +121,22 @@ function similarCandidates(race: Race): SimilarInput[] {
     });
 }
 
+/** 다른 대회와 하나로 합쳐진 대회의 옛 주소: 열리자마자 남은 대회로(옛 도구 주소 MovedToolPage 와 같은 방식). */
+function MovedRace({ name, to }: { name: string; to: string }) {
+  return (
+    <AppShell active="races">
+      <script dangerouslySetInnerHTML={{ __html: movedToolScript(to) }} />
+      <PageHeader breadcrumb={[{ label: "대회", href: "/races/" }, { label: name }]} title={name} meta="새 주소" />
+      <p><MovedLink to={to} label="대회 보기" /></p>
+    </AppShell>
+  );
+}
+
 export default async function RaceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const race = getRace((await params).slug);
+  const { slug } = await params;
+  const race = getRace(raceIdNow(slug));
   if (!race) notFound();
+  if (race.id !== slug) return <MovedRace name={race.name} to={`/races/${race.id}/`} />;
   const spot = locate(race.sido, race.city);
   const course = courseOf(race.id);
   const courses = coursesOf(race.id);

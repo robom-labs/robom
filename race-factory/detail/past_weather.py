@@ -7,6 +7,7 @@
 
 - 대회마다 날짜(date) 또는 작년 날짜(prevDate)의 월·일로, 어제까지 지난 해 5개를 본다.
 - 출발 시각(startTime, 없으면 08:00·야간 대회 19:00으로 두고 startAssumed=true) -1시간 ~ +4시간, 6칸.
+- startAssumed 인 대회는 해마다 day {min, max, rain, sky}(그날 하루 전체)도 둔다. 못 만들면 null.
 - 관측소: asos-stations-kma.csv(기상자료개방포털 지점정보, 공공누리 제1유형)에서 지금 운영 중인 ASOS,
   레이더·산·섬·공항·감시 지점은 뺀다. 대회 시·군·구청 근처 좌표(site/data/regions.ts)에서 가까운 순으로,
   5년 중 4년 이상 자료가 있는 첫 관측소를 쓴다.
@@ -160,6 +161,20 @@ def sky(hours):
     return "맑음" if c <= 5 else "구름" if c <= 8 else "흐림"
 
 
+def whole_day(stn, day, budget, offline):
+    """하루(00~23시) 전체의 값. 출발 시각을 모르는 대회는 이것을 보여 준다. 기온이 스무 시간 넘게 있을 때만."""
+    recs = fetch_day(stn, day, budget, offline) or []
+    hours = [{"h": int(x["tm"][11:13]), "t": num(x["ta"]), "rn": num(x["rn"]), "cl": num(x.get("dc10Tca"))} for x in recs]
+    temps = [h["t"] for h in hours if h["t"] is not None]
+    if len(temps) < 20:
+        return None
+    rain = sum(h["rn"] or 0 for h in hours)
+    # 하늘: 비나 눈이 왔으면 그것(그때 기온으로 가름), 아니면 낮(6~18시)의 구름
+    wet = [h for h in hours if h["rn"]]
+    look = sky(wet) if wet else sky([h for h in hours if 6 <= h["h"] <= 18])
+    return {"min": r1(min(temps)), "max": r1(max(temps)), "rain": r1(rain), "sky": look}
+
+
 def years_for(md, yesterday, n=5):
     m, d = md
     out, y = [], yesterday.year
@@ -238,6 +253,8 @@ def main():
             hums += [h["hm"] for h in w if h["hm"] is not None]
             yrs.append({"y": day.year, "d": day.isoformat(), "sky": sky(w), "rain": r1(rain),
                         "h": [[h["h"], r1(h["t"]), r1(h["rn"]), r1(h["ws"]), None if h["hm"] is None else round(h["hm"])] for h in w]})
+            if not st:
+                yrs[-1]["day"] = whole_day(s["id"], day, budget, a.offline)
         avg = lambda xs: r1(sum(xs) / len(xs)) if xs else None
         out[r["id"]] = {
             "stn": s["id"], "stnName": s["name"], "km": round(dist, 1), "far": dist > 30, "place": place_kind,

@@ -305,7 +305,7 @@ SCRIPT_SECONDS["e2e-page-new-ui.mjs"] = 40;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");
-  const groups = [r.raceRoutes, r.placeDetailRoutes, [...r.placeRoutes, ...r.movedPlaceRoutes], r.raceMonthRoutes, r.raceRegionRoutes, r.raceDistanceRoutes, r.logRoutes, [`/privacy/${r.ROBOM_APP_ID}/`, ...r.oldAppRoutes]];
+  const groups = [[...r.raceRoutes, ...r.movedRaceRoutes], r.placeDetailRoutes, [...r.placeRoutes, ...r.movedPlaceRoutes], r.raceMonthRoutes, r.raceRegionRoutes, r.raceDistanceRoutes, r.logRoutes, [`/privacy/${r.ROBOM_APP_ID}/`, ...r.oldAppRoutes]];
   const total = r.prerenderRoutes.length + 1;
   return total - groups.reduce((sum, group) => sum + group.length, 0) + groups.reduce((sum, group) => sum + Math.min(4, group.length), 0);
 }

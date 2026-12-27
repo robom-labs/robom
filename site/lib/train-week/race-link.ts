@@ -1,5 +1,6 @@
 // 대회 상세의 [이 대회로 프로그램 짜기]와 옛 플랜 만들기 주소(/plan/new/)가 훈련 › 프로그램으로 넘기는 값.
 //   새 주소: /train/?race=<대회 id>&dist=full,half,10k#program · 옛 주소: ?dist=10K&date=2027-03-14 도 읽어요.
+import { raceIdNow } from "@/lib/race-moved";
 import { calendarWeekNumber } from "../dates";
 import { DIST_SLOTS, weekRange } from "../plan-engine";
 import type { DistKey } from "./types";
@@ -26,7 +27,7 @@ export type RaceAsk = { race: string; date: string; dists: readonly DistKey[] };
 export function readRaceAsk(search: string): RaceAsk | null {
   if (!search) return null;
   const q = new URLSearchParams(search);
-  const race = q.get("race") ?? "";
+  const race = raceIdNow(q.get("race") ?? "");
   const date = /^\d{4}-\d{2}-\d{2}$/.test(q.get("date") ?? "") ? q.get("date")! : "";
   const names = (q.get("dist") ?? "").split(",").map((name) => OLD_NAME[name] ?? name);
   const dists = LONG_FIRST.filter((key) => names.includes(key));

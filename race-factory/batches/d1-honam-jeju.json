@@ -266,21 +266,31 @@
       "id": "buan-beach-marathon",
       "name": "부안해변마라톤대회",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-04-11",
+      "start_time": "09:00",
       "sido": "전북",
       "city": "부안군",
-      "venue": null,
+      "venue": "변산해수욕장",
+      "venue_lat": 35.680318,
+      "venue_lng": 126.531129,
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2026-12-30T00:10:00+09:00",
+        "close": "2027-02-28T18:00:00+09:00"
       },
-      "fee": null,
-      "capacity": null,
-      "organizer": "부안군체육회, 부안군육상연맹",
-      "official_url": "http://www.buanmarathon.kr/",
+      "fee": {
+        "하프": 45000,
+        "10K": 40000,
+        "5K": 35000
+      },
+      "capacity": 4000,
+      "organizer": "주최 부안군체육회, 주관 부안군육상연맹",
+      "official_url": "http://buan.myrunup.kr/",
       "registration_url": null,
       "sources": [
         {
@@ -290,14 +300,40 @@
             "organizer",
             "prev_edition"
           ]
+        },
+        {
+          "url": "http://buan.myrunup.kr/home/introduce/outline/pageView.ubs",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://buan.myrunup.kr/",
+          "checked": "2026-12-27",
+          "fields": [
+            "capacity"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트 요강(그림)은 2026 대회(2026-04-19 일 09:00, 변산해수욕장, 하프·10K·5K)만 있음. 2027 날짜 미발표(2026 대회는 2025-12-12 접수 시작). https는 열리지 않아 http 주소 사용",
+      "status": "확정",
+      "verify": "2027 대회의 새 공식 홈페이지(12/27). 하프 09:00, 10K 09:10, 5K 09:20 출발. 종목별 선착순이라 일찍 마감될 수 있음. 전체 선착순 4,000명(종목별 정원은 추후 공지)",
       "prev_edition": {
         "date": "2026-04-19",
         "url": "http://www.buanmarathon.kr/run/9000.asp?T=1"
-      }
+      },
+      "course_notes": {
+        "하프": "변산해수욕장에서 출발해 부안댐(1차)과 새만금방조제(2차)에서 돌아오는 코스",
+        "10K": "변산해수욕장에서 출발해 묵정삼거리 앞에서 돌아오는 코스",
+        "5K": "변산해수욕장에서 출발해 대항교차로에서 돌아오는 코스"
+      },
+      "course_url": "http://buan.myrunup.kr/home/eventhall/course_total/pageView.ubs"
     },
     {
       "id": "jeongeup-blueberry-marathon",

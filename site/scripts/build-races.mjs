@@ -104,7 +104,17 @@ await writeFile(new URL("../data/races.json", import.meta.url), `${JSON.stringif
 console.log(`data/races.json · ${races.length}개 · 자료 기준일 ${asOf} · 날짜 있는 대회 ${races.filter((race) => race.date).length}개`);
 
 // 브라우저가 가볍게 읽는 곁가지 파일: 기준일(서버 렌더의 '오늘')과 찾기용 목록.
-await writeFile(new URL("../data/races-meta.json", import.meta.url), `${JSON.stringify({ asOf, count: races.length })}\n`);
+// moved: 하나로 합친 대회의 없어진 id → 남은 id(batches/_fixes.json 의 same_as). 옛 주소와 저장된 내 대회가 남은 대회로 이어진다(lib/race-moved.ts).
+const fixes = JSON.parse(await readFile(new URL("../../race-factory/batches/_fixes.json", import.meta.url), "utf8"));
+const sameAs = new Map(fixes.filter((fix) => fix.same_as).map((fix) => [fix.id, fix.same_as]));
+const live = new Set(races.map((race) => race.id));
+const moved = {};
+for (const id of [...sameAs.keys()].sort()) {
+  let to = id;
+  for (let i = 0; i < sameAs.size && sameAs.has(to); i += 1) to = sameAs.get(to);
+  if (!live.has(id) && live.has(to)) moved[id] = to;
+}
+await writeFile(new URL("../data/races-meta.json", import.meta.url), `${JSON.stringify({ asOf, count: races.length, moved })}\n`);
 await writeFile(new URL("../data/races-search.json", import.meta.url), `${JSON.stringify(races.map((race) => [race.id, race.name, race.sido, race.city, race.date]))}\n`);
 
 // 자료 고르기(2026-12-07): 새로 들어온 대회도 다른 대회와 같은 칸을 갖게 — 날짜(올해·작년)를 아는데 지난 5년 날씨가 없는 대회를 알려 준다.
