@@ -63,7 +63,7 @@ jobs:
           python3 -I race-factory/factory/due.py --json > "${RUNNER_TEMP}/due.json"
           with_browser=""
           if [ "${{ steps.browser.outcome }}" = "success" ]; then with_browser="--browser"; fi
-          node race-factory/factory/lines.mjs --due "${RUNNER_TEMP}/due.json" --watch race-factory/reports/watch.json --out race-factory/reports/race-lines.json --candidates "${RUNNER_TEMP}/candidates.json" --minutes 22 ${with_browser}
+          node race-factory/factory/lines.mjs --due "${RUNNER_TEMP}/due.json" --watch race-factory/reports/watch.json --out race-factory/reports/race-lines.json --candidates "${RUNNER_TEMP}/candidates.json" --issue "${RUNNER_TEMP}/issue.md" --minutes 22 ${with_browser}
       - name: 새 대회 찾기(주 1회 · 12월과 1월은 주 2회)
         continue-on-error: true
         timeout-minutes: 15
