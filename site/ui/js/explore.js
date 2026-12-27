@@ -81,7 +81,7 @@ RACES.forEach((x) => {
   x.c = x.c || "";
   x.t = x.t || "";
 });
-let RL = 0;
+let RL = () => [];
 function rcard(x) {
   const i = RACES.indexOf(x), [k, s] = rst(x), d = pd(x.d), op = k === "open", my = S.races.includes(x.n), u = op && x.e && diff(x.e) <= 7;
   return `<div class="card" style="border-radius:var(--r);background:${op ? "var(--up)" : "var(--sf)"};${op ? `box-shadow:0 0 0 1.5px var(--line),0 8px 22px rgba(17,20,26,.07)` : ""};display:flex;overflow:hidden;position:relative"><button class="row f1" style="gap:14px;padding:14px 0 14px 14px;align-items:stretch" ${a("go", "race", JSON.stringify({ i }))}><span class="col" style="width:58px;align-items:center;justify-content:center;border-radius:min(16px,var(--r));flex:none;${op ? "background:var(--go);color:var(--ongo)" : "background:var(--bg)"}"><span class="n" style="font-size:34px">${d.getDate()}</span><b class="s13">${WD[d.getDay()]}</b></span><span class="f1"><b class="s13" style="color:${op ? u ? "var(--act)" : "var(--ok)" : "var(--mut)"}">${op && s !== "접수 중" ? "접수 중, " : ""}${s}</b><b style="display:block;margin:3px 0 4px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${x.n}</b><span class="s14 mut el" style="display:block">${[x.s, x.c].filter(Boolean).join(" ")}${((q) => q < 60 ? `, 여기서 ${Math.max(1, Math.round(q))}km` : "")(rkm(x))}</span><span class="s14 b el" style="display:block;margin-top:4px">${kch(x).join(", ")}</span></span></button><button class="ib" style="margin:4px;${my ? "color:var(--act)" : "color:var(--mut)"}" aria-label="내 대회에 추가" aria-pressed="${my}" ${a("rfav", i)}>${ic("heart", 22, my)}</button></div>`;

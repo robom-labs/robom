@@ -185,6 +185,26 @@ const login = BX.login = async () => {
   await Promise.race([got(), new Promise((r) => setTimeout(r, 6000))]);
   for (const f of BX.onWho) f();
 };
+/** 나간 사람의 것이 되살아나지 않게(쪽이 닫힐 때의 저장, 뒤에서 도는 저장): 이 쪽은 닫힐 때까지 사람에 딸린 것을 더 안 쓴다. 되돌릴 수 없으니 나가기로 정한 뒤에만 부른다. */
+BX.shut = () => {
+  if (BX.gone) return;
+  BX.gone = 1;
+  const put = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v) { if (!/^robom[:.]/.test(k) || k === "robom:theme:v1") put.call(this, k, v); };
+};
+/** 화면을 가리고 새로 연다(든 값은 쪽과 함께 사라진다. 먼저 비우면 뒤늦게 그리는 화면이 오류를 낸다). */
+BX.fresh = () => {
+  BX.shut();
+  document.getElementById("app").style.visibility = "hidden";
+  location.reload();
+};
+{
+  const K = "robom:ui:v1", had = () => { try { return localStorage.getItem(K) !== null; } catch { return true; } };
+  if (!had()) save(); // 다른 창에서 나간 것을 이 열쇠가 지워진 것으로 안다
+  addEventListener("robom:forget", () => { if (!BX.gone) BX.fresh(); }); // 다른 계정으로 로그인됨
+  addEventListener("storage", (e) => { if (!BX.gone && (e.key === K && e.newValue === null || e.key === null)) BX.fresh(); }); // 다른 창에서 나감
+  addEventListener("pageshow", (e) => { if (e.persisted && !BX.gone && !had()) BX.fresh(); });
+}
 /** 로그인하러 가기. 끝나면 보던 화면으로 돌아온다. */
 BX.goLogin = () => {
   if (BX.app) return BX.post({ t: "login" });
@@ -193,34 +213,48 @@ BX.goLogin = () => {
 
 // ── 나중에 받는 조각 ──
 BX.net = REAL.net;
+/** 받는 중이면 「불러오는 중」, 못 받았거나 15초가 넘으면 「다시」. 누른 화면은 늘 바로 열린다. */
 const fetchOnce = (get) => {
   let p = null, ok = null;
-  return () => ok ? Promise.resolve(ok) : (p ??= get().then((m) => (ok = m), (e) => { p = null; toast(BX.net(e)); throw e; }));
+  const f = () => ok ? Promise.resolve(ok) : (p ??= (f.arm(), get()).then((m) => (f.bad = 0, ok = m), (e) => { p = null; f.bad = f.lost = 1; toast(BX.net(e)); waitDraw(); throw e; }));
+  f.arm = () => { f.bad = 0; setTimeout(() => { if (p && !ok) { f.bad = 1; waitDraw(); } }, 15e3); };
+  WAITS.push(f);
+  return f;
 };
+const WAITS = [];
+const waitDraw = () => { if ($("[data-wait]")) re(); };
+/** 다시: 늦는 것은 더 기다리고, 끊긴 것은 같은 쪽에서 다시 못 받으므로(브라우저가 못 받은 모듈을 기억함) 사이트가 닿으면 새로 연다. 보던 화면은 주소 끝에 남는다. */
+A.bxre = async () => {
+  if (!WAITS.some((f) => f.lost)) { for (const f of WAITS) if (f.bad) f.arm(); return re(); }
+  if (!(await fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => r.ok, () => false))) return toast("인터넷 연결을 봐 주세요");
+  await Promise.all([...new Set(performance.getEntriesByType("resource").map((x) => x.name).filter((u) => /\/m\/js\/c-/.test(u)))].map((u) => fetch(u, { cache: "reload" }).catch(() => 0))); // 사파리는 새로 연 뒤에도 기억한다
+  location.reload();
+};
+const waitH = (get) => `<div data-wait style="min-height:60vh;text-align:center;padding:64px 24px">${get.bad ? `<h2 class="d d24">불러오지 못했어요</h2><button class="btn" style="margin-top:18px" ${a("bxre")}>다시</button>` : `<b class="mut" role="status">불러오는 중</b>`}</div>`;
 BX.more = fetchOnce(() => B.more().then(([m, x]) => { BX.on = m; m.start(B, x); return m; }));
 BX.meet = fetchOnce(() => B.meet().then(async ([m, live]) => { await m.start(B, live); return m; }));
 const none = (e) => { if (e instanceof Error) BX.net(e); };
 /** 받기 전에는 빈 화면, 받으면 진짜로. 받는 조각이 이 이름들을 다시 정한다. */
 const later = (o, names, get, h) => {
   for (const k of names) {
-    const f = (...q) => { get().then(() => { if (o[k] !== f) (o === A ? o[k](...q) : re()); }).catch(none); return h || ""; };
+    // 화면(R)은 못 받은 채면 「다시」를 누를 때만 다시 받는다(그릴 때마다 받으러 가지 않게).
+    const f = (...q) => { if (o === A || !get.bad) get().then(() => { if (o[k] !== f) (o === A ? o[k](...q) : re()); }).catch(none); return h ? h() : ""; };
     BX.raw[k + (o === R ? "" : "@")] = o[k];
     o[k] = f;
   }
 };
 BX.raw = {};
-const blank = `<div style="min-height:60vh"></div>`;
-later(R, ["me", "rec", "recd", "conn"], BX.more, top_("나") + blank);
+later(R, ["me", "rec", "recd", "conn"], BX.more, () => top_("나") + waitH(BX.more));
 later(A, ["prof", "pv", "st"], BX.more);
-later(R, ["meet", "jm", "room", "mkjm", "pinm", "post"], BX.meet, blank);
+later(R, ["meet", "jm", "room", "mkjm", "pinm", "post"], BX.meet, () => waitH(BX.meet));
 later(A, ["mkjm", "newt", "postk", "post", "torec"], BX.meet);
 for (const k of ["meet", "room", "mkjm", "pinm", "post", "live"]) { BX.raw["Mn." + k] = Mn[k]; }
 for (const k of ["meet", "room", "mkjm", "pinm", "post"]) Mn[k] = none;
 REAL.wide(() => {
   const { WM, WN } = WIDE;
   BX.wide = { me: WM.me, meet: WM.meet, room: WM.room, nmeet: WN.meet, nroom: WN.room };
-  WM.me = () => { BX.more().then(() => re()).catch(none); return blank; };
-  WM.meet = WM.room = () => { BX.meet().then(() => re()).catch(none); return blank; };
+  WM.me = () => { if (!BX.more.bad) BX.more().then(() => re()).catch(none); return waitH(BX.more); };
+  WM.meet = WM.room = () => { if (!BX.meet.bad) BX.meet().then(() => re()).catch(none); return waitH(BX.meet); };
   WN.meet = WN.room = none;
 });
 // 피드가 닫혀 있으면 이어 하기가 끝난 화면에서도 올리기 단추를 뺀다.

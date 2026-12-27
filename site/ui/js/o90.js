@@ -590,7 +590,7 @@ const M9 = (() => {
     });
     return RL();
   }, okr = (x, s, no) => (no === "mo" || s.mo === "all" || x.d.slice(0, 7) === s.mo) && (no === "f" || RKF[s.f](x)) && (no === "op" || !s.op || rst(x)[0] === "open"), RL9 = () => {
-    const s = Q.race, k = s.mo + s.f + s.op;
+    const s = Q.race, k = s.mo + s.f + s.op + RACES.length;
     if (k !== rk) {
       rk = k;
       rl = RI().filter((x) => okr(x, s) && x.u9[0]);

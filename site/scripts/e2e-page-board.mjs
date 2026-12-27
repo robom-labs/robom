@@ -178,7 +178,7 @@ try {
     // ── 2) 켜짐 · 손님 = 읽기만 ──
     await withPage(width, height, { signedIn: false, enabled: true }, async (page) => {
       await open(page, "/board/", ".bd-row");
-      assert.equal((await page.locator(".bd-meetsw a").allInnerTexts()).join(" · "), "정모 · 게시판 · 피드", `${width}: 모임 3칸`);
+      assert.equal((await page.locator(".bd-meetsw a").allInnerTexts()).join(" · "), "정모 · 게시판", `${width}: 손님 모임 칸(닫힌 피드는 없음)`);
       if (width >= 1280) await page.locator('.sh-subs a[href="/board/"][aria-current="page"]').waitFor({ timeout: 10_000 }); // 켜짐 = PC 메뉴 모임 맨 위 게시판(마운트 뒤)
       if (width >= 1280) assert.equal(await page.locator(".sh-subs a").first().innerText(), "게시판", `${width}: 모임 묶음 맨 위`);
       assert.equal(await page.locator(".bd-row").first().locator(".bd-cat").innerText(), "공지", `${width}: 공지 맨 위`);
@@ -217,16 +217,16 @@ try {
       assert.equal(await noOverflow(page), true, `${width}: 손님 글 가로 넘침`);
       if (width !== 820) await axe(page, `손님 글 ${width}`);
 
-      // 모임 화면 탭 줄(시안 2판 MeetA): 정모 · 톡 · 피드 3칸. 게시판에서 [피드] → 모임 피드 탭.
+      // 모임 화면 탭 줄(시안 2판 MeetA): 정모 · 톡 · 게시판. 피드는 열 때까지 손님도 회원도 칸이 없고(회원은 3)과 e2e-page-meet-v2), 옛 주소 /meet/#feed 로 와도 정모가 열린다. 보기용 빌드의 피드 칸은 e2e-page-meet 가 본다.
       await open(page, "/meet/", ".mt-tabs");
       await page.locator('.mt-tabs a[href="/meet/chat/"]').waitFor();
       await page.locator(".mt-tabs [data-board-tab]").waitFor(); // 게시판 칸은 서버 스위치 답을 받은 뒤에 나온다
       const tabs = await page.locator(".mt-tabs > *").allInnerTexts();
-      assert.deepEqual(tabs.map((label) => label.replace(/\s*\d+$/, "").trim()), ["정모", "톡", "게시판", "피드"], `${width}: 모임 탭 줄(게시판이 켜진 빌드)`);
+      assert.deepEqual(tabs.map((label) => label.replace(/\s*\d+$/, "").trim()), ["정모", "톡", "게시판"], `${width}: 손님 모임 탭 줄(게시판이 켜진 빌드)`);
       await open(page, "/board/", ".bd-meetsw");
-      await page.locator('.bd-meetsw a:has-text("피드")').click();
-      await page.waitForURL(/\/meet\/#feed$/);
-      await page.locator('.mt-tabs button[aria-current="page"]:has-text("피드")').waitFor();
+      await open(page, "/meet/#feed", ".mt-tabs [data-board-tab]");
+      await page.locator('.mt-tabs button[aria-current="page"]:has-text("정모")').waitFor();
+      assert.equal(await page.locator(".mt-feed").count(), 0, `${width}: 닫힌 피드를 주소로도 안 엶`);
 
       await open(page, "/board/write/", ".bd .ds-empty");
       assert.equal(await page.locator("#bd-title").count(), 0, `${width}: 손님 글쓰기 칸 없음`);
@@ -234,6 +234,8 @@ try {
 
     // ── 3) 켜짐 · 회원 ──
     await withPage(width, height, { signedIn: true, enabled: true }, async (page) => {
+      await open(page, "/board/", ".bd-row");
+      assert.equal((await page.locator(".bd-meetsw a").allInnerTexts()).join(" · "), "정모 · 게시판", `${width}: 회원 모임 칸(닫힌 피드는 없음)`);
       // 글쓰기: 쓰던 글 저장 → 막는 말 미리 거름 → 올리기 → 목록 맨 위.
       await open(page, "/board/write/", "#bd-title");
       await page.locator('.bd-catbtn:has-text("질문")').click();

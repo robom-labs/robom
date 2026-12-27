@@ -63,6 +63,11 @@ export const SWAPS = [
   { op: "text", file: "o90", from: "z = v.z, hz = z >= 10.2;", to: "z = v.z, hz = !o.nv && z >= 10.2;" },
   { op: "text", file: "o90", from: "g.fillRect(0, 0, W, H);\n    if (!BS) return;", to: "o.nv ? g.clearRect(0, 0, W, H) : g.fillRect(0, 0, W, H);\n    if (!BS) return;" },
   { op: "text", file: "o90", from: "vis = (q, ox, oy) => q.b[2]", to: "vis = (q, ox, oy) => !o.nv && q.b[2]" },
+  // 대회 자료가 오기 전에 연 빈 목록을 계속 쓰지 않게.
+  { op: "text", file: "o90", from: "k = s.mo + s.f + s.op;", to: "k = s.mo + s.f + s.op + RACES.length;" },
+  { op: "text", file: "explore", from: "let RL = 0;", to: "let RL = () => [];" },
+  // 두 번 눌림 막기에서 「다시」는 뺀다: 스스로 바뀐 화면의 「다시」를 바로 눌러도 먹히지 않는 일이 없게.
+  { op: "text", file: "ui", from: "if (!N5.ph()) return 0;\n  const n = performance.now(), d = n - NTX.l", to: "if (!N5.ph() || /^(lagain|bxre|mload)$/.test(b.dataset.a)) return 0;\n  const n = performance.now(), d = n - NTX.l" },
   { op: "text", file: "o90", from: "if (!RACES[0].u9)", to: "if (RACES[0] && !RACES[0].u9)" },
   // 달린 거리: 페이스로 셈한 거리 대신 잰 거리(ui-src/real-b-more.js 의 KM). 못 재면 늘지 않는다.
   { op: "text", file: "n90", from: "if (!Run.gl && !Run.nl) Run.km += d * Run.sp / (nw7() && X.vp || mid9(s));", to: "if (REAL.km) REAL.km();" },

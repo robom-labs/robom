@@ -147,6 +147,11 @@ async function openInfo(page) {
   if (await dots.isVisible()) { await dots.click(); await page.locator('.t3k-sheet-row:has-text("참여자")').click(); }
   else await page.locator(".mc-infobtn").first().click();
 }
+/** 피드를 열기 전에는 손님도 회원도 탭이 정모와 톡뿐(게시판은 따로 켜는 것이라 뺌). */
+async function noFeedTab(page, who) {
+  const tabs = (await page.locator(".mt-tabs > *").allInnerTexts()).map((label) => label.replace(/\s*\d+$/, "").trim()).filter((label) => label !== "게시판");
+  assert.deepEqual(tabs, ["정모", "톡"], `${who}: 모임 탭`);
+}
 async function open(page, path, ready) {
   await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
@@ -174,6 +179,7 @@ try {
     // ── 1) 손님 ──
     await withPage(width, height, { signedIn: false }, async (page) => {
       await open(page, "/meet/", ".mf--guest");
+      await noFeedTab(page, `${width} 손님`);
       await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
       // 62-15 ⑩: 동네별 이번 주 개수만 — 정모 제목 · 시각 · 정모 핀 0, 1~2개는 "있어요"
       const counts = page.locator(".mf-counts");
@@ -219,6 +225,7 @@ try {
     await withPage(width, height, { signedIn: true }, async (page) => {
       // 시안 2판 MeetA: 정모 줄(날짜 · 한마디 · 요일 시각 · 장소 · 페이스) → 정모 쪽(길찾기 = 핀 자리)
       await open(page, "/meet/", ".mb-live .m3-list");
+      await noFeedTab(page, `${width} 회원`);
       const card = page.locator(".m3-list .m3-row", { hasText: "망원 핀 정모 6K" });
       await card.waitFor();
       assert.match(await card.innerText(), /망원나들목/, `${width}: 핀 이름`);

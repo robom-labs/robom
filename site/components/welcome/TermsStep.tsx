@@ -7,6 +7,7 @@
 // 잘못된 계정으로 들어왔으면 "다른 계정으로 시작하기"(이 브라우저에서 로그아웃 → 로그인 화면).
 import { useState } from "react";
 import { IconArrowRight, IconCheck, IconChevronDown } from "@/components/icons";
+import { useLeaveAsk } from "@/components/auth/LeaveAsk";
 import { A } from "@/components/ui";
 import { Button } from "@/components/ui/ds";
 import { LOCATION_TERMS_HREF, WEB_CONSENTS, providerInfo, recordConsents, type ConsentId } from "@/lib/auth";
@@ -63,7 +64,7 @@ function Row({ id, label, note, required, href, on, toggle }: { id: ConsentId; l
 export function TermsStep() {
   const { backend, user, state, goNext, go, markSaved } = useWelcome();
   const [checked, setChecked] = useState<Set<ConsentId>>(new Set());
-  const [status, setStatus] = useState<"idle" | "saving" | "error" | "leaving">("idle");
+  const [status, setStatus] = useState<"idle" | "saving" | "error" | "leaving">("idle"), leave = useLeaveAsk();
   const required = WEB_CONSENTS.filter((item) => item.required);
   const optional = WEB_CONSENTS.filter((item) => !item.required);
   const left = required.filter((item) => !checked.has(item.id)).length;
@@ -124,7 +125,7 @@ export function TermsStep() {
       </div>
       {!changed && (
         <p className="wc-other">
-          <button type="button" className="wc-link" disabled={status === "leaving"} onClick={() => void otherAccount()}>다른 계정으로 시작하기</button>
+          <button type="button" className="wc-link" disabled={status === "leaving"} onClick={() => leave.ask(() => void otherAccount())}>다른 계정으로 시작하기</button>{leave.sheet}
         </p>
       )}
     </section>

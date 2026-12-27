@@ -439,7 +439,7 @@ test("방침 15번 바뀐 기록: 빠진 줄 정정 한 줄(바로 시행 · 날
   assert.deepEqual(changes.filter((row) => /^(로그인한 뒤에|웹 러닝의 거리)/.test(row[2])).map((row) => row[1]), [koreanDateOf("2027-01-05"), koreanDateOf("2027-01-27")]);
   // 새 화면이 이 기기에 두는 것(하던 달리기 · 이모티콘 · 쓰다 만 글): 바로 시행, 앞의 두 정정 바로 뒤.
   const ui = changes[changes.indexOf(fix) + 2];
-  assert.ok(ui[2].startsWith("새 화면이 이 기기에 두는 것: 이 기기에 두는 것 표에 세 줄 더함") && ui[2].includes("고른 테마만 남음") && ui[2].includes("서버로 안 보냄") && ui[2].includes("로그아웃 때 같이 지움"), ui[2]);
+  assert.ok(ui[2].startsWith("새 화면이 이 기기에 두는 것: 이 기기에 두는 것 표에 네 줄 더함") && ui[2].includes("고른 테마만 남음") && ui[2].includes("서버로 안 보냄") && ui[2].includes("로그아웃 때 같이 지움"), ui[2]);
   assert.equal(ui[1], PRIVACY_UI_KEYS_POSTED.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1년 $2월 $3일"));
   assert.equal(changes.indexOf(fix), 2);
   assert.match(read("data/legal.ts"), /\n export const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";|\nexport const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";/, "날짜는 한 곳에서만");

@@ -3,6 +3,7 @@
 // 순서(시안 2판 FrameA): ① 사진 · 이름 ② 이번 달 km ③ 내 것 줄 ④ 찾기 칸 + 전체 메뉴 ⑤ 설정 · 고객센터 · 프리미엄 · 로그아웃.
 // 태블릿·PC(768 이상)에서는 숨는다(me-hub.css) — 그 크기는 왼쪽 메뉴 · 윗줄이 지금 그대로 같은 일을 한다.
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useLeaveAsk } from "@/components/auth/LeaveAsk";
 import { useMemberView } from "@/components/auth/member";
 import { useDeviceLog } from "@/components/log/sync-store";
 import { IconChevronRight, IconFlag, IconList } from "@/components/icons";
@@ -80,7 +81,7 @@ export function MeHub() {
   const view = useMemberView();
   // 내 대회: 회원은 대회 화면을 ☆내 대회 거르기가 켜진 채로 연다(19-R1 · /races/?mine=1). 손님은 대회 화면 그대로.
   const raceHref = view.status === "member" ? "/races/?mine=1" : "/races/";
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(""), leave = useLeaveAsk();
   // ⑲ 게시판 칸은 서버 스위치를 따름(첫 그림 = 숨김 · 판정은 lib/live/board-site 한 곳).
   const boardOpen = useGateOpen("board");
   const shown = filterByWords(MENU.filter((item) => !item.gate || boardOpen), query, (item) => item.label);
@@ -120,8 +121,9 @@ export function MeHub() {
         {PREMIUM_VISIBLE && <A href="/premium/"><NavIcon name="premium" size={22} />프리미엄</A>}
         {/* 앱 받기: 폰 웹은 Google Play 로 바로. 앱 안에서는 data-overlay="phone" 규칙(#225)으로 숨는다. */}
         <AppLink><UtilIcon name="phone" size={22} />앱 받기</AppLink>
-        {view.status === "member" && <button type="button" onClick={() => { void signOut("local").then(() => window.location.assign("/")); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4.5h4.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14M10 8l-4 4 4 4M6 12h9.5" /></svg>로그아웃</button>}
+        {view.status === "member" && <button type="button" onClick={() => leave.ask(() => { void signOut("local").then(() => window.location.assign("/")); })}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4.5h4.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14M10 8l-4 4 4 4M6 12h9.5" /></svg>로그아웃</button>}
       </nav>
+      {leave.sheet}
     </div>
   );
 }

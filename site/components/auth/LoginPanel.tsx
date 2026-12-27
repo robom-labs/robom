@@ -10,6 +10,7 @@ import { PROVIDER_NAMES } from "@/lib/auth/providers";
 import { signInWith, signOut, useSession } from "@/lib/auth/session";
 import { mailto } from "@/lib/site";
 import { useAuthAvailable, useInAppBrowser, useQueryParam } from "./hooks";
+import { useLeaveAsk } from "./LeaveAsk";
 import { ProviderMark } from "./ProviderMark";
 
 const never = () => () => {};
@@ -39,7 +40,7 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
   const pending = useSyncExternalStore(never, () => readStorage(PENDING_PROVIDER_KEY, "session"), () => null);
   const inApp = useInAppBrowser();
   const [connecting, setConnecting] = useState<ProviderKey | null>(null);
-  const [localError, setLocalError] = useState<LoginError | null>(null);
+  const [localError, setLocalError] = useState<LoginError | null>(null), leave = useLeaveAsk();
   const error = localError ?? errorParam;
 
   // 이미 로그인한 사람은 로그인 화면을 다시 보지 않는다(R5 §3 규칙 9). "다른 방법으로 가입된 계정" 안내 중일 때만 머문다.
@@ -114,13 +115,14 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
         <Title id="lgi-title">이미 가입한 계정이 있어요</Title>
         <p className="au-sub">이 브라우저의 지난 로그인 · {otherParam.name} · 기록 그대로</p>
         <div className="au-sso">
-          <button type="button" className="au-btn" data-p={otherParam.key} data-busy={connecting === otherParam.key || undefined} onClick={() => void continueWith(otherParam)} disabled={Boolean(connecting)}>
+          <button type="button" className="au-btn" data-p={otherParam.key} data-busy={connecting === otherParam.key || undefined} onClick={() => leave.ask(() => void continueWith(otherParam))} disabled={Boolean(connecting)}>
             <span className="au-btn-mark"><ProviderMark provider={otherParam.key} /></span>
             <span>{connecting === otherParam.key ? <><span className="au-spin" aria-hidden="true" />{otherParam.name} 연결 중</> : `${otherParam.name}로 계속하기`}</span>
             <span className="au-btn-end" />
           </button>
         </div>
         <p className="au-alt"><A href="/welcome/terms/">이 계정으로 새로 시작</A></p>
+        {leave.sheet}
         <p className="au-foot">다른 로그인 방법 연결 · 설정 › 계정</p>
       </div>
     );

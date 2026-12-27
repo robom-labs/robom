@@ -277,7 +277,7 @@ let going = null;
 const wipe = () => { shut(); JM.splice(0); MI.clear(); BX.tag(); MT.joined = {}; TKR.splice(0); RI.clear(); FD.splice(0); ALL = []; for (const k in MS) delete MS[k]; };
 /** 서버가 말이 없으면 8초만 기다리고 「다시」를 보인다. 그 뒤에 온 답은 새로 묻지 않았을 때만 쓴다. */
 let turn = 0;
-const load = () => (going ??= Promise.race([ask(++turn), new Promise((r) => setTimeout(r, 8000, "late"))]).then((x) => {
+const load = () => (!live ? Promise.resolve() : going ??= Promise.race([ask(++turn), new Promise((r) => setTimeout(r, 8000, "late"))]).then((x) => {
   if (x === "late") quiet();
   else if (!BX.who.status) setTimeout(() => { if (!BX.who.status) { quiet(); tick(); } }, 8000);
 }).finally(() => { going = null; G.at = Date.now(); REAL.deep(); }));

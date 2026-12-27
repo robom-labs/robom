@@ -356,10 +356,11 @@ const logout = async (force) => {
     const n = await B.auth.flush().catch(() => 1);
     if (n > 0) return ask(`보내지 못한 것 ${n}개`, "지금 로그아웃하면 이 기기에서 지워져요", [["그대로 있기", a("close")], ["로그아웃", a("pv2", "로그아웃", 1)]]);
   }
+  BX.shut();
   if (BX.app) BX.post({ t: "logout" });
   await B.auth.out();
-  location.replace("/m/");
-  location.reload();
+  history.replaceState(null, "", "/m/");
+  BX.fresh();
 };
 const pic = () => {
   const i = Object.assign(document.createElement("input"), { type: "file", accept: "image/*" });

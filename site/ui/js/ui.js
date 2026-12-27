@@ -318,7 +318,7 @@ const NTX = { t: 0, l: 0, a: "", f: "", x: -99, y: -99, o: /* @__PURE__ */ new M
   f();
   if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(f, 0));
 }, no: (b, e) => {
-  if (!N5.ph()) return 0;
+  if (!N5.ph() || /^(lagain|bxre|mload)$/.test(b.dataset.a)) return 0;
   const n = performance.now(), d = n - NTX.l, f = b.dataset.a.split("|")[0], q = e && e.detail && Math.hypot(e.clientX - NTX.x, e.clientY - NTX.y) < 16;
   return n < NTX.t && !NTX.old(b) && !(f === "sv7s" && e && e.timeStamp - NTX.l > 300) || q && d < 500 && f !== NTX.f || d < 800 && b.dataset.a === NTX.a && b.matches(".btn,.k5go,.k7b,.s2go,.yb,[data-one]");
 }, go: (b, fn, e) => {

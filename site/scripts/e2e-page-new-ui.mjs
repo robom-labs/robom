@@ -4,6 +4,7 @@
 // 3) PC: 넓은 틀로 바로 열린다
 // 4) 동네를 안 고른 손님: 서울 날씨라고 적힌 오늘 화면과 고르는 단추, 닫힌 피드라는 말은 어디에도 없다
 // 5) 휴대폰에서 시작을 실제로 누름: 러닝 화면, 시간, 멈춤, 저장
+// 6) 곧바로 누른 「대회 코스」 · 7) 로그아웃 뒤 앞사람 것 0(두 탭, 다른 계정)
 // 콘솔 오류 0. BASE_URL 을 주면 그 주소를 본다.
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
@@ -141,7 +142,46 @@ for (const [what, tab] of [["자유 러닝", "f"], ["오늘 훈련", "t"]]) awai
   if (!WEB_RUN_TRACK_ON) assert.equal(await page.evaluate("window.__geoAsked"), 0, `${what}: 위치를 묻지 않음`);
 }, "서울 마포구", true);
 
-// 6) 스위치를 켠 빌드: 첫 화면 주소에 오면 새 화면으로, 깊은 주소와 로봄 앱 안은 그대로
+// 6) 첫 화면에서 곧바로 「대회 코스」를 눌러도 늦게 누른 때와 같은 대회 수(자료가 오기 전의 빈 목록이 굳지 않는다)
+{
+  const count = async (page) => { await page.waitForTimeout(3000); return (await page.locator("#app").innerText()).match(/대회\s*\d+|조건에 맞는 대회가 없어요/)?.[0].replace(/\s+/g, " ") ?? ""; };
+  let early = "", late = "";
+  await visit(390, 844, "", "", async ({ page }) => { await page.locator('#bar [data-a^="tab|find"]').click(); await until(page, "LATE.on === 1", "나중 묶음"); early = await count(page); });
+  await visit(390, 844, "", "", async ({ page }) => { await until(page, "LATE.on === 1 && RACES.length > 0", "대회 자료"); await page.waitForTimeout(1500); await page.locator('#bar [data-a^="tab|find"]').click(); late = await count(page); });
+  assert.equal(early, late, "일찍 누른 대회 수");
+}
+
+// 7) 로그아웃: 취소하면 저장이 그대로 되고, 나가면 이 화면과 다른 탭 어디에서도 앞사람 것이 되살아나지 않는다(열쇠 목록이 아니라 남은 글을 본다).
+await visit(390, 844, "", "", async ({ page }) => {
+  const MARK = "앞사람표시", ready = (at) => until(at, "LATE.on === 1 && BX.on", "준비");
+  const stored = (at) => at.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith("robom")))));
+  const plans = (at) => at.evaluate("Object.values(Plan.d).flat().length");
+  const member = `BX.who = { status: "member", id: "e2e", nickname: "${MARK}", region: "" }; S.nm = "${MARK}"; S.races = ["${MARK}"]; S.mt5 = { dr: { r: "${MARK} 쓰다 만 톡" } }; save(); 0`;
+  const clean = async (at, what) => { assert.equal((await stored(at)).includes(MARK), false, `${what}: 앞사람 것이 저장에 남음`); assert.equal(await plans(at), 0, `${what}: 앞사람 계획이 화면에 남음`); };
+  await ready(page);
+  await page.evaluate("(dput(TODAY, { u: 'e2e', k: 'run', id: '이지런', n: '이지런', m: 30, src: 'u' }, 1), Plan.save())");
+  await page.evaluate(member);
+  await page.evaluate('A.pv("로그아웃")');
+  await page.locator("#layer .btn", { hasText: "아니요" }).click();
+  await page.evaluate(`S.nm = "${MARK} 둘"; save()`);
+  assert.ok((await stored(page)).includes(`${MARK} 둘`), "취소한 뒤에도 저장됨");
+  const other = await page.context().newPage();
+  await other.goto(`${baseUrl}/m/`); await ready(other);
+  assert.equal(await plans(other), 1, "다른 탭의 계획");
+  await page.evaluate('A.pv("로그아웃")');
+  await page.waitForTimeout(600);
+  await Promise.all([page.waitForEvent("load"), page.locator("#layer .btn", { hasText: "로그아웃" }).click()]);
+  await ready(page); await clean(page, "나간 화면");
+  await other.waitForTimeout(1500); await ready(other); await clean(other, "다른 탭");
+  await other.close({ runBeforeUnload: true });
+  await page.reload(); await ready(page); await clean(page, "다른 탭을 닫은 뒤");
+  // 로그아웃 없이 다른 계정으로 바뀜
+  await page.evaluate(member);
+  await Promise.all([page.waitForEvent("load"), page.evaluate("RB.b.auth.forget(false)").catch(() => 0)]);
+  await ready(page); await clean(page, "다른 계정");
+});
+
+// 8) 스위치를 켠 빌드: 첫 화면 주소에 오면 새 화면으로, 깊은 주소와 로봄 앱 안은 그대로
 if (newUiOn) for (const [path, userAgent, want, wide] of [["/", null, "/m/#today"], ["/races/", null, "/m/#race"], ["/meet/?utm_source=a", null, "/m/#meet"], ["/races/?region=x", null, "/races/?region=x"], ["/today/", "Mozilla/5.0 (Linux; Android 17) Chrome/140 Mobile RobomApp/1.0", "/today/"], ["/races/", null, newUiPcOn ? "/m/#race" : "/races/", 1], ["/m/#race", null, newUiPcOn ? "/m/#race" : "/races/", 1]]) {
   const context = await browser.newContext({ ...(wide ? { viewport: { width: 1440, height: 900 } } : { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), ...(userAgent ? { userAgent } : {}) });
   await context.route((url) => !baseUrl.includes(url.host), (route) => route.abort());
