@@ -5967,6 +5967,79 @@
     }
   },
   {
+    "id": "buan-beach-marathon",
+    "name": "부안해변마라톤대회",
+    "year": 2027,
+    "date": "2027-04-11",
+    "start_time": "09:00",
+    "sido": "전북",
+    "city": "부안군",
+    "venue": "변산해수욕장",
+    "venue_lat": 35.680318,
+    "venue_lng": 126.531129,
+    "type": "로드",
+    "distances": [
+      "하프",
+      "10K",
+      "5K"
+    ],
+    "registration": {
+      "open": "2026-12-30T00:10:00+09:00",
+      "close": "2027-02-28T18:00:00+09:00"
+    },
+    "fee": {
+      "하프": 45000,
+      "10K": 40000,
+      "5K": 35000
+    },
+    "capacity": 4000,
+    "organizer": "주최 부안군체육회, 주관 부안군육상연맹",
+    "official_url": "http://buan.myrunup.kr/",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "http://www.buanmarathon.kr/run/9000.asp?T=1",
+        "checked": "2026-12-10",
+        "fields": [
+          "organizer",
+          "prev_edition"
+        ]
+      },
+      {
+        "url": "http://buan.myrunup.kr/home/introduce/outline/pageView.ubs",
+        "checked": "2026-12-27",
+        "fields": [
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "fee",
+          "registration",
+          "organizer"
+        ]
+      },
+      {
+        "url": "http://buan.myrunup.kr/",
+        "checked": "2026-12-27",
+        "fields": [
+          "capacity"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "2027 대회의 새 공식 홈페이지(12/27). 하프 09:00, 10K 09:10, 5K 09:20 출발. 종목별 선착순이라 일찍 마감될 수 있음. 전체 선착순 4,000명(종목별 정원은 추후 공지)",
+    "prev_edition": {
+      "date": "2026-04-19",
+      "url": "http://www.buanmarathon.kr/run/9000.asp?T=1"
+    },
+    "course_notes": {
+      "하프": "변산해수욕장에서 출발해 부안댐(1차)과 새만금방조제(2차)에서 돌아오는 코스",
+      "10K": "변산해수욕장에서 출발해 묵정삼거리 앞에서 돌아오는 코스",
+      "5K": "변산해수욕장에서 출발해 대항교차로에서 돌아오는 코스"
+    },
+    "course_url": "http://buan.myrunup.kr/home/eventhall/course_total/pageView.ubs"
+  },
+  {
     "id": "yeongnam-ilbo-international-half",
     "name": "영남일보 국제하프마라톤대회",
     "year": 2027,
@@ -14652,43 +14725,6 @@
     }
   },
   {
-    "id": "buan-beach-marathon",
-    "name": "부안해변마라톤대회",
-    "year": 2027,
-    "date": null,
-    "start_time": null,
-    "sido": "전북",
-    "city": "부안군",
-    "venue": null,
-    "type": "로드",
-    "distances": null,
-    "registration": {
-      "open": null,
-      "close": null
-    },
-    "fee": null,
-    "capacity": null,
-    "organizer": "부안군체육회, 부안군육상연맹",
-    "official_url": "http://www.buanmarathon.kr/",
-    "registration_url": null,
-    "sources": [
-      {
-        "url": "http://www.buanmarathon.kr/run/9000.asp?T=1",
-        "checked": "2026-12-10",
-        "fields": [
-          "organizer",
-          "prev_edition"
-        ]
-      }
-    ],
-    "status": "미정",
-    "verify": "공식 사이트 요강(그림)은 2026 대회(2026-04-19 일 09:00, 변산해수욕장, 하프·10K·5K)만 있음. 2027 날짜 미발표(2026 대회는 2025-12-12 접수 시작). https는 열리지 않아 http 주소 사용",
-    "prev_edition": {
-      "date": "2026-04-19",
-      "url": "http://www.buanmarathon.kr/run/9000.asp?T=1"
-    }
-  },
-  {
     "id": "buyeo-gutdeurae-marathon",
     "name": "부여 굿뜨래 마라톤대회",
     "year": 2027,
@@ -17585,42 +17621,6 @@
     "prev_edition": {
       "date": "2026-03-08",
       "url": "https://speedagency.kr/game_join.html?game_code=102"
-    }
-  },
-  {
-    "id": "yeosu-yeongchwisan-azalea-trail-race",
-    "name": "여수영취산진달래축제 진달래 트레일레이스",
-    "year": 2027,
-    "date": null,
-    "start_time": null,
-    "sido": "전남",
-    "city": "여수시",
-    "venue": null,
-    "type": "트레일",
-    "distances": null,
-    "registration": {
-      "open": null,
-      "close": null
-    },
-    "fee": null,
-    "capacity": null,
-    "organizer": null,
-    "official_url": "https://rocknrun.kr/YEOSUTRAILRACE",
-    "registration_url": null,
-    "sources": [
-      {
-        "url": "https://rocknrun.kr/YEOSUTRAILRACE_info",
-        "checked": "2026-12-10",
-        "fields": [
-          "prev_edition"
-        ]
-      }
-    ],
-    "status": "미정",
-    "verify": "공식 페이지는 2026 대회(3/28 토 07:00, 흥국사 산림공원, 12K)만 있음. 2027 미발표. 2026-12-10 다시 봄: 2027 미발표.",
-    "prev_edition": {
-      "date": "2026-03-28",
-      "url": "https://rocknrun.kr/YEOSUTRAILRACE_info"
     }
   },
   {
@@ -20746,42 +20746,6 @@
     ],
     "status": "미정",
     "verify": "공식 페이지는 아직 2026(7/18·19 장수종합경기장→방화동자연휴양림, 18K). 블로그의 2027-07-18 설은 공식 확인 안 됨",
-    "prev_edition": {
-      "date": "2026-07-18",
-      "url": "https://rocknrun.kr/coolvalleytrailrace_info"
-    }
-  },
-  {
-    "id": "jangsu-coolvalley-trail-race",
-    "name": "쿨밸리트레일레이스",
-    "year": 2027,
-    "date": null,
-    "start_time": null,
-    "sido": "전북",
-    "city": "장수군",
-    "venue": null,
-    "type": "트레일",
-    "distances": null,
-    "registration": {
-      "open": null,
-      "close": null
-    },
-    "fee": null,
-    "capacity": null,
-    "organizer": null,
-    "official_url": "https://rocknrun.kr/coolvalleytrailrace",
-    "registration_url": null,
-    "sources": [
-      {
-        "url": "https://rocknrun.kr/coolvalleytrailrace_info",
-        "checked": "2026-12-10",
-        "fields": [
-          "prev_edition"
-        ]
-      }
-    ],
-    "status": "미정",
-    "verify": "공식 페이지는 2026 대회(7/18~19 이틀 개최, 18K, 장수종합경기장 출발, 락앤런 주최)만 있음. 2027 미발표. 2026-12-10 다시 봄: 2027 미발표.",
     "prev_edition": {
       "date": "2026-07-18",
       "url": "https://rocknrun.kr/coolvalleytrailrace_info"

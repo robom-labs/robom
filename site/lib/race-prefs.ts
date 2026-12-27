@@ -9,15 +9,18 @@ import { useMemo, useSyncExternalStore } from "react";
 import { exampleOf, useRunner } from "@/lib/runner";
 import { useSession } from "@/lib/auth/session";
 import { remembersDistancePick } from "@/lib/race-course";
+import { renameRaces } from "@/lib/race-moved";
 
 const ALERTS_KEY = "robom:race-alerts:v1";
 const MINE_KEY = "robom:my-race:v1";
 const EVENT = "robom:race-prefs";
 const memory = new Map<string, string>();
 
-/** 고른 적이 없으면 null(빈 문자열 "" 은 "다 지움"). */
+/** 고른 적이 없으면 null(빈 문자열 "" 은 "다 지움"). 합쳐져 없어진 대회 id 는 남은 대회 id 로 읽는다. */
 function read(key: string): string | null {
-  try { return window.localStorage.getItem(key) ?? memory.get(key) ?? null; } catch { return memory.get(key) ?? null; }
+  let raw: string | null;
+  try { raw = window.localStorage.getItem(key) ?? memory.get(key) ?? null; } catch { raw = memory.get(key) ?? null; }
+  return raw && renameRaces(raw);
 }
 
 function write(key: string, value: string) {

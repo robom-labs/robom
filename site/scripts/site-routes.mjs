@@ -36,6 +36,8 @@ export const publicRoutes = ["/", "/start/", "/races/", "/places/", "/tools/", "
  *  ㉒: open 단계에는 /premium/ 도 뺀다(noindex · 곧바로 넘김). */
 export const sitemapSkipRoutes = ["/places/photo-credits/", "/refund/", "/account/delete/", "/login/", "/terms/location/", ...(sitemapPremiumVisible ? [] : ["/premium/"])];
 export const raceRoutes = raceIds.map((id) => `/races/${id}/`);
+/** 다른 대회와 하나로 합쳐진 대회의 옛 주소(lib/race-moved.ts). 쪽은 굽되(canonical 새 주소 · noindex) 사이트맵에서 뺀다. */
+export const movedRaceRoutes = Object.keys((await readJson("data/races-meta.json")).moved).map((id) => `/races/${id}/`);
 export const placeRoutes = sidoSlugs.map((slug) => `/places/${slug}/`);
 
 // ── 자료로 만드는 모아 보기·코스 쪽(SEO_PLAN 5-8). 규칙은 lib/race-collections.ts 와 같다(시험이 둘이 같은지 본다). ──
@@ -111,4 +113,4 @@ export const dictRoutes = ["/dict/", ...dictTermRoutes, ...dictMoveRoutes];
 /** 검색엔진에 알리는 주소(순서 고정). */
 export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...raceRoutes, ...dictRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...movedToolRoutes, ...raceRoutes, ...previewRoutes, ...chatRoomRoutes, ...boardRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes, ...dictRoutes];
+export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...movedToolRoutes, ...raceRoutes, ...movedRaceRoutes, ...previewRoutes, ...chatRoomRoutes, ...boardRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes, ...dictRoutes];

@@ -45,5 +45,15 @@
         "registration"
       ]
     }
+  },
+  {
+    "id": "yeosu-yeongchwisan-azalea-trail-race",
+    "same_as": "yeosu-jindallae-trail-race",
+    "why": "같은 대회가 두 배치에 다른 id로 들어감(rocknrun.kr/YEOSUTRAILRACE)"
+  },
+  {
+    "id": "jangsu-coolvalley-trail-race",
+    "same_as": "cool-valley-trail-race",
+    "why": "같은 대회가 두 배치에 다른 id로 들어감(rocknrun.kr/coolvalleytrailrace)"
   }
 ]

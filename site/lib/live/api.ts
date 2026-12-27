@@ -2,6 +2,7 @@
 // 서버 함수는 저장소 supabase/migrations 가 만든다(v24_* · 대개편 13의 ov13_*).
 // 쓰기는 모두 RPC(서버가 19세·3명·한도·가림·제재를 다시 확인). 직접 쓰는 표는 신고(chat_reports)·차단(blocks)뿐.
 // 함수마다 { ok, data } 또는 { ok:false, error:{ code, text } } — text 는 화면에 그대로 쓰는 명사형 한 줄.
+import { raceIdNow } from "../race-moved";
 import type { DbResult, Filter, LiveDb } from "./db";
 import { ERROR_TEXT, toLiveError, type LiveError } from "./errors";
 import { cleanNickname, nicknameRuleProblem, type NicknameVerdict } from "./nickname";
@@ -271,9 +272,10 @@ export function quizProblem(answers: QuizAnswers): string | null {
 export function normalizeQuiz(raw: unknown): QuizAnswers | null {
   if (!raw || typeof raw !== "object") return null;
   const value = raw as Row;
+  const raceId = str(value.race_id ?? value.raceId);
   const goals = Array.isArray(value.goals) ? value.goals.map(String) : typeof value.goal === "string" ? [value.goal] : [];
   const days = Array.isArray(value.days) ? value.days.map(Number).filter((day) => Number.isInteger(day) && day >= 0 && day <= 6) : [];
-  return { goals, level: typeof value.level === "string" ? value.level : null, days, raceId: str(value.race_id ?? value.raceId) };
+  return { goals, level: typeof value.level === "string" ? value.level : null, days, raceId: raceId && raceIdNow(raceId) };
 }
 
 export type LiveSignupState = { termsOk: boolean; profileOk: boolean; quizOk: boolean; planOk: boolean; appSeen: boolean; deletionPending: boolean; nickname: string | null; regionLabel: string | null; quiz: QuizAnswers | null };
