@@ -511,7 +511,7 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     ok(await admin.setPlanLimit(dbFor(X), "race_alerts", 3, null), "알림 한도 무제한");
     assert.equal(ok(await admin.listPlanLimits(dbFor(X)), "한도 다시").find((row) => row.key === "race_alerts").pass, null);
     ok(await admin.setPlanLimit(dbFor(X), "race_alerts", 3, 30), "되돌림");
-    assert.deepEqual(ok(await admin.listMeetFlags(dbFor(X)), "스위치"), { "crew.create_conditions": false, "meet.create_min_temp": false, "meet.legacy_rooms_enforce": false });
+    assert.deepEqual(ok(await admin.listMeetFlags(dbFor(X)), "스위치"), { "crew.create_conditions": false, "friend.on": false, "meet.create_min_temp": false, "meet.edit": false, "meet.legacy_rooms_enforce": false, "meet.seat_alert": false, "notify.app_push_enqueue": false, "ops.ui_errors": false, "talk.kick_hide": false, "talk.photo": false, "talk.place": false, "talk.poll": false, "talk.reply": false }, "새 스위치도 모두 꺼진 채");
     ok(await admin.setMeetFlag(dbFor(X), "meet.create_min_temp", true), "스위치 켬");
     assert.equal(ok(await admin.listMeetFlags(dbFor(X)), "스위치 다시")["meet.create_min_temp"], true);
     ok(await admin.setMeetFlag(dbFor(X), "meet.create_min_temp", false), "스위치 끔");

@@ -30,7 +30,7 @@ export default function LicensesPage() {
         </section>
         <section>
           <h2>로봄 웹(robom.kr)</h2>
-          <p>React · Next.js · vinext · Supabase 클라이언트 등 MIT 라이선스 오픈소스를 써요. 글꼴은 Noto Sans KR · Barlow Condensed(SIL Open Font License 1.1)예요.</p>
+          <p>React · Next.js · vinext · Supabase 클라이언트 · three.js 등 MIT 라이선스 오픈소스를 써요. 글꼴은 Noto Sans KR · Barlow Condensed(SIL Open Font License 1.1)예요.</p>
           <p><A href="/fonts/LICENSE.txt">글꼴 라이선스 보기</A></p>
         </section>
         <section>

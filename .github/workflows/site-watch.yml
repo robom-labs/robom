@@ -1,0 +1,67 @@
+# robom.kr 만 본다: 첫 화면, 새 화면(/m/), 오늘 날씨 자료, 대회 자료, 로그인. 30분마다.
+# 두 번 이어 안 될 때만 이슈 하나를 열고, 다시 되면 그 이슈를 닫는다. 한 번 안 된 것은 조용히 지나간다(실행을 실패로 두지 않아 메일도 없음).
+name: Site watch
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: write # 앞 실행을 읽고, 아래 「꺼지지 않게」에 쓴다
+
+concurrency:
+  group: site-watch
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      bad: ${{ steps.look.outputs.bad }}
+      list: ${{ steps.look.outputs.list }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: 다섯 곳 보기
+        id: look
+        env:
+          ROBOM_LOGIN_OFF: ${{ vars.ROBOM_LOGIN_OFF }}
+        run: node ops/scripts/site-watch.mjs
+      # GitHub 는 60일 동안 저장소가 조용하면 예약 실행을 끈다. 켜기를 다시 부르면 그 날수가 처음부터 센다.
+      - name: 꺼지지 않게
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/site-watch.yml/enable"
+      - name: 다시 되면 이슈 닫기
+        if: steps.look.outputs.bad == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NUMBER="$(gh issue list --state open --limit 200 --json number,title --jq '[.[] | select(.title == "[ops] robom.kr 이 안 열려요")][0].number // empty')"
+          if [ -n "$NUMBER" ]; then gh issue close "$NUMBER" --comment "다시 열려요. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; fi
+
+  # 안 될 때만 도는 일. 「앞 실행에서도 이 일이 돌았는지」로 두 번 이어 안 된 것을 안다.
+  down:
+    needs: look
+    if: needs.look.outputs.bad == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 두 번째면 이슈 하나
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LIST: ${{ needs.look.outputs.list }}
+        run: |
+          BEFORE="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-watch.yml/runs?status=completed&per_page=1" --jq '.workflow_runs[0].id // empty')"
+          TWICE=""
+          if [ -n "$BEFORE" ]; then TWICE="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BEFORE/jobs" --jq '[.jobs[] | select(.name == "down" and .conclusion == "success")][0].id // empty')"; fi
+          if [ -z "$TWICE" ]; then echo "처음 한 번. 다음에도 안 되면 알림"; exit 0; fi
+          TITLE="[ops] robom.kr 이 안 열려요"
+          BODY="$(printf '두 번 이어 안 됐어요.\n\n%s\n\n%s/%s/actions/runs/%s' "$LIST" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+          NUMBER="$(gh issue list --state open --limit 200 --json number,title --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")"
+          if [ -n "$NUMBER" ]; then gh issue edit "$NUMBER" --body "$BODY"; else gh issue create --title "$TITLE" --body "$BODY"; fi

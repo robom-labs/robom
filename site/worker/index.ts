@@ -1,8 +1,8 @@
 /** 로봄 통합 홈페이지의 Cloudflare Worker 진입점. */
 import handler from "vinext/server/app-router-entry";
 import { SIGNED_IN_HOME_SCRIPT } from "../components/auth/SessionHint";
-import { NEW_UI_ROUTES, NEW_UI_SCRIPT } from "../lib/new-ui";
-import { NEW_UI_ON } from "../lib/site";
+import { NEW_UI_ROUTES, newUiScript } from "../lib/new-ui";
+import { NEW_UI_ON, NEW_UI_PC_ON } from "../lib/site";
 
 // Cloudflare 의 Fetcher 형(@cloudflare/workers-types)을 들이지 않고 쓰는 부분만 적는다(형 검사 typecheck 통과용).
 interface Fetcher {
@@ -72,7 +72,7 @@ const worker = {
     // 새 화면을 켜면(NEW_UI_ON) 첫 화면 여덟 곳에 넘김 스크립트를 더한다. 회원 넘김과 함께 있으면 뒤의 것(새 화면)이 이긴다.
     const scripts = [
       ...(pathname === "/" ? [SIGNED_IN_HOME_SCRIPT] : []),
-      ...(NEW_UI_ON && Object.hasOwn(NEW_UI_ROUTES, pathname.endsWith("/") ? pathname : `${pathname}/`) ? [NEW_UI_SCRIPT] : []),
+      ...(NEW_UI_ON && Object.hasOwn(NEW_UI_ROUTES, pathname.endsWith("/") ? pathname : `${pathname}/`) ? [newUiScript(NEW_UI_PC_ON)] : []),
     ];
     return withSecurityHeaders(scripts.length ? withHeadScripts(response, scripts) : response);
   },

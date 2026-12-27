@@ -1,0 +1,77 @@
+#app#app#app#app#app#app#app#app#app:not(.wide) :is(.e8r button,.e8p):is([aria-pressed=true],[aria-selected=true]){color:var(--wo)}
+#app#app#app#app#app#app#app#app#app:not(.wide):not([data-fs=big]) .l12 .q2 .n12>small{flex-basis:100%}
+#app#app#app#app#app#app#app#app#app:not(.wide) .p12 .b12:not(.dn7) .v12{translate:0 -13px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .p12 .w7pm .ib{width:45px;min-width:45px;height:45px;min-height:45px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .p12 .w7pm{gap:15px;margin-top:-5px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .p12 .w12 .ib{width:41px;min-width:41px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .sh .shb .ib{height:40px;min-height:0;margin-block:4px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .sh .rc12{margin-top:1px}
+#app#app#app#app#app#app#app#app#app:not(.wide) #dy12 .dv12{margin-top:4px}#app#app#app#app#app#app#app#app#app:not(.wide) #dy12 .dt12{margin-top:12px}#app#app#app#app#app#app#app#app#app:not(.wide) #dy12 .dv12 .ib{width:46px;min-width:46px;height:46px;min-height:46px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .m7t .ib{height:40px;min-height:0;margin-block:2px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .h218 .s218 button{height:40px;min-height:0;margin-block:1px}
+#app#app#app#app#app#app#app#app#app:not(.wide) #r5p>.c8b>button{height:44px;margin-bottom:4px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .q12r .q12s{height:42px;min-height:0;margin-bottom:2px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .r5hh .c7hd .c7th{height:54px;margin-bottom:4px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .r5hh .r5km .r5c{height:46px!important;min-height:0;margin-block:2px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .r5hh .r5fa .q12v{height:40px;min-height:0;margin-block:2px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .r5ft,#app#app#app#app#app#app#app#app#app:not(.wide) .mo5p4,#app#app#app#app#app#app#app#app#app:not(.wide) .m7r{gap:12px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .fix:has(>.btn+.btn){gap:12px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .f7b:not(.fd):has(>.j7q){gap:12px}
+@media(max-width:380px){#app#app#app#app#app#app#app#app#app:not(.wide) .f7b:has(>.j7q)>.f7p{padding-inline:9px}}
+#app#app#app#app#app#app#app#app#app:not(.wide) .f7b:is(.fd,:has(>.t7g))>.rg7p{margin-right:4px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .mo5p2 .k5tt .ib:is(.fd,.fd+*){width:40px;min-width:40px}#app#app#app#app#app#app#app#app#app:not(.wide) .mo5p2 .k5tt .ib.fd{margin-right:8px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .t7q input{height:42px;margin-block:1px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .rg7q input{height:40px;margin-block:1px 3px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .mo5wk+.t5l,#app#app#app#app#app#app#app#app#app:not(.wide) .mo5wk+*+.t5l{margin-top:10px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .mo5r .ib{height:40px;min-height:0;position:relative;top:1px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .k5tt:has(+.t5l.jm) .ib{height:40px;min-height:0}#app#app#app#app#app#app#app#app#app:not(.wide) .k5tt+.t5l.jm{margin-top:2px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .t5l.jm~.r7no{margin-top:12px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .mo5y>input{margin-inline:10px;padding-inline:4px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .p7 .p7k .p7u{margin-right:12px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .mo5v .p>textarea#pot{margin-top:2px;position:relative;top:2px}
+#app#app#app#app#app#app#app#app#app:not(.wide) #view>.mp9{margin-block:8px 12px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .qk9{gap:12px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .mile .m5t+.m5h{margin-top:5px}#app#app#app#app#app#app#app#app#app:not(.wide) .mile .m5h+*{margin-top:-5px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .sx9 .sr9.ns .sg9>button{height:44px}#app#app#app#app#app#app#app#app#app:not(.wide) .sx9 .sr9.ns:has(.sg9){min-height:68px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .sx9 .th5{margin-bottom:2px}
+#app#app#app#app#app#app#app#app#app:not(.wide) #view .sg9:has(>[data-a^="thv|"])>button{height:44px;margin-top:4px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .s2o button{height:42px;min-height:0;margin-block:1px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .s2t button{height:44px;min-height:0;margin-top:2px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .c_o .s2l{margin-top:4px}@media(min-width:400px){#app#app#app#app#app#app#app#app#app:not(.wide) .s2t button{height:42px}#app#app#app#app#app#app#app#app#app:not(.wide) .c_o .s2l{margin-top:7px}}
+#app#app#app#app#app#app#app#app#app:not(.wide) .owt .tac{gap:12px}#app#app#app#app#app#app#app#app#app:not(.wide) .owt .tac>button{height:46px;min-height:0;margin-block:1px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .pl9t .ib{width:44px;min-width:44px}#app#app#app#app#app#app#app#app#app:not(.wide) .pl9t .pl9s{margin-right:4px}#app#app#app#app#app#app#app#app#app:not(.wide) .pl9g{gap:12px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .t5ad .ib{height:40px;min-height:0}#app#app#app#app#app#app#app#app#app:not(.wide) .t5h .t5m .ib{margin-top:4px;height:48px;min-height:0}
+#app#app#app#app#app#app#app#app#app:not(.wide) .lyf .lys button{height:44px;margin-bottom:4px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .bdgs .m5v{margin-bottom:8px}
+#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .c8m:has(#mpc) :is(.mpl,.r5lc,.rg7m){bottom:calc(var(--b8,70px) + 20px + var(--kh,98px))!important}
+#app#app#app#app#app#app#app#app#app:not(.wide) .w7t>.ib[data-a^="ho8w|"]{margin-inline:-7px}
+@media(min-width:381px) and (max-width:405px){#app#app#app#app#app#app#app#app#app:not(.wide) .w7t>.ib[data-a^="ho8w|"]{margin-inline:-11px}}
+#app#app#app#app#app#app#app#app#app:not(.wide) #dy12 .dt12{gap:12px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .l12 [data-g=w] .n12 .nm,#app#app#app#app#app#app#app#app#app:not(.wide) .l12 [data-g=w] .n12 .nm>span{white-space:normal!important;overflow:visible!important;text-overflow:clip;word-break:keep-all;text-wrap:balance;line-height:.95!important;max-width:100%}
+#app#app#app#app#app#app#app#app#app:not(.wide) .j7c .t small,#app#app#app#app#app#app#app#app#app:not(.wide) .j7c .m em.s,#app#app#app#app#app#app#app#app#app:not(.wide) .f7b>.f7p:not(.on)>span{color:var(--e1)!important}
+#app#app#app#app#app#app#app#app#app:not(.wide) .sks .skt>i.hi{color:#7cc4ff}#app#app#app#app#app#app#app#app#app:not(.wide) .sks .skt>i.hi{text-shadow:0 0 1px rgba(6,16,46,1),0 0 2px rgba(6,16,46,1),0 0 4px rgba(6,16,46,1),0 0 7px rgba(6,16,46,.95),0 0 10px rgba(6,16,46,.7)}
+#app#app#app#app#app#app#app#app#app:not(.wide) .skaxs .skh:not(.mk0,.mk1,.mk2,.mk3)>b{color:rgba(255,255,255,.76)}
+#app#app#app#app#app#app#app#app#app:not(.wide) .c5g small.ty,#app#app#app#app#app#app#app#app#app:not(.wide) .c5g .ty>small,#app#app#app#app#app#app#app#app#app:not(.wide) .c5g .ty small{color:var(--e1)}
+#app#app#app#app#app#app#app#app#app:not(.wide) .sks .skt{text-shadow:0 0 2px rgba(6,16,46,1),0 0 4px rgba(6,16,46,.95),0 0 9px rgba(6,16,46,.85)}
+#app#app#app#app#app#app#app#app#app:not(.wide) .sks .skm b{text-shadow:0 0 1px rgba(6,16,46,1),0 0 3px rgba(6,16,46,1),0 0 5px rgba(6,16,46,1),0 0 9px rgba(6,16,46,.9)}
+#app#app#app#app#app#app#app#app#app:not(.wide) #r5p .t5l li .f1>small,#app#app#app#app#app#app#app#app#app:not(.wide) #r5p .t5l li .f1>small>span,#app#app#app#app#app#app#app#app#app:not(.wide) #r5p .t5l li .r5v>small{color:var(--e1)!important}
+#app#app#app#app#app#app#app#app#app:not(.wide) .m5w small,#app#app#app#app#app#app#app#app#app:not(.wide) .n>small{color:var(--e1)}#app#app#app#app#app#app#app#app#app:not(.wide) .sks .skm .n>small{color:#fff}
+#app#app#app#app#app#app#app#app#app:not(.wide) .tkl>i,#app#app#app#app#app#app#app#app#app:not(.wide) .tkl i,#app#app#app#app#app#app#app#app#app:not(.wide) .ft>b{color:var(--e1)}
+#app#app#app#app#app#app#app#app#app:not(.wide) .sh .mo5s .t5l .f1>small{color:var(--e1)!important}
+#app#app#app#app#app#app#app#app#app:not(.wide) .k218:has(+.c218){padding-bottom:4px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .c218 .g218.six:not(.hd)>*{min-height:40px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .c218 .g218.six+.t5l,#app#app#app#app#app#app#app#app#app:not(.wide) .c218 .g218.six~.t5l{padding-top:8px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .c218 .g218.six~.t5l .rcd .rct{padding:7px 14px 8px}
+#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .k218:has(+.c218)>button{height:47px;min-height:0;padding-block:0;line-height:1.05;overflow:hidden}#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .c218 .g218.six~.t5l{padding-top:4px}#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .c218 .g218.six~.t5l .rcd .rct{padding:5px 14px 5px;line-height:1.15}#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .c218 .g218.six~.t5l .rcd .rct>*{line-height:1.12!important;min-height:0!important;height:auto;margin-block:0 1px}
+#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .r5ft>.k5go.gh{white-space:nowrap;padding-inline:4px;letter-spacing:-.01em}
+@media(max-width:380px){#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .r5hh .c7hd{gap:8px}#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .r5hh .c7hd .c7th{width:72px;height:48px;margin-block:3px}#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .r5hh .c7hd h2{white-space:nowrap;letter-spacing:-.035em}}
+#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .k218:has(+.c218){padding-bottom:6px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .pl9 .pn25 small,#app#app#app#app#app#app#app#app#app:not(.wide) .pl9t b,#app#app#app#app#app#app#app#app#app:not(.wide) .r5fa .q12v{color:var(--e1)}
+#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .mo5v .p>textarea#pot{top:0;margin-top:2px;height:76px;min-height:0;overflow:hidden}
+#app#app#app#app#app#app#app#app#app:not(.wide) .s2h .ib+.ib{margin-left:2px}#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .c_o .s2l{margin-top:6px}
+@media(min-width:400px){#app#app#app#app#app#app#app#app#app:not(.wide) .mo5r+*,#app#app#app#app#app#app#app#app#app:not(.wide) .t5l:has(>.mo5r)+.p{margin-top:3px}}
+#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .c_o .s2l{margin-top:7px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .bdgs .m5v button>small{position:relative;top:.8px}
+@media(max-width:380px){#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .wk5>.k5t .seg>button[role=tab]:has(+.pc8){padding-right:2px;margin-right:0}#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .wk5>.k5t .seg>.pc8{margin-left:10px}#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .m7t .ib[data-a="cmv|-1"]{margin-left:3px}}
+@media(max-width:380px){#app#app#app#app#app#app#app#app#app:not(.wide):not([data-fs=big]) .wk5>.k5t .seg>button[role=tab]:has(+.pc8){padding-right:0;margin-right:6px;min-width:40px}}
+@media(max-width:380px){#app#app#app#app#app#app#app#app#app:not(.wide) .skaxs .skh.on:first-of-type+.skh.mk1{margin-left:5px}#app#app#app#app#app#app#app#app#app:not(.wide) .skaxs .skh.on:first-of-type+.skh.mk1 b{padding:0 3px}}

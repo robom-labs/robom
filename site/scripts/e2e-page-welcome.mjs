@@ -365,9 +365,20 @@ try {
     await go(page, "/settings/#leave");
     await page.waitForSelector("#st-leave .mb-account", { state: "visible" });
     assert.doesNotMatch(await page.locator(".st").innerText(), /예시 러너|2 \/ 3개 사용 중|참여 중인 톡방 3개/, `${width}: 회원 설정에 예시 러너 값 없음`);
-    await page.locator(".mb-account button", { hasText: "이 브라우저에서 로그아웃" }).click();
+    // 이 기기에 남은 기록이 있으면 나가기 전에 묻는다: 취소하면 그대로, 로그아웃을 누르면 지워진다.
+    await page.evaluate(() => localStorage.setItem("robom:log:v1", JSON.stringify({ v: 1, runs: [{ id: "e2e", date: "2026-12-01", km: 5, sec: 1800, from: "typed" }] })));
+    const leave = page.locator(".mb-account button", { hasText: "이 브라우저에서 로그아웃" }), asked = page.locator('dialog[open]:has-text("로그아웃할까요?")');
+    await leave.click();
+    await asked.waitFor();
+    assert.match(await asked.innerText(), /이 기기의 기록과 훈련이 지워져요/, `${width}: 지워지는 것을 알림`);
+    await asked.getByRole("button", { name: "취소", exact: true }).click();
+    await asked.waitFor({ state: "hidden" });
+    assert.ok(await page.evaluate(() => localStorage.getItem("robom:log:v1") && localStorage.getItem("robom-auth")), `${width}: 취소하면 기록도 로그인도 그대로`);
+    await leave.click();
+    await asked.getByRole("button", { name: "로그아웃", exact: true }).click();
     await page.waitForURL(`${baseUrl}/`);
     await page.waitForSelector(".ld-score"); // 첫 화면(손님): 점수 카드(11a 새 첫 화면)
+    assert.equal(await page.evaluate(() => localStorage.getItem("robom:log:v1")), null, `${width}: 기록 지움`);
     assert.equal(await page.evaluate(() => localStorage.getItem("robom-auth")), null, `${width}: 세션 표시 지움`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류\n${page.timeline()}`);
     flows += 1;

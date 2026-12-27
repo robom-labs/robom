@@ -1,11 +1,44 @@
-Object.assign(CUE, { armsw: "팔을 귀 옆까지 시원하게", openarm: "가슴을 활짝, 다시 앞으로 모으고", twist: "골반은 앞을 보고 가슴만 돌려요", hipcir: "허리에 손, 엉덩이로 큰 원", ankle: "발끝을 멀리, 다시 몸쪽으로", buttk: "뒤꿈치가 엉덩이에 닿게 가볍게", highk: "무릎을 배꼽 높이까지", lungetw: "앉은 채로 앞다리 쪽으로 돌려요", sidelg: "엉덩이를 뒤로, 한쪽 다리는 쭉", legsd: "벽을 짚고 좌우로 툭툭", hipopen: "무릎을 들어 바깥으로 활짝", hamsw: "발끝을 들고 두 손으로 쓸어 올려요", walk: "숨이 가라앉을 때까지 천천히", calfst: "뒤꿈치를 바닥에 꾹", soleus: "뒷무릎을 굽혀 발목 위까지", hamst: "등을 펴고 엉덩이를 뒤로", hipflx: "엉덩이에 힘, 골반을 앞으로", fig4: "발목을 무릎에 얹고 앉듯이", sidebd: "손끝을 멀리, 옆으로 길게", chestst: "뒤에서 깍지 끼고 가슴을 앞으로", fold: "무릎은 살짝 굽히고 툭 떨어뜨려요", breath: "코로 크게, 입으로 길게" });
+Object.assign(CUE, { armsw: "두 팔을 귀 옆까지 크게", openarm: "두 팔을 옆으로 활짝, 다시 앞으로", twist: "골반은 앞을 보고 가슴만 돌려요", hipcir: "허리에 손을 얹고 골반으로 큰 원", ankle: "발끝을 멀리, 다시 몸쪽으로", buttk: "뒤꿈치가 엉덩이에 닿게 가볍게", highk: "무릎을 배꼽 높이까지", lungetw: "앉은 채로 앞다리 쪽으로 돌려요", sidelg: "엉덩이를 뒤로, 한쪽 다리는 쭉", legsd: "기둥을 짚고 좌우로 크게", hipopen: "무릎을 들어 바깥으로 활짝", hamsw: "발끝을 들고 상체를 숙였다 일어나요", walk: "숨이 가라앉을 때까지 천천히", calfst: "뒤꿈치를 바닥에 꾹", soleus: "뒷무릎을 굽히고 뒤꿈치는 바닥에", hamst: "등을 펴고 엉덩이를 뒤로", hipflx: "한 팔을 위로, 골반을 앞으로", fig4: "발목을 무릎에 얹고 앉듯이", sidebd: "손끝을 멀리, 옆으로 길게", chestst: "두 팔을 뒤로 뻗고 가슴을 앞으로", fold: "무릎을 살짝 굽히고 상체를 아래로", breath: "코로 들이쉬고 입으로 길게 내쉬어요" });
 const CU = (k, w) => k === "walk" && w !== "c" ? "팔을 흔들며 가볍게" : CUE[k] || CUE[k.replace("_R", "")] || "";
 const WC = S.wc || (S.wc = { w: 1, wm: 5, c: 1, cm: 5, ws: 0, cs: 0 });
 const WK = { w: "준비운동", c: "마무리운동" };
 const SG = { up: "몸 데우기", mob: "관절 풀기", act: "근육 깨우기", pot: "속도 올리기", low: "숨 가라앉히기", str: "근육 늘리기", br: "깊은 호흡" };
+if (typeof MOVES !== "undefined" && MOVES.run) MOVES.run.n = "제자리 달리기";
+Object.assign(CUE, { run: "제자리에서 발을 낮게, 가볍게", calf: CUE.calf || "뒤꿈치를 높이 들었다 천천히", armdrv: CUE.armdrv || "팔꿈치를 접고 뒤로 당겨요" });
+const W7 = { w5: "mob ankle 15,hipcir 30,hipopen 15|up run 30,squat 40|act legswing 15,lungetw 15,calf 25|pot buttk 25,highk 30", w10: "mob ankle 20,hipcir 35,twist 35,armsw 40,hipopen 20|up run 40,squat 40,sidelg 30|act legswing 20,legsd 20,lungetw 20,calf 30,toe 20|pot run 40,buttk 30,highk 30,run 30", w15: "mob ankle 20,hipcir 35,twist 35,armsw 35,openarm 35,hipopen 20,hamsw 30|up run 60,squat 50,sidelg 50|act legswing 20,legsd 20,lungetw 25,sideleg 20,calf 40,toe 20,calfb 30|pot run 45,buttk 35,highk 35,armdrv 25,run 60", f5: "mob ankle 15,hipcir 30|up run 30,squat 40|act legswing 15,lungetw 15,calf 25|pot buttk 30,highk 30,run 25", f10: "mob ankle 20,hipcir 35,hipopen 20|up run 40,squat 40,sidelg 30|act legswing 20,legsd 20,lungetw 20,calf 30,toe 20|pot run 45,buttk 35,highk 35,armdrv 20,highk 30,run 40", f15: "mob ankle 20,hipcir 35,twist 35,armsw 35,hipopen 20,hamsw 30|up run 60,squat 50,sidelg 50|act legswing 20,legsd 20,lungetw 25,sideleg 20,calf 40,toe 20,calfb 30|pot run 45,buttk 35,highk 35,armdrv 25,buttk 15,highk 20,run 60", c5: "low calf 25,armsw 25|str calfst 28,quadst 28,hamst 28,hipflx 28|br breath 26", c10: "low calf 30,armsw 30,twist 20|str calfst 30,soleus 25,quadst 30,hamst 30,hipflx 30,fig4 30,innst 25,sidebd 20,chestst 30|br breath 50", c15: "low calf 40,armsw 30,twist 30|str calfst 30,soleus 25,quadst 30,hamst 30,hipflx 30,fig4 30,innst 25,sidebd 20,chestst 30,fold 30,calfst 30,hamst 30,hipflx 30,fig4 30|br breath 60" };
+const endh = () => {
+  const o = QU.log.at(-1), s = o && o.k === "run" && Run.sg && Run.sg.at(-1);
+  return !!s && !/^[ewxl]$/.test(s.c) && !/^(편하게|조깅|천천히|걷기|휴식)/.test(s.n || "");
+};
+const E7 = { lungetw: ["squat", 2], sidelg: ["armdrv", 2], calfb: ["calf", 1] }, w7q = (k) => {
+  const o = [], ez = k[0] !== "c" && typeof sdn === "function" && sdn() < 4;
+  for (const g of (ez ? W7[k].replace(/(lungetw|sidelg|calfb) (\d+)/g, (_, x, s) => `${E7[x][0]} ${s * (MOVES[x].side ? 2 : 1)}`) : W7[k]).split("|")) {
+    const i = g.indexOf(" "), n = g.slice(0, i);
+    for (const e of g.slice(i + 1).split(",")) {
+      const [id, s] = e.split(" ");
+      if (!mvk(id)) return null;
+      o.push({ k: id, s: +s, g: n });
+      if (MOVES[id].side) o.push({ k: id + "_R", s: +s, g: n });
+    }
+  }
+  return o;
+};
 const WP = { up: ["walk", "march", "armdrv"], mob: ["ankle", "hipcir", "legswing", "twist", "hipopen", "hamsw", "armsw", "openarm", "goodm", "toe"], act: ["squat", "lungetw", "calf", "sidelg", "sideleg", "lunge", "bandw", "calfb"], pot: ["buttk", "highk", "armdrv"], str: ["calfst", "quadst", "hamst", "hipflx", "fig4", "soleus", "sidebd", "chestst", "fold"], soft: ["goodm", "legswing", "calf", "twist"] };
 const wpc = (k) => (mvk(k) || [""])[0];
 function wseq(k, min, fast, seed = 0) {
+  if (!document.querySelector("#app.wide")) {
+    const z = W7[(k === "w" && fast ? "f" : k) + min], q = z && w7q((k === "w" && fast ? "f" : k) + min);
+    if (q) {
+      if (k === "c" && endh()) {
+        const j = q.findIndex((x) => x.k === "armsw");
+        if (j > 0) {
+          const [z2] = q.splice(j, 1);
+          q.unshift({ ...z2, k: "run", ez: 1 });
+        }
+      }
+      return q;
+    }
+  }
   const tot = min * 60, o = [], put = (id, s, g) => {
     const M = MOVES[id], p = o.at(-1);
     if (p && wpc(p.k) === wpc(id)) {
@@ -66,7 +99,7 @@ function wseq(k, min, fast, seed = 0) {
 const wuniq = (q) => {
   const z = /* @__PURE__ */ new Set();
   return q.filter((x) => !/_R$/.test(x.k) && !z.has(x.k) && z.add(x.k));
-}, wrows = (q) => q.filter((x) => !/_R$/.test(x.k)), wfast = (n) => n && n !== "자유 달리기" ? ["f", "h", "t"].includes(lib(n).g) : false;
+}, wrows = (q) => q.filter((x) => !/_R$/.test(x.k)), wfast = (n) => n && n !== "자유 러닝" ? ["f", "h", "t"].includes(lib(n).g) : false;
 const wstrip = (q, h = 74) => `<div class="hs" style="gap:8px;margin:0 -20px;padding:0 20px">${wuniq(q).map((x) => `<span style="width:${h * 0.86}px;height:${h}px;flex:none;background:var(--sf);border-radius:min(16px,var(--r));overflow:hidden">${m3(x.k, "", { pad: 1.12 })}</span>`).join("")}</div>`;
 function wrow(k, name) {
   return `<div style="padding:12px 0;border-top:1px solid var(--line)">${wmini(k)}</div>`;
@@ -138,11 +171,12 @@ const _cs = closeSheet;
 const QU = { on: 0, log: [], c: 0, ask: null, fr: 0 };
 const qrun = (u) => {
   const x = Plan.find(u)[2];
-  x.k === "str" ? go("player", { id: x.id, m: x.m, mv: x.mv, rd: x.rd, u }, { full: 1, up: 1 }) : _bg({ n: x.id, m: x.m, u });
+  x.k === "str" ? go("player", { id: x.id, m: x.m, mv: x.mv, rd: x.rd, u, cl: QU.c, at: x.at && x.at.id === x.id ? x.at.i : 0 }, { full: 1, up: 1 }) : _bg({ n: x.id, m: x.m, u });
 };
 function qgo() {
   const x = lft()[0], sm = qsm();
   if (!x) return;
+  if (x.k === "run" && Run.lq && Run.lq(qgo)) return;
   closeSheet();
   toff();
   WS.on = false;
@@ -152,6 +186,7 @@ function qgo() {
 }
 A.goit = (u) => {
   const f = Plan.find(u);
+  if (f[2].k !== "str" && Run.lq && Run.lq(() => A.goit(u))) return;
   if (f[2].jm != null) {
     closeSheet();
     toff();
@@ -164,7 +199,7 @@ A.goit = (u) => {
   Plan.save();
   qgo();
 };
-const _bg = Run.begin.bind(Run);
+const _b0 = Run.begin.bind(Run), _bg = (o) => _b0(Run.lx ? Run.lx(o) : o);
 Run.begin = (o) => {
   closeSheet();
   toff();
@@ -220,6 +255,8 @@ A.pagn = () => {
   go("player", r.p, { full: 1, up: 1 });
 };
 A.qgo = () => {
+  const z = Plan.find(qlft()[0].u);
+  if (z && z[2].k !== "str" && Run.lq && Run.lq(A.qgo, 1)) return;
   stack.pop();
   qrun(qlft()[0].u);
 };
@@ -247,8 +284,14 @@ const wend = () => {
 };
 A.rend = () => {
   const o = Run.o, e = Run.e, cut = e < 60, n = o.n === FREE_ ? FREE_ : o.n;
+  if (cut && H222.sw && !document.querySelector("#app.wide")) bak9(H222.sw);
+  H222.sw = null;
   if (!cut) {
-    const z = dlog("run", n, Math.max(1, Math.round(e / 60)), o.u);
+    const n7 = document.querySelector("#app.wide") ? 0 : nm7(o), pl = o.u && Plan.find(o.u), z = dlog("run", n, Math.max(1, Math.round(e / 60)), o.u);
+    if (n7 && (!z.src || z.src === "one")) {
+      z.n = z.nn = n7.n;
+      if (n === FREE_) z.fr = 1;
+    }
     z.dk = +Run.km.toFixed(2);
     Plan.save();
     Run.lu = z.u;
@@ -258,40 +301,64 @@ A.rend = () => {
   Run.quiet();
   closeSheet();
   stack.pop();
-  qstep({ k: "run", u: cut ? "" : Run.lu, id: n, n: n === FREE_ && o.g ? o.g[0] + " 달리기" : n, m: Math.round(e / 60), km: Run.km, cut: cut || e <= 120 && !QU.on });
+  qstep({ k: "run", u: cut ? "" : Run.lu, id: n, n: document.querySelector("#app.wide") ? n === FREE_ && o.g ? o.g[0] + " 달리기" : n : nm7(o).n, m: Math.round(e / 60), km: Run.km, cut: cut || e <= 120 && !QU.on });
 };
-const slog = (id, m, u, e) => {
+const slog = (id, m, u, e, at) => {
   const y = tfind("str", id);
   let f = u && Plan.find(u);
   if (!f || f[2].done) f = y && Plan.find(y.u);
-  if (f && !f[2].done && e < f[2].m * 30) {
-    const x = Plan.mk("str", id, f[2].m);
+  const p = f && !f[2].done && f[2], o = p && tdl().find((x) => x.pf === p.u && x.done), s = e + (o ? o.ss || 0 : 0), T = Math.max(1, Math.round(s / 60)), put = (x) => {
+    x.did = T;
+    x.ss = s;
+    if (s < 60) x.sc = Math.round(s);
+    else delete x.sc;
+  };
+  if (p && (at || e < p.m * 30)) {
+    const x = o || Plan.mk("str", id, p.m);
     x.done = 1;
-    x.did = m;
-    (Plan.d[TODAY] = tdl()).push(x);
+    x.pf = p.u;
+    if (p.nn) x.n = x.nn = p.nn;
+    put(x);
+    if (!o) (Plan.d[TODAY] = tdl()).push(x);
+    if (at) {
+      p.m0 = p.at && p.at.id === p.id && p.m0 || p.m;
+      p.at = { id: p.id, i: at };
+      p.m = Math.max(1, p.m0 - T);
+      if (p.src === "p9") p.hd = 1;
+    }
     dsrt(TODAY);
-    if (e < 60) x.sc = Math.round(e);
     Plan.save();
-    return { z: x, left: f[2].u };
+    return { z: x, left: p.u };
   }
   const z = dlog("str", id, m, u);
-  if (e < 60) z.sc = Math.round(e);
-  else delete z.sc;
+  if (o) Plan.d[TODAY] = Plan.d[TODAY].filter((x) => x !== o);
+  if (z.at && z.at.id === z.id) z.m = z.m0 || z.m;
+  delete z.at;
+  delete z.m0;
+  put(z);
   Plan.save();
   return { z };
 };
-const pdone = () => {
+const plat = () => {
+  const S_ = PL.st, s = S_[PL.i];
+  if (!s) return 0;
+  let i = s.t === "rest" ? PL.i : PL.el() >= s.s / 2 ? PL.i + 1 : PL.i - 1;
+  i = Math.max(0, i);
+  return S_.slice(i).reduce((a2, z) => a2 + z.s, 0) < 60 ? 0 : i;
+};
+const pdone = (at) => {
   const e = PL.sec, c = PL.dm.size, cut = !c, m = Math.max(1, Math.round(e / 60)), id = cur().p.id;
   let lu = "", pu = "";
   if (PL.snd && c) Snd.play("g_done");
   QU.re = { p: cur().p, on: QU.on };
   if (id && !cut) {
-    const { z, left } = slog(id, m, PL.u, e);
+    const { z, left } = slog(id, m, PL.u, e, at);
     lu = z.u;
     pu = left || "";
     qas("str", m, z.src === "p" || PL.u || left);
   }
   if (!QU.on) Object.assign(QU, { log: [], c: PL.cl });
+  if (at && e < 120) QU.c = 0;
   PL.key = null;
   stack.pop();
   qstep({ k: "str", u: lu, pu, id, n: id ? SET(id).n : "", m, c, s: Math.round(e), cut });
@@ -300,8 +367,9 @@ A.plst = () => {
   closeSheet();
   Snd.stop();
   if (!PL.wc && PL.st[PL.i]) {
+    const at = plat();
     pltk();
-    if (PL.dm.size) return pdone();
+    if (PL.dm.size) return pdone(at);
   }
   if (PL.wc) {
     pltk();
@@ -317,12 +385,12 @@ A.plst = () => {
   wcback();
   paint("up");
 };
-const qtx = (o) => o.k === "run" ? `${o.km.toFixed(2)}km, ${o.m}분` : `${o.s < 60 ? o.s + "초" : o.m + "분"}, ${o.c}가지`;
+const qtx = (o) => o.k === "run" ? `${o.km.toFixed(2)}km, ${o.m}분` : `${o.s < 60 ? o.s + "초" : o.m + "분"}, 동작 ${o.c}개`;
 R.qnext = () => {
   const o = QU.log.at(-1), L = qlft(), x = L[0];
-  return `<div class="top sub"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button></div><div class="p" style="padding-top:4px"><div class="qok"><span>${ic("check", 18)}</span><b class="el">${o.n}</b><small>${qtx(o)}</small></div></div><div class="qst">${m3(x.k === "str" ? hreel(x)[0] : "run", "", { live: 1 })}</div><div class="p" style="text-align:center"><b class="mut">다음은</b><h1 class="d d34" style="margin-top:2px">${x.n}</h1><p class="b mut" style="margin-top:6px">${hm(x.m)}, ${x.k === "str" ? hsub2(x) : phr(lib(x.id))}</p>${L[1] ? `<p class="s14 b mut" style="margin-top:10px">그다음 ${L[1].n} ${hm(L[1].m)}</p>` : ""}</div><div class="fix"><button class="btn gh" ${a("qstop")}>끝내기</button><button class="btn go" ${a("qgo")}>${ic("play", 22, 1)}계속</button></div>`;
+  return `<div class="top sub"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button></div><div class="p" style="padding-top:4px"><div class="qok"><span>${ic("check", 18)}</span><b class="el">${o.n}</b><small>${qtx(o)}</small></div></div><div class="qst">${m3(x.k === "str" ? hreel(x)[0] : "run", "", { live: 1 })}</div><div class="p" style="text-align:center"><b class="mut">다음은</b><h1 class="d d34" style="margin-top:2px">${x.n}</h1><p class="b mut" style="margin-top:6px">${hm(x.m)}, ${x.k === "str" ? hsub2(x) : phr(lib(x.id))}</p>${L[1] ? `<p class="s14 b mut" style="margin-top:10px">그다음 ${L[1].n} ${hm(L[1].m)}</p>` : ""}</div><div class="fix"><button class="btn gh" ${a("qstop")}>종료</button><button class="btn go" ${a("qgo")}>${ic("play", 22, 1)}계속</button></div>`;
 };
 R.qdone = ({ L }) => {
   const l = lft(), r = L.some((o) => o.k === "run");
-  return `<div class="top sub"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button></div><div class="qst" style="height:28vh">${m3("stand", "", { live: 1 })}</div><div class="p"><h1 class="d d34" style="text-align:center">${l.length ? "여기까지 잘했어요" : "완료"}</h1><div style="margin-top:16px">${L.map((o) => `<div class="hln" style="margin-top:8px"><span class="hli">${dpic({ k: o.k, id: o.id, m: Math.max(o.k === "run" ? lib(o.id).a : 5, o.m) }, 52)}</span><span class="f1"><b class="el" style="display:block">${o.n}</b><span class="s14 mut">${qtx(o)}</span></span><span class="hok">${ic("check", 20)}</span></div>`).join("")}</div>${l.length ? `<p class="s14 b mut" style="margin-top:12px;text-align:center">${l[0].n}${l.length > 1 ? ` 말고도 ${l.length - 1}개` : ""}, 오늘 할 것에 남아 있어요</p>` : ""}${qask()}${feels()}</div><div style="height:100px"></div><div class="fix">${r ? `<button class="btn gh" ${a("torec")}>피드에 올리기</button>` : ""}<button class="btn" ${a("rsv")}>저장</button></div>`;
+  return `<div class="top sub"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button></div><div class="qst qd9" style="height:28vh">${m3("stand", "", { live: 1 })}</div><div class="p"><h1 class="d d34" style="text-align:center">${l.length ? "여기까지 잘했어요" : "완료"}</h1><div style="margin-top:16px">${L.map((o) => `<div class="hln" style="margin-top:8px"><span class="hli">${dpic({ k: o.k, id: o.id, m: Math.max(o.k === "run" ? lib(o.id).a : 5, o.m) }, 52)}</span><span class="f1"><b class="el qdn7" data-g="${o.k !== "run" ? "s" : ((f) => f ? T9.g9(f[2]) : "")(o.u && Plan.find(o.u))}" style="display:block">${o.n}</b><span class="s14 mut">${qtx(o)}</span></span><span class="hok">${ic("check", 20)}</span></div>`).join("")}</div>${l.length ? `<p class="s14 b mut" style="margin-top:12px;text-align:center">${l[0].n}${l.length > 1 ? ` 말고도 ${l.length - 1}개` : ""}, 오늘 할 것에 남아 있어요</p>` : ""}${qask()}${feels()}</div><div style="height:100px"></div><div class="fix">${r ? `<button class="btn gh" ${a("torec")}>피드에 게시</button>` : ""}<button class="btn" ${a("rsv")}>저장</button></div>`;
 };

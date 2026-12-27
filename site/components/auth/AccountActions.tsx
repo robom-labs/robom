@@ -7,6 +7,7 @@ import { A, Button, Card } from "@/components/ui";
 import { Button as DsButton } from "@/components/ui/ds";
 import { getAuthBackend, providerInfo, requestDeletion } from "@/lib/auth";
 import { forgetThisBrowser, signOut, useSession } from "@/lib/auth/session";
+import { useLeaveAsk } from "./LeaveAsk";
 import { PREMIUM_VISIBLE, mailto } from "@/lib/site";
 import { useMemberView } from "./member";
 
@@ -15,7 +16,7 @@ export function AccountActions() {
   const session = useSession();
   const [busy, setBusy] = useState<"local" | "global" | "delete" | null>(null);
   const [confirm, setConfirm] = useState<"global" | "delete" | null>(null);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(false), leave = useLeaveAsk();
   const [failed, setFailed] = useState(false);
 
   if (done) {
@@ -51,16 +52,17 @@ export function AccountActions() {
   return (
     <Card as="section" className="mb-account" aria-labelledby="mb-acc-h">
       <h2 className="ui-card-title" id="mb-acc-h">계정</h2>
+      {leave.sheet}
       <dl className="ui-dl">
         <dt>닉네임</dt><dd>{view.data.nickname ?? "러너"}</dd>
         <dt>로그인 방법</dt><dd>{provider ? `${provider.name} 로그인` : "소셜 로그인"} · 휴대폰 앱과 같은 계정</dd>
       </dl>
       <div className="mb-acc-row">
-        <Button onClick={() => void out("local")} disabled={Boolean(busy)}>{busy === "local" ? "로그아웃 중" : "이 브라우저에서 로그아웃"}</Button>
+        <Button onClick={() => leave.ask(() => void out("local"))} disabled={Boolean(busy)}>{busy === "local" ? "로그아웃 중" : "이 브라우저에서 로그아웃"}</Button>
         {confirm === "global" ? (
           <span className="mb-confirm" role="group" aria-label="모든 기기에서 로그아웃 확인">
             <small>휴대폰 앱도 로그아웃</small>
-            <Button variant="dark" size="sm" onClick={() => void out("global")} disabled={Boolean(busy)}>모두 로그아웃</Button>
+            <Button variant="dark" size="sm" onClick={() => leave.ask(() => void out("global"))} disabled={Boolean(busy)}>모두 로그아웃</Button>
             <Button variant="quiet" size="sm" onClick={() => setConfirm(null)}>취소</Button>
           </span>
         ) : (

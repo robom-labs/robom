@@ -264,7 +264,7 @@ if (!premiumVisible) {
   for (const route of withBand) {
     const band = bandOf(pages.find((item) => item.route === route).html);
     assert.match(band, /href="\/terms\/"/, `${route} 알림 줄 → /terms/`);
-    assert.match(textOf(band), /^\d{4}년 \d{1,2}월 \d{1,2}일부터 이용약관이 바뀌어요$/, `${route} 알림 줄 글`);
+    assert.match(textOf(band), /^\d{4}년 \d{1,2}월 \d{1,2}일부터 로그인한 뒤에 볼 수 있어요$/, `${route} 알림 줄 글`);
     assert.doesNotMatch(textOf(band), /유료|30일|결제|환불|할인/, `${route} 알림 줄 금지 낱말`);
     assert.deepEqual(findForbidden(visibleParts(band)), [], `${route} 알림 줄 프리미엄 글 0`);
   }

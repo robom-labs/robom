@@ -3,7 +3,7 @@
   e.id = "tb";
   app.insertBefore(e, $("#layer"));
   const draw = () => {
-    e.innerHTML = `<button class="tbl" aria-label="동네 바꾸기, 지금 ${place()}" ${a("tbp")}>${ic("pin", 20)}<b>${place()}</b>${ic("down", 16)}</button><button class="tbf" aria-label="내 프로필" ${a("tbm")}>${fav_("me", 40, ME.n)}</button>`;
+    e.innerHTML = `<button class="tbl" aria-label="동네 바꾸기, 지금 ${window.BP294 && BP294() || place()}" ${a("tbp")}>${ic("pin", 20)}<b>${window.BP294 && BP294() || place()}</b>${ic("down", 16)}</button><button class="tbf" aria-label="내 프로필" ${a("tbm")}>${fav_("me", 40, ME.n)}</button>`;
   };
   const hid = () => NO.includes(cur().n);
   const p0 = paint;
@@ -22,7 +22,10 @@
     A.place();
   };
   A.tbm = () => {
+    const h = $("#hubx") && !document.querySelector("#app.wide");
+    if (h) GO222.kp();
     if ($("#hubx")) A.close();
     if (cur().n !== "me") go("me");
+    if (h) GO222.rt();
   };
 })();

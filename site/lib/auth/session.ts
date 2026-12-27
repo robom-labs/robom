@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from "react";
 import { getAuthBackend, type AuthUser } from "./backend";
 import { LAST_PROVIDER_KEY, NEXT_KEY, PENDING_PROVIDER_KEY, SESSION_STORAGE_KEY } from "./config";
+import { KEPT_PREFIX, OWNER_KEY, leaveTab, ownerId, setAside, settle, type Areas } from "./owner";
 import { safeNext } from "./steps";
 import type { ProviderInfo } from "./providers";
 
@@ -31,6 +32,11 @@ async function refresh() {
   if (!backend) return set({ status: "unconfigured", user: null });
   try {
     const user = await backend.getUser();
+    if (!user && frozen) startOver();
+    if (user && !(await settleOwner(user.id))) {
+      if (!window.location.search.includes("e=full") && window.location.pathname !== CALLBACK) window.location.assign?.("/login/?e=full");
+      return set({ status: "signed-out", user: null });
+    }
     set(user ? { status: "signed-in", user } : { status: "signed-out", user: null });
   } catch {
     set({ status: "signed-out", user: null });
@@ -40,6 +46,7 @@ async function refresh() {
 function start() {
   if (started || typeof window === "undefined") return;
   started = true;
+  watchOwner();
   void getAuthBackend().then((backend) => {
     backend?.onChange(() => void refresh());
     return refresh();
@@ -50,7 +57,11 @@ function start() {
       win: window as unknown as Parameters<typeof installAppHandoff>[0]["win"],
       getBackend: getAuthBackend,
       currentUserId: () => snapshot.user?.id ?? null,
-      forgetPerson: () => forgetThisBrowser(false),
+      setAside: async () => {
+        const ok = await inTurn(() => setAside(areas()));
+        if (ok) freeze(); // 이 화면이 든 앞사람 것을 다시 못 쓰게. 이어지는 refresh 가 새로 연다
+        return ok;
+      },
       refresh,
     })).catch(() => { /* 못 열어도 손님 화면 그대로 */ });
   }
@@ -114,6 +125,7 @@ const PERSON_KEYS = [
   // 쉬는 날(robom:rest:v1) · 블록 줄 맞춤 기억(robom:days-sync:v1, "robom:days:" 로는 안 잡힘). 남으면 같은 브라우저의 다음 사람이 로그인할 때
   // 앞사람의 안 보낸 쉬는 날이 새 계정으로 올라갈 수 있다(방침 8번 표 · 서버 저장을 켜기 전에 넣음).
   "robom:rest:", "robom:days-sync:",
+  "robom:owner:", // 이 기기에 둔 것이 누구 것인지(lib/auth/owner.ts)
   // 내 플랜(robom:plan:v2) · 내 몸 값(robom:me:v1 — 몸무게·나이·심박·최근 기록·수준) · 오늘 끝낸 블록(robom:today-done:v1).
   // 남으면 같은 기기의 다음 사람에게 앞사람 플랜 · 몸 값이 보인다(방침 8번 표 · tests/storage-keys-policy 가 코드의 모든 키를 본다).
   "robom:plan:", "robom:me:", "robom:today-done:", "robom:meet-find:",
@@ -125,19 +137,90 @@ const PERSON_KEYS = [
   "robom:train:taste:", "robom:level:",
   "robom:cert-draft", // ⑳ 인증 글 쓰던 것(카드 · 제목 · 이 기기에만 · 3일)
   "robom:board-draft", "robom:board-list", // 게시판 글 쓰던 것 · 목록에서 보던 자리(이 탭)
-  "robom:ui:", // 새 화면(/m/) 설정(robom:ui:v1 — 테마 · 지역 · 담은 대회 · 즐겨찾기 · 코치 목소리 등).
+  "robom:ui:", // 새 화면(/m/): 설정과 쓰다 만 글(robom:ui:v1) · 지금 하는 달리기(robom:ui:run:v1) · 이모티콘 즐겨찾기(robom:ui:stk:v1).
   "robom.me.photo", // 내 사진(동그라미, data URL · 이 기기에만). 남으면 다음 사람에게 앞사람 사진이 보인다.
   "robom.talk.", // 톡 창(robom.talk.dock.v1 — 연 방 · 자리) · 치던 글(robom.talk.drafts.v1). 남으면 다음 사람에게 앞사람 방 · 치던 글이 보인다.
 ];
 const isPersonKey = (key: string) => key === SESSION_STORAGE_KEY || PERSON_KEYS.some((prefix) => key.startsWith(prefix));
+// 아래 freeze 나 화면 쪽 막이가 쓰기를 막은 뒤에도 옮기기는 되어야 해서 처음의 쓰기를 들고 있는다.
+const rawSet = typeof Storage === "undefined" ? null : Storage.prototype.setItem;
+const area = (store: Storage): Areas["local"] => (!rawSet ? store : {
+  get length() { return store.length; },
+  key: (index) => store.key(index), getItem: (key) => store.getItem(key), removeItem: (key) => store.removeItem(key),
+  setItem: (key, value) => rawSet.call(store, key, value),
+});
+const areas = (): Areas => ({ local: area(window.localStorage), tab: area(window.sessionStorage), mine: (key) => key !== SESSION_STORAGE_KEY && key !== OWNER_KEY && isPersonKey(key) });
 
-/** 이 브라우저에서 사람에 딸린 저장을 지운다. all = 계정을 지울 때: robom 저장을 모두(지난 로그인 방법·통계 id 포함). */
+/** 여러 탭이 한꺼번에 옮기지 않게 한 줄로 세운다. */
+let queue: Promise<unknown> = Promise.resolve();
+function inTurn<T>(work: () => T): Promise<T> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  const next = queue.then(() => (locks ? locks.request(OWNER_KEY, work) as Promise<T> : work()));
+  queue = next.catch(() => null);
+  return next;
+}
+
+let full = false;
+/** 자리가 없어 앞사람 것을 옮기지 못했고, 그래서 로그인을 멈췄다. */
+export const storageFull = () => full;
+
+/** 이 기기에 둔 것을 로그인한 사람에게 맞춘다(lib/auth/owner.ts). false = 자리가 없어 로그인을 멈춤(앞사람 것은 그대로). */
+export async function settleOwner(user: string): Promise<boolean> {
+  const done = await inTurn(() => { try { return settle(areas(), user); } catch { return "same" as const; /* 저장 막힘 */ } });
+  full = done === "full";
+  if (full) {
+    // 앱이 넘긴 열쇠는 서버에서 끝내면 앱의 로그인까지 끊긴다. 이 화면에서만 치운다.
+    if (/\bRobomApp\/\d/.test(window.navigator.userAgent)) window.localStorage.removeItem(SESSION_STORAGE_KEY);
+    else try { await (await getAuthBackend())?.signOut("local"); } catch { window.localStorage.removeItem(SESSION_STORAGE_KEY); }
+    return false;
+  }
+  if (done === "changed" || frozen) startOver();
+  return true;
+}
+
+const CALLBACK = "/auth/callback/";
+/** 화면이 들고 있던 앞사람 것이 다시 저장되지 않게 막고 새로 연다(로그인하고 돌아오는 화면은 곧 다른 화면으로 가니 막기만). */
+let leaving = false;
+function startOver() {
+  if (leaving) return;
+  leaving = true;
+  freeze();
+  try { window.dispatchEvent(new Event("robom:forget")); } catch { /* 서버 */ }
+  if (window.location.pathname !== CALLBACK) window.location.reload?.();
+}
+let frozen = false;
+function freeze() {
+  if (frozen || !rawSet) return;
+  frozen = true;
+  Storage.prototype.setItem = function (key: string, value: string) {
+    if (key === SESSION_STORAGE_KEY || key === OWNER_KEY || !isPersonKey(key)) rawSet.call(this, key, value);
+  };
+}
+
+/** 다른 탭에서 주인이 바뀌거나 나갔다: 이 탭에 남은 것을 치우고 새로 연다. */
+function watchOwner() {
+  const check = () => {
+    try {
+      const mine = window.sessionStorage.getItem(OWNER_KEY);
+      if (!mine || window.localStorage.getItem(OWNER_KEY) === mine) return;
+      freeze();
+      leaveTab(areas(), null);
+      window.setTimeout(startOver, 300); // 옮기기가 끝난 뒤에
+    } catch { /* 저장 막힘 */ }
+  };
+  window.addEventListener("storage", (event) => { if (event.key === OWNER_KEY || event.key === null) check(); });
+  window.addEventListener("pageshow", (event) => { if (event.persisted) check(); });
+}
+
+/** 이 브라우저에서 사람에 딸린 저장을 지운다(따로 둔 그 사람 것도). all = 계정을 지울 때: 다른 회원의 따로 둔 것만 빼고 robom 저장을 모두(지난 로그인 방법·통계 id 포함). */
 export function forgetThisBrowser(all = false) {
   try {
+    const who = ownerId(window.localStorage.getItem(OWNER_KEY)) ?? snapshot.user?.id;
+    if (who) window.localStorage.removeItem(`${KEPT_PREFIX}${who}`);
     for (const store of [window.localStorage, window.sessionStorage]) {
       for (let index = store.length - 1; index >= 0; index -= 1) {
         const key = store.key(index);
-        if (!key) continue;
+        if (!key || key.startsWith(KEPT_PREFIX)) continue;
         if (all ? key.startsWith("robom") : isPersonKey(key) || key === NEXT_KEY || key === PENDING_PROVIDER_KEY) store.removeItem(key);
       }
     }

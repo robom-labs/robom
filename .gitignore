@@ -24,3 +24,18 @@ Thumbs.db
 # 대회 지킴이 상태·보고서는 race-watch-state 가지에만 둔다(.github/workflows/race-watch.yml)
 race-factory/reports/watch.json
 race-factory/reports/watch-state.json
+
+# 새 화면의 그림, 소리, 자료(150MB): 따로 둔 저장소에서 받는다(site/scripts/ui-media.mjs, 커밋은 site/ui/media.json)
+/site/ui/mv/
+/site/ui/mv2/
+/site/ui/still/
+/site/ui/look/
+/site/ui/face/
+/site/ui/img/
+/site/ui/snd/
+/site/ui/snd90/
+/site/ui/snd236/
+/site/ui/data/
+/site/ui/m9/*
+!/site/ui/m9/three.min.js
+!/site/ui/m9/three.LICENSE.txt

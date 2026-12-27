@@ -16,12 +16,24 @@ export const INSTALL_QR_SRC = "/install/qr/runningbom.svg";
 /** 웹 "현재 위치"(REVISION §47·§48). 12/8 피리님 결정으로 켬 — 방침·위치 약관을 같이 고쳤고, 소상공인 특례로
  *  켠 날부터 1개월 안에 위치기반서비스사업 신고(OPS I3). 끄면 동네는 직접 고르기만 남는다. */
 export const WEB_LOCATE_ENABLED = true;
+/** 웹에서 러닝할 때 브라우저 위치로 거리와 길을 잰다(좌표는 이 기기에만). 위치 약관에 알린 시행일(data/legal.ts LOC_USE_NOTICE.effective)부터 켠다. 꺼져 있으면 웹 러닝은 시간만 잰다. 앱의 러닝과는 무관. */
+export const WEB_RUN_TRACK_ON: boolean = false;
+/** 로그인 문. 켜면 로그인하지 않은 사람에게는 로그인 화면과 약관, 방침, 계정 삭제 안내만 열린다. 날짜가 되어도 저절로 켜지지 않는다: 시행일(LOGIN_NOTICE.effective)에 이 줄을 바꾸는 커밋으로 켠다. */
+export const LOGIN_GATE_ON: boolean = false;
 
 /** 새 화면(/m/) 스위치 하나. 켜면 첫 화면 여덟 곳에 온 사람이 새 화면으로 넘어간다(규칙은 lib/new-ui). 끄면 옛 화면 그대로.
  *  빌드 때 NEXT_PUBLIC_NEW_UI=on 또는 off 를 주면 그 값으로 굽는다(검수 · 시험용). 여는 날 아래 false 를 true 로 바꾼다. */
 const NEW_UI_DEFAULT: boolean = false;
 /** 새 화면의 피드. 방침에 피드 글 · 댓글 · 응원 이야기를 더하고 알린 뒤에만 켠다(옛 화면도 서버 피드는 닫혀 있음). 꺼져 있으면 피드 칸과 올리기가 안 보이고 서버에 묻지도 않는다. */
 export const NEW_UI_FEED_ON: boolean = false;
+/** 톡의 답장 · 사진 · 투표 · 위치, 정모 고치기 · 자리 알림, 친구(20261227090000). 서버에 표를 넣고, 방침 8번에 적고 알린 뒤에만 켠다. 꺼져 있으면 단추가 없고 서버에 묻지도 않는다. 켠 뒤에도 하나씩은 서버 스위치가 정한다. */
+export const NEW_UI_MORE_ON: boolean = false;
+/** 화면 오류 알림(lib/live/ui-errors.ts, 20261227093000). 방침 시행일(data/legal.ts TOGETHER_NOTICE)부터만 켠다. 꺼져 있으면 듣지도 보내지도 않는다. */
+export const UI_ERRORS_ON: boolean = false;
+/** 새 화면의 정모와 톡(휴대폰과 PC 가 같이 읽는다). 꺼져 있으면 정모는 목록과 「계획에 추가」만, 톡은 이미 들어간 방만 읽는다(쓰기는 이전 화면). 참가, 만들기, 보내기가 없다. 옛 화면(/meet/)에는 걸리지 않는다. 새 화면을 여는 날 NEW_UI_DEFAULT 와 같은 배포에서 함께 켠다. */
+export const NEW_UI_MEET_ON: boolean = false;
+/** PC 와 태블릿도 새 화면으로(휴대폰이 아닌 기기). 꺼져 있으면 PC 와 태블릿은 옛 화면 그대로이고 휴대폰만 넘어간다. 새 PC 화면이 다 되면 켠다. */
+export const NEW_UI_PC_ON: boolean = false;
 export const NEW_UI_ON: boolean = process.env.NEXT_PUBLIC_NEW_UI === "on" || (process.env.NEXT_PUBLIC_NEW_UI !== "off" && NEW_UI_DEFAULT);
 
 /**

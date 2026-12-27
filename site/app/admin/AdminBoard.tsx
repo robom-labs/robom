@@ -9,10 +9,11 @@ import { PinPicker } from "@/components/meet/PinPicker";
 import { toast } from "@/components/ui";
 import type { LiveDb } from "@/lib/live";
 import {
-  ADMIN_PLACE_CATEGORIES, MEET_FLAGS, REJECT_REASONS, REPORT_TYPE_LABEL, SANCTION_STAGES, SEVERITIES, STAGE_LABEL,
+  ADMIN_PLACE_CATEGORIES, adminSpace, listUiErrors, MEET_FLAGS, SPACE_LIMIT, REJECT_REASONS, REPORT_TYPE_LABEL, SANCTION_STAGES, SEVERITIES, STAGE_LABEL,
   approvePlaceRequest, categoryLabel, checkAdmin, coordProblem, decideAppeal, decideReport, liftSanction, listMeetFlags, listPlaceRequests, listPlanLimits,
   listReports, listSanctions, rejectPlaceRequest, setMeetFlag, setPlanLimit,
   type AdminReport, type AdminSanction, type PlaceRequestStatus, type PlanLimit, type Severity,
+  type AdminSpace,
 } from "@/lib/live/admin";
 
 const KST = 9 * 3_600_000;
@@ -79,6 +80,7 @@ function AdminBody({ db }: { db: LiveDb }) {
         <Reports db={db} onCount={(n) => setCount("report", n)} />
         <Sanctions db={db} onCount={(n) => setCount("sanction", n)} />
         <Limits db={db} />
+        <UiErrors db={db} />
       </main>
     </>
   );
@@ -95,6 +97,29 @@ function useList<T>(load: () => Promise<{ ok: true; data: T[] } | { ok: false; e
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, tick]);
   return { rows, error, reload: () => setTick((n) => n + 1) };
+}
+
+// ── 화면 오류(지난 7일 · 많은 것부터) ──
+function UiErrors({ db }: { db: LiveDb }) {
+  const { rows } = useList(() => listUiErrors(db), [db]);
+  const [space, setSpace] = useState<AdminSpace | null>(null);
+  useEffect(() => { let on = true; void adminSpace(db).then((r) => { if (on && r.ok) setSpace(r.data); }); return () => { on = false; }; }, [db]);
+  if (!rows) return null;
+  const full = (used: number, limit: number) => { const p = Math.round((used / limit) * 100); return <b>{Math.round(used / 1024 ** 2)}MB({p}%{p >= 70 ? " · 곧 참" : ""})</b>; };
+  return (
+    <section className="ad-sec" id="ad-errors" aria-labelledby="ad-errors-h">
+      <div className="ad-sh"><h2 id="ad-errors-h">화면 오류</h2><small>7일 · {rows.length}가지</small></div>
+      {space && <p className="ad-note">사진 {space.files}장 {full(space.photo, SPACE_LIMIT.photo)}, DB {full(space.db, SPACE_LIMIT.db)}</p>}
+      {rows.length === 0 ? <p className="ad-note">오류 없음</p> : (
+        <table className="ad-tbl">
+          <thead><tr><th>수</th><th>종류</th><th>자리</th><th>화면</th><th>기기</th><th>판</th></tr></thead>
+          <tbody>{rows.map((row) => (
+            <tr key={`${row.kind}${row.place}${row.screen}${row.build}${row.device}`}><td>{row.n}</td><td>{row.kind}</td><td><code>{row.place}</code></td><td>{row.screen}</td><td>{row.device}</td><td>{row.build}</td></tr>
+          ))}</tbody>
+        </table>
+      )}
+    </section>
+  );
 }
 
 // ── ① 장소 요청 ──
@@ -378,7 +403,7 @@ function Limits({ db }: { db: LiveDb }) {
           <p className="ad-note">사전 체험 = 무료 숫자 · 무제한 = null</p>
         </div>
         <div className="ad-flags">
-          {MEET_FLAGS.map((flag) => (
+          {MEET_FLAGS.filter((flag) => !flags || flag.key in flags).map((flag) => (
             <div key={flag.key} className="ad-flag">
               <span><b>{flag.title} <code>{flag.key}</code></b><small>{flag.detail}</small></span>
               <button type="button" role="switch" className="ad-sw" aria-checked={Boolean(flags?.[flag.key])} aria-label={flag.title} disabled={!flags || busy} onClick={() => void flip(flag.key)}><i />{flags?.[flag.key] ? "켜짐" : "꺼짐"}</button>

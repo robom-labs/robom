@@ -611,7 +611,7 @@
   };
   X.cpy = (id, i) => {
     const t = MS[id][+i][1];
-    (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast("복사함")).catch(() => toast("복사 못 함"));
+    (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast("복사함")).catch(() => toast("복사하지 못했어요"));
   };
   const DR = {};
   const drf = (e, id) => {
@@ -692,7 +692,7 @@
   }, 0)));
   WM.me = () => {
     const L = RL().filter((x) => S.races.includes(x.n)), Y = YR(), mx = Math.max(1, ...Y), M0 = T0.getMonth(), sub = cur().n, mi = (i, n, v, k, f) => `<button class="${sub === k ? "on" : ""}" ${f}>${ic2(i, 24)}<b class="f1">${n}</b>${v ? `<span class="el">${v}</span>` : ""}</button>`, go_ = (n) => `data-w="sub|${n}"`;
-    return `<div class="wmx"><aside class="wml" data-k="ml"><div class="wmp">${fav_("me", 84, ME.n)}<b class="d d24">${ME.n}</b><span class="mut b">${DN[PR.dist || 10]} ${PR.now ? mmss(PR.now) : "도전 중"}</span>${btn("", "", "고치기", a("prof"))}</div>${mi("medal", "기록", "", "rec", go_("rec"))}${mi("flag", "내 대회", L[0] ? "D-" + diff(L[0].d) : "", "myrace", go_("myrace"))}${mi("watch", "시계와 앱 연결", "", "conn", go_("conn"))}${mi("voice", "코치 목소리", vo().n, "coach", go_("coach"))}${mi("theme", "화면 테마", TH.find((x) => x[0] === S.th)[1], "theme", go_("theme"))}${mi("bell", "알림", "", "", a("st", "noti"))}${mi("body", "사진 모델", S.who === "m" ? "남자" : "여자", "", a("st", "who"))}${mi("shirt", "옷 브랜드", (BRD.find((b) => b[0] === (S.br || "nike")) || [])[1], "", a("st", "brd"))}${mi("doc", "도움말과 약관", "", "", a("st", "priv"))}</aside>
+    return `<div class="wmx"><aside class="wml" data-k="ml"><div class="wmp">${fav_("me", 84, ME.n)}<b class="d d24">${ME.n}</b><span class="mut b">${DN[PR.dist || 10]} ${PR.now ? mmss(PR.now) : "도전 중"}</span>${btn("", "", "고치기", a("prof"))}</div>${mi("medal", "기록", "", "rec", go_("rec"))}${mi("flag", "내 대회", L[0] ? "D-" + diff(L[0].d) : "", "myrace", go_("myrace"))}${mi("watch", "기기 연결", "", "conn", go_("conn"))}${mi("voice", "코치 목소리", vo().n, "coach", go_("coach"))}${mi("theme", "화면 테마", TH.find((x) => x[0] === S.th)[1], "theme", go_("theme"))}${mi("bell", "알림", "", "", a("st", "noti"))}${mi("body", "사진 모델", S.who === "m" ? "남자" : "여자", "", a("st", "who"))}${mi("shirt", "옷 브랜드", (BRD.find((b) => b[0] === (S.br || "nike")) || [])[1], "", a("st", "brd"))}${mi("doc", "도움말과 약관", "", "", a("st", "priv"))}</aside>
 <section class="wmm_" data-k="mm"><div class="wm1"><div class="wmk1"><b>${M0 + 1}월</b><span class="n">${Y[M0]}</span><b>km</b></div><div class="wmy" role="img" aria-label="달마다 달린 거리">${Y.map((v, i) => `<span class="${i === M0 ? "on" : ""}"><b class="n">${v}</b><i style="height:${(v / mx * 100).toFixed(0)}%"></i><small>${i + 1}월</small></span>`).join("")}</div></div>
 ${((B) => B.length ? `<h2 class="h2">최고 기록</h2><div class="wmb">${B.map(([n, v]) => `<div><b>${n}</b><span class="n">${v}</span></div>`).join("")}</div>` : "")(bestRec())}
 <h2 class="h2">달린 길</h2><div class="wmr_">${RC.map((x, i) => {

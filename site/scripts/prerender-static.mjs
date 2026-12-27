@@ -7,7 +7,8 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { raceFeedXml } from "./race-feed.mjs";
-import { newUiOn, newUiRoutes, prerenderRoutes } from "./site-routes.mjs";
+import { offPage, phoneOnly } from "./new-ui-off.mjs";
+import { newUiOn, newUiPcOn, newUiRoutes, prerenderRoutes } from "./site-routes.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const staticDir = resolve(root, "dist", "static");
@@ -76,6 +77,10 @@ await mkdir(resolve(staticDir, "races"), { recursive: true });
 await writeFile(resolve(staticDir, "races", "feed.xml"), raceFeedXml(racesData, kstToday > racesData.asOf ? kstToday : racesData.asOf));
 
 await writeFile(resolve(staticDir, ".nojekyll"), "");
+// 비상으로 새 화면을 끈 배포: /m/ 을 바로 여는 앱도 옛 화면으로.
+if (process.env.NEXT_PUBLIC_NEW_UI === "off") await writeFile(resolve(staticDir, "m", "index.html"), offPage);
+// 휴대폰만 연 배포: PC 에서 /m/ 주소를 받은 사람은 옛 화면의 같은 자리로.
+if (newUiOn && !newUiPcOn) await writeFile(resolve(staticDir, "m", "index.html"), phoneOnly(await readFile(resolve(staticDir, "m", "index.html"), "utf8")));
 // 이전 배포의 서비스워커를 확실히 걷어내기 위해, public/sw.js가 복사되지 않았더라도 자기 파괴 sw.js를 보장한다.
 const selfDestroyingSw = `// 로봄 사이트는 PWA로 동작하지 않는다. 이 서비스워커는 자기 자신을 해제하고 예전 캐시만 비운다.
 const CACHE_PREFIX = "robom-site-v";

@@ -58,6 +58,11 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci
         if: steps.ready.outputs.go == '1'
+      - name: 새 화면의 그림과 소리(정해 둔 커밋만. 비었으면 건너뜀)
+        if: steps.ready.outputs.go == '1'
+        uses: ./.github/actions/ui-media
+        with:
+          key: ${{ secrets.ROBOM_MEDIA_READ_KEY }}
       - name: 굽기(미리 보기는 로그인 값 없이, 운영은 공개 값 넣고)
         if: steps.ready.outputs.go == '1'
         env:

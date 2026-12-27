@@ -196,6 +196,8 @@ test("약관 알림 줄(#271 짝): TERMS_22_NOTICE 가 null 이면 없음 · 날
   // 두 갈래: 알리기 전(null) = 안 그림 · 알린 날이 있으면 "시행일부터 제목" 한 줄(가운뎃점 없음)(시행일 = 알린 날 + 7일).
   assert.equal(termsNoticeLine(null), null, "알리기 전에는 아무것도 안 보임");
   assert.equal(termsNoticeLine(legal.termsNotice("2026-12-20")), "2026년 12월 27일부터 이용약관이 바뀌어요");
+  // 지금 첫 화면에 거는 것: 로그인 알림. 12/21 에 시행된 약관 알림은 내려갔고, 글은 약관 화면에 그대로 남는다.
+  assert.equal(termsNoticeLine(legal.LOGIN_NOTICE), "2027년 1월 5일부터 로그인한 뒤에 볼 수 있어요");
   const now = termsNoticeLine(legal.TERMS_22_NOTICE);
   if (legal.TERMS_22_NOTICE_POSTED === null) assert.equal(now, null);
   else {
@@ -208,7 +210,7 @@ test("약관 알림 줄(#271 짝): TERMS_22_NOTICE 가 null 이면 없음 · 날
     assert.doesNotMatch(line, /유료|30일|프리미엄|사전\s*체험|곧\s*오픈|오픈하면\s*알림|결제|환불|할인|11,900|59,900|99,000|129,000/, `알림 줄 금지 낱말: ${line}`);
   }
   const band = src("components/notice/TermsNoticeBand.tsx");
-  assert.match(band, /notice = TERMS_22_NOTICE/);
+  assert.match(band, /notice = LOGIN_NOTICE/);
   assert.match(band, /if \(!line\) return null;/);
   assert.match(band, /<A className="tn-link" href="\/terms\/">/);
   const shell = src("components/shell/AppShell.tsx");

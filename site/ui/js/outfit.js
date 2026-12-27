@@ -3,7 +3,10 @@ const CWF = { sun: ["#ff7fa0", "#ffe3ea", "#ffffff", "#3a2f55", "#fff2f5", "#ff7
 const chill = (t, w) => {
   const v = (w * 3.6) ** 0.16;
   return t <= 10 && w > 1.3 ? 13.12 + 0.6215 * t - 11.37 * v + 0.3965 * v * t : t;
-}, dark = (H) => H >= 18 || H < 7;
+}, SUNT = [[7.8, 17.6], [7.4, 18.1], [6.75, 18.6], [6, 19.1], [5.4, 19.5], [5.2, 19.9], [5.4, 19.9], [5.8, 19.4], [6.25, 18.7], [6.7, 17.95], [7.2, 17.4], [7.7, 17.3]], dark = (H) => {
+  const s = SUNT[(typeof T0 !== "undefined" ? T0 : /* @__PURE__ */ new Date()).getMonth()];
+  return H + 0.5 > s[1] || H + 0.5 < s[0];
+};
 const seas = (x) => x.se || (x.t >= 22 ? "여름" : x.t <= 4 ? "겨울" : x.sp ? "봄" : "가을");
 function outfit(x) {
   const who = x.who || Stage.me || "m", fem = who === "f", f = chill(x.t, x.w), wet = x.mm > 0, sn = x.sn > 0, dk = dark(x.H), dust = dusty(x) && !wet && !sn, gale = x.w >= 8, L = [], W = [], se = seas(x), dawn = x.H >= 5 && x.H < 8;
@@ -126,7 +129,7 @@ function outfit(x) {
   const tip = [];
   if (!dk && !wet && !sn && x.t >= 20) tip.push("선크림");
   if (x.t >= 25) tip.push("물 500ml");
-  if (wet) tip.push("갈아 신을 양말");
+  if (wet) tip.push("마른 양말");
   F.nm = cn;
   const key = "o" + who + W.map((p) => p.k + p.c).join("").replace(/[#]/g, "") + (F.lamp || 0);
   Stage.FIT[key] = F;

@@ -1,0 +1,79 @@
+#app:not(.wide){--b5:56px;--b6:72px;--g1:24px;--g2:12px;--g3:8px;--g4:5px;--fd:color-mix(in srgb,var(--wi,var(--ink)) 72%,transparent);--okc:#7fe3a0;--go7:#ff1f2d}
+#app#app#app:not(.wide) .b7{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--b5);padding:0 12px;border-radius:var(--rb,28px);background:var(--cta);color:var(--oncta);font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+#app#app#app:not(.wide) .b7.gh{background:none;color:var(--wi,var(--ink));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--wi,var(--ink)) 55%,transparent)}
+#app#app#app:not(.wide) .b7:disabled{opacity:.4}
+#app#app#app:not(.wide) .fd7{color:var(--fd);font-weight:500}
+.nt7{display:flex;flex-direction:column;justify-content:center;gap:5px;text-align:left}.nt7 b{font-size:18px;line-height:22px}.nt7 small{font-size:13px;line-height:16px;font-weight:600}
+#app:not(.wide) #toast [data-un]{min-width:88px;height:48px;font-size:15px;font-weight:800;white-space:nowrap}
+#app:not(.wide) #toast>span{min-width:0;font-size:15px;line-height:20px;padding:6px 0}
+#app#app#app:not(.wide) .fn7o .f :is(b,i){color:inherit}
+#app#app#app:not(.wide) .rd7b,#app#app#app:not(.wide) .fn7x,#app#app#app:not(.wide) .fn7v,#app#app#app:not(.wide) .rd7g,#app#app#app:not(.wide) .sv7g{gap:12px}
+#app#app#app:not(.wide) .k7b:not(.gh):not(.dn25){background:var(--cta);color:var(--oncta)}
+#app#app#app#app#app:not(.wide) :is(.k7b,.k5go).dn25{background:none!important;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px}
+#app#app#app:not(.wide) .dn25 svg{color:var(--f_7fe3a0,#7fe3a0)}
+#app#app#app:not(.wide) .rd7 .fn7t.tr em{opacity:.75;font-size:max(13px,4.4cqw)}
+#app#app#app:not(.wide) .fn7e .fn7v:not(.b){padding-top:12px}#app#app#app:not(.wide) .fn7e .fn7v.b{padding-top:12px}
+.as25 h2{line-height:1.45;word-break:keep-all}
+.as2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.as2 .btn,.as2 .btn+.btn{width:100%;margin:0!important}
+#app#app#app:not(.wide) .qn25 h1{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:30px;line-height:38px;margin:0;color:var(--k,var(--ink))}
+#app#app#app:not(.wide) .qn25 section{margin-top:24px}
+#app#app#app:not(.wide) .qnm b{font:italic 700 60px/64px "Barlow Condensed","Noto Sans KR",sans-serif}
+#app#app#app:not(.wide) .qnm small{font-size:18px;font-weight:700;margin-left:4px}
+#app#app#app:not(.wide) .qns{font-size:18px;font-weight:700;line-height:28px;margin-top:16px;word-break:keep-all}
+#app#app#app:not(.wide) .qnp{font-size:16px;line-height:24px;margin-top:8px;opacity:.75}
+#app#app#app:not(.wide) .fix.qnf{display:block}
+#app#app#app:not(.wide) .qnf>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+#app#app#app:not(.wide) .qnf>div .btn{width:100%;margin:0;padding:0 8px;font-size:16px;white-space:nowrap}
+#app#app#app:not(.wide) .qnf .s2go{display:block;width:100%;height:64px;border-radius:32px;background:var(--go7,#e0162b);color:var(--f_fff,#fff)}
+#app#app#app:not(.wide) .qnf .s2go span{display:flex;align-items:center;justify-content:center;gap:8px;height:100%}
+#app#app#app:not(.wide) .qnf .s2go b{font-size:20px;font-weight:900;color:var(--f_fff,#fff)}#app#app#app:not(.wide) .qnf .s2go i{font-style:normal}
+#app#app#app:not(.wide) .zpl9{height:48px;border-radius:24px;padding:0 16px;gap:8px;flex:none}
+#app#app#app:not(.wide) .zpl9 .nt7{gap:1px}#app#app#app:not(.wide) .zpl9 .nt7 b{line-height:21px}#app#app#app:not(.wide) .zpl9 .nt7 small{line-height:16px;color:var(--ni)}
+#app#app#app:not(.wide) .zt9 .zt9c{height:48px;gap:8px;top:calc(100% + 6px)}
+#app#app#app:not(.wide) .zt9{margin-bottom:56px;width:min(92cqw,56cqh)}#app#app#app:not(.wide) .zt9.zsm{width:min(80cqw,42cqh)}
+#app#app#app:not(.wide) .zt9c .znb9{height:48px;margin:0;padding:0 14px}#app#app#app:not(.wide) .zt9c .znb9:before{inset:0;border-radius:24px}
+#app#app#app:not(.wide) .zs9 em{font-size:13px;line-height:18px;height:18px;font-weight:600;white-space:nowrap;color:var(--nis)}
+#app#app#app:not(.wide) .m-map .zs9 em{letter-spacing:-.02em}
+#app#app#app:not(.wide) .m-ring .zrg9{width:min(76cqw,50cqh)}
+#app#app#app:not(.wide) .zmw9{width:auto;min-width:56px;padding:0 14px;font-size:15px;font-weight:800}
+#app#app#app:not(.wide) .zco9 .zib9{width:60px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;color:var(--ni)}
+#app#app#app:not(.wide) .zco9 .zib9 small{font-size:13px;line-height:16px;white-space:nowrap;letter-spacing:-.03em}
+#app#app#app:not(.wide) .zn9:not(.m-map) .znm9{padding-left:16px}
+.cdr{width:100%;height:56px;display:flex;align-items:center;text-align:left}
+#aw9 span[data-a]{align-self:stretch;align-items:center;flex:1}
+#app#app#app:not(.wide) .zs9 em{font-style:normal}
+#app#app#app#app:not(.wide) .m-map .zr9.zm3{grid-template-columns:1.12fr .96fr 1.12fr}
+#app#app#app#app:not(.wide) .zm3 .zs9 .n,#app#app#app#app:not(.wide) .zm3 .zs9 .zhw{min-height:46px;display:flex;align-items:flex-end}#app#app#app#app:not(.wide) .zm3 .zs9 small{line-height:20px;height:20px}
+#app#app#app#app#app:not(.wide) .znm9 b{white-space:nowrap}
+#app#app#app#app:not(.wide) .m-map .zs9 em{letter-spacing:-.06em}
+#app#app#app#app:not(.wide) .zn9.m-col .zco9{padding:0 14px}
+#app#app:not(.wide) .c9q{display:flex;gap:8px;align-items:flex-start}#app#app:not(.wide) .c9q svg{flex:none;margin-top:4px}
+#app#app:not(.wide) .c9q q{quotes:"\201C" "\201D"}
+#app#app:not(.wide) .c9l9 .c9o:nth-child(2n+3){margin-top:16px}
+#app#app#app:not(.wide) .c9o b{font-weight:500;font-size:17px}#app#app#app:not(.wide) .c9o span{font-weight:800;color:var(--ink)}
+#app#app:not(.wide) :is(.lyb button,.lyb .was,.lys button){opacity:.8}#app#app:not(.wide) :is(.lyb .on,.lys .on){opacity:1}#app#app:not(.wide) .lyb i{opacity:.8}
+#app#app#app#app:not(.wide) .c9q{white-space:normal}#app#app#app#app:not(.wide) .c9q q{flex:1;min-width:0;white-space:normal}
+#app#app#app#app:not(.wide) .lyt{padding:calc(var(--tbh,58px) + 2px) 14px 8px 10px}
+#app#app#app:not(.wide) .pl5 .pl9s{height:40px;padding:0 12px;border-radius:20px;font-size:14px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--wi) 54.9%,transparent)}
+#app#app#app:not(.wide) .pl5 .pl9t{gap:8px}#app#app#app:not(.wide) .pl5 .pl9t:has([data-a="wm7"]){gap:6px}#app#app#app:not(.wide) .pl9t:has([data-a="wm7"]) .pl9s{padding:0 9px;font-size:14px}
+#app#app#app:not(.wide) .pl9t:has([data-a="wm7"]) #plr{width:66px}#app#app#app:not(.wide) .pl9t:has([data-a="wm7"]) #plr b{font-size:14px;letter-spacing:-.03em}
+#app#app#app:not(.wide) #plr .st25{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:none;height:6px;overflow:visible}
+#app#app#app:not(.wide) #plr .st25 u{height:6px;border-radius:3px;background:color-mix(in srgb,var(--wi) 24%,transparent)}#app#app#app:not(.wide) #plr .st25 .on{background:var(--wg)}
+.pn25{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:60px}.pn25 small{font-size:13px;line-height:16px;white-space:nowrap;letter-spacing:-.02em}
+#app#app#app#app[data-fs=big]:not(.wide) .s2go b{font-size:1.3rem!important;line-height:22px!important}#app#app#app#app[data-fs=big]:not(.wide) .s2go small{font-size:.9rem!important;line-height:17px!important}
+#app#app#app:not(.wide) .st2 .s2w{gap:12px;padding:0 2px}#app#app#app:not(.wide) .st2 .s2w button{padding:0 4px}
+#app:not(.wide) :is(.sr9,#fn7l li){cursor:pointer}
+#app#app#app:not(.wide) :is(.s-rd,.s-ph).z-kp .k7p{top:50.5cqw}#app#app#app:not(.wide) :is(.s-rd,.s-ph).z-kp .k7p .k b{font-size:15.5cqw}#app#app#app:not(.wide) :is(.s-rd,.s-ph).z-kp .k7p .k i{font-size:7cqw}
+#app#app#app:not(.wide) :is(.s-rd,.s-ph).z-kp .k7p .s b{font-size:6.4cqw}#app#app#app:not(.wide) :is(.s-rd,.s-ph).z-kp .k7p .s i{display:block;font-size:4.4cqw;line-height:1.2}
+#app#app#app#app:not(.wide) .st2 .s2w button{min-width:44px}
+#app#app#app:not(.wide) .zpl9 .nt7 b{overflow:visible}
+#app#app#app:not(.wide) :is(.fn7e) :is(.fn7s i,.fn7o i,.fn7t.tr span,.fn7t span,.fn7l){font-size:max(13px,4.6cqw)}
+#app#app#app:not(.wide) :is(.fn7e,.sv7p,.rd7v) .fn7s i{letter-spacing:-.04em}#app#app#app:not(.wide) .rd7v .fn7l{font-size:max(13px,4.6cqw)}
+#app#app#app#app[data-fs=big]:not(.wide) :is(.zco9 .zib9 small,.zs9 em,.zpl9 .nt7 small,.zhb9 small){font-size:.88rem!important}
+#app#app#app#app[data-fs=big]:not(.wide) .pn25 small{font-size:.85rem!important}
+#app#app#app#app[data-fs=big]:not(.wide) .zpl9 .nt7 b{line-height:24px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#app#app#app:not(.wide) .qn25 .p9-ok{padding-left:0;background:none}
+#app#app:not(.wide) #bar .st.hub svg{transform:translateY(-1px)}
+#app#app#app#app:not(.wide) .st2 .s2o{gap:12px;padding:0 4px}#app#app#app#app:not(.wide) .st2 .s2o button{min-width:44px}
+#app#app#app#app:not(.wide) .st2 .s2t button{min-width:40px}

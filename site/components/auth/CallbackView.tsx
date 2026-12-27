@@ -6,6 +6,7 @@ import { scrubAuthQuery } from "@/app/auth/callback/auth-query-scrubber";
 import { RobomLogo } from "@/components/brand/RobomLogo";
 import { getAuthBackend } from "@/lib/auth";
 import { browserStore, runCallback } from "@/lib/auth/callback";
+import { settleOwner, storageFull } from "@/lib/auth/session";
 import { useAuthAvailable } from "./hooks";
 
 export function CallbackView({ children }: { children: React.ReactNode }) {
@@ -16,7 +17,7 @@ export function CallbackView({ children }: { children: React.ReactNode }) {
     let live = true;
     void (async () => {
       const backend = await getAuthBackend();
-      const target = await runCallback({ backend, search: window.location.search, hash: window.location.hash, scrub: scrubAuthQuery, local: browserStore("local"), session: browserStore("session") })
+      const target = await runCallback({ backend, search: window.location.search, hash: window.location.hash, scrub: scrubAuthQuery, local: browserStore("local"), session: browserStore("session"), settle: settleOwner, full: storageFull })
         .catch(() => { scrubAuthQuery(); return "/login/?e=error"; });
       if (!live) return;
       if (target) window.location.replace(target);

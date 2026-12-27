@@ -1,0 +1,63 @@
+-- 새 톡과 정모 소식 알림 시험. 끝은 rollback.
+begin;
+create schema if not exists net;
+create temp table sent(body jsonb);
+create or replace function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds integer) returns bigint language sql as $$ insert into pg_temp.sent values (body); select 1::bigint $$;
+create function pg_temp.ok(p_cond boolean, p_name text) returns void language plpgsql as $$
+begin
+  if not coalesce(p_cond, false) then raise exception 'FAIL: %', p_name; end if;
+  raise notice 'PASS: %', p_name;
+end $$;
+create function pg_temp.u(k int) returns uuid language sql immutable as $$ select ('00000000-0000-4000-8000-00000000c00' || k)::uuid $$;
+create function pg_temp.say(k int) returns uuid language sql as $$ insert into public.chat_messages(room_id, sender_id, body) values ('c-pushtest', pg_temp.u(k), '비밀 약속 장소는 여기') returning id $$;
+create function pg_temp.waiting() returns bigint language sql as $$ select count(*) from runningbom_private.push_outbox where channel = 'app' and sent_at is null $$;
+insert into auth.users(id, email) select pg_temp.u(i), 'push' || i || '@example.invalid' from generate_series(1, 5) i;
+insert into public.chat_rooms(id, title, kind, is_official, status, owner_id, member_count, room_type) values ('c-pushtest', '망원 새벽방', 'crew', false, 'open', pg_temp.u(1), 5, 'crew');
+insert into public.chat_members(room_id, user_id, role) select 'c-pushtest', pg_temp.u(i), case when i = 1 then 'leader' else 'member' end from generate_series(1, 5) i;
+insert into runningbom_private.app_push_devices(user_id, token) select pg_temp.u(i), repeat('t', 120) || i from generate_series(2, 5) i;
+update public.chat_members set notify_mode = 'off' where room_id = 'c-pushtest' and user_id = pg_temp.u(3);
+insert into public.blocks(blocker_id, blocked_id) values (pg_temp.u(4), pg_temp.u(1));
+insert into runningbom_private.notify_prefs(user_id, talk) values (pg_temp.u(5), false);
+
+do $$ declare t text; r record; m uuid; begin
+  perform pg_temp.ok(runningbom_private.push_when('2026-12-27 22:30+09') = '2026-12-28 07:00+09' and runningbom_private.push_when('2026-12-27 03:00+09') = '2026-12-27 07:00+09' and runningbom_private.push_when('2026-12-27 12:00+09') = '2026-12-27 12:00+09', '밤에는 아침 7시로');
+  alter table public.chat_messages disable trigger user; alter table public.chat_messages enable trigger zz_push_on_talk;
+  perform pg_temp.say(1);
+  perform pg_temp.ok(pg_temp.waiting() = 0, '꺼져 있으면 안 쌓음');
+  update public.feature_flags set enabled = true where key = 'notify.app_push_enqueue';
+  m := pg_temp.say(1);
+  perform pg_temp.ok((select array_agg(user_id) from runningbom_private.push_outbox) = array[pg_temp.u(2)], '보낸 사람, 방 알림을 끈 사람, 막은 사람, 톡 알림을 끈 사람은 빼고 한 명');
+  perform pg_temp.ok((select title = '망원 새벽방' and body = '새 톡이 있어요' and url = '/m/#room=c-pushtest' from runningbom_private.push_outbox), '톡의 내용은 없음');
+  perform pg_temp.say(1); perform pg_temp.say(3);
+  perform pg_temp.ok(pg_temp.waiting() = 2 and (select count(*) = 1 from runningbom_private.push_outbox where user_id = pg_temp.u(2)), '읽기 전에는 방마다 한 번(막은 사람도 다른 사람의 말은 받음)');
+  update runningbom_private.push_outbox set send_after = now();
+  perform pg_temp.ok(not runningbom_private.push_tick(), '주소가 없으면 안 부름');
+  update runningbom_private.push_worker set url = 'https://example.test/f';
+  perform pg_temp.ok(runningbom_private.push_tick(), '보낼 것이 있으면 부름');
+  select body ->> 'capability' into t from pg_temp.sent;
+  perform pg_temp.ok(not public.push_claim(repeat('0', 64)) and public.push_claim(t) and not public.push_claim(t), '표는 맞는 것 한 번만');
+  update public.chat_members set last_read_at = clock_timestamp() + interval '1 second' where room_id = 'c-pushtest' and user_id = pg_temp.u(4);
+  select count(*) n, min(p.token) tok, min(p.id) id into r from public.push_take(10) p;
+  perform pg_temp.ok(r.n = 1 and right(r.tok, 1) = '2', '그사이 읽은 사람에게는 안 보냄');
+  perform pg_temp.ok((select count(*) = 0 from public.push_take(10)), '같은 것을 바로 또 주지 않음');
+  perform public.push_done(array[r.id]);
+  perform pg_temp.ok(pg_temp.waiting() = 0, '보낸 뒤에는 남지 않음');
+  perform pg_temp.say(3);
+  perform pg_temp.ok((select count(*) = 0 from runningbom_private.push_outbox where user_id = pg_temp.u(2) and sent_at is null), '한 시간 안에는 같은 방으로 또 안 울림');
+  update runningbom_private.push_outbox set created_at = now() - interval '2 hours';
+  update public.chat_members set last_read_at = now() - interval '1 hour' where room_id = 'c-pushtest' and user_id = pg_temp.u(2);
+  m := pg_temp.say(3);
+  update runningbom_private.push_outbox set send_after = now() where sent_at is null;
+  update public.chat_messages set status = 'REMOVED' where id = m;
+  perform pg_temp.ok((select count(*) = 0 from public.push_take(10) p where right(p.token, 1) = '2'), '지워진 말은 안 보냄');
+  update public.feature_flags set enabled = true where key = 'notify.app_push_enqueue';
+  insert into public.meet_notifications(user_id, kind, ref_id, payload) values (pg_temp.u(2), 'seat_open', 'm-1', '{"title":"망원 8K"}'), (pg_temp.u(2), 'room_opened', 'm-1', '{}');
+  perform pg_temp.ok((select count(*) = 1 and min(body) = '자리가 났어요' and min(url) = '/m/#meetup=m-1' from runningbom_private.push_outbox where topic = 'meetup_news'), '정모 소식은 정한 다섯만');
+  update runningbom_private.push_outbox set send_after = now() where sent_at is null;
+  select min(p.id) id into r from public.push_take(10) p;
+  perform public.push_done('{}', array[r.id]);
+  perform pg_temp.ok(not exists (select 1 from runningbom_private.app_push_devices where user_id = pg_temp.u(2)), '앱을 지운 기기는 뺌');
+  perform pg_temp.ok(not has_function_privilege('authenticated', 'public.push_take(integer)', 'execute') and not has_function_privilege('anon', 'public.push_claim(text)', 'execute') and has_function_privilege('service_role', 'public.push_take(integer)', 'execute'), '회원은 보낼 목록을 못 봄');
+  raise notice 'ALL PASS';
+end $$;
+rollback;

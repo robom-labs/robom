@@ -1,0 +1,26 @@
+name: 새 화면의 그림과 소리 받기
+description: site/ui/media.json 에 적힌 저장소의 그 커밋만 받아 site/ui 에 놓는다. 비어 있거나 바깥 복사본(fork)에서 온 PR 이면 아무 일도 안 한다.
+inputs:
+  key:
+    description: 그 저장소를 읽기만 하는 열쇠
+    required: false
+runs:
+  using: composite
+  steps:
+    - id: at
+      shell: bash
+      working-directory: .
+      run: node site/scripts/ui-media.mjs where >> "$GITHUB_OUTPUT"
+    - if: steps.at.outputs.ref != '' && github.event.pull_request.head.repo.fork != true
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: ${{ steps.at.outputs.repo }}
+        ref: ${{ steps.at.outputs.ref }}
+        ssh-key: ${{ inputs.key }}
+        path: .ui-media
+        # 열쇠는 받는 동안만 쓰고 그 자리에서 지운다(남기지 않음). 값은 로그에 가려진다.
+        persist-credentials: false
+    - if: steps.at.outputs.ref != '' && github.event.pull_request.head.repo.fork != true
+      shell: bash
+      working-directory: .
+      run: node site/scripts/ui-media.mjs put .ui-media && rm -rf .ui-media

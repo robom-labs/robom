@@ -177,7 +177,7 @@
       const sn = /* @__PURE__ */ new Set();
       for (let j = 0; j < i; j++) S_(j).forEach((x) => x.z.mv.forEach((k) => sn.add(k)));
       const nw = i ? [...new Set(L.flatMap((x) => x.z.mv))].filter((k) => !sn.has(k)).sort((x, y) => (y === "lunge") - (x === "lunge")) : [];
-      return `${c}<br>${MOVES[s.k].n} ${b(p && p.k === s.k && p.v !== s.v, s.v + (MOVES[s.k].hold ? "초" : "번"))} ${b(p && p.r !== s.r, s.r + "바퀴")}${nw.length ? `, <em>${nw.length > 2 ? `${MOVES[nw[0]].n} 외 ${nw.length - 1}가지` : nw.map((k) => MOVES[k].n).join(", ")} 시작</em>` : ""}`;
+      return `${c}<br>${MOVES[s.k].n} ${b(p && p.k === s.k && p.v !== s.v, s.v + (MOVES[s.k].hold ? "초" : "회"))} ${b(p && p.r !== s.r, s.r + "세트")}${nw.length ? `, <em>${nw.length > 2 ? `${MOVES[nw[0]].n} 외 ${nw.length - 1}개` : nw.map((k) => MOVES[k].n).join(", ")} 시작</em>` : ""}`;
     };
   })();
   {
@@ -259,7 +259,7 @@
   bbox = () => {
     const id = bmk(), x = SET(id), w = bwhy(), y = tfind("str", id), G = XS.g.split("+"), why_ = w || (/\.u\.first/.test(id) ? GU.first[2] : XS.g === "rn" ? GP.rn[2] : G.length > 1 ? gname(G) : GP[G[0]][2]);
     return `<div class="zrc zhc"><button class="zto" aria-label="${x.n} 자세히" ${a("go", "set", JSON.stringify({ id }))}><span class="ztg"><i>${y && y.id === id ? "오늘 계획" : "추천"}</i></span><b class="ztn">${x.n}</b></button>${faces(x.q.map((z) => z.k))}<div class="ztb"><span><b class="n">${x.m}</b>분</span>${lvt(hlv(x))}<span class="ztt"><button class="zlt ${y && y.id === id ? "on" : ""}" ${a("bput")}>${y ? y.id === id ? ic("check", 18) + "담음" : "바꾸기" : "나중에"}</button><button class="zgo" ${a("bgo")}>${ic("play", 20, 1)}시작</button></span></div>${wlp(x.m)}</div>
-<div class="zwh"><h2>동작 <span class="zc5">${x.q.length}가지, ${x.rd}바퀴</span></h2><button class="zmd" aria-label="사진 모델 바꾸기, 지금 ${S.who === "m" ? "남자" : "여자"}" ${a("st", "who")}>${ic("swap", 16)}사진 ${S.who === "m" ? "남자" : "여자"}</button></div><div class="zxl">${x.q.map((z, i) => {
+<div class="zwh"><h2>동작 <span class="zc5">${x.q.length}개, ${x.rd}세트</span></h2><button class="zmd" aria-label="사진 모델 바꾸기, 지금 ${S.who === "m" ? "남자" : "여자"}" ${a("st", "who")}>${ic("swap", 16)}사진 ${S.who === "m" ? "남자" : "여자"}</button></div><div class="zxl">${x.q.map((z, i) => {
       const o = i === BD.s;
       return `<button class="zxr ${o ? "on" : ""}" aria-expanded="${o}" ${a("bs", i)}><span class="zxp">${m3(z.k, "", { live: 1 })}</span><span class="f1"><b class="el">${MOVES[z.k].n}</b><small class="el">${MN(z.k)}</small></span><span class="nw zxn">${xval(z)}</span>${ic("down", 18)}</button>${o ? bedit(z, i) : ""}`;
     }).join("")}</div><div class="row zh2b"><button class="btn gh" ${a("badd")}>${ic("plus", 20)}추가</button><button class="btn gh" ${a("brot")}>${ic("repeat", 20)}바꾸기</button></div>`;
@@ -320,11 +320,11 @@
   }
   const wsg = (x, m) => [...WC.w ? [{ c: "w", m: WC.wm || 5, n: "준비운동" }] : [], ...segs(x.n, m), ...WC.c ? [{ c: "c", m: WC.cm || 5, n: "마무리운동" }] : []];
   R.run = (p) => {
-    const x = lib(p.n), m = p.m || x.m, sg = segs(x.n, m), w = why(x), c = col(x.g), rows = grp(sg), kz = x.km ? sg.reduce((q, s) => q + s.m * 60 / pcw(s)[0], 0) / x.km : 1, pace = (s) => mmss(pc(s.c)[0] * kz), mn = sg.reduce((q, s) => "xeltf".indexOf(s.c) > "xeltf".indexOf(q.c) ? s : q, sg[0]), lv = lvl(x, m);
+    const x = lib(p.n), m = p.m || x.m, sg = segs(x.n, m), w = why(x), c = col(x.g), rows = grp(sg), kz = x.km ? sg.reduce((q, s) => q + s.m * 60 / pcw(s)[0], 0) / x.km : 1, pace = (s) => N5.pf(pc(s.c)[0] * kz), mn = sg.reduce((q, s) => "xeltf".indexOf(s.c) > "xeltf".indexOf(q.c) ? s : q, sg[0]), lv = lvl(x, m);
     const st = (s, k) => `<div class="zsp"><i style="--c:${TC[s.c]};height:${Math.max(34, Math.min(96, 26 + s.m * 1.3)).toFixed(0)}px"></i><span class="f1"><b>${s.n}</b>${wlk(s) ? "" : `<small>1km ${pace(s)}</small>`}</span><b class="nw">${mt(s.m)}</b></div>`;
     return `<div class="zhr" style="--c:${c}"><div class="zht"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><span class="f1"></span><button class="ib" aria-label="즐겨찾기" aria-pressed="${S.favs.includes(x.n)}" ${a("fav", x.n)}>${ic("star", 24, S.favs.includes(x.n))}</button></div><div class="zhn"><h1>${x.n}</h1></div>${demo(wsg(x, m), c)}</div>
 <div class="p zfa"><div><small>${x.km ? "거리" : "시간"}</small><b>${x.km ? `<span class="n">${x.km}</span>km` : `<span class="n" id="rmv">${m < 100 ? m : hm(m)}</span><span id="rmu">${m < 100 ? "분" : ""}</span>`}</b></div><div><small>${rows.some((r) => r.rep) ? "빠른 페이스" : "페이스"}</small><b><span class="n">${pace(mn)}</span></b></div><div><small>강도</small><b class="z${lv}">${bars(lv)}${LV[lv]}</b></div></div>
-<div class="p zpk"><div class="row sb"><b>${x.km ? `<span id="rmv">${hm(m)}</span>, 1km <span id="rpk">${mmss(m * 60 / x.km)}</span>` : "시간"}</b><span id="rcm" style="color:${isr(x, m) ? "var(--ok)" : "var(--mut)"}">${x.km ? "" : `${isr(x, m) ? ic("check", 16) : ""}<b>추천 ${rtx(x)}</b>`}</span></div>${wlp()}</div>${ruler("rd", x.a, x.b, 5, x.b - x.a > 150 ? 30 : 15, rlb, x.r)}
+<div class="p zpk"><div class="row sb"><b>${x.km ? `<span id="rmv">${hm(m)}</span>, 1km <span id="rpk">${N5.pf(m * 60 / x.km)}</span>` : "시간"}</b><span id="rcm" style="color:${isr(x, m) ? "var(--ok)" : "var(--mut)"}">${x.km ? "" : `${isr(x, m) ? ic("check", 16) : ""}<b>추천 ${rtx(x)}</b>`}</span></div>${wlp()}</div>${ruler("rd", x.a, x.b, 5, x.b - x.a > 150 ? 30 : 15, rlb, x.r)}
 <div class="p"><h2 class="zh2">순서</h2><div class="zss">${wrow("w", x.n)}${rows.map((r) => r.rep ? `<div class="zrp" style="--c:${TC[r.a.c]}"><em>${r.rep}번</em>${st(r.a)}${st(r.b)}</div>` : st(r)).join("")}${wrow("c", x.n)}</div>
 <div class="zwy"><div><small>효과</small><b>${w[0]}</b></div><div><small>방법</small><b>${w[1]}</b></div>${w[4] ? `<div><small>언제</small><b>${w[4]}</b></div>` : ""}</div></div>${rcrs(x)}<div style="height:96px"></div><div class="fix">${rfix(p)}</div>`;
   };

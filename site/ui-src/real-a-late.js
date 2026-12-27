@@ -67,14 +67,17 @@ const mbox = (k, P, w, h, inner, z = 15) => {
   return `<span style="position:absolute;left:50%;top:50%;width:${W0}px;height:${h}px;transform:translate(-50%,-50%);display:block"><img src="${mimg(k)}" width="${W0}" height="${h}" alt="네이버 지도" style="max-width:none;display:block">${inner(pxy(P, k), p)}</span>`;
 };
 const mline = (Q, wd) => { const d = "M" + Q.map((q) => q.join(" ")).join("L"), s = (c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`; return `${s("#fff", wd * 1.8)}${s("#ff3d26", wd)}<circle cx="${Q[0][0]}" cy="${Q[0][1]}" r="${wd * 1.1}" fill="#fff" stroke="#ff3d26" stroke-width="${wd * 0.7}"/>`; };
+/** 휴대폰: 우리 캔버스 지도(그 밑에 네이버). 넓은 틀은 아래 그대로. */
+const mp8 = () => window.MP8 && MP8.on();
 cmap = (c, w, h, z, wd = 6) => {
+  if (mp8()) return MP8.c(c, w, h, wd);
   if (w >= 300) return mbox("crs", c.p, w, h, (Q, p) => `<svg width="${p.w}" height="${p.h}" style="position:absolute;left:0;top:0">${mline(Q, wd)}</svg>`, 16);
   // 작은 칸: 지도 없이 길 모양만.
   const b = bbox(c.p), k = Math.min((w - 40) / Math.max(1e-6, (b[3] - b[1]) / 360), (h - 40) / Math.max(1e-6, (mer(b[2]) - mer(b[0])) / (2 * Math.PI))), Q = rdp(c.p.map((q) => [+(w / 2 + (q[1] - (b[1] + b[3]) / 2) / 360 * k).toFixed(1), +(h / 2 - (mer(q[0]) - (mer(b[0]) + mer(b[2])) / 2) / (2 * Math.PI) * k).toFixed(1)]), 0.8);
   return `<span class="ral"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">${mline(Q, wd * 0.8)}</svg></span>`;
 };
 jz = (p) => { const f = (z) => PJ[z] && ((q) => q[0] > 60 && q[0] < 940 && q[1] > 60 && q[1] < 1240)(pxy([p], z)[0]); return f(14) ? 14 : f("pin") ? "pin" : (pj("pin", p, 14), "pin"); };
-jmap = (p, w, h) => mbox("jm", [p], w, h, (Q) => `<span style="position:absolute;left:${Q[0][0] - 22}px;top:${Q[0][1] - 55 + h * 0.1}px">${pinS()}</span>`, 14);
+jmap = (p, w, h) => mp8() ? MP8.j(p, w, h) : mbox("jm", [p], w, h, (Q) => `<span style="position:absolute;left:${Q[0][0] - 22}px;top:${Q[0][1] - 55 + h * 0.1}px">${pinS()}</span>`, 14);
 
 // ── 네이버 지도 끼우기: "네이버 지도" 그림 자리를 찾아 같은 자리 · 같은 배율의 지도를 깐다(움직임은 화면이 한다) ──
 const NMS = new Map(), NMX = { bad: 0 };
@@ -166,7 +169,7 @@ rst = (x) => {
   if (x.d && diff(x.d) < 0) return ["end", "끝난 대회"];
   if (e != null && e < 0) return ["end", "접수 끝"];
   if (o != null && o > 0) return ["soon", `${o}일 뒤 접수`];
-  if (e != null) return ["open", e === 0 ? "오늘 마감" : `마감 ${e}일 전`];
+  if (e != null) return ["open", e === 0 ? "오늘 마감" : document.querySelector("#app.wide") ? `마감 ${e}일 전` : e === 1 ? "내일 마감" : `${e}일 뒤 마감`];
   return ["tbd", x.tt ? "날짜 예정" : "접수 확인"];
 };
 RL = () => RACES.filter((x) => x.d && x.d >= TODAY).sort((p, q) => (p.d < q.d ? -1 : p.d > q.d ? 1 : 0));

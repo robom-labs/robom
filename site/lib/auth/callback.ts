@@ -16,6 +16,10 @@ export type CallbackDeps = {
   scrub(): void;
   local: KeyStore;
   session: KeyStore;
+  /** 이 기기에 둔 것을 이 사람에게 맞춘다. false = 자리가 없어 로그인을 멈춤(lib/auth/session settleOwner). */
+  settle?(user: string): Promise<boolean>;
+  /** 이미 그 까닭으로 멈췄는가. */
+  full?(): boolean;
 };
 
 /** 갈 곳 주소. null 이면 로그인 값이 없는 빌드라 이 화면(손님 안내)에 머문다. */
@@ -38,7 +42,8 @@ export async function runCallback(deps: CallbackDeps): Promise<string | null> {
   }
 
   const user = await deps.backend.getUser();
-  if (!user) return "/login/?e=error";
+  if (!user) return deps.full?.() ? "/login/?e=full" : "/login/?e=error";
+  if (deps.settle && !(await deps.settle(user.id))) return "/login/?e=full";
 
   const current = providerInfo(deps.session.get(PENDING_PROVIDER_KEY))?.key ?? user.provider;
   const previous = providerInfo(deps.local.get(LAST_PROVIDER_KEY))?.key ?? null;

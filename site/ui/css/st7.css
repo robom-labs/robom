@@ -1,0 +1,41 @@
+#app:not(.wide) .lk .lk0{display:block;flex:none;height:40px;pointer-events:none}
+#app:not(.wide) .lk.w5 .tx>.row{width:calc(100% + 6px);justify-content:space-between}
+#app:not(.wide) .lk.w5 .tx>.row>.s14{flex:none;width:60px;margin-left:0}
+#app:not(.wide):not(.z6):not(.z7) .fst .lk .tx{gap:8px}
+#app:not(.wide) .fst .lk .tp5{margin-top:0}
+#app:not(.wide) .sh .hx7{position:sticky;bottom:0;z-index:3;height:76px;margin:8px -20px 0;padding:0 20px;display:flex;align-items:center;gap:8px;pointer-events:none}
+#app:not(.wide) .sh .hx7.on{pointer-events:auto;background:var(--sf);box-shadow:0 -1px var(--line),0 40px var(--sf)}
+#app:not(.wide) .sh .hx7>b{flex:1;font-size:16px;font-weight:700;white-space:nowrap}
+#app:not(.wide) .sh .hx7 .hrx{display:flex;gap:8px;padding:0;margin:0}
+#app:not(.wide) .ml5:is(.fr,.fl)>*{animation-name:st7f!important}@keyframes st7f{from{opacity:.2}}
+#app:not(.wide) .p9-pl{min-width:84px;justify-content:center}
+#app:not(.wide) .lk .tp5>span{padding-left:7px;padding-right:7px;letter-spacing:-.05em}
+#app#app#app:not(.wide) :is(.k5v,.k5a,.k5km,.m5a,.p9-wp,.sg3,.yseg)>button,#app#app#app:not(.wide) :is(.ygo,.r5t,.mo5) .seg>button,#app#app#app[data-tab=train]:not(.wide) .seg>button,#app#app#app:not(.wide) .o5 .chip{font-weight:700}
+#app#app#app:not(.wide) :is(.m5y .ya9,.sp9) button b,#app#app#app:not(.wide) .cdy .yn{font-weight:700}
+#app#app:not(.wide) .nr1 .w1r{margin-bottom:6px}
+#app#app:not(.wide) .gh5m>b,#app#app:not(.wide) .gh5m>.m7b>b{font-variant-numeric:tabular-nums}
+#app#app:not(.wide) .gh5m>.m7b>small>u{margin-left:calc(10px + var(--s7u,0px))}
+#app#app:not(.wide) .sh .dy6 .w7m>.w7a:not(.o){position:absolute;right:16px;top:28px;height:48px;padding:0 4px;margin:0;z-index:2}
+#app#app:not(.wide) .s9 .sw9~p{height:24px;line-height:24px;margin:6px 0 12px;white-space:nowrap}
+#app#app:not(.wide) .s9 .sw9~.wa9~p:not(.mny){display:none}
+#app#app:not(.wide) .s9 .sw9~.ef9{margin:0;padding:0}
+#app#app:not(.wide) .mo5q button{margin:0 -12px;padding:0 12px;width:calc(100% + 24px);border-top-color:transparent}
+#app#app:not(.wide) .mo5q button:not(.on){background:linear-gradient(color-mix(in srgb,var(--wi) 16.9%,transparent),color-mix(in srgb,var(--wi) 16.9%,transparent)) 12px 0/calc(100% - 24px) 1px no-repeat;background-origin:border-box}
+#app#app#app:not(.wide) .mo5q button.on :is(em,em *){color:var(--wo)!important}
+#app#app:not(.wide) :has(>[data-a^="g7g|"])>button{flex:1 1 0;min-width:0}
+#app#app:not(.wide) .pv9.nt{height:146px}
+#app#app[data-fs=big]:not(.wide) .pv9.nt{height:161px}
+#app#app:not(.wide) .pv9.nt:not(:has(>div)){display:grid;place-items:center}
+#app#app:not(.wide) #mxhb>b{order:1}
+#app#app:not(.wide) #mxhb>svg{order:2}
+#app#app:not(.wide) .r5hd>.f1{flex:none;order:0}
+#app#app:not(.wide) .r5hd>h1{order:1}
+#app#app:not(.wide) .r5hd>.r5c{order:2;margin-left:auto}
+#app#app:not(.wide) .mk .t5l [data-a=njts] .f1{position:relative}
+#app#app:not(.wide) .mk .t5l [data-a=njts] small{position:absolute;left:0;top:100%;margin:0;white-space:nowrap}
+#app#app#app:not(.wide):not(:has(#dkp)):not(:has(#t20)) #toast{top:calc(4px + env(safe-area-inset-top))!important;bottom:auto!important;z-index:60}
+#app#app:not(.wide) .pk5c b{font-variant-numeric:tabular-nums}
+#app#app:not(.wide) .thd>b,#app#app[data-fs=big]:not(.wide) .thd>span{letter-spacing:-.035em!important}
+#app:not(.wide) #view,#app:not(.wide) #layer .sh{overflow-anchor:none}
+#app[data-fs=big]:not(.wide) .lk .tp5>span{padding-left:4px;padding-right:4px}
+#app#app:not(.wide) [data-a^="we|"]>i>.n{display:inline-block;min-width:1.4em;text-align:left}

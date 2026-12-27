@@ -106,10 +106,10 @@ export function memberPageRedirect(state: SignupState): string | null {
 }
 
 /** 로그인 화면에 붙는 ?e= 값. 화면 문구는 LoginPanel 이 정한다. 모르는 값은 "error". */
-export type LoginError = "cancelled" | "error" | "other-browser" | "storage" | "other-provider" | "deleted";
+export type LoginError = "cancelled" | "error" | "other-browser" | "storage" | "other-provider" | "deleted" | "full";
 export function loginErrorFrom(raw: string | null | undefined): LoginError | null {
   if (!raw) return null;
-  return (["cancelled", "error", "other-browser", "storage", "other-provider", "deleted"] as const).find((item) => item === raw) ?? "error";
+  return (["cancelled", "error", "other-browser", "storage", "other-provider", "deleted", "full"] as const).find((item) => item === raw) ?? "error";
 }
 
 /** 공급자·Supabase 가 돌려준 error 값을 우리 종류로 바꾼다. 값 자체는 화면·기록에 남기지 않는다. */

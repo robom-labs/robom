@@ -6,7 +6,7 @@
 // 웹(robom.kr) 화면에서 입력·저장하는 정보는 공통 처리방침(/privacy/, data/legal.ts)을 따른다. 다른 옛 앱 방침(app-privacy.tsx)과 틀은 같고 글만 따로 둔다.
 import type { Metadata } from "next";
 import { BreadcrumbLd } from "@/components/seo/JsonLd";
-import { ACCOUNT_SAVE_NOTICE, LEGAL_EMAIL, LEGAL_NUMBERS, LEGAL_OFFICER, koreanDateOf } from "@/data/legal";
+import { ACCOUNT_SAVE_NOTICE, LEGAL_EMAIL, LEGAL_NUMBERS, LEGAL_OFFICER, LOGIN_NOTICE, koreanDateOf } from "@/data/legal";
 import { PageShell } from "../../components";
 
 const { deleteMinutes, deleteMaxDays, backupDays, loginLogMonths, meetAge, signupAge } = LEGAL_NUMBERS;
@@ -29,7 +29,7 @@ export default function RobomAppPrivacy() {
           <section>
             <h2>1. 적용 범위와 서비스 목적</h2>
             <p>이 방침은 Google Play의 로봄 앱(패키지 kr.robom.runningbom, 예전 이름 러닝봄)에 적용됩니다. 지금 Play에 있는 예전 판(러닝봄 0.23.8)은 러닝 대회 일정·접수 정보, 고른 대회 알림, 신발 정보, 커뮤니티·크루 기능을 제공합니다. 대회 접수 버튼을 누르면 각 대회의 공식 접수 사이트로 이동합니다.</p>
-            <p>앱 새 판(1.0)부터 로봄 앱은 달리기 기록, 훈련 안내, 러닝 대회·코스 정보, 모임 기능을 제공합니다. 계정 없이도 달리기 기록과 대회·코스·훈련 보기를 이용할 수 있고, 모임 글쓰기·참여 등 회원 기능에만 로그인이 필요합니다.</p>
+            <p>{`앱 새 판(1.0)부터 로봄 앱은 달리기 기록, 훈련 안내, 러닝 대회·코스 정보, 모임 기능을 제공합니다. ${koreanDateOf(LOGIN_NOTICE.effective)}부터는 로그인한 뒤에 이용합니다. ${koreanDateOf(LOGIN_NOTICE.prevUntil)}까지는 계정 없이도 달리기 기록과 대회·코스·훈련 보기를 이용할 수 있습니다.`}</p>
             <p>예전 판의 앱 권한은 인터넷, 네트워크 상태, 알림, 진동, 기기 재시작 알림 받기, 생체 인증(지문), 절전 중 깨우기, 푸시 받기, 설치 경로 확인, 앱 아이콘 배지입니다. 위치·건강 권한은 없습니다.</p>
           </section>
 
@@ -50,8 +50,8 @@ export default function RobomAppPrivacy() {
           <section>
             <h2>4. 위치 정보</h2>
             <p>예전 판은 위치 권한이 없어 위치를 받지 않습니다. 아래는 앱 새 판(1.0)부터 적용합니다.</p>
-            <p>위치(정밀·대략)는 사용자가 달리기를 시작한 뒤 끝낼 때까지만, 앱을 사용하는 중에만 씁니다. 달리는 동안 화면이 꺼져도 기록이 이어지도록 알림이 떠 있는 포그라운드 서비스로 위치를 받습니다. 백그라운드 위치 권한은 요청하지 않습니다.</p>
-            <p>위치는 거리·페이스 계산과 달린 길 그림에만 씁니다. 달린 길(GPS 좌표)은 휴대폰 안에만 저장하며 로봄 서버로 보내지 않습니다. 앱 안 웹 화면은 기기 위치를 받지 않습니다.</p>
+            <p>위치(정밀·대략)는 두 경우에만, 앱을 사용하는 중에만 씁니다. 하나는 사용자가 달리기를 시작한 뒤 끝낼 때까지이고, 다른 하나는 사용자가 [현재 위치]를 눌러 가까운 동네를 찾을 때입니다. 달리는 동안 화면이 꺼져도 기록이 이어지도록 알림이 떠 있는 포그라운드 서비스로 위치를 받습니다. 백그라운드 위치 권한은 요청하지 않습니다.</p>
+            <p>달리는 동안의 위치는 거리·페이스 계산과 달린 길 그림에만 씁니다. 달린 길(GPS 좌표)은 휴대폰 안에만 저장하며 로봄 서버로 보내지 않습니다. [현재 위치]로 찾은 좌표는 앱이 앱 안 웹 화면에 넘겨 휴대폰 안에서 가까운 동네를 찾는 데만 쓰고 로봄 서버로 보내지 않습니다.</p>
           </section>
 
           <section>

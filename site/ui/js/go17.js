@@ -14,8 +14,9 @@
     const h = Math.floor(v / 60) % 24;
     return h < 1 ? "밤" : h < 5 ? "새벽" : h < 12 ? "아침" : h < 18 ? "오후" : h < 21 ? "저녁" : "밤";
   };
-  const clk = (v) => `${h12(v)}:${p2(Math.round(v) % 60)}`, say = (v, q = 1) => {
+  const clk = (v) => N5.ph() ? N5.ck(Math.floor(v / 60), Math.round(v) % 60) : `${h12(v)}:${p2(Math.round(v) % 60)}`, say = (v, q = 1) => {
     v = Math.round(v);
+    if (N5.ph()) return N5.ck(Math.floor(v / 60), v % 60);
     return `${q ? per(v) + " " : ""}${h12(v)}시${v % 60 ? " " + v % 60 + "분" : ""}`;
   };
   const KY = [[0, "0a1030", "141d4a", "39417e"], [5, "141b46", "2b3270", "4b4a86"], [6.7, "2f3a78", "4e4a86", "6e4f80"], [6.71, "b9c3ea", "f0cfc4", "fff1e6"], [7.8, "9db8e6", "f5cdb4", "fff4ea"], [9, "8fc0ec", "cbe3f7", "ffffff"], [15.6, "8fc0ec", "cbe3f7", "ffffff"], [16.9, "a9bbe2", "f7cfae", "fff4ea"], [16.91, "3d4088", "6f4f8e", "96507a"], [18.4, "131a4a", "222b63", "3f4384"], [21, "0a1030", "141d4a", "39417e"], [24, "0a1030", "141d4a", "39417e"]];
@@ -27,7 +28,7 @@
     const h = Math.floor(v / 60);
     return W.find((x) => x.h === h) || W.at(-1) || NOWX;
   };
-  const TN = { black: [["0b0c0e", 0.8], ["0b0c0e", 0.6]], neon: [["160a45", 0.84], ["0b0a26", 0.45]], poster: [["8fc6ff", 0.55], ["1c1046", 0.6]], track: [["f7dcb4", 0.62], ["4a1d12", 0.58]] };
+  const TN = { black: [["0b0c0e", 0.8], ["0b0c0e", 0.6]], poster: [["8fc6ff", 0.55, 1], ["1c1046", 0.6]] };
   function sky(v, raw) {
     const h = v / 60 % 24;
     let i = KY.findIndex((k) => k[0] > h) - 1;
@@ -36,10 +37,10 @@
     let C = [1, 2, 3].map((j) => mix(rgb(A2[j]), rgb(B[j]), t));
     const dk = lu(C[0]) < 0.2;
     if (!raw && wet(wat(v)) && !inn()) C = C.map((c, j) => mix(c, dk ? [44, 54, 78] : [166, 178, 194], dk ? 0.35 : 0.55 - j * 0.12));
-    const T = !raw && TN[S.th];
+    const T = !raw && (TN[S.th] || THT[S.th] && THT[S.th].k);
     if (T) {
-      const [z, q] = T[dk ? 1 : 0];
-      C = C.map((c, j) => mix(c, S.th === "poster" && !dk && j === 2 ? [255, 255, 255] : rgb(z), q));
+      const [z, q, w] = T[dk ? 1 : 0];
+      C = C.map((c, j) => mix(c, w && j === 2 ? [255, 255, 255] : rgb(z), q));
     }
     return C;
   }
@@ -103,7 +104,7 @@
   const lnow = () => {
     const L = lft(), N = L.filter((x) => !x.lt);
     return N.length ? N : L;
-  }, items = () => HB.c === "day" ? lnow() : HB.c === "both" ? both() : HB.c === "str" ? [{ ...hsel(), one: 1, key: "str|" + (HSX.k || "") + "|" + HSX.m }] : [{ k: "free", n: FRE.m === "f" ? FRE.f : FRE.m === "d" ? `${fdn(FRE.d)} 달리기` : FRE.m === "n" ? "자유 달리기" : "달리기", m: FRE.m === "t" ? FRE.t : FRE.m === "f" ? FRE.fm : FRE.m === "d" ? Math.round(FRE.d * (pc("e")[0] + pc("e")[1]) / 120) : 0, about: FRE.m === "d", one: 1, ...FRE.m === "f" ? { k: "run", id: FRE.f } : {} }];
+  }, items = () => HB.c === "day" ? lnow() : HB.c === "both" ? both() : HB.c === "str" ? [{ ...hsel(), one: 1, key: "str|" + (HSX.k || "") + "|" + HSX.m }] : [{ k: "free", n: FRE.m === "f" ? FRE.f : FRE.m === "d" ? `${fdn(FRE.d)} 달리기` : FRE.m === "n" ? "자유 러닝" : "달리기", m: FRE.m === "t" ? FRE.t : FRE.m === "f" ? FRE.fm : FRE.m === "d" ? Math.round(FRE.d * (pc("e")[0] + pc("e")[1]) / 120) : 0, about: FRE.m === "d", one: 1, ...FRE.m === "f" ? { k: "run", id: FRE.f } : {} }];
   const wc = (k) => {
     const sm = hsm(hsel());
     return won(k, sm) ? WC[k + "m"] : 0;
@@ -138,7 +139,7 @@
     const a2 = N0() + G.s, T = total(), b = a2 + T;
     if (empty()) return !PR.on && !dne().length && !jml().length ? ["오늘<br><b>운동</b>", "", 0] : dne().length ? ["오늘<br><b>완료</b>", "", 0] : jml().length ? [`오늘<br><b>${jnm(jml()[0])}</b>`, "", 0] : ["오늘<br><b>휴식</b>", "", 0];
     const I = inn(), w = I ? [HB.c === "free" || HB.c === "day" && lft().some((x) => x.k !== "str") ? "실내" : "실내, 맨몸", 0] : (([p, q, z]) => wsay(a2 + p, open_() ? a2 + 60 : a2 + q, open_(), z))(outs());
-    return [`${G.s ? per(a2) : "지금"} ${clk(a2)}${open_() ? "부터" : ` ~ ${clk(b)}`}<br><b>${open_() ? "자유 달리기" : (items().some((x) => x.about) ? "약 " : "") + hm(T)}</b>`, ...w];
+    return [`${G.s ? per(a2) : "지금"} ${clk(a2)}${open_() ? "부터" : ` ~ ${clk(b)}`}<br><b>${open_() ? "자유 러닝" : (items().some((x) => x.about) ? "약 " : "") + hm(T)}</b>`, ...w];
   };
   const step = (f, n) => `<span class="ystp"><button aria-label="${n} 줄이기" ${a(...f, -1)}>${ic("minus", 20)}</button><button aria-label="${n} 늘리기" ${a(...f, 1)}>${ic("plus", 20)}</button></span>`;
   function wrow(k) {
@@ -154,7 +155,7 @@
     const q = hqs(x), sw = /^x\d/.test(x.id) || x.u;
     return `<div class="yml">${q.map((z, i) => {
       const o = G.sw === i;
-      return `<div class="ymk"><span class="ymp">${m3(z.k)}</span><b>${MOVES[z.k].n}</b><span class="ymx">${z.v}${MOVES[z.k].hold ? "초" : "번"}${MOVES[z.k].side ? "씩" : ""}</span>${sw ? `<button class="${o ? "on" : ""}" aria-label="${MOVES[z.k].n} 바꾸기" aria-expanded="${o}" ${a("g17sw", i)}>바꾸기</button>` : ""}</div>${o ? `<div class="ywx3">${xlk(z.k, q.map((y) => y.k)).slice(0, 3).map((k) => `<button ${a("g17sp", i, k, x.u || "")}><span class="ymp">${m3(k)}</span><b>${MOVES[k].n}</b></button>`).join("")}</div>` : ""}`;
+      return `<div class="ymk"><span class="ymp">${m3(z.k)}</span><b>${MOVES[z.k].n}</b><span class="ymx">${z.v}${MOVES[z.k].hold ? "초" : "회"}${MOVES[z.k].side ? "씩" : ""}</span>${sw ? `<button class="${o ? "on" : ""}" aria-label="${MOVES[z.k].n} 바꾸기" aria-expanded="${o}" ${a("g17sw", i)}>바꾸기</button>` : ""}</div>${o ? `<div class="ywx3">${xlk(z.k, q.map((y) => y.k)).slice(0, 3).map((k) => `<button ${a("g17sp", i, k, x.u || "")}><span class="ymp">${m3(k)}</span><b>${MOVES[k].n}</b></button>`).join("")}</div>` : ""}`;
     }).join("")}</div>`;
   };
   A.g17hx = () => {
@@ -183,7 +184,7 @@
       } else y.mv = mv2;
       if (y.src === "p") y.hd = 1;
       dref();
-      return toast("동작 바꿈", dun(() => {
+      return toast("동작을 변경했어요", dun(() => {
         for (const q in y) delete y[q];
         Object.assign(y, o2);
       }));
@@ -193,7 +194,7 @@
     mv[i] = k;
     HSX.sw = { key: x.key, id: xstr(p.m, p.by, p.g, mv, vs) };
     hdraw();
-    toast("동작 바꿈", () => {
+    toast("동작을 변경했어요", () => {
       HSX.sw = o;
     });
   };

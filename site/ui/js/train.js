@@ -3,9 +3,40 @@ LIB.forEach((x) => {
   x.d = x.d.replace(/ · /g, ", ").replace(/·/g, ", ").replace(/ \(Long.*$/, "");
   x.g = x.p === "base" || x.p === "rec" ? "e" : x.p === "speed" ? "f" : x.p === "hill" ? "h" : /롱런|마라톤/.test(x.n) ? "l" : "t";
 });
-const PH = { "이지런": "대화하며 편하게", "회복주": "힘든 다음 날 아주 천천히", "롱런": "편한 속도로 길게", "느린 롱런": "아주 느리게 아주 오래", "걷뛰기": "4분 뛰고 1분 걷기", "쉐이크아웃 런": "대회 전날 몸 깨우기", "트레드밀 이지": "러닝머신에서 편하게", "VO2max 인터벌": "3분 빠르게, 2분 반 천천히", "1km 반복": "5km 목표 속도로 1km씩", "800m 반복": "트랙 두 바퀴씩", "400m 반복": "트랙 한 바퀴씩 빠르게", "템포런": "숨차지만 버틸 만하게", "빌드업": "갈수록 조금씩 빠르게", "프로그레션런": "편하게 시작해 빠르게", "패스트 피니시 롱런": "마지막 20분만 빠르게", "기록 측정": "5km를 힘껏", "스트라이드": "20초씩 가볍게 빠르게", "네거티브 스플릿 런": "후반을 더 빠르게", "스테디 스테이트 런": "고르게 조금 빠르게", "마라톤 페이스런": "풀코스 속도로 길게", "레이스 페이스런": "대회 속도 익히기", "노르웨이식 역치": "1km씩 숨차게", "오버언더 인터벌": "1분 빠르게, 2분 살짝", "피라미드 인터벌": "1분, 2분, 3분, 2분, 1분", "사다리 인터벌": "1분, 2분, 3분, 4분", "모나 파틀렉": "90초부터 15초까지 20분", "1600m 반복": "1.6km씩 길게 빠르게", "200m 반복": "200m씩 아주 빠르게", "언덕 롱런": "언덕길을 길게", "트레일 런": "산길을 편하게", "타바타 런": "20초 힘껏, 10초 쉬기", "30-30 인터벌": "30초 빠르게, 30초 천천히", "계단 오르기": "1분씩 힘 있게", "파틀렉": "마음껏 빠르게, 편하게", "역치런": "1시간 버틸 속도로 쭉", "야소 800": "800m와 같은 시간 쉬기", "크루즈 인터벌": "1.6km씩 숨차게", "언덕 스프린트": "가파른 길 10초 힘껏", "언덕 반복": "오르막 75초 힘 있게", "가로등 런": "가로등마다 빠르게, 편하게" };
+const PH = { "이지런": "대화하며 편하게", "회복주": "힘든 다음 날 아주 천천히", "롱런": "편한 속도로 길게", "느린 롱런": "아주 느리게 아주 오래", "걷뛰기": "4분 뛰고 1분 걷기", "쉐이크아웃 런": "대회 전날 몸 깨우기", "트레드밀 이지": "러닝머신에서 편하게", "VO2max 인터벌": "3분 빠르게, 2분 반 천천히", "1km 반복": "5km 목표 속도로 1km씩", "800m 반복": "트랙 두 바퀴씩", "400m 반복": "트랙 한 바퀴씩 빠르게", "템포런": "숨차지만 버틸 만하게", "빌드업": "갈수록 조금씩 빠르게", "프로그레션런": "편하게 시작해 빠르게", "패스트 피니시 롱런": "마지막 20분만 빠르게", "기록 측정": "5km를 힘껏", "스트라이드": "20초씩 가볍게 빠르게", "네거티브 스플릿 런": "후반을 더 빠르게", "스테디 스테이트 런": "고르게 조금 빠르게", "마라톤 페이스런": "풀코스 속도로 길게", "레이스 페이스런": "대회 페이스 익히기", "노르웨이식 역치": "1km씩 숨차게", "오버언더 인터벌": "1분 빠르게, 2분 살짝", "피라미드 인터벌": "1분, 2분, 3분, 2분, 1분", "사다리 인터벌": "1분, 2분, 3분, 4분", "모나 파틀렉": "90초부터 15초까지 20분", "1600m 반복": "1.6km씩 길게 빠르게", "200m 반복": "200m씩 아주 빠르게", "언덕 롱런": "언덕길을 길게", "트레일 런": "산길을 편하게", "타바타 런": "20초 힘껏, 10초 쉬기", "30-30 인터벌": "30초 빠르게, 30초 천천히", "계단 오르기": "1분씩 힘 있게", "파틀렉": "마음껏 빠르게, 편하게", "역치런": "1시간 버틸 속도로 쭉", "야소 800": "800m와 같은 시간 쉬기", "크루즈 인터벌": "1.6km씩 숨차게", "언덕 스프린트": "가파른 길 10초 힘껏", "언덕 반복": "오르막 75초 힘 있게", "가로등 런": "가로등마다 빠르게, 편하게" };
 const lib = (n) => LIB.find((x) => x.n === n) || LIB[0], phr = (x) => PH[x.n] || x.d.split(/[,.]/)[0];
-const kmm = (g, d, k = 1) => pc(g)[0] * d * k / 60, RX = { "이지런": { a: 20, r: [30, 60], b: 90 }, "회복주": { a: 15, r: [20, 30], b: 45 }, "쉐이크아웃 런": { a: 10, r: [15, 20], b: 30 }, "트레드밀 이지": { a: 20, r: [30, 45], b: 60 }, "울트라 걷고 달리기": { a: 180, r: [240, 300], b: 360, w: 0, c: 0, k: [6, 14], set: () => [["l", 20, "편하게 달리기"], ["x", 5, "걸으며 먹고 마시기"]] }, "걷뛰기": { a: 15, r: [20, 30], b: 120, w: 0, c: 0, k: [3, 24], set: () => [["e", 4, "달리기"], ["x", 1, "걷기"]] }, "롱런": { a: 60, r: [75, 120], b: 180, lg: 0.2 }, "느린 롱런": { a: 90, r: [100, 150], b: 240, lg: 0 }, "언덕 롱런": { a: 60, r: [75, 120], b: 150, lg: 0 }, "트레일 런": { a: 45, r: [60, 180], b: 360, lg: 0 }, "패스트 피니시 롱런": { a: 75, r: [90, 120], b: 150, fin: 20 }, "마라톤 페이스런": { a: 60, r: [75, 105], b: 120, w: 10, c: 5, mn: "풀코스 속도로" }, "템포런": { a: 30, r: [35, 50], b: 60, w: 10, c: 5, mn: "숨차게", mx: 40 }, "역치런": { a: 35, r: [40, 50], b: 55, w: 12, c: 8, mn: "1시간 버틸 속도로", mx: 30 }, "스테디 스테이트 런": { a: 35, r: [45, 60], b: 70, w: 10, c: 5, mn: "고르게 조금 빠르게", mx: 50 }, "레이스 페이스런": { a: 30, r: [40, 50], b: 60, w: 12, c: 5, mn: "대회 속도로", mx: 35 }, "빌드업": { a: 30, r: [40, 60], b: 75, up: 1 }, "프로그레션런": { a: 30, r: [45, 70], b: 90, up: 1 }, "네거티브 스플릿 런": { a: 30, r: [40, 70], b: 90, up: 1 }, "크루즈 인터벌": { a: 40, r: [45, 60], b: 70, w: 10, c: 5, k: [3, 6], set: () => [["t", kmm("t", 1.6), "1.6km 숨차게"], ["x", 1, "천천히"]] }, "노르웨이식 역치": { a: 45, r: [55, 70], b: 80, w: 10, c: 5, k: [5, 10], set: () => [["t", kmm("t", 1, 1.03), "1km 숨차게"], ["x", 1, "천천히"]] }, "오버언더 인터벌": { a: 30, r: [40, 50], b: 60, w: 10, c: 5, k: [5, 12], set: () => [["f", 1, "조금 더 빠르게"], ["t", 2, "조금 덜 빠르게"]] }, "VO2max 인터벌": { a: 35, r: [40, 50], b: 55, w: 10, c: 5, k: [3, 6], set: () => [["f", 3, "빠르게"], ["x", 2.5, "천천히"]] }, "1km 반복": { a: 40, r: [45, 60], b: 70, w: 10, c: 5, k: [3, 8], set: () => [["f", kmm("f", 1), "1km 빠르게"], ["x", 2.5, "천천히"]] }, "800m 반복": { a: 40, r: [45, 55], b: 65, w: 10, c: 5, k: [4, 8], set: () => [["f", kmm("f", 0.8), "800m 빠르게"], ["x", 2, "천천히"]] }, "400m 반복": { a: 35, r: [40, 50], b: 60, w: 10, c: 5, k: [6, 12], set: () => [["f", kmm("f", 0.4, 0.96), "400m 빠르게"], ["x", 1.5, "천천히"]] }, "200m 반복": { a: 30, r: [30, 40], b: 50, w: 10, c: 5, k: [6, 14], set: () => [["f", kmm("f", 0.2, 0.92), "200m 빠르게"], ["x", 1.25, "천천히"]] }, "1600m 반복": { a: 50, r: [55, 65], b: 75, w: 10, c: 5, k: [3, 5], set: () => [["f", kmm("f", 1.6, 1.04), "1.6km 빠르게"], ["x", 3, "천천히"]] }, "야소 800": { a: 45, r: [55, 75], b: 85, w: 10, c: 5, k: [4, 10], set: () => [["f", kmm("f", 0.8), "800m 빠르게"], ["x", kmm("f", 0.8), "같은 시간 천천히"]] }, "피라미드 인터벌": { a: 35, r: [40, 50], b: 60, w: 10, c: 5, k: [1, 2], set: () => [1, 2, 3, 2, 1].flatMap((v) => [["f", v, v + "분 빠르게"], ["x", 1.5, "천천히"]]) }, "사다리 인터벌": { a: 35, r: [40, 55], b: 60, w: 10, c: 5, k: [1, 2], set: () => [1, 2, 3, 4].flatMap((v) => [["f", v, v + "분 빠르게"], ["x", 2, "천천히"]]) }, "30-30 인터벌": { a: 25, r: [30, 40], b: 45, w: 10, c: 5, k: [10, 24], set: () => [["f", 0.5, "빠르게"], ["x", 0.5, "천천히"]] }, "타바타 런": { a: 20, r: [20, 25], b: 30, w: 8, c: 5, k: [1, 3], set: () => [...Array.from({ length: 8 }, () => [["f", 1 / 3, "힘껏"], ["x", 1 / 6, "쉬기"]]).flat(), ["x", 2.5, "천천히"]] }, "스트라이드": { a: 20, r: [30, 40], b: 60, w: 12, c: 2, k: [4, 8], set: () => [["f", 1 / 3, "가볍고 빠르게"], ["x", 1, "천천히"]] }, "기록 측정": { a: 35, r: [40, 45], b: 55, w: 12, c: 5, one: () => ["f", VD.time(5e3, myv()) / 60, "5km 힘껏"] }, "파틀렉": { a: 30, r: [35, 50], b: 60, w: 10, c: 5, k: [4, 9], set: () => [["f", 2, "마음껏 빠르게"], ["x", 2, "편하게"]] }, "모나 파틀렉": { a: 35, r: [40, 45], b: 50, w: 10, c: 5, k: [1, 1], set: () => [[1.5, 2], [1, 4], [0.5, 4], [0.25, 4]].flatMap(([v, k]) => Array.from({ length: k }, () => [["f", v, "빠르게"], ["x", v, "편하게"]]).flat()) }, "가로등 런": { a: 25, r: [30, 40], b: 50, w: 8, c: 5, k: [8, 20], set: () => [["f", 0.75, "가로등 하나 빠르게"], ["x", 0.75, "하나 편하게"]] }, "언덕 스프린트": { a: 30, r: [30, 40], b: 45, w: 12, c: 5, k: [6, 10], set: () => [["f", 1 / 6, "힘껏 오르기"], ["x", 1.75, "걸어 내려오기"]] }, "언덕 반복": { a: 35, r: [40, 50], b: 60, w: 10, c: 5, k: [5, 10], set: () => [["f", 1.25, "오르기"], ["x", 2.25, "내려오기"]] }, "계단 오르기": { a: 25, r: [30, 40], b: 45, w: 8, c: 5, k: [6, 12], set: () => [["f", 1, "오르기"], ["x", 1.5, "걸어 내려오기"]] } };
+const B5R = (d) => ({ l: ["r", d], t: ["r", d], f: ["r", d] }), B5 = { "회복주": { e: ["s", 0, 30] }, "느린 롱런": { l: ["s", -34, 0] }, "걷뛰기": { e: ["p", 0.72, 0.58] }, "10km 속도런": { t: ["r", 10] }, "하프 속도런": { t: ["r", 21] }, "마라톤 페이스런": { t: ["r", 42] }, "패스트 피니시 롱런": { t: ["r", 42] }, "풀코스 번갈아": { t: ["r", 42] }, "역치런": { t: ["p", 0.9, 0.86] }, "크루즈 인터벌": { t: ["p", 0.9, 0.86] }, "노르웨이식 역치": { t: ["p", 0.87, 0.83] }, "스테디 스테이트 런": { t: ["p", 0.82, 0.77] }, "2km 숨차게 반복": { t: ["p", 0.9, 0.86] }, "3km 숨차게 반복": { t: ["p", 0.89, 0.85] }, "3km 템포": { t: ["p", 0.9, 0.86] }, "오버언더 인터벌": { f: ["p", 0.94, 0.9], t: ["p", 0.87, 0.83] }, "번갈아 달리기": { l: ["p", 0.8, 0.75] }, "빠른 400 이어 달리기": { l: ["p", 0.82, 0.76] }, "계단식 템포": { l: ["p", 0.82, 0.78], t: ["p", 0.87, 0.83], f: ["p", 0.92, 0.88] }, "프로그레션런": { l: ["p", 0.8, 0.75], t: ["p", 0.88, 0.83] }, "네거티브 스플릿 런": { l: ["p", 0.72, 0.66], t: ["p", 0.8, 0.75] }, "기록 측정": { f: ["r", 5] }, "1km 기록 재기": { f: ["d", 1e3] }, "3km 기록 재기": { f: ["d", 3e3] }, "달리기 체력 시험": { f: ["d", 3e3] }, "5km 대회처럼": B5R(5), "10km 대회처럼": B5R(10), "하프 대회처럼": B5R(21), "풀코스 대회처럼": B5R(42) };
+for (const n of ["15km", "하프", "25km", "30km", "32km"]) B5[n + " 대회 페이스"] = { t: ["r", 42] };
+const rp5 = (d, v) => P9.tm(1e4, v) / 10 * Math.pow((P9.DM[d] || d * 1e3) / 1e4, 0.06);
+const vk5 = () => typeof T9 !== "undefined" && T9.vd9 && T9.vd9() || 0, hil5 = (t) => /오르|계단|경사|언덕|내려/.test(t || ""), vr5 = () => vk5() || (vr5.v = vr5.v || P9.v0(1e4, 3780)), b5 = (n, c, mi, t) => vk5() ? b5v(n, c, mi, t) : null, b5v = (n, c, mi, t) => {
+  const v = vr5();
+  if (c === "x" || hil5(t)) return null;
+  const q = (B5[n] || {})[c];
+  if (q && q[0] === "s") {
+    const e = P9.band(v, "e");
+    return P9.w20([q[1] < 0 ? (e[0] + e[1]) / 2 : e[1] + q[1], e[1] + q[2]]);
+  }
+  if (q && q[0] === "p") return P9.w20([P9.pc(v, q[1]), P9.pc(v, q[2])]);
+  if (q) {
+    const p = q[0] === "r" ? rp5(q[1], v) : P9.tm(q[1], v) / q[1] * 1e3;
+    return [p - 10, p + 10];
+  }
+  return P9.band(v, c === "s" ? "r" : c, T9.me9().dist, mi);
+}, pbx = (x, d, mi) => {
+  const b = x.i && x.i.v === "e0" && !wd5() && b5("회복주", "e");
+  return b ? N5.pr(b[0], b[1]) : T9.pb(x.g, d, mi);
+}, p5 = (n, c, mi, t) => {
+  const b = b5v(n, c, mi, t);
+  if (b) return (b[0] + b[1]) / 2;
+  const v = vr5();
+  return c === "x" ? (P9.pc(v, 0.58) + P9.pc(v, 0.5)) / 2 : hil5(t) ? p5(n, "e") : ((q) => (q[0] + q[1]) / 2)(P9.band(v, "e"));
+}, n5m = (v) => v < 60 ? Math.max(5, Math.round(v)) : Math.round(v / 5) * 5, wd5 = () => !!document.querySelector("#app.wide"), k5t = (n, c, d) => {
+  let m = d * p5(n, c) / 60;
+  for (let i = 0; i < 3; i++) m = d * p5(n, c, m) / 60;
+  return m;
+};
+let n5 = "";
+const kmm = (g, d, k = 1) => wd5() ? pc(g)[0] * d * k / 60 : k5t(n5, g, d), RX = { "이지런": { a: 20, r: [30, 60], b: 90 }, "회복주": { a: 15, r: [20, 30], b: 45 }, "쉐이크아웃 런": { a: 10, r: [15, 20], b: 30 }, "트레드밀 이지": { a: 20, r: [30, 45], b: 60 }, "울트라 걷고 달리기": { a: 180, r: [240, 300], b: 360, w: 0, c: 0, k: [6, 14], set: () => [["l", 20, "편하게 달리기"], ["x", 5, "걸으며 먹고 마시기"]] }, "걷뛰기": { a: 15, r: [20, 30], b: 120, w: 0, c: 0, k: [3, 24], set: () => [["e", 4, "달리기"], ["x", 1, "걷기"]] }, "롱런": { a: 60, r: [75, 120], b: 180, lg: 0.2 }, "느린 롱런": { a: 90, r: [100, 150], b: 240, lg: 0 }, "언덕 롱런": { a: 60, r: [75, 120], b: 150, lg: 0 }, "트레일 런": { a: 45, r: [60, 180], b: 360, lg: 0 }, "패스트 피니시 롱런": { a: 75, r: [90, 120], b: 150, fin: 20 }, "마라톤 페이스런": { a: 60, r: [75, 105], b: 120, w: 10, c: 5, mn: "풀코스 속도로" }, "템포런": { a: 30, r: [35, 50], b: 60, w: 10, c: 5, mn: "숨차게", mx: 40 }, "역치런": { a: 35, r: [40, 50], b: 55, w: 12, c: 8, mn: "1시간 버틸 속도로", mx: 30 }, "스테디 스테이트 런": { a: 35, r: [45, 60], b: 70, w: 10, c: 5, mn: "고르게 조금 빠르게", mx: 50 }, "레이스 페이스런": { a: 30, r: [40, 50], b: 60, w: 12, c: 5, mn: "대회 페이스로", mx: 35 }, "빌드업": { a: 30, r: [40, 60], b: 75, up: 1 }, "프로그레션런": { a: 30, r: [45, 70], b: 90, up: 1 }, "네거티브 스플릿 런": { a: 30, r: [40, 70], b: 90, up: 1 }, "크루즈 인터벌": { a: 40, r: [45, 60], b: 70, w: 10, c: 5, k: [3, 6], set: () => [["t", kmm("t", 1.6), "1.6km 숨차게"], ["x", 1, "천천히"]] }, "노르웨이식 역치": { a: 45, r: [55, 70], b: 80, w: 10, c: 5, k: [5, 10], set: () => [["t", kmm("t", 1, 1.03), "1km 숨차게"], ["x", 1, "천천히"]] }, "오버언더 인터벌": { a: 30, r: [40, 50], b: 60, w: 10, c: 5, k: [5, 12], set: () => [["f", 1, "조금 더 빠르게"], ["t", 2, "조금 덜 빠르게"]] }, "VO2max 인터벌": { a: 35, r: [40, 50], b: 55, w: 10, c: 5, k: [3, 6], set: () => [["f", 3, "빠르게"], ["x", 2.5, "천천히"]] }, "1km 반복": { a: 40, r: [45, 60], b: 70, w: 10, c: 5, k: [3, 8], set: () => [["f", kmm("f", 1), "1km 빠르게"], ["x", 2.5, "천천히"]] }, "800m 반복": { a: 40, r: [45, 55], b: 65, w: 10, c: 5, k: [4, 8], set: () => [["f", kmm("f", 0.8), "800m 빠르게"], ["x", 2, "천천히"]] }, "400m 반복": { a: 35, r: [40, 50], b: 60, w: 10, c: 5, k: [6, 12], set: () => [["f", kmm("f", 0.4, 0.96), "400m 빠르게"], ["x", 1.5, "천천히"]] }, "200m 반복": { a: 30, r: [30, 40], b: 50, w: 10, c: 5, k: [6, 14], set: () => [["f", kmm("f", 0.2, 0.92), "200m 빠르게"], ["x", 1.25, "천천히"]] }, "1600m 반복": { a: 50, r: [55, 65], b: 75, w: 10, c: 5, k: [3, 5], set: () => [["f", kmm("f", 1.6, 1.04), "1.6km 빠르게"], ["x", 3, "천천히"]] }, "야소 800": { a: 45, r: [55, 75], b: 85, w: 10, c: 5, k: [4, 10], set: () => [["f", kmm("f", 0.8), "800m 빠르게"], ["x", kmm("f", 0.8), "같은 시간 천천히"]] }, "피라미드 인터벌": { a: 35, r: [40, 50], b: 60, w: 10, c: 5, k: [1, 2], set: () => [1, 2, 3, 2, 1].flatMap((v) => [["f", v, v + "분 빠르게"], ["x", 1.5, "천천히"]]) }, "사다리 인터벌": { a: 35, r: [40, 55], b: 60, w: 10, c: 5, k: [1, 2], set: () => [1, 2, 3, 4].flatMap((v) => [["f", v, v + "분 빠르게"], ["x", 2, "천천히"]]) }, "30-30 인터벌": { a: 25, r: [30, 40], b: 45, w: 10, c: 5, k: [10, 24], set: () => [["f", 0.5, "빠르게"], ["x", 0.5, "천천히"]] }, "타바타 런": { a: 20, r: [20, 25], b: 30, w: 8, c: 5, k: [1, 3], set: () => [...Array.from({ length: 8 }, () => [["f", 1 / 3, "힘껏"], ["x", 1 / 6, "쉬기"]]).flat(), ["x", 2.5, "천천히"]] }, "스트라이드": { a: 20, r: [30, 40], b: 60, w: 12, c: 2, k: [4, 8], set: () => [["f", 1 / 3, "가볍고 빠르게"], ["x", 1, "천천히"]] }, "기록 측정": { a: 35, r: [40, 45], b: 55, w: 12, c: 5, one: () => ["f", VD.time(5e3, myv()) / 60, "5km 힘껏"] }, "파틀렉": { a: 30, r: [35, 50], b: 60, w: 10, c: 5, k: [4, 9], set: () => [["f", 2, "마음껏 빠르게"], ["x", 2, "편하게"]] }, "모나 파틀렉": { a: 35, r: [40, 45], b: 50, w: 10, c: 5, k: [1, 1], set: () => [[1.5, 2], [1, 4], [0.5, 4], [0.25, 4]].flatMap(([v, k]) => Array.from({ length: k }, () => [["f", v, "빠르게"], ["x", v, "편하게"]]).flat()) }, "가로등 런": { a: 25, r: [30, 40], b: 50, w: 8, c: 5, k: [8, 20], set: () => [["f", 0.75, "가로등 하나 빠르게"], ["x", 0.75, "하나 편하게"]] }, "언덕 스프린트": { a: 30, r: [30, 40], b: 45, w: 12, c: 5, k: [6, 10], set: () => [["f", 1 / 6, "힘껏 오르기"], ["x", 1.75, "걸어 내려오기"]] }, "언덕 반복": { a: 35, r: [40, 50], b: 60, w: 10, c: 5, k: [5, 10], set: () => [["f", 1.25, "오르기"], ["x", 2.25, "내려오기"]] }, "계단 오르기": { a: 25, r: [30, 40], b: 45, w: 8, c: 5, k: [6, 12], set: () => [["f", 1, "오르기"], ["x", 1.5, "걸어 내려오기"]] } };
 if (!LIB.some((x) => x.n === "울트라 걷고 달리기")) LIB.push({ ...LIB.find((x) => x.n === "느린 롱런"), i: "ultra", n: "울트라 걷고 달리기", p: "20분 달리고 5분 걸으며 아주 오래", m: 240 });
 LIB.forEach((x) => {
   const q = RX[x.n];
@@ -16,7 +47,162 @@ LIB.forEach((x) => {
   x.m = Math.max(q.r[0], Math.min(q.r[1], x.m));
 });
 const hmm = (v) => Math.floor(v / 60) + ":" + String(v % 60).padStart(2, "0"), hmw = (v) => v < 100 ? v : `${Math.floor(v / 60)}<b class="hu">시간</b>${v % 60 ? ` ${v % 60}<b class="hu">분</b>` : ""}`, hsh = (v) => v < 100 ? v + "분" : v % 60 ? `${Math.floor(v / 60)}시간 ${v % 60}분` : v / 60 + "시간", rtx = (x) => x.km ? "약 " + hm(x.m) : x.r[1] < 100 ? `${x.r[0]}~${x.r[1]}분` : `${x.r[0] === 60 ? "1시간" : hsh(x.r[0])}~${hsh(x.r[1])}`, rlb = (v) => v < 100 ? v : v % 60 ? "" : v / 60 + "시간", isr = (x, m) => m >= x.r[0] && m <= x.r[1];
+const L5 = (t) => {
+  const m = /(\d+(?:\.\d+)?)(km|m)(?![a-z]| 속도| 페이스)/.exec(t || "");
+  return m ? +m[1] / (m[2] === "m" ? 1e3 : 1) : 0;
+}, S5 = (n, c, m, t, r) => ({ c, m, n: t, r, b: b5(n, c, m, t), p: p5(n, c, m, t), ...hil5(t) && c !== "x" ? { k9: "h" } : {} }), K5 = (n, L) => L.map(([c, km, t]) => ({ ...S5(n, c, k5t(n, c, km), t, 1), km })), q5 = (n) => {
+  const q = RX[n] || {}, d = q.km, v = d ? Math.min(10, Math.round(d * 0.3)) : 0;
+  n5 = n;
+  if (d && /대회처럼/.test(n)) return { fix: 1, L: K5(n, [["l", d * 0.12, "차분하게 시작"], ["t", d * 0.7, "대회 페이스로"], ["f", d * 0.18, "끝까지 힘내기"]]) };
+  if (d && /걷고/.test(n)) {
+    const c = d > 20 ? "l" : "e", r = d > 20 ? 9 : 4, p = k5t(n, c, 1) * 60, o = [];
+    let z = d;
+    for (; z > 1e-6; ) {
+      const k = Math.min(z, r * 60 / p);
+      z -= k;
+      o.push({ ...S5(n, c, k * p / 60, "달리기", 1), km: k });
+      if (z < 0.1) {
+        o.at(-1).km += z;
+        o.at(-1).m += z * p / 60;
+        break;
+      }
+      const w = Math.min(z, 60 / 700);
+      z -= w;
+      o.push({ ...S5(n, "x", w * 700 / 60, "걷기", 1), km: w });
+    }
+    return { fix: 1, L: o };
+  }
+  if (d && /후반/.test(n)) return { L: K5(n, [["l", d - v, "편하게 길게"], ["t", v, v + "km 빠르게"]]) };
+  if (d && /대회 페이스/.test(n)) return { L: K5(n, [["l", d * 0.32, "편하게"], ["t", d * 0.44, "풀코스 속도로"], ["l", d * 0.24, "편하게"]]) };
+  if (d && /마다/.test(n)) {
+    const k = Math.floor(d / 5), z = +(d - k * 5).toFixed(2);
+    return { L: K5(n, [...Array.from({ length: k }, () => [["l", 4, "4km 편하게"], ["t", 1, "1km 빠르게"]]).flat(), ...z > 0.3 ? [["l", z, "편하게"]] : []]) };
+  }
+  if (d) return { L: K5(n, d > 10 ? [["l", d * 0.8, "편하게 길게"], ["l", d * 0.2, "자세 지키며 끝까지"]] : [["e", d, "편하게"]]) };
+  return null;
+}, nat5 = (n) => {
+  const q = q5(n);
+  return q && q.L ? q.L.reduce((a2, s) => a2 + s.m, 0) : 0;
+}, tid = (L) => {
+  const o = L.filter((s) => s.m > 0.02);
+  o.forEach((s) => {
+    s.m = Math.round(s.m * 1e4) / 1e4;
+  });
+  return o;
+};
+function seg5(n, m) {
+  const q = RX[n] || {}, k = q5(n);
+  if (k && k.L) {
+    const L2 = k.L, T = L2.reduce((a2, s) => a2 + s.m, 0), ez = L2.filter((s) => k.fix || /[el]/.test(s.c)), E = ez.reduce((a2, s) => a2 + s.m, 0), z = Math.max(0.3, (m - (T - E)) / E);
+    ez.forEach((s) => {
+      s.m *= z;
+      const p = s.m * 60 / s.km;
+      if (s.b) {
+        const h = (s.b[1] - s.b[0]) / 2;
+        if (Math.abs(p - (s.b[0] + s.b[1]) / 2) > (h <= 10 ? 5 : h)) s.b = [p - h, p + h];
+      }
+      s.p = p;
+    });
+    const D = m - L2.reduce((a2, s) => a2 + s.m, 0);
+    if (Math.abs(D) > 1e-3) L2.at(-1).m += D;
+    return tid(L2);
+  }
+  const F = (L2) => tid(L2.map((x) => S5(n, x[0], x[1], x[2], 1)));
+  if (n === "빌드업") {
+    const v = m / 4;
+    return (() => {
+      const w2 = vr5(), e = P9.band(w2, "e");
+      return [["편하게", e], ["조금 빠르게", w2 && [rp5(42, w2), e[0]]], ["빠르게", w2 && [rp5(21, w2), rp5(42, w2)]], ["가장 빠르게", w2 && [rp5(10, w2), rp5(21, w2)]]].map(([t, b], i) => ({ c: "eltt"[i], m: v, n: t, p: b ? (b[0] + b[1]) / 2 : 0, b: vk5() ? P9.w20(b) : null }));
+    })();
+  }
+  if (n === "프로그레션런") return F([["e", m * 0.4, "편하게"], ["l", m * 0.35, "보통"], ["t", m * 0.25, "빠르게"]]);
+  if (n === "네거티브 스플릿 런") return F([["l", m / 2, "편하게"], ["t", m / 2, "더 빠르게"]]);
+  if (q.up) return F([["e", m * 0.4, "편하게"], ["l", m * 0.35, "조금 빠르게"], ["t", m * 0.25, "빠르게"]]);
+  if (q.lg != null) {
+    const z = Math.round(m * q.lg);
+    return F(z ? [["l", m - z, "편하게 길게"], ["l", z, "자세 지키며 끝까지"]] : [["l", m, n === "느린 롱런" ? "아주 느리게 길게" : "편하게 길게"]]);
+  }
+  if (q.fin) {
+    const f = Math.min(q.fin, Math.round(m * 0.4));
+    return F([["l", m - f, "편하게 길게"], ["t", f, "풀코스 속도로"]]);
+  }
+  if (!q.set && !q.mn && !q.one && !q.mk) return F([[q.km > 20 ? "l" : "e", m, "편하게"]]);
+  const w0 = m < 45 ? 5 : 10, c0 = m < 45 ? 3 : 5;
+  let M = null;
+  if (n === "점점 빠른 5km") {
+    const v = vk5(), p = p5(n, "e");
+    M = [0, 1, 2, 3, 4].map((i) => ({ c: i < 2 ? "l" : i < 4 ? "t" : "f", km: 1, m: (p - i * 5) / 60, p: p - i * 5, n: `${i + 1}km째`, r: 1, b: v ? [p - i * 5 - 10, p - i * 5 + 10] : null }));
+  } else if (q.mn) M = [S5(n, "t", Math.max(5, Math.min(window.TL259 ? TL259.mid(n, m, q.mx || 99) : q.mx || 99, m - w0 - c0)), q.mn, 1)];
+  else if (q.one) {
+    const o = q.one(), d = L5(o[2]);
+    M = [S5(n, o[0], d ? k5t(n, o[0], d) : o[1], o[2], 1)];
+  } else if (q.set) {
+    const u = q.set(), t = u.reduce((a2, x) => a2 + x[1], 0), k_ = n === "걷뛰기" || n === "울트라 걷고 달리기", k1 = k_ ? 999 : window.TL259 ? TL259.rep(n, m, t, q.k[1]) : q.k[1], r = Math.max(1, Math.min(k1, Math.floor((m - (k_ ? 0 : w0 + c0) + 1e-6) / t)));
+    M = Array.from({ length: r }, () => u.map((x) => S5(n, x[0], x[1], x[2], 1))).flat();
+    if (k_) {
+      const left2 = m - r * t, o = [...M];
+      if (left2 > 0.02) o.push(left2 <= u[0][1] ? S5(n, u[0][0], left2, u[0][2], 1) : S5(n, u[0][0], u[0][1], u[0][2], 1), ...left2 > u[0][1] ? [S5(n, "x", left2 - u[0][1], u[1][2], 1)] : []);
+      return tid(o);
+    }
+    while (M.length > 1 && M.at(-1).c === "x" && !/걸어|내려/.test(M.at(-1).n)) M.pop();
+  } else {
+    const L2 = q.mk(m).map((x) => S5(n, x[0], x[1], x[2], 1)).filter((s) => s.m > 0), E = [L2[0], L2.at(-1)].filter((s, i, z) => s && /[el]/.test(s.c) && z.indexOf(s) === i), D = m - L2.reduce((a2, s) => a2 + s.m, 0);
+    if (Math.abs(D) > 1e-4) {
+      if (E.length && E.reduce((a2, s) => a2 + s.m, 0) + D > 1) {
+        const t = E.reduce((a2, s) => a2 + s.m, 0);
+        E.forEach((s) => s.m += D * s.m / t);
+      } else L2.forEach((s, i, z) => {
+        s.m *= m / (m - D);
+      });
+    }
+    return tid(L2);
+  }
+  M.forEach((s) => {
+    const d = s.km || L5(s.n);
+    if (d && s.c !== "x") s.km = d;
+  });
+  const left = m - M.reduce((a2, s) => a2 + s.m, 0);
+  if (left < 2) {
+    const z = (m - 2) / (m - left);
+    if (z > 0) M.forEach((s) => {
+      s.m *= Math.min(1, z);
+    });
+  }
+  const L = Math.max(0, m - M.reduce((a2, s) => a2 + s.m, 0)), w = Math.round(L * (L > 12 ? 0.6 : 0.62));
+  return tid([S5(n, "e", w, "천천히 시작"), ...M, S5(n, "e", L - w, "천천히 끝")]);
+}
+const km5m = (n) => {
+  const v = /^\S+ (편하게|롱런|완주런)$/.test(n) ? RX[n].km * G9.kmin() : nat5(n);
+  return /대회처럼/.test(n) ? Math.max(5, Math.round(v)) : n5m(v);
+};
+const lim5 = (n) => {
+  const q = RX[n] || {}, x = LIB.find((z) => z.n === n) || {}, c5 = (v) => Math.ceil(v / 5 - 1e-6) * 5, f52 = (v) => Math.floor(v / 5 + 1e-6) * 5;
+  n5 = n;
+  if (q.km) {
+    const N = km5m(n);
+    return [N, N];
+  }
+  if (q.set) {
+    const t = q.set().reduce((a2, s) => a2 + s[1], 0);
+    if (n === "걷뛰기" || n === "울트라 걷고 달리기") return [c5(t), 360];
+    return [c5(8 + t), n === "풀코스 번갈아" ? 180 : 120];
+  }
+  if (q.one) {
+    const o = q.one(), d = L5(o[2]);
+    return [c5(8 + (d ? k5t(n, o[0], d) : o[1])), 120];
+  }
+  if (q.mn) return [c5(8 + (/페이스|속도/.test(q.mn) ? 10 : 8)), n === "마라톤 페이스런" ? 180 : 120];
+  if (n === "점점 빠른 5km") return [c5(8 + (p5(n, "e") - 10) * 5 / 60), 120];
+  const S2 = { "10-20-30": [15, 120], "빌드업": [20, 120], "프로그레션런": [20, 120], "네거티브 스플릿 런": [20, 120], "계단식 템포": [25, 120], "템포 사이 질주": [35, 120], "이지런 끝에 질주": [15, 120], "롱런 파틀렉": [50, 360], "롱런 끝에 질주": [40, 360], "물과 젤 연습 롱런": [50, 360], "패스트 피니시 롱런": [40, 180], "산길 달리기와 걷기": [25, 360], "회복주": [20, 60], "느린 롱런": [60, 360], "쉐이크아웃 런": [10, 60] }[n];
+  if (S2) return S2;
+  if (q.mk && /걷/.test(n)) {
+    const u = +(/^\d+/.exec(n) || [1])[0];
+    return [Math.max(5, c5(u + 1)), 360];
+  }
+  return [/롱런/.test(n) ? 40 : 10, 360];
+};
 function segs(n, m) {
+  if (!wd5() && RX[n]) return seg5(n, m);
   const q = RX[n] || {}, S0 = (c, v, t, r) => ({ c, m: v, n: t, r });
   if (q.mk) {
     const L = q.mk(m), t = L.reduce((p, x) => p + x[1], 0);
@@ -128,7 +314,7 @@ function build(p) {
   if (p.kind === "str") return bstr(p);
   const p0 = p;
   if (p.kind === "run") p = { ...p, str: 0 };
-  const vd = p.now ? VD.v(DM[p.dist], p.now) : 28, lv = !p.now ? 0 : vd < 38 ? 1 : vd < 48 ? 2 : 3, Wn = p.weeks, cut = Math.min(p.weeks, p.cut || TCW[p.dist]), wds = p.wd && p.wd.length > 1 ? p.wd : null, H = (p.hurt || []).length, ph = [["걷고 달리기", "쉬지 않고 달리기", "거리 늘리기", "몸 가볍게"], ["기초 다지기", "속도 붙이기", "대회처럼", "몸 가볍게"], ["속도 깨우기", "버티는 힘", "대회처럼", "몸 가볍게"], ["스피드 깨우기", "한계 속도 올리기", "대회 속도 굳히기", "몸 가볍게"]][lv], r = Wn - cut, L = [Math.round(r * 0.3), Math.round(r * 0.4)];
+  const vd = p.now ? VD.v(DM[p.dist], p.now) : 28, lv = !p.now ? 0 : vd < 38 ? 1 : vd < 48 ? 2 : 3, Wn = p.weeks, cut = Math.min(p.weeks, p.cut || TCW[p.dist]), wds = p.wd && p.wd.length > 1 ? p.wd : null, H = (p.hurt || []).length, ph = [["걷고 달리기", "쉬지 않고 달리기", "거리 늘리기", "몸 가볍게"], ["기초 다지기", "속도 붙이기", "대회처럼", "몸 가볍게"], ["속도 깨우기", "버티는 힘", "대회처럼", "몸 가볍게"], ["스피드 깨우기", "한계 속도 올리기", "대회 페이스 굳히기", "몸 가볍게"]][lv], r = Wn - cut, L = [Math.round(r * 0.3), Math.round(r * 0.4)];
   L.push(r - L[0] - L[1], cut);
   const base = { 5: [14, 20, 30, 42], 10: [16, 26, 36, 52], 21: [20, 32, 44, 60], 42: [26, 40, 54, 72] }[p.dist][lv] * (0.7 + p.days * 0.075), W = [];
   let k = 0;
@@ -750,7 +936,7 @@ const Plan = { d: S.plan || {}, uid: 1, mk(k, id, m, src) {
 } };
 const col = (x) => x.k === "str" ? "s" : x.id === FREE_ ? "x" : lib(x.id).g === "h" ? "f" : lib(x.id).g;
 IC.swap = "M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4";
-let FREE_ = "자유 달리기", tdl = () => Plan.d[TODAY] || [], lft = () => tdl().filter((x) => !x.done && x.jm == null), jml = () => tdl().filter((x) => !x.done && x.jm != null && JM[x.jm]).sort((p, q) => JM[p.jm].t < JM[q.jm].t ? -1 : 1), jnm = (x) => `${jt(JM[x.jm].t)} 정모`, dne = () => tdl().filter((x) => x.done), dmin = (x) => x.done && x.did || x.m, tdm = (L) => L.reduce((s, x) => s + dmin(x), 0), toff = () => {
+let FREE_ = "자유 러닝", tdl = () => Plan.d[TODAY] || [], lft = () => tdl().filter((x) => !x.done && x.jm == null), jml = () => tdl().filter((x) => !x.done && x.jm != null && JM[x.jm]).sort((p, q) => JM[p.jm].t < JM[q.jm].t ? -1 : 1), jnm = (x) => `${jt(JM[x.jm].t)} 정모`, dne = () => tdl().filter((x) => x.done), dmin = (x) => x.done && x.did || x.m, tdm = (L) => L.reduce((s, x) => s + dmin(x), 0), toff = () => {
   $("#toast").className = "";
 }, D7 = () => Array.from({ length: 7 }, (_, i) => iso(dadd(T0, i)));
 const dsrt = (k) => {
@@ -768,7 +954,7 @@ const dput = (k, x, front) => {
 const tkey = (k, id) => k === "run" ? "r:" + id : "s:" + hfk(id), tfind = (k, id, d = TODAY) => (Plan.d[d] || []).find((x) => !x.done && tkey(x.k, x.id) === tkey(k, id));
 const dnm = (k) => k === TODAY ? "오늘" : k === iso(dadd(T0, 1)) ? "내일" : WD[pd(k).getDay()] + "요일", mshort = (m) => hm(m), lead1 = (x) => leads([x.id])[0];
 const dpic = (x, w = 52) => x.k === "str" ? m3((x.mv || []).filter(mvk)[0] || lead1(x)) : trk(w, segs(x.id, x.m));
-const hdn = (k) => (Plan.d[k] || []).filter((x) => isHd(x) && !x.lost && (x.done || k >= TODAY)).length, rgap = (k) => [1, 2, 3].find((n) => (Plan.d[iso(dadd(pd(k), n))] || []).some(rday)) || 0, hwarn = (t, ...K) => K.some((k) => hdn(k) > 1) ? t + ". 힘든 훈련 겹침" : K.some((k) => hdn(k) && rgap(k)) ? t + `. 대회 ${rgap(K.find((k) => hdn(k) && rgap(k)))}일 전` : K.some((k) => nb(k)) ? t + ". 힘든 날 연속" : t;
+const hdn = (k) => (Plan.d[k] || []).filter((x) => isHd(x) && !x.lost && (x.done || k >= TODAY)).length, rgap = (k) => [1, 2, 3].find((n) => (Plan.d[iso(dadd(pd(k), n))] || []).some(rday)) || 0, hwarn = (t, ...K) => K.some((k) => hdn(k) > 1) ? t + ". 힘든 훈련 겹침" : K.some((k) => hdn(k) && rgap(k)) ? t + `. 대회 ${rgap(K.find((k) => hdn(k) && rgap(k)))}일 전` : K.some((k) => nb(k)) ? t + ". 힘든 훈련 이틀 연속" : t;
 const rday = (x) => !!(x && x.rc && !x.done && x.rl), rdl = (d) => d === 42 ? "풀코스" : d === 21 ? "하프" : d + "km";
 const adb = (k, id, m) => {
   const x = tfind(k, id);
@@ -946,12 +1132,12 @@ A.mv = (u, k) => {
   if (rday(f[2]) && k !== f[0]) {
     dend();
     dref();
-    return toast("대회 날짜는 못 바꿔요");
+    return toast("대회 날짜는 변경할 수 없어요");
   }
   if (f[2].jm != null && k !== f[0]) {
     dend();
     dref();
-    return toast("정모 날짜는 못 바꿔요");
+    return toast("정모 날짜는 변경할 수 없어요");
   }
   if (f[0] === k) return dend();
   const r = mvto(u, k);
@@ -990,7 +1176,7 @@ A.skp = (u) => {
   toast("건너뜀", dun(() => delete x.sk));
 };
 A.again = (u) => {
-  const z = Plan.find(u)[2], x = dput(TODAY, { ...z, u: Plan.mk(z.k, z.id, z.m).u, done: void 0, did: void 0, sc: void 0, dk: void 0, src: void 0, must: void 0, lg: void 0, hd: void 0, fl: void 0, ev: void 0, ho: void 0 }, 1);
+  const z = Plan.find(u)[2], x = dput(TODAY, { ...z, u: Plan.mk(z.k, z.id, z.m).u, done: void 0, did: void 0, sc: void 0, dk: void 0, src: void 0, must: void 0, lg: void 0, hd: void 0, fl: void 0, ev: void 0, ho: void 0, pf: void 0, ss: void 0 }, 1);
   dend();
   dref();
   toast("오늘에 담음", dun(() => dcut(x.u)));
@@ -1013,7 +1199,7 @@ function tadj(u, n) {
     f.rd = SET(f.id).rd;
   } else {
     const d = (f.rd || SRD(f.id)) + n;
-    if (d < 1 || d > 4) return toast(d < 1 ? "한 바퀴는 해요" : "네 바퀴면 충분해요");
+    if (d < 1 || d > 4) return toast(d < 1 ? "1세트는 해요" : "4세트면 충분해요");
     f.rd = d;
     f.m = setm(f.id, d, f.mv);
   }
@@ -1084,7 +1270,7 @@ function band() {
   Mv.scan(e);
 }
 const bdg = () => {
-  const n = lft().length;
+  const n = lft().length + jml().length;
   return n ? `<i class="tdn n">${n}</i>` : dne().length ? `<i class="tdn">${ic("check", 14)}</i>` : "";
 };
 const mswap = (y) => {
@@ -1279,9 +1465,9 @@ A.put = (k, id, m) => {
       dput(w, y, 1);
       dend();
       dref();
-      return w === TODAY ? 0 : toast("맨 앞으로 옮겼어요");
+      return w === TODAY ? 0 : toast("맨 앞으로 이동했어요");
     }
-    return toast("이미 담겨 있어요");
+    return toast("이미 추가했어요");
   }
   const x = dput(w, dnew(k, id, m), fv);
   dend();
@@ -1321,8 +1507,8 @@ A.item = (u) => {
   kp();
   toff();
   const [k, i, x] = Plan.find(u), jm = x.jm != null && !x.done, mv = x.k === "str" ? x.mv || SET(x.id).mv : 0, fr = x.id === FREE_, past = k < TODAY, far = diff(k) > 6, ds = far ? Array.from({ length: 7 }, (_, j) => iso(dadd(pd(k), j - 3))) : D7();
-  dsh(`<div class="p"><button class="row" style="gap:16px;width:100%;text-align:left" aria-label="${x.n} 자세히" ${fr ? a("close") : a("itgo", u)}>${mv ? `<span style="width:92px;height:96px;flex:none">${m3(mv[0], "", { live: 1 })}</span>` : jm ? EZ.til("j", 52) : trk(104, segs(x.id, x.m), null)}<span class="f1"><b class="s20 d" style="display:block">${x.must ? pill : ""}${jm ? jnm(x) : x.n}</b><span class="mut s14">${jm ? x.n : ""}${x.done ? dnm2(k) + " 완료" : mv ? mv.length + "가지 동작" : ""}</span></span>${fr ? "" : ic("right", 20)}</button>
-${x.done ? `<div class="row sb" style="margin-top:18px"><b>시간</b><span class="n" style="font-size:34px">${x.sc ? x.sc : hmn(dmin(x))}${x.sc ? '<b class="s14"> 초</b>' : dmin(x) < 100 ? '<b class="s14"> 분</b>' : ""}</span></div><div class="row" style="margin-top:18px;gap:8px"><button class="btn gh" style="flex:.7" ${a("del", u)}>${ic("trash", 20)}빼기</button>${fr ? "" : `<button class="btn go" style="flex:1.3" ${a("again", u)}>${ic("repeat", 20)}오늘 또 하기</button>`}</div>` : `${jm ? "" : `<div class="row sb" style="margin-top:18px"><span><b>시간</b>${mv ? `<span class="s14 b mut" style="display:block">${NB[x.rd || SRD(x.id)]} 바퀴</span>` : `<span class="s14 b" style="display:block;color:${isr(lib(x.id), x.m) ? "var(--ok)" : "var(--mut)"}">권장 ${rtx(lib(x.id))}</span>`}</span><span class="row" style="gap:6px"><button class="ib" style="background:var(--sf)" aria-label="줄이기" ${a("itm", u, -1)}>${ic("minus")}</button><span class="nw" style="min-width:84px;text-align:center"><span class="n" style="font-size:34px">${hmn(x.m)}</span>${x.m < 100 ? '<b class="s14"> 분</b>' : ""}</span><button class="ib" style="background:var(--sf)" aria-label="늘리기" ${a("itm", u, 1)}>${ic("plus")}</button></span></div>`}
+  dsh(`<div class="p"><button class="row" style="gap:16px;width:100%;text-align:left" aria-label="${x.n} 자세히" ${fr ? a("close") : a("itgo", u)}>${mv ? `<span style="width:92px;height:96px;flex:none">${m3(mv[0], "", { live: 1 })}</span>` : jm ? EZ.til("j", 52) : trk(104, segs(x.id, x.m), null)}<span class="f1"><b class="s20 d" style="display:block">${x.must ? pill : ""}${jm ? jnm(x) : x.n}</b><span class="mut s14">${jm ? x.n : ""}${x.done ? dnm2(k) + " 완료" : mv ? "동작 " + mv.length + "개" : ""}</span></span>${fr ? "" : ic("right", 20)}</button>
+${x.done ? `<div class="row sb" style="margin-top:18px"><b>시간</b><span class="n" style="font-size:34px">${x.sc ? x.sc : hmn(dmin(x))}${x.sc ? '<b class="s14"> 초</b>' : dmin(x) < 100 ? '<b class="s14"> 분</b>' : ""}</span></div><div class="row" style="margin-top:18px;gap:8px"><button class="btn gh" style="flex:.7" ${a("del", u)}>${ic("trash", 20)}빼기</button>${fr ? "" : `<button class="btn go" style="flex:1.3" ${a("again", u)}>${ic("repeat", 20)}오늘 또 하기</button>`}</div>` : `${jm ? "" : `<div class="row sb" style="margin-top:18px"><span><b>시간</b>${mv ? `<span class="s14 b mut" style="display:block">${x.rd || SRD(x.id)}세트</span>` : `<span class="s14 b" style="display:block;color:${isr(lib(x.id), x.m) ? "var(--ok)" : "var(--mut)"}">권장 ${rtx(lib(x.id))}</span>`}</span><span class="row" style="gap:6px"><button class="ib" style="background:var(--sf)" aria-label="줄이기" ${a("itm", u, -1)}>${ic("minus")}</button><span class="nw" style="min-width:84px;text-align:center"><span class="n" style="font-size:34px">${hmn(x.m)}</span>${x.m < 100 ? '<b class="s14"> 분</b>' : ""}</span><button class="ib" style="background:var(--sf)" aria-label="늘리기" ${a("itm", u, 1)}>${ic("plus")}</button></span></div>`}
 ${mv ? `<b style="display:block;margin:14px 0 8px">동작</b><div class="hs" style="margin:0 -20px">${mv.map((q, j) => `<button style="width:92px;flex:none;text-align:center;position:relative" ${a("itr", u, j)} aria-label="${MOVES[q].n} 빼기"><span style="display:block;height:92px;background:var(--sf);border-radius:16px;overflow:hidden">${m3(q)}</span><span class="s13 b el" style="display:block;margin-top:4px">${MOVES[q].n}</span><span style="position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:13px;background:var(--bg);display:grid;place-items:center">${ic("x", 15)}</span></button>`).join("")}<button style="width:92px;height:92px;flex:none;border-radius:16px;background:var(--sf);display:grid;place-items:center" aria-label="동작 더하기" ${a("ita", u)}>${ic("plus", 26)}</button></div>` : ""}
 ${x.jm != null ? `<div class="itb" style="margin-top:18px"><button ${a("jmgo", x.jm)}>${ic("ppl", 20)}<b>정모 보기</b></button><button ${a("del", u)}>${ic("trash", 20)}<b>참가 취소</b></button></div>${k === TODAY ? `<button class="btn go" style="margin-top:12px" ${a("goit", u)}>${ic("play", 20, 1)}시작</button>` : ""}` : `<b style="display:block;margin:18px 0 8px">날짜</b><div class="dy7">${ds.map((q) => dayc(q, q === k, "mv", u)).join("")}</div>
 <div class="itb"><button ${a("adsw", u)}>${ic(mv ? "swap" : "swap", 20)}<b>다른 훈련으로</b></button><button ${a("rep", u)}>${ic("repeat", 20)}<b>매주</b></button><button ${a("del", u)}>${ic("trash", 20)}<b>빼기</b></button></div>
@@ -1538,7 +1724,7 @@ const myv = () => PR.now ? VD.v(DM[PR.dist], PR.now) : newb() ? NEWV : 33, pc = 
   return [VD.pace(v, z[1]), VD.pace(v, z[0])];
 };
 const WY = { e: ["오래 달리는 바탕", "작은 보폭", "말이 술술 나와요", 3, "힘든 날 다음"], l: ["지구력", "처음 10분 느리게", "긴 문장으로 말할 수 있어요", 5, "시간이 넉넉한 주말"], t: ["속도 지구력", "같은 속도로", "짧은 말만 나와요", 7, "가벼운 날 다음"], f: ["심장과 다리", "빠를 땐 고르게", "한두 마디도 힘들어요", 9, "쉰 다음 날"], h: ["미는 힘", "가슴 펴고 짧은 걸음", "한두 마디도 힘들어요", 8, "다리 가벼운 날"] };
-const WO = [[/회복|쉐이크아웃/, ["피로 회복", "느리다 싶을 만큼 천천히", "노래도 할 수 있어요", 2, "힘든 날 다음"]], [/울트라/, ["긴 시간 버티는 몸", "걸을 때 먹고 마시기", "말이 술술 나와요", 5, "하루를 통째로 비운 날"]], [/걷뛰기|걷고 달리기/, ["쉬지 않고 달리는 몸", "숨차기 전에 걷기", "말이 술술 나와요", 3, "주 3번"]], [/스트라이드/, ["가볍고 빠른 자세", "힘껏 말고 시원하게", "빠를 때만 숨차요", 4, "이지런 끝에, 언제든"]], [/마라톤 페이스|풀코스 페이스/, ["대회 속도 적응", "목표 속도로", "짧은 문장은 말할 수 있어요", 6, "대회 4~10주 전"]], [/패스트 피니시|프로그레션|빌드업|네거티브/, ["지친 뒤에도 속도를 내는 힘", "앞은 아끼고 뒤는 빠르게", "갈수록 말이 짧아져요", 6, "대회 준비 한가운데"]], [/트레일/, ["발목 힘과 균형 감각", "시선은 세 걸음 앞", "말이 술술 나와요", 5, "길이 마른 날"]], [/언덕 롱런/, ["오르막에서 안 무너지는 다리", "내리막은 짧은 걸음", "긴 문장으로 말할 수 있어요", 6, "시간이 넉넉한 주말"]], [/200m|타바타|스프린트/, ["빠른 발", "짧게", "말이 안 나와요", 9, "푹 쉰 다음 날"]], [/기록 측정|테스트/, ["지금 실력 확인", "첫 1km 천천히", "말이 안 나와요", 10, "한 달에 한 번"]], [/풀코스|32km|35km|30km/, ["풀코스 뒤쪽을 버티는 힘", "5km마다 물", "긴 문장으로 말할 수 있어요", 7, "대회 3~8주 전"]]];
+const WO = [[/회복|쉐이크아웃/, ["피로 회복", "느리다 싶을 만큼 천천히", "노래도 할 수 있어요", 2, "힘든 날 다음"]], [/울트라/, ["긴 시간 버티는 몸", "걸을 때 먹고 마시기", "말이 술술 나와요", 5, "하루를 통째로 비운 날"]], [/걷뛰기|걷고 달리기/, ["쉬지 않고 달리는 몸", "숨차기 전에 걷기", "말이 술술 나와요", 3, "주 3번"]], [/스트라이드/, ["가볍고 빠른 자세", "힘껏 말고 시원하게", "빠를 때만 숨차요", 4, "이지런 끝에, 언제든"]], [/마라톤 페이스|풀코스 페이스/, ["대회 페이스 적응", "목표 속도로", "짧은 문장은 말할 수 있어요", 6, "대회 4~10주 전"]], [/패스트 피니시|프로그레션|빌드업|네거티브/, ["지친 뒤에도 속도를 내는 힘", "앞은 아끼고 뒤는 빠르게", "갈수록 말이 짧아져요", 6, "대회 준비 한가운데"]], [/트레일/, ["발목 힘과 균형 감각", "시선은 세 걸음 앞", "말이 술술 나와요", 5, "길이 마른 날"]], [/언덕 롱런/, ["오르막에서 안 무너지는 다리", "내리막은 짧은 걸음", "긴 문장으로 말할 수 있어요", 6, "시간이 넉넉한 주말"]], [/200m|타바타|스프린트/, ["빠른 발", "짧게", "말이 안 나와요", 9, "푹 쉰 다음 날"]], [/기록 측정|테스트/, ["지금 실력 확인", "첫 1km 천천히", "말이 안 나와요", 10, "한 달에 한 번"]], [/풀코스|32km|35km|30km/, ["풀코스 뒤쪽을 버티는 힘", "5km마다 물", "긴 문장으로 말할 수 있어요", 7, "대회 3~8주 전"]]];
 const why = (x) => (WO.find((q) => q[0].test(x.n)) || [0, WY[x.g] || WY.e])[1];
 const TALK = [0, "노래도 부를 수 있어요", "노래도 부를 수 있어요", "이 속도면 하루 종일 얘기할 수 있어요", "길게 얘기해도 숨이 안 차요", "길게 얘기해도 숨이 안 차요", "한 문장씩은… 말할 수 있어요", "짧게만… 말해요…", "헉… 한두 마디만…", "헉… 헉… 말 못 해요", "헉… 헉…"];
 const wybox = (x) => {
@@ -1635,8 +1821,8 @@ function pcard() {
     return pbox(`${n} 쉬는 중`, `<p class="b" style="margin-top:6px">계속 아프면 병원</p>${pbtn([...TODAY >= PR.ht.b ? [["더 쉬기", ["phm"]]] : [], ["회복", ["phx"], 1]])}`);
   }
   const q = PR.ask, w = askw();
-  if (q === "four") return pbox("계획 다시 맞추기", pbtn([["이어서 가기", ["pan", "go"]], ["다시 맞추기", ["pan", "new"], 1]]));
-  if (q === "one") return pbox("지난주 휴식", pbtn([...PR.race ? [] : [["지난주를 한 번 더", ["pan", "rep"]]], ["이어서 가기", ["pan", "go"], 1]]) + (w != null ? `<b class="pbq">${CK.d ? "이번 주" : "다음 주"} 시간</b>${tmc(wT(PR, w), null, "wts1")}` : ""));
+  if (q === "four") return pbox("계획 다시 맞추기", pbtn([["계속하기", ["pan", "go"]], ["다시 맞추기", ["pan", "new"], 1]]));
+  if (q === "one") return pbox("지난주 휴식", pbtn([...PR.race ? [] : [["지난주를 한 번 더", ["pan", "rep"]]], ["계속하기", ["pan", "go"], 1]]) + (w != null ? `<b class="pbq">${CK.d ? "이번 주" : "다음 주"} 시간</b>${tmc(wT(PR, w), null, "wts1")}` : ""));
   if (q === "short") return pbox("롱런 세 주째 없음", pbtn([...PR.race ? [] : [["한 주 늦추기", ["pan", "rep"]]], ["목표 바꾸기", ["newp"]], ["이대로", ["pan", "keep"], 1]]), PR.race ? "" : "b3");
   if (w != null) return pbox(`${CK.d ? "이번 주" : "다음 주"} 시간`, `<div style="margin-top:12px">${tmc(wT(PR, w), null, "wts1")}</div>${pbtn([["바꾸기", ["wts", w]], ["이대로", ["wok", w], 1]])}`);
   if (q === "up") return pbox("목표 올리기", pbtn([["이대로", ["pan", "keep"]], [`${mst_(gup())}으로`, ["pan", "up"], 1]]));
@@ -1678,7 +1864,7 @@ A.pan = (k) => {
   if (k === "keep") PR.sk3 = i;
   Plan.fill(PR);
   re();
-  toast({ rep: "한 주 늦췄어요", go: "이어서 가요", keep: "이대로 갈게요", up: "목표를 올렸어요" }[k], () => pback(o));
+  toast({ rep: "한 주 늦췄어요", go: "계속해요", keep: "이대로 갈게요", up: "목표를 올렸어요" }[k], () => pback(o));
 };
 const psnap = () => JSON.stringify({ d: Plan.d, p: PR }), pback = (o) => {
   const z = JSON.parse(o);
@@ -1727,7 +1913,7 @@ function progBody() {
 ${M.length ? `<div class="p"><h2 class="d d24 pht">이번 주 중요한 훈련</h2><div class="mst2 ${M.length < 2 ? "one" : ""}">${M.map(mtile).join("")}</div>${M.length < 2 && !w.nr && T.filter((v) => v >= 15).length < 2 ? '<p class="b mut" style="margin-top:8px">이번 주는 하나면 돼요</p>' : ""}</div>` : ""}${z0 ? `<div class="p"><h2 class="d d24 pht">쉬어 가는 주</h2></div>` : ""}
 ${E.length ? `<div class="p"><h2 class="d s20 pht">${M.length ? "시간 되면" : w.rec ? "가볍게 둘만" : "이번 주"}</h2>${E.map(wrow1).join("")}</div>` : ""}${smiss()}
 <div class="p"><div class="row sb pht"><h2 class="d s20">이번 주 시간</h2><button class="chip" ${a("wts", i)}>바꾸기</button></div>${tmc(T, null, "wtsd", g)}</div>
-<div class="p"><h2 class="d s20 pht">프로그램 고치기</h2><div class="itb p4">${[["newp", "flag", "목표"], ["wtu0", "cal", "평소 시간"], ["prest", "moon", "쉬어 가기"], ["poff", "x", "끝내기"]].map(([f, c, n]) => `<button ${a(f)}>${ic(c, 22)}<b>${n}</b></button>`).join("")}</div></div>`;
+<div class="p"><h2 class="d s20 pht">프로그램 수정</h2><div class="itb p4">${[["newp", "flag", "목표"], ["wtu0", "cal", "평소 시간"], ["prest", "moon", "쉬어 가기"], ["poff", "x", "끝내기"]].map(([f, c, n]) => `<button ${a(f)}>${ic(c, 22)}<b>${n}</b></button>`).join("")}</div></div>`;
 }
 A.wtsd = (d) => A.wts(wkno(), d);
 R.prog = () => {
@@ -1776,7 +1962,7 @@ const wlong = (i) => {
 }, wsht = (i) => i >= 0 && !big(PR)[i]?.rec && !big(PR)[i]?.st && wlong(i) < wkw(PR, i).long * 2 / 3;
 const wtn = () => WTS.u ? "요일과 시간" : `${WTS.i === wkno() ? "이번 주" : WTS.i === wkno() + 1 ? "다음 주" : WTS.i + 1 + "주차"} 시간`;
 function wtS() {
-  sheet(`<div class="p" id="wtx"><h2 class="d d24">${wtn()}</h2><div id="wtc" style="margin-top:12px"></div><div class="wtv"><span id="wtn"></span></div><div id="wtr" style="margin:0 -20px">${ruler("wt", 15, 180, 5, 30, rlb)}</div><div id="wtp"></div><div class="row" style="gap:8px;margin-top:14px"><button class="btn gh" style="flex:.7" id="wtun" ${a("wtun")}>되돌리기</button><button class="btn go" style="flex:1" ${a("wtok")}>완료</button></div></div>`);
+  sheet(`<div class="p" id="wtx"><h2 class="d d24">${wtn()}</h2><div id="wtc" style="margin-top:12px"></div><div class="wtv"><span id="wtn"></span></div><div id="wtr" style="margin:0 -20px">${ruler("wt", 15, 180, 5, 30, rlb)}</div><div id="wtp"></div><div class="row" style="gap:8px;margin-top:14px"><button class="btn gh" style="flex:.7" id="wtun" ${a("wtun")}>실행 취소</button><button class="btn go" style="flex:1" ${a("wtok")}>완료</button></div></div>`);
   wtc();
   wtp();
   wtm();
@@ -1997,7 +2183,7 @@ const wkof = (k) => Math.floor((diff(k) - diff(iso(wkmon(PR, 0)))) / 7), easeb =
   } else if (n > 7) PR.ad[i] = { f: 0.8 };
 };
 A.prgo = () => {
-  if (!RS.a) return toast("쉴 날을 눌러 주세요");
+  if (!RS.a) return toast("휴식일을 선택해 주세요");
   const o = psnap(), b = RS.b || RS.a, n = diff(b) - diff(RS.a) + 1;
   PR.off = [...(PR.off || []).filter((x) => x.b >= TODAY), { a: RS.a, b }];
   easeb(iso(dadd(pd(b), 1)), n);
@@ -2007,7 +2193,7 @@ A.prgo = () => {
   re();
   toast(`${n}일 비웠어요`, () => pback(o));
 };
-A.prh = () => sheet(`<div class="p"><h2 class="d d24" style="margin-bottom:6px">어디를 쉬게 할까요</h2><div class="hbf" style="height:min(300px,34vh)">${bfig("front", RS.k.flatMap((h) => HURT[h][1]))}${bfig("back", RS.k.flatMap((h) => HURT[h][1]))}</div><div class="hbc">${Object.entries(HURT).map(([k, v]) => `<button class="chip ${RS.k.includes(k) ? "on" : ""}" aria-pressed="${RS.k.includes(k)}" ${a("prk", k)}>${v[0]}</button>`).join("")}</div><button class="btn ${RS.k.length ? "go" : "gh"}" style="margin-top:16px" ${a("prhg")}>${RS.k.length ? "일주일 달리기 쉬기" : "한 곳을 골라 주세요"}</button></div>`, () => Bf.on(() => {
+A.prh = () => sheet(`<div class="p"><h2 class="d d24" style="margin-bottom:6px">어디를 쉬게 할까요</h2><div class="hbf" style="height:min(300px,34vh)">${bfig("front", RS.k.flatMap((h) => HURT[h][1]))}${bfig("back", RS.k.flatMap((h) => HURT[h][1]))}</div><div class="hbc">${Object.entries(HURT).map(([k, v]) => `<button class="chip ${RS.k.includes(k) ? "on" : ""}" aria-pressed="${RS.k.includes(k)}" ${a("prk", k)}>${v[0]}</button>`).join("")}</div><button class="btn ${RS.k.length ? "go" : "gh"}" style="margin-top:16px" ${a("prhg")}>${RS.k.length ? "일주일 달리기 쉬기" : "부위를 선택해 주세요"}</button></div>`, () => Bf.on(() => {
 }, (r) => {
   const k = Object.keys(HURT).find((h) => HURT[h][1].includes(r));
   k ? A.prk(k) : toast("다리와 허리만 여쭤 봐요");
@@ -2028,7 +2214,7 @@ const htset = (b) => {
   for (const k in Plan.d) if (k >= TODAY) Plan.d[k] = Plan.d[k].filter((x) => x.src !== "p" || x.done || !x.hd);
 };
 A.prhg = () => {
-  if (!RS.k.length) return toast("한 곳을 골라 주세요");
+  if (!RS.k.length) return toast("부위를 선택해 주세요");
   const o = psnap();
   PR.ht = { k: RS.k.slice(), a: TODAY };
   htset(iso(dadd(T0, 6)));
@@ -2079,6 +2265,7 @@ function pfeel(v) {
   const o = QU.log.at(-1), x = (o && o.u && Plan.find(o.u) || [])[2] || dne().filter((z) => z.did).at(-1);
   if (!x) return;
   x.fl = v;
+  if (x.k === "run") x.fe = v + 1;
   const L = Object.keys(Plan.d).filter((k) => k <= TODAY).sort().flatMap((k) => Plan.d[k].filter((z) => z.done && z.fl != null && z.k === x.k)), n = (q, c) => L.length >= c && L.slice(-c).every((z) => z.fl === q);
   if (x.k === "str") {
     if (n(0, 2) || n(2, 2)) {
@@ -2123,7 +2310,15 @@ const hmvs = (id, H) => {
 const WREC = { start: 8, str: 8, 5: 8, 10: 10, 21: 12, 42: 16 }, ODEF = { 2: [3], 3: [3, 5], 4: [2, 3, 5], 5: [2, 3, 4, 5], 6: [1, 2, 3, 4, 5], 7: [1, 2, 3, 4, 5, 6] }, wdd = (n, l) => [l, ...(ODEF[n] || ODEF[3]).map((o) => (l + o) % 7)];
 const nwk = (p) => Math.max(4, needw(p.lvl || 0, p.dist, p.m0)), PWK = (p) => p.aim === "str" ? [4, 6, 8, 12] : p.aim === "start" ? [8, 10, 12] : p.aim === "dist" || !p.lvl ? ((n) => [n, n + 2, n + 4, n + 6])(nwk(p)) : p.dist === 42 ? [12, 14, 16, 18, 20] : p.dist === 21 ? [8, 10, 12, 14, 16] : p.dist === 10 ? [6, 8, 10, 12, 14] : [4, 6, 8, 10, 12];
 const rwk = (d) => Math.floor((pd(d) - wkmon({ start: TODAY }, 0)) / 6048e5 + 0.01) + 1;
-const rdi = (x) => x.k.flatMap((k) => /트레일/.test(k) ? [] : /^풀|^42/.test(k) ? [42] : /하프/.test(k) ? [21] : /^10K/.test(k) ? [10] : /^5K/.test(k) ? [5] : []), rcan = (d) => RL().filter((x) => rdi(x).includes(d) && diff(x.d) >= 10 && rwk(x.d) <= 26).sort((p, q) => S.races.includes(q.n) - S.races.includes(p.n) || rnb(p) - rnb(q) || (p.d < q.d ? -1 : 1)), rnb = (x) => Math.min(6, Math.floor(rgd(x, rgn()) / 60)), rneed = (p, d = p.dist) => needw(p.lvl || 0, d, p.m0), rok = (p, x, d = p.dist) => d <= [0, 5, 10, 21][p.lvl || 0] || rwk(x.d) + 1 >= rneed(p, d), rlate = (p) => p.race && p.aim !== "str" && !rok(p, p.race) ? rneed(p) : 0, ralt = (p) => {
+const RN8 = (k) => /풀/.test(k) ? 42 : /하프/.test(k) ? 21 : parseFloat(String(k).replace(/[^\d.]/g, "")) || 0, rdi = (x) => {
+  if (x.n && !document.querySelector("#app.wide")) {
+    const c = (S.rk8 || {})[x.n];
+    if (c) return [RN8(c)];
+    const L = rdi0(x);
+    return L.length ? L : [Math.max(0, ...x.k.map(RN8))];
+  }
+  return rdi0(x);
+}, rdi0 = (x) => x.k.flatMap((k) => /트레일/.test(k) ? [] : /^풀|^42/.test(k) ? [42] : /하프/.test(k) ? [21] : /^10K/.test(k) ? [10] : /^5K/.test(k) ? [5] : []), rcan = (d) => RL().filter((x) => !x.nd && rdi(x).includes(d) && diff(x.d) >= 10 && rwk(x.d) <= 26).sort((p, q) => S.races.includes(q.n) - S.races.includes(p.n) || rnb(p) - rnb(q) || (p.d < q.d ? -1 : 1)), rnb = (x) => Math.min(6, Math.floor(rgd(x, rgn()) / 60)), rneed = (p, d = p.dist) => needw(p.lvl || 0, d, p.m0), rok = (p, x, d = p.dist) => d <= [0, 5, 10, 21][p.lvl || 0] || rwk(x.d) + 1 >= rneed(p, d), rlate = (p) => p.race && p.aim !== "str" && !rok(p, p.race) ? rneed(p) : 0, ralt = (p) => {
   const x = RACES.find((r) => r.n === p.race.n && r.d === p.race.d), s = (x ? rdi(x) : [5, 10, 21]).filter((d) => d < p.dist && rok(p, p.race, d)).sort((a2, b) => b - a2)[0], o = s ? [[`${x ? "이 대회" : "같은 날"} ${rdl(s)}`, "rs|" + s]] : [], f = (d) => rcan(d).filter((z) => rok(p, z, d) && (!x || z !== x)).sort((a2, b) => rnb(a2) - rnb(b) || (a2.d < b.d ? -1 : 1))[0], n = f(p.dist);
   if (n) o.push([`${md(pd(n.d))} ${n.n}`, `rn|${RACES.indexOf(n)}|${p.dist}`]);
   else {

@@ -60,6 +60,19 @@ test("밀려난 것, 옮기기 전 자리, 정모 시각도 저장에 남고 망
   for (const bad of [null, 3, {}, { k: 1, y: out }, { k: DAY, y: { ...out, m: 0 } }, { k: DAY, y: { u: "u9" } }]) assert.equal(again((box) => { box.ev = bad; }).ev, undefined, JSON.stringify(bad));
 });
 
+test("계획의 훈련은 어느 계획의 몇 주째인지, 걷고 뛰는 묶음, 고른 시각까지 저장에 남음(다시 열어도 한 벌)", () => {
+  const seat = { src: "p9", g: "w", pid: 2, wk: 0, j: 1, o: "0.1", run: 1.5, t: "09:00", al: [30], w2: [[1, "0.0", 20]], race: 1, ev: 1 };
+  const days = P.writeUi(empty(), { [DAY]: [{ ...run("u1", 20, seat), crs: 7, jm: 3, fl: "힘듦", nn: "<b>" }] }, env, NOW), text = JSON.stringify({ v: 1, lines: days.lines, gone: days.gone });
+  const now = ui(read(text));
+  assert.deepEqual(now[DAY], [run("u1", 20, seat)]);
+  assert.equal(P.writeUi(days, now, env, NOW + 1000, P.firstOf(now)), null, "읽은 그대로면 안 적음");
+  const file = JSON.parse(text);
+  assert.ok(!/힘듦|"crs"|"jm"/.test(text), "느낌과 이 화면의 번호는 블록에 안 실음");
+  file.lines[0].blocks[0].min = 25;
+  const [moved] = ui(read(JSON.stringify(file)))[DAY];
+  assert.deepEqual([moved.m, moved.src, moved.hd, moved.pid, moved.wk, moved.j, moved.o], [25, "p9", 1, 2, 0, 1, "0.1"]);
+});
+
 test("대회 날의 거리, 헬스 묶음, 이따가, 정모 시각은 저장과 기기 합치기를 거쳐도 남음", () => {
   const long = "x40.p.all~squat:14.lunge:12.calfb:16.sldl:10.slbr:12.pushup:10.sideplank:30.superm:14.bandw:20.goodm:14.rd:4";
   const mine = { [DAY]: [run("r1", 60, { src: "p", rc: 1, must: 1, rl: "10km", n: "봄 달리기" }), { ...run("s1", 40, { src: "p", sid: long, lt: 1 }), k: "str", id: long, n: "온몸 헬스" }, run("j-1", 50, { src: "j", jt: "20:00" })] };
