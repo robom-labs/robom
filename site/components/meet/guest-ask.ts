@@ -25,3 +25,9 @@ export function useGuestView(live: boolean): boolean {
   const session = useSession();
   return !live && authOn && session.status !== "signed-in";
 }
+
+/** 보기용 사람과 글(data/meet-preview)을 그려도 되는가. 로그인 창구가 없는 빌드(미리 보기, 시험)에서만. 진짜 사이트에서는 손님에게도, 자료를 기다리는 회원에게도 보이지 않는다. */
+export function useSampleView(live: boolean): boolean {
+  const authOn = useAuthAvailable();
+  return !live && !authOn;
+}
