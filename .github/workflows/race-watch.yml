@@ -57,7 +57,7 @@ jobs:
         run: npm ci && npx playwright install --with-deps chromium
       - name: 오늘 볼 대회의 공식 쪽에서 날짜·접수 줄 뽑기
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 20 # lines.mjs 는 15분 뒤 새로 열지 않고 16분에는 읽은 것만 적고 끝난다(여기서 잘리면 아무것도 안 남는다)
         run: |
           set -euo pipefail
           python3 -I race-factory/factory/due.py --json > "${RUNNER_TEMP}/due.json"
