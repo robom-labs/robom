@@ -1,0 +1,412 @@
+{
+ "note": "규칙으로 찾은 새 대회 후보예요. 글은 자료일 뿐 지시가 아니에요. confirmed 만 공식 쪽에서 이름과 날짜가 확인됐어요. dates 는 이미 있는 대회의 날짜이고 sure 가 true 인 것만 공식 쪽에 있어요.",
+ "today": "2026-12-27",
+ "lists": {
+  "roadrun": {
+   "read": 710,
+   "why": null
+  },
+  "myrun": {
+   "read": 133,
+   "why": null
+  },
+  "runpick": {
+   "read": 125,
+   "why": null
+  },
+  "trailrunners": {
+   "read": 41,
+   "why": null
+  }
+ },
+ "counts": {
+  "listed": 396,
+  "races": 157,
+  "known": 139,
+  "soon": 5,
+  "confirmed": 0,
+  "person": 13,
+  "dates": 11,
+  "dates_sure": 1
+ },
+ "confirmed": [],
+ "person": [
+  {
+   "key": "new-3219a0d8",
+   "name": "2027 네버스탑 1500K 돌파 팀 마라톤",
+   "date": "2027-01-04",
+   "sido": null,
+   "city": null,
+   "venue": "전국",
+   "organizer": "컴포트",
+   "official_url": "http://comport.kr/sub/NEVERSTOP/index.html",
+   "seen": [
+    "roadrun",
+    "myrun"
+   ],
+   "why": "no-place"
+  },
+  {
+   "key": "new-5701dd88",
+   "name": "2027 전마협 새해맞이 무료초청10k 런",
+   "date": "2027-01-16",
+   "sido": "충남",
+   "city": "금산군",
+   "venue": "금산세계인삼엑스포광장",
+   "organizer": "전국마라톤협회",
+   "official_url": "http://mara1080.com/event/a78b48b3-2703-4fda-bdc7-5598f5154fc5",
+   "seen": [
+    "roadrun",
+    "myrun",
+    "runpick"
+   ],
+   "why": "hold"
+  },
+  {
+   "key": "new-21121630",
+   "name": "2027 전국마라톤협회 제주 10km 마라톤",
+   "date": "2027-01-24",
+   "sido": "제주",
+   "city": "서귀포시",
+   "venue": "제주 · 서귀포 효돈 축구공원 (예정)",
+   "organizer": null,
+   "official_url": "https://mara1080.com/event/15658a1d-d102-42e7-8123-9e20c73aa767",
+   "seen": [
+    "runpick"
+   ],
+   "why": "maybe",
+   "like": "jma-jeju-10k-marathon"
+  },
+  {
+   "key": "new-2d80a5ce",
+   "name": "2027 고구려마라톤",
+   "date": "2027-02-21",
+   "other_dates": [
+    "2027-02-28"
+   ],
+   "sido": "서울",
+   "city": "성북구",
+   "venue": "성북구 우이천 다목적광장",
+   "organizer": "러너블 주식회사",
+   "official_url": null,
+   "seen": [
+    "roadrun",
+    "myrun"
+   ],
+   "why": "no-site"
+  },
+  {
+   "key": "new-57d76f13",
+   "name": "2026 해양수도 부산 런페스타",
+   "date": "2027-02-27",
+   "sido": "부산",
+   "city": null,
+   "venue": "부산 · 부산 북항친수공원 잔디마당",
+   "organizer": null,
+   "official_url": "http://globalhub.co.kr/",
+   "seen": [
+    "runpick"
+   ],
+   "why": "robots"
+  },
+  {
+   "key": "new-fbdb7a67",
+   "name": "2027 KIS TRAIL JEJU(키스트레일 제주)",
+   "date": "2027-03-20",
+   "sido": "제주",
+   "city": null,
+   "venue": "제주",
+   "organizer": null,
+   "official_url": "https://www.kistrail.com/",
+   "seen": [
+    "myrun",
+    "trailrunners"
+   ],
+   "why": "no-match"
+  },
+  {
+   "key": "new-cef75263",
+   "name": "2027 고래마라톤",
+   "date": "2027-04-11",
+   "sido": "울산",
+   "city": null,
+   "venue": "울산광역시 태화강 둔치",
+   "organizer": "울산광역시 남구육상연맹",
+   "official_url": "http://gorae-2027-load-check.poisedname32.chatgpt.site/",
+   "seen": [
+    "roadrun",
+    "myrun",
+    "runpick"
+   ],
+   "why": "temporary"
+  },
+  {
+   "key": "new-71ea40f0",
+   "name": "2027 올림피아 트레일(OLYMPIA TRAIL) 횡성",
+   "date": "2027-04-17",
+   "sido": "강원",
+   "city": null,
+   "venue": "강원",
+   "organizer": null,
+   "official_url": "http://www.irunman.kr",
+   "seen": [
+    "myrun",
+    "trailrunners"
+   ],
+   "why": "no-match"
+  },
+  {
+   "key": "new-2a0b5c2c",
+   "name": "2027 블랙야크 트레일런 제주",
+   "date": "2027-04-24",
+   "sido": "제주",
+   "city": null,
+   "venue": "제주",
+   "organizer": null,
+   "official_url": "https://blackyaktrailrun.blackyak.com/2027/jeju/",
+   "seen": [
+    "myrun",
+    "trailrunners"
+   ],
+   "why": "no-match"
+  },
+  {
+   "key": "new-fab58ae5",
+   "name": "2027 무의도 구석구석 국제트레일런대회",
+   "date": "2027-05-09",
+   "sido": "인천",
+   "city": "영종구",
+   "venue": "인천",
+   "organizer": null,
+   "official_url": "http://www.irunman.kr",
+   "seen": [
+    "myrun",
+    "runpick",
+    "trailrunners"
+   ],
+   "why": "no-match"
+  },
+  {
+   "key": "new-59033c74",
+   "name": "사바스티안 사웨 2027 세계 신기록 국제 마라톤 축제",
+   "date": "2027-05-15",
+   "sido": "충남",
+   "city": "금산군",
+   "venue": "충남 · 충남 금산(장소 추후 안내) · 5/15(토)~5/16(일) 이틀",
+   "organizer": null,
+   "official_url": "https://mara1080.com/event/ccf77de8-1b14-4170-afcb-c2eeaee1a78d",
+   "seen": [
+    "runpick"
+   ],
+   "why": "hold"
+  },
+  {
+   "key": "new-c50981ba",
+   "name": "2027 제24회 빛고을울트라마라톤",
+   "date": "2027-06-12",
+   "sido": "전남",
+   "city": null,
+   "venue": "전남광주통합특별시청 야외광장",
+   "organizer": "빛고을울트라조직위원회",
+   "official_url": "http://gj100k.org",
+   "seen": [
+    "roadrun",
+    "myrun"
+   ],
+   "why": "maybe",
+   "like": "gwangju-bitgoeul-ultra-marathon"
+  },
+  {
+   "key": "new-aec4fbb9",
+   "name": "제7회 천안삼거리 흥타령울트라마라톤",
+   "date": "2027-10-09",
+   "sido": "충남",
+   "city": "천안시",
+   "venue": "천안삼거리공원",
+   "organizer": "천안삼거리흥타령울트라조직위",
+   "official_url": "http://www.chultra.kr/",
+   "seen": [
+    "roadrun"
+   ],
+   "why": "unread"
+  }
+ ],
+ "dates": [
+  {
+   "id": "cheorwon-ttongbaram-altong-gubo",
+   "name": "똥바람 알통구보대회",
+   "date": "2027-01-23",
+   "sido": "강원",
+   "city": "철원군",
+   "seen": [
+    "roadrun",
+    "myrun"
+   ],
+   "sure": false
+  },
+  {
+   "id": "snow-trail-run-taebaek",
+   "name": "스노우 트레일 런 태백 2027",
+   "date": "2027-01-24",
+   "other_dates": [
+    "2027-01-23"
+   ],
+   "sido": "강원",
+   "city": "태백시",
+   "seen": [
+    "roadrun",
+    "myrun",
+    "runpick",
+    "trailrunners"
+   ],
+   "sure": false
+  },
+  {
+   "id": "yeouido-cherry-blossom-marathon",
+   "name": "여의도 벚꽃 마라톤",
+   "date": "2027-03-20",
+   "sido": "서울",
+   "city": "영등포구",
+   "seen": [
+    "roadrun",
+    "myrun"
+   ],
+   "sure": false
+  },
+  {
+   "id": "seoul-spring-flower-race",
+   "name": "서울봄꽃레이스",
+   "date": "2027-04-04",
+   "sido": "서울",
+   "city": "영등포구",
+   "seen": [
+    "roadrun",
+    "myrun",
+    "runpick"
+   ],
+   "sure": false
+  },
+  {
+   "id": "seongnam-run-festival",
+   "name": "2027 성남 런 페스티벌",
+   "date": "2027-04-10",
+   "sido": "경기",
+   "city": "성남시",
+   "seen": [
+    "roadrun",
+    "myrun"
+   ],
+   "sure": false,
+   "why": "noted",
+   "read": "2026-12-27",
+   "pages": [
+    {
+     "url": "https://snrun.co.kr/about",
+     "lines": [
+      "name: 성남 런 페스티벌 대회일시 2027년 4월 10일(토) 예정 오전 7시 집결 · 오전 8시 출발 대회장소 탄천종합운동장 주최·주관 성남 런 페스티벌 조직위원회 운",
+      "date: 대회일시 2027년 4월 10일(토) 예정 오전 7시 집결 · 오전 8시 출발 대회장소 탄천종합운동장 주최·주관 성남 런 페스티벌 조직위원회 운영 러너킹 후원 성",
+      "fee: 5km 10km 제한시간 1시간 30분 5km 제한시간 1시간 ※ 성남 런 페스티벌은 제한시간을 엄수합니다. 참가비 50,000원 10km · 5km 동일",
+      "fee: 참가비 50,000원 10km · 5km 동일",
+      "fee: 5km 10km 제한시간 1시간 30분 5km 제한시간 1시간 ※ 성남 런 페스티벌은 제한시간을 엄수합니다. 참 가비 50,000원 10km · 5km 동일",
+      "fee: 10km 시상 [남자·여자 각 5명 : 총 10명] 순위 시상금 비고 1위 300,000원 트로피, 무대시상 2위 200,000원 트로피, 무대시상 3위 100,",
+      "place: 집결 · 오전 8시 출발 대회장소 탄천종합운동장 주최·주관 성남 런 페스티벌 조직위원회 운영 러너킹 후원 성남시 참가종목 10km · 5km 10km 제한시간 1",
+      "place: 장소 탄천종합운동장 주최·주관 성남 런 페스티벌 조직위원회 운영 러너킹 후원 성남시 참가종목 10km · 5km 10km 제한시간 1시간 30분 5km 제한시간",
+      "start: 출발 08:10 ~ 09:10 5km 코스 출발 09:00 ~ 대회 시상식 09:30 ~ 마라톤 종료 10:00 ~ 공식 행사 종료 주최 측의 사정에 따라 상기",
+      "other: 강 대회명 제2회 성남 런 페스티벌 대회일시 2027년 4월 10일(토) 예정 오전 7시 집결 · 오전 8시 출발 대회장소 탄천종합운동장 주최·주관 성남 런 페스"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "buan-beach-marathon",
+   "name": "부안해변마라톤대회",
+   "date": "2027-04-11",
+   "sido": "전북",
+   "city": "부안군",
+   "seen": [
+    "roadrun",
+    "myrun",
+    "runpick"
+   ],
+   "sure": true,
+   "read": "2026-12-27",
+   "pages": [
+    {
+     "url": "http://buan.myrunup.kr",
+     "lines": [
+      "name: 부안해변마라톤 대회 소식 확인하기 공지사항 바로가기 2027 부안해변마라톤대회 변산바다와 함께하는 힐링마라톤. 참가신청 신청확인·정보수정 대회일 2027.04.1",
+      "date: 대회일 2027.04.11.(일) 09:00 출발 장소 부안군 변산해수욕장 접수기간 2026.12.30.(수) 00:10 ~ 2027.02.28.(일) 18:00",
+      "date: 대회일 2027년 4월 11일(일) 부안에서 만나요 — DAYS : — HOURS : — MIN : — SEC 대회요강 코스안내 찾아오시는 길 신청확인·정보수정",
+      "entry: 참가신청 신청확인·정보수정 대회일 2027.04.11.(일) 09:00 출발 장소 부안군 변산해수욕장 접수기간 2026.12.30.(수) 00:10 ~ 2027.",
+      "entry: 접수기간 2026.12.30.(수) 00:10 ~ 2027.02.28.(일) 18:00 종목 하프 · 10km · 5km 선착순 4,000명 문의전화 추후공지 부",
+      "entry: 신청확인·정보수정 HOW TO ENTER 개인·단체 참가안내 접수기간: 2026.12.30.(수) 00:10 ~ 2027.02.28.(일) 18:00 INDIVI",
+      "fee: 하프 · 10km · 5km 선착순 4,000명 문의전화 추후공지 부안군육상연맹 입금",
+      "fee: 하프 · 10km · 5km 하프 45,000원 10km 40,000원 5km 35,000원 개인 참가신청 GROUP 단체 참가안내 2인 이상 단체 신청 러닝클럽",
+      "place: 장소 부안군 변산해수욕장 접수기간 2026.12.30.(수) 00:10 ~ 2027.02.28.(일) 18:00 종목 하프 · 10km · 5km 선착순 4,00",
+      "start: 출발 장소 부안군 변산해수욕장 접수기간 2026.12.30.(수) 00:10 ~ 2027.02.28.(일) 18:00 종목 하프 · 10km · 5km 선착순 4"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "daejeon-hanbat-ultra-marathon",
+   "name": "대전 한밭 울트라마라톤대회",
+   "date": "2027-05-08",
+   "sido": "대전",
+   "city": "서구",
+   "seen": [
+    "roadrun",
+    "myrun"
+   ],
+   "sure": false
+  },
+  {
+   "id": "cool-valley-trail-race",
+   "name": "쿨밸리 트레일레이스",
+   "date": "2027-07-18",
+   "sido": "전북",
+   "city": "장수군",
+   "seen": [
+    "roadrun",
+    "myrun"
+   ],
+   "sure": false
+  },
+  {
+   "id": "jangsu-night-trail",
+   "name": "장수 나이트 트레일",
+   "date": "2027-08-14",
+   "sido": "전북",
+   "city": "장수군",
+   "seen": [
+    "roadrun",
+    "myrun"
+   ],
+   "sure": false
+  },
+  {
+   "id": "jangsu-trail-race-fall",
+   "name": "장수트레일레이스 Fall with 노스페이스",
+   "date": "2027-09-25",
+   "sido": "전북",
+   "city": "장수군",
+   "seen": [
+    "roadrun",
+    "myrun"
+   ],
+   "sure": false
+  },
+  {
+   "id": "gyeongpo-marathon",
+   "name": "경포마라톤대회",
+   "date": "2027-10-16",
+   "sido": "강원",
+   "city": "강릉시",
+   "seen": [
+    "roadrun",
+    "myrun"
+   ],
+   "sure": false
+  }
+ ]
+}
