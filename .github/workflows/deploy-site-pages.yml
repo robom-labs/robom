@@ -94,10 +94,11 @@ jobs:
         run: GITHUB_SHA=${GITHUB_SHA} node scripts/prerender-static.mjs
       # 단기예보(0~3일, 격자마다 → weather-data/kma/)와 중기예보(4~10일 비 확률, 구역 10개 → weather-data/kma-mid/)를 같은 열쇠로 함께 받는다.
       - name: 기상청 단기·중기예보 받기(빌드 때, 열쇠는 이 단계에만)
+        timeout-minutes: 10 # 스크립트가 5분 안에 스스로 그만둔다. 이것은 그래도 멈출 때를 위한 것
         env:
           DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
           KMA_OUT_DIR: dist/static/weather-data/kma
-        # 절반 넘게 실패하면 멈춘다 → 이번 배포는 안 나가고 지난 배포(지난 예보)가 그대로 남는다(6시간 넘으면 화면이 "낡음" 표시).
+        # 기상청이 느리거나 실패하면 지금 robom.kr 의 예보 파일을 받은 시각 그대로 가져와 배포는 나간다(6시간 넘으면 화면이 "낡음" 표시). 그것도 못 읽으면 멈춘다.
         run: node --experimental-strip-types scripts/kma-forecast.mjs
       # 미세먼지 · 초미세먼지(에어코리아)와 자외선(생활기상지수) → weather-data/air.json. 날씨와 따로: 실패해도 배포는 나가고 화면은 그 칸만 숨긴다.
       - name: 대기질·자외선 받기(열쇠는 이 단계에만)
