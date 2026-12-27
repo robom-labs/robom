@@ -24,8 +24,8 @@ import { fileURLToPath } from "node:url";
 export const UA = "Mozilla/5.0 (compatible; robom-race-watch/1.0; +https://robom.kr/help/)";
 export const UA_TOKEN = "robom-race-watch";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const HOLD_HOSTS = ["mara1080.com"]; // 피리님이 정할 때까지 보류(사이트 시험이 지킨다)
-const BLOCK_WHY = /403|429|로그인|login|captcha|캡차|로봇|robot|SSO/i;
+export const HOLD_HOSTS = ["mara1080.com", "tjrace.net"]; // mara1080: 정할 때까지 보류(사이트 시험이 지킨다) · tjrace: 해킹된 것으로 보여 열지 않는다
+export const BLOCK_WHY = /403|429|로그인|login|captcha|캡차|로봇|robot|SSO/i;
 const MAX_BYTES = 2_000_000;
 const DAY = 86_400_000;
 
@@ -41,7 +41,8 @@ function validDate(y, m, d) {
 // ───────────── 글 다듬기 ─────────────
 const ENTITIES = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", middot: "·" };
 /** HTML → 비교용 글: 스크립트·스타일·주석·태그를 지우고 공백을 하나로. 날마다 바뀌는 시계·방문자 수 같은 것도 뺀다. */
-export function normalizeHtml(html) {
+/** keepTimes: 뽑아 적는 글(lines.mjs)은 시각을 남긴다. 바뀜을 견주는 글은 화면 시계 때문에 시각을 지운다. */
+export function normalizeHtml(html, { keepTimes = false } = {}) {
   return String(html)
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1\s*>/gi, " ")
@@ -52,7 +53,7 @@ export function normalizeHtml(html) {
       return ENTITIES[code.toLowerCase()] ?? " ";
     })
     .replace(/(오늘|today|total|전체|어제|yesterday|방문자?|visitors?|조회수?)\s*[:：]?\s*[\d,]+/gi, "$1")
-    .replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, "")
+    .replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, keepTimes ? "$&" : "")
     .replace(/[ \t\r\f\v]+/g, " ")
     .replace(/\s*\n\s*/g, "\n")
     .trim();
@@ -289,7 +290,7 @@ function decode(buffer, contentType) {
   try { return new TextDecoder(charset).decode(bytes); } catch { return new TextDecoder("utf-8").decode(bytes); }
 }
 
-async function fetchText(url, { timeoutMs = 20_000 } = {}) {
+export async function fetchText(url, { timeoutMs = 20_000 } = {}) {
   try {
     const response = await fetch(url, { redirect: "follow", headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", "accept-language": "ko,en;q=0.5" }, signal: AbortSignal.timeout(timeoutMs) });
     const final = new URL(response.url);
