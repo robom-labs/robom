@@ -607,20 +607,23 @@
       "id": "masan-315-marathon",
       "name": "제34회 3.15 마라톤",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-03-28",
+      "start_time": "10:00",
       "sido": "경남",
       "city": "창원시",
-      "venue": null,
+      "venue": "마산 3.15해양누리공원",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "10K",
+        "5K"
+      ],
       "registration": {
         "open": null,
         "close": null
       },
       "fee": null,
       "capacity": null,
-      "organizer": null,
+      "organizer": "3.15의거기념사업회",
       "official_url": "https://www.masanmarathon.or.kr/",
       "registration_url": null,
       "sources": [
@@ -630,11 +633,26 @@
           "fields": [
             "name"
           ]
+        },
+        {
+          "url": "https://www.masanmarathon.or.kr/marathon34/information_synopsis_summary.php",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "organizer"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트 제목은 제34회지만 본문은 준비 중 이미지뿐(12-10 재확인). 날짜·종목·접수 미표기. 직전(제33회) 날짜도 공식 페이지에서 확인 못 함",
-      "prev_edition": null
+      "status": "확정",
+      "verify": "10K 10:00, 5K 10:10 출발. 참가비와 접수 기간 미표기(12/27)",
+      "prev_edition": null,
+      "course_notes": {
+        "10K": "주최 측 10K 코스 지도는 따로 확인 전, 출발·도착은 마산 3.15해양누리공원으로 안내",
+        "5K": "주최 측 5K 코스 지도는 따로 확인 전, 출발·도착은 마산 3.15해양누리공원으로 안내"
+      }
     },
     {
       "id": "changwon-yacheol-marathon",
@@ -1265,6 +1283,107 @@
         "date": "2026-10-18",
         "url": "https://www.cwrun.kr/ko/index.html"
       }
+    },
+    {
+      "id": "gimhae-buchu-marathon",
+      "name": "2027 김해 부추 마라톤",
+      "year": 2027,
+      "date": "2027-03-06",
+      "start_time": "09:00",
+      "sido": "경남",
+      "city": "김해시",
+      "venue": "대동생태체육공원 축구장",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": {
+        "하프": 60000,
+        "10K": 50000,
+        "5K": 40000
+      },
+      "capacity": null,
+      "organizer": "주최 김해 대동 체육회·전국러닝협회, 주관 (주)러닝브레이커",
+      "official_url": "https://www.gimhae-buchu.kr/info",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.gimhae-buchu.kr/info",
+          "checked": "2026-12-27",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "organizer",
+            "fee"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "신청 단추는 있으나 접수 기간이 글로 없어 비움",
+      "prev_edition": null,
+      "course_notes": {
+        "하프": "주최 측 하프 코스 지도는 따로 확인 전, 출발·도착은 대동생태체육공원 축구장으로 안내",
+        "10K": "주최 측 10K 코스 지도는 따로 확인 전, 출발·도착은 대동생태체육공원 축구장으로 안내",
+        "5K": "주최 측 5K 코스 지도는 따로 확인 전, 출발·도착은 대동생태체육공원 축구장으로 안내"
+      }
+    },
+    {
+      "id": "ulsan-run-festa-u-run",
+      "name": "2027 울산 런 페스타 (U-RUN)",
+      "year": 2027,
+      "date": "2027-05-16",
+      "start_time": "08:00",
+      "sido": "울산",
+      "city": "남구",
+      "venue": "울산 문수국제양궁장",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-12-22T10:30:00+09:00",
+        "close": null
+      },
+      "fee": {
+        "하프": 50000,
+        "10K": 45000,
+        "5K": 40000
+      },
+      "capacity": 8000,
+      "organizer": "울산MBC",
+      "official_url": "https://www.ulsanrunfesta.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.usmbc.co.kr/CulturalEventGuide/1/view266",
+          "checked": "2026-12-27",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "organizer",
+            "fee",
+            "capacity",
+            "registration.open"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "같은 글에 접수 끝이 2/26과 선착순 두 가지로 적혀 있어 마감을 비움",
+      "prev_edition": null
     }
   ],
   "blocked": [

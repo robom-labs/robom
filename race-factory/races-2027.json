@@ -1777,6 +1777,69 @@
     }
   },
   {
+    "id": "haenam-ttangkkeut-marathon",
+    "name": "해남 땅끝 전국마라톤대회",
+    "year": 2027,
+    "date": "2027-02-14",
+    "start_time": "08:00",
+    "sido": "전남",
+    "city": "해남군",
+    "venue": null,
+    "type": "로드",
+    "distances": [
+      "풀",
+      "하프",
+      "10K",
+      "5K"
+    ],
+    "registration": {
+      "open": null,
+      "close": null
+    },
+    "fee": {
+      "풀": 50000,
+      "하프": 50000,
+      "10K": 40000,
+      "5K": 30000
+    },
+    "capacity": null,
+    "organizer": null,
+    "official_url": "http://haenammarathon.co.kr/shop/main.ubs",
+    "registration_url": "http://haenammarathon.co.kr/home/entry/participate/agree.ubs",
+    "sources": [
+      {
+        "url": "http://haenammarathon.co.kr/home/main.ubs",
+        "checked": "2026-12-10",
+        "fields": [
+          "prev_edition"
+        ]
+      },
+      {
+        "url": "http://haenammarathon.co.kr/shop/main.ubs",
+        "checked": "2026-12-27",
+        "fields": [
+          "date",
+          "start_time",
+          "distances",
+          "fee",
+          "organizer"
+        ]
+      }
+    ],
+    "status": "예정",
+    "verify": "공식 첫 화면에 (예정) 2027년 2월 14일(일) 08시. 집결지와 접수 일정 추후 공지(12/27)",
+    "prev_edition": {
+      "date": "2026-11-08",
+      "url": "http://haenammarathon.co.kr/home/main.ubs"
+    },
+    "course_notes": {
+      "풀": "주최 측 풀 코스와 집결지 발표 전, 해남군 일원으로만 안내",
+      "하프": "주최 측 하프 코스와 집결지 발표 전, 해남군 일원으로만 안내",
+      "10K": "주최 측 10K 코스와 집결지 발표 전, 해남군 일원으로만 안내",
+      "5K": "주최 측 5K 코스와 집결지 발표 전, 해남군 일원으로만 안내"
+    }
+  },
+  {
     "id": "hope-youth-run",
     "name": "2027 낭만러너 마라톤",
     "year": 2027,
@@ -2227,6 +2290,43 @@
       "10K": "주최 측 코스 안내: 물빛광장 출발, 월드컵대교 지나 반환 후 물빛광장 골인",
       "5K": "주최 측 코스 안내: 물빛광장 출발, 양화지구 주차장 부근 반환 후 물빛광장 골인"
     }
+  },
+  {
+    "id": "surisan-backyard-ultra",
+    "name": "2027 수리산 백야드 울트라",
+    "year": 2027,
+    "date": "2027-02-27",
+    "start_time": "13:00",
+    "sido": "경기",
+    "city": "군포시",
+    "venue": "군포도시농부학교",
+    "type": "로드",
+    "distances": null,
+    "registration": {
+      "open": null,
+      "close": null
+    },
+    "fee": null,
+    "capacity": 30,
+    "organizer": "백야드 울트라 코리아",
+    "official_url": "https://www.backyardultra.kr/surisan",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://www.backyardultra.kr/surisan",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue",
+          "capacity"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "6.706km를 매시간 돌아 마지막 한 명이 남을 때까지라 종목 거리가 없음. 참가비 169,000원. 접수일 미표기",
+    "prev_edition": null
   },
   {
     "id": "just-run10-sejong-spring",
@@ -2771,6 +2871,60 @@
     }
   },
   {
+    "id": "seodaemun-independence-democracy-marathon",
+    "name": "2027 서대문독립민주마라톤",
+    "year": 2027,
+    "date": "2027-03-01",
+    "start_time": "07:00",
+    "sido": "서울",
+    "city": "서대문구",
+    "venue": "서대문형무소역사관",
+    "type": "로드",
+    "distances": [
+      "10K",
+      "5.18K",
+      "3.1K"
+    ],
+    "registration": {
+      "open": "2026-12-14T00:00:00+09:00",
+      "close": "2027-01-28T23:59:00+09:00"
+    },
+    "fee": {
+      "10K": 60000,
+      "5.18K": 60000,
+      "3.1K": 40000
+    },
+    "capacity": 5000,
+    "organizer": "(사)서대문공동체라디오",
+    "official_url": "https://sdmrun.com/about",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://sdmrun.com/about",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "organizer",
+          "fee",
+          "registration",
+          "capacity"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "3.1km는 걷기(만세길). 07:00은 첫 출발. 정원은 모집 목표 약 5,000명. 종목별 제한시간 미공지",
+    "prev_edition": null,
+    "course_notes": {
+      "10K": "주최 측 10K 코스 지도는 따로 확인 전, 출발·도착은 서대문형무소역사관으로 안내",
+      "5.18K": "주최 측 5.18K 코스 지도는 따로 확인 전, 출발·도착은 서대문형무소역사관으로 안내",
+      "3.1K": "주최 측 3.1K 코스 지도는 따로 확인 전, 출발·도착은 서대문형무소역사관으로 안내"
+    }
+  },
+  {
     "id": "incheon-31-day-short-marathon",
     "name": "3.1절 기념 인천마라톤대회 (단축마라톤)",
     "year": 2027,
@@ -2881,6 +3035,58 @@
     "course_notes": {
       "10K": "주최 측 2027 10K 코스 지도 발표 전, 출발·도착은 강원일보 본사 앞",
       "5K": "주최 측 2027 5K 코스 지도 발표 전, 출발·도착은 강원일보 본사 앞"
+    }
+  },
+  {
+    "id": "gimhae-buchu-marathon",
+    "name": "2027 김해 부추 마라톤",
+    "year": 2027,
+    "date": "2027-03-06",
+    "start_time": "09:00",
+    "sido": "경남",
+    "city": "김해시",
+    "venue": "대동생태체육공원 축구장",
+    "type": "로드",
+    "distances": [
+      "하프",
+      "10K",
+      "5K"
+    ],
+    "registration": {
+      "open": null,
+      "close": null
+    },
+    "fee": {
+      "하프": 60000,
+      "10K": 50000,
+      "5K": 40000
+    },
+    "capacity": null,
+    "organizer": "주최 김해 대동 체육회·전국러닝협회, 주관 (주)러닝브레이커",
+    "official_url": "https://www.gimhae-buchu.kr/info",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://www.gimhae-buchu.kr/info",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "organizer",
+          "fee"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "신청 단추는 있으나 접수 기간이 글로 없어 비움",
+    "prev_edition": null,
+    "course_notes": {
+      "하프": "주최 측 하프 코스 지도는 따로 확인 전, 출발·도착은 대동생태체육공원 축구장으로 안내",
+      "10K": "주최 측 10K 코스 지도는 따로 확인 전, 출발·도착은 대동생태체육공원 축구장으로 안내",
+      "5K": "주최 측 5K 코스 지도는 따로 확인 전, 출발·도착은 대동생태체육공원 축구장으로 안내"
     }
   },
   {
@@ -4723,6 +4929,57 @@
     }
   },
   {
+    "id": "masan-315-marathon",
+    "name": "제34회 3.15 마라톤",
+    "year": 2027,
+    "date": "2027-03-28",
+    "start_time": "10:00",
+    "sido": "경남",
+    "city": "창원시",
+    "venue": "마산 3.15해양누리공원",
+    "type": "로드",
+    "distances": [
+      "10K",
+      "5K"
+    ],
+    "registration": {
+      "open": null,
+      "close": null
+    },
+    "fee": null,
+    "capacity": null,
+    "organizer": "3.15의거기념사업회",
+    "official_url": "https://www.masanmarathon.or.kr/",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://www.masanmarathon.or.kr/main.php",
+        "checked": "2026-12-10",
+        "fields": [
+          "name"
+        ]
+      },
+      {
+        "url": "https://www.masanmarathon.or.kr/marathon34/information_synopsis_summary.php",
+        "checked": "2026-12-27",
+        "fields": [
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "organizer"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "10K 10:00, 5K 10:10 출발. 참가비와 접수 기간 미표기(12/27)",
+    "prev_edition": null,
+    "course_notes": {
+      "10K": "주최 측 10K 코스 지도는 따로 확인 전, 출발·도착은 마산 3.15해양누리공원으로 안내",
+      "5K": "주최 측 5K 코스 지도는 따로 확인 전, 출발·도착은 마산 3.15해양누리공원으로 안내"
+    }
+  },
+  {
     "id": "yeonggwang-gwangpung-marathon",
     "name": "제3회 영광 광풍 마라톤대회",
     "year": 2027,
@@ -5129,6 +5386,51 @@
     "prev_edition": {
       "date": "2026-04-05",
       "url": "https://www.gunsanmarathon.com/"
+    }
+  },
+  {
+    "id": "nanum-race-goyang",
+    "name": "2027 나눔레이스 in 고양",
+    "year": 2027,
+    "date": "2027-04-04",
+    "start_time": "08:00",
+    "sido": "경기",
+    "city": "고양시",
+    "venue": "고양종합운동장 앞 도로변",
+    "type": "로드",
+    "distances": [
+      "하프",
+      "10K"
+    ],
+    "registration": {
+      "open": null,
+      "close": null
+    },
+    "fee": null,
+    "capacity": null,
+    "organizer": "나눔레이스 조직위원회",
+    "official_url": "https://k-player.or.kr/goyang2027/about",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://k-player.or.kr/goyang2027/about",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "organizer"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "접수 기간 추후 공지. 출발지는 고양종합운동장 버스정류장 앞 도로변(예정)",
+    "prev_edition": null,
+    "course_notes": {
+      "하프": "주최 측 하프 코스 지도는 따로 확인 전, 출발·도착은 고양종합운동장 앞 도로변으로 안내",
+      "10K": "주최 측 10K 코스 지도는 따로 확인 전, 출발·도착은 고양종합운동장 앞 도로변으로 안내"
     }
   },
   {
@@ -5824,6 +6126,60 @@
     }
   },
   {
+    "id": "asan-sinjeongho-trail-run",
+    "name": "2027 아산신정호 트레일런",
+    "year": 2027,
+    "date": "2027-04-17",
+    "start_time": "10:00",
+    "sido": "충남",
+    "city": "아산시",
+    "venue": "신정호 국민관광지 충무공 동상 앞",
+    "type": "트레일",
+    "distances": [
+      "트레일100K",
+      "트레일45K",
+      "트레일25K"
+    ],
+    "registration": {
+      "open": "2026-12-21T13:00:00+09:00",
+      "close": null
+    },
+    "fee": {
+      "트레일100K": 120000,
+      "트레일45K": 100000,
+      "트레일25K": 80000
+    },
+    "capacity": 700,
+    "organizer": "(사)대한울트라마라톤연맹 충남지맹",
+    "official_url": "https://astrail.kr/",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://astrail.kr/",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "organizer",
+          "fee",
+          "capacity",
+          "registration.open"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "4/17~18. 100K 10:00 신정호, 45K 10:00 넓티고개, 25K 11:00 각흘고개 출발. 종목별 선착순(200·250·250명)이라 마감일 없음",
+    "prev_edition": null,
+    "course_notes": {
+      "트레일100K": "주최 측 100K 코스 지도는 따로 확인 전, 출발·도착은 신정호 국민관광지 충무공 동상 앞으로 안내",
+      "트레일45K": "주최 측 45K 코스 지도는 따로 확인 전, 출발·도착은 신정호 국민관광지 충무공 동상 앞으로 안내",
+      "트레일25K": "주최 측 25K 코스 지도는 따로 확인 전, 출발·도착은 신정호 국민관광지 충무공 동상 앞으로 안내"
+    }
+  },
+  {
     "id": "muan-haean-noeulgil-marathon",
     "name": "무안 해안 노을길 전국 걷기 및 마라톤대회",
     "year": 2027,
@@ -6367,6 +6723,112 @@
     }
   },
   {
+    "id": "seongji-sullye-222-ultra",
+    "name": "제18회 성지순례 222 울트라마라톤",
+    "year": 2027,
+    "date": "2027-04-23",
+    "start_time": "20:00",
+    "sido": "서울",
+    "city": "중구",
+    "venue": "명동성당 가톨릭회관",
+    "type": "로드",
+    "distances": [
+      "222K",
+      "103K"
+    ],
+    "registration": {
+      "open": "2027-01-10T00:00:00+09:00",
+      "close": "2027-03-31T23:59:00+09:00"
+    },
+    "fee": {
+      "222K": 250000,
+      "103K": 150000
+    },
+    "capacity": null,
+    "organizer": null,
+    "official_url": "https://cprun222k.com/guide/",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://cprun222k.com/guide/",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "fee",
+          "registration"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "4/23(금)~25(일). 222K와 103K가 함께 출발. 주최 이름은 글로 못 찾음(입금 이름은 가톨릭마라톤)",
+    "prev_edition": null,
+    "course_notes": {
+      "222K": "주최 측 222K 코스 지도는 따로 확인 전, 출발·도착은 명동성당 가톨릭회관으로 안내",
+      "103K": "주최 측 103K 코스 지도는 따로 확인 전, 출발·도착은 명동성당 가톨릭회관으로 안내"
+    }
+  },
+  {
+    "id": "seocheon-marathon",
+    "name": "2027 서천 마라톤대회",
+    "year": 2027,
+    "date": "2027-04-24",
+    "start_time": "08:30",
+    "sido": "충남",
+    "city": "서천군",
+    "venue": "서천종합운동장",
+    "type": "로드",
+    "distances": [
+      "하프",
+      "10K",
+      "5K",
+      "3K"
+    ],
+    "registration": {
+      "open": "2026-12-22T10:00:00+09:00",
+      "close": "2027-02-28T16:00:00+09:00"
+    },
+    "fee": {
+      "하프": 50000,
+      "10K": 45000,
+      "5K": 35000,
+      "3K": 30000
+    },
+    "capacity": 4000,
+    "organizer": "사무국 (사)한국마라톤연맹",
+    "official_url": "https://scrun.co.kr/",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://scrun.co.kr/",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "organizer",
+          "fee",
+          "registration",
+          "capacity"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "하프 08:30, 10K 08:40, 5K 08:50, 3K 가족런 08:55(1인 요금). 선착순. 서천한산모시마라톤과는 다른 대회",
+    "prev_edition": null,
+    "course_notes": {
+      "하프": "주최 측 하프 코스 지도는 따로 확인 전, 출발·도착은 서천종합운동장으로 안내",
+      "10K": "주최 측 10K 코스 지도는 따로 확인 전, 출발·도착은 서천종합운동장으로 안내",
+      "5K": "주최 측 5K 코스 지도는 따로 확인 전, 출발·도착은 서천종합운동장으로 안내",
+      "3K": "주최 측 3K 코스 지도는 따로 확인 전, 출발·도착은 서천종합운동장으로 안내"
+    }
+  },
+  {
     "id": "korea-50k-dongducheon",
     "name": "KOREA 50K 동두천",
     "year": 2027,
@@ -6859,6 +7321,136 @@
       "date": "2026-06-13",
       "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47"
     }
+  },
+  {
+    "id": "wings-for-life-bucheon-app-run",
+    "name": "윙스 포 라이프 월드런 부천 (앱런)",
+    "year": 2027,
+    "date": "2027-05-09",
+    "start_time": "20:00",
+    "sido": "경기",
+    "city": "부천시",
+    "venue": "부천종합운동장",
+    "type": "로드",
+    "distances": null,
+    "registration": {
+      "open": null,
+      "close": null
+    },
+    "fee": null,
+    "capacity": null,
+    "organizer": "Wings for Life World Run",
+    "official_url": "https://www.wingsforlifeworldrun.com/en/locations/bucheon",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://www.wingsforlifeworldrun.com/en/locations/bucheon",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "거리 제한 없이 따라오는 차에 잡힐 때까지 달리는 앱런. 11:00 UTC 출발이라 한국 시각 20:00. 참가비와 접수일 미표기",
+    "prev_edition": null
+  },
+  {
+    "id": "asan-leebongju-hope-sharing-marathon",
+    "name": "2027 아산 이봉주 희망나눔 마라톤",
+    "year": 2027,
+    "date": "2027-05-16",
+    "start_time": null,
+    "sido": "충남",
+    "city": "아산시",
+    "venue": "선문대학교 아산캠퍼스",
+    "type": "로드",
+    "distances": [
+      "10K",
+      "5K"
+    ],
+    "registration": {
+      "open": null,
+      "close": null
+    },
+    "fee": {
+      "10K": 45000,
+      "5K": 45000
+    },
+    "capacity": 5000,
+    "organizer": "주최 선문대학교, 주관 이봉주 장학회 등",
+    "official_url": "https://sunmoonrun2027.imweb.me/",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://sunmoonrun2027.imweb.me/",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "venue",
+          "distances",
+          "fee",
+          "capacity",
+          "organizer"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "종목은 예정으로 적힘. 접수 일정 추후 공지(위쪽의 접수중 글과 달리 신청은 준비 중). 출발 시각 추후 안내. 3/21 아산희망나눔과 다른 대회",
+    "prev_edition": null
+  },
+  {
+    "id": "ulsan-run-festa-u-run",
+    "name": "2027 울산 런 페스타 (U-RUN)",
+    "year": 2027,
+    "date": "2027-05-16",
+    "start_time": "08:00",
+    "sido": "울산",
+    "city": "남구",
+    "venue": "울산 문수국제양궁장",
+    "type": "로드",
+    "distances": [
+      "하프",
+      "10K",
+      "5K"
+    ],
+    "registration": {
+      "open": "2026-12-22T10:30:00+09:00",
+      "close": null
+    },
+    "fee": {
+      "하프": 50000,
+      "10K": 45000,
+      "5K": 40000
+    },
+    "capacity": 8000,
+    "organizer": "울산MBC",
+    "official_url": "https://www.ulsanrunfesta.com/",
+    "registration_url": null,
+    "sources": [
+      {
+        "url": "https://www.usmbc.co.kr/CulturalEventGuide/1/view266",
+        "checked": "2026-12-27",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "organizer",
+          "fee",
+          "capacity",
+          "registration.open"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "같은 글에 접수 끝이 2/26과 선착순 두 가지로 적혀 있어 마감을 비움",
+    "prev_edition": null
   },
   {
     "id": "seoul-citizens-marathon",
@@ -18730,39 +19322,6 @@
     }
   },
   {
-    "id": "masan-315-marathon",
-    "name": "제34회 3.15 마라톤",
-    "year": 2027,
-    "date": null,
-    "start_time": null,
-    "sido": "경남",
-    "city": "창원시",
-    "venue": null,
-    "type": "로드",
-    "distances": null,
-    "registration": {
-      "open": null,
-      "close": null
-    },
-    "fee": null,
-    "capacity": null,
-    "organizer": null,
-    "official_url": "https://www.masanmarathon.or.kr/",
-    "registration_url": null,
-    "sources": [
-      {
-        "url": "https://www.masanmarathon.or.kr/main.php",
-        "checked": "2026-12-10",
-        "fields": [
-          "name"
-        ]
-      }
-    ],
-    "status": "미정",
-    "verify": "공식 사이트 제목은 제34회지만 본문은 준비 중 이미지뿐(12-10 재확인). 날짜·종목·접수 미표기. 직전(제33회) 날짜도 공식 페이지에서 확인 못 함",
-    "prev_edition": null
-  },
-  {
     "id": "mudeungsan-geo-marathon",
     "name": "제6회 무등산권 지오마라톤",
     "year": 2027,
@@ -21304,42 +21863,6 @@
     "prev_edition": {
       "date": "2026-04-18",
       "url": "http://kw-marathon.com/theme/krf/content/hoban/01_02.php"
-    }
-  },
-  {
-    "id": "haenam-ttangkkeut-marathon",
-    "name": "해남 땅끝 전국마라톤대회",
-    "year": 2027,
-    "date": null,
-    "start_time": null,
-    "sido": "전남",
-    "city": "해남군",
-    "venue": null,
-    "type": "로드",
-    "distances": null,
-    "registration": {
-      "open": null,
-      "close": null
-    },
-    "fee": null,
-    "capacity": null,
-    "organizer": null,
-    "official_url": "http://haenammarathon.co.kr/home/main.ubs",
-    "registration_url": "http://haenammarathon.co.kr/home/entry/participate/agree.ubs",
-    "sources": [
-      {
-        "url": "http://haenammarathon.co.kr/home/main.ubs",
-        "checked": "2026-12-10",
-        "fields": [
-          "prev_edition"
-        ]
-      }
-    ],
-    "status": "미정",
-    "verify": "공식 사이트는 2026 대회(11/8)만 안내, 다음 대회 날짜 없음(2026-12-10 확인)",
-    "prev_edition": {
-      "date": "2026-11-08",
-      "url": "http://haenammarathon.co.kr/home/main.ubs"
     }
   },
   {

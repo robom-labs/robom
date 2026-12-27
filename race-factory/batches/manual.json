@@ -2114,21 +2114,31 @@
       "id": "haenam-ttangkkeut-marathon",
       "name": "해남 땅끝 전국마라톤대회",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-02-14",
+      "start_time": "08:00",
       "sido": "전남",
       "city": "해남군",
       "venue": null,
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "풀",
+        "하프",
+        "10K",
+        "5K"
+      ],
       "registration": {
         "open": null,
         "close": null
       },
-      "fee": null,
+      "fee": {
+        "풀": 50000,
+        "하프": 50000,
+        "10K": 40000,
+        "5K": 30000
+      },
       "capacity": null,
       "organizer": null,
-      "official_url": "http://haenammarathon.co.kr/home/main.ubs",
+      "official_url": "http://haenammarathon.co.kr/shop/main.ubs",
       "registration_url": "http://haenammarathon.co.kr/home/entry/participate/agree.ubs",
       "sources": [
         {
@@ -2137,13 +2147,30 @@
           "fields": [
             "prev_edition"
           ]
+        },
+        {
+          "url": "http://haenammarathon.co.kr/shop/main.ubs",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "start_time",
+            "distances",
+            "fee",
+            "organizer"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트는 2026 대회(11/8)만 안내, 다음 대회 날짜 없음(2026-12-10 확인)",
+      "status": "예정",
+      "verify": "공식 첫 화면에 (예정) 2027년 2월 14일(일) 08시. 집결지와 접수 일정 추후 공지(12/27)",
       "prev_edition": {
         "date": "2026-11-08",
         "url": "http://haenammarathon.co.kr/home/main.ubs"
+      },
+      "course_notes": {
+        "풀": "주최 측 풀 코스와 집결지 발표 전, 해남군 일원으로만 안내",
+        "하프": "주최 측 하프 코스와 집결지 발표 전, 해남군 일원으로만 안내",
+        "10K": "주최 측 10K 코스와 집결지 발표 전, 해남군 일원으로만 안내",
+        "5K": "주최 측 5K 코스와 집결지 발표 전, 해남군 일원으로만 안내"
       }
     },
     {

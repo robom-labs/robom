@@ -839,6 +839,124 @@
         "10K": "주최 측 10K 코스는 그림으로만 안내, 출발·도착은 남양주 도농체육공원",
         "5K": "주최 측 5K 코스는 그림으로만 안내, 출발·도착은 남양주 도농체육공원"
       }
+    },
+    {
+      "id": "surisan-backyard-ultra",
+      "name": "2027 수리산 백야드 울트라",
+      "year": 2027,
+      "date": "2027-02-27",
+      "start_time": "13:00",
+      "sido": "경기",
+      "city": "군포시",
+      "venue": "군포도시농부학교",
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": 30,
+      "organizer": "백야드 울트라 코리아",
+      "official_url": "https://www.backyardultra.kr/surisan",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.backyardultra.kr/surisan",
+          "checked": "2026-12-27",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "6.706km를 매시간 돌아 마지막 한 명이 남을 때까지라 종목 거리가 없음. 참가비 169,000원. 접수일 미표기",
+      "prev_edition": null
+    },
+    {
+      "id": "nanum-race-goyang",
+      "name": "2027 나눔레이스 in 고양",
+      "year": 2027,
+      "date": "2027-04-04",
+      "start_time": "08:00",
+      "sido": "경기",
+      "city": "고양시",
+      "venue": "고양종합운동장 앞 도로변",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "나눔레이스 조직위원회",
+      "official_url": "https://k-player.or.kr/goyang2027/about",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://k-player.or.kr/goyang2027/about",
+          "checked": "2026-12-27",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 기간 추후 공지. 출발지는 고양종합운동장 버스정류장 앞 도로변(예정)",
+      "prev_edition": null,
+      "course_notes": {
+        "하프": "주최 측 하프 코스 지도는 따로 확인 전, 출발·도착은 고양종합운동장 앞 도로변으로 안내",
+        "10K": "주최 측 10K 코스 지도는 따로 확인 전, 출발·도착은 고양종합운동장 앞 도로변으로 안내"
+      }
+    },
+    {
+      "id": "wings-for-life-bucheon-app-run",
+      "name": "윙스 포 라이프 월드런 부천 (앱런)",
+      "year": 2027,
+      "date": "2027-05-09",
+      "start_time": "20:00",
+      "sido": "경기",
+      "city": "부천시",
+      "venue": "부천종합운동장",
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "Wings for Life World Run",
+      "official_url": "https://www.wingsforlifeworldrun.com/en/locations/bucheon",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.wingsforlifeworldrun.com/en/locations/bucheon",
+          "checked": "2026-12-27",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "거리 제한 없이 따라오는 차에 잡힐 때까지 달리는 앱런. 11:00 UTC 출발이라 한국 시각 20:00. 참가비와 접수일 미표기",
+      "prev_edition": null
     }
   ],
   "blocked": [
