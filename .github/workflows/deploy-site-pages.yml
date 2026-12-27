@@ -37,6 +37,9 @@ jobs:
     outputs:
       indexnow_count: ${{ steps.indexnow.outputs.count }}
       indexnow_urls: ${{ steps.indexnow.outputs.urls }}
+    env:
+      # 비상 스위치: 저장소 변수 ROBOM_NEW_UI_OFF=1 이면 새 화면(/m/)으로 넘기지 않고 굽는다. 지우면 코드의 값(lib/site.ts)대로. 켜는 데에는 못 쓴다.
+      NEXT_PUBLIC_NEW_UI: ${{ vars.ROBOM_NEW_UI_OFF == '1' && 'off' || '' }}
     defaults:
       run:
         working-directory: site
@@ -48,6 +51,10 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
+      - name: 새 화면의 그림과 소리(정해 둔 커밋만. 비었으면 건너뜀)
+        uses: ./.github/actions/ui-media
+        with:
+          key: ${{ secrets.ROBOM_MEDIA_READ_KEY }}
       - name: Production dependency audit
         run: npm run audit:prod
       - name: Registry·family drift·QR decode

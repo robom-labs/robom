@@ -380,6 +380,22 @@ export function subscribeTalkRoom(db: LiveDb, roomId: string, onInsert: (row: Ro
   return () => { offInsert(); offUpdate(); };
 }
 
+/** 실시간이 안 되는 동안(무료 한도 200명이 찼거나 끊김) 15초마다 새로 읽기. status 를 구독의 상태 듣기에 준다. 아무 답이 없어도 읽고, 이어지면 놓친 말을 한 번 읽고 그친다. */
+export function talkFallback(run: () => void, every = 15_000, timers: { setInterval(fn: () => void, ms: number): unknown; clearInterval(id: unknown): void } = { setInterval: (fn, ms) => setInterval(fn, ms), clearInterval: (id) => clearInterval(id as ReturnType<typeof setInterval>) }): { status: (status: string) => void; stop: () => void } {
+  let timer: unknown = null, over = false, gap = false;
+  const end = () => { if (timer !== null) { timers.clearInterval(timer); timer = null; } };
+  const begin = () => { if (!over && timer === null) timer = timers.setInterval(() => { gap = true; run(); }, every); };
+  begin();
+  return {
+    status: (status) => {
+      if (over) return;
+      if (status === "SUBSCRIBED") { end(); if (gap) { gap = false; run(); } }
+      else { gap = true; begin(); }
+    },
+    stop: () => { over = true; end(); },
+  };
+}
+
 /** 한 사람의 실시간 · 요청 무게(⑱-19 계산 · PR 글 숫자와 같음). windows = 연 톡 창 전부(펼침 + 접힌 띠 + ＋N 칩 · 폰 칩). */
 export function talkLoad(device: TalkDevice, windows: number): { sockets: number; channels: number; countCallsPerMin: number } {
   const all = Math.max(0, Math.trunc(windows));

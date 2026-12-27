@@ -21,7 +21,12 @@ export interface LiveDb {
   query<T>(table: string, spec: QuerySpec): Promise<DbResult<T[]>>;
   /** 열 권한이 열린 표에만(신고 chat_reports · 차단 blocks). 그 밖의 쓰기는 모두 RPC. */
   insert(table: string, row: Record<string, unknown>): Promise<DbResult<null>>;
+  /** 내 차단 줄을 지울 때만(blocks 의 규칙이 내 줄만 허락). 시험용 가짜에는 없어도 된다. */
+  remove?(table: string, match: Record<string, string>): Promise<DbResult<null>>;
   /** 새 줄 알림(Supabase Realtime). 끊을 때 부르는 함수를 돌려준다. 없으면(시험) 아무것도 안 함. */
+  /** 비공개 통의 파일(톡 사진). 시험용 가짜에는 없어도 된다. */
+  upload?(bucket: string, path: string, file: Blob): Promise<DbResult<null>>;
+  signedUrl?(bucket: string, path: string, seconds: number): Promise<string | null>;
   listen(name: string, spec: ChangeSpec, onRow: (row: Record<string, unknown>) => void, onStatus?: (status: string) => void): () => void;
 }
 
@@ -46,9 +51,13 @@ type Channel = {
 };
 export type SupabaseLike = {
   rpc(fn: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: DbError | null }>;
-  from(table: string): { select(columns: string): PgBuilder; insert(row: Record<string, unknown>): PromiseLike<{ error: DbError | null }> };
+  from(table: string): { select(columns: string): PgBuilder; insert(row: Record<string, unknown>): PromiseLike<{ error: DbError | null }>; delete?(): PgBuilder };
   channel(name: string): Channel;
   removeChannel(channel: Channel): unknown;
+  storage?: { from(bucket: string): {
+    upload(path: string, file: Blob, options: { contentType: string; cacheControl: string }): PromiseLike<{ error: { message: string } | null }>;
+    createSignedUrl(path: string, seconds: number): PromiseLike<{ data: { signedUrl: string } | null }>;
+  } };
 };
 
 function cleanError(error: DbError | null | undefined): DbError | null {
@@ -87,6 +96,27 @@ export function liveDbFromClient(client: SupabaseLike): LiveDb {
       } catch (thrown) {
         return { data: null, error: { message: thrown instanceof Error ? thrown.message : "network", code: "NETWORK" } };
       }
+    },
+    async remove(table: string, match: Record<string, string>) {
+      try {
+        let builder = client.from(table).delete?.();
+        if (!builder || !Object.keys(match).length) return { data: null, error: { message: "FEATURE_OFF" } };
+        for (const [col, value] of Object.entries(match)) builder = builder.eq(col, value);
+        return { data: null, error: cleanError((await builder).error) };
+      } catch (thrown) {
+        return { data: null, error: { message: thrown instanceof Error ? thrown.message : "network", code: "NETWORK" } };
+      }
+    },
+    async upload(bucket, path, file) {
+      try {
+        const result = await client.storage?.from(bucket).upload(path, file, { contentType: file.type, cacheControl: "3600" });
+        return { data: null, error: result ? cleanError(result.error) : { message: "FEATURE_OFF" } };
+      } catch (thrown) {
+        return { data: null, error: { message: thrown instanceof Error ? thrown.message : "network", code: "NETWORK" } };
+      }
+    },
+    async signedUrl(bucket, path, seconds) {
+      try { return (await client.storage?.from(bucket).createSignedUrl(path, seconds))?.data?.signedUrl ?? null; } catch { return null; }
     },
     listen(name, spec, onRow, onStatus) {
       const channel = client

@@ -6,6 +6,7 @@ import { kindOf, patchRun, readLog, removeRun, subscribeLog } from "@/lib/record
 import { firstOf, markDone, programHead, readHead, readUi, sigOf, withHead, writeUi, type DoneFacts, type PlanEnv, type UiDays, type UiItem } from "./b-plan";
 import type * as Program from "./b-program";
 import { QR_HOME, openToday, packToday, qrId } from "./b-qr";
+import { naverUnder } from "./map-nv.js";
 import { RB, offer } from "./rb";
 
 const read = (key: string) => { try { return window.localStorage.getItem(key); } catch { return null; } };
@@ -186,6 +187,7 @@ offer({
     auth: { who: whoAmI, sync: startSync, out: () => signOut("local"), forget: forgetThisBrowser, needsLogin, onSave: subscribeServerSave,
       flush: async () => (saveState() === "local" ? 0 : (await runner()).flushAccount()), syncNow: async () => { if (saveState() !== "local") await (await runner()).syncNow(); } },
     inbox: appInbox,
+    under: naverUnder,
     qr: { home: QR_HOME, id: qrId, pack: packToday, open: openToday },
     // 화면 조각: 달리기와 나(real-b-more), 모임(real-b-meet). 쓸 때 받아요.
     more: () => Promise.all([import("./real-b-more.js"), import("./b-more")]),

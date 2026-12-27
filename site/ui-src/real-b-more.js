@@ -8,11 +8,11 @@ const secOf = (x) => x[5].r.sec;
 
 // ── 시작하기 앞에 ──
 /** 위치 약관 동의(이 기기에 한 번)를 받고 시작한다. 앱 안이면 앱의 달리기로 넘긴다. */
-export function go(f, o) {
-  if (BX.app) return native(o);
-  const run = o ? 1 : lft().some((x) => x.k === "run");
-  if (!run || Run.ind || X.terms.has()) return f();
-  sheet(`<div class="p"><h2 class="h2">달린 거리를 재려면 위치가 필요해요</h2><p class="mut b">위치는 이 기기에서만 써요</p><p class="s14" style="margin-top:10px"><a href="/terms/location/" target="_blank" rel="noopener" style="text-decoration:underline">위치기반서비스 이용약관</a></p><button class="btn go" style="margin-top:16px" ${a("bterm", 1)}>내 위치 쓰기</button><button class="btn gh" style="margin-top:10px" ${a("bterm", 0)}>실내로 달리기</button></div>`);
+export function go(f, o, Q) {
+  if (BX.app) return native(o, Q);
+  const run = o ? 1 : (Q || lft()).some((x) => x.k === "run");
+  if (!run || Run.ind || !X.gpsOn || X.terms.has()) return f(); // 거리를 안 재는 동안에는 위치를 묻지 않는다
+  sheet(`<div class="p"><h2 class="h2">달린 거리를 재려면 위치가 필요해요</h2><p class="mut b">위치는 이 기기에서만 써요</p><p class="s14" style="margin-top:10px"><a href="/terms/location/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">위치기반서비스 이용약관</a></p><button class="btn go" style="margin-top:16px" ${a("bterm", 1)}>내 위치 쓰기</button><button class="btn gh" style="margin-top:10px" ${a("bterm", 0)}>실내로 달리기</button></div>`);
   A.bterm = (y) => {
     if (+y) X.terms.accept();
     else Run.ind = 1;
@@ -25,16 +25,18 @@ export function go(f, o) {
 let SENT = [];
 const wcq = (k, fast) => ({ u: "", k: k === "w" ? "warm" : "cool", n: WK[k], m: WC[k + "m"], km: 0, segs: [], mv: wseq(k, WC[k + "m"], fast, WC[k + "s"]).map((x) => ({ k: x.k, reps: 0, sec: x.s })), rd: 1 });
 const runq = (o) => {
-  const G = o.g && o.g.length > 1 ? o.g : null, L = LIB.find((x) => x.n === o.n), m = G ? G[2] || Math.round((G[1] * pc("e")[0]) / 60) : o.m || (o.n === FREE_ ? 0 : L?.m || 40);
-  const S0 = o.n === FREE_ ? (m ? [{ c: "e", m, n: "편하게" }] : []) : segs(o.n, m);
-  return { u: o.u || "", k: "run", n: o.n, m, km: (G && G[1]) || L?.km || 0, segs: S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: s.n })), mv: [], rd: 1 };
+  const G = o.g && o.g.length > 1 ? o.g : null, L = LIB.find((x) => x.n === o.n), m = G ? G[2] || Math.round((G[1] * pc("e")[0]) / 60) : o.n === FREE_ && o.g ? 0 : o.m || (o.n === FREE_ ? 0 : L?.m || 40); // 제한 없음은 끝나는 때가 없다
+  // 새 계획의 훈련(g 가 있음)은 계획이 짠 구간 그대로, 나머지는 훈련 목록의 구간.
+  const x9 = o.x || (o.u && Plan.find(o.u)?.[2]), q9 = !G && x9?.g && T9.sg9(x9);
+  const S0 = q9 ? P9.flat(q9).map((s) => ({ c: { h: "f", r: "t", z: "f", run: "e", rest: "x", walk: "k" }[s.n] || s.n, m: s.m, n: s.t })) : o.n === FREE_ ? (m ? [{ c: "e", m, n: "편하게" }] : []) : segs(o.n, m);
+  return { u: o.u || "", k: "run", id: o.n, n: window.GO222?.row(o.n) || o.n, m, km: (G && G[1]) || L?.km || 0, segs: S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: s.n })), mv: [], rd: 1 };
 };
 const strq = (x) => {
   const s = SET(x.id), q = s.q || [];
   return { u: x.u, k: "str", n: x.n, id: x.id, m: x.m, km: 0, segs: [], mv: (x.mv || s.mv).filter((k) => MOVES[k]).map((k) => { const v = q.find((z) => z.k === k)?.v || sbase(k), h = MOVES[k].hold; return { k, reps: h ? 0 : v, sec: h ? v : 0 }; }), rd: x.rd || SRD(x.id) };
 };
-function native(o) {
-  const L = o ? [runq(o)] : lft().map((x) => (x.k === "run" ? runq({ n: x.id, m: x.m, u: x.u }) : strq(x))), sm = o ? null : qsm();
+function native(o, Q) {
+  const L = o ? [runq(o)] : Q ? Q.map((x) => (x.k === "run" ? runq({ n: x.id, m: x.m || 60, u: x.u, x, ...(x.fg ? { g: x.fg } : {}) }) : strq(x))) : lft().map((x) => (x.k === "run" ? runq({ n: x.id, m: x.m, u: x.u }) : strq(x))), sm = o || Q ? null : qsm();
   if (!L.length) return;
   closeSheet();
   if (won("w", sm)) L.unshift(wcq("w", L[0].k === "run" && L[0].n !== FREE_ && wfast(L[0].n)));
@@ -163,7 +165,7 @@ function startLive() {
       Object.assign(T, { km0: BX.back.km, said: Math.floor(BX.back.km), t0: BX.back.at });
       BX.back = null;
     }
-    if (!Run.ind) {
+    if (!Run.ind && X.gpsOn) {
       T.trk = X.gps(() => {
         if (T.trk?.state === "denied" && !T.off) { T.off = 1; toast("위치가 꺼져 있어서 시간만 재요"); }
       });
@@ -182,6 +184,30 @@ function startLive() {
   live();
   Run.iv = setInterval(tick, 250);
 }
+// 휴대폰은 새 달리는 화면(ui/js/n90.js)이 시간, 구간, 목소리를 맡는다. 여기서는 재는 것만 잇는다.
+/** 새 달리는 화면을 열 때: 그 달리기의 위치 재기를 켠다(이어 하기면 달린 거리부터). */
+const track = (f) => (...q) => {
+  f(...q);
+  awake(1);
+  if (T.o === Run.o) return;
+  T.o = Run.o;
+  T.trk?.stop();
+  T.trk = null;
+  Object.assign(T, { t0: Date.now() - (Run.e || 0) * 1000, km0: Run.km || 0, still: 0 });
+  if (Run.ind) return;
+  if (!X.gpsOn) { Run.nl = 1; return; }
+  T.trk = X.gps(() => {});
+  T.trk.start();
+};
+/** 한 번 셀 때마다: 잰 거리와, 위치가 없음(nl) · 신호 끊김(gl)을 화면에 알린다. */
+const KM = () => {
+  const k = T.trk;
+  if (Run.ind || !k || T.o !== Run.o) return;
+  const off = k.state === "denied" || k.state === "none";
+  Run.nl = off ? 1 : 0;
+  Run.gl = !off && k.state !== "ok" && k.state !== "weak" ? 1 : 0;
+  Run.km = Math.max(Run.km, T.km0 + k.km);
+};
 const liveView = (f) => () => {
   f();
   const two = $("#lv .lv2");
@@ -234,6 +260,7 @@ const unfinished = () => {
   const r = S.rdr;
   if (!r || !r.o || !(r.e >= 60)) return r && draft(null);
   if (KIND !== "phone") return;
+  // 새 화면이 스스로 적어 둔 것(robom:ui:run:v1)이 있으면 그쪽이 묻는다.
   sheet(`<div class="p" style="text-align:center"><h2 class="h2">끝내지 못한 달리기</h2><div class="n" style="font-size:64px">${mmss(r.e)}</div>${r.km > 0.02 ? `<div class="b mut">${(+r.km).toFixed(2)}km</div>` : ""}<button class="btn go" style="margin-top:18px" ${a("bres", 1)}>이어서</button><button class="btn gh" style="margin-top:10px" ${a("bres", 0)}>여기까지 저장</button></div>`);
   A.bres = (y) => {
     closeSheet();
@@ -299,6 +326,17 @@ const meView = () => {
 <button class="row sb" style="margin:18px 20px 0;width:calc(100% - 40px);background:var(--go);color:var(--ongo);border-radius:var(--r);padding:13px 20px" ${a("go", "rec")}><span><b class="s14">이번 달</b><br><span class="n" style="font-size:54px">${km.toFixed(km && km < 10 ? 1 : 0)}</span><b> km</b></span><span class="row b" style="gap:4px">내 기록${ic("right", 18)}</span></button>
 <div class="p">${logRow() ? g(logRow()) : ""}${g(li2("flag", "내 대회", r ? `D-${diff(r.d)}` : "", a("go", "myrace")), BX.app && li2("watch", "시계와 앱 연결", "", a("go", "conn")))}${g(li2("voice", "코치 목소리", vo().n, a("go", "coach")), li2("run", "달릴 때", "", a("st", "rset")), BX.app && li2("bell", "알림", "", a("bnoti")))}${g(li2("theme", "화면 테마", TH.find((x) => x[0] === S.th)[1], a("go", "theme")), li2("body", "사진 모델", S.who === "m" ? "남자" : "여자", a("st", "who")), li2("shirt", "옷 브랜드", BRD.find((b) => b[0] === (S.br || "nike"))[1], a("st", "brd")))}${g(li2("doc", "도움말과 약관", "", a("st", "priv")))}</div>`;
 };
+/** 새 「나」 화면에 로그인 줄을 앞에 두고, 앱이 아니면 못 하는 것(시계)과 로그인 전의 로그아웃을 뺀다. */
+const meNew = (f) => (...q) => {
+  let h = f(...q);
+  if (logRow()) h = h.replace(/<div class="p s6">/, (s) => `<div class="p sgp">${logRow()}</div>${s}`);
+  if (!BX.app) h = h.replace(/<button data-a="go\|conn">[\s\S]*?<\/button>/, "");
+  if (!BX.who.id) h = h.replace(/<button data-a="pv\|로그아웃">[\s\S]*?<\/button>/, "");
+  return h.replace(/data-a="st\|ask"/, 'data-a="pv|물어보기"');
+};
+/** 새 기록 화면 그대로: 피드가 닫혀 있으면 [피드에 게시]를 빼고, 기록 하나에는 [지우기]를 둔다. */
+const noFeed = (f) => (...q) => { const h = f(...q); return BX.feedOk ? h : h.replace(/<button(?=[^>]*data-a="torec)[^>]*>[\s\S]*?<\/button>/g, ""); };
+const recdNew = (f) => (p) => { const x = RC[p.i], h = f(p); return x?.[5]?.r ? h.replace(/(<div class="fix[^"]*">)/, (m) => `${m}<button class="btn gh" ${a("brm", x[5].r.id)}>지우기</button>`) : h; };
 const logRow = () => (BX.who.status === "guest" ? li2("lock", "로그인", "", a("blog")) : BX.who.status === "signup" ? li2("lock", "가입 이어 하기", "", a("blog")) : B.auth.needsLogin() ? li2("lock", "다시 로그인", "", a("blog")) : "");
 const wideMe = (f) => () => {
   const row = logRow() && `<button ${a("blog")}>${ic2("lock", 24)}<b class="f1">${/<b class="f1">([^<]*)/.exec(logRow())[1]}</b></button>`;
@@ -358,16 +396,24 @@ const rename = async (n) => {
 export function start(b, x) {
   B = b;
   X = x;
+  if (!X.gpsOn) window.NOTRK9 = 1;
   bestRec = () => X.bests().map((r) => [{ "1K": "1km", "5K": "5km", "10K": "10km", 풀: "풀코스" }[r.label] || r.label, mmss(r.sec)]);
   rlog = () => {};
   // 달리기
-  Mn.live = startLive;
-  live = liveView(live);
-  liveMap = pathMap;
+  const phone = KIND === "phone";
+  if (phone) {
+    REAL.km = KM;
+    REAL.pn = () => (T.trk && T.o === Run.o ? T.trk.pace() : 0);
+    Mn.live = track(Mn.live);
+  } else {
+    Mn.live = startLive;
+    live = liveView(live);
+    liveMap = pathMap;
+  }
   A.rend = ended(A.rend);
   A.rpause = ((f) => () => { T.trk?.pause(); T.still = 0; f(); })(A.rpause);
   A.rres = ((f) => () => { T.trk?.resume(); T.last = Date.now(); f(); })(A.rres);
-  R.rdone = rdoneView;
+  R.rdone = phone ? noFeed(R.rdone) : rdoneView;
   A.rsv = ((f) => () => { treadmill(); f(); })(A.rsv);
   for (const k of ["qnext", "qdone"]) R[k] = ((f) => (p) => f(p).replace(/(>)0\.00km, /g, "$1"))(R[k]);
   pfeel = ((f) => (v) => {
@@ -379,13 +425,13 @@ export function start(b, x) {
   paint = ((f) => (x) => { keep(); f(x); })(paint);
   document.addEventListener("visibilitychange", () => { if ($("#lv")) awake(1); });
   // 기록
-  R.rec = recView;
-  R.recd = recdView(BX.raw.recd);
+  R.rec = phone ? ((f) => (p) => (RC.length ? f(p) : `${top_("기록")}${e0("첫 기록", "러닝 시작", a("hub"))}`))(BX.raw.rec) : recView;
+  R.recd = phone ? recdNew(noFeed(BX.raw.recd)) : recdView(BX.raw.recd);
   A.bmr = () => { BX.rmax = (BX.rmax || 60) + 60; re(); };
   A.brm = (id) => { A.brm2 = () => { closeSheet(); B.log.remove(id); back(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("brm2")]]); };
   // 나
-  R.me = meView;
-  R.conn = () => `${top_("시계와 앱 연결")}<div class="p"><div class="li" style="min-height:78px"><span style="width:48px;height:48px;border-radius:16px;background:#2b2f38;color:#fff;display:grid;place-items:center;flex:none">${ic("heart", 26)}</span><span class="f1"><b>헬스 커넥트</b><br><span class="s14 mut">시계로 달린 기록</span></span><button class="btn sm gh" ${a("bhc", "connect")}>연결</button><button class="btn sm" ${a("bhc", "import")}>가져오기</button></div></div>`;
+  R.me = phone ? meNew(BX.raw.me) : meView;
+  R.conn = () => `${top_("기기 연결")}<div class="p"><div class="li" style="min-height:78px"><span style="width:48px;height:48px;border-radius:16px;background:#2b2f38;color:#fff;display:grid;place-items:center;flex:none">${ic("heart", 26)}</span><span class="f1"><b>헬스 커넥트</b><br><span class="s14 mut">시계로 달린 기록</span></span><button class="btn sm gh" ${a("bhc", "connect")}>연결</button><button class="btn sm" ${a("bhc", "import")}>가져오기</button></div></div>`;
   A.bhc = async (k) => { const r = await X.health(k); toast(BX.safe(r.text).replace(/\s*·\s*/g, ", ")); };
   A.bnoti = () => BX.post({ t: "notif" });
   A.blog = () => { closeSheet(); BX.goLogin(); };
@@ -401,7 +447,7 @@ export function start(b, x) {
   A.bpic = pic;
   A.psv = async () => {
     const n = $("#mn").value.trim(), st = RNG[PR.dist][3];
-    if (!(await rename(n).catch(() => { toast("인터넷 연결을 봐 주세요"); return false; }))) return;
+    if (!(await rename(n).catch((e) => { toast(BX.net(e)); return false; }))) return;
     if (PF.now) {
       PR.now = PF.now;
       PR.goal = Math.max(RNG[PR.dist][0], Math.min(PF.goal, PF.now - st));
@@ -416,9 +462,9 @@ export function start(b, x) {
   delete ST.ask;
   delete ST.noti;
   A.pv = (n) => {
-    const to = { 도움말: "/help/", 물어보기: "/help/#ask", 탈퇴하기: "/account/delete/" }[n];
+    const to = { 도움말: "/help/", 물어보기: "/help/#ask", 탈퇴하기: "/account/delete/", "회원 탈퇴": "/account/delete/" }[n];
     if (to) return void (location.href = to);
-    if (n === "내 기록 내려받기") return csv();
+    if (n === "내 기록 내려받기" || n === "기록 다운로드") return csv();
     if (n === "로그아웃") return ask("로그아웃할까요?", RB.saveState === "local" ? "이 기기에 있는 계획과 기록이 지워져요. 남기려면 먼저 내려받으세요" : "이 기기에서는 지워지고, 다시 로그인하면 돌아와요", [["아니요", a("close")], ["로그아웃", a("pv2", n)]]);
     PAGE(n);
   };

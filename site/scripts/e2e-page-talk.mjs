@@ -1,6 +1,6 @@
 // 크로미움만(손가락 밀기 · 가짜 시계). WebKit 은 e2e-page-meet 가 톡 창 한 번을 본다.
 // ⑱-19 톡방 여러 창 · ⑱-20 왕관을 브라우저에서 본다(폰 360 · 태블릿 세로 820 · 태블릿 가로 1024 · PC 1440 · 1680).
-// 1) 손님(미리 보기): 톡방 목록에서 방을 누르면 따로 뜨는 창 대신 화면 아래 톡 창(폰은 방 창 + 위 열린 방 칩). 창 수 · 접기 · 펼치기 ·
+// 1) 미리 보기(로그인 창구가 없는 빌드. 보기용 방은 여기서만 그린다. 진짜 사이트의 손님 화면은 e2e-page-meet-v2 가 본다): 톡방 목록에서 방을 누르면 따로 뜨는 창 대신 화면 아래 톡 창(폰은 방 창 + 위 열린 방 칩). 창 수 · 접기 · 펼치기 ·
 //    닫기 · 크게(나눈 칸 · 뒤로 = 작게) · ⋯ 메뉴 순서 옮기기 · 치던 글 기억 · 창끼리 겹침 0 · 화면 밖 0. 폰: 칩 줄 · 칩/옆으로 밀어 방 바꿈.
 //    왕관 네 곳(톡 글 이름 앞 · 멤버 목록 맨 위 · 프로필(관리 창) · 정모 참가자 줄)이 같은 부품(RoleMark) — 그림 모양까지 같음.
 // 2) 회원(가짜 서버): 창 5개 → 펼친 창만 실시간(채널 수 = 펼친 창 수), 접힌 띠는 숫자만(코랄 + 숫자 · @). 1분 동안 요청 수를 잰다.
@@ -178,10 +178,10 @@ function expected(state, ids, collapsed = [], frameRight = 0) {
 
 const report = {};
 try {
-  // ── 1) 손님 미리 보기 ──
+  // ── 1) 미리 보기(로그인 창구 없음) ──
   for (const [width, height] of [[1440, 1000], [1680, 1050], [1024, 768], [820, 1180], [360, 800]]) {
     const phone = width < 768;
-    await withPage(width, height, { signedIn: false, touch: phone }, async (page) => {
+    await withPage(width, height, { signedIn: false, auth: false, touch: phone }, async (page) => {
       await open(page, "/meet/chat/", ".t3k-row-in");
       const row = page.locator(".t3k-list .t3k-row", { hasText: "마포 한강 러너" }).locator(".t3k-row-in");
       if (phone) {
@@ -211,8 +211,7 @@ try {
         assert.equal(await noOverflow(page), true, `${width}: 칩 줄 가로 넘침 0`);
         await axe(page, `폰 방 창 칩 줄 ${width}`);
         // 모임 화면: 열린 방 칩이 하단바 위에 따라다님 · 누르면 그 방 창.
-        // 손님 모임 화면 = 동네별 개수만(⑲ 62-15 ⑩ · .mf--guest, 정모 카드 없음).
-        await open(page, "/meet/", ".mf--guest");
+        await open(page, "/meet/", ".m3-list .m3-row");
         const dockChips = page.locator('.tk-dock[data-device="phone"] .tk-chip');
         await dockChips.nth(1).waitFor();
         assert.equal(await dockChips.count(), 2, `${width}: 모임 화면에도 칩 2개`);
@@ -298,8 +297,8 @@ try {
     });
   }
 
-  // ── 왕관 네 곳(손님 미리 보기 · 1440) — 같은 부품 · 같은 그림 ──
-  await withPage(1440, 1000, { signedIn: false }, async (page) => {
+  // ── 왕관 네 곳(미리 보기 · 1440) — 같은 부품 · 같은 그림 ──
+  await withPage(1440, 1000, { signedIn: false, auth: false }, async (page) => {
     await open(page, "/meet/chat/room/?room=mapo-hangang", ".mc-log .mc-msg");
     const chatCrown = page.locator('.mc-log .mc-msg .rm-ava[data-role-mark="leader"]').first();
     await chatCrown.waitFor();

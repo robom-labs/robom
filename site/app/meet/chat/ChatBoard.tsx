@@ -4,7 +4,10 @@
 // 이 화면의 주 버튼은 "보내기" 하나. 다음 정모 띠의 "참석해요"는 흰 바탕 산호 테두리, 참석한 뒤에는 초록 "참석함 ✓".
 import { Fragment, cloneElement, useEffect, useRef, useState, type FormEvent, type CSSProperties, type KeyboardEvent, type ReactElement } from "react";
 import { OverlayButton } from "@/components/shell/OverlayButton";
-import { A, Modal, buttonClass, toast } from "@/components/ui";
+import { A, EmptyState, Modal, buttonClass, toast } from "@/components/ui";
+import { Skeleton } from "@/components/ui/ds";
+import { openLogin } from "@/components/auth/LoginSheet";
+import { useSession } from "@/lib/auth/session";
 import {
   AttendButton, Avatar, GoingBar, IcBack, IcCal, IcChat, IcCheck, IcClose, IcExit, IcEyeOff, IcFlag, IcHeart, IcInfo, IcLock, IcMap, IcPhone,
   IcPin, IcPlus, IcReply, IcRoute, IcSearch, IcSend, IcShield, IcThumb, IcUsers, SanctionBar, TempPill, When, AgeLock,
@@ -26,7 +29,7 @@ import { leaveRoomWindow, openRoomWindow, roomHref } from "@/lib/meet-room-windo
 import { ActionLog, BanListModal, ReportActionModal, RoomSettingsModal, actionSentence, previewBans, previewLog, stampWord, type RoomSettingsValue } from "@/components/meet/RoomTools";
 import { SpotMap } from "@/components/meet/SpotMap";
 import { useLiveMeet, useLiveRoom } from "@/components/meet/live";
-import { useGuestAsk } from "@/components/meet/guest-ask";
+import { useGuestAsk, useSampleView } from "@/components/meet/guest-ask";
 import { useRoomMin } from "@/components/meet/room-min";
 import { pollRooms } from "@/lib/talk/poll";
 import { openRoomTalk } from "@/lib/talk/open";
@@ -71,6 +74,21 @@ function Parts({ parts }: { parts: Part[] }) {
 
 /** mode "list" = 톡방 목록(/meet/chat/, 카톡 채팅 목록처럼) · "room" = 방 창(/meet/chat/room/?room=, 따로 뜨는 꽉 찬 대화). §55 */
 export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
+  const live = useLiveMeet(), sample = useSampleView(Boolean(live)), signedIn = useSession().status === "signed-in";
+  if (live || sample) return <ChatBoardBody mode={mode} />;
+  // 손님과 아직 자료를 받는 회원: 보기용 방을 그리지 않는다.
+  return (
+    <div className="mc-page mc-page--list">
+      <div className="mc-head t3k-head">
+        <h1 id="page-title" className="sr-only">톡</h1>
+        <nav className="mt-tabs" aria-label="모임 보기"><A href="/meet/">정모</A><A href="/meet/chat/" aria-current="page">톡</A><BoardTabLink /></nav>
+      </div>
+      {signedIn ? <Skeleton lines={6} label="톡방 불러오는 중" /> : <EmptyState title="톡" action={<button type="button" className={buttonClass({ variant: "primary", size: "lg" })} onClick={() => openLogin("톡을 보려면")}>로그인</button>} />}
+    </div>
+  );
+}
+
+function ChatBoardBody({ mode }: { mode: "list" | "room" }) {
   const live = useLiveMeet();
   // 미리 보기 톡방: 날짜 줄·정모·요일 말은 미리 보기 시계(lib/preview-clock)로 진짜 오늘에 맞춰 민 값.
   const pc = usePreviewClock();
@@ -928,7 +946,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
         <A href="/meet/">정모</A>
         <A href="/meet/chat/" aria-current="page">톡{unread > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${unread}`}>{unread}</span>}</A>
         <BoardTabLink />
-        <A href="/meet/#feed">피드</A>
+        {!live && <A href="/meet/#feed">피드</A>}
       </nav>
       {live && <LiveStatus live={live} />}
     </div>

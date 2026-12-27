@@ -78,13 +78,13 @@ export function BoardTabLink({ onFeed }: { onFeed?: () => void }) {
   return state === "on" ? <A href="/board/" data-board-tab="">게시판</A> : null;
 }
 
-/** 꺼짐 문: 스위치가 켜졌을 때만 안을 그린다(꺼짐 = 준비 중 한 줄, 서버를 더 부르지 않음). */
+/** 꺼짐 문: 스위치가 켜졌을 때만 안을 그린다(꺼짐 = 정모로 가는 단추 하나, 서버를 더 부르지 않음). */
 export function BoardGate({ children, skeleton = 6 }: { children: ReactNode; skeleton?: number }) {
   const { state } = useBoardSwitch();
   if (state === "loading") return <Skeleton lines={skeleton} label="게시판 불러오는 중" className="bd-skel" />;
   if (state === "off") return (
     <div className="bd-off" data-board-off="" data-copy="empty">
-      <EmptyState title="게시판 준비 중" action={<Button href="/meet/">모임으로</Button>} />
+      <EmptyState title="모임" action={<Button href="/meet/">정모 보기</Button>} />
     </div>
   );
   return <>{children}</>;

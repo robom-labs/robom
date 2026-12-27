@@ -3,6 +3,7 @@ import { callHealth, healthMessage } from "@/lib/app/bridge";
 import { acceptLocTerms, hasLocTerms } from "@/lib/loc-terms";
 import { personalBests } from "@/lib/records/bests";
 import { addRecord, kindOf, patchRun, readLog, type DeviceRun } from "@/lib/records/quick";
+import { WEB_RUN_TRACK_ON } from "@/lib/site";
 import { makeTracker } from "./b-gps";
 import { FEEL, SCORE, runRecord, type RunDone } from "./b-run";
 import { PHOTO_KEY } from "./b-photo";
@@ -22,6 +23,8 @@ export async function pickPhoto(file: File): Promise<string | null> {
   } catch { return null; }
 }
 export const gps = makeTracker;
+/** 웹 러닝의 거리 재기를 켰는가(위치 약관에 알린 시행일부터). 꺼져 있으면 시간만 잰다. */
+export const gpsOn = WEB_RUN_TRACK_ON;
 export const terms = { has: hasLocTerms, accept: acceptLocTerms };
 export const bests = () => personalBests(readLog().filter((run) => kindOf(run) === "run")).byDistance;
 export const addRun = (run: Omit<DeviceRun, "id" | "at">) => addRecord(run);

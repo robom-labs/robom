@@ -1,0 +1,80 @@
+// 휴대폰 지도: 바탕은 네이버 지도, 길과 핀은 우리 것. 네이버 지도가 안 뜨면 우리 지도(M9)를 그대로 쓴다.
+// 화면의 지도는 전부 M9.draw(캔버스, 자리, 꾸밈)를 지나므로 여기 한 곳에서 바꾼다.
+
+/** 우리 지도의 배율(소수)을 네이버 배율(정수)과 늘임으로 나눈다. 네이버가 그리는 배율 밖이면 null. */
+export function naverZoom(z, w, h) {
+  const n = Math.round(z);
+  if (!(z >= 6) || n > 21) return null;
+  const s = 2 ** (z - n);
+  return { n, s, w: Math.ceil(w / s), h: Math.ceil(h / s) };
+}
+
+/** 우리 지도의 자리(한 변 U)를 위도와 경도로. */
+export function toLatLng(x, y, U) {
+  return [Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / U))) * 180 / Math.PI, (x / U) * 360 - 180];
+}
+
+/** 이보다 작은 칸은 우리 지도(목록의 작은 그림마다 지도를 부르지 않게), 한 화면에 까는 네이버 지도는 여기까지. */
+export const SMALL = 200, MOST = 3, WAIT = 4000;
+
+export function naverUnder(M9, naver, online = () => navigator.onLine !== false) {
+  const own = M9.draw, need = M9.need, on = new Map(), free = [], mine = new WeakSet(), wait = new Map();
+  let st = "", maps = null, timer = 0; // "" 아직 · wait 부르는 중 · ok · no
+  const ownAll = () => { for (const [cv, [v, o]] of wait) if (cv.isConnected) again(cv, v, o, 24); wait.clear(); };
+  /** 우리 지도로: 조각이 다 올 때까지 다시 그린다. */
+  const again = (cv, v, o, n) => { if (!cv.isConnected) return; own(cv, v, o); if (n && need(v)) setTimeout(() => again(cv, v, o, n - 1), 150); };
+  const load = () => {
+    st = "wait";
+    timer = setTimeout(() => { if (st === "wait") { st = "no"; ownAll(); } }, WAIT);
+    naver.load().then((m) => {
+      clearTimeout(timer);
+      maps = m;
+      st = "ok"; // 늦게 와도 다음에 그릴 때부터 쓴다
+      for (const [cv, [v, o]] of wait) if (cv.isConnected) under(cv, v, o);
+      wait.clear();
+    }, () => { clearTimeout(timer); st = "no"; ownAll(); });
+  };
+  naver.onRefused(() => { st = "no"; for (const [cv, m] of on) { m.el.remove(); if (cv.isConnected && m.v) again(cv, m.v, m.o, 24); } on.clear(); free.length = 0; });
+  const sweep = () => { for (const [cv, m] of on) if (!cv.isConnected) { on.delete(cv); m.el.remove(); free.push(m); } };
+  const credit = (cv) => { for (const e of cv.closest("section,.fn7,.p")?.querySelectorAll("*") ?? []) if (!e.children.length && e.textContent.startsWith("© OpenStreetMap")) e.textContent = "© NAVER, OpenStreetMap"; };
+  /** 캔버스 바로 밑에 네이버 지도를 깔고, 캔버스에는 길과 핀만 그린다. */
+  function under(cv, v, o) {
+    const q = naverZoom(v.z, v.w, v.h), at = new maps.LatLng(...toLatLng(v.x, v.y, M9.U));
+    let m = on.get(cv);
+    if (!m) {
+      m = free.pop() || { el: Object.assign(document.createElement("div"), { className: "nv9" }) };
+      on.set(cv, m);
+      if (getComputedStyle(cv).position === "static") cv.style.position = "relative";
+      cv.style.background = "none";
+      cv.before(m.el);
+      credit(cv);
+    }
+    const f = (cv.offsetWidth || v.w) / v.w;
+    m.el.style.cssText = `left:${cv.offsetLeft}px;top:${cv.offsetTop}px;width:${q.w}px;height:${q.h}px;transform:scale(${(q.s * f).toFixed(5)})`;
+    if (!m.map) m.map = new maps.Map(m.el, { center: at, zoom: q.n, draggable: false, pinchZoom: false, scrollWheel: false, keyboardShortcuts: false, disableDoubleClickZoom: true, disableDoubleTapZoom: true, disableTwoFingerTapZoom: true, disableKineticPan: true, tileTransition: false, scaleControl: false, zoomControl: false, mapDataControl: false, mapTypeControl: false });
+    else {
+      if (m.w !== q.w || m.h !== q.h) m.map.setSize?.(new maps.Size(q.w, q.h));
+      if (m.n !== q.n) m.map.setZoom(q.n, false);
+      m.map.setCenter(at);
+    }
+    Object.assign(m, { w: q.w, h: q.h, n: q.n, v, o });
+    own(cv, v, { ...o, nv: 1, bare: 1 });
+  }
+  M9.draw = (cv, v, o = {}) => {
+    sweep();
+    mine.delete(v);
+    const can = st !== "no" && cv.isConnected && v.w >= SMALL && naverZoom(v.z, v.w, v.h) && online() && (on.has(cv) || on.size < MOST);
+    if (!can) {
+      const m = on.get(cv);
+      if (m) { on.delete(cv); m.el.remove(); free.push(m); }
+      wait.delete(cv);
+      return own(cv, v, o);
+    }
+    mine.add(v);
+    if (st === "ok") return under(cv, v, o);
+    wait.set(cv, [v, o]);
+    if (!st) load();
+  };
+  M9.need = (v) => !mine.has(v) && need(v);
+  return { state: () => st, live: () => on.size, retry() { if (st === "no") st = maps ? "ok" : ""; } };
+}

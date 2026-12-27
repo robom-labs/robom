@@ -8,8 +8,8 @@ const B = RB.b;
 const safe = BX.safe = REAL.safe;
 const items = () => Object.values(Plan.d).flat();
 
-// 이 저장(robom:ui:v1)에는 화면 설정만. 계획과 기록은 제자리(블록 줄, 기록)에 있다.
-Object.defineProperty(S, "toJSON", { value() { const o = { ...this }; for (const k of ["plan", "rcx", "fdx", "cn"]) delete o[k]; return o; } });
+// 이 저장(robom:ui:v1)에는 화면 설정만. 계획과 기록은 제자리(블록 줄, 기록)에, 톡과 글은 서버에 있다. mt5 는 쓰던 글(dr)만.
+Object.defineProperty(S, "toJSON", { value() { const o = { ...this }; for (const k of ["plan", "rcx", "fdx", "cn"]) delete o[k]; if (o.mt5) o.mt5 = o.mt5.dr ? { dr: o.mt5.dr } : undefined; return o; } });
 
 // ── 계획 ──
 /** 옛 화면에서 만든 훈련(우리 목록에 없는 이름). 목록에는 안 보이고 이름으로만 찾는다. */
@@ -46,7 +46,7 @@ const pull = () => {
   const r = B.plan.load(ENV, TODAY, S.pgh || []), fl = S.fls || {};
   Plan.d = r.d;
   for (const x of items()) {
-    for (const y of x.ev ? [x, x.ev.y] : [x]) if (/[<>&"'`|\\]/.test(y.n)) y.n = safe(y.n);
+    for (const y of x.ev?.y ? [x, x.ev.y] : [x]) if (/[<>&"'`|\\]/.test(y.n)) y.n = safe(y.n);
     if (fl[x.u] != null) x.fl = fl[x.u];
   }
   crsf();
@@ -57,6 +57,12 @@ const pull = () => {
   } else if (r.head && Number(r.head.ts) > (PR.ts || 0)) setPR({ ...PRD, ...["hurt", "ht", "now", "goal", "hk"].reduce((o, k) => (PR[k] === undefined ? o : { ...o, [k]: PR[k] }), {}), ...r.head });
   else if (PR.old || (PR.on && PR.ts && !items().some((x) => x.src === "p"))) { PR.on = false; delete PR.old; }
   tag();
+  // 어느 계획 것인지 빠진 채 저장된 앞날의 훈련은 빼고, 계획이 다시 채우게 한다(두면 날마다 두 벌이 된다).
+  const stray = (x, k) => k >= TODAY && x.src === "p9" && x.pid == null && !x.done;
+  if (typeof T9 === "object" && T9.on9() && Object.entries(Plan.d).some(([k, L]) => L.some((x) => stray(x, k)))) {
+    for (const k in Plan.d) Plan.d[k] = Plan.d[k].filter((x) => !stray(x, k));
+    T9.fill9(T9.on9());
+  }
 };
 /**
  * 참가한 정모(j-)는 정모답게: 자기 시각에 따로 놓이고, 합계에서 빠지고, 날짜를 못 옮긴다.
@@ -168,7 +174,7 @@ const login = BX.login = async () => {
   const w = BX.who = await B.auth.who();
   name();
   const got = async () => {
-    if (w.id && (await B.auth.sync(w.id)) === "on") await B.auth.syncNow().catch(() => {});
+    if (w.id && (await B.auth.sync(w.id)) === "on") await B.auth.syncNow().catch(none);
     RDY = 1;
     pull();
     recs();
@@ -186,13 +192,14 @@ BX.goLogin = () => {
 };
 
 // ── 나중에 받는 조각 ──
+BX.net = REAL.net;
 const fetchOnce = (get) => {
   let p = null, ok = null;
-  return () => ok ? Promise.resolve(ok) : (p ??= get().then((m) => (ok = m), (e) => { p = null; toast("인터넷 연결을 봐 주세요"); throw e; }));
+  return () => ok ? Promise.resolve(ok) : (p ??= get().then((m) => (ok = m), (e) => { p = null; toast(BX.net(e)); throw e; }));
 };
 BX.more = fetchOnce(() => B.more().then(([m, x]) => { BX.on = m; m.start(B, x); return m; }));
 BX.meet = fetchOnce(() => B.meet().then(async ([m, live]) => { await m.start(B, live); return m; }));
-const none = () => {};
+const none = (e) => { if (e instanceof Error) BX.net(e); };
 /** 받기 전에는 빈 화면, 받으면 진짜로. 받는 조각이 이 이름들을 다시 정한다. */
 const later = (o, names, get, h) => {
   for (const k of names) {
@@ -221,6 +228,9 @@ R.qdone = ((f) => (p) => (BX.feedOk ? f(p) : f(p).replace(/<button class="btn gh
 // 달리기 시작은 진짜 재기가 준비된 뒤에만.
 const ready = (f) => (...q) => (BX.on ? BX.on.go(() => f(...q), q[0]) : void BX.more().then((m) => m.go(() => f(...q), q[0])).catch(none));
 Run.begin = ready(Run.begin);
+REAL.run9 = (f, L) => (BX.on ? BX.on.go(f, 0, L) : void BX.more().then((m) => m.go(f, 0, L)).catch(none));
+// 앱 안에서는 위치를 앱이 묻고 잰다(웹 화면의 위치 허락은 늘 꺼진 것으로 보여 「꺼져 있어요」가 잘못 뜬다).
+if (Run.lq) Run.lq = ((f) => (...q) => !BX.app && f(...q))(Run.lq);
 qgo = ready(qgo);
 
 // ── 앱 다리 ──
@@ -319,7 +329,7 @@ REAL.days.push(() => { pull(); recs(); roll(); });
 name();
 REAL.hooks.push(() => {
   recs();
-  setTimeout(() => login().catch(() => { RDY = 1; roll(); }), 0);
+  setTimeout(() => login().catch((e) => { none(e); RDY = 1; roll(); }), 0);
   (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => BX.more().catch(none));
 });
 }
@@ -353,4 +363,11 @@ REAL.hooks.push(() => {
     if (c.id === "plc" && PL.st) { const n = PL.st.slice(PL.i + 1).map((s) => mvk(s.k)?.[0]).find((k) => k && k !== o.k); if (n) Mv.load(n); }
     return draw(c, t);
   };
+}
+
+// ── 휴대폰: 우리 지도(M9) 밑에 네이버 지도 ── 못 불렀으면 인터넷이 다시 될 때 또 불러 본다.
+if (typeof M9 !== "undefined") {
+  const nv = RB.b.under(M9, RB.naver, () => KIND === "phone" && navigator.onLine !== false);
+  REAL.nv = nv;
+  addEventListener("online", () => nv.retry());
 }

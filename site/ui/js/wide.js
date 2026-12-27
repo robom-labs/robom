@@ -190,7 +190,7 @@
     });
     return o.filter((z) => z[1] - z[0] > 1);
   };
-  const sv = () => `${skv()}<h2 class="h2 wgh">뛰기 좋은 때</h2><div class="wgr">${runs().slice(0, 4).map(([s, e]) => {
+  const sv = () => `${skv()}<h2 class="h2 wgh">추천 시간</h2><div class="wgr">${runs().slice(0, 4).map(([s, e]) => {
     const m = { t: Math.min(...W.filter((q) => q.h >= s && q.h < e).map((q) => q.t)) }, on = SK.h >= s && SK.h < e, R = W.filter((q) => q.h >= s && q.h < e).map((q) => q.t), l = Math.max(...R), lo = Math.min(...R);
     return `<button class="${on ? "on" : ""}" data-w="wh|${s}"><small>${s >= 24 ? "내일" : "오늘"}</small><b>${s === SK.n0 ? "지금" : hh(s)}부터 ${hh(e).replace(/^(새벽|아침|오후|저녁|밤|낮) /, (z) => hh(s).startsWith(z) ? "" : z)}</b><span class="n">${lo}°${l !== lo ? " ~ " + l + "°" : ""}</span></button>`;
   }).join("") || '<b class="mut">실내 추천</b>'}</div>`;
@@ -697,7 +697,7 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
   addEventListener("keydown", (e) => {
     if (!ON) return;
     if ((e.ctrlKey || e.metaKey) && e.key === "z" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) {
-      const b = [...document.querySelectorAll("#toast.on button")].find((b2) => /되돌리기/.test(b2.textContent));
+      const b = [...document.querySelectorAll("#toast.on button")].find((b2) => /실행 취소/.test(b2.textContent));
       if (b) {
         e.preventDefault();
         b.click();

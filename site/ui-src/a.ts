@@ -8,7 +8,8 @@ import { basePointOf, readHereNow, readWhereNow } from "@/lib/here";
 import { LOC_AUTO_FLAG, locAutoCheck, locAutoSnapshot, subscribeLocAuto } from "@/lib/loc-auto-site";
 import { acceptLocTerms, hasLocTerms } from "@/lib/loc-terms";
 import { autoLocateOnce, findMyRegion, setHome, setView, subscribeLocation } from "@/lib/region-store";
-import { WEB_LOCATE_ENABLED } from "@/lib/site";
+import { RENDER_DAY } from "@/lib/render-day";
+import { UI_ERRORS_ON, WEB_LOCATE_ENABLED } from "@/lib/site";
 import { sunHours } from "@/lib/today-sky";
 import { WeatherUnavailableError, fetchWeather } from "@/lib/weather";
 import { AIR_GRADES, airHere, fetchAir, type AirHere } from "@/lib/weather/air";
@@ -178,3 +179,9 @@ offer({
   distanceKm,
   photo: readPhoto,
 });
+
+// 화면 오류 알림(lib/site.ts UI_ERRORS_ON). 꺼져 있으면 묶음에도 들어가지 않는다.
+if (UI_ERRORS_ON) void import("@/lib/live/ui-errors").then(({ watchUiErrors }) => watchUiErrors(() => ({
+  screen: (window as unknown as { UIAT?: () => string }).UIAT?.() ?? "", build: process.env.NEXT_PUBLIC_BUILD_SHA?.slice(0, 7) || RENDER_DAY,
+  device: "ReactNativeWebView" in window ? "app" : (window as unknown as { KIND?: string }).KIND ?? "pc",
+})));

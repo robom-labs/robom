@@ -46,7 +46,14 @@ const FOUND = {
   "components/train/phone/TrainPhone.tsx": "flyInto(): 같은 꼴(#274, next fc2e4d2b) — reducedMotion() 이면 안 함 + 700ms setTimeout 대체",
 };
 
-const sources = () => walk(SITE, [".ts", ".tsx", ".mjs", ".js"]).filter((file) => !file.endsWith(".d.ts"));
+// 바깥에서 받은 3D 라이브러리: 제 안내 글에 「.animate()」라는 옛 이름이 적혀 있을 뿐이라 기다리는 코드로 안 센다. 이벤트를 기다리지 않는지는 아래에서 따로 본다.
+const LIB = join(SITE, "ui/m9/three.min.js");
+const sources = () => walk(SITE, [".ts", ".tsx", ".mjs", ".js"]).filter((file) => !file.endsWith(".d.ts") && file !== LIB);
+
+test("바깥에서 받은 3D 라이브러리도 움직임의 끝을 기다리지 않는다", { skip: !existsSync(LIB) }, () => {
+  const left = readFileSync(LIB, "utf8").replace('console.warn("THREE.WebGLRenderer: .animate() is now .setAnimationLoop().")', "");
+  assert.doesNotMatch(left, WAIT);
+});
 
 test("base.css 줄임 동작: 전환 · 늦춤은 0(자리 값이 그 프레임에 바로 바뀜), scroll-behavior auto", () => {
   const decls = rootReduceDecls();

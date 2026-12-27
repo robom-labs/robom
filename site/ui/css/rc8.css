@@ -1,0 +1,44 @@
+#app#app#app#app:not(.wide) .rc5y>.k5t .seg>.tb{display:grid}
+#app#app#app#app#app#app:not(.wide) .rc5y>.k5t .seg{padding:0 8px!important}
+#app#app#app#app#app#app[data-fs=big]:not(.wide) .rc5y>.k5t .seg button[role=tab]{padding:0 5px!important}
+#app#app#app#app:not(.wide) .r5ht.on{color:var(--wi)!important}
+#app#app#app:not(.wide) :is(.rc5,.rc5y) .t5l .f1>small{font:500 14px/1.4 "Noto Sans KR",sans-serif;color:var(--w7);opacity:1;white-space:normal;overflow:visible}
+#app#app#app:not(.wide) :is(.rc5,.rc5y) .t5l .f1>small>span{white-space:nowrap;margin-right:10px}
+#app#app#app:not(.wide) .t5l u.r8k{display:inline-block;margin:0;white-space:nowrap;text-decoration:none;font:italic 700 18px/1.2 "Barlow Condensed","Noto Sans KR",sans-serif;letter-spacing:.01em;color:var(--wi);opacity:1}
+#app#app#app:not(.wide) .t5l u.r8k .ko{font:500 14px/1 "Noto Sans KR",sans-serif;color:var(--wi)}
+#app#app#app:not(.wide) .t5l u.r8k .r8n{font:inherit;color:var(--w7)}
+#app#app#app:not(.wide) .rc5y .t5l em.r5v small{font:500 14px/1 "Noto Sans KR",sans-serif!important;color:var(--w7)}
+#app#app#app#app:not(.wide) .rc5y .r5hh>h1{font:italic 700 60px/1.06 "Barlow Condensed","Noto Sans KR",sans-serif!important;letter-spacing:0}
+#app#app#app#app:not(.wide) .rc5y .r5hh>h2{line-height:48px!important;color:var(--wi)}
+#app#app#app:not(.wide) .rc5f h2.mxnh{padding:0;margin:6px 0 8px}
+#app#app#app:not(.wide) .t5l:has(>.rcd){display:flex;flex-direction:column;gap:10px}
+#app#app#app:not(.wide) .t5l>li.rcd{border:0!important;background:var(--sf);border-radius:var(--rp);overflow:hidden}
+#app#app#app:not(.wide) .t5l>li.rcd>button{display:flex;align-items:stretch;gap:0;width:100%;min-height:96px;padding:0;text-align:left}
+#app#app#app:not(.wide) .rcb{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--rcb,var(--up));color:var(--rco,var(--wi))}
+#app#app#app:not(.wide) .rcb b{font:italic 700 32px/1 "Barlow Condensed",sans-serif;color:inherit;opacity:1}
+#app#app#app:not(.wide) .rcb small{font:600 14px/1.2 "Noto Sans KR",sans-serif;color:inherit;opacity:1;margin:0}
+#app#app#app:not(.wide) .rct{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:12px 14px}
+#app#app#app:not(.wide) .rct>b{font-family:var(--disp),"Noto Sans KR",sans-serif;font-weight:var(--dw,900);font-size:20px;line-height:1.22;letter-spacing:-.01em;color:var(--wi);opacity:1;word-break:keep-all;overflow-wrap:anywhere}
+#app#app#app:not(.wide) .rct>small{font:500 14px/1.35 "Noto Sans KR",sans-serif;color:var(--w7);opacity:1;margin:0}
+#app#app#app:not(.wide) .rcl{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#app#app#app:not(.wide) .rcl .rcs{font:600 14px/1.2 "Noto Sans KR",sans-serif;color:var(--w7);white-space:nowrap;margin-left:auto}
+#app#app#app:not(.wide) .rcl .rcs.op{color:var(--wi)}
+#app#app#app:not(.wide) .rcl .rcs.hot{color:var(--cta)}
+#app#app#app:not(.wide) .rcl .rcs.dd{font:italic 700 18px/1 "Barlow Condensed",sans-serif;color:var(--wi)}
+#app#app#app:not(.wide) .rcd.dn{opacity:.62}
+#app:not(.wide)[data-th=poster]{--rcb:#4a2a80}#app:not(.wide)[data-th=neon]{--rcb:#26307a}#app:not(.wide)[data-th=track]{--rcb:#b2371c;--rco:#fff8ec}
+#app#app#app:not(.wide) .t5l>li.rcd{padding:0!important}#app#app#app:not(.wide) .t5l>li.rcd>button{margin:0!important}
+#app#app#app:not(.wide) #r5b .t5l:has(>.rcd){padding:6px 20px 10px}
+#app:not(.wide) .r5hh .r5hl{display:flex;align-items:center;gap:10px;margin-top:12px}
+#app#app:not(.wide) .r5hh .r5hl .r8k{text-decoration:none;font:600 16px "Noto Sans KR",sans-serif;font-style:normal;color:var(--wi)}
+#app#app:not(.wide) .r5hh .r5hl .r8k .ko{font-style:normal}
+#app#app:not(.wide) .r5hh .r5hl .rcs{font-size:16px}
+#app#app:not(.wide) .r5hh .r5hl{font-size:16px;font-weight:600;color:var(--wi)}
+#app#app:not(.wide) .r5hh .r5hl .r5mk{font-size:20px;font-weight:800}
+#app#app:not(.wide) .r5hh .r5hl .rcs{margin-left:auto}
+#app#app#app:not(.wide) .rc5f h2.mxnh{font-family:var(--disp),"Noto Sans KR",sans-serif!important;font-weight:400;font-size:24px;margin:10px 0 12px}
+#app#app:not(.wide) .rcd .rcl .r5mk{font-size:16px;font-weight:700;color:var(--wi)}
+#app#app#app#app:not(.wide) .wk5:is(.rc5r,.rc5y)>.k5t{position:sticky!important;top:0!important;z-index:7!important}
+#app#app#app#app:not(.wide) .wk5.rc5r>.k5t{margin-top:0!important;padding-top:var(--tbh)!important;height:calc(var(--tbh) + 44px)!important;box-sizing:border-box;flex:none}
+#app#app#app#app:not(.wide) .wk5.st10:is(.rc5r,.rc5y)>.k5t{background:var(--s4)!important;box-shadow:0 1px 0 color-mix(in srgb,var(--wi) 16%,transparent)}
+#app#app#app#app#app:not(.wide) :is(.rc5r,.rc5y) .r5hh>h2{line-height:1.28!important;min-height:48px;display:grid;align-content:center}

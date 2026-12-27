@@ -223,6 +223,7 @@ const NOT_PERSON = {
   "robom:relevel:v1": "수준 묻기 날과 답(방침 표 · legal-account-save 가 정함)",
   "robom:motion:v1": "움직임 줄이기 설정",
   "robom:seq-sound": "차례대로 진행 소리 켬/끔",
+  "robom:theme:v1": "새 화면에서 고른 테마 이름(화면 취향 · 로그아웃해도 남김)",
   "robom:run-theme": "달리기 화면 테마",
   "robom:celebrate:v1": "큰 축하를 보인 날(하루 한 번)",
   "robom:garmin:pkce:v1": "가민 연결 확인용 임시 값(이 탭 · 돌아오면 지움)",
@@ -239,7 +240,7 @@ const OLD_NAMES = {
 };
 
 // ── 방침 8번 ──
-const { PRIVACY, PRIVACY_FIX_PLAN_ME_POSTED, LEGAL_VERSION, SAME_ID_NOTICE, koreanDateOf } = await import("../data/legal.ts");
+const { PRIVACY, PRIVACY_FIX_PLAN_ME_POSTED, PRIVACY_UI_KEYS_POSTED, LEGAL_VERSION, SAME_ID_NOTICE, TOGETHER_NOTICE, koreanDateOf } = await import("../data/legal.ts");
 const NEXT = koreanDateOf(SAME_ID_NOTICE.effective);
 const storageSection = PRIVACY.sections.find((section) => section.id === "storage");
 const storageTable = storageSection.blocks.find((block) => block.kind === "table" && block.caption.startsWith("브라우저 저장소"));
@@ -433,7 +434,13 @@ test("방침 15번 바뀐 기록: 빠진 줄 정정 한 줄(바로 시행 · 날
   const week = changes[changes.indexOf(fix) + 1];
   assert.deepEqual([...week], ["2판 고침", fix[1], "훈련 화면 설정을 이 기기에 둠: 이 기기에 두는 것 표에 한 줄 더함 · 서버로 안 보냄 · 로그아웃 때 같이 지움 · 받는 항목·맡기는 곳은 그대로"]);
   // 시행일 차례: 2판 → 이 정정(12/15) · 훈련 화면 설정(같은 날) → 계정 저장(2027-01-13) → 같은 아이디로 이어 보기(그 공지 + 30일).
-  assert.deepEqual(changes.map((row) => row[0]), ["1판", `2판(${LEGAL_VERSION})`, "2판 고침", "2판 고침", "2판 고침", "2판 고침"]);
+  // 로그인 알림(2027-01-05)과 웹 러닝의 위치(2027-01-27)는 한 알림에서 함께 적어 계정 저장 앞에 나란히 둔다.
+  assert.deepEqual(changes.map((row) => row[0]), ["1판", `2판(${LEGAL_VERSION})`, "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", ...(TOGETHER_NOTICE ? ["2판 고침"] : [])]);
+  assert.deepEqual(changes.filter((row) => /^(로그인한 뒤에|웹 러닝의 거리)/.test(row[2])).map((row) => row[1]), [koreanDateOf("2027-01-05"), koreanDateOf("2027-01-27")]);
+  // 새 화면이 이 기기에 두는 것(하던 달리기 · 이모티콘 · 쓰다 만 글): 바로 시행, 앞의 두 정정 바로 뒤.
+  const ui = changes[changes.indexOf(fix) + 2];
+  assert.ok(ui[2].startsWith("새 화면이 이 기기에 두는 것: 이 기기에 두는 것 표에 세 줄 더함") && ui[2].includes("고른 테마만 남음") && ui[2].includes("서버로 안 보냄") && ui[2].includes("로그아웃 때 같이 지움"), ui[2]);
+  assert.equal(ui[1], PRIVACY_UI_KEYS_POSTED.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1년 $2월 $3일"));
   assert.equal(changes.indexOf(fix), 2);
   assert.match(read("data/legal.ts"), /\n export const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";|\nexport const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";/, "날짜는 한 곳에서만");
 });

@@ -16,6 +16,8 @@ export const ADMIN_RPC = {
   decideAppeal: "admin_decide_appeal",
   setLimit: "admin_set_plan_limit",
   setFlag: "admin_set_flag",
+  uiErrors: "admin_list_ui_errors",
+  space: "admin_space",
 } as const;
 
 type Row = Record<string, unknown>;
@@ -142,6 +144,16 @@ export async function setPlanLimit(db: LiveDb, key: string, free: number | null,
 export const MEET_FLAGS: { key: string; title: string; detail: string }[] = [
   { key: "crew.create_conditions", title: "크루방 만들기 조건", detail: "가입 14일 · Lv.5 또는 기록 10번 · 37.0° · 90일 제재 없음" },
   { key: "meet.create_min_temp", title: "정모 열기 온도", detail: "러닝 온도 38.0°부터" },
+  { key: "talk.reply", title: "톡 답장", detail: "방침 시행일부터" },
+  { key: "talk.photo", title: "톡 사진", detail: "방침 시행일부터 · 지우는 일꾼을 먼저" },
+  { key: "talk.poll", title: "톡 투표", detail: "방침 시행일부터" },
+  { key: "talk.place", title: "톡 장소", detail: "방침 시행일부터" },
+  { key: "meet.edit", title: "정모 고치기", detail: "방침 시행일부터" },
+  { key: "meet.seat_alert", title: "정모 자리 알림", detail: "방침 시행일부터" },
+  { key: "friend.on", title: "친구", detail: "방침 시행일부터" },
+  { key: "ops.ui_errors", title: "화면 오류 받기", detail: "방침 시행일부터" },
+  { key: "notify.app_push_enqueue", title: "폰 알림 쌓기", detail: "방침 시행일부터 · 보내는 일꾼을 먼저" },
+  { key: "talk.kick_hide", title: "광고로 내보낼 때 쓴 말도 가리기", detail: "방침 시행일부터" },
   { key: "meet.legacy_rooms_enforce", title: "옛 앱 방 규칙", detail: "daily · races · shoes 에도 19세 · 멤버 · 3명" },
 ];
 export async function listMeetFlags(db: LiveDb): Promise<LiveResult<Record<string, boolean>>> {
@@ -151,4 +163,19 @@ export async function listMeetFlags(db: LiveDb): Promise<LiveResult<Record<strin
 export async function setMeetFlag(db: LiveDb, key: string, enabled: boolean): Promise<LiveResult<true>> {
   if (!MEET_FLAGS.some((flag) => flag.key === key)) return invalid("모르는 스위치");
   return done(await db.rpc(ADMIN_RPC.setFlag, { p_key: key, p_enabled: enabled }), () => true as const);
+}
+
+// ── 화면 오류(20261227093000). 서버에 아직 없으면 오류로 돌아오고 화면은 칸을 숨긴다. ──
+export type AdminUiError = { kind: string; place: string; screen: string; build: string; device: string; n: number; days: number; lastAt: string };
+export async function listUiErrors(db: LiveDb, days = 7): Promise<LiveResult<AdminUiError[]>> {
+  return done(await db.rpc<Row[]>(ADMIN_RPC.uiErrors, { p_days: days }), (rows) => (rows ?? []).map((row) => ({
+    kind: String(row.kind), place: String(row.place), screen: String(row.screen), build: String(row.build), device: String(row.device), n: num(row.n), days: num(row.days), lastAt: String(row.last_at),
+  })));
+}
+
+/** 사진 저장과 DB 가 찬 만큼(바이트). 무료 한도는 사진 1GB, DB 500MB: https://supabase.com/pricing (2026-12-27 확인). */
+export type AdminSpace = { files: number; photo: number; db: number };
+export const SPACE_LIMIT = { photo: 1024 ** 3, db: 500 * 1024 ** 2 } as const;
+export async function adminSpace(db: LiveDb): Promise<LiveResult<AdminSpace>> {
+  return done(await db.rpc<Row>(ADMIN_RPC.space, {}), (row) => ({ files: num(row?.files), photo: num(row?.photo), db: num(row?.db) }));
 }

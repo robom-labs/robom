@@ -13,8 +13,8 @@ export type UiItem = {
   must?: number; lg?: number; hd?: number; sk?: number; lost?: number; rc?: number | string; fl?: unknown;
   /** 고른 코스의 이름표(코스 자료의 i) */
   ci?: string;
-  /** 이것을 옮기느라 밀려난 것(다시 옮기면 되살아나요) */
-  ev?: { k: string; y: UiItem };
+  /** 이것을 옮기느라 밀려난 것(다시 옮기면 되살아나요). 1: 「러닝 추가」로 더한 것 */
+  ev?: { k: string; y: UiItem } | 1;
   /** 옮기기 전 자리 */
   ho?: { k: string; must?: number; lg?: number };
   /** 참가한 정모의 시각("20:00"). 목록을 아직 못 받아도 정모로 보이게 */
@@ -46,7 +46,7 @@ export type PlanEnv = {
 };
 
 /** 블록에 덧붙이는 칸. t, d: 적을 때의 분과 이름(옛 화면에서 고치면 달라져서 이 칸을 안 믿어요). */
-type UiMark = Partial<Omit<UiItem, "u" | "k" | "m" | "n">> & { t: number; d: string; pr?: unknown; at?: unknown; dn?: unknown; du?: unknown; cut?: unknown; ord?: unknown };
+type UiMark = Partial<Omit<UiItem, "u" | "k" | "m" | "n">> & { t: number; d: string; x?: Record<string, unknown>; pr?: unknown; at?: unknown; dn?: unknown; du?: unknown; cut?: unknown; ord?: unknown };
 const CARRY = ["pr", "at", "dn", "du", "cut", "ord"] as const;
 type UiBlock = Omit<Block, "ui"> & { ui?: UiMark };
 
@@ -133,11 +133,25 @@ const groupOfBlock = (block: Block): string => {
 
 // ── 하나씩 ──
 const KEEP = ["src", "done", "did", "rd", "mv", "must", "lg", "hd", "sk", "rc", "ci", "ev", "ho", "jt", "rl", "sid", "lt"] as const;
+/**
+ * 그 밖에 새 화면이 붙인 칸(어느 계획의 몇 주째인지, 걷고 뛰는 묶음, 시각 …)은 이름을 하나씩 적지 않고 x 에 통째로 실어요. 빠지면 계획이 자기 훈련을 못 알아보고 한 벌을 더 넣어요.
+ * 안 싣는 것: 이미 따로 적는 것, 느낌(fl, 이 기기에만), 이 화면에서만 맞는 번호(crs, jm), 보여 주기만 하는 표시(lost, pg).
+ */
+const NO_REST = new Set<string>(["u", "k", "id", "m", "n", "fl", "crs", "jm", "lost", "pg", ...KEEP]);
+const plainText = (value: unknown): boolean => (typeof value === "string" ? !/[<>&"'`|\\]/.test(value) : Array.isArray(value) ? value.every(plainText) : value && typeof value === "object" ? Object.values(value).every(plainText) : true);
+const restOf = (item: UiItem): Record<string, unknown> | undefined => {
+  const out = Object.entries(item).filter(([key, value]) => !NO_REST.has(key) && value !== undefined && value !== null && typeof value !== "function" && JSON.stringify(value).length <= 600);
+  return out.length ? Object.fromEntries(out.sort(([a], [b]) => (a < b ? -1 : 1))) : undefined;
+};
+const readRest = (value: unknown): Record<string, unknown> => (value && typeof value === "object" && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).filter(([key, one]) => !NO_REST.has(key) && plainText(one))) : {});
+/** 옛 화면에서 이름이나 분을 고친 계획의 훈련: 어느 계획의 어느 자리인지만 이어받고 손으로 고친 것으로 둬요. */
+const seatOf = (value: unknown): Record<string, unknown> => { const { pid, wk, j, o } = readRest(value); return pid == null || o == null ? {} : { src: "p9", hd: 1, pid, wk, j, o }; };
+
 /** 밀려난 것은 되살릴 때 쓰는 칸만(코스 번호처럼 이 화면에서만 맞는 것은 빼고). */
 const evicted = ({ k, y }: { k: string; y: UiItem }) => {
   const out: Record<string, unknown> = { u: y.u, k: y.k, id: y.id, m: y.m, n: y.n };
   for (const key of KEEP) if (key !== "ev" && y[key] !== undefined && y[key] !== null) out[key] = y[key];
-  return { k, y: out };
+  return { k, y: { ...restOf(y), ...out } };
 };
 const isEvicted = (value: unknown): boolean => {
   const { k, y } = (value ?? {}) as { k?: unknown; y?: Partial<UiItem> };
@@ -149,10 +163,12 @@ export function blockOfItem(item: UiItem, env: PlanEnv): UiBlock {
   const title = Array.from(item.n || (item.k === "str" ? "헬스" : "달리기")).slice(0, 60).join("");
   const min = Math.max(1, Math.round(item.m));
   const ui: UiMark = { t: min, d: title, id: item.id };
-  for (const key of KEEP) if (item[key] !== undefined && item[key] !== null) (ui as Record<string, unknown>)[key] = key === "ev" ? evicted(item.ev!) : item[key];
+  for (const key of KEEP) if (item[key] !== undefined && item[key] !== null) (ui as Record<string, unknown>)[key] = key === "ev" && typeof item.ev === "object" ? evicted(item.ev) : item[key];
+  const rest = restOf(item);
+  if (rest) ui.x = rest;
   if (item.k === "str") {
-    const { rounds, rest, list } = env.moves(item);
-    const moves: MoveRef[] = list.flatMap(({ k, v, hold }) => (MOVE_ID[k] ? [{ moveId: MOVE_ID[k], ...(hold ? { sec: Math.max(5, Math.round(v)) } : { reps: Math.max(1, Math.round(v)) }), sets: Math.max(1, rounds), restSec: Math.max(0, Math.round(rest)) }] : []));
+    const { rounds, rest: pause, list } = env.moves(item);
+    const moves: MoveRef[] = list.flatMap(({ k, v, hold }) => (MOVE_ID[k] ? [{ moveId: MOVE_ID[k], ...(hold ? { sec: Math.max(5, Math.round(v)) } : { reps: Math.max(1, Math.round(v)) }), sets: Math.max(1, rounds), restSec: Math.max(0, Math.round(pause)) }] : []));
     return { id: item.u, kind: "strength", title, min, ...(moves.length ? { moves } : {}), ui };
   }
   const steps = stepsOfSegs(env.segs(item.id, min));
@@ -169,12 +185,12 @@ export function itemOfBlock(block: UiBlock, env: PlanEnv): UiItem {
   const min = Math.max(1, Math.round(block.min));
   const { ui } = block;
   if (ui && typeof ui.id === "string" && ui.t === min && ui.d === block.title) {
-    const item: UiItem = { u: block.id, k: isStr(block) ? "str" : "run", id: ui.id, m: min, n: block.title };
-    for (const key of KEEP) if (ui[key] !== undefined && (key !== "ev" || isEvicted(ui.ev))) (item as Record<string, unknown>)[key] = ui[key];
+    const item: UiItem = { ...readRest(ui.x), u: block.id, k: isStr(block) ? "str" : "run", id: ui.id, m: min, n: block.title };
+    for (const key of KEEP) if (ui[key] !== undefined && (key !== "ev" || ui.ev === 1 || isEvicted(ui.ev))) (item as Record<string, unknown>)[key] = ui[key];
     if (item.k === "run" && !env.knownRun(item.id)) item.id = env.customRun(block.title, min, segsOfSteps(block.workout?.steps ?? [], min), groupOfBlock(block));
     return item;
   }
-  const done = ui?.done ? { done: ui.done, ...(ui.did ? { did: ui.did } : {}) } : {};
+  const done = { ...seatOf(ui?.x), ...(ui?.done ? { done: ui.done, ...(ui.did ? { did: ui.did } : {}) } : {}) };
   if (isStr(block)) {
     const list = (block.moves ?? []).flatMap((move) => {
       const k = MOVE_KEY[move.moveId];
@@ -294,7 +310,7 @@ function place(blocks: readonly Block[], want: readonly Block[], ids: ReadonlySe
 }
 
 /** 하나의 지금 모습(바뀌었나 보는 값). */
-export const sigOf = (item: UiItem) => JSON.stringify([item.k, item.id, Math.round(item.m), item.n, ...KEEP.map((key) => item[key] ?? null)]);
+export const sigOf = (item: UiItem) => JSON.stringify([item.k, item.id, Math.round(item.m), item.n, ...KEEP.map((key) => item[key] ?? null), ...(restOf(item) ? [restOf(item)] : [])]);
 export const firstOf = (d: UiDays) => new Map(Object.values(d).flatMap((items) => items.map((item) => [item.u, sigOf(item)] as const)));
 
 // ── 새 프로그램 머리(목표, 요일마다 되는 시간 …)를 다른 기기로 ──

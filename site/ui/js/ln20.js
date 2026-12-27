@@ -1,5 +1,5 @@
 (() => {
-  const nm = (k, id) => k === "str" ? SET(id).n : id, sub = (k, id, m) => k === "str" ? `${SET(id).mv.length}가지 동작` : EZ.plain(lib(id), m), ty = (k, id) => k === "str" ? "s" : lib(id).g;
+  const nm = (k, id) => k === "str" ? SET(id).n : id, sub = (k, id, m) => k === "str" ? `동작 ${SET(id).mv.length}개` : EZ.plain(lib(id), m), ty = (k, id) => k === "str" ? "s" : lib(id).g;
   let W = {};
   const wmo = (L) => L.map((d) => dm(pd(d).getDay())).sort((p, q) => p - q).map((i) => MW[i]).join(", ");
   const line = (ic_, b, s, f, c = "") => `<button class="wn ${c}" ${f}><span class="zsi">${ic(ic_, 22, ic_ === "play" ? 1 : 0)}</span><span class="f1"><b>${b}</b></span></button>`;

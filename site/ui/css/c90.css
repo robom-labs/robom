@@ -1,0 +1,26 @@
+.cdj9{background:var(--c);color:#fff;border-radius:max(8px,var(--r));padding:22px 22px 20px;min-height:226px;display:flex;flex-direction:column;align-items:flex-start}
+.cdj9 .cdn9{font-size:46px;line-height:1.1;color:#fff}.cdj9>b{font-size:16px;margin-top:6px;color:#fff}
+.cdj9 p{font-size:19px;font-weight:700;line-height:1.45;margin:18px 0 18px;min-height:2.9em;color:#fff;text-wrap-style:pretty}
+.cdp9{margin-top:auto;height:52px;padding:0 20px 0 16px;border-radius:26px;background:#fff;color:#11141a;font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}
+.c9t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.c9h{display:flex;align-items:center;justify-content:space-between}.c9r{height:44px;padding:0 16px 0 13px;border-radius:22px;background:var(--sf);color:var(--mut);font:700 15px "Noto Sans KR",sans-serif;display:flex;align-items:center;gap:7px;letter-spacing:0}.c9r.on{background:var(--btn);color:var(--onbtn)}
+.c9w{display:flex;flex-wrap:wrap;gap:8px}
+.c9t button{height:78px;border-radius:min(20px,var(--r));background:var(--sf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.c9t b{font-size:15px}.c9t .on{background:var(--btn);color:var(--onbtn)}
+.c9w .chip{height:48px;padding:0 15px;font-size:16px;gap:7px}
+.ly9{position:absolute;inset:0;background:radial-gradient(130% 80% at 20% 0,color-mix(in srgb,var(--c) 78%,#fff 6%),color-mix(in srgb,var(--c) 58%,#07090e) 70%);color:#fff;display:flex;flex-direction:column}
+.lyt{display:flex;align-items:center;gap:4px;padding:calc(var(--tp,14px) - 4px) 14px 8px 6px;color:#fff}.lyt .ib{color:#fff}.lyt span{display:flex;align-items:baseline;gap:8px}.lyt b{font-size:20px;font-weight:800}.lyt small{font-size:16px;opacity:.8;font-weight:700}
+.lyb{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:26vh 24px 40vh;position:relative;-webkit-mask:linear-gradient(transparent,#000 14%,#000 80%,transparent);mask:linear-gradient(transparent,#000 14%,#000 80%,transparent)}
+.lyb button{display:block;width:100%;text-align:left;font-size:27px;font-weight:800;line-height:1.36;letter-spacing:-.02em;color:#fff;opacity:.42;padding:9px 0;transition:opacity .25s;text-wrap-style:pretty}
+.lyb .was{opacity:.42}.lyb .on{opacity:1}.lyb i{display:block;font-style:normal;font-size:15px;font-weight:700;opacity:.55;padding:16px 0}
+.lyf{padding:8px 20px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:14px}
+.lys{display:grid;grid-template-columns:2fr 3fr 2fr 2fr;gap:8px;width:100%}.lys button{height:48px;font-size:15px;font-weight:700;color:#fff;opacity:.72;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center}.lys .on{opacity:1}
+.lys u{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;text-decoration:none}.lys em{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+.lyp{width:76px;height:76px;border-radius:38px;background:#fff;color:#11141a;display:grid;place-items:center}
+#app[data-fs=big] .c9t b,.big .c9t b{font-size:17px}
+#app:not(.wide) .cdj9{min-height:236px;padding:20px 22px}#app:not(.wide) .cdj9 p{margin:14px 0 16px}
+.c9l9{padding-top:20px!important}.c9o{display:flex;align-items:center;width:100%;min-height:60px;gap:12px;text-align:left;color:var(--ink,inherit)}.c9o b{font-size:18px;font-weight:700;flex:none}.c9o span{flex:1;min-width:0;text-align:right;font-size:17px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c9o svg{flex:none;color:var(--mut)}
+.c9s9 .c9t,.c9s9 .c9w{gap:12px}.c9x{display:flex;justify-content:center;margin-top:20px}.c9x .c9r{height:48px;padding:0 22px 0 18px;font-size:16px}
+#app:not(.wide) .lyf{gap:8px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}#app:not(.wide) .ly9{height:100%;max-height:100dvh}
+#app:not(.wide) .lyb{padding:0 24px}#app:not(.wide) .lyb::before{content:'';display:block;height:24vh}#app:not(.wide) .lyb::after{content:'';display:block;height:36vh}
+.c9t button:nth-child(7):last-child{grid-column:1/-1}

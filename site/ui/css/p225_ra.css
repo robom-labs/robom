@@ -1,0 +1,129 @@
+#app:not(.wide){--e1:color-mix(in srgb,var(--wi,var(--ink)) 73%,transparent);--e2:color-mix(in srgb,var(--wi,var(--ink)) 62%,transparent)}
+#app#app#app#app#app#app:not(.wide) :is(#skv,#two,#days10,.hr7,#pl){--mut:var(--e1)}
+#app#app#app#app#app#app:not(.wide) #wearb .owc button:not(.on){--mut:var(--e1)}
+#app#app#app#app#app#app:not(.wide) #wearb .skhr{--mut:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .sk3c .big_{color:var(--e1);font-weight:600}#app#app#app#app#app#app:not(.wide) .sk3c .big_>i{color:var(--wi,var(--ink));font-weight:700}
+#app#app#app#app#app#app:not(.wide) .sk3c .drw b small,#app#app#app#app#app#app:not(.wide) .sk3c.wc_>b small{font-weight:600;opacity:.9}
+#app#app#app#app#app#app:not(.wide) .sk3c .ft{color:var(--e1);font-weight:500}#app#app#app#app#app#app:not(.wide) .sk3c .ft b{color:var(--wi,var(--ink));font-weight:900}
+#app#app#app#app#app#app:not(.wide) .sk3c .tkl i{font-weight:700;color:color-mix(in srgb,var(--wi,var(--ink)) 88%,transparent)}
+#app#app#app#app#app#app:not(.wide) .sk4 b i{font-size:15px;font-weight:600;color:var(--e1)}#app#app#app#app#app#app:not(.wide) .sk4 span{color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .skhd p{font-weight:600;text-shadow:0 0 2px #06102e,0 0 5px #06102e,0 0 9px #06102ecc,0 0 14px #06102e99}#app#app#app#app#app#app:not(.wide) .sks .skm b,#app#app#app#app#app#app:not(.wide) .ddc .m10{text-shadow:0 0 2px #06102e,0 0 4px #06102e,0 0 7px #06102ee6}#app#app#app#app#app#app:not(.wide) .g12>.w:not(.sn) b,#app#app#app#app#app#app:not(.wide) .drw+.ft{text-shadow:0 0 2px #0a2a7a,0 0 5px #0a2a7a}#app#app#app#app#app#app:not(.wide) .ddc .y10{text-shadow:0 0 2px #1a1206,0 0 5px #1a1206,0 0 8px #1a1206cc}
+#app#app#app#app#app#app:not(.wide) .skaxs .skh:not(.mk0):not(.mk1):not(.mk2):not(.mk3) b{opacity:.96;text-shadow:0 0 2px #06102e,0 0 4px #06102e,0 0 7px #06102ed9,0 0 12px #06102eb3}
+#app#app#app#app#app#app:not(.wide) .skt i{font-weight:500;margin-top:3px}#app#app#app#app#app#app:not(.wide) .skt i:not(.hi){opacity:.9;text-shadow:0 0 2px #06102e,0 0 4px #06102e,0 0 7px #06102ee6,0 0 12px #06102eb3}#app#app#app#app#app#app:not(.wide) .skt i.hi{font-weight:800}
+#app#app#app#app#app#app:not(.wide) .skm b small{font-weight:600}
+#app#app#app#app#app#app:not(.wide) .d10 .ddp{top:46px;line-height:1.05}#app#app#app#app#app#app:not(.wide) .d10 .ddp>i{margin-top:5px;font-weight:500;opacity:.9}
+#app#app#app#app#app#app:not(.wide) .d10 .y10{top:95px}#app#app#app#app#app#app:not(.wide) .d10 .m10{top:114px}#app#app#app#app#app#app:not(.wide) .d10 .m10.sn{top:104px}
+#app#app#app#app#app#app:not(.wide) .ten .tc b.ds,#app#app#app#app#app#app:not(.wide) .ten .tc.past{color:var(--e1)}#app#app#app#app#app#app:not(.wide) .ten .tc.past{color:var(--e2)}
+#app#app#app#app#app#app:not(.wide) .ten .tc.c b.n{color:var(--e1);font-weight:600}
+#app#app#app#app#app#app:not(.wide) .ten .tc em{color:var(--e3,var(--wi,var(--ink)));opacity:.86}
+#app#app#app#app#app#app:not(.wide) .ten .tc:has(em)>span{gap:5px}
+#app#app#app#app#app#app:not(.wide) .owc.c4 button{gap:4px}#app#app#app#app#app#app:not(.wide) .owc.c4 button>span{font-weight:500}
+#app#app#app#app#app#app:not(.wide) .hr7 .hrr>.mut{font-weight:600}#app#app#app#app#app#app:not(.wide) .hr7 .hrr>.mut~b:last-child:not(.no):not(.ok){font-weight:500}
+#app#app#app#app#app#app:not(.wide) .hr7 .hrr>b[style*="--mut"]:last-child{color:var(--e2)!important}
+#app#app#app#app#app#app:not(.wide) .hr7 .hrr>.n+b.hi7>span{font-weight:600!important}
+#app#app#app#app#app#app:not(.wide) .hr7 .hrr>.n+b:not(.lo7):not(.hi7){font-weight:600!important;color:color-mix(in srgb,var(--wi,var(--ink)) 88%,transparent)!important}
+#app#app#app#app#app#app:not(.wide) .lk .t218 small{color:var(--e3,rgba(255,255,255,.8))}
+#app#app#app#app#app#app:not(.wide) .lk .tp5>b{font-weight:700;font-size:13px;color:var(--f_255-255-255-p86,rgba(255,255,255,.86))}
+#app#app#app#app#app#app:not(.wide) .o218 .g>button:not(.on){color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .l12 .pkd{gap:3px}#app#app#app#app#app#app:not(.wide) .l12 .pkd small{opacity:.72}
+#app#app#app#app#app#app:not(.wide) .l12:has(>.td)>.r12:not(.td) .pkd b{opacity:.74}
+#app#app#app#app#app#app:not(.wide) .l12:has(>.td)>.r12:not(.td):not(.dn) .k12{opacity:.86}
+#app#app#app#app#app#app:not(.wide) .l12 .k12 small{opacity:.72;font-weight:500}
+#app#app#app#app#app#app:not(.wide) .p12 .b12 .v12 small{font-weight:500}
+#app#app#app#app#app#app:not(.wide) .m7n small,#app#app#app#app#app#app:not(.wide) .w7n small,#app#app#app#app#app#app:not(.wide) .k5:not(.mk) .t5m small,#app#app#app#app#app#app:not(.wide) .dv12 small,#app#app#app#app#app#app:not(.wide) .qnm small{font-weight:500}
+#app#app#app#app#app#app:not(.wide) .h12 .t12,#app#app#app#app#app#app:not(.wide) .m7t .w7tg1,#app#app#app#app#app#app:not(.wide) .w7t .w7tg1{font-weight:700}
+#app#app#app#app#app#app:not(.wide) .p12 .of7 .v12{opacity:.68}#app#app#app#app#app#app:not(.wide) .l12 .rs .n12 .nm{opacity:.57}
+#app#app#app#app#app#app:not(.wide) .cal5 .c5g>.kmh{font-weight:700;color:var(--e2)}#app#app#app#app#app#app:not(.wide) .cal5 .c5g>.kmh:first-of-type,#app#app#app#app#app#app:not(.wide) .cal5 .c5g>span.kmh{font-size:13px}
+#app#app#app#app#app#app:not(.wide) .cal5 .c5g>.ot>small{opacity:.62!important}
+#app#app#app#app#app#app:not(.wide) .cal5 .c5g>.ot[data-g]>b{opacity:1!important;color:var(--e1)!important}
+#app#app#app#app#app#app:not(.wide) .cal5 .c5g>.ot:is([data-g=e])>b{background:color-mix(in srgb,var(--g_d9c8ff,#d9c8ff) 26%,var(--s4))!important;border-color:transparent!important;box-shadow:none!important}
+#app#app#app#app#app#app:not(.wide) .cal5 .c5g>.ot[data-g=l]>b{background:color-mix(in srgb,var(--g_6fb1ff,#6fb1ff) 26%,var(--s4))!important}
+#app#app#app#app#app#app:not(.wide) .cal5 .c5g>.ot:is([data-g=t],[data-g=r])>b{background:color-mix(in srgb,var(--g_ffd55a,#ffd55a) 24%,var(--s4))!important}
+#app#app#app#app#app#app:not(.wide) .cal5 .c5g>.ot:is([data-g=f],[data-g=h])>b{background:color-mix(in srgb,var(--g_ff8a65,#ff8a65) 28%,var(--s4))!important}
+#app#app#app#app#app#app:not(.wide) .rl12.off{opacity:.8}#app#app#app#app#app#app:not(.wide) .rl12.off li i{color:var(--e2)}#app#app#app#app#app#app:not(.wide) .rl12:not(.off) li i{color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .rv12 :is(small,em){opacity:.73}
+#app#app#app#app#app#app:not(.wide) .dt12 small{opacity:.73}#app#app#app#app#app#app:not(.wide) .y12 .ea12{gap:12px}#app#app#app#app#app#app:not(.wide) .y12 .ea12{margin-bottom:12px}
+#app#app#app#app#app#app:not(.wide) .k5v.w7k button:not(.on) small{opacity:.73}
+#app#app#app#app#app#app:not(.wide) .rn12>li>button{height:auto;min-height:64px}#app#app#app#app#app#app:not(.wide) .rn12>li small{opacity:1;color:var(--e1);margin-top:4px}#app#app#app#app#app#app:not(.wide) .rn12>li em{color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .rn12 .h{opacity:1;color:var(--e1);font-weight:500}
+#app#app#app#app#app#app:not(.wide) .rn12>.no>button{opacity:.7}
+#app#app#app#app#app#app:not(.wide) .t5.s .t5l .f1>small{font-size:15px;font-weight:500;color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .t5h .t5a{opacity:.73;top:-14px}
+#app#app#app#app#app#app:not(.wide) .st2 .s2s button{font-weight:700;color:var(--e1)}#app#app#app#app#app#app:not(.wide) .st2 .s2s .on{font-weight:700;color:var(--f_1a0a34,#1a0a34)}
+#app#app#app#app#app#app:not(.wide) .st2 .s2t button{font-weight:700;color:var(--e1)}#app#app#app#app#app#app:not(.wide) .st2 .s2t .on{font-weight:700;color:var(--wi,#fff)}
+#app#app#app#app#app#app:not(.wide) .st2 :is(.s2f,.s2v,.s2w) button{font-weight:700}#app#app#app#app#app#app:not(.wide) .st2 :is(.s2f,.s2v) button:not(.on){color:var(--e1)}#app#app#app#app#app#app:not(.wide) .st2 :is(.s2f,.s2v){gap:8px}
+#app#app#app#app#app#app:not(.wide) .st2 .s2f+.s2v{margin-top:4px}
+#app#app#app#app#app#app:not(.wide) .st2 .s2n small{font-weight:500}#app#app#app#app#app#app:not(.wide) .st2 .s2n em{color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .st2 .s2o button{color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .st2 .s2q>span{color:var(--e1)}#app#app#app#app#app#app:not(.wide) .st2 .s2q>span.h{color:var(--wi,#fff)}
+#app#app#app#app#app#app:not(.wide) .st2 .s2q b small{font-weight:500}
+#app#app#app#app#app#app:not(.wide) .st2 .s2r small{white-space:normal;word-break:keep-all;overflow:visible;line-height:1.3;color:var(--e1)}#app#app#app#app#app#app:not(.wide) .st2 .s2r b{white-space:normal;word-break:keep-all;overflow:visible;line-height:1.22}
+#app#app#app#app#app#app:not(.wide) .st2 .s2go b+small{margin-top:2px;font-weight:600}#app#app#app#app#app#app:not(.wide) .st2 .s2go i:has(small:not(:empty)){margin-top:-5px}
+#app#app#app#app#app#app:not(.wide) .st2 .s2e b{font-weight:700}#app#app#app#app#app#app:not(.wide) .st2 .s2e b:first-of-type:not(:last-of-type){font-weight:500;color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .zn9 .zs9 small,#app#app#app#app#app#app:not(.wide) .zn9 .zhb9 small,#app#app#app#app#app#app:not(.wide) .zn9 .zib9 small,#app#app#app#app#app#app:not(.wide) .zn9 .zs9 em{opacity:.8;font-weight:500}
+#app#app#app#app#app#app:not(.wide) .zn9 .zu9{font-weight:600}
+#app#app#app#app#app#app:not(.wide) .znm9 b+small{margin-top:2px}
+#app#app#app#app#app#app:not(.wide) .zt9c .znb9{gap:6px}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.sv7p) .fn7 .fn7s i,#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.sv7p) .fn7 .fn7o i,#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.sv7p) .fn7 .k7p .s i{opacity:.74;font-weight:500}#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.sv7p) .fn7 .fn7s b small,#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.sv7p) .fn7 .k7p b small{font-weight:600}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.sv7p) .fn7 .k7p .k i,#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.sv7p) .fn7 .fn7k i{font-weight:600}
+#app#app#app#app#app#app:not(.wide) .rd7 .rd7g button:not(.on),#app#app#app#app#app#app:not(.wide) .fn7e .fn7v button:not(.on){color:var(--e3,var(--e1))}
+#app#app#app#app#app#app:not(.wide) .rd7f .chip:not(.on),#app#app#app#app#app#app:not(.wide) .p9-fin .chip:not(.on){color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .p9-fin .hln{--mut:var(--e1)}#app#app#app#app#app#app:not(.wide) .p9-fin .hln .nn{color:var(--wi,var(--ink))}
+#app#app#app#app#app#app:not(.wide) .c9l9 .c9o b{color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .lyb button:not(.on),#app#app#app#app#app#app:not(.wide) .lys button:not(.on){opacity:.74}#app#app#app#app#app#app:not(.wide) .lyb i{opacity:.74}
+#app#app#app#app#app#app:not(.wide) #view:has(.pv9.dk) .sr9>b{color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .skaxs .skh>i{font-weight:600;opacity:.92;text-shadow:0 0 2px #06102e,0 0 5px #06102ed9,0 0 9px #06102e99}
+#app#app#app#app#app#app:not(.wide) #view:not(:has(.k5)) .d3c .s14.mut.b{color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) #view:has(.d3c) .row>.n+b.s20{font-weight:500;color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) #view:has(.d3c) .sec .s13.b{font-weight:500;color:var(--e1)}#app#app#app#app#app#app:not(.wide) #view:has(.d3c) .sec .s13.b>i{margin-left:5px;font-weight:700}
+#app#app#app#app#app#app:not(.wide) #view>.p>.li>.f1>b+br+.s14.mut{color:var(--e1);text-wrap:balance}
+#app#app#app#app#app#app:not(.wide) .p9-fin .chip,#app#app#app#app#app#app:not(.wide) .rd7f .chip{color:var(--e1)}#app#app#app#app#app#app:not(.wide) .p9-fin .chip.on,#app#app#app#app#app#app:not(.wide) .rd7f .chip.on{color:var(--onbtn)}
+#app#app#app#app#app#app:not(.wide) .zpl9 .nt7{gap:3px}#app#app#app#app#app#app:not(.wide) .st2 .s2x{padding-bottom:5px}
+#app#app#app#app#app#app:not(.wide) #wearb .owc.c4{padding-top:2px}
+#app#app#app#app#app#app:not(.wide):not([data-fs=big]) .fst .lk .lki:has(.t218){padding-top:3px!important;gap:3px!important}
+#app#app#app#app#app#app[data-fs=big]:not(.wide) .fst .lk .lki:has(.t218){padding-top:2px!important;gap:3px!important}
+#app#app#app#app#app#app[data-fs=big]:not(.wide) .l12 .n12>small{margin-top:2px}
+#app#app#app#app#app#app:not(.wide) .rv12{height:auto!important;min-height:100px}#app#app#app#app#app#app:not(.wide) .rv12>span{row-gap:3px}
+#app#app#app#app#app#app:not(.wide) .st2 .s2h{height:auto;min-height:104px}#app#app#app#app#app#app:not(.wide) .st2 .s2n p{height:auto;min-height:60px}#app#app#app#app#app#app:not(.wide) .st2 .s2n h1{height:auto;min-height:34px;line-height:1.31}#app#app#app#app#app#app:not(.wide) .st2 .s2n b{line-height:1}
+#app#app#app#app#app#app:not(.wide):not([data-fs=big]) .l12 .pk5i:not(.b7r) .n12{flex-wrap:wrap;align-content:center;row-gap:0}#app#app#app#app#app#app:not(.wide):not([data-fs=big]) .l12 .n12 .nm{max-width:100%}
+#app#app#app#app#app#app:not(.wide) .dt12 button{flex-wrap:wrap;align-content:center;row-gap:0;height:auto;min-height:45px;padding-top:3px;padding-bottom:3px}#app#app#app#app#app#app:not(.wide) .dt12 button small{overflow:visible}
+#app#app#app#app#app#app:not(.wide) .st2 .s2t{overflow-x:auto;scrollbar-width:none}#app#app#app#app#app#app:not(.wide) .st2 .s2t button{flex:1 0 auto;padding:0 2px}
+#app#app#app#app#app#app:not(.wide) .zm3 .zs9 small{height:auto!important;min-height:20px;line-height:1.33!important;overflow:visible}
+#app#app#app#app#app#app:not(.wide) .znm9 small{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all}#app#app#app#app#app#app:not(.wide) .m-map .znm9{height:auto;min-height:48px;padding-top:3px;padding-bottom:3px}
+#app#app#app#app#app#app:not(.wide) .k5t .seg:has(>.c12)>button:not(.c12){flex:none}
+#app#app#app#app#app#app:not(.wide) .k5t .seg>.pc8.c12{position:relative;right:auto;bottom:auto;top:-4px;margin:0 12px 0 auto;flex:0 1 auto;min-width:min-content;align-self:flex-start}
+#app#app#app#app#app#app:not(.wide) .k5t .c12 .c7a{flex:0 1 auto;min-width:min-content;height:auto;min-height:32px;flex-wrap:wrap;row-gap:0}
+#app#app#app#app#app#app:not(.wide) .ten{display:grid;grid-template-columns:44px 1fr 1fr minmax(88px,auto);column-gap:6px}#app#app#app#app#app#app:not(.wide) .ten>.tr{grid-column:1/-1;grid-template-columns:subgrid}#app#app#app#app#app#app:not(.wide) .ten>:not(.tr){grid-column:1/-1}
+#app#app#app#app#app#app:not(.wide) .ten .tr:not(.th){height:auto;min-height:58px}#app#app#app#app#app#app:not(.wide) .ten .tc:not(.past){height:auto;min-height:50px;flex-wrap:wrap;align-content:center;row-gap:2px}
+#app#app#app#app#app#app:not(.wide) .skt>i{letter-spacing:-.04em}
+#app#app#app#app#app#app:not(.wide) .rv12 .ko,#app#app#app#app#app#app:not(.wide) .lyt small,#app#app#app#app#app#app:not(.wide) #view:has(.pv9.dk) .sr9>b,#app#app#app#app#app#app:not(.wide) .st2 .s2r :is(b,small){text-wrap:balance}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]):is(.s-tb,.s-gy,.s-rd){display:flex;flex-direction:column}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]):is(.s-tb,.s-gy)::before{content:"";order:3;flex:0 1 5.4cqw;min-height:1cqw}#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]):is(.s-tb,.s-gy)::after{content:"";order:5;flex:1 1 0;min-height:0}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]).s-tb:not(:has(.tr em))::before{flex-basis:7cqw}#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]).s-gy::before{flex-basis:6.6cqw}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]):is(.s-tb,.s-gy)>.fn7t{position:relative;inset:auto;order:1;flex:none;height:auto;margin:4.6cqw 6cqw 0}#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]).s-gy>.fn7t{margin-top:5.5cqw}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]):is(.s-tb,.s-gy,.s-rd)>.fn7k{position:relative;inset:auto;order:2;flex:none;margin:.8cqw 0 0 5.4cqw}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]).s-tb:not(:has(.tr em))>.fn7k{margin-top:3.2cqw}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]):is(.s-tb,.s-gy)>.fn7o{position:relative;inset:auto;order:4;flex:none;margin:0 6cqw}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]):is(.s-tb,.s-gy,.s-rd)>.fn7s{position:relative;inset:auto;order:6;flex:none;margin:0 18cqw 5.4cqw 6cqw}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]).s-rd::before{content:"";order:1;flex:1 1 0}#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]).s-rd>.fn7k{margin:0 0 2.6cqw 5.4cqw}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]) .fn7o.gy li{height:auto;min-height:9.6cqw;padding:.6cqw 0}#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]) .fn7o.gy li b{white-space:normal;line-height:1.2}
+#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]) .fn7s i{text-wrap:balance;line-height:1.1}#app#app#app#app#app#app:not(.wide) :is(.fn7w,.rd7v,.rd7c,.p7c) .fn7:not([class*=z-]).s-tb>.fn7s{flex:0 1 auto;min-height:0;margin-bottom:0;padding-bottom:5.8cqw}
+#app#app#app#app#app#app:not(.wide) .zt9:not(.zsm){flex:0 1 auto;min-height:48px}#app#app#app#app#app#app:not(.wide) .zt9:not(.zsm)>svg{height:100%}#app#app#app#app#app#app:not(.wide) .ztp9{height:auto;min-height:48px}
+#app#app#app#app#app#app:not(.wide) .zpl9 .nt7 b{line-height:1.1}#app#app#app#app#app#app:not(.wide) .zpl9 .nt7 small{line-height:1.15}#app#app#app#app#app#app:not(.wide) .zpl9 .nt7{gap:2px}
+#app#app#app#app#app#app:not(.wide) .st2 .s2go b{line-height:1.1!important}#app#app#app#app#app#app:not(.wide) .st2 .s2go small{line-height:1.18!important}
+#app#app#app#app#app#app:not(.wide) .g12>span b{letter-spacing:-.05em}
+#app#app#app#app#app#app:not(.wide) .k5t .c12 .c7a{padding:3px 10px}#app#app#app#app#app#app:not(.wide) .k5t .c12 .c7a small{line-height:1.2}
+#app#app#app#app#app#app:not(.wide) .fn7{-webkit-text-size-adjust:none;text-size-adjust:none}
+#app#app#app#app#app#app:not(.wide) .skaxs .skh:nth-of-type(n+5):not(.mk0):not(.mk1):not(.mk2):not(.mk3) b{opacity:.74}
+#app#app#app#app#app#app:not(.wide) .d10 .ddp>i{letter-spacing:-.05em}
+#app#app#app#app#app#app:not(.wide) .zl10 button.znb9{color:#04060d}
+#app#app#app#app#app#app:not(.wide) .st2 .s2n p.w{align-items:center}
+#app#app#app#app#app#app:not(.wide) .qn25 .p9-ok b{color:var(--e1)}
+#app#app#app#app#app#app:not(.wide) .fn7w .fn7:not([class*=z-]):has(.fn7mp) .fn7k b{text-shadow:0 0 3px #0b0820,0 0 9px #0b0820e6,0 0 18px #0b0820b3}
+#app#app#app#app#app#app:not(.wide) .skhd p{text-shadow:0 0 2px #06102e,0 0 4px #06102e,0 0 7px #06102e,0 0 12px #06102ecc,0 0 18px #06102e99}
+#app#app#app#app#app#app:not(.wide) .sks .skm b{text-shadow:0 0 2px #06102e,0 0 3px #06102e,0 0 6px #06102e,0 0 10px #06102ecc}
+#app#app#app#app#app#app:not(.wide) .sks .skt:nth-child(n+4 of .skt) i:not(.hi){opacity:.74}
+#app#app#app#app#app#app:not(.wide) .st2 .s2s button{padding:0 5px}
+#app#app#app#app#app#app:not(.wide) .pv9.dk>div>b{line-height:.88}
+#app#app#app#app#app#app:not(.wide) .pv9.dk>div>span{display:block;line-height:1.3;margin-top:4px}
+#app#app#app#app#app#app:not(.wide) .pv9.dk>div{top:22px;height:135px;padding-top:6px;display:flex;flex-direction:column;justify-content:center}

@@ -6,8 +6,23 @@ let LINK = (url) => { window.open(url, "_blank", "noopener"); };
 
 /** hooks = 화면이 처음 뜬 뒤 한 번, days = 한국 날짜가 바뀔 때마다. real-b.js 는 여기에 함수를 더한다. */
 const REAL = { hooks: [], days: [], wides: [] };
+/** 못 받은 것(인터넷)과 우리 코드의 오류를 가른다. 코드 오류는 삼키지 않고 창에 올려 시험과 오류 알림이 잡게 하고, 인터넷 탓으로 적지 않는다. */
+const told = new WeakSet();
+REAL.net = (e) => {
+  const code = [TypeError, ReferenceError, RangeError, SyntaxError].some((K) => e instanceof K) && !/failed to fetch|load failed|importing a module|dynamically imported|networkerror|network connection|error loading/i.test(e.message);
+  if (!code) return "인터넷 연결을 봐 주세요";
+  if (!told.has(e)) { told.add(e); setTimeout(() => { throw e; }); }
+  return "화면을 다시 열어 주세요";
+};
 /** 넓은 틀(ui/js/wide*.js, window.WIDE)을 고치는 일은 이 안에서. 휴대폰에서는 그 파일을 처음에 받지 않고, 받은 뒤에 차례로 돈다. */
+window.UIAT = () => String(cur()?.n ?? ""); // 화면 오류 알림이 볼 화면 이름(ui-src/a.ts)
 REAL.wide = (f) => { window.WIDE ? f() : REAL.wides.push(f); };
+// 고른 테마는 화면 취향이라 따로 둔다. 로그아웃하면 다른 설정(robom:ui:v1)은 지워지고 이것은 남는다. 첫 그림 앞의 한 줄은 index.html.
+{
+  const THEME_KEY = "robom:theme:v1", ok = (t) => TH.some(([k]) => k === t), app = document.getElementById("app");
+  try { const t = localStorage.getItem(THEME_KEY); if (ok(t)) S.th = t; } catch { /* 저장 막힘 */ }
+  new MutationObserver(() => { const t = app.dataset.th; if (ok(t)) try { localStorage.setItem(THEME_KEY, t); } catch { /* 저장 막힘 */ } }).observe(app, { attributes: true, attributeFilter: ["data-th"] });
+}
 /** 바깥에서 온 글(이름, 제목)을 화면 글에 끼워도 되게. 원본에는 글을 그대로 끼우는 자리가 있다. */
 REAL.safe = (t) => String(t ?? "").replace(/[<>"`|\\]/g, "").replace(/&/g, "＆").replace(/'/g, "’").trim();
 
@@ -31,10 +46,12 @@ const LATE = {
         document.head.append(e);
       });
       if (!window.__UI.big && !LATE.n) for (const u of window.__UI.lib) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: u }));
-      await Promise.all([RB.late().catch((e) => { LATE.mod = 1; throw e; }), ...L.map((u) => put("link", { rel: "preload", as: "script", href: at(u) }))]);
+      await Promise.all([RB.late().catch((e) => { LATE.mod = 1; throw e; }), ...L.map((u) => put("link", { rel: "preload", as: "script", href: at(u) })), ...(window.__CSS ? [put("link", { rel: "preload", as: "style", href: at(window.__CSS) })] : [])]);
       await LATE.seen;
+      // 오늘 것만 담은 css 로 열었으면 온전한 것으로 바꿔 끼운다. 뒤엣것이 온 다음에 앞엣것을 빼므로 화면이 안 흔들린다.
+      if (window.__CSS) { await put("link", { rel: "stylesheet", href: at(window.__CSS) }); window.__CSS = ""; $("#css1").remove(); }
       for (const u of L) { await put("script", { src: at(u) }); LATE.ok.add(u); }
-    })().catch((e) => { LATE.p = null; LATE.n++; throw e; }));
+    })().catch((e) => { REAL.net(e); LATE.p = null; LATE.n++; throw e; }));
   },
   /** 나중 묶음의 첫 줄: 이제부터 없는 이름은 정말 없는 것. */
   open() {
@@ -83,8 +100,9 @@ if (/RobomApp\//.test(navigator.userAgent) && window.ReactNativeWebView) {
       if (typeof m === "string") try { m = JSON.parse(m); } catch { return; }
       if (!m || typeof m !== "object") return;
       if (m.t === "back") {
+        if ($("#hubx") && !$("#layer").innerHTML) { A.gx9(); return true; }
         if (!$("#layer").innerHTML && stack.length < 2 && tab === "today") return false;
-        back();
+        A.back();
         return true;
       }
       if (m.t === "init") {
@@ -185,9 +203,11 @@ Object.assign(REAL, {
   },
   /** 주소 끝(#race 같은)으로 화면을 연다. 모르는 것은 오늘. */
   open(h, first) {
+    const to = /^(room|meetup)=([\w-]{1,80})$/.exec(h); // 폰 알림을 눌러 온 것: 톡방이나 정모. 받은 뒤 real-b-meet.js 가 연다.
+    if (to) { REAL.to = to.slice(1); h = "meet"; }
     const t = { train: "train", race: "find", course: "find", meet: "meet" }[h] || "today";
     if (t === "find") { if (LATE.on) FT.t = h, FT.sel = null; else REAL.want = h; }
-    if (!first) { tabgo(t); if (h === "me") go("me"); return; }
+    if (!first) { tabgo(t); if (h === "me") go("me"); if (to) REAL.deep?.(); return; }
     tab = t;
     stack = [{ n: t, p: {} }];
     window.WIDE && wideOn() ? WIDE.set(true) : paint("");
@@ -301,22 +321,28 @@ const uvat = (x, su) => {
   const h = Math.round(x.H / 3) * 3, v = U[iso(dadd(T0, x.day)) + "T" + String(h).padStart(2, "0")];
   return v == null ? null : [v, h === x.H ? v < 3 ? "낮음" : v < 6 ? "보통" : v < 8 ? "높음" : v < 11 ? "매우 높음" : "위험" : h + "시"];
 };
-/** 고른 시각의 날씨 칸. 먼지는 지금만 숫자와 잰 시각, 뒤는 그날 등급. 자료가 없는 칸은 빠지고, 둘 다 없으면 해 뜨고 지는 시각을 둔다. */
-skv = function() {
-  const x = W.find((q) => q.h === SK.h) || W[0], now = x.h === SK.n0, f = Math.round(chill(x.t, x.w)), st = st2(x), lv = rlv(x), rd = { rain: "젖음", wet: "젖음", ice: "살얼음", snow: "눈길" }[st] || "마름", su = sunat(x.day), uv = uvat(x, su);
-  const ar = (n, g, v, m) => (g == null ? "" : c(n, RB.airGrades[g].replace(" ", ""), m ? `${v}, ${+m.at.slice(11, 13)}시` : "예보", `<i class="dt" style="background:${GDC[g]}"></i>`));
-  const c = (n, v, s, i = "", k = "") => `<div class="skc ${k}"><span>${n}</span><b class="n">${i}${v}</b><em>${s}</em></div>`, un = (t) => `<small>${t}</small>`, dr = `<span class="dr4" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${lv[1] >= i ? "on" : ""}"></i>`).join("")}</span>`;
-  return `<div class="row sb" style="height:34px"><b class="s18">${now ? "지금" : dayw(x.h) + hh(x.h)}</b><span class="skst ${st === "good" ? "ok" : "no"}">${st === "good" ? ic("check", 16) : ""}${st === "dust" ? dsy(x) : ST2[st]}</span></div>
-<div class="skr2">${c("기온", x.t + "°", "체감 " + f + "°")}${c(x.sn ? "눈" : "비", `${x.pp}${un("%")}`, wet(x) ? `<b>${amt(x)}</b> ${lv[0]}${dr}` : x.pp >= 30 ? "올 수도 있어요" : WNM[hk(x)], "", "wide")}${c("바람", `${x.w}${un("m")}`, x.vec == null ? (x.w < 4 ? "약함" : x.w < 8 ? "조금" : "강풍") : WD8[Math.round(x.vec / 45) % 8] + "풍", x.vec == null ? "" : `<svg width="17" height="17" viewBox="0 0 20 20" style="transform:rotate(${x.vec + 180}deg);margin-right:3px"><path d="M10 2l5.5 15L10 13.6 4.5 17z" fill="currentColor"/></svg>`)}</div>
-<div class="skr3">${ar("미세먼지", x.g10, x.pm, x.a10)}${ar("초미세", x.g25, x.pf, x.a25)}${c("습도", x.hu + "%", x.hu > 80 ? "눅눅" : x.hu < 35 ? "건조" : "알맞음")}${uv ? c("자외선", uv[0], uv[1]) : ""}${c("길바닥", rd, rd === "마름" ? "잘 붙어요" : "미끄러워요")}${x.g10 == null && x.g25 == null ? c("일출", hm12(su[0]).slice(3), "오전") + c("일몰", hm12(su[1]).slice(3), "오후") : ""}</div>`;
+/** 바람이 부는 쪽. 방향 자료가 없으면 세기만. */
+const skwd = (x) => (x.vec == null ? (x.w < 4 ? "약함" : x.w < 8 ? "조금" : "강풍") : WD8[Math.round(x.vec / 45) % 8] + "풍");
+/** 먼지 등급의 이름(둘 가운데 나쁜 쪽). 모르면 빈칸. */
+const gdn = (x) => { const g = Math.max(x.g10 ?? -1, x.g25 ?? -1); return g < 0 ? "" : RB.airGrades[g]; };
+/** 「지금」 아래의 네 칸(모양은 화면 원본의 sk4 그대로). 먼지는 지금만 숫자, 뒤는 그날 등급. 모르는 칸은 빼고, 먼지를 모두 모르면 해 뜨고 지는 때를 둔다. */
+const sk4r = (x) => {
+  const c = (n, v, s, l, co) => `<div><span>${n}</span><b>${v}${s !== "" ? `<i>${s}</i>` : ""}</b><em style="--c:${co}">${l == null ? "" : typeof l === "number" ? [1, 2, 3, 4].map((i) => `<u class="${i <= l ? "on" : ""}"></u>`).join("") : `<u class="hm" style="--h:${l[0]}%"></u>`}</em></div>`;
+  const su = sunat(x.day), uv = uvat(x, su), d = (n, g, v, m) => (g == null ? "" : c(n, RB.airGrades[g], m && RB.airGrades[g].length < 3 ? v : "", g + 1, LVC[g + 1]));
+  const L = [d("미세먼지", x.g10, x.pm, x.a10), d("초미세먼지", x.g25, x.pf, x.a25), c("습도", x.hu + "%", "", [x.hu], "var(--rn)"), uv ? (([n, l]) => c("자외선", n, n.length < 3 ? uv[0] : "", l, LVC[l]))(lvs("uv", uv[0])) : "", ...(x.g10 == null && x.g25 == null ? [c("일출", N5.ck(...suhm(su[0])), "", null, ""), c("일몰", N5.ck(...suhm(su[1])), "", null, "")] : [])].filter(Boolean);
+  return L.join("") + (L.length < 4 ? `<style>#sk4{grid-template-columns:repeat(${L.length},minmax(0,1fr))}</style>` : "");
 };
+const suhm = (v) => { const m = Math.round(v * 60); return [Math.floor(m / 60), m % 60]; };
+/** 아직 아무것도 없는 자리: 큰 제목과 단추 하나. */
+const e0 = (t, n, act) => `<div class="e0"><h2>${t}</h2><button class="btn" ${act}>${n}</button></div>`;
+Object.assign(window, { skwd, gdn, sk4r, sunat, hm12, e0 }); // 화면 원본(sky.js, today.js)의 바꾼 자리가 부른다
 
 /** 맨 위 한마디: 지금 상태와 다음 비 · 눈. */
 {
   const s0 = skt;
   skt = function() {
     const L = W.filter((x) => x.h >= SK.n0), n = L[0], i = L.findIndex(wet), st = st2(n), f = Math.round(chill(n.t, n.w));
-    if ((i >= 0 && i <= 8) || st === "dust") return s0();
+    if (td10() || (i >= 0 && i <= 8) || st === "dust") return s0(); // 휴대폰은 화면 원본의 글 그대로
     const nx = i >= 0 ? `${dayw(L[i].h)}${hh(L[i].h)}부터 ${isn(L[i]) ? "눈" : "비"}` : "내일 밤까지 비 없어요";
     const t = st === "wet" ? "길이 젖어 있어요" : st === "ice" ? "길이 얼 수 있어요" : f <= -12 ? "많이 추워요" : f >= 31 ? "많이 더워요" : n.w >= 9 ? "바람이 세요" : night(n.h) ? (n.cl ? "비 없는 밤이에요" : "비 없는 맑은 밤이에요") : "지금 뛰기 좋아요";
     return [t, `${n.t}도, 바람 ${n.w}m<br>${nx}`];
@@ -353,19 +379,8 @@ ten = function() {
     else if (m) rows.push(m.am && m.pm ? [q, [midk(m.am.sky), m.am.pop], [midk(m.pm.sky), m.pm.pop], m.lo, m.hi] : [q, [midk(m.sky), m.pop], 1, m.lo, m.hi]);
   }
   WX.n10 = rows.length;
-  const cell = (c, cls = "") => `<span class="tc ${c[0]} ${cls}">${c[0] ? wi(c[0]) : '<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="비 올 확률" style="opacity:.45"><path d="M10 2.500c3 4 5 6.200 5 9a5 5 0 0 1-10 0c0-2.800 2-5 5-9z"/></svg>'}<span>${c[1] >= 20 || !c[0] || "rnx".includes(c[0]) ? `<b class="n">${c[1]}%</b>` : `<b class="ds">${WNM[c[0]]}</b>`}${c[2] ? `<em>${c[2]}</em>` : ""}</span></span>`;
-  return `<div class="ten"><div class="tr th"><span></span><span>오전</span><span>오후</span><span></span></div>${rows.map(([q, am, pm, lo, hi]) => `<div class="tr ${q.getDay() % 6 ? "" : "we"}"><span class="td"><b>${WD[q.getDay()]}</b><i>${q.getDate()}일</i></span>${pm === 1 ? cell(am, "all") : (am ? cell(am) : '<span class="tc past">지남</span>') + (pm ? cell(pm) : '<span class="tc past">지남</span>')}<span class="tt n">${lo == null ? "" : `<i>${lo}°</i><b>${hi}°</b>`}</span></div>`).join("")}</div>`;
-};
-
-/** 한 시간마다(먼지 칸 없이, 일출 · 일몰은 그 동네의 계산한 시각). */
-A.hrs = (d) => {
-  HR.d = +d || 0;
-  const op = $(".sh .hrh"), su = sunat(HR.d), L = W.filter((x) => x.day === HR.d && x.h >= SK.n0), HG = "display:grid;grid-template-columns:64px 28px 42px minmax(0,1fr) 58px;align-items:center;column-gap:8px;", sun = (n, t) => `<div class="row" style="height:36px;gap:10px;color:var(--mut)"><i style="flex:1;height:1px;background:var(--line)"></i><b class="s13">${n} ${hm12(t)}</b><i style="flex:1;height:1px;background:var(--line)"></i></div>`;
-  sheet(`<div class="p"><div class="hrh"><div class="row" style="gap:8px">${["오늘", "내일"].map((n, k) => `<button class="chip ${k === HR.d ? "on" : ""}" style="flex:1;justify-content:center;height:46px" aria-pressed="${k === HR.d}" ${a("hrs", k)}>${n}</button>`).join("")}</div><div class="s13 b mut nw" style="${HG}height:34px"><span></span><span></span><span>기온</span><span>비 올 확률</span><span style="text-align:right">바람</span></div></div>${L.map((x, i) => {
-    const q0 = wet(L[i - 1] || {}), q1 = wet(L[i + 1] || {}), at = (v) => Math.ceil(v) === x.H && i;
-    return (at(su[0]) ? sun("일출", su[0]) : at(su[1]) ? sun("일몰", su[1]) : "") + `<div style="${HG}min-height:48px;border-radius:${q0 ? 0 : 14}px ${q0 ? 0 : 14}px ${q1 ? 0 : 14}px ${q1 ? 0 : 14}px;${wet(x) ? "background:color-mix(in srgb,var(--rn) 12%,transparent);margin:0 -10px;padding:0 10px" : ""}"><b class="nw ${x.h === SK.n0 ? "" : "s14"}">${x.h === SK.n0 ? "지금" : hh(x.h)}</b><span>${wi(hk(x), 26, x.H < su[0] || x.H >= su[1])}</span><span class="n" style="font-size:21px">${x.t}°</span><b class="s14 nw" style="color:var(--rn)">${x.pp ? x.pp + "%" : ""}${wet(x) ? ` <span style="font-weight:600">${amt(x)}</span>` : ""}</b><span class="s14 mut nw" style="text-align:right">${x.vec == null ? "" : WD8[Math.round(x.vec / 45) % 8] + "풍 "}${x.w}m</span></div>`;
-  }).join("")}</div>`);
-  if (op) $(".sh").style.animation = "none";
+  const cell = (c, cls = "") => `<span class="tc ${c[0]} ${cls}">${c[0] ? `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" role="img" aria-label="${WNM[c[0]]}">${d1i(c[0] === "p" ? "c" : c[0])}</svg>` : '<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="비 올 확률" style="opacity:.45"><path d="M10 2.500c3 4 5 6.200 5 9a5 5 0 0 1-10 0c0-2.800 2-5 5-9z"/></svg>'}<span>${c[1] >= 20 || !c[0] || "rnx".includes(c[0]) ? `<b class="n">${c[1]}%</b>` : `<b class="ds">${WNM[c[0]]}</b>`}${c[2] ? `<em>${c[2]}</em>` : ""}</span></span>`;
+  return `<div class="ten"><div class="tr th"><span></span><span>오전</span><span>오후</span><span class="tt h7">${N5.ph() ? "<i>최저</i><b>최고</b>" : ""}</span></div>${rows.map(([q, am, pm, lo, hi]) => `<div class="tr ${q.getDay() % 6 ? "" : "we"}"><span class="td"><b>${WD[q.getDay()]}</b><i>${q.getDate()}일</i></span>${pm === 1 ? cell(am, "all") : (am ? cell(am) : '<span class="tc past">지남</span>') + (pm ? cell(pm) : '<span class="tc past">지남</span>')}<span class="tt n">${lo == null ? "" : `<i>${lo}°</i><b>${hi}°</b>`}</span></div>`).join("")}</div>`;
 };
 
 /** 「지금 있는 곳」 단추 곁에는 늘 위치 약관이 있다(누르면 약관 기록이 남는 사이트 규칙 — lib/loc-terms). */
@@ -373,16 +388,18 @@ const LTERM = `<a class="s13 b mut" style="display:inline-block;padding:14px 0;t
 
 /** 동네를 고르기 전: 서울 날씨를 보여 주고(왼쪽 위와 하늘 글에 「서울」), 하늘 바로 아래에서 고르게 한다. */
 const nopl = () => (PLC.on ? "" : `<div class="p npl">${RB.place.canLocate() ? `<button class="chip" ${a("here")}>${ic("locate", 18)}지금 있는 곳</button>` : ""}<button class="chip" ${a("place")}>${ic("search", 18)}동네 찾기</button>${RB.place.canLocate() ? LTERM : ""}</div>`);
+/** 사이트의 알림 띠와 같은 한 줄(누르면 약관). 만들 때 data/legal.ts 에서 받아 온다. 로그인 문을 켠 빌드에는 없다. */
+const note = () => (__UI.note ? `<div class="p nnt"><a href="/terms/">${__UI.note}${ic("right", 16)}</a></div>` : "");
 /** 날씨를 못 받았을 때. */
 const wnone = () => {
   const s = WX.s, bt = (n, act, i, cl = "") => `<button class="btn ${cl}" style="flex:1" ${a(act)}>${ic(i, 20)}${n}</button>`;
-  if (s === "wait" || !s) return `<div class="hero ra0" aria-busy="true"></div>${nopl()}`;
-  return `<div class="hero ra0"><div class="p"><h1 class="d d34">${s === "none" ? "아직 예보가 없는 동네예요" : "날씨를 못 받았어요"}</h1><div class="row" style="gap:8px;margin-top:22px">${s === "none" ? bt("다른 동네", "place", "pin", "gh") : bt("다시", "wagain", "repeat", "go")}</div></div></div>${nopl()}`;
+  if (s === "wait" || !s) return `<div class="hero ra0" aria-busy="true"></div>${nopl()}${note()}`;
+  return `<div class="hero ra0"><div class="p"><h1 class="d d34">${s === "none" ? "아직 예보가 없는 동네예요" : "날씨를 못 받았어요"}</h1><div class="row" style="gap:8px;margin-top:22px">${s === "none" ? bt("다른 동네", "place", "pin", "gh") : bt("다시", "wagain", "repeat", "go")}</div></div></div>${nopl()}${note()}`;
 };
 const wday = (view, mount) => {
   const v = view.today, m = mount.today;
   // 받은 날수만큼만 적는다(중기예보는 나온 때에 따라 9~10일).
-  const here = (h) => (PLC.on ? h : h.replace("</h1><p>", "</h1><p>서울, ").replace(/<div class="(?:p skvp|wtg)"/, (t) => nopl() + t));
+  const here = (h) => (PLC.on ? h : h.replace("</h1><p>", "</h1><p>서울, ")).replace(/<div class="(?:p skvp|wtg)"/, (t) => nopl() + note() + t);
   view.today = (...q) => (W.length ? here(v(...q)).replace("앞으로 10일", () => `앞으로 ${WX.n10}일`) : wnone());
   mount.today = (...q) => W.length && m(...q);
 };
@@ -398,6 +415,9 @@ function placed(first) {
   PLC.on = !!p;
   PLACE = p ? p.name : "서울";
   PLC.rg = p ? sdof(p.sido, p.city) : "";
+  // 새 지도와 모임은 시도(S.sd)와 시군구 이름(PLC.gu)으로 내 주변을 정한다.
+  PLC.gu = p ? p.city : "";
+  S.sd = PLC.rg || REAL.rgn();
   HERE = p ? p.at.slice() : RCT[REAL.rgn()].slice();
   $("#app").toggleAttribute("data-noloc", !p);
   if (first) return;
@@ -413,14 +433,16 @@ Object.assign(REAL, { wx: WX, midk, hk, wi });
 REAL.rgn = () => S.rgn || PLC.rg || "서울";
 
 const PQ = { L: [], n: 0 };
+/** 찾은 글자를 도드라지게(낱말의 앞에서 맞은 것만). */
+const pmark = (n, q) => { const i = n.startsWith(q) ? 0 : n.indexOf(" " + q) + 1; return !q || (i === 0 && !n.startsWith(q)) ? esc(n) : `${esc(n.slice(0, i))}<span class="q7">${esc(q)}</span>${esc(n.slice(i + q.length))}`; };
 const pdraw = async (q) => {
-  const n = ++PQ.n, L = q.trim().length > 1 ? await RB.place.find(q) : [];
+  const n = ++PQ.n, L = q.trim() ? await RB.place.find(q) : [];
   if (n !== PQ.n || !$("#pl")) return;
   PQ.L = L;
-  $("#pl").innerHTML = L.map((x, i) => `<button class="li" style="min-height:56px" ${a("setp", i)}><span class="f1"><b>${esc(x.name)}</b> <span class="s14 mut">${esc(x.sub)}</span></span>${x.fill ? ic("right", 18) : ""}</button>`).join("") || (q.trim().length > 1 ? '<b class="mut" style="display:block;padding:22px 0">없는 이름이에요</b>' : `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 0 10px">${[...new Set(SDN.map((k) => (/광주|전남/.test(k) ? "전남광주" : k)))].map((k) => `<button class="chip" style="justify-content:center;height:46px;padding:0" ${a("psd", k)}>${k}</button>`).join("")}</div>`);
+  $("#pl").innerHTML = L.map((x, i) => `<button class="li" style="min-height:56px" ${a("setp", i)}><span class="mut">${ic("pin", 20)}</span><b class="f1 el">${pmark(x.name, q.trim())}</b><span class="s14 mut nw">${esc(x.sub)}</span>${x.fill ? ic("right", 18) : ""}</button>`).join("") || (q.trim() ? '<b class="mut" style="display:block;padding:22px 0">없는 이름이에요</b>' : `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 0 10px">${[...new Set(SDN.map((k) => (/광주|전남/.test(k) ? "전남광주" : k)))].map((k) => `<button class="chip" style="justify-content:center;height:46px;padding:0" ${a("psd", k)}>${k}</button>`).join("")}</div>`);
 };
 A.place = () => {
-  sheet(`<div class="p"><h2 class="h2">동네</h2><div class="row" style="background:var(--sf);border-radius:min(20px,var(--r));height:52px;padding:0 14px;gap:8px">${ic("search", 20)}<input id="pq" class="f1" style="height:52px;min-width:0" aria-label="동네 찾기" placeholder="동, 구, 시 이름" autocomplete="off"></div>${RB.place.canLocate() ? `<div class="row" style="gap:12px;margin:10px 0 6px"><button class="btn gh" style="flex:1" ${a("here")}>${ic("locate", 20)}지금 있는 곳</button>${LTERM}</div>` : '<div style="height:10px"></div>'}<div id="pl"></div></div>`, () => {
+  sheet(`<div class="p" style="min-height:560px"><h2 class="h2">동네 검색</h2><div class="row" style="background:var(--sf);border-radius:16px;height:52px;padding:0 14px"><span class="mut">${ic("search")}</span><input id="pq" class="f1" style="height:52px;font-size:16px;width:100%;min-width:0" aria-label="동네 검색" placeholder="동네 이름" autocomplete="off"></div>${RB.place.canLocate() ? `<button class="btn" style="margin-top:12px" ${a("here")}>${ic("locate", 20)}현재 위치</button><div style="text-align:center;margin-bottom:-8px">${LTERM}</div>` : ""}<div id="pl" style="margin-top:14px"></div></div>`, () => {
     const q = $("#pq");
     let t;
     q.oninput = () => { clearTimeout(t); t = setTimeout(() => pdraw(q.value), 90); };
@@ -457,6 +479,16 @@ ME.n = REAL.safe(S.nm).slice(0, 16) || "나";
 
 // ── 약관 같은 사이트 쪽 ──
 PAGE = (n) => { const u = { 이용약관: "/terms/", "개인정보 처리방침": "/privacy/", "위치기반서비스 약관": "/terms/location/", "오픈소스 라이선스": "/licenses/" }[n]; if (u) location.href = u; };
+
+// 꾹 눌러 멈추거나 잠그거나 끝낼 때, 손을 떼는 순간 그 자리에 새로 생긴 단추(러닝 재개)가 눌리는 것을 막는다.
+{
+  let until = 0, held = null;
+  const now = () => performance.now();
+  addEventListener("pointerdown", (e) => { held = e.target.closest?.("[data-h]") || null; until = 0; }, true);
+  addEventListener("pointerup", () => { if (held && !held.isConnected) until = now() + 350; held = null; }, true);
+  addEventListener("pointercancel", () => { held = null; }, true);
+  addEventListener("click", (e) => { if (now() < until) { until = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
 
 Object.assign(REAL, { weather: wload, place: () => PLC, repaint: wre_ });
 }

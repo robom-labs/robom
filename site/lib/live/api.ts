@@ -34,6 +34,18 @@ export const LIVE_RPC = {
   createCrewRoom: "create_crew_room",
   touchRoom: "touch_room",
   sendChat: "send_chat",
+  // 톡과 정모 더하기(20261227090000, 스위치 꺼짐) — 쓰는 곳은 talk-more.ts
+  messageExtras: "message_extras",
+  sendReply: "send_reply",
+  sendPoll: "send_poll",
+  votePoll: "vote_poll",
+  sendPlace: "send_place",
+  sendPhoto: "send_photo",
+  editMeetup: "edit_meetup",
+  setSeatAlert: "set_seat_alert",
+  mySeatAlerts: "my_seat_alerts",
+  setFriend: "set_friend",
+  myFriends: "my_friends",
   sendSticker: "send_sticker",
   createMeetup: "create_meetup",
   joinMeetup: "join_meetup",
@@ -755,6 +767,18 @@ export async function blockUser(db: LiveDb, userId: string, targetUserId: string
   const { error } = await db.insert(LIVE_TABLE.blocks, { blocker_id: userId, blocked_id: targetUserId });
   if (error?.code === "23505") return { ok: true, data: true };
   return voidResult({ data: null, error });
+}
+
+/** 내가 차단한 회원의 번호(새것부터). 차단한 사이에는 이름을 읽을 수 없어 이름은 화면이 이 기기에 기억한 것을 쓴다. */
+export async function listMyBlocks(db: LiveDb, userId: string): Promise<LiveResult<{ id: string; at: string }[]>> {
+  const rows = await db.query<Row>(LIVE_TABLE.blocks, { select: "blocked_id,created_at", filters: [{ col: "blocker_id", op: "eq", value: userId }], order: { col: "created_at", ascending: false }, limit: 200 });
+  if (rows.error) return fail(toLiveError(rows.error)!);
+  return { ok: true, data: (rows.data ?? []).map((row) => ({ id: String(row.blocked_id), at: String(row.created_at) })) };
+}
+
+/** 차단 풀기: 내 줄만 지운다. */
+export async function unblockUser(db: LiveDb, userId: string, targetUserId: string): Promise<LiveResult<true>> {
+  return voidResult(await (db.remove?.(LIVE_TABLE.blocks, { blocker_id: userId, blocked_id: targetUserId }) ?? { data: null, error: { message: "FEATURE_OFF" } }));
 }
 
 // ── 제재 · 이의 신청 ──

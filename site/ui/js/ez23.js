@@ -90,7 +90,7 @@
     strBody = function() {
       if (XS.v === "one") return b();
       if (!pt) strHead();
-      return `<div class="p z23">${pt.replace('class="p zpt"', 'class="zpt zpw"')}</div>${b()}<div class="p"><button class="btn gh zmr" ${a("xsv", "one")}>동작 고르기</button></div>`;
+      return `<div class="p z23">${pt.replace('class="p zpt"', 'class="zpt zpw"')}</div>${b()}<div class="p"><button class="btn gh zmr" ${a("xsv", "one")}>동작 선택</button></div>`;
     };
   }
   const two = (k, id, m, rd, go) => {

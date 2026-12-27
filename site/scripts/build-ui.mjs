@@ -1,11 +1,12 @@
 // 새 화면(robom.kr/m/)을 만든다.
 //   node scripts/build-ui.mjs                 site/ui/ + site/ui-src/ → site/public/m/ (배포 빌드가 prebuild 에서 부른다)
+//     --link 그림과 소리를 베끼지 않고 이어 두기(이 기계에서 볼 때만. 올릴 것은 이것 없이)
 //     --out <폴더> 다른 곳에 만들기(시험), --without-b b.ts · real-b.js 없이
 //   node scripts/build-ui.mjs --from <폴더>    화면 원본 폴더에서 필요한 파일만 site/ui/ 로 옮긴 다음 위와 같이 만든다
 // site/ui/ 는 이 도구가 만든 결과다. 손으로 고치지 않는다 — 진짜용 고침은 ui-src/real-*.js 나 scripts/ui-swaps.mjs 에.
 // public/m/ 은 저장소에 넣지 않는다(.gitignore). 파일 이름에 내용 해시가 붙는다.
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { constants, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -14,7 +15,9 @@ import { build, transform } from "esbuild";
 import sharp from "sharp";
 import ts from "typescript";
 import { writeUiData } from "./lib/ui-data.mjs";
-import { EVERY, FIRST_FIX, FIRST_JS, FIRST_MAY, FIRST_NAMES, LATE, LEFTOVER, MOVE_JS, SKIP_JS, STAGE_JS, SWAPS, WIDE_CSS, WIDE_JS } from "./ui-swaps.mjs";
+import { DIRS, differs, listAssets, missingAssets } from "./ui-assets.mjs";
+import { firstCss } from "./ui-css-first.mjs";
+import { ASSETS, COACH_HOLD, DEAD_REF, EVERY, FIRST_FIX, FIRST_JS, FIRST_MAY, FIRST_NAMES, LATE, LEFTOVER, MOVE_JS, SKIP_JS, STAGE_JS, SWAPS, WIDE_CSS, WIDE_JS } from "./ui-swaps.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const UI = join(SITE, "ui");
@@ -24,14 +27,20 @@ const option = (name) => { const i = args.indexOf(name); return i < 0 ? undefine
 const OUT = option("--out") ? resolve(option("--out")) : join(SITE, "public", "m");
 /** --without-b: b.ts · real-b.js 를 빼고 만든다(한쪽만 볼 때). */
 const WITHOUT_B = args.includes("--without-b");
+/** --link: 큰 폴더를 베끼지 않고 이어 둔다. */
+const LINK = args.includes("--link");
+const lay = (from, to) => { if (!LINK) return cpSync(from, to, CLONE); mkdirSync(dirname(to), { recursive: true }); symlinkSync(from, to); };
 const read = (path) => readFileSync(path, "utf8");
+/** 동네를 안 정한 사람이 보는 서울의 날씨 파일(이름이 맞는지는 tests/new-ui.test.mjs 가 본다). */
+const EARLY_WEATHER = ["/weather-data/kma/60-127.json", "/weather-data/kma-mid/11B00000.json", "/weather-data/kma-mid/ta.json", "/weather-data/air.json"];
 const put = (path, data) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, data); };
 const sha = (data) => createHash("sha256").update(data).digest("hex").slice(0, 10);
 const kb = (n) => `${(n / 1024).toFixed(1)}KB`;
 
 // ── 1. 옮기기(--from) ──────────────────────────────────────────────
 
-/** 맨 위 문장에서 이름으로 찾아 바꾼다. 못 찾으면 멈춘다(시안이 바뀌어 표가 안 맞는 것). */
+/** 맨 위 문장에서 이름으로 찾아 바꾼다. 못 찾은 것은 MISS 에 모아 importUi 가 멈춘다(시안이 바뀌어 표가 안 맞는 것). */
+const MISS = [];
 function swap(file, source) {
   const jobs = SWAPS.filter((s) => s.file === file);
   if (!jobs.length) return source;
@@ -53,7 +62,7 @@ function swap(file, source) {
           else { const at = st.declarationList.getStart(tree); if (source.slice(at, at + 5) === "const" && !edits.some(([x]) => x === at)) edits.push([at, at + 5, "let"]); }
         }
       }
-      if (job.op === "fn" && ts.isFunctionDeclaration(st) && st.name.text === job.name) { hit += 1; edits.push([st.body.getStart(tree), st.body.end, job.to]); }
+      if (job.op === "fn" && !job.deep && ts.isFunctionDeclaration(st) && st.name.text === job.name) { hit += 1; edits.push([st.body.getStart(tree), st.body.end, job.to]); }
       if (job.op === "assign" && leftName(st) === job.name) { hit += 1; edits.push([st.expression.right.getStart(tree), st.expression.right.end, job.to]); }
       if (job.op === "drop" && leftName(st) === job.name) { hit += 1; edits.push([st.getStart(tree), st.end, ""]); }
       if (job.op === "cut" && !job.deep && st.getText(tree).startsWith(job.starts)) { hit += 1; edits.push([st.getStart(tree), st.end, ""]); }
@@ -65,26 +74,33 @@ function swap(file, source) {
       };
       visit(tree);
     }
-    if (job.op === "cut" && job.deep) {
+    if (job.op === "fn" && job.deep) {
       const visit = (node) => {
-        if ((ts.isExpressionStatement(node) || ts.isBlock(node)) && node.getText(tree).slice(0, 400).replace(/\s+/g, " ").startsWith(job.starts)) { hit += 1; edits.push([node.getStart(tree), node.end, ""]); return; }
+        if (ts.isFunctionDeclaration(node) && node.name?.text === job.name) { hit += 1; edits.push([node.body.getStart(tree), node.body.end, job.to]); return; }
         ts.forEachChild(node, visit);
       };
       visit(tree);
     }
-    if (!hit) throw new Error(`ui-swaps: ${file}.js 에서 ${job.op} ${job.name ?? job.starts ?? job.from} 를 못 찾음(화면 원본이 바뀜 — 표를 맞춰 주세요)`);
+    if (job.op === "cut" && job.deep) {
+      const visit = (node) => {
+        if (ts.isStatement(node) && node.getText(tree).slice(0, 400).replace(/\s+/g, " ").startsWith(job.starts)) { hit += 1; edits.push([node.getStart(tree), node.end, ""]); return; }
+        ts.forEachChild(node, visit);
+      };
+      visit(tree);
+    }
+    if (!hit) MISS.push(`${file}.js ${job.op} ${job.name ?? job.starts ?? job.from}`);
   }
   // 겹치는 것(let 과 init)은 자리가 달라 뒤에서부터 바꾸면 된다.
   return edits.sort((a, b) => b[0] - a[0]).reduce((text, [from, to, next]) => text.slice(0, from) + next + text.slice(to), source);
 }
 
-/** 3D 동작표에서 화면이 쓰는 것(이름 · 부위 · 시간 · 횟수 · 한쪽씩)만 뽑는다. 자세 숫자는 사진 동작에 필요 없다. */
+/** 3D 동작표에서 화면이 쓰는 것(이름 · 부위 · 시간 · 횟수 · 한쪽씩)만 뽑는다. K 와 yaw 는 3D 마네킹(m90)이 쓰는 자세와 보는 쪽. */
 function movesOnly(from) {
   const window = {};
   const box = vm.createContext({ window, Math, Object, Array, console });
   vm.runInContext("globalThis.window=window;", box);
   for (const name of MOVE_JS) vm.runInContext(`${read(join(from, "js", `${name}.js`))}\n;for(const k in window)globalThis[k]=window[k];`, box, { filename: name });
-  const keep = ["n", "g", "tint", "T", "hold", "reps", "side", "of"];
+  const keep = ["n", "g", "tint", "T", "hold", "reps", "side", "of", "loop", "K", "yaw"];
   const out = {};
   for (const [k, m] of Object.entries(window.MOVES)) out[k] = Object.fromEntries(keep.filter((x) => m[x] !== undefined).map((x) => [x, m[x]]));
   const stage = read(join(from, "js", `${STAGE_JS}.js`));
@@ -94,8 +110,23 @@ function movesOnly(from) {
   return `const MOVES=${JSON.stringify(out)};\nconst Stage={mounts:new Set(),me:'m',FIT:{},palette:{},scan(){},kick(){},SHOE:${shoe[1]},rep:${rep[1]}};\n`;
 }
 
-const DIRS = ["mv", "mv2", "still", "look", "face", "img", "snd"];
+/** 3D 몸 덩어리(bodymesh, 1MB)에서 자세 셈에 드는 것만: 바닥에 닿기를 보는 점(다섯에 하나, B.low 와 같은 점)과 허리 너비. */
+function bodyLow(from) {
+  const window = {}, box = vm.createContext({ window, Math, atob });
+  for (const n of ["bodymesh", "body"]) vm.runInContext(read(join(from, "js", `${n}.js`)), box, { filename: n });
+  const B = window.RBody.build(), D = window.BODYBIN;
+  const pick = (k, size) => { const all = Buffer.from(D[k], "base64"); return Buffer.concat([...B.low].map((i) => all.subarray(i * size, (i + 1) * size))).toString("base64"); };
+  if (!(B.waist > 0.05) || B.low.length < 1000) throw new Error("bodymesh 의 모양이 바뀜(허리 너비나 점 수)");
+  return `window.BODYLOW=${JSON.stringify({ n: B.low.length, waist: B.waist, pos: pick("pos", 6), si: pick("si", 4), sw: pick("sw", 4) })};\n`;
+}
+
 const stripCss = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n+/g, "\n").trim() + "\n";
+
+/** 같은 디스크면 내용을 다시 안 쓰고 나눠 쓴다(그림과 소리 60MB). */
+const CLONE = { recursive: true, mode: constants.COPYFILE_FICLONE };
+const WRITE = /^document\.write\('<link rel="stylesheet" href="(css\/[^"]+)"><script src="js\/([^"]+)\.js"><\\\/script>'\);?$/gm;
+/** 폴더 안의 파일 모두(하위 폴더까지), 폴더에서 본 이름으로. */
+const walk = (dir, at = "") => (existsSync(join(dir, at)) ? readdirSync(join(dir, at), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(dir, `${at}${e.name}/`) : [`${at}${e.name}`])) : []);
 
 /** 멈춘 작은 그림에 쓸 한 장면(몸 크기로 자름). 움직이는 그림 한 벌은 0.2~0.5MB라 목록에서 다 받지 않게. 장면 고르기는 mvp.js 의 draw 와 같다. */
 async function still(sheet, [w, h, n, cols, loop]) {
@@ -111,14 +142,19 @@ async function still(sheet, [w, h, n, cols, loop]) {
 
 async function importUi(from) {
   const html = read(join(from, "index.html"));
-  const css = [...html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)"/g)].map((m) => m[1]);
-  const all = [...html.matchAll(/<script src="js\/([^"]+)\.js"/g)].map((m) => m[1]);
+  // 화면 파일이 document.write 로 덧부르는 css 와 js 는 부른 자리 바로 뒤에(진짜 묶음에서 document.write 는 화면을 지운다).
+  const css = [], all = [];
+  for (const [, c, n] of html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)"|<script src="js\/([^"]+)\.js"/g)) {
+    if (c) { css.push(c); continue; }
+    all.push(n);
+    if (!SKIP_JS.has(n)) for (const [, moreCss, moreJs] of read(join(from, "js", `${n}.js`)).matchAll(WRITE)) { css.push(moreCss); all.push(moreJs); }
+  }
   if (css.length < 4 || all.length < 20) throw new Error("index.html 에서 css · js 줄을 못 읽음");
-  const names = all.filter((n) => !SKIP_JS.has(n) && !MOVE_JS.includes(n) && n !== STAGE_JS);
+  const names = all.filter((n) => !SKIP_JS.has(n) && (n === "body" || !MOVE_JS.includes(n)) && n !== STAGE_JS);
   // 다 바꾼 뒤에 한꺼번에 쓴다: 표가 안 맞아 멈춰도 site/ui/ 는 그대로 남는다.
   const next = {};
   const tidy = async (code, name) => {
-    let text = code;
+    let text = code.replace(WRITE, "");
     for (const [a, b] of EVERY) text = text.replaceAll(a, b);
     // 주석만 빼고 이름은 그대로(파일끼리 전역 이름을 나눠 쓴다).
     const same = { loader: "js", charset: "utf8", legalComments: "none", target: "es2022", sourcefile: name, logLevel: "error" };
@@ -128,9 +164,11 @@ async function importUi(from) {
   next["js/moves.js"] = await tidy(movesOnly(from), "moves.js");
   // 화면 파일은 "주석 빼기 → 바꾸기 표" 차례: 표의 자리는 빈칸이 고른 모양에서 찾는다.
   for (const n of names) next[`js/${n}.js`] = await tidy(LATE.reduce((text, [a, b]) => text.replaceAll(a, b), swap(n, await tidy(read(join(from, "js", `${n}.js`)), n))), n);
-  for (const c of css) next[c] = stripCss(read(join(from, c))).replace(/(animation-delay:[^;}!]+)!important/g, "$1"); // 줄임 동작의 0s 를 이기지 않게(tests/reduced-motion-root)
-  const left = LEFTOVER.filter((word) => Object.values(next).some((text) => text.includes(word)));
-  if (left.length) throw new Error(`보기 글자가 남음: ${left.join(", ")} — scripts/ui-swaps.mjs 에 더해 주세요`);
+  for (const c of css) next[c] = stripCss(read(join(from, c))).replace(/(animation-delay:[^;}!]+)!important/g, "$1").replace(/animation-duration:\s*\.0\d*s\s*!important/g, "animation-duration:0s!important"); // 줄임 동작의 0s 를 이기지 않게(tests/reduced-motion-root)
+  // 하나씩 멈추면 고칠 것이 몇인지 모른다: 다 돌려 본 뒤 한꺼번에 알린다.
+  if (MISS.length) throw new Error(`ui-swaps: 화면 원본이 바뀌어 못 찾은 것 ${MISS.length}개 — 표를 맞춰 주세요\n  ${MISS.join("\n  ")}`);
+  const left = Object.entries(next).flatMap(([file, text]) => LEFTOVER.flatMap((word) => text.split(word).slice(0, -1).map((before, i, all) => `${file} ${word}: ${before.slice(-70).replace(/\s+/g, " ")}▶${text.slice(all.slice(0, i + 1).join(word).length).slice(0, 60).replace(/\s+/g, " ")}`)));
+  if (left.length) throw new Error(`보기 글자가 남음 ${left.length}곳 — scripts/ui-swaps.mjs 에 더해 주세요\n  ${left.join("\n  ")}`);
   rmSync(join(UI, "js"), { recursive: true, force: true });
   rmSync(join(UI, "css"), { recursive: true, force: true });
   for (const [path, text] of Object.entries(next)) put(join(UI, path), text);
@@ -144,22 +182,29 @@ async function importUi(from) {
   const looks = Object.keys(vm.runInNewContext(`${read(join(from, "js", "looks.js"))};LOOKS`));
   const files = [
     ...Object.keys(clips).filter((k) => !lost.includes(k)).map((k) => `${clips[k][5] ? "mv2" : "mv"}/${k}.webp`),
-    ...mv.filter((f) => !clips[f.slice(0, -5)] && /^([fm]_body_|mk_|bd_)/.test(f)).map((f) => `mv/${f}`),
+    ...mv.filter((f) => !Object.hasOwn(clips, f.slice(0, -5)) && /^([fm]_body_|mk_|bd_)/.test(f)).map((f) => `mv/${f}`),
     ...looks.map((k) => `look/${k}.webp`),
     ...readdirSync(join(from, "look")).filter((f) => /^me_.*\.webp$/.test(f)).map((f) => `look/${f}`),
     ...readdirSync(join(from, "face")).filter((f) => /^me_[fm]\.webp$/.test(f)).map((f) => `face/${f}`),
-    ...readdirSync(join(from, "img")).filter((f) => f === "runner.webp").map((f) => `img/${f}`),
+    ...ASSETS.flatMap(([dir, want]) => walk(join(from, dir)).filter((f) => want.test(f)).map((f) => `${dir}/${f}`)),
     ...readdirSync(join(from, "snd")).filter((f) => f.endsWith(".mp3")).map((f) => `snd/${f}`),
   ];
+  // 3D 몸(자리 값과 뼈대)은 js 묶음에 안 넣고 동작 화면이 부를 때 받는다.
+  const bodies = readdirSync(join(from, "js")).filter((f) => /^m9body_[fm]\.js$/.test(f));
+  for (const f of bodies) put(join(UI, "m9", f), read(join(from, "js", f)));
+  put(join(UI, "m9", "bodylow.js"), bodyLow(from));
   for (const dir of DIRS) {
-    const want = new Set(dir === "still" ? Object.keys(clips).map((k) => `still/${k}.webp`) : files.filter((f) => f.startsWith(`${dir}/`)));
-    if (existsSync(join(UI, dir))) for (const f of readdirSync(join(UI, dir))) if (!want.has(`${dir}/${f}`)) rmSync(join(UI, dir, f));
+    const want = new Set(dir === "still" ? Object.keys(clips).map((k) => `still/${k}.webp`) : [...files, ...bodies.map((f) => `m9/${f}`), "m9/bodylow.js", "m9/three.min.js", "m9/three.LICENSE.txt"].filter((f) => f.startsWith(`${dir}/`)));
+    if (existsSync(join(UI, dir))) for (const f of walk(join(UI, dir))) if (!want.has(`${dir}/${f}`)) rmSync(join(UI, dir, f));
   }
-  const redo = new Set();
+  const redo = new Set(), held = holdCoach(files.filter((f) => /^data\/ct_/.test(f)).map((f) => [f, read(join(from, f))]));
   let copied = 0;
+  for (const [f, text] of held) if (!existsSync(join(UI, f)) || read(join(UI, f)) !== text) put(join(UI, f), text);
   for (const f of files) {
+    if (held.has(f)) continue;
+    const to = join(UI, f), a = statSync(join(from, f)), b = existsSync(to) && statSync(to);
+    if (b && b.size === a.size && b.mtimeMs >= a.mtimeMs) continue; // 이천 개를 다 읽어 견주면 몇 분 걸린다
     const bytes = readFileSync(join(from, f));
-    const to = join(UI, f);
     if (existsSync(to) && readFileSync(to).equals(bytes)) continue;
     put(to, bytes);
     redo.add(f);
@@ -169,8 +214,33 @@ async function importUi(from) {
     const f = `${clip[5] ? "mv2" : "mv"}/${k}.webp`;
     if (!lost.includes(k) && (redo.has(f) || !existsSync(join(UI, "still", `${k}.webp`)))) put(join(UI, "still", `${k}.webp`), await still(join(UI, f), clip));
   }
+  checkAssets(true);
   console.log(`옮김: js ${names.length + 1} · css ${css.length} · 그림과 소리 ${files.length}(새로 ${copied})`);
 }
+
+/** 화면이 부르는 파일이 하나라도 없으면 멈춘다. write 면 지금 있는 것을 목록(ui/files.json)으로 적는다. */
+function checkAssets(write) {
+  const now = listAssets(UI), list = join(UI, "files.json"), table = (f, name) => vm.runInNewContext(`${read(join(UI, "js", f))};${name}`);
+  const texts = ["js", "css"].flatMap((d) => readdirSync(join(UI, d)).filter((f) => /\.(js|css)$/.test(f)).map((f) => read(join(UI, d, f)))).concat(readdirSync(SRC).filter((f) => /\.(js|css)$/.test(f)).map((f) => read(join(SRC, f))));
+  // 소리 폴더마다 표(pn.json)가 있으면 표의 이름은 하나하나 있어야 한다.
+  const spoken = DIRS.filter((d) => d.startsWith("snd") && existsSync(join(UI, d, "pn.json"))).flatMap((d) => Object.keys(JSON.parse(read(join(UI, d, "pn.json")))).map((k) => `${d}/${k}.mp3`));
+  const lost = missingAssets({ texts, dead: DEAD_REF, files: Object.keys(now), clips: table("mvs.js", "MVS"), looks: Object.keys(table("looks.js", "LOOKS")), spoken });
+  if (!write && existsSync(list)) lost.push(...differs(JSON.parse(read(list)), now));
+  if (lost.length) throw new Error(`화면이 부르는 파일 ${lost.length}개가 없음: ${lost.slice(0, 40).join(", ")}`);
+  if (write) put(list, JSON.stringify(now, null, 0) + "\n");
+}
+
+/** 확인이 덜 끝난 코치 줄을 뺀다. 표의 줄을 다 못 찾으면 글이 바뀐 것이니 멈춘다(모르는 새 빠지지 않은 채 나가지 않게). */
+export function holdCoach(files, hold = COACH_HOLD) {
+  const left = new Set(hold), out = new Map();
+  for (const [f, text] of files) {
+    const list = JSON.parse(text), keep = list.filter(([, say]) => !hold.includes(coachKey(say)) || void left.delete(coachKey(say)));
+    out.set(f, keep.length === list.length ? text : JSON.stringify(keep));
+  }
+  if (left.size) throw new Error(`확인이 덜 끝난 코치 줄 ${left.size}개를 못 찾음(글이 바뀌었으면 ui-swaps 의 COACH_HOLD 를 다시 만들기): ${[...left].join(", ")}`);
+  return out;
+}
+const coachKey = (say) => createHash("sha256").update(say.map((t) => t.replace(/\s+/g, " ").trim()).join(" ")).digest("hex").slice(0, 10);
 
 // ── 2. 만들기 ─────────────────────────────────────────────────────
 
@@ -180,7 +250,7 @@ recDay=(x)=>x[5]&&x[5].dt?pd(x[5].dt):new Date(T0.getFullYear(),T0.getMonth(),x[
 NOWX={h:0,H:12,day:0,t:null,mm:0,sn:0,pp:0,w:0,pm:null,pf:null},PLC={k:"",on:false,rg:"",pick:0};
 // 먼지: W 의 한 칸은 g10 · g25(등급 0~3), bn(나쁜 쪽 이름), fc(잰 값이 아니라 그날 예보면 1)를 가진다. 예보는 하루 단위라 시각이 아니라 날로 말한다.
 const dusty=(x)=>x.g10>1||x.g25>1,dsd=(x)=>x.day?"내일":"오늘",dsv=(x)=>x.g10>2||x.g25>2?"매우 ":"",
-dwn=(x)=>x.fc?dsd(x)+" 먼지 나쁨":x.bn+" 나쁨",dsy=(x)=>x.fc?dsd(x)+" "+x.bn+" "+dsv(x)+"나쁨":x.bn+"가 "+dsv(x)+"나빠요";
+dwn=(x)=>x.fc?dsd(x)+" 먼지 나쁨":x.bn+" 나쁨",dsy=(x)=>x.fc?dsd(x)+" "+x.bn+" "+dsv(x)+"나쁨":x.bn+" "+dsv(x)+"나쁨";
 let bestRec=()=>[],PAGE=()=>{},NONE=()=>"",PLACE="";`;
 
 const NEXT_PUBLIC = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEY", "AUTH_NAVER", "GARMIN_CLIENT_ID", "NAVER_MAP_KEY_ID", "LAUNCH_PHASE", "BUILD_DAY", "BUILD_SHA", "WEATHER_DEV_FALLBACK"];
@@ -297,6 +367,15 @@ function locals(scope) {
   return names;
 }
 
+/** 화면이 부르는 자료(site/ui/data)는 오래 담아 두는 주소라, 내용이 바뀌면 이름도 바뀌게 폴더 하나로 묶어 이름을 붙인다. */
+function nameData() {
+  const list = walk(join(UI, "data")).sort();
+  if (!list.length) return (text) => text;
+  const dir = `data/u-${sha(list.map((f) => f + sha(readFileSync(join(UI, "data", f)))).join())}`;
+  lay(join(UI, "data"), join(OUT, dir));
+  return (text) => text.replace(/(["'`])data\//g, `$1${dir}/`);
+}
+
 async function buildUi() {
   const order = JSON.parse(read(join(UI, "order.json")));
   rmSync(OUT, { recursive: true, force: true });
@@ -313,9 +392,10 @@ async function buildUi() {
     put(join(OUT, file), text);
     return file;
   };
-  const files = order.js.map((n) => [n, read(join(UI, "js", `${n}.js`))]), only = (list) => list.map(([, text]) => text);
+  const named = nameData();
+  const files = order.js.map((n) => [n, named(read(join(UI, "js", `${n}.js`)))]), only = (list) => list.map(([, text]) => text);
   const { first, hoist, late } = splitUi(files.filter(([n]) => !WIDE_JS.includes(n)), realFirst, realLate);
-  const appName = await pack("app", [PRELUDE, ...only(hoist), ...only(first), ...only(realFirst), "REAL.start();"]);
+  const appParts = [PRELUDE, ...only(hoist), ...only(first), ...only(realFirst), "REAL.start();"], appName = await pack("app", appParts);
   const lateName = await pack("late", ["LATE.open();", ...only(late)]);
   const wideName = await pack("wide", only(files.filter(([n]) => WIDE_JS.includes(n))));
   const realName = await pack("real", ["if (window.WIDE) for (const f of REAL.wides.splice(0)) f();", ...only(realLate), "REAL.late();"]);
@@ -324,24 +404,39 @@ async function buildUi() {
 
   // css 도 둘로: 모두가 받는 것과 넓은 틀 것. 진짜용 고침(real.css)은 늘 맨 뒤에 와야 해서 두 파일 끝에 다 붙인다.
   const fix = existsSync(join(SRC, "real.css")) ? read(join(SRC, "real.css")) : "";
-  const paint = async (name, files) => {
-    const text = (await transform([...files.map((c) => read(join(UI, c))), fix].join("\n"), { loader: "css", minify: true, charset: "utf8", target: "es2022", logLevel: "error" })).code;
+  const paint = async (name, files, pick = (t) => t) => {
+    const text = (await transform(pick([...files.map((c) => read(join(UI, c))), fix].join("\n")), { loader: "css", minify: true, charset: "utf8", target: "es2022", logLevel: "error" })).code;
     const file = `css/${name}-${sha(text)}.css`;
     put(join(OUT, file), text);
     return file;
   };
-  const cssName = await paint("app", order.css.filter((c) => c !== WIDE_CSS));
-  const wideCss = await paint("wide", order.css.filter((c) => c === WIDE_CSS));
+  const cssName = await paint("app", order.css.filter((c) => !WIDE_CSS.includes(c)));
+  // 휴대폰에서 오늘 화면으로 여는 사람은 오늘에 드는 것만 먼저. 온전한 css 는 나중 묶음과 함께 받는다.
+  const cssFirst = await paint("first", order.css.filter((c) => !WIDE_CSS.includes(c)), (t) => firstCss(t, [...appParts, read(join(SRC, "index.html"))]));
+  const wideCss = await paint("wide", order.css.filter((c) => WIDE_CSS.includes(c)));
 
   const lib = await buildLib();
   const data = await writeUiData(SITE, OUT);
-  for (const dir of DIRS) if (existsSync(join(UI, dir))) cpSync(join(UI, dir), join(OUT, dir), { recursive: true });
+  for (const dir of DIRS) if (dir !== "data" && existsSync(join(UI, dir))) lay(join(UI, dir), join(OUT, dir));
+
+  checkAssets(false);
+  const three = join(UI, "m9", "three.min.js");
+  // 화면은 r128 에 맞춰 만들었다. 다른 판이 들어오면 몸이 다르게 그려지므로 멈춘다.
+  if (existsSync(three) && !readFileSync(three, "utf8").includes('"128"')) throw new Error("site/ui/m9/three.min.js 가 r128 이 아님");
+  if (!existsSync(join(UI, "m9", "three.min.js"))) console.warn("site/ui/m9/three.min.js 가 없음 — 3D 마네킹 대신 멈춘 그림이 나옴(three.js r128)");
+
+  // 사이트 알림 띠(components/notice/TermsNoticeBand)와 같은 글. 로그인 문을 켜면 그쪽과 함께 내려간다.
+  const { LOGIN_NOTICE, koreanDateOf } = await import("../data/legal.ts"), { LOGIN_GATE_ON } = await import("../lib/site.ts");
+  const note = LOGIN_GATE_ON || !LOGIN_NOTICE ? "" : `${koreanDateOf(LOGIN_NOTICE.effective).replace(/^\d+년 /, "")}부터 로봄은 ${LOGIN_NOTICE.title}`;
 
   const html = read(join(SRC, "index.html"))
-    .replace("<!--css-->", `<link rel="stylesheet" href="${cssName}">`)
+    // 처음 온 사람(동네를 안 정함)은 서울 날씨를 본다. 코드가 다 오기 전에 날씨 파일을 먼저 부르기 시작해, 틀만 뜬 채 비는 시간을 줄인다.
+    // 스타일 줄보다 앞에 둔다: 그 뒤의 스크립트는 스타일이 다 올 때까지 안 돈다.
+    .replace("<!--css-->", (mark) => `<script>try{localStorage.getItem("robom:region:v1")||${JSON.stringify(EARLY_WEATHER)}.forEach(u=>fetch(u,{credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>0))}catch{}</script>\n${mark}`)
+    .replace("<!--css-->", `<script>window.__CSS=KIND==="phone"&&Math.min(screen.width,screen.height)<600&&!/^#(train|race|course|meet|me|room=|meetup=)/.test(location.hash)?${JSON.stringify(cssName)}:"";document.write('<link rel="stylesheet" id="css1" href="'+(__CSS?${JSON.stringify(cssFirst)}:${JSON.stringify(cssName)})+'">')</script>`)
     .replace("<!--js-->", [
       ...lib.first.slice(1).map((p) => `<link rel="modulepreload" href="${p}">`),
-      `<script>window.__UI=${JSON.stringify({ data, wide: [wideName, wideCss], late: [lateName, realName], lib: lib.late })}</script>`,
+      `<script>window.__UI=${JSON.stringify({ data, note, wide: [wideName, wideCss], late: [lateName, realName], lib: lib.late })}</script>`,
       `<script type="module" src="${lib.entry}"></script>`,
       `<script defer src="${appName}"></script>`,
       // 넓은 틀은 휴대폰이 아니거나 이미 넓은 창일 때만. 그때는 나중 묶음도 처음에 다 쓰므로 미리 받기를 같이 건다.
@@ -350,14 +445,14 @@ async function buildUi() {
   put(join(OUT, "index.html"), html);
 
   const gz = (p) => gzipSync(readFileSync(join(OUT, p)), { level: 9 }).length;
-  const rows = [["화면 js", gz(appName)], ["화면 css", gz(cssName)], ["사이트 lib(처음)", lib.first.reduce((n, p) => n + gz(p), 0)], ["index.html", gz("index.html")]];
+  const rows = [["화면 js", gz(appName)], ["화면 css", gz(cssFirst)], ["사이트 lib(처음)", lib.first.reduce((n, p) => n + gz(p), 0)], ["index.html", gz("index.html")]];
   const total = rows.reduce((n, [, v]) => n + v, 0);
   console.log(`만듦: public/m/ — 처음 받는 js+css ${kb(total)}(gzip) = ${rows.map(([n, v]) => `${n} ${kb(v)}`).join(" · ")}`);
   const sum = (list) => list.reduce((n, p) => n + gz(p), 0);
-  console.log(`오늘 화면이 뜬 뒤 미리 받는 묶음 ${kb(sum([lateName, realName, ...lib.late]))} = 화면 js ${kb(gz(lateName))} · 진짜 자료 js ${kb(gz(realName))} · 사이트 lib ${kb(sum(lib.late))}`);
+  console.log(`오늘 화면이 뜬 뒤 미리 받는 묶음 ${kb(sum([lateName, realName, cssName, ...lib.late]))} = 화면 js ${kb(gz(lateName))} · 온전한 css ${kb(gz(cssName))} · 진짜 자료 js ${kb(gz(realName))} · 사이트 lib ${kb(sum(lib.late))}`);
   console.log(`넓은 틀(PC · 태블릿만 더 받음) ${kb(gz(wideName) + gz(wideCss))}`);
-  const LIMIT = 235 * 1024;
-  if (total > LIMIT) throw new Error(`처음 받는 양 ${kb(total)} > 235KB`);
+  const LIMIT = 200 * 1024;
+  if (total > LIMIT) throw new Error(`처음 받는 양 ${kb(total)} > 200KB`);
 }
 
 if (option("--from") !== undefined) {

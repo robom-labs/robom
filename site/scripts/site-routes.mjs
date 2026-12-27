@@ -23,6 +23,8 @@ export const premiumVisible = launchPhase === "paid";
 /** 새 화면(/m/)으로 넘기는 빌드인가(lib/site.ts 의 NEW_UI_ON 과 같은 규칙)와 넘기는 첫 화면들(lib/new-ui.ts). */
 const envNewUi = process.env.NEXT_PUBLIC_NEW_UI;
 export const newUiOn = envNewUi === "on" || (envNewUi !== "off" && /const NEW_UI_DEFAULT: boolean = true;/.test(siteSource));
+/** PC 와 태블릿도 새 화면인가(lib/site.ts 의 NEW_UI_PC_ON). */
+export const newUiPcOn = /const NEW_UI_PC_ON: boolean = true;/.test(siteSource);
 const newUiSource = await readFile(new URL("lib/new-ui.ts", siteRoot), "utf8");
 export const newUiRoutes = [...(newUiSource.match(/NEW_UI_ROUTES[^{]*\{([^}]*)\}/)?.[1] ?? "").matchAll(/"(\/[a-z/]*)":/g)].map((match) => match[1]);
 /** open 단계에 noindex + 곧바로 넘기는 쪽(프리미엄 · 환불). 파일은 그대로 굽는다. */

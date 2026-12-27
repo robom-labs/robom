@@ -1,7 +1,7 @@
 // 정모, 톡, 피드의 진짜 자료(모임을 열 때만 받는 묶음). 서버 창구는 lib/live 그대로, 여기서는 화면이 쓰기 쉬운 모양으로만 바꿔요.
 // 좌표는 서버로 보내지 않아요: 동네 둘레 시·군·구 이름만 보내고 거리는 이 기기에서 셈해요(정모를 만들 때 고른 모이는 곳만 보내요).
 import {
-  COMMUNITY_RULES, LIVE_RPC, LIVE_TABLE, appealSanction, blockUser, cancelMeetup, changeNickname, confirmMeetBirthday, getMeetEligibility, getMySanction, getNicknameStatus, joinMeetup, joinRoom, leaveMeetup, leaveRoom,
+  COMMUNITY_RULES, LIVE_RPC, LIVE_TABLE, appealSanction, blockUser, listMyBlocks, unblockUser, cancelMeetup, changeNickname, confirmMeetBirthday, getMeetEligibility, getMySanction, getNicknameStatus, joinMeetup, joinRoom, leaveMeetup, leaveRoom,
   listMeetPlaces, listMeetupMembers, listMessages, listMyRooms, listRoomMembers, listStickers, listUnreadCounts, nicknameCheck, reportMessage, reportUser, sendChat, sendSticker, setBirthYearOnce, toMessage, touchRoom,
 } from "@/lib/live/api";
 import { listFeedV2, reportFeed, FEED_REPORT_REASONS, type FeedPostV2 } from "@/lib/live/feed-v2";
@@ -15,12 +15,14 @@ import { errorText } from "@/lib/live/errors";
 import { getLiveDb } from "@/lib/live/mode";
 import { NICKNAME_TEXT } from "@/lib/live/nickname";
 import { stickerFromServerId } from "@/lib/live/stickers";
-import { HIDDEN_BODY, isHidden, subscribeTalkRoom, talkHideMessage, talkRoomInfo, talkSetNotify, talkUnreadCounts } from "@/lib/live/talk-v2";
+import { HIDDEN_BODY, isHidden, subscribeTalkRoom, talkFallback, talkHideMessage, talkRoomInfo, talkSetNotify, talkUnreadCounts } from "@/lib/live/talk-v2";
 import type { LiveDb } from "@/lib/live/db";
 import type { LiveMessage, LiveResult, MeetEligibility } from "@/lib/live/types";
 import { regionsNear } from "@/lib/meet-find";
+import { REGIONS, findRegion, migrateRegionKey } from "@/data/regions";
 import { todayInKorea } from "@/lib/dates";
-import { NEW_UI_FEED_ON } from "@/lib/site";
+import { NEW_UI_FEED_ON, NEW_UI_MEET_ON, NEW_UI_MORE_ON } from "@/lib/site";
+import { editMeetup, getExtras, getMoreFlags, myFriends, mySeatAlerts, photoUrl, sendPhoto, sendPlace, sendPoll, sendReply, setFriend, setSeatAlert, votePoll, type MeetupPatch } from "@/lib/live/talk-more";
 
 type Row = Record<string, unknown>;
 export type Me = { id: string; nickname: string | null; region: string | null };
@@ -35,11 +37,29 @@ const missing = (result: { ok: boolean; error?: { raw?: string } }) => !result.o
 /** 이 자리 둘레의 시·군·구 이름(30곳까지). 셈은 이 기기에서만. */
 const codesNear = (at: readonly [number, number], key: string | null) => regionsNear({ lat: at[0], lng: at[1], key }, null, 30);
 
+/** 화면이 쓰는 시도 이름: 전남광주는 광주와 전남으로 나눠 부른다. */
+const sdOf = (sido: string, city: string) => (sido === "전남광주" ? (/^(동구|서구|남구|북구|광산구)$/.test(city) ? "광주" : "전남") : sido);
+const spotOf = (code: string | null): { sd: string; gu: string; mid: [number, number] | null } => {
+  const region = code ? findRegion(migrateRegionKey(code)) : undefined;
+  return region ? { sd: sdOf(region.sido, region.city), gu: region.city, mid: [region.lat, region.lng] } : { sd: "", gu: "", mid: null };
+};
+/** 화면에서 고른 지역("all", "sd:부산", "g:부산 해운대구")의 시·군·구 이름. 한 곳이면 둘레까지. "me" 는 빈 목록. */
+export const areaCodes = (area: string): string[] => {
+  if (area === "all") return REGIONS.map((region) => region.key);
+  if (area.startsWith("sd:")) return REGIONS.filter((region) => sdOf(region.sido, region.city) === area.slice(3)).map((region) => region.key);
+  if (!area.startsWith("g:")) return [];
+  const name = area.slice(2);
+  const region = REGIONS.find((item) => { const own = `${sdOf(item.sido, item.city)} ${item.city}`; return name === own || name.startsWith(`${own} `) || own.startsWith(`${name} `); });
+  return region ? codesNear([region.lat, region.lng], region.key) : [];
+};
+
 /** 손님: 동네 둘레의 정모 수만(내용 없이). 서버가 안 되면 null. */
 /** 손님에게 가까운 정모 수를 물을지. 운영 서버에 meetup_counts_in(20261212140000)이 아직 없어 404 만 남는다. 적용한 뒤에 켠다. */
 const GUEST_COUNT_ON: boolean = false;
 /** 피드를 여는 스위치(lib/site.ts). 화면 글에서 피드라는 말을 뺄 때도 본다. */
 export const feedOn = NEW_UI_FEED_ON;
+/** 정모와 톡을 여는 스위치(lib/site.ts). 닫혀 있을 때의 모습은 real-b-closed.js. */
+export const meetOn = NEW_UI_MEET_ON;
 export async function guestCount(at: readonly [number, number], key: string | null): Promise<{ n: number; few: boolean } | null> {
   if (!GUEST_COUNT_ON) return null;
   const db = await getLiveDb();
@@ -53,6 +73,7 @@ export const configured = async () => Boolean(await getLiveDb());
 export type UiMeet = {
   id: string; room: string | null; host: string; title: string; date: string; time: string; place: string; hint: string; at: [number, number] | null;
   km: number | null; paces: string[]; cap: number; going: number; mine: boolean; joined: boolean; open: boolean;
+  sd: string; gu: string; mid: [number, number] | null;
 };
 const toMeet = (meId: string) => (row: FoundMeetup): UiMeet => {
   const kst = new Date(Date.parse(row.startsAt) + 9 * 3_600_000).toISOString();
@@ -60,18 +81,18 @@ const toMeet = (meId: string) => (row: FoundMeetup): UiMeet => {
   return {
     id: row.id, room: row.roomId, host: row.hostId, title: row.title, date: kst.slice(0, 10), time: kst.slice(11, 16), place: spot?.label || row.regionCode || "모이는 곳", hint: row.hint ?? "",
     at: spot ? [spot.lat, spot.lon] : null, km: row.distanceM ? Math.round(row.distanceM / 100) / 10 : null, paces: row.paceGroups, cap: row.capacity, going: row.goingCount,
-    mine: row.hostId === meId, joined: row.mine === "going", open: row.status === "recruiting" || row.status === "confirmed",
+    mine: row.hostId === meId, joined: row.mine === "going", open: row.status === "recruiting" || row.status === "confirmed", ...spotOf(row.regionCode),
   };
 };
 
 export type UiRoom = {
-  id: string; title: string; kind: string; count: number; joined: boolean; unread: number; last: string; who: string; when: string; at: number; meet: string | null; race: string | null; region: string | null; waiting: boolean; mode: string;
+  id: string; title: string; kind: string; count: number; joined: boolean; unread: number; last: string; who: string; when: string; at: number; meet: string | null; race: string | null; region: string | null; waiting: boolean; mode: string; sd: string; gu: string;
 };
 const roomKey = (line: RoomGroupLine) => line.roomId ?? `dong:${line.regionCode ?? ""}`;
 const toUiRoom = (line: RoomGroupLine): UiRoom => ({
   id: roomKey(line), title: line.title, kind: line.roomType, count: line.memberCount, joined: line.joined, unread: line.unread ?? 0,
   last: line.last ? line.last.body.trim() || "이모티콘" : "", who: line.last?.sender ?? "", when: line.last ? listTime(line.last.at) : "", at: Date.parse(line.last?.at ?? line.sortAt ?? "") || 0,
-  meet: line.meetupId, race: line.raceId, region: line.regionCode, waiting: line.status === "recruiting", mode: "all",
+  meet: line.meetupId, race: line.raceId, region: line.regionCode, waiting: line.status === "recruiting", mode: "all", sd: spotOf(line.regionCode).sd, gu: spotOf(line.regionCode).gu,
 });
 
 export type UiMessage = { id: string; from: string; text: string; sticker: { set: string; n: number } | null; time: string; at: string };
@@ -108,7 +129,7 @@ export async function openLive(me: Me) {
     const mine = await listMyRooms(db, me.id);
     if (!mine.ok) return [];
     const unread = await listUnreadCounts(db, me.id, mine.data);
-    return mine.data.map((room) => ({ id: room.id, title: room.title, kind: "crew", count: room.memberCount, joined: true, unread: unread.get(room.id) ?? 0, last: "", who: "", when: "", at: 0, meet: null, race: null, region: room.regionCode, waiting: room.status === "recruiting", mode: "all" }));
+    return mine.data.map((room) => ({ id: room.id, title: room.title, kind: "crew", count: room.memberCount, joined: true, unread: unread.get(room.id) ?? 0, last: "", who: "", when: "", at: 0, meet: null, race: null, region: room.regionCode, waiting: room.status === "recruiting", mode: "all", sd: spotOf(room.regionCode).sd, gu: spotOf(room.regionCode).gu }));
   };
   return {
     me,
@@ -122,11 +143,11 @@ export async function openLive(me: Me) {
     consent,
     // 정모
     /** 둘레의 정모와 내가 참가한 정모(다른 동네도). known = 계획에 담아 둔 정모 id. 취소된 것은 cancelled 로 알린다. */
-    async meets(at: readonly [number, number], key: string | null, known: readonly string[] = []): Promise<Out<{ list: UiMeet[]; cancelled: { id: string; room: string | null }[] }> & { gone?: boolean }> {
+    async meets(at: readonly [number, number], key: string | null, known: readonly string[] = [], area = "me"): Promise<Out<{ list: UiMeet[]; cancelled: { id: string; room: string | null }[] }> & { gone?: boolean }> {
       const going = await db.query<Row>(LIVE_TABLE.meetupMembers, { select: "meetup_id", filters: [{ col: "user_id", op: "eq", value: me.id }, { col: "status", op: "eq", value: "going" }], limit: 50 });
       const ids = [...new Set([...(going.data ?? []).map((row) => String(row.meetup_id)), ...known])].slice(0, 100);
       const rows = ids.length ? (await db.query<Row>(LIVE_TABLE.meetups, { select: "id,room_id,region_code,status", filters: [{ col: "id", op: "in", value: ids }] })).data ?? [] : [];
-      const codes = [...new Set([...codesNear(at, key), ...rows.map((row) => String(row.region_code ?? "")).filter(Boolean)])];
+      const codes = [...new Set([...codesNear(at, key), ...areaCodes(area), ...rows.map((row) => String(row.region_code ?? "")).filter(Boolean)])];
       const result = await listMeetupsNear(db, codes);
       if (!result.ok) return result.missing ? { ok: false, code: "MISSING", text: "", gone: true } : { ok: false, code: result.error.code, text: say(result.error.text) };
       return { ok: true, data: { list: result.data.map(toMeet(me.id)).filter((meet) => meet.open), cancelled: rows.filter((row) => row.status === "cancelled").map((row) => ({ id: String(row.id), room: row.room_id ? String(row.room_id) : null })) } };
@@ -170,8 +191,8 @@ export async function openLive(me: Me) {
       return out(await listMessages(db, id, { before, limit: PAGE }), (rows) => ({ list: mergeOlder(rows.map((row) => toUiMessage(row) as UiMessage & { createdAt?: string }), list as UiMessage[]) as UiMessage[], more: rows.length >= PAGE }));
     },
     /** 그 방만 실시간. 화면이 숨으면 끊고, 다시 보이면 놓친 말을 받아요. */
-    listen: (id: string, onNew: (message: UiMessage) => void, onHide: (id: string) => void, onBack: () => void) =>
-      subscribeWhileVisible(document, () => subscribeTalkRoom(db, id, (row) => { if (row.status === undefined || row.status === "ACTIVE") onNew(toUiMessage(toMessage(row), isHidden(row))); }, (row) => { if (isHidden(row) || (row.status !== undefined && row.status !== "ACTIVE")) onHide(String(row.id)); }), onBack),
+    listen: (id: string, onNew: (message: UiMessage) => void, onHide: (id: string) => void, onBack: (quiet?: boolean) => void) =>
+      subscribeWhileVisible(document, () => { const slow = talkFallback(() => onBack(true)), off = subscribeTalkRoom(db, id, (row) => { if (row.status === undefined || row.status === "ACTIVE") onNew(toUiMessage(toMessage(row), isHidden(row))); }, (row) => { if (isHidden(row) || (row.status !== undefined && row.status !== "ACTIVE")) onHide(String(row.id)); }, slow.status); return () => { slow.stop(); off(); }; }, () => onBack()),
     every: (run: () => void) => pollWhileVisible(document, run),
     send: async (id: string, text: string) => out(await sendChat(db, id, text), (sent) => ({ id: sent.id, text: sent.body, masked: sent.masked, warning: sent.warning ? say(sent.warning) : null })),
     sticker: async (id: string, stickerId: string) => out(await sendSticker(db, id, stickerId), (sent) => sent.id),
@@ -182,6 +203,8 @@ export async function openLive(me: Me) {
     reportMessage: async (id: string, reason: string) => out(await reportMessage(db, me.id, id, reason), () => true),
     reportUser: async (id: string, reason: string) => out(await reportUser(db, id, reason), () => true),
     block: async (id: string) => out(await blockUser(db, me.id, id), () => true),
+    blocks: async () => out(await listMyBlocks(db, me.id), same),
+    unblock: async (id: string) => out(await unblockUser(db, me.id, id), () => true),
     // 피드
     async feed(cursor: FeedCursor | null): Promise<Out<{ posts: UiPost[]; next: FeedCursor | null }> & { gone?: boolean }> {
       if (!NEW_UI_FEED_ON) return { ok: false, code: "OFF", text: "", gone: true };
@@ -195,6 +218,22 @@ export async function openLive(me: Me) {
     removePost: async (id: string) => out(await deleteFeedPost(db, id), same),
     removeComment: async (id: string) => out(await deleteFeedComment(db, id), same),
     reportFeed: async (type: "POST" | "COMMENT", id: string, reason: string) => out(await reportFeed(db, { type, id }, reason), () => true),
+    /** 톡과 정모 더하기. 문(NEW_UI_MORE_ON)이 닫혀 있으면 null 이라 화면이 아무것도 안 묻는다. */
+    more: !NEW_UI_MORE_ON || !NEW_UI_MEET_ON ? null : {
+      flags: () => getMoreFlags(db),
+      extras: async (ids: readonly string[]) => out(await getExtras(db, ids), same),
+      reply: async (id: string, text: string, to: string) => out(await sendReply(db, id, text, to), (sent) => ({ id: sent.id, text: sent.body, masked: sent.masked, warning: null as string | null })),
+      poll: async (id: string, question: string, options: readonly string[]) => out(await sendPoll(db, id, question, options), same),
+      vote: async (id: string, choices: readonly number[]) => out(await votePoll(db, id, choices), same),
+      place: async (id: string, place: { lat: number; lon: number; label: string }) => out(await sendPlace(db, id, place), same),
+      photo: async (id: string, photo: { file: Blob; w: number; h: number }) => out(await sendPhoto(db, me.id, id, photo), same),
+      url: (path: string) => photoUrl(db, path),
+      edit: async (id: string, patch: MeetupPatch) => out(await editMeetup(db, id, patch), same),
+      seat: async (id: string, on: boolean) => out(await setSeatAlert(db, id, on), same),
+      seats: async () => out(await mySeatAlerts(db), same),
+      friend: async (id: string, on: boolean) => out(await setFriend(db, id, on), same),
+      friends: async () => out(await myFriends(db), same),
+    },
     // 별명
     nickname: {
       state: async () => out(await getNicknameStatus(db), same),

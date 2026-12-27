@@ -3,15 +3,16 @@
 // 2) 못 받으면 「다시」가 보이고, 받을 수 있게 된 뒤 누르면 보던 화면이 열린다
 // 3) PC: 넓은 틀로 바로 열린다
 // 4) 동네를 안 고른 손님: 서울 날씨라고 적힌 오늘 화면과 고르는 단추, 닫힌 피드라는 말은 어디에도 없다
+// 5) 휴대폰에서 시작을 실제로 누름: 러닝 화면, 시간, 멈춤, 저장
 // 콘솔 오류 0. BASE_URL 을 주면 그 주소를 본다.
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 
-import { newUiOn } from "./site-routes.mjs";
+import { newUiOn, newUiPcOn } from "./site-routes.mjs";
 
-const { NEW_UI_FEED_ON } = await import("../lib/site.ts");
+const { NEW_UI_FEED_ON, WEB_RUN_TRACK_ON } = await import("../lib/site.ts");
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_NEW_UI_PORT ?? 4196);
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
@@ -22,15 +23,21 @@ const server = externalBase ? null : await startStaticServer({ port, newUi: true
 const browser = await (process.env.BROWSER === "webkit" ? webkit : chromium).launch();
 
 /** gate.mode: "hold" 붙잡음 · "fail" 못 받음 · "" 보통 */
-async function visit(width, height, hash, mode, run, region = "서울 마포구") {
+async function visit(width, height, hash, mode, run, region = "서울 마포구", human = false) {
   const phone = width < 600, gate = { mode, held: [] }, errors = [];
   const context = await browser.newContext({ viewport: { width, height }, screen: { width, height }, isMobile: phone, hasTouch: phone, timezoneId: "Asia/Seoul", locale: "ko-KR" });
+  if (!phone && !newUiPcOn) await context.addInitScript({ content: "window.__robomStay = true;" }); // PC 를 아직 안 연 배포에서도 넓은 틀을 본다
   await context.route((url) => !baseUrl.includes(url.host), (route) => route.abort());
   await stubKmaWeather(context);
   await context.route(LATE, (route) => {
     if (gate.mode === "fail") return route.fulfill({ status: 503, body: "" });
     if (gate.mode === "hold") return void gate.held.push(route);
     return route.continue();
+  });
+  if (human) await context.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false });
+    window.__geoAsked = 0;
+    for (const name of ["getCurrentPosition", "watchPosition"]) { const ask = navigator.geolocation[name].bind(navigator.geolocation); navigator.geolocation[name] = (...args) => { window.__geoAsked += 1; return ask(...args); }; }
   });
   if (region) await context.addInitScript((name) => localStorage.setItem("robom:region:v1", name), region);
   const page = await context.newPage();
@@ -105,9 +112,38 @@ for (const [width, height] of [[390, 844], [1440, 900]]) await visit(width, heig
   }
 }, null);
 
-// 5) 스위치를 켠 빌드: 첫 화면 주소에 오면 새 화면으로, 깊은 주소와 로봄 앱 안은 그대로
-if (newUiOn) for (const [path, userAgent, want] of [["/", null, "/m/#today"], ["/races/", null, "/m/#race"], ["/meet/?utm_source=a", null, "/m/#meet"], ["/races/?region=x", null, "/races/?region=x"], ["/today/", "Mozilla/5.0 (Linux; Android 17) Chrome/140 Mobile RobomApp/1.0", "/today/"]]) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...(userAgent ? { userAgent } : {}) });
+// 5) 휴대폰에서 시작: ▶ → 자유 러닝, 오늘 훈련을 실제로 눌러 러닝 화면이 뜨고, 1분 넘게 시간이 가고, 멈추면 멈춘 채, 끝내고 저장하면 다시 열어도 기록이 남는다.
+//    글이나 오류 수만 보면 늦게 받는 묶음이 멈춘 판도 통과한다. 사람처럼 자동화 표시를 지운다. 거리 재기가 꺼진 동안에는 위치를 한 번도 묻지 않는다.
+const hold = async (page, name, ms) => {
+  const box = await page.locator(`[data-h="${name}"]`).filter({ visible: true }).first().boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down(); await page.waitForTimeout(ms); await page.mouse.up(); await page.waitForTimeout(900);
+};
+for (const [what, tab] of [["자유 러닝", "f"], ["오늘 훈련", "t"]]) await visit(390, 844, "", "", async ({ page }) => {
+  await until(page, "LATE.on === 1", "나중 묶음");
+  if (tab === "t") await page.evaluate("(dput(TODAY, { u: 'e2e', k: 'run', id: '이지런', n: '이지런', m: 30, src: 'u' }, 1), Plan.save(), re())");
+  await page.locator('#bar [data-a^="hub"]').first().click();
+  await page.locator(`#hubx [data-a="s2g|${tab}"]`).click();
+  await page.locator('#hubx [data-a^="s2go"]').click();
+  await page.locator('[data-a="wskip"]').filter({ visible: true }).first().click(); // 준비운동 건너뛰기
+  await until(page, 'cur().n === "live" && Run.e >= 1', `${what}: 러닝 화면과 시간`);
+  const from = await page.evaluate("Run.e");
+  await page.waitForTimeout(65_000);
+  const ran = (await page.evaluate("Run.e")) - from;
+  assert.ok(ran > 60 && ran < 75, `${what}: 65초 동안 ${ran}초`);
+  await hold(page, "pause", 700);
+  const stopped = await page.evaluate("Run.e");
+  await page.waitForTimeout(2000);
+  assert.equal(await page.evaluate("Run.e"), stopped, `${what}: 멈춘 채`);
+  await hold(page, "end", 1100);
+  await page.locator('[data-a^="rsv"]').filter({ visible: true }).first().click();
+  await until(page, 'JSON.parse(localStorage.getItem("robom:log:v1") || "{}").runs?.length === 1', `${what}: 기록 저장`);
+  if (!WEB_RUN_TRACK_ON) assert.equal(await page.evaluate("window.__geoAsked"), 0, `${what}: 위치를 묻지 않음`);
+}, "서울 마포구", true);
+
+// 6) 스위치를 켠 빌드: 첫 화면 주소에 오면 새 화면으로, 깊은 주소와 로봄 앱 안은 그대로
+if (newUiOn) for (const [path, userAgent, want, wide] of [["/", null, "/m/#today"], ["/races/", null, "/m/#race"], ["/meet/?utm_source=a", null, "/m/#meet"], ["/races/?region=x", null, "/races/?region=x"], ["/today/", "Mozilla/5.0 (Linux; Android 17) Chrome/140 Mobile RobomApp/1.0", "/today/"], ["/races/", null, newUiPcOn ? "/m/#race" : "/races/", 1], ["/m/#race", null, newUiPcOn ? "/m/#race" : "/races/", 1]]) {
+  const context = await browser.newContext({ ...(wide ? { viewport: { width: 1440, height: 900 } } : { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), ...(userAgent ? { userAgent } : {}) });
   await context.route((url) => !baseUrl.includes(url.host), (route) => route.abort());
   const page = await context.newPage();
   await page.goto(`${baseUrl}${path}`, { waitUntil: "commit" });
