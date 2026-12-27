@@ -15,7 +15,7 @@ import { StickerArt } from "@/components/meet/Sticker";
 import { useLiveMeet, type LiveMeetState } from "@/components/meet/live";
 import { liveRoomViews } from "@/components/meet/live-source";
 import { usePreviewRooms } from "@/components/meet/preview-rooms";
-import { useGuestAsk } from "@/components/meet/guest-ask";
+import { useGuestAsk, useSampleView } from "@/components/meet/guest-ask";
 import { PREVIEW_JOINED_ROOMS, meetPreview, type ChatItem, type Room } from "@/data/meet-preview";
 import { findSticker, type StickerSetId } from "@/data/meet-stickers";
 import { toChatItems, toMeetView } from "@/lib/live/view";
@@ -86,7 +86,7 @@ function stampOf(key: object): number {
 }
 
 function useDockSource(): DockSource {
-  const live = useLiveMeet();
+  const live = useLiveMeet(), sample = useSampleView(Boolean(live));
   const pc = usePreviewClock();
   const mp = meetPreview(pc);
   const [previewRooms] = usePreviewRooms(PREVIEW_ROOMS_START);
@@ -114,6 +114,7 @@ function useDockSource(): DockSource {
         meetTitle: (id) => meets.find((meet) => meet.id === id)?.title ?? null,
       };
     }
+    if (!sample) return { me: "", live: null, mine: [], countsAt, room: () => null, previewItems: () => [], meetTitle: () => null };
     const crews = previewRooms.crews as Room[];
     const find = (id: string) => crews.find((item) => item.id === id) ?? mp.findRoom(id) ?? null;
     const toDock = (room: Room): DockRoom => {
@@ -135,7 +136,7 @@ function useDockSource(): DockSource {
       previewItems: (id) => { const room = find(id); return room ? mp.chatOf(room) : []; },
       meetTitle: (id) => mp.findMeet(id)?.title ?? null,
     };
-  }, [live, mp, previewRooms, countsAt]);
+  }, [live, sample, mp, previewRooms, countsAt]);
 }
 
 /** 이 방에서 이 사람의 표시(방장 · 부방장 · 정모 리더). 서버는 멤버 역할이 먼저. */

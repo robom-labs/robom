@@ -103,7 +103,8 @@ test("꺼짐 문: 목록 · 글 · 글쓰기 세 쪽 모두 BoardGate 안", () =
   assert.match(src("components/board/BoardWrite.tsx"), /<BoardGate skeleton=\{8\}><WriteOn \/><\/BoardGate>/);
   const parts = src("components/board/parts.tsx");
   assert.match(parts, /if \(state === "off"\) return \(/);
-  assert.match(parts, /title="게시판 준비 중"/);
+  assert.match(parts, /<Button href="\/meet\/">정모 보기<\/Button>/);
+  assert.doesNotMatch(parts, /준비 중/, "꺼져 있어도 준비 중이라고 하지 않음");
 });
 
 test("말머리 5 + 공지 · 색(질문 파랑 · 잡담 초록 · 훈련 코랄 · 장비 보라 · 대회 주황) · 금색은 베스트만", () => {

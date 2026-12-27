@@ -5,6 +5,7 @@
 import { useUnits } from "@/lib/prefs/display";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { A, buttonClass, PageHeader, toast } from "@/components/ui";
+import { Skeleton } from "@/components/ui/ds";
 import {
   AgeLock, AttendButton, Avatar, IcCal, IcChat, IcMap, IcPin, IcPlus, IcRoute, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
   naverDirectionsUrl, runnerOf, type PreviewState,
@@ -20,7 +21,7 @@ import { useWhere } from "@/lib/here";
 import { usePreviewStateParam } from "@/components/meet/preview-state";
 import { LiveAppeal, LiveBirthday, LiveStatus, TempAppeal, liveMeetSource, sanctionInfo, type MeetSource, type WhyLine } from "@/components/meet/live-source";
 import { MeetStatus } from "@/components/meet/MeetStatus";
-import { useGuestAsk, useGuestView } from "@/components/meet/guest-ask";
+import { useGuestAsk, useGuestView, useSampleView } from "@/components/meet/guest-ask";
 import { InfoDot } from "@/components/InfoDot";
 import { atLimit, cancelMeetup, errorText } from "@/lib/live";
 import { PREMIUM_VISIBLE } from "@/lib/site";
@@ -121,7 +122,8 @@ export function MeetBoard() {
   const live = useLiveMeet();
   const clock = usePreviewClock();
   const src = live ? liveMeetSource(live) : previewSource(clock);
-  const { findMeet, findRoom, myRooms, unread: unreadTotal } = src;
+  const { findMeet, findRoom, myRooms } = src;
+  const sample = useSampleView(src.live), unreadTotal = src.live || sample ? src.unread : 0;
   // 내 위치 기준(§55 · 62-A ③): 피드 거리 · 맨 위 기준 칩. 정모 찾기는 MeetFind 가 useBasePoint 로.
   const HOME: MeetHome = useMeetHome(src.home);
   const where = useWhere();
@@ -136,9 +138,10 @@ export function MeetBoard() {
     root.dataset.meetView = mine ? "mine" : "all";
     return () => { delete root.dataset.meetView; };
   }, [mine]);
-  const guestView = useGuestView(src.live);
+  const guestView = useGuestView(src.live), waiting = !src.live && !sample && !guestView;
   const liveDb = useLiveDb();
-  const [tab, setTab] = useState<"meet" | "feed">("meet");
+  // 피드 칸은 보기용 빌드에만 있다. 진짜 사이트는 피드를 열 때까지 칸이 없다.
+  const [tabPick, setTab] = useState<"meet" | "feed">("meet"), tab = sample ? tabPick : "meet";
   const [opened, setOpened] = useState<FindMeet | null>(null);
   // 시안 2판 MeetD: 모임 찾기 · 모임 쪽(미리 보기 판만 — 서버 모임 가입은 아직 없어서 가짜 동작을 만들지 않아요).
   const [previewRooms, setPreviewRooms] = usePreviewRooms(CREW_START);
@@ -267,11 +270,11 @@ export function MeetBoard() {
           <button type="button" aria-current={tab === "meet" ? "page" : undefined} onClick={() => setTab("meet")}>정모</button>
           <A href="/meet/chat/">톡{unreadTotal > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${unreadTotal}`}>{unreadTotal}</span>}</A>
           <BoardTabLink onFeed={() => setTab("feed")} />
-          <button type="button" aria-current={tab === "feed" ? "page" : undefined} onClick={() => setTab("feed")}>피드</button>
+          {sample && <button type="button" aria-current={tab === "feed" ? "page" : undefined} onClick={() => setTab("feed")}>피드</button>}
         </nav>
       )}
 
-      {tab === "meet" && !mine && !guestView ? (
+      {waiting ? <Skeleton lines={6} label="정모 불러오는 중" /> : tab === "meet" && !mine && !guestView ? (
         <div className="m3-pc">
           <MeetList meets={listMeets} isJoined={isJoined} onOpen={openMeet} onCreate={openCreate} canCreate={state === "normal"} onFind={crews.length ? () => setCrewView("find") : undefined} />
           {/* PC(1180~, 시안 2판 PcD): 고른 정모(없으면 첫 정모)를 목록 옆에 늘 펼쳐 둠. */}
@@ -284,12 +287,12 @@ export function MeetBoard() {
       ) : (
         <section className="mt-feed" aria-labelledby="mt-feed-h">
           <h2 className="sr-only" id="mt-feed-h">피드</h2>
-          {src.live ? <div className="mt-empty"><p>피드 · 새 앱과 함께</p></div> : <FeedList home={HOME} />}
+          <FeedList home={HOME} />
         </section>
       )}
 
       <div className="mt-below mt-side">
-        {!guestView && <>
+        {!guestView && !waiting && <>
           <section className="mt-rooms ui-card" aria-labelledby="mt-rooms-h">
             <div className="mt-side-head"><h2 id="mt-rooms-h">내 톡방</h2><A className="mt-more" href="/meet/chat/">톡방 목록{unreadTotal > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${unreadTotal}`}>{unreadTotal}</span>}</A></div>
             <RoomLimit used={src.roomLimit.used ?? myRooms.length} run={src.roomLimit.run} limit={src.roomLimit.limit} runLimit={src.roomLimit.runLimit} />
