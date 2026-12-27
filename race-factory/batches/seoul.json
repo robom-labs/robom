@@ -17,7 +17,7 @@
    ],
    "registration": {
     "open": "2026-06-01T19:00:00+09:00",
-    "close": null
+    "close": "2026-06-03T23:59:00+09:00"
    },
    "fee": null,
    "capacity": null,
@@ -38,7 +38,7 @@
     },
     {
      "url": "https://seoul-marathon.com/90",
-     "checked": "2026-12-10",
+     "checked": "2026-12-27",
      "fields": [
       "registration"
      ]
@@ -59,7 +59,7 @@
     }
    ],
    "status": "확정",
-   "verify": "출발 장소는 '예정'으로 표기(풀 광화문광장, 10K 잠실종합운동장 집결). 접수: 기록 제출 2026-04-28~05-11, 우선접수 2026-05-18 10:00~05-22 15:00, 풀 본접수 6/1~6/2 그룹별 19~22시, 10K 본접수 6/3 19:00 (요일이 2026년 달력과 맞음). 마감 시각·출발 시각·참가비·정원은 공식 페이지에 없음. 주최/주관 구분 표기 없음",
+   "verify": "출발 장소는 '예정'으로 표기(풀 광화문광장, 10K 잠실종합운동장 집결). 접수: 기록 제출 2026-04-28~05-11, 우선접수 2026-05-18 10:00~05-22 15:00, 풀 본접수 6/1~6/2 그룹별 19~22시, 10K 본접수 6/3 19:00 (요일이 2026년 달력과 맞음). 마감 시각·출발 시각·참가비·정원은 공식 페이지에 없음. 주최/주관 구분 표기 없음 · 본접수 마지막 날이 6/3(수) 10km 19시(끝나는 시각 미표기)",
    "prev_edition": null,
    "course_notes": {
     "풀": "코스도는 주최 측이 추후 발표 예정, 집결은 광화문광장(예정)",
@@ -198,9 +198,9 @@
    "prev_edition": null,
    "course_url": "https://bamseom.com/info/course.asp",
    "course_notes": {
-    "하프": "주최 측 코스 안내: 평화광장 출발·도착, 노을공원길 1차·사천교 하부 2차 반환",
-    "10K": "주최 측 코스 안내: 평화광장 출발·도착, 노을공원길 반환",
-    "5K": "주최 측 코스 안내: 평화광장 출발·도착, 홍제천 상암교 하부 반환"
+    "하프": "공식 코스도(2026-12-03 게시)대로 1차(노을공원길)·2차(사천교 하부) 반환을 이으면 약 24km 로 하프 21.1km 와 3% 넘게 다름",
+    "10K": "공식 코스도(2026-12-03)의 노을공원 북쪽·서쪽 둘레는 OSM 길(way 334293512·475040727)로 반환점까지 이어지나(평화광장에서 약 4.3km), 출발 쪽 평화의공원 서쪽 지그재그 구간이 OSM 길로 하나로 정해지지 않아(그 구간 따라 왕복 약 8.5~9.8km) 10km ±3% 로 그릴 수 없음",
+    "5K": "공식 코스도(2026-12-03 게시)대로 연결브릿지·홍제천을 지나 상암교 하부까지 왕복하면 약 7.2km 로 5km 와 3% 넘게 다름"
    }
   },
   {
@@ -236,7 +236,7 @@
    "sources": [
     {
      "url": "https://dkrun.co.kr/page/introduce",
-     "checked": "2026-12-10",
+     "checked": "2026-12-27",
      "fields": [
       "name",
       "date",
@@ -387,7 +387,7 @@
    "sources": [
     {
      "url": "https://hope-young.kr/",
-     "checked": "2026-12-10",
+     "checked": "2026-12-27",
      "fields": [
       "name",
       "date",
@@ -450,7 +450,7 @@
    "sources": [
     {
      "url": "https://polarbearrun.kr/",
-     "checked": "2026-12-10",
+     "checked": "2026-12-27",
      "fields": [
       "name",
       "date",
@@ -512,7 +512,7 @@
    "sources": [
     {
      "url": "https://youngrace.kr/",
-     "checked": "2026-12-10",
+     "checked": "2026-12-27",
      "fields": [
       "name",
       "date",
@@ -575,7 +575,7 @@
    "sources": [
     {
      "url": "https://kdjrun.kr/",
-     "checked": "2026-12-10",
+     "checked": "2026-12-27",
      "fields": [
       "name",
       "date",
@@ -601,7 +601,7 @@
    "course_notes": {
     "하프": "코스 안내 페이지는 예전 상암 코스 그대로라 뚝섬 대회 코스는 아직 발표 전",
     "10K": "코스 안내 페이지는 예전 상암 코스 그대로라 뚝섬 대회 코스는 아직 발표 전",
-    "5K": "코스 안내 페이지는 예전 상암 코스 그대로라 뚝섬 대회 코스는 아직 발표 전"
+    "5K": "공식 5km 코스도 반환점이 잠실철교(수변무대에서 OSM 강변길 2.91km)라 왕복 약 5.8km; 절반 2.5km 에 두면 반환 표시보다 약 410m 앞이라 250m 기준 밖"
    }
   },
   {
@@ -635,7 +635,7 @@
    "sources": [
     {
      "url": "https://ycrun.com/",
-     "checked": "2026-12-10",
+     "checked": "2026-12-27",
      "fields": [
       "name",
       "date",
@@ -671,9 +671,9 @@
    "prev_edition": null,
    "course_url": "https://ycrun.com/page/course_half",
    "course_notes": {
-    "하프": "주최 측 코스 안내: 안양천 해마루축구장 출발·골인, 안양천 따라 달림(지도 그림)",
-    "10K": "주최 측 코스 안내: 안양천 해마루축구장 출발·골인, 안양천 따라 달림(지도 그림)",
-    "5K": "주최 측 코스 안내: 안양천 해마루축구장 출발·골인, 안양천 따라 달림(지도 그림)"
+    "하프": "주최 측 코스 쪽이 \"코스도 준비중\"이고 반환점이 적혀 있지 않음, 공식 쪽에 전년도 코스도도 없음",
+    "10K": "주최 측 코스 쪽이 \"코스도 준비중\"이고 반환점이 적혀 있지 않음, 공식 쪽에 전년도 코스도도 없음",
+    "5K": "주최 측 코스 쪽이 \"코스도 준비중\"이고 반환점이 적혀 있지 않음, 공식 쪽에 전년도 코스도도 없음"
    }
   },
   {
@@ -692,8 +692,8 @@
     "5K"
    ],
    "registration": {
-    "open": "2027-01-18T00:00:00+09:00",
-    "close": "2027-03-30T23:59:00+09:00"
+    "open": "2027-01-18T10:00:00+09:00",
+    "close": "2027-02-22T23:59:00+09:00"
    },
    "fee": {
     "하프": 70000,
@@ -719,32 +719,55 @@
       "organizer",
       "registration"
      ]
+    },
+    {
+     "url": "https://soaam.runningdr.co.kr/main",
+     "checked": "2026-12-27",
+     "fields": [
+      "date",
+      "start_time",
+      "venue",
+      "distances",
+      "fee",
+      "capacity",
+      "registration"
+     ]
     }
    ],
    "status": "확정",
-   "verify": "접수 시각 미표기. 3km 걷기(40,000원)는 달리기 종목이 아니라 제외. 주최·주관은 로고로만 표시. 집계 사이트엔 5/9로 나오나 공식 페이지는 5/16",
+   "verify": "접수 시각 미표기. 3km 걷기(40,000원)는 달리기 종목이 아니라 제외. 주최·주관은 로고로만 표시. 집계 사이트엔 5/9로 나오나 공식 페이지는 5/16 · 12/27: 접수 마감이 2/22로 적혀 있음(12/10에는 3/30), 시작은 1/18 10시, 선착순 3,000명",
    "prev_edition": null
   },
   {
    "id": "dawn-riverside-international-marathon",
-   "name": "새벽강변 국제마라톤대회",
+   "name": "제24회 새벽강변 국제마라톤대회",
    "year": 2027,
-   "date": null,
-   "start_time": null,
+   "date": "2027-05-23",
+   "start_time": "07:30",
    "sido": "서울",
    "city": null,
-   "venue": null,
+   "venue": "여의도 한강공원 물빛광장",
    "type": "로드",
-   "distances": null,
+   "distances": [
+    "하프",
+    "10K",
+    "5K",
+    "3K"
+   ],
    "registration": {
-    "open": null,
-    "close": null
+    "open": "2027-01-25T10:00:00+09:00",
+    "close": "2027-03-02T16:00:00+09:00"
    },
-   "fee": null,
-   "capacity": null,
+   "fee": {
+    "하프": 60000,
+    "10K": 55000,
+    "5K": 45000,
+    "3K": 40000
+   },
+   "capacity": 3000,
    "organizer": null,
    "official_url": "https://amarunsb.com/",
-   "registration_url": "https://amarunsb.com/marathon_application/app2.asp",
+   "registration_url": "https://amarunsb.com/marathon/individual",
    "sources": [
     {
      "url": "https://amarunsb.com/",
@@ -760,10 +783,29 @@
      "fields": [
       "status"
      ]
+    },
+    {
+     "url": "https://amarunsb.com/page/introduce",
+     "checked": "2026-12-27",
+     "fields": [
+      "date",
+      "start_time",
+      "venue",
+      "distances",
+      "fee"
+     ]
+    },
+    {
+     "url": "https://amarunsb.com/page/guide",
+     "checked": "2026-12-27",
+     "fields": [
+      "capacity",
+      "registration"
+     ]
     }
    ],
-   "status": "미정",
-   "verify": "공식 사이트는 제23회(2026-09-06, 목동종합운동장)만 안내. 집계 사이트의 2027-05-23 제24회 일정은 공식 확인 안 됨",
+   "status": "확정",
+   "verify": "제24회 요강이 올라옴(12/27). 참가비는 일반 기준(마니아 5만/4만5천/4만), 3K는 가족런(3~5명, 1인당)",
    "prev_edition": {
     "date": "2026-09-06",
     "url": "https://amarunsb.com/"
@@ -800,7 +842,7 @@
    "sources": [
     {
      "url": "https://mastershalf.kr/",
-     "checked": "2026-12-10",
+     "checked": "2026-12-27",
      "fields": [
       "name",
       "date",
@@ -1047,7 +1089,7 @@
    "sources": [
     {
      "url": "https://ajgrun.kr/",
-     "checked": "2026-12-10",
+     "checked": "2026-12-27",
      "fields": [
       "name",
       "date",

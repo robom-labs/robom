@@ -18,7 +18,7 @@
       ],
       "registration": {
         "open": "2026-10-12T00:00:00+09:00",
-        "close": "2026-12-01T23:59:00+09:00"
+        "close": "2026-12-22T18:00:00+09:00"
       },
       "fee": {
         "풀": 90000,
@@ -69,16 +69,23 @@
           "fields": [
             "course_url"
           ]
+        },
+        {
+          "url": "https://daegumarathon.daegu.go.kr/",
+          "checked": "2026-12-27",
+          "fields": [
+            "registration.close"
+          ]
         }
       ],
       "status": "확정",
-      "verify": "접수 날짜는 연도 미표기(요일로 2026년 확인). 풀 신청 10.12~10.18, 10K·건강달리기 10.26~11.1, 단체 11.16~11.19, WMAC 사전접수 10.5~10.11. 추가접수(2차) 공지: 풀 11.23~11.24, 10K·건강달리기 11.30 10:00~12.1 23:59(결제 12.4까지). 접수 끝남. 지난 대회(2026) 날짜는 공식 페이지 글로 확인 못 함(연혁·갤러리·입상자에 날짜 없음, 프로그램북 PDF만 있음)",
+      "verify": "접수 날짜는 연도 미표기(요일로 2026년 확인). 풀 신청 10.12~10.18, 10K·건강달리기 10.26~11.1, 단체 11.16~11.19, WMAC 사전접수 10.5~10.11. 추가접수(2차) 공지: 풀 11.23~11.24, 10K·건강달리기 11.30 10:00~12.1 23:59(결제 12.4까지). 접수 끝남. 지난 대회(2026) 날짜는 공식 페이지 글로 확인 못 함(연혁·갤러리·입상자에 날짜 없음, 프로그램북 PDF만 있음) · 3차 접수(전 종목) 12.22 10:00~18:00, 결제 12.23~12.24",
       "prev_edition": null,
       "course_url": "https://daegumarathon.daegu.go.kr/kor/index.do?menu_id=00001816",
       "course_notes": {
-        "풀": "주최 측 2027 풀코스 코스맵은 그림으로 안내, 경로 선 파일은 발표 전",
+        "풀": "2027 공식 풀코스 그림대로(감삼역 1차 반환·노변주유소 앞 2차 반환, 꺾이는 네거리 모두 OSM 확인) 이으면 약 45.6km로 42.195km와 3% 넘게 다르고 그림의 km 표지와도 1~3km 어긋남",
         "10K": "주최 측 2027 10km 코스맵은 그림으로 안내, 경로 선 파일은 발표 전",
-        "건강달리기": "주최 측 2027 건강달리기 코스맵은 그림으로 안내, 경로 선 파일은 발표 전"
+        "건강달리기": "2027 공식 건강달리기 그림대로(청구네거리→신천네거리→동인네거리→대구역네거리→중앙네거리) 이으면 도착 전 이미 약 5.3km로 5km와 3% 넘게 다름"
       }
     },
     {
@@ -157,8 +164,8 @@
       "id": "pohang-beach-marathon",
       "name": "제25회 통일기원 포항해변마라톤대회",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-04-25",
+      "start_time": "08:00",
       "sido": "경북",
       "city": "포항시",
       "venue": "포항종합운동장",
@@ -169,14 +176,18 @@
         "5K"
       ],
       "registration": {
-        "open": "2026-12-17T00:00:00+09:00",
-        "close": null
+        "open": "2026-12-17T10:00:00+09:00",
+        "close": "2027-02-28T17:00:00+09:00"
       },
-      "fee": null,
-      "capacity": null,
+      "fee": {
+        "하프": 40000,
+        "10K": 35000,
+        "5K": 25000
+      },
+      "capacity": 10000,
       "organizer": "주최 민주평화통일자문회의 포항시협의회, 주관 포항시육상연맹",
       "official_url": "https://phrun.co.kr/",
-      "registration_url": "https://phrun.co.kr/sub/join/guide.asp",
+      "registration_url": "https://phrun.co.kr/marathon/individual",
       "sources": [
         {
           "url": "https://phrun.co.kr/sub/board/noti.asp?board_idx=1&idx=16127&board_mode=view&intnowpage=1&sopt=&sword=&category=",
@@ -195,10 +206,23 @@
             "distances",
             "organizer"
           ]
+        },
+        {
+          "url": "https://phrun.co.kr/page/introduce",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "capacity",
+            "registration"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "주최(민주평통 포항시협의회) 12/2 행사 대행 공고에 제25회 날짜가 \"2026. 04. 25(일)\"로 적혀 있음 — 요일로 보면 2027-04-25(일)로 보이지만 글자 그대로는 2026이라 날짜는 비워 둠(공식 요강 나오면 채움). 장소·종목·주최는 같은 공고에서 확인",
+      "status": "확정",
+      "verify": "제25회 요강이 올라옴(12/27). 5km 장애인부(휠체어)도 있음",
       "prev_edition": {
         "date": "2026-04-26",
         "url": "https://phrun.co.kr/sub/board/noti.asp?board_idx=1"
@@ -217,20 +241,23 @@
       "start_time": "09:00",
       "sido": "경북",
       "city": "성주군",
-      "venue": null,
+      "venue": "성주별고을체육공원",
       "type": "로드",
       "distances": [
-        "30K",
         "하프",
         "10K",
         "5K"
       ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2026-12-28T11:00:00+09:00",
+        "close": "2026-12-30T23:59:00+09:00"
       },
-      "fee": null,
-      "capacity": null,
+      "fee": {
+        "하프": 45000,
+        "10K": 40000,
+        "5K": 25000
+      },
+      "capacity": 4500,
       "organizer": "주최 성주군체육회, 주관 성주군체육회·매일신문·성주군육상연맹",
       "official_url": "https://sjmelon.kr/",
       "registration_url": "https://sjmelon.kr/sub3_1.php",
@@ -252,16 +279,36 @@
           "fields": [
             "prev_edition"
           ]
+        },
+        {
+          "url": "https://sjmelon.kr/sub1_1.php",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "capacity",
+            "registration"
+          ]
+        },
+        {
+          "url": "https://sjmelon.kr/bbs/board.php?bo_table=sub4_1&wr_id=55",
+          "checked": "2026-12-27",
+          "fields": [
+            "registration",
+            "distances"
+          ]
         }
       ],
       "status": "확정",
-      "verify": "종목은 '전년과 동일(변동 가능)'로만 안내, 코스 메뉴 기준 30K·하프·10K·5K. 접수는 '12월 중'으로만 표기(2026-12-10 기준 신청 버튼은 '접수 기간 아님'). 장소·참가비·정원 미표기(첫 화면의 성주별고을운동장 항목은 2026 대회용으로 숨겨져 있어 쓰지 않음)",
+      "verify": "접수 12/28(월) 11시~12/30(수), 날마다 한 종목: 28일 하프(개인), 29일 10km(개인), 30일 5km(개인)와 단체. 끝나는 시각 미표기, 선착순 조기 마감. 5K는 관외 25,000원, 관내(성주군민) 15,000원",
       "prev_edition": {
         "date": "2026-03-08",
         "url": "https://sjmelon.kr/bbs/board.php?bo_table=sub4_1&wr_id=33"
       },
       "course_notes": {
-        "30K": "주최 측 코스 안내 메뉴가 준비 중, 2027 코스 지도 발표 전",
         "하프": "주최 측 코스 안내 메뉴가 준비 중, 2027 코스 지도 발표 전",
         "10K": "주최 측 코스 안내 메뉴가 준비 중, 2027 코스 지도 발표 전",
         "5K": "주최 측 코스 안내 메뉴가 준비 중, 2027 코스 지도 발표 전"

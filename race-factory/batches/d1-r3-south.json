@@ -89,16 +89,22 @@
       "id": "mudeungsan-mudolgil-wanju-race",
       "name": "제6회 전국무등산무돌길완주대회",
       "year": 2027,
-      "date": null,
+      "date": "2027-05-08",
       "start_time": null,
       "sido": "광주",
       "city": "북구",
-      "venue": null,
+      "venue": "광주역 광장",
       "type": "트레일",
-      "distances": null,
+      "distances": [
+        "트레일51.8K",
+        "트레일43K",
+        "트레일33K",
+        "트레일23K",
+        "트레일13K"
+      ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2027-01-03T00:00:00+09:00",
+        "close": "2027-03-09T18:00:00+09:00"
       },
       "fee": null,
       "capacity": null,
@@ -108,7 +114,7 @@
       "sources": [
         {
           "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "organizer",
             "city",
@@ -132,8 +138,8 @@
           ]
         }
       ],
-      "status": "미정",
-      "verify": "2026 제5회 요강: 6/13(토) 08:00 광주역광장 출발, 무돌길 완주 51.8km·하프(13~43km)·5인 계주·시민걷기 5.18km. 감사 인사 글(2026-06-15)에 제6회는 '2027년 5월 둘째주 토요일' 예고, '2027 제6회 요강(안)'은 그림 파일뿐이라 날짜·종목은 비워 둠. 시는 출발지(광주역광장, 북구) 기준",
+      "status": "확정",
+      "verify": "제6회 요강이 올라옴(12/27). 완주 51.8km와 구간 4개(13·23·33·43km), 5.18사적지 걷기 5.18km는 뺌. 출발 시각과 참가비는 안 적힘, 접수 시작 시각 미표기",
       "prev_edition": {
         "date": "2026-06-13",
         "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47"

@@ -34,7 +34,7 @@
       "sources": [
         {
           "url": "http://www.ysmarathon.co.kr/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -47,13 +47,13 @@
         }
       ],
       "status": "확정",
-      "verify": "공식 사이트(스크립트 화면) 문구로 확인. 접수 시작일 미표기, 선착순 마감(환불 마감 2026-12-18). 정원은 종목별 1,500명/1,000명 표기가 섞여 비워 둠",
+      "verify": "공식 사이트(스크립트 화면) 문구로 확인. 접수 시작일 미표기, 선착순 마감(환불 마감 2026-12-18). 정원은 종목별 1,500명/1,000명 표기가 섞여 비워 둠 · 12/27 다시 봄: 12/18은 환불 기한이고 접수 마감일은 없음",
       "prev_edition": null,
       "course_notes": {
-        "풀": "주최 측 코스 지도 정보는 공식 사이트 코스 안내 참고, 출발·도착은 여수진남경기장",
-        "하프": "주최 측 코스 지도 정보는 공식 사이트 코스 안내 참고, 출발·도착은 여수진남경기장",
-        "10K": "주최 측 코스 지도 정보는 공식 사이트 코스 안내 참고, 출발·도착은 여수진남경기장",
-        "5K": "주최 측 코스 지도 정보는 공식 사이트 코스 안내 참고, 출발·도착은 여수진남경기장"
+        "풀": "제21회 공식 코스도(출발 진남운동장, 엑스포대로 등 큰길 왕복)는 있으나 지명 표시가 적어 그림을 OSM 길에 맞추면 반환점 자리가 수백 m 어긋나, 반환 위치를 하나로 정할 수 없음(1차·2차 반환 두 곳)",
+        "하프": "제21회 공식 코스도(출발 진남운동장, 엑스포대로 등 큰길 왕복)는 있으나 지명 표시가 적어 그림을 OSM 길에 맞추면 반환점 자리가 수백 m 어긋나, 반환 위치를 하나로 정할 수 없음",
+        "10K": "제21회 공식 10km 코스도의 반환점(한려아파트 북쪽)까지 OSM 큰길로 이으면 약 4.5km(왕복 약 8.9km)로 10km 와 3% 넘게 다르고, 그림 위치 오차가 수백 m라 반환 위치를 하나로 정할 수 없음",
+        "5K": "제21회 공식 코스도(출발 진남운동장, 엑스포대로 등 큰길 왕복)는 있으나 지명 표시가 적어 그림을 OSM 길에 맞추면 반환점 자리가 수백 m 어긋나, 반환 위치를 하나로 정할 수 없음"
       }
     },
     {
@@ -826,21 +826,25 @@
       "id": "muan-haean-noeulgil-marathon",
       "name": "무안 해안 노을길 전국 걷기 및 마라톤대회",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-04-17",
+      "start_time": "08:30",
       "sido": "전남",
       "city": "무안군",
-      "venue": null,
+      "venue": "무안 낙지공원",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
       "registration": {
-        "open": null,
+        "open": "2026-12-16T00:00:00+09:00",
         "close": null
       },
       "fee": null,
       "capacity": null,
       "organizer": "무안군체육회",
-      "official_url": "http://www.run1080.com/new/?no=4067&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
+      "official_url": "http://run1080.com/new/index.php?no=4113&mode=view&page=&sub=sub05_m01_c01",
       "registration_url": null,
       "sources": [
         {
@@ -856,13 +860,37 @@
           "fields": [
             "organizer"
           ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4113&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration.open"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4109&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "distances"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "전국마라톤협회(run1080.com) 공지에 2026 무안 해안 노을길 전국 걷기 및 마라톤대회(2026-11-01) 개최만 있음. 2027 날짜 미발표(12/9 전마협 대회 일정표에 없음). 종목은 대회 홈페이지가 mara1080.com이라 확인 안 함. 주최는 전국마라톤협회 대회일정표의 주최 칸(2026 대회 기준, 표에는 '무안군체회'로 적혀 글자 빠짐)",
+      "status": "확정",
+      "verify": "2027 대회 공지가 올라옴(12/17). 접수 12/16부터 선착순(시각 미표기), 인원은 공지 5,000명과 12/18 일정표 3,000명이 달라 비움. 장소는 공지 그림(무안 낙지공원)",
       "prev_edition": {
         "date": "2026-11-01",
         "url": "http://www.run1080.com/new/?no=4067&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield="
+      },
+      "course_notes": {
+        "하프": "주최 측 2027 하프 코스 지도 발표 전, 출발·도착은 무안 낙지공원",
+        "10K": "주최 측 2027 10K 코스 지도 발표 전, 출발·도착은 무안 낙지공원",
+        "5K": "주최 측 2027 5K 코스 지도 발표 전, 출발·도착은 무안 낙지공원"
       }
     }
   ],

@@ -559,9 +559,9 @@
   "id": "dawn-riverside-international-marathon",
   "field": "city",
   "current": null,
-  "correct": "양천구",
-  "source_url": "https://amarunsb.com/",
-  "checked": "2026-12-07"
+  "correct": "영등포구",
+  "source_url": "https://amarunsb.com/page/introduce",
+  "checked": "2026-12-27"
  },
  {
   "id": "jeju-gamgyul-marathon",

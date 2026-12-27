@@ -6,17 +6,23 @@
       "name": "2027 제주MBC 국제평화마라톤",
       "year": 2027,
       "date": "2027-03-28",
-      "start_time": null,
+      "start_time": "09:00",
       "sido": "제주",
       "city": "제주시",
       "venue": "한림종합운동장",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "하프",
+        "10K"
+      ],
       "registration": {
-        "open": null,
+        "open": "2027-01-11T14:00:00+09:00",
         "close": null
       },
-      "fee": null,
+      "fee": {
+        "하프": 45000,
+        "10K": 40000
+      },
       "capacity": null,
       "organizer": "주최 한국실업육상연맹·제주MBC, 주관 제주특별자치도육상연맹",
       "official_url": "http://marathon.jejumbc.com/index.php",
@@ -24,7 +30,7 @@
       "sources": [
         {
           "url": "http://marathon.jejumbc.com/index.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "venue",
@@ -34,17 +40,21 @@
         },
         {
           "url": "http://marathon.jejumbc.com/01_info/info_01.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "organizer"
           ]
         }
       ],
       "status": "확정",
-      "verify": "2027 요강 '준비 중'(12/10 재확인) - 종목·출발 시각·접수 기간·참가비·정원 미공개. 개인신청 버튼은 '신청 기간이 아닙니다'만 떠서 접수 주소 없음. 지난 대회(2026-02-22)는 하프·10K",
+      "verify": "접수 2027.1.11(월) 14:00부터 정원까지(마감일 미표기). 지난 대회(2026-02-22)는 하프·10K",
       "prev_edition": {
         "date": "2026-02-22",
         "url": "http://marathon.jejumbc.com/index.php"
+      },
+      "course_notes": {
+        "하프": "주최 측 2027 코스 지도 발표 전, 출발·도착은 한림종합운동장",
+        "10K": "주최 측 2027 코스 지도 발표 전, 출발·도착은 한림종합운동장"
       }
     },
     {
@@ -241,7 +251,7 @@
       "sources": [
         {
           "url": "https://dtrail.co.kr/daedeok",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -305,7 +315,7 @@
         },
         {
           "url": "https://dtrail.co.kr/course",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -357,7 +367,7 @@
       "sources": [
         {
           "url": "https://gultra100k.kr/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -430,7 +440,7 @@
         },
         {
           "url": "https://rocknrun.kr/JTR",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "organizer",
             "registration"
@@ -481,7 +491,7 @@
       "sources": [
         {
           "url": "https://geoje100.creatorlink.net/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date"
           ]
@@ -584,7 +594,7 @@
       "sources": [
         {
           "url": "https://www.jejutrail.com/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "distances"
@@ -592,7 +602,7 @@
         },
         {
           "url": "https://www.jejutrail.com/43",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "start_time",
             "venue"
@@ -614,7 +624,7 @@
         }
       ],
       "status": "예정",
-      "verify": "첫 화면은 '2027. 4. 8 – 11', 대회소개는 '2027. 4. OO (금) 06:30'로 날짜 미확정. 접수 '예정', 참가비 '???'. 주최는 사이트 운영사(트레일월드)만 확인. city는 100K 출발지(성읍) 기준, 36K 출발지 하도는 제주시",
+      "verify": "첫 화면은 '2027. 4. 8 – 11', 대회소개는 '2027. 4. OO (금) 06:30'로 날짜 미확정. 접수 '예정', 참가비 '???'. 주최는 사이트 운영사(트레일월드)만 확인. city는 100K 출발지(성읍) 기준, 36K 출발지 하도는 제주시 · 12/27 첫 화면에 접수 마감(마감한 날은 안 적힘)",
       "prev_edition": {
         "date": "2026-04-10",
         "url": "https://www.jejutrail.com/gallery-2026"
@@ -725,7 +735,7 @@
       "sources": [
         {
           "url": "https://daegwallyeongrun.com/ko/races/go-winter",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",

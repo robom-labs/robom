@@ -53,8 +53,8 @@
       "verify": "접수 마감(12/9). 접수 시각 미표기. 참가비는 공식 페이지 글로 안 보임. 키즈 트레일도 있음 · 이름은 긴 공식 이름(제2회 가을철 산불조심 대통령 표창 기념 일자산 트레일러닝대회)의 줄임",
       "prev_edition": null,
       "course_notes": {
-        "트레일8K": "주최 측 코스 지도 발표 전, 출발·도착은 일자산 일대",
-        "트레일4K": "주최 측 코스 지도 발표 전, 출발·도착은 일자산 일대"
+        "트레일8K": "트레일인데 주최 측 GPX 가 없음 · 모이는 곳은 공식 안내 주소(강동구 동남로 660)만 있고 OSM 에서 한 점으로 못 정함",
+        "트레일4K": "트레일인데 주최 측 GPX 가 없음 · 모이는 곳은 공식 안내 주소(강동구 동남로 660)만 있고 OSM 에서 한 점으로 못 정함"
       }
     },
     {
@@ -86,7 +86,7 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -125,8 +125,8 @@
       "prev_edition": null,
       "course_url": "http://www.koreatrail.net/home/main.php?link=docview&csno=0317084044&doc=20260317094832_4100",
       "course_notes": {
-        "트레일90K": "주최 측 코스 설명 안내만 있음, 수서역에서 대모산·청계산·남한산성 지나 검단산까지",
-        "트레일38K": "주최 측 38K 코스 지도 발표 전, 출발은 수서역 6번 출구"
+        "트레일90K": "트레일인데 주최 측 GPX가 없음(공식 쪽에는 코스설명·코스도 그림만, 수서역~대모산~남한산성~검단산)",
+        "트레일38K": "트레일인데 주최 측 38K GPX가 없음(공식 쪽에 38K 코스 파일 미공개)"
       }
     },
     {
@@ -154,7 +154,7 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -215,7 +215,7 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -287,7 +287,7 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -348,7 +348,7 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -408,7 +408,7 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -468,7 +468,7 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -519,7 +519,7 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -545,10 +545,17 @@
           "fields": [
             "prev_edition"
           ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2028",
+          "checked": "2026-12-27",
+          "fields": [
+            "date"
+          ]
         }
       ],
-      "status": "확정",
-      "verify": "접수 시각 미표기. 참가비 글로 안 보임",
+      "status": "예정",
+      "verify": "접수 시각 미표기. 참가비 글로 안 보임 · 12/27: 공식 일정에 2028년 7월 25일(화)로 바뀌어 적힘. 요일과 순서로 보아 잘못 적힌 것일 수 있어 다시 확인",
       "prev_edition": {
         "date": "2026-07-19",
         "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
@@ -582,7 +589,7 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -642,7 +649,7 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -713,7 +720,7 @@
       "sources": [
         {
           "url": "http://www.koreatrail.net/home/main.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -1016,7 +1023,7 @@
       "sources": [
         {
           "url": "http://isunshintrail.com/board/1020.asp?SFILENAME=9002&wno=117",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -1271,7 +1278,7 @@
       "sources": [
         {
           "url": "https://surally2406.webmaker21.kr/competition/list?ca_id=01",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "venue"
@@ -1372,7 +1379,7 @@
       "sources": [
         {
           "url": "https://www.osk.run/46",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -1423,7 +1430,7 @@
       "sources": [
         {
           "url": "https://cndu.kr/page/cndu/guideline.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -1576,7 +1583,7 @@
       "sources": [
         {
           "url": "https://www.oxfamtrailwalker.or.kr/ko/news/notice/29189",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
