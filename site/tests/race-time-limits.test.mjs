@@ -15,7 +15,7 @@ test("제한 시간은 우리 목록의 대회에만, 공식 주소와 본 날�
     assert.match(row.source, /^https?:\/\//, id);
     assert.doesNotMatch(new URL(row.source).hostname, NOT_A_SOURCE, id);
     assert.match(row.checked, /^\d{4}-\d{2}-\d{2}$/, id);
-    if (row.edition !== undefined) assert.ok(row.edition >= 2020 && row.edition <= 2027, id);
+    assert.ok(row.edition >= 2020 && row.edition <= 2027, `${id} 요강의 해`);
     assert.ok(row.items.length > 0, id);
   }
 });

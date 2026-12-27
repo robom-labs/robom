@@ -1,5 +1,5 @@
 {
- "about": "대회 제한 시간. 공식 쪽에서 본 값만. edition은 그 값이 적힌 요강의 해(없으면 해가 적혀 있지 않음). 대회 해와 다르면 화면에 「2026년 기준」처럼 해를 꼭 보여 준다. basis(gun 총성부터, own 내 출발부터)는 공식 글에 그렇게 적힌 것만 넣고 그 말을 basisNote에 남긴다. 「출발시간 기준」처럼 어느 쪽인지 모르는 말이면 비운다. gates의 at은 시각, sec은 출발부터 걸린 초. gateMeans가 leave면 그 시각까지 그 지점을 떠나야 한다. 아직 사이트가 읽지 않는다.",
+ "about": "대회 제한 시간. 공식 쪽에서 본 값만. edition은 그 값이 적힌 요강의 해이고 꼭 있어야 한다(해가 다른 쪽에 적혀 있으면 그 주소를 editionSource에). 대회 해와 다르면 화면에 「2026년 기준」처럼 해를 꼭 보여 준다. basis(gun 총성부터, own 내 출발부터)는 공식 글에 그렇게 적힌 것만 넣고 그 말을 basisNote에 남긴다. 「출발시간 기준」처럼 어느 쪽인지 모르는 말이면 비운다. gates의 at은 시각, sec은 출발부터 걸린 초. gateMeans가 leave면 그 시각까지 그 지점을 떠나야 한다. 아직 사이트가 읽지 않는다.",
  "limits": {
   "ansan-marathon": {
    "edition": 2026,
@@ -1534,7 +1534,9 @@
      "label": "10K",
      "sec": 5400
     }
-   ]
+   ],
+   "edition": 2026,
+   "editionSource": "https://marathon.ihalla.com/application/guide.html"
   },
   "jeju-international-trail-running": {
    "edition": 2027,
@@ -1669,7 +1671,9 @@
      "label": "5K",
      "sec": 3600
     }
-   ]
+   ],
+   "edition": 2026,
+   "editionSource": "https://www.jinhaemarathon.co.kr/ko/sub1_1.html"
   },
   "jinju-gwangjesan-trail-run": {
    "edition": 2026,
@@ -1774,7 +1778,7 @@
    ]
   },
   "korea-k-health-marathon": {
-   "source": "http://www.koreakrun.co.kr/s3p2",
+   "source": "http://www.koreakrun.co.kr/s1p1",
    "checked": "2026-12-27",
    "items": [
     {
@@ -1785,7 +1789,8 @@
      "label": "5K",
      "sec": 3600
     }
-   ]
+   ],
+   "edition": 2026
   },
   "korea-open-race": {
    "edition": 2027,
@@ -3534,10 +3539,11 @@
    "source": "http://run1080.com/new/index.php?no=4098&mode=view&page=&sub=sub05_m01_c01",
    "pages": [
     "http://run1080.com/new/index.php?no=4098&mode=view&page=&sub=sub05_m01_c01",
-    "http://run1080.com/new/index.php?no=4048&mode=view&page=&sub=sub05_m01_c01"
+    "http://run1080.com/new/index.php?no=4048&mode=view&page=&sub=sub05_m01_c01",
+    "https://hssports.hscity.go.kr/join/joins_board/?mod=document&uid=3627"
    ],
    "images": "봄",
-   "note": "공지 포스터에는 없음. 요강은 mara1080에만 있어 못 읽음"
+   "note": "주최 공지와 화성시체육회에 실린 2026 안내에는 없음. 요강은 mara1080에만 있어 못 읽음"
   },
   "geumsan-gold-run-race": {
    "checked": "2026-12-27",
