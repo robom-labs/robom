@@ -115,12 +115,29 @@ await visit(390, 844, "", "fail", async ({ page, gate, text }) => {
   assert.equal(await page.locator('[data-a="lagain"]').count(), 0, "못 받음 화면이 닫힘"); // 모임 자료(가짜 서버 없음)의 「인터넷 연결」 글과는 다른 것
 });
 
-await visit(1440, 900, "#train", "", async ({ page, text }) => {
+if (!newUiPcOn) await visit(1440, 900, "#train", "", async ({ page, text }) => {
   await until(page, "LATE.on === 1 && !!window.WIDE?.on", "PC 넓은 틀");
   assert.doesNotMatch(await text(), WAIT);
 });
+// PC 와 태블릿의 새 화면(ui-pc/): 화면 열이 다 열리고, 옛 주소와 뒤로 가기가 맞고, 닫힌 피드와 지어낸 사람은 없고, 손님에게는 로그인이 보인다.
+else for (const [width, height] of [[1440, 900], [820, 1180]]) await visit(width, height, "", "", async ({ page }) => {
+  const pc = () => page.locator("#pc").innerText(), at = () => page.evaluate("pc_.cur()");
+  await until(page, "window.pc_ready === true", `PC 새 화면 ${width}`);
+  for (const [hash, name] of [["train", "train"], ["gym", "gym"], ["find", "race"], ["course", "course"], ["myrace", "myrace"], ["meet", "gather"], ["talk", "talk"], ["me", "rec"], ["badge", "badge"], ["set", "set"], ["today", "today"]]) {
+    await page.evaluate((next) => { location.hash = next; }, hash);
+    await page.waitForTimeout(500);
+    assert.equal(await at(), name, `${width} #${hash}`);
+    assert.doesNotMatch((await pc()).replaceAll("스피드", ""), /피드|준비 중|undefined|NaN/, `${width} ${hash}`);
+    assert.ok(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), `${width} ${hash}: 옆으로 안 넘침`);
+  }
+  await page.locator('#pc [data-do="go|train"]').first().click();
+  await page.locator('#pc [data-do="go|gym"]').first().click();
+  await page.goBack();
+  await until(page, 'pc_.cur() === "train"', "뒤로 가기");
+  assert.ok(await page.locator('#pc [data-do="login"]').first().isVisible(), "손님에게 로그인");
+});
 
-for (const [width, height] of [[390, 844], [1440, 900]]) await visit(width, height, "", "", async ({ page, text }) => {
+for (const [width, height] of [[390, 844], ...(newUiPcOn ? [] : [[1440, 900]])]) await visit(width, height, "", "", async ({ page, text }) => {
   await page.locator('.npl [data-a="place"]').waitFor();
   assert.equal((await page.locator("#tb .tbl").innerText()).trim(), "서울");
   // 위쪽의 동네는 틀과 함께, 본문의 동네는 그다음에 그려진다. 느린 기계에서는 그 사이에 읽을 수 있어 나올 때까지 기다린다.

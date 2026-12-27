@@ -29,6 +29,8 @@ const OUT = option("--out") ? resolve(option("--out")) : join(SITE, "public", "m
 const WITHOUT_B = args.includes("--without-b");
 /** --link: 큰 폴더를 베끼지 않고 이어 둔다. */
 const LINK = args.includes("--link");
+/** PC 와 태블릿의 새 화면(site/ui-pc/). 스위치가 꺼져 있으면 묶지도 받지도 않는다. ROBOM_UI_PC=1 은 이 기계에서 미리 볼 때만. */
+const PC = process.env.ROBOM_UI_PC === "1" || /export const NEW_UI_PC_ON: boolean = true;/.test(readFileSync(join(SITE, "lib", "site.ts"), "utf8"));
 const lay = (from, to) => { if (!LINK) return cpSync(from, to, CLONE); mkdirSync(dirname(to), { recursive: true }); symlinkSync(from, to); };
 const read = (path) => readFileSync(path, "utf8");
 /** 동네를 안 정한 사람이 보는 서울의 날씨 파일(이름이 맞는지는 tests/new-ui.test.mjs 가 본다). */
@@ -399,6 +401,8 @@ async function buildUi() {
   const lateName = await pack("late", ["LATE.open();", ...only(late)]);
   const wideName = await pack("wide", only(files.filter(([n]) => WIDE_JS.includes(n))));
   const realName = await pack("real", ["if (window.WIDE) for (const f of REAL.wides.splice(0)) f();", ...only(realLate), "REAL.late();"]);
+  const pcOrder = PC ? JSON.parse(read(join(SITE, "ui-pc", "order.json"))) : null;
+  const pcName = PC ? await pack("pc", [...pcOrder.js.map((n) => read(join(SITE, "ui-pc", "js", `${n}.js`))), read(join(SRC, "real-pc.js"))]) : "";
   // 네 파일은 전역을 나눠 쓴다: 같은 이름을 두 번 만들면(const · let) 브라우저가 뒤 파일을 통째로 버린다. 이어 붙여 읽어 미리 잡는다.
   await transform(all.join("\n;\n"), { loader: "js", target: "es2022", logLevel: "error" });
 
@@ -415,10 +419,13 @@ async function buildUi() {
   const cssFirst = await paint("first", order.css.filter((c) => !WIDE_CSS.includes(c)), (t) => firstCss(t, [...appParts, read(join(SRC, "index.html"))]));
   const wideCss = await paint("wide", order.css.filter((c) => WIDE_CSS.includes(c)));
 
+  const pcCss = PC ? await paint("pc", pcOrder.css.map((n) => join("..", "ui-pc", "css", `${n}.css`))) : "";
+
   const lib = await buildLib();
   const data = await writeUiData(SITE, OUT);
   for (const dir of DIRS) if (dir !== "data" && existsSync(join(UI, dir))) lay(join(UI, dir), join(OUT, dir));
 
+  if (PC) for (const f of readdirSync(join(SITE, "ui-pc", "img"))) { rmSync(join(OUT, "img", f), { force: true }); cpSync(join(SITE, "ui-pc", "img", f), join(OUT, "img", f)); }
   checkAssets(false);
   const three = join(UI, "m9", "three.min.js");
   // 화면은 r128 에 맞춰 만들었다. 다른 판이 들어오면 몸이 다르게 그려지므로 멈춘다.
@@ -440,7 +447,8 @@ async function buildUi() {
       `<script type="module" src="${lib.entry}"></script>`,
       `<script defer src="${appName}"></script>`,
       // 넓은 틀은 휴대폰이 아니거나 이미 넓은 창일 때만. 그때는 나중 묶음도 처음에 다 쓰므로 미리 받기를 같이 건다.
-      `<script>if(KIND!=="phone"||Math.min(screen.width,screen.height)>=600){__UI.big=1;__UI.late.splice(1,0,__UI.wide[0]);document.write('<link rel="stylesheet" href="${wideCss}">${lib.late.map((p) => `<link rel="modulepreload" href="${p}">`).join("")}'+__UI.late.map(u=>'<link rel="preload" as="script" href="'+u+'">').join(""))}</script>`,
+      // 스위치가 켜지면 PC 와 태블릿의 브라우저는 새 PC 화면(ui-pc/)을 받는다. 로봄 앱 안의 태블릿은 달리기가 있어야 하므로 넓은 틀 그대로.
+      `<script>if(KIND!=="phone"||Math.min(screen.width,screen.height)>=600){${PC ? `if(!window.ReactNativeWebView){__UI.big=__UI.pc=1;__UI.late.push(${JSON.stringify(pcName)});document.write('<link rel="stylesheet" href="${pcCss}">'+__UI.late.map(u=>'<link rel="preload" as="script" href="'+u+'">').join(""))}else{` : ""}__UI.big=1;__UI.late.splice(1,0,__UI.wide[0]);document.write('<link rel="stylesheet" href="${wideCss}">${lib.late.map((p) => `<link rel="modulepreload" href="${p}">`).join("")}'+__UI.late.map(u=>'<link rel="preload" as="script" href="'+u+'">').join(""))${PC ? "}" : ""}}</script>`,
     ].join("\n"));
   put(join(OUT, "index.html"), html);
 

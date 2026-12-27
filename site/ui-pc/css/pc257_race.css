@@ -1,0 +1,66 @@
+/* 대회, 대회 하나. 크기와 색은 pc257_tok.css의 이름으로 */
+/* 이름 뒤에만 바탕색을 54% 비치게(기획 5-4) */
+#pc .rc_h h1 button{position:relative}#pc .rc_h h1 button::before{content:"";position:absolute;z-index:-1;inset:-14px -170px -10px -50vw;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 54%,transparent) calc(100% - 170px),transparent);-webkit-mask:linear-gradient(#0000,#000 22%,#000 78%,#0000);pointer-events:none}#pc[data-th=band] .rc_h h1 button::before{display:none}
+.rc_h{isolation:isolate;height:var(--x_hb);display:flex;flex-direction:column;justify-content:space-between;padding:12px 0 22px;position:relative}
+#pc .rc_h h1{font-size:var(--x_h1);margin-left:-.03em;white-space:nowrap;min-width:0;width:100%;filter:drop-shadow(0 4px 22px color-mix(in srgb,var(--bg) 70%,transparent))}#pc .rc_h h1.lo{font-size:var(--x_h1b);line-height:1.06;white-space:normal;text-wrap:balance}#pc .rc_h h1 button{font:inherit;letter-spacing:inherit;line-height:inherit;white-space:inherit}
+#pc .rc_dd{font-size:var(--x_dd);line-height:.8}
+#pc:is([data-th=track],[data-th=band]) .rc_h h1{filter:none}
+.rc_b{align-self:flex-start;display:flex;align-items:center;gap:26px;height:calc(var(--x_btn) + 14px);padding:7px 30px 7px 7px;border-radius:99px;background:var(--x_glass);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);font-weight:700;white-space:nowrap;max-width:100%}.rc_b b{font-weight:800}.rc_b b:empty{display:none}
+#pc .rc_f{min-width:calc(var(--x_t6)*6.9);justify-content:space-between}#pc .x_tool .x_sg{margin-left:8px}#pc .rc_x{box-shadow:none;padding:0 14px}
+.rc_v{display:block;padding-top:6px;min-height:560px}
+#pc .rc_l{--c:2}#pc .rc_l b.x_1,#pc .rc_r .rc_l2{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}#pc .rc_l b.x_1{line-height:1.25}#pc .rc_dt{width:84px;display:grid;gap:5px;justify-items:start}#pc .rc_dt .x_n{font-size:44px;line-height:.92;white-space:nowrap}#pc .rc_dt .x_n small{font-size:17px;margin-left:2px;color:inherit}#pc .rc_dt i{font-style:normal;font-weight:700;font-size:var(--x_t7);line-height:1.2;color:var(--mut)}#pc .rc_dt i.we{color:var(--ink)}
+#pc .x_li.of :is(.x_n,.x_n small,i,i.we,b,.x_mu,.rc_s){color:var(--x_off)}#pc .x_li.of b.x_1{font-weight:600}
+.rc_s{font-weight:700;color:var(--mut);white-space:nowrap}.rc_s.on{color:var(--ink)}
+/* 달력: 대회가 몰린 토요일과 일요일을 넓게 */
+.rc_c{padding-top:6px}.rc_w,.rc_r{display:grid;grid-template-columns:2.73fr repeat(5,minmax(0,1fr)) 2.73fr}.rc_w span{padding:6px 12px 9px;font-weight:700;color:var(--mut)}
+.rc_r{border-top:1px solid var(--x_line)}.rc_r>*{min-width:0;height:var(--rc_h,96px)}#pc .rc_r>:is(div,button){padding:7px 12px 6px;display:flex;flex-direction:column;align-items:stretch;text-align:left}#pc .rc_r>button{border-radius:16px;overflow:hidden}#pc .rc_r>button:hover{background:var(--x_ov)}
+.rc_hd{display:flex;align-items:center;justify-content:space-between;height:27px;flex:none;white-space:nowrap}.rc_n{font-weight:700;color:var(--mut)}.has .rc_n{color:var(--ink)}#pc .rc_hd em{font-style:normal;font-size:var(--x_t7);font-weight:700;color:var(--mut)}#pc .rc_hd i{font-style:normal}#pc .rc_hd .b,#pc .rc_hd .n2 .a{display:none}
+#pc .rc_r button>span:not(.rc_hd){font-size:var(--x_t6);font-weight:700;line-height:1.36;max-width:100%;flex:none}#pc .rc_r button>.of{color:var(--mut);font-weight:500}#pc .rc_r .rc_l2{overflow-wrap:anywhere;margin-top:2px}
+#pc.big{--rc_h:112px}@media(min-width:1700px) and (min-height:940px){#pc{--rc_h:112px}#pc.big{--rc_h:128px}}
+#pc [data-do^="r_al"]{min-width:calc(var(--x_t5)*7)}
+#pc [data-win=day] [data-wb]{min-width:min(92vw,calc(var(--x_t4)*23))}
+/* 한 줄로 들어가는 이름은 가운데에서 끊지 않는다(wbr는 nowrap에서도 끊긴다) */
+#pc :is(.rc_h,.r1_h) h1:not(.lo) wbr{display:none}
+/* 글자 크게: 목록은 한 줄 덜, 좁은 곳의 이름은 두 줄까지 */
+#pc.big .rc_l{--c:1}@media(min-width:1400px){#pc.big .rc_l{--c:2}}#pc.big .rc_l .x_mu{white-space:normal}
+#pc.big .r1_c .x_1{text-wrap:balance;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* 날짜 미정 */
+.rc_nd{width:84px;font-size:var(--x_t5);line-height:1.25;font-weight:800;color:var(--mut)}#pc .rc_dd.nd{font-size:calc(var(--x_dd)*.72);line-height:1;white-space:nowrap}.rc_b:not(:has(button,.x_ob)){padding-left:28px}#pc .rc_n4{font-size:calc(var(--x_t2)*1.15);line-height:1.35}
+/* 지도 */
+.rc_m{height:max(560px,calc(100vh - var(--x_top) - var(--x_row) - 40px));margin-top:18px}
+.rc_mc{position:absolute;left:20px;top:20px;z-index:6;width:min(440px,46%);max-height:calc(100% - 40px);overflow:auto;background:#fff;color:#1b1230;border-radius:24px;box-shadow:0 8px 30px #1b123047;padding:10px;cursor:default}.rc_mc.rt{left:auto;right:20px}.rc_mc[hidden]{display:none}
+#pc .rc_mc button{display:grid;gap:4px;width:100%;padding:12px 16px;border-radius:16px}#pc .rc_mc button:hover{background:#efedf5}#pc .rc_mc b{font-size:20px;font-weight:800}#pc .rc_mc small{font-size:16px;color:#4a4458}#pc .rc_mc small.on{color:#1b1230;font-weight:700}
+/* 대회 하나: 지도가 창 끝까지, 그 아래 이름, 날짜와 버튼, 참가비. 지도의 높이는 창에서 나머지를 뺀 것 */
+.r1_M{margin:0 calc(var(--x_px)*-1)}#pc .r1_m{border-radius:0;height:max(196px,calc(100vh - var(--x_top) - var(--x_tl) - var(--x_nm) - var(--x_if) - var(--x_fe) - 64px))}
+.r1_m.no .x_mz{display:none}.r1_n{position:absolute;right:calc(var(--x_px) + 60px);bottom:20px;z-index:6;display:flex;gap:8px}#pc .r1_m .x_mz{right:var(--x_px)}.r1_w{position:absolute;left:var(--x_px);top:20px;z-index:6;display:flex;gap:8px}#pc .r1_w [aria-pressed=true]{background:#1b1230;color:#fff}
+.r1_h{height:var(--x_nm);margin-top:20px;display:flex;align-items:flex-end}#pc .r1_h h1{font-size:var(--x_h1);white-space:nowrap;margin-left:-.03em;min-width:0;flex:1}#pc .r1_h h1.lo{font-size:var(--x_h1b);line-height:1.06;white-space:normal;text-wrap:balance}
+.r1_i{margin-top:16px;height:var(--x_if);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 32px}#pc .r1_i .rc_dd{line-height:.8}
+#pc .r1_d{display:block;font-size:var(--x_t2);font-weight:800;line-height:1.3;white-space:nowrap}.r1_d span{margin-left:.6em}.r1_v{display:flex;gap:18px;white-space:nowrap;min-width:0;color:var(--mut)}.r1_v b{font-weight:800;color:var(--ink)}
+.r1_b{display:flex;gap:10px;align-items:center}#pc .r1_a{min-width:calc(var(--x_t5)*9.6)}#pc .r1_o:disabled{visibility:hidden}#pc .r1_o{order:-1}
+.r1_k{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:16px;border:solid var(--x_line);border-width:1px 0}.r1_k>div{position:relative;height:var(--x_fe);padding:0 18px;display:grid;gap:8px;align-content:center;border-left:1px solid var(--x_line)}.r1_k>div:first-child{border-left:0}.r1_k>div:first-child:not(.x_on){padding-left:0}.r1_k span{font-size:var(--x_t4);font-weight:700}#pc .r1_k .x_n{font-size:calc(var(--x_t2)*1.07)}
+.r1_c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--x_g2)}#pc .r1_c button{display:grid;gap:4px;min-width:0}.r1_c :is(img,.r1_np){width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--x_r1);margin-bottom:10px;background:var(--x_card)}.r1_np{display:grid;place-items:center;color:var(--mut)}#pc .r1_c button:hover b{text-decoration:underline;text-underline-offset:5px}
+.rc_4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--x_bar)}#pc .rc_4 .x_mu{text-wrap:balance}#pc .rc_4 button{padding:22px 24px 8px 0;display:grid;gap:8px;align-content:start;min-width:0}#pc .rc_4 button+button{border-left:1px solid var(--x_line);padding-left:24px}#pc .rc_4 .x_n{font-size:calc(var(--x_n1)*.62)}#pc .rc_4 .x_t4{line-height:1.35;text-wrap:balance}#pc .rc_4 button:hover .x_t4{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:1399px){.rc_b{gap:18px;padding-right:24px}}
+@media(min-width:1700px) and (min-height:940px){#pc .rc_l{--c:3}}
+@media(min-width:1280px) and (max-width:1399px),(min-width:1400px) and (max-height:799px){.rc_h{padding:4px 0 12px}}@media(min-width:1000px) and (max-width:1279px){.rc_h{padding:8px 0 18px}}
+@media(max-width:999px){#pc .rc_l{--c:1}.rc_h{padding:18px 0 20px}.rc_b{gap:16px;padding-right:20px}.r1_i{grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;gap:12px 24px}.r1_b{grid-column:1/3}.r1_c{gap:14px}.rc_4{grid-template-columns:1fr 1fr;row-gap:20px}#pc .rc_4 button:nth-child(3){border-left:0;padding-left:0}#pc .x_tool .x_sg button{padding:0 12px}#pc .x_tool .x_ob{padding:0 13px}.x_tb{gap:18px}#pc .rc_r>:is(div,button){padding:7px 6px 6px}.rc_w span{padding-left:6px}#pc .rc_r .rc_wk>span:not(.rc_hd){display:none}#pc .rc_r .rc_wk .rc_hd{height:auto;flex-direction:column;align-items:flex-start;gap:8px}#pc .rc_wk .rc_hd .b{display:inline;color:var(--ink);font-size:var(--x_t6)}#pc .rc_wk .rc_hd .a{display:none}#pc .r1_o:disabled{display:none}#pc .r1_o{order:0}}
+
+#pc .rc_2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#pc .rc_r>.rc_wk{padding-right:0}
+
+/* 넘김 4와 5: 이름표, 띠의 묶음 사이 세로줄, 그림은 옅게 */
+.rc_h>div:first-child{min-width:0;padding-top:4px}#pc .rc_wy{display:block;font-weight:800;font-size:19px;line-height:1.3;margin-bottom:2px}
+.rc_vl{width:1.5px;height:26px;flex:none;background:color-mix(in srgb,var(--ink) 34%,transparent)}.rc_wn{display:inline-flex;align-items:center;gap:16px}#pc .rc_b{gap:20px;padding-right:32px}
+#pc[data-s=race]:not([data-th=band])>.x_bg::after{background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 42%,transparent) 62%),linear-gradient(0deg,var(--bg),transparent 50%)}
+#pc.big .rc_wy{font-size:22px}
+@media(min-width:1700px) and (min-height:940px){#pc .rc_dt{width:104px}#pc .rc_dt .x_n{font-size:54px}#pc .rc_dt i{font-size:18px}#pc .rc_wy{font-size:24px}}
+@media(max-width:1239px){#pc .rc_dt .x_n{font-size:40px}#pc .rc_b{gap:14px;padding-right:22px}.rc_wn{gap:12px}}
+@media(max-height:799px){#pc .rc_wy{font-size:17px;margin-bottom:0}.rc_h>div:first-child{padding-top:0}}
+@media(min-width:1400px){#pc .rc_l small.x_mu{font-size:calc(var(--x_t6)*1.06)}}
+.rc_s i{font-style:normal;white-space:nowrap}
+/* 칸이 좁은 폭(세 줄, 1160 아래 두 줄): 접수 날은 두 줄로, 이름과 곳은 끝까지 */
+@media(min-width:1700px) and (min-height:940px),(min-width:1000px) and (max-width:1160px){#pc .rc_l .rc_s i{display:block}#pc .rc_l .rc_s{text-align:right;line-height:1.35}#pc .rc_l small.x_mu{white-space:normal;text-wrap:balance;line-height:1.3}#pc .rc_l .x_li{gap:0 16px}#pc .rc_l b.x_1{-webkit-line-clamp:3}}
+@media(max-width:999px){#pc.big .rc_f{min-width:0;padding:0 10px 0 13px}#pc.big .x_tool .x_sg{margin-left:2px}#pc.big .x_tool .x_sg button{padding:0 10px}#pc.big .rc_b{gap:11px;padding-right:16px;font-size:19px}#pc.big .rc_b .x_cta{padding:0 22px}.big .rc_wn{gap:9px}}
+@media(min-width:1000px) and (max-height:799px){#pc.big .rc_wy{line-height:1.15;margin-bottom:5px}}
+/* 글자 크게, 낮은 창: 참가비까지 첫눈에 */
+@media(min-width:1000px) and (max-height:719px){#pc.big .r1_m{height:max(148px,calc(100vh - 474px))}#pc.big .r1_k{margin-top:10px}}

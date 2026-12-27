@@ -1,0 +1,150 @@
+/* 말씀 240 7절: 글자 강약(카). 휴대폰만. 카드 모양, 차례, 내용, 자리는 그대로이고 색, 굵기, 크기, 옅기로만 가름.
+ --m0 숫자처럼 또렷하지만 제목은 아닌 것, --m1 곁말(어디, 누가), --m2 더 뒤(언제 올렸는지, 단위), --hot 오늘과 내일, 두 자리 아래. 모두 테마의 색에서 나옴 */
+#app#app#app:not(.wide)[data-th]{--m1:var(--w7,var(--mut));--m0:color-mix(in srgb,var(--wi) 35%,var(--m1));--m2:color-mix(in srgb,var(--m1) 93%,transparent);--hot:var(--cta)}
+#app#app#app:not(.wide)[data-th=poster]{--m1:#bba8e4}
+/* 곁말의 색을 바꾸는 화면: 모임 전부, 대회 목록과 대회 하나, 옷차림, 10일, 이어서 하기, 끝낸 뒤. 나머지 화면은 전 그대로 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .k5.mo5:not(.fn7e),#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .sh:has(.mo5s,.cm7,.rg7l,.rg7w,.rg7g),#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rc5r,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .pan:has(.rcb),#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] #days10,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] #wearb,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .tx,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .qn25,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p9-fin{--e1:var(--m1);--e2:var(--m2)}
+/* 훈련의 말은 그 훈련의 색 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .kd7e{color:var(--ke)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .kd7l{color:var(--kl)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .kd7t{color:var(--kt)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .kd7f{color:var(--kf)}
+/* 정모 목록: 언제(기울인 큰 숫자) > 이름(흰색 하나) > 어디 > 거리와 페이스 > 자리 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .t>small{color:var(--m1)!important;font-weight:600}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .t>b{color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .m>small{color:var(--m1);font-weight:500}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .m>small .fr{color:var(--m2);font-weight:400}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .m>i em:not(.s){color:var(--m0);font:italic 700 19px/18px "Barlow Condensed","Noto Sans KR",sans-serif;letter-spacing:0}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .m>i em:not(.s) small{font:500 13px/18px "Noto Sans KR",sans-serif;color:var(--m2);margin-left:2px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .m>i em.s{color:var(--m1)!important;font-weight:600}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c.fl .m>i em.s{color:var(--m2)!important;font-weight:500}
+/* 정모 하나 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5h p>span:first-child{color:var(--m0);font-size:17px;font-weight:700}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .one:not(.mk) .pk5c .tu{color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .one:not(.mk) .pk5c>span{color:var(--m2)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .one:not(.mk) .pk5c .tu small{color:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5h:has(.nm) p{margin-bottom:-2px}
+/* 새 정모와 새 게시물: 정한 값만 흰색, 숫자 값은 기울인 숫자 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mk li .f1>small,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mk .mo5wk>span{color:var(--m2)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .po .hs button:not(.on){color:var(--m0)}
+/* 톡: 안 읽은 방(노란 때와 개수, 흰 이름) > 읽은 방(옅은 이름) */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7l:not(#t7f) .t7r:not(.un) .m>b{color:var(--m1);font-weight:600}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7r .m>b small{color:var(--m2);font-weight:500}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7r .m>small,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7r .r>small{color:var(--m2);font-weight:400}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7r.un .m>small{color:var(--m0);font-weight:600}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7s button:not(.on){color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] #t7f .t7r .r>b{color:var(--m0);font:italic 700 20px/22px "Barlow Condensed","Noto Sans KR",sans-serif}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] #t7f .t7r .r>b i{font:500 13px/22px "Noto Sans KR",sans-serif;color:var(--m2);opacity:1}
+/* 톡방: 다음 정모의 때 > 사람이 한 말 > 누가 > 언제 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5o .jm em.nk,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5o .r7no span,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5o .mo5q .f1{color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5o .mo5q em{color:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5e div>small{color:var(--m2);font-weight:400}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5e div>small b{color:var(--m1);font-weight:700}
+/* 피드: 그림 안의 기록 > 사람 > 글 > 어디 > 언제 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7u small{color:var(--m1);font-weight:500}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7u small .fr{color:var(--m2);font-weight:400}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7 .tx{color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .f7b.fd button:not(.on){color:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7 .mo5j button{color:var(--m1);font-weight:600}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7 .mo5z b{color:var(--m1);font-weight:700}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7 .mo5z span{color:var(--m2)}
+/* 댓글: 말이 먼저, 답글은 한 걸음 뒤 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .cm7 .c7 b{color:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .cm7 .c7r{color:var(--m2);font-weight:500}
+/* 첫눈에 안 갈리던 다른 화면. 대회: 이름 > 날짜 > 종목 > 지역 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rcb>b,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rcl u.r8k,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rcl u.r8k i{color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rcb>small{color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rcs.op:not(.sn){color:var(--m1)}
+/* 옷차림: 옷 이름 > 두께. 10일: 최고 기온 > 요일 > 날씨 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .lki small,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .tx>.row>.s14{color:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .tx .tp5>b{color:var(--m1);font-weight:500}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .tx .tp5>span{color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] #days10 .td>b{color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] #days10 .tc em{color:var(--m1)}
+/* 이어서 하기, 끝낸 뒤: 훈련 이름과 큰 숫자가 먼저 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .qns,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p9-fin .nn{color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .qnp{color:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .po .k5go:disabled{color:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .po :is(textarea,input)::placeholder{color:var(--m1);opacity:1}
+/* 2안: 색이 아니라 크기와 굵기로 한 번 더. 줄 높이를 못박아 카드의 높이와 자리는 그대로. 같은 급의 줄은 같은 모양 */
+/* 정모: 시각이 카드에서 가장 큼 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .t>b{font-size:27px;line-height:28.6px;letter-spacing:-.01em;white-space:nowrap;margin-block:-1px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .t>b .un{font:700 13px/1 "Noto Sans KR",sans-serif;letter-spacing:0;margin-left:1px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .t>b .un+.mi{margin-left:4px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .m>i em:not(.s){font-size:19px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .m>small{font-size:13px;line-height:19.6px;font-weight:500}
+/* 정모 하나: 어디인지는 또렷하게 */
+/* 톡 목록: 안 읽은 방은 이름과 말이 굵고 밝게, 읽은 방은 이름만 조금 굵게 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7l:not(#t7f) .t7r.un .m>b{font-size:19px;font-weight:900;line-height:22.5px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7l:not(#t7f) .t7r:not(.un) .m>b{font-size:17px;font-weight:600;line-height:22.5px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7r .m>b small{font-size:13px;font-weight:400;line-height:18px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7r.un .m>small{color:color-mix(in srgb,var(--wi) 80%,var(--m1));font-size:16px;font-weight:700;line-height:18px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7l:not(#t7f) .t7r:not(.un) .m>small{font-size:14px;line-height:18px}
+/* 톡방: 말이 가장 또렷, 이름과 때는 작게 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5e div>small,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5e div>small b{font-size:13px;line-height:19.6px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5e div>small b{font-weight:600}
+/* 피드: 이름 18, 글 16, 동네와 때 13 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7u b{font-size:18px;font-weight:900;line-height:21.25px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7u small{font-size:13px;font-weight:400;line-height:19.6px;color:var(--m2)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7 .tx{color:color-mix(in srgb,var(--wi) 48%,var(--m1));font-weight:500}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .f7b.fd button:not(.on){color:var(--m2);font-weight:500}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7 .mo5j button{color:var(--m0);font-weight:700}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7 .mo5j button:not(.on) svg{color:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7 .mo5z,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .p7 .mo5z :is(b,span){font-size:14px}
+/* 지난 날짜도 읽히게 */
+/* 댓글과 답글은 피드의 글과 같은 밝기 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .cm7 .c7 p{color:color-mix(in srgb,var(--wi) 48%,var(--m1))}
+/* 정모 하나: 제목 말(장소, 코스, 참가자)은 같은 모양으로 뒤로, 어디인지는 흰색으로 크게 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .one:not(.mk) .mo5v>h2,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .jm1k h2,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .jm1k .f1>b{color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .one .ac-pl .f1>b{font-size:23px;line-height:24px;color:var(--wi)}
+/* 작은 글자의 대비 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .pk5c>span,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7r .m>b small,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5o .jm em.nk,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5o .jm em.nk small{color:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mk .mo5wk .ot{opacity:1}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mk .mo5wk .ot small{color:color-mix(in srgb,var(--wi) 54%,transparent)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .m>i{column-gap:8px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .m>i em:not(.s) small{margin-left:1px;letter-spacing:-.02em}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5o .jm em.nk small{color:var(--m0)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rc5r .t7f .nn,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rc5r .r5v{color:var(--m0)}
+/* 7-2 한 색에는 한 뜻(말씀 246). 카드 안의 색은 훈련 이름에만. 오늘은 달력의 오늘처럼 흰 칸, 시각은 흰 큰 숫자, 적게 남은 자리는 흰 굵은 말 */
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .nd7{display:inline-block;background:var(--wi);color:var(--wo);border-radius:6px;padding:0 7px;font-weight:800;font-style:normal;letter-spacing:0}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .t .nd7{line-height:18px;margin-block:-1px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .t>b{color:var(--wi)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .t>b .un{color:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .m>i em.s{color:var(--m2)!important;font-weight:500}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c.lo .m>i em.s{color:var(--wi)!important;font-weight:800;font-size:13px;line-height:21px;letter-spacing:-.04em;word-spacing:-1px;white-space:nowrap}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c .m>i em.s.d3j{color:var(--wi)!important;font-weight:700}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5h:is(.d0,.d1) p>span:first-child,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5o .jm .f1>b{color:var(--wi)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5h p>span:first-child{font-weight:800}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5h p .nd7{font-size:14px;line-height:20px;margin-right:3px;vertical-align:2px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5o .jm .nd7{font:800 15px/22px "Noto Sans KR",sans-serif;margin-right:3px;vertical-align:2px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .one:not(.mk) .pk5c.lo>span:last-child{color:var(--wi);font-weight:800}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .kd7r{color:var(--race,#ff33eb)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .kd7h{color:var(--khil,#c2ff33)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .talk .t7r.un .r>small{color:var(--wi);font-weight:700}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .r7no b,#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5q>small.d3v{color:var(--wi)!important;font-size:13px;line-height:18px;font-weight:700;padding:1px 7px;border-radius:6px;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--wi) 75%,transparent)}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .j7c.lo .m>i{column-gap:6px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th][data-fs=big] .j7c.lo .m>i{column-gap:4px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th][data-fs=big] .j7c.lo .m>i em{letter-spacing:-.05em}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th][data-fs=big] .j7c.lo .m>i em.s{line-height:25.2px}
+#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5q>small.d3v{line-height:18px;margin-bottom:1.6px}
+/* 7-2 앱 전체(훈련 색은 뺌). 분홍은 누르는 큰 버튼에만, 노랑은 안 읽음에만, 초록은 완료에만. 고른 것, 켠 것, 최고, 찾은 글자는 흰색과 모양으로 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .s6 svg,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .sr9 svg{--ac:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .sw.on{background:var(--wi)!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .sw.on:after{background:var(--wo)!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rg7l li.on b,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rg7l li.on svg,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rg7s.on,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rg7s.on svg{color:var(--wi)!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .d3b i{color:var(--wi)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .g218 .w0{color:inherit}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] #pl .li>b{color:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] #pl .li>b .q7{color:var(--wi)!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5j button.on,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .mo5j button.on svg,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .c7h.on,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .r7at{color:var(--wi)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .vw7 .pk5c .h,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rcl .rcs.hot,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .r5d.my b,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .t5l small i,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .r5st.op{color:var(--wi)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .r5ht.on{color:var(--wi)!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] #plr .st25 u.on{background:var(--wi)!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .th5 .on .thm{box-shadow:0 0 0 3px var(--wi)!important}
+/* 안 읽음: 노랑은 템포런의 색이라, 고른 칸과 같은 흰 동그라미에 짙은 숫자. 네 테마 모두 그 테마의 고른 칸 색 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th]{--nb:var(--wi)!important;--onnb:var(--wo)!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .t7r .r em{background:var(--nb)!important;color:var(--onnb)!important}
+/* 네온: 연두는 큰 버튼의 색. 버튼이 함께 있는 화면의 큰 숫자는 글자색 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th=neon] .r5hh>h1,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th=neon] #plr .n.pop,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th=neon] .mk .gh5m>b,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th=neon] .mk .gh5m>b *,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th=neon] .d3c .row>.n,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th=neon] #view:has(.d3b) .row>span.n{color:var(--wi)!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] i.on svg{--ac:var(--m1)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rg7s:not(.on),#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rg7s:not(.on) svg{color:var(--m1)!important}

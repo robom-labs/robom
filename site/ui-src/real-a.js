@@ -139,7 +139,7 @@ Object.setPrototypeOf(A, new Proxy({}, { get: (_, k) => (typeof k === "string" ?
 const UID = window.__UI.data;
 
 /** 틀은 너비로. 휴대폰은 눕혀도 휴대폰 틀, 접는 휴대폰을 펴면(짧은 변 600 이상) 넓은 틀. */
-const wideOn = () => innerWidth >= 768 && !(window.KIND === "phone" && Math.min(screen.width, screen.height) < 600);
+const wideOn = () => !window.__UI.pc && innerWidth >= 768 && !(window.KIND === "phone" && Math.min(screen.width, screen.height) < 600);
 const wOn = () => !!window.WIDE?.on;
 
 // ── 시작 · 주소(#today · train · race · course · meet · me) ──
@@ -240,12 +240,14 @@ Object.assign(REAL, {
   history.pushState = (_, t, u) => push({ r: 1 }, t, u);
   const mark = (f) => (x) => {
     f(x);
+    if (window.__UI.pc) return; // PC 새 화면은 주소를 제가 적는다
     const h = "#" + REAL.hash();
     if (location.hash !== h || !history.state) try { rep({ r: 1 }, "", h); } catch { /* 주소만 그대로 */ }
   };
   paint = mark(paint);
   REAL.wide(() => { paint = mark(paint); }); // 넓은 틀은 안쪽 paint 를 부르지 않는다
   addEventListener("popstate", (e) => {
+    if (window.__UI.pc) return;
     if (e.state) return back();
     // 이 자리에도 표시를 남긴다. 안 남기면 뒤로 올 때마다 같은 화면을 다시 열어 갇힌다.
     rep({ r: 1 }, "");
@@ -304,6 +306,7 @@ function wput() {
   }
   if (W.filter((x) => x.h >= SK.n0).length < 20 || !W.some((x) => x.h === SK.n0) || W.at(-1).h < 47) W.length = 0;
   W.forEach(airput);
+  REAL.wup?.();
 }
 /** 동네를 고르기 전에 보여 주는 곳. */
 const SEOUL = { key: "서울 중구", sido: "서울", city: "중구", region: { lat: 37.564, lng: 126.998 }, at: [37.564, 126.998] };
@@ -448,7 +451,7 @@ const sdof = (s, c) => (s === "전남광주" ? (/^(동구|서구|남구|북구|�
 /** 대회 이름의 곧은 따옴표는 굽은 것으로(화면 글 안에서 안 끊기고, 계획에 저장해도 같은 이름). */
 REAL.qt = (n) => String(n).replace(/"([^"]*)"/g, "“$1”").replace(/"/g, "");
 /** 다른 묶음(real-b-meet.js)도 쓰는 날씨. */
-Object.assign(REAL, { wx: WX, midk, hk, wi });
+Object.assign(REAL, { wx: WX, midk, hk, wi, wload });
 REAL.rgn = () => S.rgn || PLC.rg || "서울";
 
 const PQ = { L: [], n: 0 };
