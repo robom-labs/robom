@@ -273,13 +273,12 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const sunday = weekSunday(today);
   const weeks = useMemo(() => [0, 1].map((by) => weekOf(addDaysIso(sunday, (weekOffset + by) * 7), cellInput)), [cellInput, sunday, weekOffset]);
   const strip = useMemo(() => weekOf(sunday, cellInput).cells, [cellInput, sunday]);
-  // 못 한 훈련: 폰 「이번 주」(월요일부터) 바로 앞 7일 중 러닝을 못 한 날. 옮길 곳 = 오늘부터 빈 날 차례대로.
+  // 못 한 훈련: 폰 「이번 주」(일요일부터) 바로 앞 7일 중 러닝을 못 한 날. 옮길 곳 = 오늘부터 빈 날 차례대로.
   const missed = useMemo(() => {
-    const start = sundayIndex(today) === 0 ? today : addDaysIso(sunday, 1);
-    const from = addDaysIso(start, -7);
+    const from = addDaysIso(sunday, -7);
     const cells = [-7, 0, 7].flatMap((by) => weekOf(addDaysIso(sunday, by), cellInput).cells);
     const free = cells.filter((cell) => cell.date >= today && cell.canEdit && cell.empty).map((cell) => cell.date);
-    return cells.filter((cell) => cell.date >= from && cell.date < start && cell.state === "missed" && cell.run).map((cell, at) => {
+    return cells.filter((cell) => cell.date >= from && cell.date < sunday && cell.state === "missed" && cell.run).map((cell, at) => {
       const to = free[at] ?? null;
       return { date: cell.date, item: cell.run!.item, to, toName: to ? `${SUNDAY_FIRST[sundayIndex(to)]}요일` : "" };
     });
