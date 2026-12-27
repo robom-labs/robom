@@ -577,19 +577,23 @@
       "id": "korea-50k-dongducheon",
       "name": "KOREA 50K 동두천",
       "year": 2027,
-      "date": null,
+      "date": "2027-04-24",
       "start_time": null,
       "sido": "경기",
       "city": "동두천시",
-      "venue": null,
+      "venue": "동두천 보산역 한미우호의광장",
       "type": "트레일",
-      "distances": null,
+      "distances": [
+        "트레일50K",
+        "트레일20K",
+        "트레일10K"
+      ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2026-12-17T16:00:00+09:00",
+        "close": "2026-12-20T23:59:00+09:00"
       },
       "fee": null,
-      "capacity": null,
+      "capacity": 3000,
       "organizer": "JSCENO ltd.",
       "official_url": "https://www.korea50k.com/",
       "registration_url": null,
@@ -608,13 +612,29 @@
           "fields": [
             "prev_edition"
           ]
+        },
+        {
+          "url": "https://www.korea50k.com/ddcnotice/?bmode=view&idx=177002377&t=board",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "capacity",
+            "registration"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "2027 동두천(DDC) 메뉴가 생겼지만 안내 페이지는 '준비중' 그림뿐(2026-12-10). 2027 날짜·종목 미발표. 2026 대회는 4/25(토, 공식 공지)",
+      "status": "확정",
+      "verify": "12/27: 추첨 접수가 12/20에 끝남(대기자 결제 12/28부터). 정원은 DDC50 1,300·DDC20 1,100·DDC20 U23 100·DDC10 500",
       "prev_edition": {
         "date": "2026-04-25",
         "url": "https://www.korea50k.com/ddcnotice/?bmode=view&idx=170987199&t=board"
+      },
+      "course_notes": {
+        "트레일50K": "주최 측 트레일50K 코스 지도 발표 전, 출발·도착은 동두천 보산역 한미우호의광장",
+        "트레일20K": "주최 측 트레일20K 코스 지도 발표 전, 출발·도착은 동두천 보산역 한미우호의광장",
+        "트레일10K": "주최 측 트레일10K 코스 지도 발표 전, 출발·도착은 동두천 보산역 한미우호의광장"
       }
     },
     {

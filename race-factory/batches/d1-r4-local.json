@@ -5,30 +5,40 @@
       "id": "cwnu-cherry-blossom-marathon",
       "name": "국립창원대 벚꽃마라톤",
       "year": 2027,
-      "date": null,
+      "date": "2027-04-04",
       "start_time": null,
       "sido": "경남",
       "city": "창원시",
       "venue": "국립창원대 대운동장",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "10K",
+        "5K"
+      ],
       "registration": {
         "open": null,
         "close": null
       },
-      "fee": null,
-      "capacity": null,
+      "fee": {
+        "10K": 40000,
+        "5K": 30000
+      },
+      "capacity": 4000,
       "organizer": "국립창원대학교·MBC경남",
       "official_url": "https://run.cwnu.ac.kr/site/cwnurun",
       "registration_url": null,
       "sources": [
         {
           "url": "https://run.cwnu.ac.kr/site/cwnurun",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "organizer",
             "venue",
-            "city"
+            "city",
+            "date",
+            "distances",
+            "fee",
+            "capacity"
           ]
         },
         {
@@ -39,11 +49,15 @@
           ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트에 '국립창원대와 MBC경남이 함께하는 제3회 벚꽃마라톤대회' 안내: 대회일시 '공개 예정', 장소 국립창원대학교 일원(대운동장), 참가종목 5km 건강달리기·10km 마라톤, 모집 5km 1,500명·10km 2,500명(날짜 미발표라 종목·인원은 비워 둠). 주최 국립창원대학교·MBC경남, 주관 국립창원대 스포츠진흥원·MBC경남. 지난 대회: 대학 뉴스(등록 2026. 4. 7) '지난 5일 … 제2회 벚꽃 마라톤대회', 4,700여 명 참가 → 2026-04-05",
+      "status": "확정",
+      "verify": "12/27: 접수 기간은 공개 예정. 집결 07:00만 적혀 있고 출발 시각 없음. 5K는 기록을 재지 않음",
       "prev_edition": {
         "date": "2026-04-05",
         "url": "https://www.changwon.ac.kr/portal/na/ntt/selectNttInfo.do?nttSn=1408433&mi=13606"
+      },
+      "course_notes": {
+        "10K": "주최 측 10K 코스 지도 발표 전, 출발·도착은 국립창원대 대운동장",
+        "5K": "주최 측 5K 코스 지도 발표 전, 출발·도착은 국립창원대 대운동장"
       }
     },
     {

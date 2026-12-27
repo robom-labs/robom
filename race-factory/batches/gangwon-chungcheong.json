@@ -180,22 +180,21 @@
       "id": "gangneung-okgye-heonhwaro-11k",
       "name": "강릉 옥계헌화로11k RUN",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-04-24",
+      "start_time": "08:30",
       "sido": "강원",
       "city": "강릉시",
-      "venue": null,
+      "venue": "강릉시 옥계면 금진솔밭길 104-29",
       "type": "로드",
       "distances": [
-        "11K",
-        "5K"
+        "11K"
       ],
       "registration": {
-        "open": null,
+        "open": "2027-01-11T10:00:00+09:00",
         "close": null
       },
       "fee": null,
-      "capacity": null,
+      "capacity": 3000,
       "organizer": "강원도민일보, (사)옥계면번영회 (주관 강원도민일보)",
       "official_url": "https://www.xn--11k-9o7l940cuub9v9gd5a.com/",
       "registration_url": "https://강릉헌화로11k.com/page/online.php",
@@ -210,9 +209,15 @@
         },
         {
           "url": "https://www.xn--11k-9o7l940cuub9v9gd5a.com/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
-            "organizer"
+            "organizer",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "capacity",
+            "registration.open"
           ]
         },
         {
@@ -223,11 +228,14 @@
           ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트는 2026 요강만 게시. 정보 사이트에 2027-04-24 개최·1/11~2/15 접수 글이 있으나 공식 확인 안 됨. 11K 커플런(2인) 부문 있었음. 12/10 재확인: 공지사항 최신 글도 2026년 것뿐",
+      "status": "확정",
+      "verify": "12/27: 첫 화면 큰 그림에서 읽음. 11km와 11km 커플런(2인)만 있고 5K는 없음. 선착순이라 마감일 없음",
       "prev_edition": {
         "date": "2026-06-13",
         "url": "https://xn--11k-9o7l940cuub9v9gd5a.com/page/vision.php"
+      },
+      "course_notes": {
+        "11K": "주최 측 11K 코스 지도 발표 전, 출발·도착은 강릉 옥계면 금진솔밭길"
       }
     },
     {

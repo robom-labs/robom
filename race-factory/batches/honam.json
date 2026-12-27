@@ -630,21 +630,31 @@
       "id": "jeongeup-donghak-marathon",
       "name": "정읍동학마라톤대회",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-02-28",
+      "start_time": "08:30",
       "sido": "전북",
       "city": "정읍시",
-      "venue": null,
+      "venue": "정읍체육트레이닝센터",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "풀",
+        "30K",
+        "10K",
+        "5K"
+      ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2026-11-17T00:00:00+09:00",
+        "close": "2027-01-20T23:59:00+09:00"
       },
-      "fee": null,
+      "fee": {
+        "풀": 50000,
+        "30K": 50000,
+        "10K": 45000,
+        "5K": 35000
+      },
       "capacity": null,
       "organizer": null,
-      "official_url": "http://www.jdmarathon.com/",
+      "official_url": "http://jp.myrunup.kr/",
       "registration_url": null,
       "sources": [
         {
@@ -653,13 +663,31 @@
           "fields": [
             "prev_edition"
           ]
+        },
+        {
+          "url": "http://jp.myrunup.kr/",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "registration"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 홈페이지는 아직 2026 대회(제132주년, 3월 22일, 정읍체육트레이닝센터, 풀·하프·10K·5K) 안내만 있음. 2027 날짜 미발표. 2026-12-10: jdmarathon.com 도메인 조회 실패(NXDOMAIN), 새 공식 페이지 못 찾음 - 사실 변경 없음.",
+      "status": "확정",
+      "verify": "제133주년 대회의 새 공식 홈페이지(12/27). 접수 2026.11.17~2027.1.20 24:00(여는 시각 미표기)",
       "prev_edition": {
         "date": "2026-03-22",
         "url": "http://www.jdmarathon.com/"
+      },
+      "course_notes": {
+        "풀": "주최 측 풀 코스 지도 발표 전, 출발·도착은 정읍체육트레이닝센터",
+        "30K": "주최 측 30K 코스 지도 발표 전, 출발·도착은 정읍체육트레이닝센터",
+        "10K": "주최 측 10K 코스 지도 발표 전, 출발·도착은 정읍체육트레이닝센터",
+        "5K": "주최 측 5K 코스 지도 발표 전, 출발·도착은 정읍체육트레이닝센터"
       }
     },
     {

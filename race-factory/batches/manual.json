@@ -2150,21 +2150,27 @@
       "id": "yeongam-cherry-blossom-marathon",
       "name": "왕인의 봄 영암벚꽃마라톤대회",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-04-03",
+      "start_time": "09:00",
       "sido": "전남",
       "city": "영암군",
-      "venue": null,
+      "venue": "왕인박사유적지 일원",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "10K",
+        "5K"
+      ],
       "registration": {
-        "open": null,
+        "open": "2026-12-28T09:00:00+09:00",
         "close": null
       },
-      "fee": null,
-      "capacity": null,
+      "fee": {
+        "10K": 50000,
+        "5K": 30000
+      },
+      "capacity": 4000,
       "organizer": null,
-      "official_url": "http://yeongammrathon.kr/home/main.ubs",
+      "official_url": "https://yeongamrun.kr/",
       "registration_url": "http://yeongammrathon.kr/home/entry/participate/agree.ubs",
       "sources": [
         {
@@ -2173,13 +2179,30 @@
           "fields": [
             "prev_edition"
           ]
+        },
+        {
+          "url": "https://yeongamrun.kr/application-guide",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "registration",
+            "capacity"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트는 2026 대회(4/4)만 안내, 2027 날짜 없음(2026-12-10 확인)",
+      "status": "확정",
+      "verify": "새 공식 홈페이지(12/27). 입금 선착순이라 마감일 없음(2/19 17시는 변경·취소·환불 기한)",
       "prev_edition": {
         "date": "2026-04-04",
         "url": "http://yeongammrathon.kr/home/main.ubs"
+      },
+      "course_notes": {
+        "10K": "주최 측 10K 코스 지도 발표 전, 출발·도착은 왕인박사유적지 일원",
+        "5K": "주최 측 5K 코스 지도 발표 전, 출발·도착은 왕인박사유적지 일원"
       }
     },
     {

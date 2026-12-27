@@ -128,7 +128,7 @@
       "id": "gyeongju-cherry-blossom-marathon",
       "name": "경주벚꽃마라톤대회",
       "year": 2027,
-      "date": null,
+      "date": "2027-04-03",
       "start_time": null,
       "sido": "경북",
       "city": "경주시",
@@ -147,14 +147,15 @@
       "sources": [
         {
           "url": "https://www.cherrymarathon.co.kr",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
-            "official_url"
+            "official_url",
+            "date"
           ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트(2026-12-10 확인)는 제33회(2026-04-04, 하프·10K·5K, 주최 경주시·주관 경주시체육회)만 게시. 제34회(2027) 일정·접수 미발표",
+      "status": "확정",
+      "verify": "12/27: 첫 화면에 제34회 2027-04-03(토), 접수는 2027년 1월 첫째 주 예정(날은 안 적힘)",
       "prev_edition": {
         "date": "2026-04-04",
         "url": "https://www.cherrymarathon.co.kr"
@@ -714,21 +715,31 @@
       "id": "gumi-park-chunghee-marathon",
       "name": "구미 박정희 마라톤대회",
       "year": 2027,
-      "date": null,
+      "date": "2027-03-07",
       "start_time": null,
       "sido": "경북",
       "city": "구미시",
-      "venue": null,
+      "venue": "구미시민운동장",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "풀",
+        "하프",
+        "10K",
+        "5K"
+      ],
       "registration": {
-        "open": null,
+        "open": "2026-12-23T10:00:00+09:00",
         "close": null
       },
-      "fee": null,
-      "capacity": null,
+      "fee": {
+        "풀": 70000,
+        "하프": 50000,
+        "10K": 40000,
+        "5K": 30000
+      },
+      "capacity": 15000,
       "organizer": null,
-      "official_url": "https://www.gumi.go.kr/portal/board/post/view.do?mid=0504020000&idx=829062&bcIdx=211",
+      "official_url": "https://gumipchmarathon.kr/",
       "registration_url": null,
       "sources": [
         {
@@ -737,13 +748,46 @@
           "fields": [
             "official_url"
           ]
+        },
+        {
+          "url": "http://www.gumi.go.kr/portal/board/post/view.do?mid=0401020000&idx=845879&bcIdx=1",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "fee",
+            "registration.open"
+          ]
+        },
+        {
+          "url": "https://gumisports.or.kr/wizboard.php?BID=notice01&GID=root&UID=40&mode=view",
+          "checked": "2026-12-27",
+          "fields": [
+            "capacity"
+          ]
+        },
+        {
+          "url": "https://gumipchmarathon.kr/",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "venue",
+            "distances"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "구미시 보도자료(2025-11-20)는 2026 대회(2026-03-01) 접수 안내뿐. 안내된 대회 사이트 gumimarathon.com은 2026-12-10에도 도메인 응답 없음. 2027 일정 공식 확인 못 함",
+      "status": "확정",
+      "verify": "12/27: 입금 선착순이라 마감일 없음(1/15는 취소·환불 기한), 종목별 마감 여부는 못 봄. 종목별 출발 시각 미표기. 정원은 풀 1,500·하프 3,500·10K 5,000·5K 5,000",
       "prev_edition": {
         "date": "2026-03-01",
         "url": "https://www.gumi.go.kr/portal/board/post/view.do?mid=0504020000&idx=829062&bcIdx=211"
+      },
+      "course_notes": {
+        "풀": "주최 측 풀 코스 지도 발표 전, 출발·도착은 구미시민운동장",
+        "하프": "주최 측 하프 코스 지도 발표 전, 출발·도착은 구미시민운동장",
+        "10K": "주최 측 10K 코스 지도 발표 전, 출발·도착은 구미시민운동장",
+        "5K": "주최 측 5K 코스 지도 발표 전, 출발·도착은 구미시민운동장"
       }
     }
   ],

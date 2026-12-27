@@ -222,7 +222,7 @@
       "id": "jeongnamjin-jangheung-marathon",
       "name": "정남진 장흥 전국마라톤대회",
       "year": 2027,
-      "date": null,
+      "date": "2027-03-28",
       "start_time": null,
       "sido": "전남",
       "city": "장흥군",
@@ -246,10 +246,17 @@
             "organizer",
             "prev_edition"
           ]
+        },
+        {
+          "url": "http://www.jeongnamjin.net/",
+          "checked": "2026-12-27",
+          "fields": [
+            "date"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트는 제20회(2026-03-29 일 10:00 출발, 장흥 탐진강변·장흥댐 일원, 하프·10K·5K) 요강만 있음. 2027(제21회) 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "status": "확정",
+      "verify": "12/27: 첫 화면 공지 제목(12/14)에 2027년 3월 28일(일). 요강은 아직 못 봄",
       "prev_edition": {
         "date": "2026-03-29",
         "url": "http://www.jeongnamjin.net/run/9000.asp?T=1"
