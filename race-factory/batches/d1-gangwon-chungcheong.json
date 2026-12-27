@@ -1112,6 +1112,162 @@
         "date": "2026-11-29",
         "url": "https://runwithus.co.kr/"
       }
+    },
+    {
+      "id": "asan-sinjeongho-trail-run",
+      "name": "2027 아산신정호 트레일런",
+      "year": 2027,
+      "date": "2027-04-17",
+      "start_time": "10:00",
+      "sido": "충남",
+      "city": "아산시",
+      "venue": "신정호 국민관광지 충무공 동상 앞",
+      "type": "트레일",
+      "distances": [
+        "트레일100K",
+        "트레일45K",
+        "트레일25K"
+      ],
+      "registration": {
+        "open": "2026-12-21T13:00:00+09:00",
+        "close": null
+      },
+      "fee": {
+        "트레일100K": 120000,
+        "트레일45K": 100000,
+        "트레일25K": 80000
+      },
+      "capacity": 700,
+      "organizer": "(사)대한울트라마라톤연맹 충남지맹",
+      "official_url": "https://astrail.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://astrail.kr/",
+          "checked": "2026-12-27",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "organizer",
+            "fee",
+            "capacity",
+            "registration.open"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "4/17~18. 100K 10:00 신정호, 45K 10:00 넓티고개, 25K 11:00 각흘고개 출발. 종목별 선착순(200·250·250명)이라 마감일 없음",
+      "prev_edition": null,
+      "course_notes": {
+        "트레일100K": "주최 측 100K 코스 지도는 따로 확인 전, 출발·도착은 신정호 국민관광지 충무공 동상 앞으로 안내",
+        "트레일45K": "주최 측 45K 코스 지도는 따로 확인 전, 출발·도착은 신정호 국민관광지 충무공 동상 앞으로 안내",
+        "트레일25K": "주최 측 25K 코스 지도는 따로 확인 전, 출발·도착은 신정호 국민관광지 충무공 동상 앞으로 안내"
+      }
+    },
+    {
+      "id": "seocheon-marathon",
+      "name": "2027 서천 마라톤대회",
+      "year": 2027,
+      "date": "2027-04-24",
+      "start_time": "08:30",
+      "sido": "충남",
+      "city": "서천군",
+      "venue": "서천종합운동장",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K",
+        "3K"
+      ],
+      "registration": {
+        "open": "2026-12-22T10:00:00+09:00",
+        "close": "2027-02-28T16:00:00+09:00"
+      },
+      "fee": {
+        "하프": 50000,
+        "10K": 45000,
+        "5K": 35000,
+        "3K": 30000
+      },
+      "capacity": 4000,
+      "organizer": "사무국 (사)한국마라톤연맹",
+      "official_url": "https://scrun.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://scrun.co.kr/",
+          "checked": "2026-12-27",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "organizer",
+            "fee",
+            "registration",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "하프 08:30, 10K 08:40, 5K 08:50, 3K 가족런 08:55(1인 요금). 선착순. 서천한산모시마라톤과는 다른 대회",
+      "prev_edition": null,
+      "course_notes": {
+        "하프": "주최 측 하프 코스 지도는 따로 확인 전, 출발·도착은 서천종합운동장으로 안내",
+        "10K": "주최 측 10K 코스 지도는 따로 확인 전, 출발·도착은 서천종합운동장으로 안내",
+        "5K": "주최 측 5K 코스 지도는 따로 확인 전, 출발·도착은 서천종합운동장으로 안내",
+        "3K": "주최 측 3K 코스 지도는 따로 확인 전, 출발·도착은 서천종합운동장으로 안내"
+      }
+    },
+    {
+      "id": "asan-leebongju-hope-sharing-marathon",
+      "name": "2027 아산 이봉주 희망나눔 마라톤",
+      "year": 2027,
+      "date": "2027-05-16",
+      "start_time": null,
+      "sido": "충남",
+      "city": "아산시",
+      "venue": "선문대학교 아산캠퍼스",
+      "type": "로드",
+      "distances": [
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": {
+        "10K": 45000,
+        "5K": 45000
+      },
+      "capacity": 5000,
+      "organizer": "주최 선문대학교, 주관 이봉주 장학회 등",
+      "official_url": "https://sunmoonrun2027.imweb.me/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://sunmoonrun2027.imweb.me/",
+          "checked": "2026-12-27",
+          "fields": [
+            "name",
+            "date",
+            "venue",
+            "distances",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "종목은 예정으로 적힘. 접수 일정 추후 공지(위쪽의 접수중 글과 달리 신청은 준비 중). 출발 시각 추후 안내. 3/21 아산희망나눔과 다른 대회",
+      "prev_edition": null
     }
   ],
   "blocked": [
