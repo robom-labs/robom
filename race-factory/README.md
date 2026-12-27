@@ -23,7 +23,7 @@ robom.kr 대회 목록(`site/data/races.json`)의 **원재료**를 만드는 곳
 |---|---|---|
 | 사이트 다시 굽기 `.github/workflows/deploy-site-pages.yml` | 3시간마다 | 굽는 날을 '오늘'로 써요. 대회 날이 지나면 자료를 안 고쳐도 "끝남 · 다음 대회 날짜 발표 전"으로 바뀌고 다가오는 목록에서 빠져요. |
 | 공식 페이지 지킴이 `.github/workflows/race-watch.yml` (`factory/watch.mjs`) | 매일 06:40 | 공식 페이지를 규칙(해시·정규식)으로만 보고 바뀐 것·새 날짜 후보·죽은 페이지·끝난 대회를 이슈 **"대회 공식 페이지 변화"** 하나에 모아요. 대회 자료는 **절대** 고치지 않아요. |
-| 자료 정리(클라우드 AI) `ROUTINE.md` | 정해 둔 때 | 이슈와 `stale.py`의 대회를 공식 페이지에서 직접 확인해 `batches`를 고치고, 합치기·검사·사이트 파일 만들기·시험을 돌린 뒤 라벨 `data-auto` PR을 열어요. |
+| 자료 정리(클라우드 AI) `ROUTINE.md` | 매일 | 이슈와 `due.py`의 대회를 공식 페이지에서 직접 확인해 `batches`를 고치고, 합치기·검사·사이트 파일 만들기·시험을 돌린 뒤 라벨 `data-auto` PR을 열어요. |
 | 자동 합치기 `.github/workflows/data-auto-merge.yml` | PR 검사가 끝날 때 | 라벨 `data-auto` PR이 대회 자료 파일만 바꿨고 필수 검사 4개가 모두 통과하면 합치고 사이트를 다시 구워요. |
 
 ## 안에 든 것
@@ -131,6 +131,6 @@ python3 -I -c "f='factory/validate.py';exec(compile(open(f,encoding='utf-8').rea
 
 ## 다음에 할 일
 
-1. 2주마다 `stale.py`로 미정 대회를 다시 확인해요(봄에 가을 대회 날짜가 많이 나와요). 이제 `ROUTINE.md`(클라우드 AI)가 이 일을 해요.
+1. `due.py`가 오늘 볼 대회를 급한 차례로 뽑아요. 접수나 대회가 7일 안이면 매일, 30일 안이면 3일마다, 먼 대회는 주마다예요. `stale.py`는 오래 못 본 대회를 손으로 볼 때 써요(봄에 가을 대회 날짜가 많이 나와요). 이제 `ROUTINE.md`(클라우드 AI)가 이 일을 해요.
 2. 검색 횟수가 바닥나서 못 찾은 지역 대회(특히 울산·대구·광주·세종)를 더 찾아요.
 3. 사이트 연결은 끝났어요: `site/scripts/build-races.mjs` 가 `races-2027.json` 을 읽어요(`races-proto.js` 는 옛 시험판용이라 이제 안 써요).

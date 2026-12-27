@@ -77,3 +77,13 @@ jobs:
               gh issue comment "${number}" --body "오늘 자동 점검에서 새로 확인할 대회 ${fresh}개가 생겼어요. 본문 목록을 봐 주세요."
             fi
           fi
+      - name: 자료 정리가 멈췄는지 보기(3일 넘게 아무 대회도 확인 안 됐으면 알리고 빨강)
+        run: |
+          set -euo pipefail
+          if note=$(python3 -I race-factory/factory/due.py --health); then echo "$note"; exit 0; fi
+          number=$(gh issue list --label race-watch --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "${number}" ]; then
+            gh issue comment "${number}" --body "대회 자료 정리가 멈춘 것 같아요. ${note}. 정리 예약(race-factory/ROUTINE.md)이 돌았는지 봐 주세요."
+          fi
+          echo "::error::대회 자료 정리가 멈춤: ${note}"
+          exit 1

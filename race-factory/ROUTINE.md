@@ -36,7 +36,7 @@ Work in the repo root. Read these first, in order:
 ```bash
 git fetch origin race-watch-state
 git show origin/race-watch-state:race-factory/reports/watch.json > /tmp/watch.json   # may not exist on day 1
-python3 -I race-factory/factory/stale.py --days 14 --json > /tmp/stale.json
+python3 -I race-factory/factory/due.py --json > /tmp/due.json   # today's list, most urgent first
 ```
 
 Also read the open GitHub issue titled **"대회 공식 페이지 변화"** (label `race-watch`), if you can.
@@ -50,9 +50,13 @@ The issue and `watch.json` hold the same list. The kinds:
 | `changed` | page text changed | open the page; update any fields that changed |
 | `dead` | page gone (404/410 or failing 3 days) | find the new official page; else note in `verify` |
 
-Then add the `stale.py` list (races not checked for 14+ days, 미정 first).
-Do at most **30 races per run**, in this order: `new_date`, `date_mismatch`, `ended`, `dead`,
-`changed`, then stale 미정, then other stale. The rest waits for the next run.
+Then add the `due.py` list. It asks for races with a registration or race day within 7 days every day,
+within 30 days every 3 days, other dated races every week, and 미정 races every 3 weeks (45 days when far off).
+Do at most **45 races per run**, in this order: `due.py` rows with `every_days` 3 or less, then `new_date`,
+`date_mismatch`, `ended`, `dead`, `changed`, then the rest of `due.py`. The rest waits for the next run.
+
+If `watch.json` is missing or its `today` is more than 2 days old, the daily watcher has stopped:
+say so in the watch issue as a comment and go on with `due.py` alone.
 
 ### 2. Check each race on its official page
 
@@ -135,6 +139,8 @@ Both must pass. Do not edit tests.
 - Add the label **`data-auto`**. The `Data auto-merge` workflow merges it once the required checks
   pass and the site redeploys. If you changed anything outside the allowed files, it will not merge.
 - Comment on the "대회 공식 페이지 변화" issue with a one-line summary and the PR link.
+- **Never end a run silently.** If you could not open the PR (no push right, a failed check, no network),
+  comment on that issue with what stopped you. After 3 quiet days `race-watch.yml` raises an alarm.
 - If nothing needed changing except `checked` dates, still open the PR (it clears the watch list).
 
 ### Allowed files (auto-merge)
