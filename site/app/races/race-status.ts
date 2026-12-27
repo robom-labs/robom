@@ -64,6 +64,8 @@ export function closeText(iso: string) {
 /** 접수·마감일 칸의 두 번째 줄. 모르면 "". */
 export function regLine(race: Pick<RaceRow, "regOpen" | "regClose">, badge: Badge) {
   if (badge.key === "ended") return "대회 끝";
+  // 아직 안 열린 접수는 언제 열리는지가 먼저다("접수 예정 · 마감 2.28"로 보이던 것).
+  if (badge.key === "soon" && race.regOpen) return `${closeText(race.regOpen)} 시작`;
   if (race.regClose) return badge.key === "closed" ? `${closeText(race.regClose)} 마감됨` : `마감 ${closeText(race.regClose)}`;
   // 모르는 것은 글로 적지 않는다(목록 줄마다 "마감일 미공개"가 되풀이되던 것, v2 5 대회 B-10) — 화면이 아이콘 하나를 둔다.
   if (race.regOpen) return `${closeText(race.regOpen)} 시작`;
