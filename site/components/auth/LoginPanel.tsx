@@ -141,7 +141,7 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
         </Notice>
       )}
       {error === "other-browser" && <Notice tone="error" title="처음 연 브라우저에서 다시 시도">다른 앱·브라우저로 넘어가면 이어 가기 불가</Notice>}
-      {error === "full" && <Notice tone="error" title="저장 공간이 부족해요">기록은 그대로 있어요. 휴대폰의 저장 공간을 비우거나 다른 브라우저로 로그인하세요.</Notice>}
+      {error === "full" && <Notice tone="error" title="저장 공간이 부족해요">기록은 그대로 있어요. 다른 브라우저로 로그인하세요.</Notice>}
       {error === "storage" && <Notice tone="error" title="이 브라우저는 로그인 저장 불가">비공개 창 · 사이트 저장 꺼짐 · 보통 창에서 열기</Notice>}
       {error === "deleted" && <Notice tone="error" title="탈퇴 요청한 계정">보통 15분 안 삭제 · 되살리기 없음 · <a href={mailto("로봄 계정 탈퇴 문의")}>문의하기</a></Notice>}
 

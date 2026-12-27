@@ -57,6 +57,22 @@ const LATE = {
   open() {
     LATE.on = 1;
     for (const o of [R, A]) Object.setPrototypeOf(o, Object.prototype);
+    // 나중 묶음은 두 토막이다. 앞 토막만 돈 틈에 누른 것은 저장한 계획을 읽기 전의 화면에 가서 사라진다: 모아 두었다가 다 돈 뒤에 한다.
+    addEventListener("click", LATE.hold, true);
+  },
+  hold(e) {
+    const b = e.target.closest?.("[data-a]");
+    if (!b) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    const [f, ...x] = b.dataset.a.split("|");
+    LATE.run(() => A[f]?.(...x, b, e));
+  },
+  /** 다 돌았다(저장한 계획까지 읽음). */
+  fin: 0,
+  end() {
+    LATE.fin = 1;
+    removeEventListener("click", LATE.hold, true);
   },
   /** 단추: 받은 뒤에 f. 오래 걸리면 말하고, 못 받으면 「다시」. */
   run(f) {
@@ -155,6 +171,7 @@ Object.assign(REAL, {
   },
   /** 나중 묶음의 끝줄. 화면이 이미 떠 있으면 자료를 잇고 기다리던 화면을 연다. */
   late() {
+    LATE.end();
     if (!REAL.up) return;
     REAL.data();
     if (REAL.want && tab === "find") { FT.t = REAL.want; FT.sel = null; }

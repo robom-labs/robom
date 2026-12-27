@@ -43,7 +43,9 @@ async function visit(width, height, hash, mode, run, region = "서울 마포구"
   if (region) await context.addInitScript((name) => localStorage.setItem("robom:region:v1", name), region);
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => { if (message.type() === "error" && !/Failed to load resource|ERR_/.test(message.text())) errors.push(message.text()); });
+  // 사파리(webkit)는 화면을 새로 열 때 끊긴 받기를 이렇게 적는다. 우리 주소끼리는 출처 막기가 없으므로 끊긴 것뿐이다. 다른 주소의 것은 그대로 오류로 센다.
+  const cut = (line) => line.endsWith("due to access control checks.") && line.includes(`/${new URL(baseUrl).host}/`);
+  page.on("console", (message) => { if (message.type() === "error" && !/Failed to load resource|ERR_/.test(message.text()) && !cut(message.text())) errors.push(message.text()); });
   const open = async () => { gate.mode = ""; for (const route of gate.held.splice(0)) await route.continue(); };
   const text = () => page.locator("#app").innerText();
   await page.goto(`${baseUrl}/m/${hash}`);
@@ -105,7 +107,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) await visit(width, heig
   // 위쪽의 동네는 틀과 함께, 본문의 동네는 그다음에 그려진다. 느린 기계에서는 그 사이에 읽을 수 있어 나올 때까지 기다린다.
   await until(page, '/서울, /.test(document.querySelector("#app").innerText)', "오늘 본문의 동네");
   assert.match(await text(), /서울, /);
-  await until(page, "LATE.on === 1", "나중 묶음");
+  await until(page, "LATE.fin === 1 && REAL.up", "나중 묶음");
   if (!NEW_UI_FEED_ON) for (const hash of ["train", "race", "course", "meet", "me"]) {
     await page.evaluate((next) => { location.hash = next; }, hash);
     await page.waitForTimeout(400);
@@ -121,7 +123,7 @@ const hold = async (page, name, ms) => {
   await page.mouse.down(); await page.waitForTimeout(ms); await page.mouse.up(); await page.waitForTimeout(900);
 };
 for (const [what, tab] of [["자유 러닝", "f"], ["오늘 훈련", "t"]]) await visit(390, 844, "", "", async ({ page }) => {
-  await until(page, "LATE.on === 1", "나중 묶음");
+  await until(page, "LATE.fin === 1 && REAL.up", "나중 묶음");
   if (tab === "t") await page.evaluate("(dput(TODAY, { u: 'e2e', k: 'run', id: '이지런', n: '이지런', m: 30, src: 'u' }, 1), Plan.save(), re())");
   // 시작 칸은 열린 뒤 0.4초 동안 [시작]을 안 받는다(▶ 를 두 번 눌러 곧바로 시작되는 것을 막음, st222.js A.s2go). 사람처럼 칸이 다 열린 뒤에 누른다.
   const settled = () => page.waitForTimeout(600);
@@ -148,14 +150,42 @@ for (const [what, tab] of [["자유 러닝", "f"], ["오늘 훈련", "t"]]) awai
 {
   const count = async (page) => { await page.waitForTimeout(3000); return (await page.locator("#app").innerText()).match(/대회\s*\d+|조건에 맞는 대회가 없어요/)?.[0].replace(/\s+/g, " ") ?? ""; };
   let early = "", late = "";
-  await visit(390, 844, "", "", async ({ page }) => { await page.locator('#bar [data-a^="tab|find"]').click(); await until(page, "LATE.on === 1", "나중 묶음"); early = await count(page); });
-  await visit(390, 844, "", "", async ({ page }) => { await until(page, "LATE.on === 1 && RACES.length > 0", "대회 자료"); await page.waitForTimeout(1500); await page.locator('#bar [data-a^="tab|find"]').click(); late = await count(page); });
+  await visit(390, 844, "", "", async ({ page }) => { await page.locator('#bar [data-a^="tab|find"]').click(); await until(page, "LATE.fin === 1 && REAL.up", "나중 묶음"); early = await count(page); });
+  await visit(390, 844, "", "", async ({ page }) => { await until(page, "LATE.fin === 1 && REAL.up && RACES.length > 0", "대회 자료"); await page.waitForTimeout(1500); await page.locator('#bar [data-a^="tab|find"]').click(); late = await count(page); });
   assert.equal(early, late, "일찍 누른 대회 수");
 }
 
+// 6-2) 느린 휴대폰: 나중 묶음의 앞 토막만 돈 틈에 ▶ 를 눌러도, 저장한 오늘 훈련이 다 읽힌 시작 칸이 열린다
+await visit(390, 844, "", "", async ({ page }) => {
+  await until(page, "LATE.fin === 1 && REAL.up", "나중 묶음");
+  await page.evaluate("(dput(TODAY, { u: 'e2e', k: 'run', id: '이지런', n: '이지런', m: 30, src: 'u' }, 1), Plan.save())");
+  await page.context().addInitScript(() => {
+    const append = Element.prototype.append;
+    Element.prototype.append = function (...nodes) { return nodes[0]?.tagName === "SCRIPT" && /\/real-/.test(nodes[0].src) ? void setTimeout(() => append.apply(this, nodes), 2500) : append.apply(this, nodes); };
+  });
+  await page.reload();
+  await until(page, "typeof LATE !== 'undefined' && LATE.on === 1", "앞 토막");
+  assert.equal(await page.evaluate("LATE.fin"), 0, "뒤 토막이 돌기 전");
+  await page.locator('#bar [data-a^="hub"]').first().click();
+  await until(page, "LATE.fin === 1 && !!document.querySelector('#hubx .s2go')", "틈에 누른 ▶");
+  await page.waitForTimeout(600);
+  await page.locator('#hubx [data-a="s2g|t"]').click();
+  await until(page, "document.querySelector('#hubx .s2go').hidden === false && /이지런/.test(document.querySelector('#hubx').innerText)", "오늘 훈련의 시작");
+});
+
+// 6-3) 느린 휴대폰: 그림이 화면마다 틈을 다 써서 한가한 때가 안 와도 뒤에서 받을 것(내 기록, 모임)을 받는다
+await visit(390, 844, "", "", async ({ page }) => {
+  await page.context().addInitScript(() => {
+    const busy = () => { const from = performance.now(); while (performance.now() - from < 20); requestAnimationFrame(busy); };
+    requestAnimationFrame(busy);
+  });
+  await page.reload();
+  await until(page, "typeof BX !== 'undefined' && !!BX.on", "한가한 때가 없는 기기의 뒤 묶음");
+});
+
 // 7) 로그아웃: 취소하면 저장이 그대로 되고, 나가면 이 화면과 다른 탭 어디에서도 앞사람 것이 되살아나지 않는다(열쇠 목록이 아니라 남은 글을 본다).
 await visit(390, 844, "", "", async ({ page }) => {
-  const MARK = "앞사람표시", ready = (at) => until(at, "LATE.on === 1 && BX.on", "준비");
+  const MARK = "앞사람표시", ready = (at) => until(at, "LATE.fin === 1 && REAL.up && BX.on", "준비");
   const stored = (at) => at.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith("robom")))));
   const plans = (at) => at.evaluate("Object.values(Plan.d).flat().length");
   const member = `BX.who = { status: "member", id: "e2e", nickname: "${MARK}", region: "" }; S.nm = "${MARK}"; S.races = ["${MARK}"]; S.mt5 = { dr: { r: "${MARK} 쓰다 만 톡" } }; save(); 0`;
@@ -185,7 +215,7 @@ await visit(390, 844, "", "", async ({ page }) => {
 
 // 7-2) 로그아웃 없이 다른 계정으로 들어왔다 돌아오기: 기록 수 · 거리 합 · 훈련이 그대로이고, 다른 계정과 다른 탭에는 비치지 않는다.
 await visit(390, 844, "", "", async ({ page }) => {
-  const MARK = "앞사람표시", ready = (at) => until(at, "typeof LATE !== 'undefined' && LATE.on === 1 && typeof BX !== 'undefined' && BX.on && BX.who.status", "준비");
+  const MARK = "앞사람표시", ready = (at) => until(at, "typeof LATE !== 'undefined' && LATE.fin === 1 && REAL.up && typeof BX !== 'undefined' && BX.on && BX.who.status", "준비");
   await page.context().addInitScript(() => { window.__robomAuthMock = { signedIn: false, state: { termsOk: true, profileOk: true, quizOk: true, appSeen: true } }; });
   await page.reload(); await ready(page);
   const as = async (id, provider) => {
