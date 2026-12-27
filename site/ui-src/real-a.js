@@ -123,7 +123,7 @@ if (/RobomApp\//.test(navigator.userAgent) && window.ReactNativeWebView) {
       }
       if (m.t === "init") {
         const px = (v) => (Number.isFinite(+v) ? Math.max(0, Math.min(120, +v)) : 0);
-        if (m.safe) $("#app").style.setProperty("--tp", `max(14px,${px(m.safe.t)}px)`);
+        if (m.safe) document.documentElement.style.setProperty("--sat", `${px(m.safe.t)}px`); // 위 여백: 앱이 준 값(웹뷰가 env 를 0 으로 주는 휴대폰이 있다). css 는 묶을 때 이 이름을 먼저 본다
         if (m.kind) REAL.kind(m.kind);
       }
       REAL.onmsg(m);

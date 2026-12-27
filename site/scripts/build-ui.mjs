@@ -405,7 +405,7 @@ async function buildUi() {
   // css 도 둘로: 모두가 받는 것과 넓은 틀 것. 진짜용 고침(real.css)은 늘 맨 뒤에 와야 해서 두 파일 끝에 다 붙인다.
   const fix = existsSync(join(SRC, "real.css")) ? read(join(SRC, "real.css")) : "";
   const paint = async (name, files, pick = (t) => t) => {
-    const text = (await transform(pick([...files.map((c) => read(join(UI, c))), fix].join("\n")), { loader: "css", minify: true, charset: "utf8", target: "es2022", logLevel: "error" })).code;
+    const text = (await transform(pick([...files.map((c) => read(join(UI, c))), fix].join("\n")).replaceAll("env(safe-area-inset-top)", "var(--sat,env(safe-area-inset-top))"), { loader: "css", minify: true, charset: "utf8", target: "es2022", logLevel: "error" })).code;
     const file = `css/${name}-${sha(text)}.css`;
     put(join(OUT, file), text);
     return file;
