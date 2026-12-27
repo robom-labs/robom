@@ -1,7 +1,8 @@
 // 대개편 v2 8 모임·톡방 1차를 브라우저에서 본다(폰 390 · 아이패드 820 · PC 1440, 가로 넘침 0 · 접근성(axe) 0 · 콘솔 오류 0).
-// 1) 손님(로그인 창구가 붙은 빌드처럼 가짜 로그인 · 로그인 안 함): 정모 열기 · 참석 · 방 만들기를 누르면 그 자리에서 공용 로그인 시트(지금 쪽으로 돌아옴).
+// 1) 손님(로그인 창구가 붙은 빌드처럼 가짜 로그인 · 로그인 안 함): 정모 열기 · 참석 · 톡의 [로그인]을 누르면 그 자리에서 공용 로그인 시트(지금 쪽으로 돌아옴).
 //    ⑲ 62-15 ⑩: 손님 정모 화면은 동네별 이번 주 개수만(제목 · 시각 · 핀 0) + [가입하고 보기]. 저장 안 되는 "생기면 알림" · 피드 "글쓰기" 없음.
 // 1-b) 회원 정모 찾기(⑲ 19-M1): list_meetups_in 에 시·군·구 이름만(좌표 0) · 서버 정모 카드 · 눈에 띄는 것 · 정모 열기 = create_meetup_at(핀 · 이름 · 눈에 띄는 것).
+// 톡 = 손님(보기용 방 0 · [로그인]) → 자료를 기다리는 회원(불러오는 모습 · 보기용 방 0 · [로그인] 없음) → 자료가 온 회원(내 방 줄 · ＋).
 // 2) 회원(가짜 서버 창구): 톡방 목록 = list_room_groups 한 번으로 마지막 말 + 안 읽은 수 · 방 = 처음 50개 + [이전 말 더 보기] 50개씩 ·
 //    사진·코스·투표 단추와 알림 스위치(새 앱 알림) 없음 · 머리 설명 줄 없음.
 // 3) 서버 스위치 meet.room_min_members 켜짐(min 1): 크루방 만들기 글에 "3명" 없음 · 혼자인 방에서 말하기. 꺼짐이면 옛 3명 글(위 2).
@@ -118,12 +119,18 @@ const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executa
 pinPreviewDay(browser);
 
 /** seed = 가짜 로그인(손님은 signedIn false) · roomMin = 서버 스위치 값(3 = 꺼짐). */
-async function withPage(width, height, { signedIn, roomMin = 3 }, run) {
+async function withPage(width, height, { signedIn, roomMin = 3, hold = false }, run) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
   await ctx.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
   await stubKmaWeather(ctx);
   await ctx.addInitScript((seed) => { window.__robomAuthMock = seed; }, signedIn ? { signedIn: true, state: { termsOk: true, profileOk: true, quizOk: true, appSeen: true } } : { signedIn: false });
   await ctx.addInitScript(installFakeLiveDb, { me: ME, roomMin });
+  // hold = 서버 답이 늦는 때: __liveRelease() 를 부를 때까지 묻는 것마다 기다린다.
+  if (hold) await ctx.addInitScript(() => {
+    const db = window.__robomLiveDb, gate = new Promise((done) => { window.__liveRelease = done; });
+    window.__liveHeld = 0;
+    for (const name of ["rpc", "query"]) { const ask = db[name]; db[name] = async (...args) => { window.__liveHeld += 1; await gate; return ask(...args); }; }
+  });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -153,6 +160,11 @@ async function expectSheet(page, why, next, label) {
   assert.equal(await sheet.locator(`a[href="/login/?next=${encodeURIComponent(next)}"]`).count(), 1, `${label}: 로그인 뒤 돌아올 주소`);
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "hidden" });
+}
+/** 보기용 방(data/meet-preview)의 이름이 하나도 없는가. */
+async function noSampleRooms(page, label) {
+  assert.doesNotMatch(await page.locator("main").innerText(), /마포 한강 러너|합정 새벽 크루/, `${label}: 보기용 방 0`);
+  assert.equal(await page.locator('.tk-dock [data-room="mapo-hangang"], .tk-dock [data-room="hapjeong-dawn"]').count(), 0, `${label}: 보기용 톡 창 0`);
 }
 /** 고르지 않은 0개 시·도 칩 수(접혀야 0). */
 const zeroChips = (page, scope) => page.locator(`${scope} .mt-fchip[data-zero]:not([aria-pressed="true"])`).count();
@@ -184,10 +196,19 @@ try {
       assert.ok(!(await page.evaluate(() => JSON.stringify(window.__liveCalls))).match(/\b\d{2,3}\.\d{3,}\b/), `${width}: 손님 서버 부름에 좌표 0`);
       assert.equal(await noOverflow(page), true, `${width}: 손님 모임 가로 넘침`);
       if (width === 1440 || width === 390) await axe(page, `손님 모임 ${width}`);
-      await open(page, "/meet/chat/", ".t3k-row-in");
-      await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
-      await page.locator(".t3k-new").click(); // 시안 2판 MeetC: 찾기 칸 옆 ＋
-      await expectSheet(page, "크루방을 만들려면", "/meet/chat/", `${width} 방 만들기`);
+      // 톡: 보기용 방과 사람 없이 [로그인] 하나. 방 목록과 방 주소 둘 다.
+      for (const path of ["/meet/chat/", "/meet/chat/room/?room=mapo-hangang"]) {
+        await settled(page);
+        await open(page, path, '.mc-page--list button:has-text("로그인")');
+        await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
+        const enter = page.locator('.mc-page--list button:has-text("로그인")');
+        await enter.waitFor();
+        await noSampleRooms(page, `${width} 손님 ${path}`);
+        assert.equal(await page.locator(".t3k-new, .mc-compose").count(), 0, `${width}: 손님은 새 방 · 입력 칸 없음`);
+        await enter.click();
+        await expectSheet(page, "톡을 보려면", path, `${width} 톡 ${path}`);
+      }
+      await settled(page);
       assert.equal(await page.locator(".mc-head .ui-head-meta").count(), 0, `${width}: 톡방 머리 설명 줄 없음`);
       assert.equal(await page.getByRole("button", { name: "생기면 알림" }).count(), 0, `${width}: 방 찾기 생기면 알림 없음`);
       assert.equal(await noOverflow(page), true, `${width}: 손님 톡방 가로 넘침`);
@@ -232,6 +253,18 @@ try {
       assert.doesNotMatch(others, /\b\d{2,3}\.\d{3,}\b/, `${width}: 내 좌표 · 지도 범위 0`);
       assert.equal(await noOverflow(page), true, `${width}: 회원 정모 가로 넘침`);
       if (width === 1440 || width === 390) await axe(page, `회원 정모 찾기 ${width}`);
+    });
+    // ── 1-c) 회원 · 자료를 기다리는 동안 → 온 뒤: 보기용 방이 잠깐도 안 보이고, 오면 내 방 줄과 ＋가 나온다 ──
+    await withPage(width, height, { signedIn: true, hold: true }, async (page) => {
+      await open(page, "/meet/chat/", 'main [role="status"]:has-text("불러오는 중")');
+      await page.waitForFunction(() => window.__liveHeld > 0);
+      await noSampleRooms(page, `${width} 기다리는 회원`);
+      assert.equal(await page.locator('main button:has-text("로그인")').count(), 0, `${width}: 로그인한 회원에게 [로그인] 없음`);
+      await page.evaluate(() => window.__liveRelease());
+      await page.locator(".t3k-list .t3k-row", { hasText: "망원 새벽 크루" }).waitFor();
+      await page.locator(".t3k-new").filter({ visible: true }).first().waitFor();
+      await noSampleRooms(page, `${width} 자료가 온 회원`);
+      assert.equal(await page.locator('main [role="status"]:has-text("불러오는 중")').count(), 0, `${width}: 불러오는 모습 끝`);
     });
     // ── 2) 회원 · 스위치 꺼짐(옛 3명) ──
     await withPage(width, height, { signedIn: true }, async (page) => {
