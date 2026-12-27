@@ -983,11 +983,11 @@
       "id": "snow-trail-run-taebaek",
       "name": "스노우 트레일 런 태백 2027",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-01-24",
+      "start_time": "08:00",
       "sido": "강원",
       "city": "태백시",
-      "venue": null,
+      "venue": "태백고원체육관",
       "type": "트레일",
       "distances": [
         "트레일30K",
@@ -997,9 +997,12 @@
         "open": "2026-11-25T14:00:00+09:00",
         "close": null
       },
-      "fee": null,
+      "fee": {
+        "트레일30K": 85000,
+        "트레일17K": 70000
+      },
       "capacity": null,
-      "organizer": null,
+      "organizer": "주최 태백시 철인3종협회",
       "official_url": "https://snowtrail.kr/",
       "registration_url": "https://snowtrail.kr/main",
       "sources": [
@@ -1013,15 +1016,33 @@
           ]
         },
         {
-          "url": "https://snowtrail.kr/",
-          "checked": "2026-12-10",
+          "url": "https://snowtrail.kr/23",
+          "checked": "2026-12-27",
           "fields": [
-            "distances"
+            "date",
+            "start_time"
+          ]
+        },
+        {
+          "url": "https://snowtrail.kr/22",
+          "checked": "2026-12-27",
+          "fields": [
+            "venue",
+            "fee",
+            "distances",
+            "organizer"
           ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트에 2027 대회와 티켓 오픈(2026.11.25 14:00)은 글로 나오나 날짜·장소·참가비·주최는 이미지라 읽지 못함(정보 사이트는 2027-01-24, 태백고원체육관으로 적음). 이전 대회는 '코리아 스노우 트레일'(2026-01, 태백시·태백시 철인3종협회, 30K·13K) — 공식 확인 필요. 12/10 재확인: 대회 소개·일정·코스 하위 페이지까지 모두 이미지라 날짜를 글로 읽지 못함"
+      "status": "확정",
+      "verify": "날짜는 공식 일정표 그림의 「스노우 트레일 런 2027, 23일(토)~24일(일)」을 읽음. 그림에 달이 안 적혀 있으나 2027년 겨울에 23일이 토요일인 달은 1월뿐. 30K 24일 08:00, 17K 09:30 출발, 23일은 등록과 장비 검사. 접수 마감 미표기",
+      "venue_lat": 37.133794,
+      "venue_lng": 129.006062,
+      "course_notes": {
+        "트레일30K": "태백고원체육관에 모여 연화산과 대조봉의 운탄고도길을 달리는 눈길 코스",
+        "트레일17K": "태백고원체육관에 모여 연화산과 대조봉의 운탄고도길을 달리는 눈길 코스"
+      },
+      "course_url": "https://snowtrail.kr/22"
     },
     {
       "id": "sejong-hangeul-run",

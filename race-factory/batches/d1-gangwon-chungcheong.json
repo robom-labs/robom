@@ -5,47 +5,62 @@
       "id": "cheorwon-ttongbaram-altong-gubo",
       "name": "똥바람 알통구보대회",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-01-23",
+      "start_time": "14:30",
       "sido": "강원",
       "city": "철원군",
-      "venue": null,
+      "venue": "승일공원",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "6.32K"
+      ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2026-12-24T00:00:00+09:00",
+        "close": "2027-01-15T17:00:00+09:00"
       },
-      "fee": null,
-      "capacity": null,
+      "fee": {
+        "6.32K": 30000
+      },
+      "capacity": 1000,
       "organizer": "(재)철원문화재단",
       "official_url": "https://winterrun.co.kr/",
-      "registration_url": null,
+      "registration_url": "https://winterrun.co.kr/entryperson",
       "sources": [
         {
-          "url": "https://winterrun.co.kr/",
+          "url": "https://winterrun.co.kr/info1",
+          "checked": "2026-12-27",
           "fields": [
-            "prev_edition",
-            "distances"
-          ],
-          "checked": "2026-12-10"
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer",
+            "prev_edition"
+          ]
         },
         {
-          "url": "https://winterrun.co.kr/info1",
+          "url": "https://winterrun.co.kr/course",
+          "checked": "2026-12-27",
           "fields": [
-            "prev_edition",
-            "organizer",
             "distances"
-          ],
-          "checked": "2026-12-10"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트는 2026 대회(2026-01-24 토 14:30 출발, 철원 승일공원, 6.32km 개인·10인 단체, 참가비 3만원)만 안내. 종목·주최는 2026 기준. 2027 대회 미발표",
+      "status": "확정",
+      "verify": "2027 요강(12/27). 14:00 개회식, 14:30 출발. 접수 여는 시각 미표기. 선착순 1천 명이 차면 일찍 마감될 수 있음. 개인전과 10인 단체전. 복장 규정 있음(남 상의 탈의, 여 민소매)",
       "prev_edition": {
         "date": "2026-01-24",
         "url": "https://winterrun.co.kr/info1"
-      }
+      },
+      "venue_lat": 38.186101,
+      "venue_lng": 127.302266,
+      "course_notes": {
+        "6.32K": "승일공원에서 출발해 고석정을 지나 둔하수교 주차장에서 돌아오는 코스"
+      },
+      "course_url": "https://winterrun.co.kr/course"
     },
     {
       "id": "hongcheon-love-marathon",
