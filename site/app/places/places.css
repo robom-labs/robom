@@ -422,6 +422,7 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-tiers { display: flex; flex-wrap: wrap; gap: 6px; }
 .pl-tiers .ui-chip { padding: 0 12px; gap: 5px; }
 .pl-tag { display: inline-flex; align-items: center; height: 20px; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: var(--fs-tag); font-weight: 800; line-height: 1; vertical-align: 1px; white-space: nowrap; }
+.pl-card-len > .pl-tag:first-child { margin-left: 0; }
 .pl-tag[data-tier="checked"] { color: var(--c-on-accent); background: var(--coral-ink); }
 .pl-tag[data-tier="data"] { color: var(--sub); background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-soft); }
 .pl-tags { display: flex; gap: 6px; margin: -4px 0 0; }

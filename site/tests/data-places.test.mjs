@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
+import { register } from "node:module";
 import test from "node:test";
 
 const json = async (path) => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
@@ -146,8 +147,9 @@ test("선(lines/<칸>.json): 코스 선과 같은 규칙 · 카드와 1:1 · 공
           }
           for (const point of path) near = Math.min(near, haversine([card.place.lat, card.place.lng], point));
         }
-        if (line.cut) assert.ok(total / 1000 <= card.place.km + 0.01, `${at}: 조각 합 ${total} ≤ km`);
-        else assert.ok(Math.abs(total / 1000 - card.place.km) < 0.01, `${at}: km ${card.place.km} ≠ ${(total / 1000).toFixed(3)}`);
+        const km = card.place.km ?? card.place.edgeKm; // 길이를 비운 공원은 경계 길이와 맞춘다
+        if (line.cut) assert.ok(total / 1000 <= km + 0.01, `${at}: 조각 합 ${total} ≤ km`);
+        else assert.ok(Math.abs(total / 1000 - km) < 0.01, `${at}: km ${km} ≠ ${(total / 1000).toFixed(3)}`);
         // 카드 점이 선 위(300m 안)이거나, 공원 둘레처럼 선이 카드 점을 감쌈.
         const lats = pieces.flat().map(([lat]) => lat), lngs = pieces.flat().map(([, lng]) => lng);
         const inside = card.place.lat >= Math.min(...lats) && card.place.lat <= Math.max(...lats) && card.place.lng >= Math.min(...lngs) && card.place.lng <= Math.max(...lngs);
@@ -156,4 +158,42 @@ test("선(lines/<칸>.json): 코스 선과 같은 규칙 · 카드와 1:1 · 공
     }
   }
   assert.equal(lines, [...cards.values()].filter(({ place }) => place.line).length, "선 표시 = 선 수");
+});
+
+test("공원 한 바퀴는 근거가 있을 때만: 경계 옆 길 80% 이상, 아니면 길이를 비우고 화면에 0km도 빈칸도 없음", async () => {
+  const share = JSON.parse(await readFile(new URL("../data/osm-park-paths.json", import.meta.url), "utf8")).share;
+  const cards = [];
+  for (const name of await readdir(new URL("../data/osm-places/", import.meta.url))) {
+    if (!name.endsWith(".json")) continue;
+    const file = JSON.parse(await readFile(new URL(`../data/osm-places/${name}`, import.meta.url), "utf8"));
+    cards.push(...file.places, ...Object.values(file.attach).flat().map((card) => ({ ...card, sido: file.sido, city: "" })));
+  }
+  const parks = cards.filter((card) => card.edge), blank = parks.filter((card) => card.km === undefined);
+  for (const card of parks) {
+    assert.ok(share[card.id] >= 0, `${card.id}: 잰 값`);
+    if (card.loop) assert.ok(card.km > 0 && share[card.id] >= 0.8 && card.edgeKm === undefined, `${card.id}: 근거 없는 한 바퀴`);
+    if (share[card.id] < 0.8) assert.equal(card.km, undefined, `${card.id}: 길이를 비움`);
+  }
+  assert.ok(blank.length > 1000 && blank.every((card) => card.edgeKm > 0 && !card.loop));
+  const walk = cards.find((card) => card.id === "d2-osm-rt-r6911589");
+  assert.deepEqual([walk.km, walk.loop], [0.22, undefined], "면목천로공원 도보로는 갔다 오는 길의 한쪽");
+
+  // 화면: 고른 카드 세 꼴과 "다른 자료" 줄을 그려 본다. 목록 카드 두 곳은 큰 화면 안이라 글로 본다.
+  register("./support/ts-resolve.mjs", import.meta.url);
+  register("./support/tsx-load.mjs", import.meta.url);
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { DataDetail, DataOthers } = await import("../app/places/DataPanel.tsx");
+  const source = { text: "OpenStreetMap", url: "https://www.openstreetmap.org/copyright" };
+  const empty = /<(span|dd|dt|b|p|div)[^>]*><\/\1>|undefined|NaN|\b0(\.0)?\s?(km|m|mi)\b|한 바퀴|편도|왕복/;
+  const known = parks.find((card) => card.loop);
+  for (const variant of ["panel", "sheet", "inline"]) {
+    const draw = (place) => renderToStaticMarkup(createElement(DataDetail, { place: { ...place, tier: "osm" }, source, km: null, onClose() {}, variant }));
+    assert.match(draw(known), /길이<\/dt>.*한 바퀴/, "길이를 알면 나온다");
+    for (const place of blank.slice(0, 40)) { const html = draw(place); assert.doesNotMatch(html, empty, `${place.id} ${variant}`); assert.doesNotMatch(html, /길이<\/dt>/); }
+  }
+  const others = renderToStaticMarkup(createElement(DataOthers, { items: blank.slice(0, 5).map((card) => ({ ...card, tier: "osm", source })) }));
+  assert.doesNotMatch(others, empty);
+  const list = await readFile(new URL("../app/places/PlacesBrowser.tsx", import.meta.url), "utf8");
+  assert.equal(list.split("CourseLenText len={{").length - 1, list.match(/lace\.km \? <CourseLenText len=\{\{/g)?.length, "목록 카드는 길이를 알 때만 적는다");
 });
