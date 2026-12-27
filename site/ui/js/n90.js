@@ -1259,7 +1259,7 @@ const N90 = (() => {
       cad.stop();
       return;
     }
-    const t = performance.now(), d = Math.min(5, (t - last) / 1e3);
+    const t = Date.now(), d = Math.max(0, (t - last) / 1e3);
     last = t;
     cnt9++;
     if (Run.cd > 0) {
@@ -1353,7 +1353,7 @@ const N90 = (() => {
     live();
     cad.sync();
     quietly();
-    last = performance.now();
+    last = Date.now();
     cnt9 = 0;
     Run.iv = setInterval(loop, 200);
   };

@@ -53,7 +53,7 @@ async function visit(width, height, hash, mode, run, region = "서울 마포구"
   assert.deepEqual(errors, [], `${width} ${hash} 콘솔 오류`);
   await context.close();
 }
-const until = (page, find, what) => page.waitForFunction(find, null, { timeout: 15000 }).catch(() => { throw new Error(`안 됨: ${what}`); });
+const until = (page, find, what) => page.waitForFunction(find, null, { timeout: 15000 }).catch(async () => { throw new Error(`안 됨: ${what} · ${await page.evaluate("JSON.stringify({ n: cur().n, e: Run.e, cd: Run.cd, p: Run.p, on: Run.o?.n, late: LATE.fin, off: Math.round(performance.now() - NTX.t) })").catch((error) => error.message)}`); });
 
 await visit(390, 844, "", "hold", async ({ page, open, text }) => {
   await page.locator("#sky2 h1").waitFor();
@@ -126,16 +126,24 @@ for (const [what, tab] of [["자유 러닝", "f"], ["오늘 훈련", "t"]]) awai
   await until(page, "LATE.fin === 1 && REAL.up", "나중 묶음");
   if (tab === "t") await page.evaluate("(dput(TODAY, { u: 'e2e', k: 'run', id: '이지런', n: '이지런', m: 30, src: 'u' }, 1), Plan.save(), re())");
   // 시작 칸은 열린 뒤 0.4초 동안 [시작]을 안 받는다(▶ 를 두 번 눌러 곧바로 시작되는 것을 막음, st222.js A.s2go). 사람처럼 칸이 다 열린 뒤에 누른다.
-  const settled = () => page.waitForTimeout(600);
+  // 화면이 바뀐 뒤 첫 그림이 나오고 0.5초까지도 두 번 눌림으로 본다(ui.js NTX). 첫 그림이 늦는 기계에서는 정한 시간만 기다리면 그 안에 눌린다. 끝난 것을 보고 누른다.
+  const settled = () => page.evaluate("new Promise((done) => requestAnimationFrame(() => setTimeout(function look() { performance.now() > NTX.t ? done() : setTimeout(look, 30); }, 30)))");
   await page.locator('#bar [data-a^="hub"]').first().click(); await settled();
   await page.locator(`#hubx [data-a="s2g|${tab}"]`).click(); await settled();
-  await page.locator('#hubx [data-a^="s2go"]').click(); await settled(); // 화면이 바뀐 바로 뒤 0.5초도 두 번 눌림으로 본다(ui.js)
+  await page.locator('#hubx [data-a^="s2go"]').click(); await settled();
   await page.locator('[data-a="wskip"]').filter({ visible: true }).first().click(); // 준비운동 건너뛰기
   await until(page, 'cur().n === "live" && Run.e >= 1', `${what}: 러닝 화면과 시간`);
-  const from = await page.evaluate("Run.e");
+  // 시계가 막 바뀐 때의 [실제 시각, 달린 초]. 화면이 늦게 그려져도 값은 실제 지난 시간과 같아야 한다.
+  const clock = () => page.evaluate("new Promise((done) => { const e = Run.e; (function look() { Run.e !== e ? done([Date.now() / 1000, Run.e]) : setTimeout(look, 5); })(); })");
+  const same = (a, b, when) => assert.ok(Math.abs(b[1] - a[1] - (b[0] - a[0])) < 0.5, `${what}: ${when} 실제 ${b[0] - a[0]}초, 시계 ${b[1] - a[1]}초`);
+  const from = await clock();
   await page.waitForTimeout(65_000);
-  const ran = (await page.evaluate("Run.e")) - from;
-  assert.ok(ran > 60 && ran < 75, `${what}: 65초 동안 ${ran}초`);
+  const to = await clock();
+  assert.ok(to[1] - from[1] > 60, `${what}: 65초 넘게 감`);
+  same(from, to, "65초 동안");
+  // 휴대폰을 잠근 것처럼 화면을 통째로 멈춘다. 돌아오면 그만큼 더해져야 한다.
+  await page.evaluate("(() => { const t = Date.now(); while (Date.now() - t < 9000); })()");
+  same(to, await clock(), "9초 멈춘 뒤");
   await hold(page, "pause", 700);
   const stopped = await page.evaluate("Run.e");
   await page.waitForTimeout(2000);

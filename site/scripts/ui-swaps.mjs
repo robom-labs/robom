@@ -70,6 +70,9 @@ export const SWAPS = [
   { op: "text", file: "ui", from: "if (!N5.ph()) return 0;\n  const n = performance.now(), d = n - NTX.l", to: "if (!N5.ph() || /^(lagain|bxre|mload)$/.test(b.dataset.a)) return 0;\n  const n = performance.now(), d = n - NTX.l" },
   { op: "text", file: "o90", from: "if (!RACES[0].u9)", to: "if (RACES[0] && !RACES[0].u9)" },
   // 달린 거리: 페이스로 셈한 거리 대신 잰 거리(ui-src/real-b-more.js 의 KM). 못 재면 늘지 않는다.
+  // 달리기 시계는 지난 시각으로 센다. 휴대폰을 잠그거나 다른 앱을 쓰는 동안 화면이 멈춰도 돌아오면 그만큼 더해진다(5초까지만 더하던 것을 고침). performance.now 는 아이폰이 잠든 동안 안 간다.
+  { op: "text", file: "n90", from: "const t = performance.now(), d = Math.min(5, (t - last) / 1e3);", to: "const t = Date.now(), d = Math.max(0, (t - last) / 1e3);" },
+  { op: "text", file: "n90", from: "cad.sync();\n    quietly();\n    last = performance.now();", to: "cad.sync();\n    quietly();\n    last = Date.now();" },
   { op: "text", file: "n90", from: "if (!Run.gl && !Run.nl) Run.km += d * Run.sp / (nw7() && X.vp || mid9(s));", to: "if (REAL.km) REAL.km();" },
   // 계획이 없는 사람은 월 목표도 없다(원본은 견본 목표가 늘 있다고 본다).
   { op: "text", file: "ml5", from: "gm5(YM)[0]", to: "(gm5(YM) || [])[0]" },
