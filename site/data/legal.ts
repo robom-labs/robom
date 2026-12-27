@@ -87,7 +87,7 @@ const sameIdNotice = p(`**[공지 ${koreanDate(SAME_ID_NOTICE.posted)}] ${SAME_I
 /** 공지 "톡과 피드에서 할 수 있는 것이 늘어요"(피드 · 톡 답장, 사진, 투표, 장소 · 정모 고치기, 자리 알림 · 친구 · 휴대폰 알림 · 화면 오류 알림). 받는 항목이 늘어 방침 15번의 30일 전 알림.
  *  null 이면 아직 안 알린 것 — 방침 화면은 지금 글 그대로. 시행일 전에는 lib/site.ts 의 NEW_UI_FEED_ON, NEW_UI_MORE_ON 과 서버 스위치를 켜지 않는다(tests/legal-together.test.mjs 가 본다).
  *  TODO(notice-day): 이 공지가 main 에 올라가는 날(ISO)을 적는다. 시행일은 이 날 + 30일로 저절로. */
-export const TOGETHER_NOTICE_POSTED: string | null = null;
+export const TOGETHER_NOTICE_POSTED: string | null = "2026-12-28";
 /** 모임 표에 더할 줄. */
 const TOGETHER_ROWS: readonly (readonly [string, string, string])[] = [
   ["피드 글(글, 달린 거리와 시간, 고른 코스나 대회, 사진 한 장), 댓글, 응원", "회원끼리 달린 이야기 나누기", "계약 이행"],
