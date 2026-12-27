@@ -76,6 +76,7 @@ Each line starts with a guess of what it is: `name` (this race on a shared calen
 - A place that holds many races lists them all. Use only lines that name this race.
 - If two lines give different values for the same field, leave the field as it is and write both in `verify`.
 - Lines are cut at 90 characters. If the value itself is cut off, do not use it.
+- In `unread`, `down` (the site did not answer the watcher) and `late` (time ran out) mean nobody saw that page today. They never mean "nothing changed".
 - A race that is not in `lines.json`, or has no `pages`: do not change facts and do **not** touch `checked`. If its registration
   or race day is within 7 days, list it in the issue under "사람이 볼 것" (the Mac looks at those).
 

@@ -18,8 +18,8 @@
         "5K"
       ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2026-11-09T10:00:00+09:00",
+        "close": "2026-12-18T23:59:00+09:00"
       },
       "fee": {
         "풀": 60000,
@@ -27,7 +27,7 @@
         "10K": 30000,
         "5K": 20000
       },
-      "capacity": null,
+      "capacity": 5500,
       "organizer": "여수마라톤대회 추진위원회, 여수시, 여수신문",
       "official_url": "http://www.ysmarathon.co.kr/",
       "registration_url": "http://www.ysmarathon.co.kr/",
@@ -44,10 +44,26 @@
             "organizer",
             "registration_url"
           ]
+        },
+        {
+          "url": "http://ysmarathon.co.kr/ground/notify/3375",
+          "checked": "2026-12-27",
+          "fields": [
+            "registration.open",
+            "registration.close",
+            "capacity"
+          ]
+        },
+        {
+          "url": "http://ysmarathon.co.kr/ground/notify/3397",
+          "checked": "2026-12-27",
+          "fields": [
+            "registration.close"
+          ]
         }
       ],
       "status": "확정",
-      "verify": "공식 사이트(스크립트 화면) 문구로 확인. 접수 시작일 미표기, 선착순 마감(환불 마감 2026-12-18). 정원은 종목별 1,500명/1,000명 표기가 섞여 비워 둠 · 12/27 다시 봄: 12/18은 환불 기한이고 접수 마감일은 없음",
+      "verify": "접수는 종목마다 다른 날 열림: 풀 11/9, 하프 11/10, 단체 11/11, 10K 11/12, 5K 11/13(모두 10시). 공식 마감일 12/18(금), 시각 미표기. 12/21 공지로 모두 마감됨. 정원은 공지의 총 5,500명(요강 쪽의 종목별 제한인원과 다름)",
       "prev_edition": null,
       "course_notes": {
         "풀": "제21회 공식 코스도(출발 진남운동장, 엑스포대로 등 큰길 왕복)는 있으나 지명 표시가 적어 그림을 OSM 길에 맞추면 반환점 자리가 수백 m 어긋나, 반환 위치를 하나로 정할 수 없음(1차·2차 반환 두 곳)",

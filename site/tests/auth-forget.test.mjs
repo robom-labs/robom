@@ -80,31 +80,3 @@ test("로그아웃: 쉬는 날 · 블록 줄 맞춤 기억을 지운다(다음 �
   for (const key of gone) assert.equal(local.getItem(key), null, `로그아웃 뒤 남음: ${key}`);
   for (const key of kept) assert.equal(local.getItem(key), "1", `지우면 안 됨: ${key}`);
 });
-
-test("다른 계정으로 로그인: 로그아웃 없이 로그인이 풀린 뒤라도 앞사람 것을 먼저 지운다 · 같은 사람과 손님이 쓰던 것은 그대로", async () => {
-  const { currentSession } = await import("../lib/auth/session.ts");
-  const local = window.localStorage, OWNER = "robom:owner:v1";
-  window.__robomAuthMock.signedIn = true;
-  const { getAuthBackend } = await import("../lib/auth/backend.ts");
-  const backend = await getAuthBackend();
-  const as = async (id) => { backend.getUser = async () => ({ id, provider: "kakao" }); await currentSession(); };
-  local.clear();
-  // 손님이 쓰던 것 → 처음 로그인한 사람 것
-  local.setItem(LOG_STORAGE_KEY, "손님 때 기록");
-  await as("user-a");
-  assert.equal(local.getItem(LOG_STORAGE_KEY), "손님 때 기록");
-  assert.equal(local.getItem(OWNER), "user-a");
-  // 같은 사람이 다시
-  await as("user-a");
-  assert.equal(local.getItem(LOG_STORAGE_KEY), "손님 때 기록");
-  // 다른 사람: 사람에 딸린 것은 비우고, 새 로그인과 화면 취향은 남긴다
-  for (const key of ["robom:ui:v1", "robom:plan:v2", "robom:days:v1"]) local.setItem(key, "앞사람");
-  for (const key of ["robom-auth", "robom:theme:v1"]) local.setItem(key, "지금");
-  let told = 0;
-  window.addEventListener("robom:forget", () => { told += 1; });
-  await as("user-b");
-  for (const key of [LOG_STORAGE_KEY, "robom:ui:v1", "robom:plan:v2", "robom:days:v1"]) assert.equal(local.getItem(key), null, `앞사람 것이 남음: ${key}`);
-  for (const key of ["robom-auth", "robom:theme:v1"]) assert.equal(local.getItem(key), "지금", `지우면 안 됨: ${key}`);
-  assert.equal(local.getItem(OWNER), "user-b");
-  assert.equal(told, 1, "열린 화면에 알림");
-});

@@ -1,5 +1,5 @@
 // 앱 → 웹 화면 로그인 넘기기(lib/auth/app-handoff.ts): 앱 UA · 이 사이트 · 맨 위 창일 때만 열림, 토큰 모양 검사,
-// 실패는 조용히, 다른 사람으로 바뀌면 앞사람 저장 지움, 토큰은 주소·console 에 안 남음.
+// 실패는 조용히, 다른 사람으로 바뀌면 앞사람 것을 따로 둠, 토큰은 주소·console 에 안 남음.
 import assert from "node:assert/strict";
 import { register } from "node:module";
 import test from "node:test";
@@ -25,11 +25,11 @@ function fakeBackend({ error = null, throws = false } = {}) {
   const calls = [];
   return { calls, kind: "supabase", async adoptAccessToken(token) { calls.push(token); if (throws) throw new Error("network"); return { error }; } };
 }
-function install({ win, backend = fakeBackend(), user = null, origins } = {}) {
+function install({ win, backend = fakeBackend(), user = null, origins, room = true } = {}) {
   const log = { forgot: 0, refreshed: 0 };
   const close = h.installAppHandoff({
     win, origins, getBackend: async () => backend, currentUserId: () => user,
-    forgetPerson: () => { log.forgot += 1; }, refresh: async () => { log.refreshed += 1; },
+    setAside: async () => { log.forgot += 1; return room; }, refresh: async () => { log.refreshed += 1; },
   });
   return { close, log, backend };
 }
@@ -102,7 +102,7 @@ test("서버가 거절 · 네트워크 오류 · 로그인 값 없는 빌드 →
   }
 });
 
-test("다른 사람으로 바뀌면 앞사람 저장을 먼저 지움 · 같은 사람이면 그대로", async () => {
+test("다른 사람으로 바뀌면 앞사람 것을 먼저 따로 둠 · 같은 사람이면 그대로", async () => {
   const same = fakeWindow();
   const a = install({ win: same.win, user: U1 });
   await same.win.robomAppHandoff(good(U1));
@@ -111,6 +111,11 @@ test("다른 사람으로 바뀌면 앞사람 저장을 먼저 지움 · 같은 
   const b = install({ win: other.win, user: U1 });
   await other.win.robomAppHandoff(good(U2));
   assert.equal(b.log.forgot, 1);
+  // 자리가 없어 못 옮기면 그대로 두고 새 열쇠를 받지 않는다
+  const tight = fakeWindow();
+  const d = install({ win: tight.win, user: U1, room: false });
+  assert.deepEqual(await tight.win.robomAppHandoff(good(U2)), { ok: false, reason: "rejected" });
+  assert.equal(d.backend.calls.length, 0);
   assert.equal(h.tokenSubject(jwt(U2)), U2);
   assert.equal(h.tokenSubject("a.b.c"), null);
   // 사이트가 모르는 사람(손님)에서 로그인 → 지울 것 없음

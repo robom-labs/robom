@@ -399,7 +399,8 @@ const wnone = () => {
 const wday = (view, mount) => {
   const v = view.today, m = mount.today;
   // 받은 날수만큼만 적는다(중기예보는 나온 때에 따라 9~10일).
-  const here = (h) => (PLC.on ? h : h.replace("</h1><p>", "</h1><p>서울, ")).replace(/<div class="(?:p skvp|wtg)"/, (t) => nopl() + note() + t);
+  const here = (h) => (PLC.on ? h : h.replace("</h1><p>", "</h1><p>서울, ")).replace(/<div class="(?:p skvp|wtg)"/, (t) => nopl() + note() + t)
+    .replace('<div class="wb98">', (t) => (PLC.on ? "" : nopl().replace(">", `><b>서울, 지금 ${W[0].t}°</b>`)) + note() + t); // PC 첫 화면은 시간 줄 바로 아래
   view.today = (...q) => (W.length ? here(v(...q)).replace("앞으로 10일", () => `앞으로 ${WX.n10}일`) : wnone());
   mount.today = (...q) => W.length && m(...q);
 };

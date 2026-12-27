@@ -74,8 +74,8 @@ export type HandoffDeps = {
   getBackend(): Promise<AuthBackend | null>;
   /** 지금 로그인한 사람 id(없으면 null). */
   currentUserId(): string | null;
-  /** 다른 사람으로 바뀔 때 앞사람 저장을 지움(로그아웃과 같은 범위). */
-  forgetPerson(): void;
+  /** 다른 사람으로 바뀔 때 앞사람 것을 그 사람 칸으로 옮김(lib/auth/owner.ts). false = 자리가 없어 못 옮김(그대로 둠). */
+  setAside(): Promise<boolean>;
   /** 로그인 상태를 다시 읽음(화면 갱신). */
   refresh(): Promise<void>;
   origins?: string[];
@@ -100,7 +100,7 @@ export function installAppHandoff(deps: HandoffDeps): () => void {
       const backend = await deps.getBackend();
       if (!backend?.adoptAccessToken) return { ok: false, reason: "unavailable" };
       const before = deps.currentUserId();
-      if (before && before !== tokens.userId) deps.forgetPerson();
+      if (before && before !== tokens.userId && !(await deps.setAside())) return { ok: false, reason: "rejected" };
       const { error } = await backend.adoptAccessToken(tokens.access_token);
       return error ? { ok: false, reason: "rejected" } : { ok: true };
     } catch {

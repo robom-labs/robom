@@ -212,6 +212,7 @@ const NOT_IN_POLICY = {
 
 // ── 사람과 상관없는 저장(로그아웃 때 남김 · 까닭) ──
 const NOT_PERSON = {
+  "robom:kept:…": "다른 계정으로 로그인했을 때 앞 계정 것을 따로 둔 칸: 그 계정이 로그아웃할 때만 지움(아래 auth-owner 시험이 봄). 여기서 지우면 남의 기록이 없어진다",
   "robom:last-provider": "지난번 로그인 방법(\"최근 사용\" 표시 · R5 §4-4)",
   "robom:weather:v3:…": "날씨 임시 저장",
   "robom:race-prefs": "대회 목록 보기 설정",
@@ -439,7 +440,7 @@ test("방침 15번 바뀐 기록: 빠진 줄 정정 한 줄(바로 시행 · 날
   assert.deepEqual(changes.filter((row) => /^(로그인한 뒤에|웹 러닝의 거리)/.test(row[2])).map((row) => row[1]), [koreanDateOf("2027-01-05"), koreanDateOf("2027-01-27")]);
   // 새 화면이 이 기기에 두는 것(하던 달리기 · 이모티콘 · 쓰다 만 글): 바로 시행, 앞의 두 정정 바로 뒤.
   const ui = changes[changes.indexOf(fix) + 2];
-  assert.ok(ui[2].startsWith("새 화면이 이 기기에 두는 것: 이 기기에 두는 것 표에 네 줄 더함") && ui[2].includes("고른 테마만 남음") && ui[2].includes("서버로 안 보냄") && ui[2].includes("로그아웃 때 같이 지움"), ui[2]);
+  assert.ok(ui[2].startsWith("새 화면이 이 기기에 두는 것: 이 기기에 두는 것 표에 다섯 줄 더함") && ui[2].includes("고른 테마만 남음") && ui[2].includes("서버로 안 보냄") && ui[2].includes("로그아웃 때 같이 지움"), ui[2]);
   assert.equal(ui[1], PRIVACY_UI_KEYS_POSTED.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1년 $2월 $3일"));
   assert.equal(changes.indexOf(fix), 2);
   assert.match(read("data/legal.ts"), /\n export const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";|\nexport const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";/, "날짜는 한 곳에서만");

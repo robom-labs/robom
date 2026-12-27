@@ -41,3 +41,5 @@ a.li{color:inherit;text-decoration:none}
 #app#app#app#app#app#app:not(.wide) .rc5f #mxfr{flex:1;min-height:0;overflow-y:auto;padding-bottom:32px}
 /* 달리는 중 막대가 서면 그만큼 화면을 줄여 아래 메뉴가 밖으로 밀리지 않게 */
 #app:is(.a94,.a94t):not(.wide){height:calc(100% - var(--a94))}
+/* PC 첫 화면: 시간 줄 아래의 동네 고르기와 알림 줄(양옆 여백은 틀이 이미 갖고 있다) */
+.H9>.npl,.H9>.nnt{padding:12px 0 0}.H9>.npl>b{margin-right:12px;font-size:17px}
