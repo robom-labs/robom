@@ -15,6 +15,8 @@ import { errorText } from "@/lib/live/errors";
 import { getLiveDb } from "@/lib/live/mode";
 import { NICKNAME_TEXT } from "@/lib/live/nickname";
 import { stickerFromServerId } from "@/lib/live/stickers";
+/** 보이는 동안만 이어 두는 기준. PC 에서 톡방을 따로 뜬 창으로 보면 큰 창이 가려져도 이어 둔다(real-pc.js 가 준다). */
+const liveDoc = () => (globalThis as { liveDoc?: Document }).liveDoc ?? document;
 import { HIDDEN_BODY, isHidden, subscribeTalkRoom, talkFallback, talkHideMessage, talkRoomInfo, talkSetNotify, talkUnreadCounts } from "@/lib/live/talk-v2";
 import type { LiveDb } from "@/lib/live/db";
 import type { LiveMessage, LiveResult, MeetEligibility } from "@/lib/live/types";
@@ -196,8 +198,8 @@ export async function openLive(me: Me) {
     },
     /** 그 방만 실시간. 화면이 숨으면 끊고, 다시 보이면 놓친 말을 받아요. */
     listen: (id: string, onNew: (message: UiMessage) => void, onHide: (id: string) => void, onBack: (quiet?: boolean) => void) =>
-      subscribeWhileVisible(document, () => { const slow = talkFallback(() => onBack(true)), off = subscribeTalkRoom(db, id, (row) => { if (row.status === undefined || row.status === "ACTIVE") onNew(toUiMessage(toMessage(row), isHidden(row))); }, (row) => { if (isHidden(row) || (row.status !== undefined && row.status !== "ACTIVE")) onHide(String(row.id)); }, slow.status); return () => { slow.stop(); off(); }; }, () => onBack()),
-    every: (run: () => void) => pollWhileVisible(document, run),
+      subscribeWhileVisible(liveDoc(), () => { const slow = talkFallback(() => onBack(true)), off = subscribeTalkRoom(db, id, (row) => { if (row.status === undefined || row.status === "ACTIVE") onNew(toUiMessage(toMessage(row), isHidden(row))); }, (row) => { if (isHidden(row) || (row.status !== undefined && row.status !== "ACTIVE")) onHide(String(row.id)); }, slow.status); return () => { slow.stop(); off(); }; }, () => onBack()),
+    every: (run: () => void) => pollWhileVisible(liveDoc(), run),
     send: async (id: string, text: string) => out(await sendChat(db, id, text), (sent) => ({ id: sent.id, text: sent.body, masked: sent.masked, warning: sent.warning ? say(sent.warning) : null })),
     sticker: async (id: string, stickerId: string) => out(await sendSticker(db, id, stickerId), (sent) => sent.id),
     async stickers() { return out(await listStickers(db), (rows) => rows.flatMap((row) => { const key = stickerFromServerId(row.id); return key ? [{ id: row.id, set: key.set, n: key.n, label: row.label ?? "" }] : []; })); },

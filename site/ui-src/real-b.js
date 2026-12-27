@@ -424,7 +424,7 @@ REAL.hooks.push(() => {
 
 // ── 휴대폰: 우리 지도(M9) 밑에 네이버 지도 ── 못 불렀으면 인터넷이 다시 될 때 또 불러 본다.
 if (typeof M9 !== "undefined") {
-  const nv = RB.b.under(M9, RB.naver, () => KIND === "phone" && navigator.onLine !== false);
+  const nv = RB.b.under(M9, RB.naver, () => (KIND === "phone" || window.__UI.pc) && navigator.onLine !== false);
   REAL.nv = nv;
   addEventListener("online", () => nv.retry());
 }

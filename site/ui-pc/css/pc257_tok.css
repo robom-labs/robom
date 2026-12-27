@@ -1,0 +1,92 @@
+/* PC와 태블릿의 크기와 색. 고칠 것은 이 파일 하나(기획 2-6, 2-7, 5절, 6절). 이름은 모두 --x_ 로 시작한다
+   색은 여기에 값을 적지 않는다: 휴대폰의 표(theme236/표)에서 온 --bg --sf --ink --mut --cta --ke … 를 그 자리에서 부른다.
+   테마를 더할 때: 휴대폰의 표에 색 한 벌, 그리고 이 파일 맨 아래 「테마」에 그림 한 줄 */
+
+/* ── 1. 크기: 1440이 바탕, 아래에서 폭마다 다른 것만 */
+#pc{
+  --x_px:5vw;                     /* 좌우 여백(1440에서 72) */
+  --x_top:84px;--x_tl:64px;       /* 메뉴, 탭 줄 */
+  --x_hb:264px;--x_row:96px;      /* 큰 것의 자리, 고르는 줄 */
+  --x_k:1;--x_kn:1;--x_kb:1;      /* 글자 크게: 글 1.3, 칸의 숫자 1.15, 가장 큰 것 1 */
+  --x_t0:calc(18px*var(--x_k));   /* 메뉴 */
+  --x_t1:calc(46px*var(--x_kb));  /* 묶음 이름 */
+  --x_t2:calc(28px*var(--x_kb));  /* 탭, 고른 것의 이름 */
+  --x_t3:calc(24px*var(--x_kn));  /* 줄의 훈련 이름 */
+  --x_t4:calc(20px*var(--x_k));   /* 줄의 이름 */
+  --x_t5:calc(18px*var(--x_k));   /* 본문 */
+  --x_t6:calc(16px*var(--x_k));   /* 곁말 */
+  --x_t7:calc(15px*var(--x_k));   /* 가장 작은 것 */
+  --x_n1:calc(160px*var(--x_kb)); /* 큰 숫자 */
+  --x_n2:calc(46px*var(--x_kn));--x_n3:calc(40px*var(--x_kn));  /* 줄의 숫자, 칸의 숫자 */
+  --x_h1:calc(106px*var(--x_kb));--x_h1b:calc(68px*var(--x_kb)); /* 큰 이름, 두 줄일 때 */
+  --x_dd:calc(56px*var(--x_kb));  /* 둘째로 큰 것(대회의 D-며칠) */
+  --x_dt:52px;--x_li:92px;                    /* 목록 한 줄 */
+  --x_nm:144px;--x_if:68px;--x_fe:84px;                         /* 대회 하나: 이름, 날짜와 버튼, 참가비의 자리 */
+  --x_g1:72px;--x_g2:24px;--x_g3:10px;--x_pad:26px;             /* 묶음 사이, 칸 사이, 묶음 안, 칸 안 여백 */
+  --x_r1:32px;--x_r2:20px;--x_r3:16px;                          /* 판, 고른 테, 작은 칸 */
+  --x_hit:44px;--x_btn:58px;      /* 누르는 곳, 꽉 찬 버튼 */
+  --x_nvp:20px;                   /* 메뉴 사이 */
+}
+#pc.big{--x_k:1.3;--x_kn:1.15;--x_li:112px;--x_fe:96px;--x_if:80px}
+/* 폭과 높이로 다섯 줄 가운데 하나(기획 6-1). frame.js의 size()와 같은 갈림 */
+/* 1280과 낮은 창 */
+@media(min-width:1280px) and (max-width:1399px),(min-width:1400px) and (max-height:799px){#pc{--x_hb:174px;--x_row:84px;--x_nvp:14px;--x_t0:calc(17px*var(--x_k));--x_t2:calc(26px*var(--x_kb));--x_t3:calc(22px*var(--x_kn));--x_t4:calc(19px*var(--x_k));--x_t5:calc(17px*var(--x_k));--x_t6:calc(15px*var(--x_k));--x_t7:calc(14px*var(--x_k));--x_h1:calc(72px*var(--x_kb));--x_h1b:calc(44px*var(--x_kb));--x_dd:calc(48px*var(--x_kb));--x_n1:calc(130px*var(--x_kb));--x_n2:calc(42px*var(--x_kn));--x_btn:50px;--x_dt:46px;--x_nm:99px;--x_if:60px;--x_fe:72px}}
+/* 태블릿 가로 */
+@media(min-width:1000px) and (max-width:1279px){#pc{--x_hb:213px;--x_nvp:11px;--x_t0:calc(17px*var(--x_k));--x_t1:calc(40px*var(--x_kb));--x_t2:calc(26px*var(--x_kb));--x_t3:calc(20px*var(--x_kn));--x_t4:calc(18px*var(--x_k));--x_t5:calc(17px*var(--x_k));--x_t6:calc(15px*var(--x_k));--x_t7:calc(14px*var(--x_k));--x_h1:calc(84px*var(--x_kb));--x_h1b:calc(54px*var(--x_kb));--x_dd:calc(44px*var(--x_kb));--x_n1:calc(140px*var(--x_kb));--x_n2:calc(42px*var(--x_kn));--x_n3:calc(38px*var(--x_kn));--x_dt:42px;--x_nm:121px;--x_fe:76px}}
+/* 1920 */
+@media(min-width:1700px) and (min-height:940px){#pc{--x_top:100px;--x_tl:76px;--x_hb:299px;--x_row:112px;--x_nvp:26px;--x_t0:calc(21px*var(--x_k));--x_t1:calc(58px*var(--x_kb));--x_t2:calc(34px*var(--x_kb));--x_t3:calc(30px*var(--x_kn));--x_t4:calc(24px*var(--x_k));--x_t5:calc(21px*var(--x_k));--x_t6:calc(19px*var(--x_k));--x_t7:calc(18px*var(--x_k));--x_h1:calc(138px*var(--x_kb));--x_h1b:calc(86px*var(--x_kb));--x_dd:calc(72px*var(--x_kb));--x_n1:calc(200px*var(--x_kb));--x_n2:calc(56px*var(--x_kn));--x_n3:calc(50px*var(--x_kn));--x_hit:52px;--x_btn:68px;--x_dt:64px;--x_li:108px;--x_nm:189px;--x_if:76px;--x_fe:100px}#pc.big{--x_li:132px;--x_fe:114px;--x_if:92px}}
+@media(min-width:1920px) and (min-height:940px){#pc{--x_px:calc(50vw - 864px)}}
+/* 2400부터: 1920의 1.2배 */
+@media(min-width:2400px) and (min-height:940px){#pc{--x_px:calc(50vw - 1037px);--x_top:120px;--x_tl:91px;--x_hb:359px;--x_row:134px;--x_nvp:31px;--x_t0:calc(25px*var(--x_k));--x_t1:calc(70px*var(--x_kb));--x_t2:calc(41px*var(--x_kb));--x_t3:calc(36px*var(--x_kn));--x_t4:calc(29px*var(--x_k));--x_t5:calc(25px*var(--x_k));--x_t6:calc(23px*var(--x_k));--x_t7:calc(22px*var(--x_k));--x_h1:calc(165px*var(--x_kb));--x_h1b:calc(103px*var(--x_kb));--x_dd:calc(86px*var(--x_kb));--x_n1:calc(240px*var(--x_kb));--x_n2:calc(67px*var(--x_kn));--x_n3:calc(60px*var(--x_kn));--x_hit:60px;--x_btn:80px;--x_dt:77px;--x_li:130px;--x_nm:226px;--x_if:92px;--x_fe:120px;--x_g1:86px;--x_g2:29px;--x_r1:38px}#pc.big{--x_li:158px;--x_fe:136px;--x_if:110px}}
+/* 태블릿 세로 */
+@media(max-width:999px){#pc{--x_px:32px;--x_top:120px;--x_tl:56px;--x_hb:294px;--x_nvp:20px;--x_t0:calc(17px*var(--x_k));--x_t1:calc(40px*var(--x_kb));--x_t2:calc(26px*var(--x_kb));--x_t3:calc(20px*var(--x_kn));--x_t4:calc(18px*var(--x_k));--x_t5:calc(17px*var(--x_k));--x_t6:calc(15px*var(--x_k));--x_t7:calc(14px*var(--x_k));--x_h1:calc(80px*var(--x_kb));--x_h1b:calc(54px*var(--x_kb));--x_dd:calc(44px*var(--x_kb));--x_n1:calc(96px*var(--x_kb));--x_n2:calc(42px*var(--x_kn));--x_n3:calc(38px*var(--x_kn));--x_dt:42px;--x_nm:118px;--x_if:136px}#pc.big{--x_if:152px}}
+
+/* ── 2. 뜻이 있는 색: 이 책이 정한 이름을 휴대폰의 이름으로 */
+#pc{
+  --x_sel:var(--ink);--x_onsel:var(--wo);                                  /* 고름, 켬, 오늘, 안 읽음 */
+  --x_line:color-mix(in srgb,var(--ink) 14%,transparent);                  /* 가는 줄 */
+  --x_edge:color-mix(in srgb,var(--ink) 58%,transparent);                  /* 테두리 버튼 */
+  --x_bar:color-mix(in srgb,var(--ink) 70%,transparent);                   /* 줄의 위 끝 */
+  --x_off:color-mix(in srgb,var(--ink) 70%,var(--bg));                     /* 끝난 것의 글자 */
+  --x_ov:color-mix(in srgb,var(--ink) 10%,transparent);                    /* 올려놓음 */
+  --x_glass:color-mix(in srgb,var(--bg) 82%,transparent);                  /* 비치는 판 */
+  --x_win:var(--sf);--x_dim:color-mix(in srgb,#000 58%,transparent);       /* 창, 뒤를 덮는 판 */
+  --x_card:var(--sf);
+  --x_tab:color-mix(in srgb,var(--ink) 72%,var(--bg));                     /* 안 고른 탭 */
+  --x_nav:var(--mut);                                                      /* 안 고른 메뉴 */
+  --x_run:#e0162b;                                                         /* 헬스 시작(테마 넷이 같음) */
+}
+.x_c{color:var(--ke)}.x_c[data-g=l]{color:var(--kl)}.x_c[data-g=t]{color:var(--kt)}.x_c[data-g=f]{color:var(--kf)}.x_c[data-g=h]{color:var(--khil)}.x_c:is([data-g=r],[data-g=c]){color:var(--race)}.x_c[data-g=w]{color:var(--kwlk,var(--ink))}.x_c[data-g=s]{color:var(--ks9)}.x_c[data-g=""]{color:var(--mut)}
+
+/* ── 3. 그림의 깊이(기획 5-1). 화면이 d로 고른다 */
+#pc{--x_h:0px}
+#pc[data-d=full]{--x_h:max(100vh,700px)}
+#pc[data-d=big]{--x_h:max(62vh,500px)}
+#pc[data-d=sky]{--x_h:51vh}
+#pc[data-d=head]{--x_h:calc(var(--x_top) + var(--x_tl) + var(--x_hb))}
+#pc[data-d=band]{--x_h:calc(var(--x_top) + var(--x_tl) + var(--x_row))}
+#pc[data-d=thin]{--x_h:calc(var(--x_top) + var(--x_tl))}
+
+/* ── 4. 테마: 그림, 자리, 가림. 자리는 깊이마다(위에서, 왼쪽에서, 크기) */
+#pc{--x_bs:cover;--x_bx:50%;--x_by:0;--x_veil:linear-gradient(90deg,color-mix(in srgb,var(--bg) 62%,transparent),transparent 52%),linear-gradient(0deg,var(--bg),color-mix(in srgb,var(--bg) 55%,transparent) 22%,transparent 46%)}
+#pc[data-th=poster]{--x_img:url(../img/pc257_poster.webp);--x_sky:#1e0f45}
+#pc[data-th=poster]:is([data-d=head],[data-d=band],[data-d=thin]){--x_bs:118% auto;--x_bx:0;--x_by:14%}
+#pc[data-th=poster][data-d=big]{--x_bs:132% auto;--x_bx:100%;--x_by:-5vw}
+#pc[data-th=neon]{--x_img:url(../img/pc257_neon.webp);--x_sky:#050815;--x_bx:78%;--x_glass:color-mix(in srgb,var(--bg) 88%,transparent);--x_veil:linear-gradient(90deg,color-mix(in srgb,var(--bg) 94%,transparent) 24%,transparent 54%),linear-gradient(0deg,var(--bg),color-mix(in srgb,var(--bg) 55%,transparent) 22%,transparent 46%)}
+#pc[data-th=neon][data-d=full]{--x_bs:auto 125%;--x_by:calc(108px - 28.75vh)}
+#pc[data-th=neon]:not([data-d=full]){--x_bs:132% auto;--x_bx:100%;--x_by:calc(88px - 17.1vw)}
+#pc[data-th=track]{--x_img:url(../img/pc257_track.webp);--x_sky:#f3e6d2;--x_glass:color-mix(in srgb,var(--sf) 95%,transparent);--x_win:var(--sf);--x_dim:color-mix(in srgb,var(--ink) 46%,transparent);--x_veil:linear-gradient(90deg,color-mix(in srgb,var(--bg) 62%,transparent),transparent 52%)}
+#pc[data-th=track]:not([data-d=full]){--x_bs:120% auto;--x_bx:0;--x_by:-5.6vw}
+/* 색 띠: 그림 없이 면과 곡선. 면의 색은 휴대폰의 띠 다섯(--hb1~5) 그대로, 메뉴마다 하나. 면 위의 글은 잉크 하나 */
+#pc[data-th=band]{--x_sky:var(--x_b);--x_glass:color-mix(in srgb,#fff 95%,transparent);--x_win:#fff;--x_dim:color-mix(in srgb,var(--ink) 46%,transparent);--x_veil:none;--x_img:repeating-radial-gradient(circle at 78% 150%,#fff0 0 92px,#ffffff80 92px 96px);--x_b:#8fd0ff;--x_nav:color-mix(in srgb,var(--ink) 84%,var(--x_b));--x_tab:color-mix(in srgb,var(--ink) 76%,var(--x_b))}
+#pc[data-th=band]:is([data-m=train],[data-m=gym]){--x_b:#ffb070}#pc[data-th=band]:is([data-s=course],[data-s=course1]){--x_b:#8fe3c4}#pc[data-th=band][data-m=meet]{--x_b:#ffd95a}#pc[data-th=band][data-m=rec]{--x_b:#cdbcff}
+/* 세로 태블릿: 볼거리가 제목에 안 걸리게 오른쪽으로 */
+@media(max-width:999px){#pc[data-th=poster]:not([data-d=full]){--x_bs:190% auto;--x_bx:66%;--x_by:10px}#pc[data-th=neon]:not([data-d=full]){--x_bs:190% auto;--x_bx:60%;--x_by:-40px}#pc[data-th=track]:not([data-d=full]){--x_bs:190% auto;--x_bx:20%;--x_by:var(--x_top)}#pc[data-th=poster][data-d=full]{--x_bx:63%}#pc[data-th=neon][data-d=full]{--x_bx:60%}#pc[data-th=track][data-d=full]{--x_bx:33%}}
+#pc[data-th=track]{--x_off:color-mix(in srgb,var(--ink) 74%,var(--bg));--ks9:#6a2fa3} /* 헬스: 고른 칸 위에서 휴대폰 값(#7a3fb5)이 4.48이라 트랙만 한 단계 짙게 */
+/* 아래쪽 목록의 강약(3판): 이름과 숫자는 크게, 곁말도 흐린 보라가 아니라 읽히는 색. 자리와 칸은 그대로 */
+#pc{--x_sub:color-mix(in srgb,var(--ink) 84%,var(--bg))}
+#pc :is(.gt_m small,.gt_t>small,.gt_s,.gt_s small,.x_li small.x_mu,.x_li .rc_dt i,.rc_s:not(.on),.tn_sum,.tn_c>.x){color:var(--x_sub)}#pc .x_li.of :is(small.x_mu,.rc_dt i,.rc_s){color:var(--x_off)}
+@media(min-width:1280px){#pc:not(.big){--x_ln:calc(var(--x_t4)*1.16)}#pc:not(.big) :is(.gt_m b,.rc_l .x_li b.x_1,.my_r b.x_1){font-size:var(--x_ln)}#pc:not(.big) :is(.gt_m small,.gt_s,.rc_l .x_li small.x_mu,.rc_l .rc_s){font-size:calc(var(--x_t6)*1.06)}#pc:not(.big) .gt_t .x_n{font-size:calc(var(--x_t4)*1.72)}#pc:not(.big) .rc_dt .x_n{font-size:var(--x_dt)}
+#pc:not(.big) .tn_c{font-size:calc(var(--tn_mx)*1.06)}#pc:not(.big) .tn_c .x_n{font-size:calc(var(--tn_mn)*1.14)}#pc:not(.big) .tn_c>.x{font-size:calc(var(--tn_md)*1.08)}}
+@media(min-width:1400px) and (min-height:800px){#pc:not(.big) .tn_c .x_n{font-size:calc(var(--tn_mn)*1.32);line-height:.9}#pc:not(.big) .tn_c{font-size:calc(var(--tn_mx)*1.04)}#pc:not(.big) .tn_sum{font-size:calc(var(--tn_mn)*.8);font-weight:700}}
+#pc .gt_f .mt_av+.mt_av{margin-left:-2px}

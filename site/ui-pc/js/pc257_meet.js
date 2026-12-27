@@ -1,0 +1,53 @@
+// 모임이 함께 쓰는 것: 얼굴, 날씨 그림, 훈련 이름의 색, 지역 창, 사람 창, 참가자 창, 보내기 창, 공지 창. 기능은 pc_.fn.meet, people, talk
+(()=>{
+const pc_=window.pc_,api=pc_.api,ic=api.ic,esc=api.esc,X=pc_.x,O=pc_.on,F=()=>pc_.fn,D=document;
+const G={이지런:'e',회복런:'e',롱런:'l',템포런:'t',인터벌:'f',힐:'h',레이스페이스:'r'};
+/* 글 속의 훈련 이름에만 그 색 */
+X.rn=t=>esc(t).replace(/(이지런|회복런|롱런|템포런|인터벌|레이스페이스)/g,w=>`<span class="x_c" data-g="${G[w]}">${w}</span>`);
+/* 거리를 안 정한 정모는 「거리 자유」. s: 단위를 작게 */
+X.km=(t,s)=>/\d/.test(t)?esc(t)+(s?'<small>km</small>':'km'):s?'<small>거리</small>자유':'거리 자유';
+const nm=i=>i==='me'?(api.me().n||'나'):F().people.name(i);X.who=nm;
+X.av=(i,c='')=>{const p=i==='me'&&api.me().photo;return`<span class="mt_av t${[...nm(i)].reduce((a,c)=>a+c.charCodeAt(0),0)%4} ${c}" aria-hidden="true">${p?`<img src="${esc(p)}" alt="">`:esc(nm(i).slice(0,2))}</span>`};
+/* 날씨 그림과 「3° 비」. 열흘 뒤부터는 예보가 없어 비워 둔다 */
+const cl='<path d="M7 15a4.500 4.500 0 0 1 .3-9A6 6 0 0 1 18.600 8 3.600 3.600 0 0 1 18 15z" fill="currentColor"/>',sv=t=>`<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${t}</svg>`;
+X.wx=(w,h)=>{if(!w)return'';const k=w.r||(w.pp>=20?'구름':'맑음'),nt=h<7||h>=18;return`<span class="mt_wx">${k==='비'?sv(cl+'<path d="M8.500 17.500l-1 3M13 17.500l-1 3M17.500 17.500l-1 3" stroke="#4aa3ff" stroke-width="2" stroke-linecap="round"/>'):k==='눈'?sv(cl+'<path d="M8 19h.01M12.500 19h.01M17 19h.01M10 21.500h.01M15 21.500h.01" stroke="#7fd0ff" stroke-width="2.400" stroke-linecap="round"/>'):k==='구름'?sv('<g transform="translate(0 3)">'+cl+'</g>'):nt?sv('<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z" fill="currentColor"/>'):sv('<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')}<b class="x_n">${w.t}°</b>${w.r||''}</span>`};
+X.dir='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.500l7.500 3L13.500 21z"/></svg>';
+X.tear='<svg class="mt_pin" viewBox="0 0 44 54" aria-hidden="true"><path d="M22 52C22 52 40 34 40 20A18 18 0 1 0 4 20C4 34 22 52 22 52z" fill="#d81b60" stroke="#fff" stroke-width="3"/><circle cx="22" cy="20" r="6.500" fill="#fff"/></svg>';
+/* 글을 복사한다. 안 되면 false */
+X.copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=D.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';D.body.append(a);a.select();const ok=D.execCommand('copy');a.remove();return ok}};
+/* ── 지역: 시도를 누르면 그 자리에 구와 군. 고르면 done(「서울|마포구」 또는 null) */
+let RG=null;X.region=(cur,at,done,near='내 주변')=>{RG={cur,done,near,sd:null};F().place.ready().then(()=>pc_.win({id:'region',w:560,at,body:()=>{const P=F().place,s=RG,b=(k,t,sm)=>`<button data-do="mt_r|${esc(k)}" aria-pressed="${(s.cur||'')===k}">${esc(t)}</button>`;
+ if(s.sd)return`<div class="mt_rh"><button class="x_ib" data-do="mt_rs|" aria-label="시도로">${ic('back',24)}</button><b class="x_d">${s.sd}</b></div><div class="x_ch mt_rg ${P.districts(s.sd).some(g=>g.length>5)?'w3':''}" data-y>${b(s.sd,s.sd+' 전체')}${P.districts(s.sd).map(g=>b(s.sd+'|'+g,g.replace(/시(?=.{2,}구$)/,'시 '))).join('')}</div>`;
+ const Q=P.regionQuick();return`<div class="x_ch mt_r0">${b('',s.near)}${Q.map(k=>b(k,P.regionName(k)+(k.includes('|')?'':' 전체'))).slice(0,5).join('')}</div><div class="x_ch mt_rg">${P.regions().map(d=>`<button data-do="mt_rs|${d}" aria-pressed="${!!s.cur&&s.cur.split('|')[0]===d}">${d}</button>`).join('')}</div>`}}))};
+Object.assign(O,{mt_rs:d=>{RG.sd=typeof d==='string'&&d||null;pc_.redraw('region')},mt_r:k=>{k=typeof k==='string'&&k||null;F().place.regionUse(k);pc_.shut('region');RG.done(k)}});
+/* ── 사람 */
+let PS=null,PR=null;X.room=r=>{PR=r};const psb=()=>{const P=F().people,i=PS,me=i==='me',L=me?F().feed.list({tab:'mine'}):P.posts(i),bl=!me&&P.isBlocked(i);return`<div class="mt_p">${X.av(i,'xl')}<div><h2 class="x_d x_1">${esc(nm(i))}</h2><span class="x_mu">${esc(me?api.place():P.area(i))}</span></div>${me?'':`<button class="x_ib" data-do="shut" aria-label="닫기">${ic('x',24)}</button>`}</div>${me?'':`<div class="mt_pb"><button class="x_ob b" data-do="mt_fr|${i}" ${bl?'disabled':''}>${P.isFriend(i)?'친구 삭제':'친구 추가'}</button><button class="x_ob b" data-do="mt_dm|${i}" ${bl?'disabled':''}>톡</button><button class="x_ib" data-do="mt_mo|${i}" aria-label="더 보기">${ic('more',22)}</button></div>`}${L.length&&!bl?`<h3 class="x_gh">쓴 글</h3><div data-list>${L.slice(0,4).map(k=>{const q=F().feed.post(k);return`<button class="x_wr" data-do="open|feed|${k}"><b class="x_1">${esc(q.text||(q.km?q.km+'km':q.race?q.race.name:'사진'))}</b><small>${esc(q.ago)}</small></button>`}).join('')}</div>`:''}`};
+/* 신고: 그 작은 창이 같은 자리에서 까닭으로 바뀌고, 하나를 누르면 끝난다 */
+/* 같은 자리에서 까닭으로 바뀌므로, 두 번 누른 것이 까닭을 누르지 않게 잠깐 막는다 */
+const calm=b=>{b.style.pointerEvents='none';setTimeout(()=>{b.style.pointerEvents=''},380)};
+const sayB=w=>{pc_.say('신고했어요',1);const b=D.querySelector('[data-say] button');if(b){if(typeof w!=='number'||F().people.isBlocked(w))b.remove();else{b.textContent='차단';b.dataset.do='rb|'+w}}};
+O.rb=w=>{pc_.act(nm(+w)+' 차단',()=>F().people.block(+w),[pc_.cur()]);pc_.redraw('post')};
+/* 내보내기: 까닭을 누르는 것이 곧 내보내기 */
+O.mt_ko=(i,ev)=>{const b=ev.target.closest('.tk_w1');b.innerHTML=F().talk.kickReasons.map(t=>`<button class="x_wr" data-do="mt_kk|${i}|${t}"><b>${t}</b>${t==='광고'?'<small>쓴 글도 가림</small>':''}</button>`).join('');calm(b);b.querySelector('button').focus()};
+O.mt_kk=(i,t)=>{const id=PR;pc_.shut('pk');pc_.shut('person');pc_.act(nm(+i)+'님을 내보냈어요',()=>F().talk.kick(id,+i,t),['talk']);pc_.redraw('mem')};
+Object.assign(O,{rp:(k,...a)=>{const ev=a.pop(),b=ev.target.closest('.tk_w1');b.innerHTML=F().people.reasons(k==='talk'?'talk':k==='person'?'meet':'feed').map((t,j)=>`<button class="x_wr" data-do="rq|${k}|${j}|${esc(a.join('|'))}"><b>${esc(t)}</b></button>`).join('');calm(b);b.querySelector('button').focus();},
+ rq:(k,j,...a)=>{a.pop();const t=F().people.reasons(k==='talk'?'talk':k==='person'?'meet':'feed')[+j];['mw','pm','cw','pk'].forEach(w=>pc_.shut(w));if(k==='post')pc_.shut('post');if(k==='person')pc_.shut('person');const w=k==='talk'?(F().talk.messages(a[0]).find(m=>m.k===+a[1])||{}).who:k==='person'?+a[0]:k==='post'?F().feed.post(+a[0]).who:(F().feed.comments(+a[0]).find(c=>c.j===+a[1]&&(a[2]===''||a[2]==null?c.r==null:c.r===+a[2]))||{}).who;/* 보낸 신고는 거둘 수 없으니 실행 취소를 내지 않는다. 그 자리에는 차단 */const wh=k!=='person'?'':pc_.cur()==='talk'?(F().talk.room(pc_.st.talk.id)||{}).name:pc_.cur()==='gather'?'정모':'피드';api.tx(()=>F().people.report(k,a,t,wh));if(k==='talk')pc_.draw('talk.msgs','talk.rooms');sayB(w);if(k!=='talk')pc_.draw(pc_.cur());if(k==='comment')pc_.redraw('post')},
+ mt_mo:(i,ev)=>{const bl=F().people.isBlocked(i),b=(a,t)=>`<button class="x_wr" data-do="${a}|${i}"><b>${t}</b></button>`;pc_.win({id:'pk',w:220,at:ev.target.closest('button'),body:()=>`<div class="tk_w1">${F().people.canReport()?b('rp|person','신고'):''}${b('mt_bl',bl?'차단 해제':'차단')}${PR!=null&&F().talk.isHost(PR)&&F().talk.members(PR).includes(+i)?b('mt_ko','내보내기'):''}</div>`})}});
+Object.assign(O,{person:i=>{PR=null;PS=i==='me'?'me':+i;pc_.win({id:'person',w:560,body:psb})},
+ mt_fr:i=>pc_.act(()=>F().people.isFriend(i)?'친구로 추가했어요':'친구에서 삭제했어요',()=>F().people.friend(i),[]) !==false&&(pc_.redraw('person'),pc_.redraw('mem')),
+ mt_bl:i=>{pc_.shut('pk');if(pc_.act(()=>F().people.isBlocked(i)?'차단했어요':'차단을 해제했어요',()=>F().people.isBlocked(i)?F().people.unblock(i):F().people.block(i),[])!==false){pc_.redraw('person');pc_.redraw('mem');pc_.draw(pc_.cur())}},
+ mt_dm:i=>{const id=F().talk.make([+i]);O.open('talk',id)}});
+/* ── 참가자 */
+let MB=null;const memb=()=>{const x=F().meet.info(MB),P=F().people;if(!x)return'';const L=x.own?x.who:[...x.who.filter(i=>i!=='me').slice(0,1),...x.who.filter((i,k)=>i==='me'),...x.who.filter(i=>i!=='me').slice(1)];return`<div class="mt_wh"><h2 class="x_d">참가자<b class="x_n">${x.n}/${x.max}<small>명</small></b></h2><button class="x_ib" data-do="shut" aria-label="닫기">${ic('x',24)}</button></div><div class="mt_ml" data-list data-y>${L.filter(i=>nm(i)).map((i,k)=>`<button class="x_wr" data-do="person|${i}">${X.av(i)}<b class="x_1">${esc(nm(i))}</b><span class="x_mu x_1">${esc(i==='me'?api.place():P.area(i))}</span><small>${k?i!=='me'&&P.isFriend(i)?'친구':'':'모임장'}</small></button>`).join('')}</div>`};
+O.mt_mem=i=>{MB=+i;pc_.win({id:'mem',w:480,body:memb})};
+/* ── 친구에게 보내기 */
+let SN=null,CP=0;const okI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+const sndb=()=>{const x=F().meet.info(SN),L=F().meet.friends();return x?`<div class="mt_sn"><b class="x_d">${x.dayText} ${x.timeText}</b><span class="x_1">${X.rn(x.name)}</span><span class="x_mu x_1">${esc(x.place)}</span></div><div class="mt_ml" data-y>${L.map(i=>{const s=F().meet.sentTo(SN,i);return`<div class="x_wr">${X.av(i)}<b class="x_1">${esc(nm(i))}</b><button class="x_ob mt_sb ${s?'dn':''}" data-do="mt_sd|${i}" ${s?'aria-disabled="true"':''}>${s?okI+'보냄':'보내기'}</button></div>`}).join('')}</div>`:''};
+Object.assign(O,{mt_send:i=>{SN=+i;CP=0;pc_.win({id:'share',w:480,title:'친구에게 보내기',body:sndb,foot:()=>`<button class="x_ob b mt_cp" data-do="mt_cp">${CP?okI+'복사됨':'링크 복사'}</button>`})},
+ mt_sd:i=>{if(F().meet.sentTo(SN,i))return;pc_.act(nm(+i)+'님에게 보냈어요',()=>F().meet.sendTo(SN,i),[]);pc_.redraw('share')},
+ mt_cp:()=>X.copy(F().meet.share(SN)).then(ok=>{if(ok){CP=1;pc_.redraw('share')}else pc_.say('복사하지 못했어요')})});
+/* ── 공지: 그 정모를 만든 사람만 쓰고, 다른 사람은 읽기만 */
+let NT=null;const okn=()=>NT.v.trim()&&NT.v.trim()!==F().talk.notice(NT.id);
+Object.assign(O,{mt_note:id=>{const T=F().talk,own=T.canNotice(id);NT={id,v:T.notice(id)};pc_.win({id:'note',w:480,title:'공지',body:()=>own?`<textarea class="x_ip mt_ta" maxlength="100" rows="3" autofocus placeholder="공지" aria-label="공지">${esc(NT.v)}</textarea>`:`<p class="mt_nt">${esc(NT.v)}</p>`,foot:own?()=>`${T.notice(id)?'<button class="x_ob b" data-do="mt_nx">삭제</button>':''}<button class="x_ob b" data-do="mt_ns" ${okn()?'':'disabled'}>${T.notice(id)?'저장':'올리기'}</button>`:null,after:b=>{const t=b.querySelector('textarea');if(t)t.oninput=()=>{NT.v=t.value;b.querySelector('[data-do=mt_ns]').disabled=!okn()}}})},
+ mt_ns:()=>{const id=NT.id,v=NT.v;pc_.shut('note');pc_.act('공지를 올렸어요',()=>F().talk.notice(id,v),['talk.head'])},mt_nx:()=>{const id=NT.id;pc_.shut('note');pc_.act('공지를 삭제했어요',()=>F().talk.unnotice(id),['talk.head'])}});
+})();

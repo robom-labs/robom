@@ -35,7 +35,7 @@ export const NEW_UI_MEET_ON: boolean = true;
 /** 정모 장소를 지도 아무 곳에나 찍기. 약관 제14조(장소)를 고쳐 알린 뒤 시행일(2027년 1월 5일)에 사람이 켠다. 꺼져 있으면 로봄 장소 목록에서만 고른다. */
 export const MEET_PIN_ANYWHERE_ON: boolean = false;
 /** PC 와 태블릿도 새 화면으로(휴대폰이 아닌 기기). 꺼져 있으면 PC 와 태블릿은 옛 화면 그대로이고 휴대폰만 넘어간다. 새 PC 화면이 다 되면 켠다. */
-export const NEW_UI_PC_ON: boolean = false;
+export const NEW_UI_PC_ON: boolean = true;
 export const NEW_UI_ON: boolean = process.env.NEXT_PUBLIC_NEW_UI === "on" || (process.env.NEXT_PUBLIC_NEW_UI !== "off" && NEW_UI_DEFAULT);
 
 /**

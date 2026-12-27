@@ -1,0 +1,17 @@
+/* 모임이 함께 쓰는 부품과 창 */
+#pc .mt_av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none;overflow:hidden;background:color-mix(in srgb,var(--ink) 16%,var(--sf));color:var(--ink)}#pc .mt_av img{width:100%;height:100%;object-fit:cover}#pc .mt_av.xl{width:88px;height:88px;font-size:34px}
+.mt_wx{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:var(--x_t5);white-space:nowrap}#pc .mt_wx svg{width:1.05em;height:1.05em;font-size:36px}#pc .mt_wx b{font-size:36px}
+.mt_pin{width:44px;height:54px;filter:drop-shadow(0 3px 5px #0005)}
+/* 지역 */
+#pc [data-win=region] .x_wy{padding-top:22px}.mt_r0{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--x_line)}#pc .mt_rg{--c:4;min-height:272px;align-content:start}#pc .mt_rg.w3{--c:3}#pc .mt_rg:has(button[data-do^=mt_rs]){--c:6;min-height:160px}#pc .mt_r0{--c:3}.mt_rh{display:flex;align-items:center;gap:6px;height:48px;margin:-6px 0 14px -10px}#pc .mt_rh b{font-size:var(--x_t2)}
+#pc .x_ch button{overflow:hidden;text-overflow:ellipsis}
+/* 사람 */
+.mt_p{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding-top:20px}#pc .mt_p h2{font-size:40px;line-height:1.15;margin-bottom:4px}#pc .mt_p>.x_ib{align-self:start}.mt_pb{display:flex;gap:8px;margin:22px 0 6px}#pc .mt_pb .x_ob{flex:1}
+/* 참가자와 보내기: 목록은 창 안에서만 밀린다 */
+.mt_wh{display:flex;align-items:center;justify-content:space-between;margin:12px -10px 10px 0}#pc .mt_wh h2{font-size:var(--x_t2);display:flex;align-items:baseline;gap:12px}#pc .mt_wh .x_n{font-size:1.25em}
+.mt_ml{height:min(452px,52vh);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--x_edge) transparent;margin:0 -14px;padding:0 14px}#pc .mt_ml .x_wr{min-height:64px;gap:14px;justify-content:flex-start}#pc .mt_ml .x_wr>b{min-width:4.2em}#pc .mt_ml .x_wr>.x_mu{flex:1;font-size:var(--x_t6)}#pc .mt_ml .x_wr>small{margin-left:auto}
+.mt_sn{display:grid;gap:5px;padding:4px 0 18px;border-bottom:1px solid var(--x_line);margin-bottom:8px}#pc .mt_sn b{font-size:40px;line-height:1.1}#pc .mt_sn span:nth-child(2){font-size:var(--x_t4);font-weight:800}#pc [data-win=share] .mt_ml{height:min(244px,30vh)}#pc :is([data-win=share],[data-win=mem]) .x_wy{overflow:hidden}#pc div.x_wr:hover{background:none}
+#pc .mt_sb{margin-left:auto;min-width:104px}#pc .mt_sb.dn{box-shadow:none;opacity:1;color:var(--mut)}#pc .mt_cp{flex:1}
+#pc .mt_ta{height:auto;border-radius:var(--x_r2);padding:16px 20px;resize:none;font:600 19px/1.5 "Noto Sans KR";color:inherit;border:0;display:block}.mt_nt{font-size:var(--x_t4);font-weight:600;line-height:1.55;padding-bottom:8px;overflow-wrap:anywhere}
+/* 사람의 동그라미: 이름 앞 두 글자, 노을빛 넷. 뜻이 있는 색(훈련, 버튼)은 쓰지 않는다 */
+#pc .mt_av{font-size:15px;letter-spacing:-.03em;--av:#7d4a78}#pc .mt_av.t1{--av:#8a4a5f}#pc .mt_av.t2{--av:#5d4d92}#pc .mt_av.t3{--av:#7a5a4c}#pc .mt_av.xl{font-size:28px}
