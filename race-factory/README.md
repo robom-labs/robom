@@ -23,7 +23,7 @@ robom.kr 대회 목록(`site/data/races.json`)의 **원재료**를 만드는 곳
 |---|---|---|
 | 사이트 다시 굽기 `.github/workflows/deploy-site-pages.yml` | 3시간마다 | 굽는 날을 '오늘'로 써요. 대회 날이 지나면 자료를 안 고쳐도 "끝남 · 다음 대회 날짜 발표 전"으로 바뀌고 다가오는 목록에서 빠져요. |
 | 공식 페이지 지킴이 `.github/workflows/race-watch.yml` (`factory/watch.mjs`) | 매일 06:40 | 공식 페이지를 규칙(해시·정규식)으로만 보고 바뀐 것·새 날짜 후보·죽은 페이지·끝난 대회를 이슈 **"대회 공식 페이지 변화"** 하나에 모아요. 대회 자료는 **절대** 고치지 않아요. |
-| 자료 정리(클라우드 AI) `ROUTINE.md` | 매일 | 이슈와 `due.py`의 대회를 공식 페이지에서 직접 확인해 `batches`를 고치고, 합치기·검사·사이트 파일 만들기·시험을 돌린 뒤 라벨 `data-auto` PR을 열어요. |
+| 자료 정리(클라우드 AI) `ROUTINE.md` | 매일 | 이슈와 `due.py`의 대회를 지킴이가 뽑아 둔 공식 쪽의 줄(`race-lines.json`)로 확인해 `batches`를 고치고, 합치기·검사·사이트 파일 만들기·시험을 돌린 뒤 라벨 `data-auto` PR을 열어요. |
 | 자동 합치기 `.github/workflows/data-auto-merge.yml` | PR 검사가 끝날 때 | 라벨 `data-auto` PR이 대회 자료 파일만 바꿨고 필수 검사 4개가 모두 통과하면 합치고 사이트를 다시 구워요. |
 
 ## 안에 든 것
@@ -39,6 +39,8 @@ robom.kr 대회 목록(`site/data/races.json`)의 **원재료**를 만드는 곳
 | `factory/` | 자료를 합치고 검사하는 작은 프로그램(스크립트)이에요. |
 | `factory/research-rules.md` | 자료를 모을 때 지키는 규칙과 칸 설명이에요(영어). |
 | `factory/watch.mjs` | 공식 페이지 지킴이(위 표). 상태·보고서는 `race-watch-state` 가지의 `reports/watch*.json`. |
+| `factory/lines.mjs` | 오늘 볼 대회의 공식 쪽에서 날짜·접수·참가비 줄만 짧게 뽑음(쪽 전체의 글, 연락처, 계좌는 안 남김). 클라우드 정리는 홈페이지를 열 수 없어 이 줄(`race-watch-state` 가지의 `reports/race-lines.json`)을 읽는다. |
+| `detail/apply_weather.py` | 지킴이가 미리 받아 둔 새 날짜 후보의 지난 날씨(`reports/weather-candidates.json`)를 사이트 자료에 옮김. |
 | `factory/courses.mjs` | 대회 칸의 `gpx_url`(주최 측 .gpx)을 코스 선으로 바꿔 `courses/gpx-lines.json`에 둬요. 사이트로는 `node site/scripts/import-race-courses.mjs --factory`. |
 | `ROUTINE.md` | 클라우드 AI가 정기적으로 읽고 따르는 정리 순서예요(영어). |
 | `detail/` | 대회 날 지난 5년 날씨(`past_weather.py`, 기상청 열쇠는 환경 변수로만). |
