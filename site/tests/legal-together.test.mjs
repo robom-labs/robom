@@ -24,5 +24,5 @@ test("알린 뒤에는 공지, 표, 지우는 때, 바뀐 기록이 함께 나�
 
 test("새로 받는 것이 빠짐없이 적혀 있다", () => {
   const all = JSON.stringify(togetherNotice("2026-12-28"));
-  for (const word of ["피드", "댓글", "응원", "답장", "사진", "투표", "장소", "정모를 고친", "자리 알림", "친구", "토큰", "오류", "가린 글의 원문", "Google"]) assert.ok(all.includes(word), word);
+  for (const word of ["피드", "댓글", "응원", "답장", "사진", "투표", "장소", "정모를 고친", "자리 알림", "친구", "토큰", "오류", "가린 글의 원문", "내보낼 때의 참가 정보", "신고를 취소한 때", "프로필 사진", "고치기 전 거리", "Google"]) assert.ok(all.includes(word), word);
 });
