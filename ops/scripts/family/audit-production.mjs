@@ -41,7 +41,7 @@ const requestBody = Object.fromEntries(
 );
 let advisoryMap;
 let lastError;
-for (let attempt = 1; attempt <= 3; attempt += 1) {
+for (let attempt = 1; attempt <= 4; attempt += 1) {
   try {
     const response = await fetch("https://registry.npmjs.org/-/npm/v1/security/advisories/bulk", {
       method: "POST",
@@ -58,7 +58,7 @@ for (let attempt = 1; attempt <= 3; attempt += 1) {
     break;
   } catch (error) {
     lastError = error;
-    if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, attempt * 1_000));
+    if (attempt < 4) await new Promise((resolve) => setTimeout(resolve, attempt * 3_000));
   }
 }
 
