@@ -67,6 +67,8 @@ export const SWAPS = [
   { op: "text", file: "o90", from: "k = s.mo + s.f + s.op;", to: "k = s.mo + s.f + s.op + RACES.length;" },
   // 두 번 눌림 막기에서 「다시」는 뺀다: 스스로 바뀐 화면의 「다시」를 바로 눌러도 먹히지 않는 일이 없게.
   { op: "text", file: "ui", from: "if (!N5.ph()) return 0;\n  const n = performance.now(), d = n - NTX.l", to: "if (!N5.ph() || /^(lagain|bxre|mload)$/.test(b.dataset.a)) return 0;\n  const n = performance.now(), d = n - NTX.l" },
+  // 아무것도 안 적은 사람에게 「10km 도전 중」이라 하지 않는다(사실이 아님)
+  { op: "text", file: "o90", from: '"기록 "}${DN[m.dist] || ""} ${m.now ? hms(m.now) : "도전 중"}', to: '"기록 "}${m.now ? `${DN[m.dist] || ""} ${hms(m.now)}` : "없음"}' },
   { op: "text", file: "o90", from: "if (!RACES[0].u9)", to: "if (RACES[0] && !RACES[0].u9)" },
   // 달린 거리: 페이스로 셈한 거리 대신 잰 거리(ui-src/real-b-more.js 의 KM). 못 재면 늘지 않는다.
   // 달리기 시계는 지난 시각으로 센다. 휴대폰을 잠그거나 다른 앱을 쓰는 동안 화면이 멈춰도 돌아오면 그만큼 더해진다(5초까지만 더하던 것을 고침). performance.now 는 아이폰이 잠든 동안 안 간다.

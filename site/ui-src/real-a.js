@@ -306,7 +306,7 @@ function wput() {
   W.forEach(airput);
 }
 /** 동네를 고르기 전에 보여 주는 곳. */
-const SEOUL = { key: "서울 중구", sido: "서울", city: "중구", region: { lat: 37.564, lng: 126.998 } };
+const SEOUL = { key: "서울 중구", sido: "서울", city: "중구", region: { lat: 37.564, lng: 126.998 }, at: [37.564, 126.998] };
 async function wload(force) {
   const p = RB.place.now() || SEOUL;
   if (WX.k === p.key && WX.d && !force && Date.now() - WX.at < 30 * 6e4) return;

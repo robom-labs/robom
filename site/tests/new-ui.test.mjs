@@ -155,9 +155,11 @@ test("여는 날의 PR 이 아니면 새 화면 기본값은 꺼짐", () => {
 
 test("먼저 부르는 날씨 파일은 화면이 부를 서울의 파일과 같은 이름", async () => {
   const [{ kmaForecastPath, toKmaGrid }, { kmaMidPath, KMA_MID_TEMP_PATH, midRegId }, { AIR_PATH }] = await Promise.all(["kma-grid", "kma-mid", "air"].map((name) => import(`../lib/weather/${name}.ts`)));
-  const seoul = /const SEOUL = \{ key: "([^"]+)", sido: "([^"]+)", city: "([^"]+)", region: \{ lat: ([\d.]+), lng: ([\d.]+) \} \};/.exec(readFileSync(new URL("../ui-src/real-a.js", import.meta.url), "utf8"));
+  const seoul = /const SEOUL = \{ key: "([^"]+)", sido: "([^"]+)", city: "([^"]+)", region: \{ lat: ([\d.]+), lng: ([\d.]+) \}, at: \[([\d.]+), ([\d.]+)\] \};/.exec(readFileSync(new URL("../ui-src/real-a.js", import.meta.url), "utf8"));
   const early = JSON.parse(/const EARLY_WEATHER = (\[.*\]);/.exec(readFileSync(new URL("../scripts/build-ui.mjs", import.meta.url), "utf8"))[1]);
   assert.deepEqual(early, [kmaForecastPath(toKmaGrid(+seoul[4], +seoul[5])), kmaMidPath(midRegId(seoul[2], seoul[3])), KMA_MID_TEMP_PATH, AIR_PATH]);
+  // 대기질은 자리(at)로 가까운 측정소를 고른다: 없으면 동네를 안 고른 손님에게 미세먼지 칸이 통째로 빠진다
+  assert.deepEqual([seoul[6], seoul[7]], [seoul[4], seoul[5]]);
 });
 
 test("옛 화면 시험은 넘기는 줄 없이 본다: 휴대폰만 넘길 때도, 모두 넘길 때도 한 줄을 통째로 뺀다", async () => {
