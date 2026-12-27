@@ -133,7 +133,7 @@ export async function openBrowser() {
       const page = await context.newPage();
       try {
         const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20_000 });
-        if (!response || response.status() >= 400) return null;
+        if (!response || (response.status() >= 400 && response.status() !== 404)) return null; // 404 는 아래 visitor 가 글을 보고 가림
         const host = (value) => new URL(value).hostname.replace(/^www\./, "");
         await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => {});
         if (host(page.url()) !== host(url)) return null; // 다른 곳으로 돌려보내면 그 글은 이 대회 것이 아님
@@ -167,7 +167,17 @@ export function visitor({ browser = null, blocked = new Set() } = {}) {
       if (!robotsAllows(site.rules, target.pathname + target.search)) return { why: "robots" };
       await new Promise((resolve) => setTimeout(resolve, 2_000));
       const got = await fetchText(url);
-      if (!got.ok) { if (typeof got.status === "string") site.fails += 1; return { why: String(got.status) }; }
+      if (!got.ok) {
+        // 스크립트로 그리는 쪽은 안쪽 주소에 404 로 답하면서 글은 다 보여 준다(여수해양마라톤 유의사항). 날짜나 접수 줄이 나올 때만 읽은 것으로 친다.
+        const drawn = got.status === 404 && browser && !plain ? await browser.html(url) : null;
+        if (drawn) {
+          const text = normalizeHtml(withHiddenText(drawn), { keepTimes: true });
+          const lines = pickLines(text, name);
+          if (lines.some((line) => line.kind === "date" || line.kind === "entry")) return { html: drawn, text, lines, drawn: true };
+        }
+        if (typeof got.status === "string") site.fails += 1;
+        return { why: String(got.status) };
+      }
       let html = got.raw;
       let text = normalizeHtml(withHiddenText(html), { keepTimes: true });
       let lines = pickLines(text, name);
