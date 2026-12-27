@@ -1,0 +1,4640 @@
+{
+ "about": "대회 제한 시간. 공식 쪽에서 본 값만. edition은 그 값이 적힌 요강의 해이고 꼭 있어야 한다(해가 다른 쪽에 적혀 있으면 그 주소를 editionSource에). 대회 해와 다르면 화면에 「2026년 기준」처럼 해를 꼭 보여 준다. basis(gun 총성부터, own 내 출발부터)는 공식 글에 그렇게 적힌 것만 넣고 그 말을 basisNote에 남긴다. 「출발시간 기준」처럼 어느 쪽인지 모르는 말이면 비운다. gates의 at은 시각, sec은 출발부터 걸린 초. gateMeans가 leave면 그 시각까지 그 지점을 떠나야 한다. 아직 사이트가 읽지 않는다.",
+ "limits": {
+  "ansan-marathon": {
+   "edition": 2026,
+   "source": "https://ansanrun.com/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "asan-sinjeongho-trail-run": {
+   "edition": 2027,
+   "source": "https://astrail.kr/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일100K",
+     "sec": 75600
+    },
+    {
+     "label": "트레일45K",
+     "sec": 48600,
+     "gates": [
+      {
+       "km": 11.12,
+       "at": "13:30",
+       "name": "광덕산임도"
+      },
+      {
+       "km": 19.7,
+       "at": "15:50",
+       "name": "각흘고개"
+      },
+      {
+       "km": 27.3,
+       "at": "18:20",
+       "name": "오형제고개"
+      },
+      {
+       "km": 35.66,
+       "at": "21:00",
+       "name": "수곡리임도"
+      }
+     ],
+     "gateMeans": "leave"
+    },
+    {
+     "label": "트레일25K",
+     "sec": 25200,
+     "gates": [
+      {
+       "km": 16.14,
+       "at": "16:00",
+       "name": "수곡리임도"
+      }
+     ],
+     "gateMeans": "leave"
+    }
+   ]
+  },
+  "asan-yisunsin-trail-run": {
+   "edition": 2025,
+   "source": "http://isunshintrail.com/run/9002.asp?T=1",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일60K",
+     "sec": 36000
+    },
+    {
+     "label": "트레일46K",
+     "sec": 28800
+    }
+   ]
+  },
+  "boryeong-mud-imhae-marathon": {
+   "edition": 2026,
+   "source": "https://brrun.co.kr/guide/demands?gubun=demands",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "buan-beach-marathon": {
+   "edition": 2027,
+   "source": "http://buan.myrunup.kr/home/introduce/outline/pageView.ubs",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "bucheon-international-10km-road-race": {
+   "edition": 2027,
+   "source": "https://bskrun.co.kr/outline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "건강달리기",
+     "sec": 3600
+    }
+   ]
+  },
+  "bucket-run": {
+   "edition": 2026,
+   "source": "http://www.bucketrun.co.kr/sub_inquiry/info.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200,
+     "gates": [
+      {
+       "sec": 3600,
+       "name": "반환점"
+      }
+     ]
+    }
+   ]
+  },
+  "busan-dadaepo-marathon": {
+   "edition": 2027,
+   "source": "https://dadaeporun.kr/sub02/sub02_14.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "changnyeong-bugok-oncheon-marathon": {
+   "edition": 2027,
+   "source": "https://www.cngmarathon.co.kr/ko/sub1_6.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "changwon-citizens-health-run": {
+   "edition": 2026,
+   "source": "https://www.cwrun.kr/ko/sub2_2.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "6K",
+     "sec": 3600
+    }
+   ]
+  },
+  "changwon-gwangryeocheon-marathon": {
+   "edition": 2026,
+   "source": "https://www.cwaaf.kr/bbs/board.php?bo_table=rally&wr_id=3",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "changwon-tongil-marathon": {
+   "edition": 2026,
+   "source": "https://www.tongilmarathon.kr/ko/sub1_1.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "changwon-yacheol-marathon": {
+   "edition": 2026,
+   "source": "https://www.kcmarathon.co.kr/ko/sub1_4.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "3K",
+     "sec": 3600
+    }
+   ]
+  },
+  "cheonan-yugwansun-peace-marathon": {
+   "edition": 2026,
+   "source": "https://ryugwansun.co.kr/about/overview",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "cheongju-musimcheon-sunset-marathon": {
+   "edition": 2026,
+   "source": "http://www.run1080.com/new/mini/index.php?sub=sub01_m02_c01&code=1525",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "cheongju-musimcheon-today-sat": {
+   "edition": 2026,
+   "source": "http://www.run1080.com/new/mini/index.php?sub=sub01_m02_c01&code=1518",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "cheongju-musimcheon-today-sun": {
+   "edition": 2026,
+   "source": "http://www.run1080.com/new/mini/index.php?sub=sub01_m02_c01&code=1517",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000,
+     "gates": [
+      {
+       "name": "반환점",
+       "sec": 9900
+      }
+     ]
+    },
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "cheongnamdae-ultra-marathon": {
+   "edition": 2027,
+   "source": "https://cndu.kr/page/cndu/guideline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "100K",
+     "sec": 57600,
+     "gates": [
+      {
+       "km": 51.3,
+       "at": "23:00",
+       "name": "차정 사거리"
+      }
+     ]
+    }
+   ],
+   "gatesSource": "https://cndu.kr/page/course/course.php"
+  },
+  "cheongwon-saengmyeongssal-daecheongho-marathon": {
+   "edition": 2026,
+   "source": "https://race.cjsports.or.kr/01/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    }
+   ]
+  },
+  "cheongyang-chilgap-marathon": {
+   "edition": 2026,
+   "source": "https://cymarathon.imweb.me/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "14K",
+     "sec": 7200
+    },
+    {
+     "label": "7K",
+     "sec": 3600
+    }
+   ]
+  },
+  "cheorwon-ttongbaram-altong-gubo": {
+   "edition": 2027,
+   "source": "https://winterrun.co.kr/info2",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "6.32K",
+     "sec": 5400
+    }
+   ]
+  },
+  "chuncheon-marathon": {
+   "edition": 2026,
+   "source": "https://www.chuncheonmarathon.com/rally/info.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 19800
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "chuncheon-soyanggang-marathon": {
+   "edition": 2027,
+   "source": "https://www.ccpmarathon.kr/spring/info.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "chungju-marathon": {
+   "edition": 2026,
+   "source": "https://cjapplemarathon.com/index.asp",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "citygas-trail-on-run-gangwon": {
+   "edition": 2026,
+   "source": "https://citygasonrun.com/28",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일24K",
+     "sec": 16200
+    },
+    {
+     "label": "트레일12K",
+     "sec": 9000
+    }
+   ]
+  },
+  "culture-run-yeongjong": {
+   "edition": 2026,
+   "source": "https://culturerun.net/index.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "cyber-territory-marathon": {
+   "edition": 2026,
+   "source": "http://www.cyber-run.com/sub_competition/notice.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800,
+     "gates": [
+      {
+       "sec": 5400,
+       "name": "반환점"
+      }
+     ]
+    },
+    {
+     "label": "10K",
+     "sec": 7200,
+     "gates": [
+      {
+       "sec": 3600,
+       "name": "반환점"
+      }
+     ]
+    }
+   ]
+  },
+  "daecheongho-marathon-daejeon": {
+   "edition": 2026,
+   "source": "https://www.dcmarathon.or.kr/guide/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "daegu-bukgu-love-marathon": {
+   "edition": 2026,
+   "source": "http://maraton.dbsfa365.co.kr/maraton/?rp=main",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "daegu-marathon": {
+   "edition": 2027,
+   "source": "https://daegumarathon.daegu.go.kr/kor/index.do?menu_id=00001809",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 21600
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "건강달리기",
+     "sec": 3600
+    }
+   ]
+  },
+  "daegwallyeong-series-winter-haneul-ranch-trail": {
+   "edition": 2027,
+   "source": "https://daegwallyeongrun.com/ko/races/go-winter",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일11K",
+     "sec": 22500
+    },
+    {
+     "label": "트레일5K",
+     "sec": 22500
+    }
+   ]
+  },
+  "daejeon-bbangbbang-run": {
+   "edition": 2026,
+   "source": "https://bbangrun.com/registration",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 5400
+    }
+   ]
+  },
+  "daejeon-shinchaeho-marathon": {
+   "edition": 2026,
+   "source": "https://www.djmarathon.co.kr/sub/intro/introduce.asp",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "daejeon-trail-speedrun": {
+   "edition": 2027,
+   "source": "https://srtrail.kr/index",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일30K",
+     "sec": 25200
+    }
+   ]
+  },
+  "danyang-moonlight-race": {
+   "edition": 2026,
+   "source": "http://danyangmarathon.kr/notice_participant.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "dongdaemun-marathon": {
+   "edition": 2026,
+   "source": "http://www.runddm.com/s3p2",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "energy-hero-race": {
+   "edition": 2026,
+   "source": "https://www.herorace.kr/notice",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "ganghwa-beach-marathon": {
+   "edition": 2026,
+   "source": "https://www.ganghwamarathon.co.kr/outline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "gangjin-banban-running-festa": {
+   "edition": 2027,
+   "source": "https://2027banbanrun.gangjinsports.co.kr/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "gangnam-half-race": {
+   "edition": 2026,
+   "source": "https://gangnam-marathon.com/course",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "gangnam-international-peace-marathon": {
+   "edition": 2026,
+   "source": "https://peacemarathon.co.kr/info/caution.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "하프",
+     "sec": 10800
+    }
+   ]
+  },
+  "gangneung-okgye-heonhwaro-11k": {
+   "edition": 2026,
+   "source": "https://www.xn--11k-9o7l940cuub9v9gd5a.com/page/caution.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "11K",
+     "sec": 6600
+    }
+   ]
+  },
+  "geoje-100k": {
+   "edition": 2027,
+   "source": "https://geoje100.creatorlink.net/%EB%8C%80%ED%9A%8C%EA%B7%9C%EC%A0%95",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일100K",
+     "sec": 104400
+    },
+    {
+     "label": "트레일64K",
+     "sec": 54000
+    },
+    {
+     "label": "트레일37K",
+     "sec": 39600
+    },
+    {
+     "label": "트레일27K",
+     "sec": 28800
+    },
+    {
+     "label": "트레일15K",
+     "sec": 14400
+    },
+    {
+     "label": "트레일5K",
+     "sec": 7200
+    }
+   ]
+  },
+  "geumcheon-mayor-cup-run": {
+   "edition": 2026,
+   "source": "http://www.gcrun.kr/s1p1",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "geumgang-ultra-marathon": {
+   "edition": 2027,
+   "source": "http://gultra100k.kr/rules",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "100K",
+     "sec": 57600
+    },
+    {
+     "label": "50K",
+     "sec": 28800
+    }
+   ]
+  },
+  "geumsan-jeokbyeokgang-marathon": {
+   "edition": 2026,
+   "source": "https://jbr-marathon2026.lovable.app/race-info",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 5400
+    }
+   ]
+  },
+  "gijang-ocean-view-bada-marathon": {
+   "edition": 2027,
+   "source": "https://badarun.co.kr/ko/sub1_1.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000,
+     "gates": [
+      {
+       "km": 10.6,
+       "at": "08:55",
+       "name": "신앙촌 교차로 반환"
+      },
+      {
+       "km": 12.5,
+       "at": "09:15",
+       "name": "월전마을 회관"
+      },
+      {
+       "km": 16,
+       "at": "09:30",
+       "name": "대기장수협"
+      },
+      {
+       "km": 18,
+       "at": "09:45",
+       "name": "SK주유소"
+      },
+      {
+       "km": 19,
+       "at": "09:50",
+       "name": "해광사 입구"
+      },
+      {
+       "km": 20.4,
+       "at": "10:00",
+       "name": "용궁사 교차로"
+      }
+     ]
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "3K",
+     "sec": 3600
+    }
+   ]
+  },
+  "gimje-trail-race": {
+   "edition": 2027,
+   "source": "https://srtrail.kr/75",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일40K",
+     "sec": 32400
+    },
+    {
+     "label": "트레일20K",
+     "sec": 18000
+    }
+   ]
+  },
+  "gimpo-hangang-marathon": {
+   "edition": 2026,
+   "source": "http://gimporun.com/outline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "gochang-goindol-marathon": {
+   "edition": 2026,
+   "source": "http://www.gcrun.com/01/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "gofree-run": {
+   "edition": 2026,
+   "source": "http://gofree.seoul.co.kr/guide/demands?gubun=demands",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "gongju-baekje-marathon": {
+   "edition": 2026,
+   "source": "https://www.gongjumarathon.com/terms",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "32K",
+     "sec": 14400
+    },
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "gukmin-haengbok-marathon": {
+   "edition": 2026,
+   "source": "http://www.irunman.kr/sub5_91.php?ptype=view&idx=36500&page=&code=free91",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    }
+   ]
+  },
+  "gwangmyeong-peace-marathon": {
+   "edition": 2026,
+   "source": "https://gmrun.kr/index.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "gyeongbuk-newcity-marathon": {
+   "edition": 2026,
+   "source": "https://1004.tbc.co.kr/sub1_2.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "gyeonggi-suwon-international-half-marathon": {
+   "edition": 2027,
+   "source": "https://ggimarathon.com/ggimarathon/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "gyeongju-athletics-president-cup-marathon": {
+   "edition": 2026,
+   "source": "https://xn--289a04w1ifu9bvwfi4b78e.com/resv/competition.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    }
+   ]
+  },
+  "gyeongju-international-marathon": {
+   "edition": 2026,
+   "source": "https://www.gyeongjumarathon.com/terms",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "gyeongpo-marathon": {
+   "edition": 2026,
+   "source": "https://www.xn--289av7rnxbd06bmrc.com/page/vision.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    }
+   ]
+  },
+  "haenam-ttangkkeut-marathon": {
+   "edition": 2026,
+   "source": "http://haenammarathon.co.kr/home/community/boardRead.ubs?fboardcd=notice&fboardnum=83",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    }
+   ]
+  },
+  "hanam-athletics-federation-cherry-marathon": {
+   "edition": 2026,
+   "source": "http://www.xn--q20bs0p1sfu9bvwfi4bzw1c.kr/s2p1",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 2700
+    }
+   ]
+  },
+  "hanam-mayor-cup-dangjeong-marathon": {
+   "edition": 2026,
+   "source": "https://runcop.com/event/hanam/terms",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 2700
+    }
+   ]
+  },
+  "hanbando-crossing-308k": {
+   "edition": 2026,
+   "source": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=4",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "308K",
+     "sec": 234000
+    }
+   ]
+  },
+  "handon-run": {
+   "edition": 2026,
+   "source": "https://handonrun.com/marathon/code/8047/sub01-02.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "6K",
+     "sec": 3600
+    }
+   ]
+  },
+  "hankyung-seoul-marathon": {
+   "edition": 2026,
+   "source": "http://www.hk-marathon.com/marathon/code/8048/sub01-02.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "hapcheon-cherry-blossom-marathon": {
+   "edition": 2026,
+   "source": "https://hcmrt.or.kr/ko/sub1_8.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 7200
+    }
+   ]
+  },
+  "happy700-pyeongchang-daegwallyeong-half-marathon": {
+   "edition": 2026,
+   "source": "http://www.ifunrunkorea.co.kr/sub0104",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "hongcheon-love-marathon": {
+   "edition": 2026,
+   "source": "http://www.hongcheonrun.net/outline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "hopedream-winter-marathon": {
+   "edition": 2027,
+   "source": "https://dkrun.co.kr/board/notice/view?idx=3392",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "32K",
+     "sec": 14400
+    },
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 10800
+    },
+    {
+     "label": "5K",
+     "sec": 10800
+    }
+   ]
+  },
+  "hug-run": {
+   "edition": 2026,
+   "source": "https://hugrun.kr/entry",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "hwang-young-jo-road-race": {
+   "edition": 2026,
+   "source": "https://roadracing.co.kr/outline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    }
+   ]
+  },
+  "hwaseong-gungpyeong-winter-training-marathon": {
+   "edition": 2027,
+   "source": "https://kihogprun.co.kr/info/rally",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "32K",
+     "sec": 14400
+    },
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "hwaseong-hyo-marathon": {
+   "edition": 2026,
+   "source": "https://hscity-marathon.com/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "icheon-dojagi-marathon": {
+   "edition": 2025,
+   "source": "http://www.2000run.com/index.php?sub=sub01_m01_c01",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "iksan-trail-race": {
+   "edition": 2026,
+   "source": "http://www.culturecityiksan.or.kr/2024/inner.php?sMenu=F1000&mode=view",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일20K",
+     "sec": 18000
+    }
+   ]
+  },
+  "im-bank-korea-open-marathon": {
+   "edition": 2026,
+   "source": "http://www.imrun.kr/marathon/code/8046/sub01-02.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "incheon-31-day-short-marathon": {
+   "edition": 2027,
+   "source": "http://31day.co.kr/info/course",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "incheon-athletics-federation-cup-marathon": {
+   "edition": 2026,
+   "source": "https://incheonafcup.co.kr/outline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "incheon-international-half-marathon": {
+   "edition": 2026,
+   "source": "http://www.incheonmarathon.co.kr/outline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    }
+   ]
+  },
+  "incheon-k-marathon": {
+   "edition": 2027,
+   "source": "https://k-player.or.kr/incheon2027/rules",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "10K",
+     "sec": 6000
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "incheon-marathon": {
+   "edition": 2026,
+   "source": "https://incheonmarathon.or.kr/note",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "incheon-mayor-cup-health-run": {
+   "edition": 2026,
+   "source": "http://healthyrun.co.kr/outline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    }
+   ]
+  },
+  "incheon-songdo-international-marathon": {
+   "edition": 2026,
+   "source": "http://www.songdorun.net/outline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "jangsu-trail-race-spring": {
+   "edition": 2027,
+   "source": "https://rocknrun.kr/JTR",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일70K",
+     "sec": 68400
+    },
+    {
+     "label": "트레일38K",
+     "sec": 36000
+    },
+    {
+     "label": "트레일20K",
+     "sec": 21600
+    },
+    {
+     "label": "트레일5K",
+     "sec": 7200
+    }
+   ]
+  },
+  "jecheon-uirimji-naked-marathon": {
+   "edition": 2027,
+   "source": "http://jcaaf.com/theme/jcaaf/html/company/01.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "7K",
+     "sec": 5400
+    }
+   ]
+  },
+  "jeju-4full-marathon": {
+   "edition": 2026,
+   "source": "http://www.run1080.com/new/mini/index.php?sub=sub01_m02_c01&code=1520",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 21600
+    }
+   ]
+  },
+  "jeju-gamgyul-marathon": {
+   "source": "https://marathon.ihalla.com/information/outline.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ],
+   "edition": 2026,
+   "editionSource": "https://marathon.ihalla.com/application/guide.html"
+  },
+  "jeju-international-trail-running": {
+   "edition": 2027,
+   "source": "https://www.jejutrail.com/64",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일36K",
+     "sec": 28800
+    },
+    {
+     "label": "트레일10K",
+     "sec": 9000
+    }
+   ]
+  },
+  "jeju-mbc-peace-marathon": {
+   "edition": 2027,
+   "source": "http://marathon.jejumbc.com/01_info/info_04.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    }
+   ]
+  },
+  "jeju-peace-island-international-marathon": {
+   "edition": 2026,
+   "source": "http://jeju-marathon.com/kor/index.php?page_id=9",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "jeju-windmill-run": {
+   "edition": 2026,
+   "source": "https://jejuwindmillrun.com/19",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "jeongeup-donghak-marathon": {
+   "edition": 2027,
+   "source": "http://jp.myrunup.kr/home/introduce/outline/pageView.ubs",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "30K",
+     "sec": 16200
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "jeongseojin-arabaetgil-marathon": {
+   "edition": 2026,
+   "source": "http://www.jeongseojin.co.kr/outline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "jeongseon-donggang-marathon": {
+   "edition": 2026,
+   "source": "https://jsrun.kr/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "jinhae-marathon": {
+   "source": "https://www.jinhaemarathon.co.kr/ko/sub1_2.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "11.11K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ],
+   "edition": 2026,
+   "editionSource": "https://www.jinhaemarathon.co.kr/ko/sub1_1.html"
+  },
+  "jinju-gwangjesan-trail-run": {
+   "edition": 2026,
+   "source": "https://trailrun.kr/ko/sub1_2.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 14400
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "jinju-namgang-marathon": {
+   "edition": 2026,
+   "source": "https://www.gnmarathon.co.kr/ko/sub2_2.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    }
+   ]
+  },
+  "jma-new-year-winter-marathon": {
+   "edition": 2027,
+   "source": "http://run1080.com/new/index.php?no=4094&mode=view&page=&sub=sub05_m01_c01",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "jtbc-seoul-marathon": {
+   "edition": 2026,
+   "source": "https://marathon.jtbc.com/index",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    }
+   ]
+  },
+  "jungnang-rose-marathon": {
+   "edition": 2026,
+   "source": "http://www.jnrun.co.kr/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 10800
+    },
+    {
+     "label": "5K",
+     "sec": 7200
+    }
+   ]
+  },
+  "korea-50k-dongducheon": {
+   "edition": 2027,
+   "source": "https://www.korea50k.com/racescheduleinfo",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일50K",
+     "sec": 46800
+    },
+    {
+     "label": "트레일20K",
+     "sec": 25200
+    },
+    {
+     "label": "트레일10K",
+     "sec": 14400
+    }
+   ]
+  },
+  "korea-k-health-marathon": {
+   "source": "http://www.koreakrun.co.kr/s1p1",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ],
+   "edition": 2026
+  },
+  "korea-open-race": {
+   "edition": 2027,
+   "source": "https://www.koreaopenrace.com/diorun/info.php?page=notes",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "korea-seoul-marathon-wildfire": {
+   "edition": 2027,
+   "source": "https://nobulrun.com/?link=document&doc=20261015221303&asno=20261015221303_8053&csno=BQ1899&pcmb=pc",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "6K",
+     "sec": 3600
+    }
+   ]
+  },
+  "kukje-busan-international-marathon": {
+   "edition": 2026,
+   "source": "https://kjmarathon.com/ko/sub1_4.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 5400
+    }
+   ]
+  },
+  "masan-315-marathon": {
+   "edition": 2027,
+   "source": "https://www.masanmarathon.or.kr/marathon34/application_caution.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "mbc-seomjingang-flower-marathon": {
+   "edition": 2026,
+   "source": "http://mbcrun.com/info/note",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "mbn-naju-marathon": {
+   "edition": 2026,
+   "source": "https://najumarathon.com/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "mbn-seoul-marathon": {
+   "edition": 2026,
+   "source": "https://www.mbn-seoulmarathon.com/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "miryang-arirang-marathon": {
+   "edition": 2027,
+   "source": "https://www.miryangmarathon.com/join/caution.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "mtn-31-marathon": {
+   "edition": 2026,
+   "source": "http://www.samilrun.com/index.php?sub=sub01_m01_c01",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "mudeungsan-geo-marathon": {
+   "edition": 2026,
+   "source": "https://georun.kr/ko/4",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "30K",
+     "sec": 14400
+    },
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5.18K",
+     "sec": 3600
+    }
+   ]
+  },
+  "mudeungsan-mudolgil-wanju-race": {
+   "edition": 2027,
+   "source": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일51.8K",
+     "closeAt": "19:30"
+    },
+    {
+     "label": "트레일43K",
+     "closeAt": "19:00"
+    },
+    {
+     "label": "트레일33K",
+     "closeAt": "17:30"
+    },
+    {
+     "label": "트레일23K",
+     "closeAt": "16:00"
+    },
+    {
+     "label": "트레일13K",
+     "closeAt": "14:00"
+    }
+   ]
+  },
+  "muju-firefly-half-marathon": {
+   "edition": 2025,
+   "source": "http://www.run1080.com/new/mini/index.php?sub=sub01_m02_c01&code=1477",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "mungyeong-omija-half-marathon": {
+   "edition": 2026,
+   "source": "https://mgmarathon.kr/notice_participant.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "naju-geumseongsan-forest-marathon": {
+   "edition": 2026,
+   "source": "https://geumsungsan.kr/sub0102",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 14400
+    },
+    {
+     "label": "11K",
+     "sec": 7200
+    },
+    {
+     "label": "6K",
+     "sec": 3600
+    }
+   ]
+  },
+  "namhae-darangnon-marathon": {
+   "edition": 2026,
+   "source": "https://2026darangrun.org/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "nanum-race-busan": {
+   "edition": 2027,
+   "source": "https://k-player.or.kr/busan2027/rules",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    }
+   ]
+  },
+  "nanum-race-goyang": {
+   "edition": 2027,
+   "source": "https://k-player.or.kr/goyang2027/rules",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 7200
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "nanum-race-seoul": {
+   "edition": 2027,
+   "source": "https://k-player.or.kr/seoul2027/rules",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 7200
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "newsis-sea-marathon": {
+   "edition": 2026,
+   "source": "https://marathon.newsis.com/marathon/code/8049/sub01-02.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "oxfam-trailwalker-inje": {
+   "edition": 2027,
+   "source": "https://www.oxfamtrailwalker.or.kr/ko/news/notice/29189",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일100K",
+     "sec": 136800
+    },
+    {
+     "label": "트레일50K",
+     "sec": 72000
+    },
+    {
+     "label": "트레일25K",
+     "sec": 43200
+    }
+   ]
+  },
+  "paju-bookcity-marathon": {
+   "edition": 2026,
+   "source": "https://runbookcity.com/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    },
+    {
+     "label": "3K",
+     "sec": 2400
+    }
+   ]
+  },
+  "pohang-battery-marathon": {
+   "edition": 2026,
+   "source": "http://energyrun.co.kr/sub/intro/notice.asp",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "pohang-beach-marathon": {
+   "edition": 2027,
+   "source": "https://phrun.co.kr/page/introduce",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000,
+     "basis": "gun",
+     "gates": [
+      {
+       "sec": 4500,
+       "name": "반환점"
+      }
+     ]
+    },
+    {
+     "label": "10K",
+     "sec": 5400,
+     "basis": "gun",
+     "gates": [
+      {
+       "sec": 2700,
+       "name": "반환점"
+      }
+     ]
+    },
+    {
+     "label": "5K",
+     "sec": 3600,
+     "basis": "gun"
+    }
+   ],
+   "basisNote": "각 코스의 출발 신호부터 시간을 재는 건타임 기준"
+  },
+  "pohang-marathon-championship": {
+   "edition": 2026,
+   "source": "http://pohangmarathon.com/sub/intro/notice.asp",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "purme-run": {
+   "edition": 2026,
+   "source": "http://purmerun.com/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "3K",
+     "sec": 7200
+    }
+   ]
+  },
+  "pyeongchang-daegwallyeong-naked-marathon": {
+   "edition": 2025,
+   "source": "http://www.run1080.com/new/mini/index.php?sub=sub01_m02_c01&code=1465",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "run-seoul-run": {
+   "edition": 2026,
+   "source": "https://runseoulrun.com/participant-guide",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "sacheon-noeul-marathon": {
+   "edition": 2026,
+   "source": "https://sunset.or.kr/ko/sub2_1.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    }
+   ]
+  },
+  "samsam-trail-run": {
+   "edition": 2027,
+   "source": "https://samsamis.com/78",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일36K",
+     "sec": 36000
+    },
+    {
+     "label": "트레일16K",
+     "sec": 14400
+    }
+   ]
+  },
+  "save-race": {
+   "edition": 2026,
+   "source": "http://www.saverace.co.kr/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "seocheon-hansan-mosi-marathon": {
+   "edition": 2026,
+   "source": "https://mosirun.co.kr/outline.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "seongju-chamoe-marathon": {
+   "edition": 2027,
+   "source": "https://sjmelon.kr/sub1_2.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "seongnam-run-festival": {
+   "edition": 2027,
+   "source": "https://snrun.co.kr/about",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "seoul-bbang-run": {
+   "edition": 2026,
+   "source": "http://seoul.bbangrun.com/registration",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 6000
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "seoul-donghaeng-marathon": {
+   "edition": 2026,
+   "source": "https://seoulrun.com/site/couse/course_half.asp",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    }
+   ]
+  },
+  "seoul-half-marathon": {
+   "edition": 2026,
+   "source": "https://www.seoulhalfmarathon.com/rally/info.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "seoul-hangang-ultra-marathon": {
+   "edition": 2026,
+   "source": "https://seoulhangang.kr/html/outline.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "100K",
+     "sec": 61200,
+     "basis": "gun",
+     "gates": [
+      {
+       "sec": 28800,
+       "name": "반환점"
+      }
+     ]
+    },
+    {
+     "label": "50K",
+     "sec": 28800,
+     "basis": "gun",
+     "gates": [
+      {
+       "sec": 14400,
+       "name": "반환점"
+      }
+     ]
+    }
+   ],
+   "basisNote": "제한시간은 건타임(타이머), 완주기록은 넷타임(칩)을 적용"
+  },
+  "seoul-life-marathon": {
+   "edition": 2026,
+   "source": "http://seoul.lifemarathon.co.kr/registration",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "seoul-love-marathon": {
+   "edition": 2026,
+   "source": "http://seoulloverun.com/info/notice",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "seoul-marathon": {
+   "edition": 2027,
+   "source": "https://seoul-marathon.com/95",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    }
+   ]
+  },
+  "seoul-race": {
+   "edition": 2026,
+   "source": "https://www.seoul-race.co.kr/63",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "11K",
+     "sec": 6000
+    }
+   ]
+  },
+  "seoul-shinmun-half-marathon": {
+   "edition": 2026,
+   "source": "https://run.seoul.co.kr/guide/demands?gubun=demands",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "seoul-trail-run-surally": {
+   "edition": 2026,
+   "source": "https://surally2406.webmaker21.kr/board/notice?viewMode=view&idx=203",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일37K",
+     "sec": 32400
+    },
+    {
+     "label": "트레일20K",
+     "sec": 21600
+    },
+    {
+     "label": "트레일11K",
+     "sec": 12600
+    },
+    {
+     "label": "5K",
+     "sec": 7200
+    },
+    {
+     "label": "3K",
+     "sec": 9000
+    }
+   ]
+  },
+  "snow-trail-run-taebaek": {
+   "edition": 2027,
+   "source": "https://snowtrail.kr/23",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일30K",
+     "sec": 28800
+    },
+    {
+     "label": "트레일17K",
+     "sec": 18000
+    }
+   ]
+  },
+  "songdo-lee-bong-ju-marathon": {
+   "edition": 2027,
+   "source": "http://runsongdo.co.kr/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "songpa-mayor-cup-marathon": {
+   "edition": 2026,
+   "source": "http://www.songparunsportal.com/s1p1",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "suncheonman-ultra-marathon": {
+   "edition": 2026,
+   "source": "http://scultra100.net/pages/about2.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "102K",
+     "sec": 64800
+    },
+    {
+     "label": "48K",
+     "sec": 28800
+    }
+   ]
+  },
+  "sunsa-marathon": {
+   "edition": 2026,
+   "source": "http://www.gomarathon.co.kr/s1p1",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "surisan-backyard-ultra": {
+   "edition": 2027,
+   "source": "https://www.backyardultra.kr/surisan",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "한 바퀴 6.706K",
+     "sec": 3600
+    }
+   ]
+  },
+  "taehwagang-international-marathon": {
+   "edition": 2027,
+   "source": "https://marathon.iusm.co.kr/info/guide",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000,
+     "basis": "own"
+    },
+    {
+     "label": "하프",
+     "sec": 10800,
+     "basis": "own"
+    },
+    {
+     "label": "10K",
+     "sec": 7200,
+     "basis": "own"
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ],
+   "basisNote": "경기제한시간 칩사용 기준. 5km는 전자칩을 사용하지 않음"
+  },
+  "tnf100-korea": {
+   "edition": 2026,
+   "source": "https://image.thenorthfacekorea.co.kr/tnf100/course",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일100K",
+     "sec": 91800
+    },
+    {
+     "label": "트레일50K",
+     "sec": 45000
+    },
+    {
+     "label": "트레일22K",
+     "sec": 18000
+    },
+    {
+     "label": "10K",
+     "sec": 9000
+    }
+   ]
+  },
+  "uijeongbu-mulgil-marathon": {
+   "edition": 2026,
+   "source": "https://ujb.my-race.kr/about-notice.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 18000
+    },
+    {
+     "label": "10K",
+     "sec": 10800
+    },
+    {
+     "label": "5K",
+     "sec": 7200
+    }
+   ]
+  },
+  "ulleungdo-uiit-trail": {
+   "edition": 2027,
+   "source": "https://www.osk.run/46",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일40K",
+     "sec": 39600
+    },
+    {
+     "label": "트레일16K",
+     "sec": 18000
+    }
+   ]
+  },
+  "womens-marathon-seoul": {
+   "edition": 2026,
+   "source": "https://www.womenmarathon.co.kr/dorun/info_care.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "wonju-mountain-race": {
+   "edition": 2026,
+   "source": "https://www.mountain-race.com/information",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일35K",
+     "sec": 28800
+    },
+    {
+     "label": "트레일15K",
+     "sec": 18000
+    }
+   ]
+  },
+  "yangpyeong-leebongju-marathon": {
+   "edition": 2026,
+   "source": "https://www.hangangmarathon.net/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "4K",
+     "sec": 3600
+    }
+   ]
+  },
+  "yeomyeong-international-marathon": {
+   "edition": 2026,
+   "source": "https://www.dawnmarathon.com/dorun/info_care.php",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "yeongcheon-dam-marathon": {
+   "edition": 2026,
+   "source": "https://runyc.kr/apply",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "yeongdeok-beach-marathon": {
+   "edition": 2027,
+   "source": "http://www.runmp.kr/s3p2",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "closeAt": "12:00"
+    },
+    {
+     "label": "10K",
+     "closeAt": "12:00"
+    },
+    {
+     "label": "5K",
+     "closeAt": "12:00"
+    }
+   ]
+  },
+  "yeongnam-alps-9-peaks-trail-race": {
+   "edition": 2026,
+   "source": "https://jyd.creatorlink.net/CP%EC%95%88%EB%82%B4",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "트레일87K",
+     "sec": 93600,
+     "gates": [
+      {
+       "km": 12,
+       "sec": 13200,
+       "name": "배내고개"
+      },
+      {
+       "km": 19,
+       "sec": 19800,
+       "name": "양등리주차장"
+      },
+      {
+       "km": 27,
+       "sec": 28800,
+       "name": "엄마밥상"
+      },
+      {
+       "km": 37,
+       "sec": 39600,
+       "name": "운문령"
+      },
+      {
+       "km": 53,
+       "sec": 57600,
+       "name": "e마트24"
+      },
+      {
+       "km": 67,
+       "sec": 72000,
+       "name": "죽전마을"
+      }
+     ]
+    },
+    {
+     "label": "트레일62K",
+     "sec": 72000,
+     "gates": [
+      {
+       "km": 12,
+       "sec": 13200,
+       "name": "배내고개"
+      },
+      {
+       "km": 29,
+       "sec": 30600,
+       "name": "e마트24"
+      },
+      {
+       "km": 44,
+       "sec": 48600,
+       "name": "죽전마을"
+      }
+     ]
+    },
+    {
+     "label": "트레일45K",
+     "sec": 43200,
+     "gates": [
+      {
+       "km": 12,
+       "sec": 13200,
+       "name": "배내고개"
+      },
+      {
+       "km": 27,
+       "sec": 25800,
+       "name": "죽전마을"
+      }
+     ]
+    },
+    {
+     "label": "트레일23K",
+     "sec": 25200
+    },
+    {
+     "label": "트레일17K",
+     "sec": 18600
+    }
+   ]
+  },
+  "yeongnam-ilbo-innovation-city-marathon": {
+   "edition": 2026,
+   "source": "http://inno.ynmarathon.kr/home/main.ubs",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "yeongnam-ilbo-international-half": {
+   "edition": 2027,
+   "source": "http://ynmarathon.kr/home/introduce/outline/pageView.ubs",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "yeosu-1019-peace-marathon": {
+   "edition": 2026,
+   "source": "http://ys1019.kr/course",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10.19K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "yeosu-eleven-bridge-marathon": {
+   "edition": 2026,
+   "source": "http://11bridge.com/info/note",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    }
+   ]
+  },
+  "yeosu-haeyang-marathon": {
+   "edition": 2027,
+   "source": "http://www.ysmarathon.co.kr/info/note",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "풀",
+     "sec": 18000
+    },
+    {
+     "label": "하프",
+     "sec": 10800
+    },
+    {
+     "label": "10K",
+     "sec": 7200
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  },
+  "yesan-yunbonggil-marathon": {
+   "edition": 2026,
+   "source": "https://yesanmarathon.co.kr/ko/sub2_2.html",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "하프",
+     "sec": 9000
+    },
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5.7K",
+     "sec": 3600
+    }
+   ]
+  },
+  "yongin-marathon": {
+   "edition": 2026,
+   "source": "https://yonginmarathon.net/",
+   "checked": "2026-12-27",
+   "items": [
+    {
+     "label": "10K",
+     "sec": 5400
+    },
+    {
+     "label": "5K",
+     "sec": 3600
+    }
+   ]
+  }
+ },
+ "looked": {
+  "518-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://518run.com/information/?menu=information05"
+  },
+  "ahn-jung-geun-peace-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://ajgrun.kr/info/notice.asp",
+   "pages": [
+    "https://ajgrun.kr/info/notice.asp",
+    "https://ajgrun.kr/info/",
+    "https://ajgrun.kr/info/course.asp",
+    "https://ajgrun.kr/community/?cates=faq",
+    "https://ajgrun.kr/community/?cates=notice"
+   ],
+   "images": "봄",
+   "note": "2026 두 대회의 출발 안내에도 없음"
+  },
+  "andong-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.admarathon.kr/andong/"
+  },
+  "ansan-sports-council-cup-run-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://aaaf.koreashout.com/bbs/board.php?bo_table=cp_list"
+  },
+  "anseong-national-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://asrun.co.kr/"
+  },
+  "anyangcheon-cherry-blossom-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.flowerrun.kr/"
+  },
+  "anyangcheon-half-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://aychalf.kr"
+  },
+  "anyangcheon-maple-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://maplerun.kr"
+  },
+  "anyangcheon-moonlight-night-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://moonnightrun.kr/"
+  },
+  "anyangcheon-new-spring-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://new-spring.kr/info/notice.asp",
+   "pages": [
+    "http://new-spring.kr/info/notice.asp",
+    "http://new-spring.kr/info/",
+    "http://new-spring.kr/info/course.asp",
+    "http://new-spring.kr/community/?cates=faq",
+    "http://new-spring.kr/community/?cates=notice"
+   ],
+   "images": "봄",
+   "note": "첫 화면, 요강, 유의사항, 코스, 자주 묻는 질문에 없음"
+  },
+  "anyangcheon-rose-festival-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://roserun.kr/"
+  },
+  "asan-ginkgo-road-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://asanmarathon.co.kr/"
+  },
+  "asan-hope-sharing-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://asanhope2027.imweb.me/#race/guide",
+   "pages": [
+    "https://asanhope2027.imweb.me/#race/guide",
+    "https://asanhope2027.imweb.me/#race/overview",
+    "https://asanhope2027.imweb.me/#race/course",
+    "https://asanhope2027.imweb.me/#race/faq"
+   ],
+   "images": "봄",
+   "note": "글과 그림 21장에 없음"
+  },
+  "asan-leebongju-hope-sharing-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://sunmoonrun2027.imweb.me/"
+  },
+  "asan-yisunsin-baegui-junggun-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=04"
+  },
+  "asia-open-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://asiarun.kr/"
+  },
+  "autism-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://autismrace.com/"
+  },
+  "autumn-u-running-festa-hanam": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://urfesta.com/"
+  },
+  "baengnyeonsan-ansan-trail-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260119133055&csno=20191217191803"
+  },
+  "beautiful-jeju-international-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://marathon.jejusori.net/"
+  },
+  "boeun-songnisan-maltijae-naked-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=06"
+  },
+  "bonghwa-songi-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://bonghwarun.kr/home/main.ubs"
+  },
+  "boseong-green-tea-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.boseong.go.kr/tour/festivity/marathon"
+  },
+  "bukdosasubul-ultra-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260421100057&csno=20170613133750"
+  },
+  "bulpae-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://bulpaerun.com/"
+  },
+  "burning-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.burningrun.co.kr/"
+  },
+  "busan-50k-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.busan-50k.com/"
+  },
+  "busan-bada-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://marathon.busan.com/"
+  },
+  "busan-baegyangsan-forest-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://www.bsama.co.kr/run/1001.asp?T=3&wma=1"
+  },
+  "busan-bridge-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://busanmarathon.com/sub/receive_member?gubun=receive"
+  },
+  "busan-gadeokdo-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=324"
+  },
+  "busan-hoedongho-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=340"
+  },
+  "busan-igidae-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=318"
+  },
+  "busan-korearun-hoedongho-trail-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://korearun01.imweb.me/46"
+  },
+  "busan-korearun-thema-imdo-trail-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://korearun01.imweb.me/53"
+  },
+  "busan-songdo-coastal-trail": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=321"
+  },
+  "busan-yeongdo-taejongdae-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/"
+  },
+  "buyeo-gutdeurae-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=11"
+  },
+  "cheonan-hope-sharing-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://runwithus.co.kr/"
+  },
+  "cheonan-leebongju-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://bjlee.casports.or.kr/"
+  },
+  "cheongdo-bansi-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://xn--hq1bo4en6bw9cp5mzkpmgi.kr/main.php"
+  },
+  "cheonggwang-jongju-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20261205211215&csno=20191016122754"
+  },
+  "cheonggye-inneungsan-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260719163453&csno=20190812093657"
+  },
+  "cheongsong-apple-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://csmarathon.co.kr/csmarathon/"
+  },
+  "cheorwon-dmz-peace-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://dmzrun.kr/"
+  },
+  "choco-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.chocorun.kr:9024/run/1100.asp?T=3&wgu=1"
+  },
+  "chuncheon-bomnae-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://ccpmarathon.kr/math/index.php"
+  },
+  "chuncheon-hoban-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://kw-marathon.com/theme/krf/content/hoban/01_02.php"
+  },
+  "chuncheon-yonhap-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.yonma.kr/course/traffic"
+  },
+  "chungju-angseong-binaegil-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=10"
+  },
+  "city-forestival-run-and-fit": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://cityforestival.kr/"
+  },
+  "cool-valley-trail-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://rocknrun.kr/JTR"
+  },
+  "cwnu-cherry-blossom-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://run.cwnu.ac.kr/site/cwnurun"
+  },
+  "daecheongho-cherry-blossom-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://ehompy0669.ehompy.co.kr/main"
+  },
+  "daegu-bungeoppang-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=339"
+  },
+  "daegu-new-year-naked-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://r.dgrunner.co.kr/run/9000.asp?T=1"
+  },
+  "daehan-economy-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.dnewsrun.co.kr/"
+  },
+  "daejeon-3-rivers-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.daejonilbo.com/"
+  },
+  "daejeon-bomunsan-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=334"
+  },
+  "daejeon-green-umbrella-runway-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=09"
+  },
+  "daejeon-hanbat-ultra-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://dhultra.kr/run/9005.asp?T=1"
+  },
+  "daejeon-miracle-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://todagmarathon.com/offline"
+  },
+  "daejeon-seogu-mayor-cup-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://jgmrun.com/"
+  },
+  "daejeon-worldrun-marathon-festival": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=06"
+  },
+  "dalseo-half-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://car.daegu.go.kr/board/notice/144"
+  },
+  "damyang-metasequoia-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://www.metarun.kr/run/9000.asp?T=1"
+  },
+  "dangjin-golden-fields-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://djm.kr/about/"
+  },
+  "dawn-riverside-international-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://amarunsb.com/"
+  },
+  "deogyusan-yukgu-jongju-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260126184956&csno=20191202161310"
+  },
+  "dmz-peace-marathon-paju": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://dmzmarathon.newstomato.com/"
+  },
+  "dongducheon-angel-day-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://hope1004.org/bbs/content.php?co_id=g03_02&me_code=3020"
+  },
+  "dongjak-mayor-cup-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://dongjaksportal.or.kr/%ED%9A%8C%EC%9B%90%EB%8B%A8%EC%B2%B4/%ED%96%89%EC%82%AC%EC%95%88%EB%82%B4/?mod=document&uid=609"
+  },
+  "dtrail-daedeok": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://dtrail.co.kr/daedeok"
+  },
+  "dtrail-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://dtrail.co.kr/course"
+  },
+  "dynafit-taebaek-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://taebaektrail.com/"
+  },
+  "egg-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://egg-run.com/"
+  },
+  "eumseong-bankimoon-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://bankimoonmarathon.kr/"
+  },
+  "eunpyeong-bulgwangcheon-cherry-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://epmarathon.co.kr/precautions"
+  },
+  "faab-hangang-bridge-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=333"
+  },
+  "gamsung-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://xn--439a68tboh.kr/index.asp"
+  },
+  "gangseo-heojun-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://xn--939aw8timh48hotq.com/"
+  },
+  "gangwon-ilbo-samiljeol-marathon-chuncheon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://kw-marathon.com/theme/krf/content/samil/01_05.php",
+   "pages": [
+    "http://kw-marathon.com/theme/krf/content/samil/01_05.php",
+    "http://kw-marathon.com/theme/krf/content/samil/01_02.php",
+    "http://kw-marathon.com/theme/krf/content/samil/01_03.php",
+    "http://kw-marathon.com/bbs/board.php?bo_table=notice&wr_id=2"
+   ],
+   "images": "봄",
+   "note": "2027 요강과 유의사항, 2026 출발 안내에 없음"
+  },
+  "gapyeong-jarasum-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://gprun.com/"
+  },
+  "garden5-life-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://irunman.kr/"
+  },
+  "geoje-aengsan-trail-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.xn--v69ax3ta679frncr7fk7d1bz7fc91d.com/bbs/content.php?co_id=kjrun"
+  },
+  "geoje-sanbangsan-imdorun": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://imdorun.creatorlink.net/%EB%8C%80%ED%9A%8C-%EA%B7%9C%EC%A0%95"
+  },
+  "geoje-seomkkot-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.geoje.go.kr/board/view.geoje?boardId=BBS_0000028&menuCd=DOM_000008902003004000&contentsSid=12979&paging=ok&startPage=1&dataSid=306287093"
+  },
+  "geumsan-ginseng-festival-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=09"
+  },
+  "geumsan-ginseng-wellbeing-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://run1080.com/new/index.php?no=4098&mode=view&page=&sub=sub05_m01_c01",
+   "pages": [
+    "http://run1080.com/new/index.php?no=4098&mode=view&page=&sub=sub05_m01_c01",
+    "http://run1080.com/new/index.php?no=4048&mode=view&page=&sub=sub05_m01_c01",
+    "https://hssports.hscity.go.kr/join/joins_board/?mod=document&uid=3627"
+   ],
+   "images": "봄",
+   "note": "주최 공지와 화성시체육회에 실린 2026 안내에는 없음. 요강은 mara1080에만 있어 못 읽음"
+  },
+  "geumsan-gold-run-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=12"
+  },
+  "gimcheon-national-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://gcmarathon.co.kr/home/main.ubs"
+  },
+  "gimhae-buchu-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.gimhae-buchu.kr/info",
+   "pages": [
+    "https://www.gimhae-buchu.kr/info",
+    "https://www.gimhae-buchu.kr/terms",
+    "https://www.gimhae-buchu.kr/notice/2"
+   ],
+   "images": "봄",
+   "note": "글과 요강 그림에 없음"
+  },
+  "gimhae-supgil-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.supgil.com/ko/sub2_2.html"
+  },
+  "gimje-saemangeum-jipyeongseon-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://www.gimjesm.co.kr/run/9000.asp?T=1"
+  },
+  "give-run-busan": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://giverun.kr/home/main.ubs"
+  },
+  "give-run-gumi": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://giverun.kr/shop/main.ubs"
+  },
+  "go-daegwallyeong-international-trail-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://daegwallyeongrun.com/"
+  },
+  "goheung-aerospace-cup-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.run1080.com/new/?no=4081&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield="
+  },
+  "goheung-nuriho-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?no=4095&mode=view&page=&sub=sub05_m01_c01",
+   "pages": [
+    "http://run1080.com/new/index.php?no=4095&mode=view&page=&sub=sub05_m01_c01"
+   ],
+   "images": "봄",
+   "note": "첫 대회, 공지는 포스터뿐"
+  },
+  "good-neighbors-race-seoul": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://goodneighbors001.cafe24.com/page/s0201.html"
+  },
+  "goodneighbors-race-gwangju": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://gnrace.kr/page/s0201.html"
+  },
+  "goyang-half-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.goyangmarathon.com/"
+  },
+  "gumi-park-chunghee-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://gumipchmarathon.kr/",
+   "pages": [
+    "https://gumipchmarathon.kr/",
+    "https://gumisports.or.kr/wizboard.php?BID=notice01&GID=root&UID=40&mode=view",
+    "https://www.gumi.go.kr/portal/board/post/view.do?mid=0504020000&idx=829062&bcIdx=211"
+   ],
+   "images": "봄",
+   "note": "2027 공식 쪽에 「제한 시간 미정」, 2026 시청 글에도 없음"
+  },
+  "gunpo-surisan-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=323"
+  },
+  "gunsan-saemangeum-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.gunsanmarathon.com/"
+  },
+  "guri-walking-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.thebike.co.kr/race/view.php?r_idx=330"
+  },
+  "gwacheon-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://gcrun.co.kr/gcrun/"
+  },
+  "gwanaksan-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=341"
+  },
+  "gwangjin-mayor-cup-athletics": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://ksgaaf.co.kr/overview"
+  },
+  "gwangju-bitgoeul-ultra-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://gj100k.org/run/9000.asp?T=1"
+  },
+  "gwangju-ilbo-31-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://31marathon.kr/board/1020.asp?SFILENAME=9001&wno=59"
+  },
+  "gwangju-mudeungsan-trail-mtr": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=338"
+  },
+  "gwangju-namgu-mayor-cup-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.namgu.gwangju.kr/gallery.es?mid=a10605010000&bid=0001&act=view&list_no=7711"
+  },
+  "gwangmyeong-mayor-cup-health-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://gmaf.kr/"
+  },
+  "gyeongcheong-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://storyrun.kr/"
+  },
+  "gyeonggi-marathon-kyeonggi-ilbo": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.kgmarathon.co.kr/kgmarathon/"
+  },
+  "gyeongju-cherry-blossom-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.cherrymarathon.co.kr"
+  },
+  "gyeongju-dokdo-donghoin-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.경주시육상연맹.com/news"
+  },
+  "gyeongju-namsan-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=322"
+  },
+  "gyeongju-tongpo-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=336"
+  },
+  "gyeongnam-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.knmarathon.co.kr/ko/sub1_5.html"
+  },
+  "gyeongsan-samseonghyeon-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://sportsgs.or.kr/75/?bmode=view&idx=168735556&t=board"
+  },
+  "hallasan-100-trail-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://ktra.kr/69"
+  },
+  "han-river-seoul-half-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://seoulhalfrun.kr/"
+  },
+  "hanam-misa-lake-energy-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://energyrun.kr/"
+  },
+  "hangang-cherry-blossom-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://springrun.kr/"
+  },
+  "hangang-citizens-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://hangangmarathon.kr/run/9000.asp?T=1"
+  },
+  "hanyang-doseong-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=343"
+  },
+  "happy-store-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.kksports.kr"
+  },
+  "happy-trail-run-festival": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://happytrailrun.com/sub/intro/notice.asp"
+  },
+  "heart-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://heartrun.co.kr/"
+  },
+  "honam-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://www.xn--q20bn3kn1bd06bl9e.kr/board/1020.asp?SFILENAME=9001&wno=163"
+  },
+  "hongseong-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://amarunhs.com/"
+  },
+  "hope-seoul-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://hoperun.kr/"
+  },
+  "hope-youth-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://hope-young.kr/info/notice.asp",
+   "pages": [
+    "https://hope-young.kr/info/notice.asp",
+    "https://hope-young.kr/info/",
+    "https://hope-young.kr/info/course.asp",
+    "https://hope-young.kr/community/?cates=faq",
+    "https://hope-young.kr/community/?cates=notice"
+   ],
+   "images": "봄",
+   "note": "첫 화면, 요강, 유의사항, 코스, 자주 묻는 질문에 없음"
+  },
+  "hwasun-goindol-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://xn--299a84k68cg1cr8pi6h5qsd0i.kr/"
+  },
+  "i-love-knou-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://runbs.co.kr"
+  },
+  "iksan-give-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://iksangiverun.or.kr/25"
+  },
+  "iljasan-trail-running": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=csno&csno=20181203101612"
+  },
+  "incheon-night-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://icnr.kr/"
+  },
+  "incheon-seogu-mayor-cup-short-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.sgicaaf.co.kr/"
+  },
+  "inwangsan-bugaksan-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260705170541&csno=20220326200847"
+  },
+  "jangsu-night-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://rocknrun.kr/JTR"
+  },
+  "jangsu-red-food-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://rocknrun.kr/JTR"
+  },
+  "jangsu-trail-race-fall": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://rocknrun.kr/"
+  },
+  "jayu-minju-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.610run.kr/freerun/"
+  },
+  "jeju-international-tourism-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.jejumarathon.com/"
+  },
+  "jeju-international-ultra-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=10"
+  },
+  "jeju-oreum-trail-running": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.jejuoreumtrailrunning.com/40"
+  },
+  "jeonbuk-31-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://jbrun31.com/event/courses/",
+   "pages": [
+    "https://jbrun31.com/event/courses/",
+    "https://jbrun31.com/event/",
+    "https://jbrun31.com/event/registration/",
+    "https://jbrun31.com/#/guide?section=rules"
+   ],
+   "images": "봄",
+   "note": "첫 대회. 「제한시간과 함께 공지사항에서 안내」, 아직 안 나옴"
+  },
+  "jeongeup-blueberry-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://dhrun.kr/"
+  },
+  "jeongeup-community-freemarket-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://www.xn--ob0bs4k27c8xc9da633vynbkyur2ft5hckl.kr/"
+  },
+  "jeongeup-hometown-donation-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://love.myrunup.kr/home/main.ubs"
+  },
+  "jeongi-sarang-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.e-powermarathon.com/"
+  },
+  "jeongnamjin-jangheung-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://www.jeongnamjin.net/run/9000.asp?T=1"
+  },
+  "jinan-gowon-forestival-run-heal": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://rocknrun.kr/JTR"
+  },
+  "jirisan-hwadae-jongju-spring": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=csno&csno=20150930092416"
+  },
+  "jirisan-jongju-kimwangi-cup": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260805124231&csno=20191209143330"
+  },
+  "jirisan-spring-flower-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://jirisanrace.com/product/24K/28/"
+  },
+  "jma-jeju-10k-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?no=4097&mode=view&page=&sub=sub05_m01_c01",
+   "pages": [
+    "http://run1080.com/new/index.php?no=4097&mode=view&page=&sub=sub05_m01_c01",
+    "http://www.run1080.com/new/mini/index.php?sub=sub01_m02_c01&code=1523"
+   ],
+   "images": "봄",
+   "note": "2027 공지는 포스터뿐, 2026 요강에는 제한 시간 칸이 없음"
+  },
+  "jma-stars-flowers-war-geumsan": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=2"
+  },
+  "just-run10-cheongju-spring": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://runten.co.kr/competitions"
+  },
+  "just-run10-daegu-spring": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://runten.co.kr/competitions"
+  },
+  "just-run10-daejeon-fall": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://runten.co.kr/competitions"
+  },
+  "just-run10-daejeon-spring": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://runten.co.kr/competitions"
+  },
+  "just-run10-namyangju-spring": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://runten.co.kr/competitions"
+  },
+  "just-run10-sejong-spring": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://runten.co.kr/competitions/a6d83a00-01d5-44f2-8bca-9449612e5c90",
+   "pages": [
+    "https://runten.co.kr/competitions/a6d83a00-01d5-44f2-8bca-9449612e5c90",
+    "https://runten.co.kr/safety"
+   ],
+   "images": "봄",
+   "note": "글과 열린 그림 2장에는 없음. robots가 막은 그림 2장은 못 봄"
+  },
+  "just-run10-seongnam-spring": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://runten.co.kr/competitions"
+  },
+  "just-run10-yangsan-spring": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://runten.co.kr/competitions"
+  },
+  "kim-dae-jung-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.djrun.kr:9015/run/9000.asp?T=1"
+  },
+  "kim-dae-jung-peace-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://kdjrun.kr/info/notice.asp",
+   "pages": [
+    "https://kdjrun.kr/info/notice.asp",
+    "https://kdjrun.kr/info/",
+    "https://kdjrun.kr/info/course.asp",
+    "https://kdjrun.kr/community/?cates=faq",
+    "https://kdjrun.kr/community/?cates=notice"
+   ],
+   "images": "봄",
+   "note": "2026 대회의 출발 안내에도 없음"
+  },
+  "kiwoom-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://kiwoomrun.com/kiwoomrun/course.html"
+  },
+  "knn-environment-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://marathon.knn.co.kr/sub/receive?gubun=receive&openyn=Y"
+  },
+  "korea-50k-chuncheon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.korea50k.com/racescheduleinfo"
+  },
+  "kumf-12h-24h-championship": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=8"
+  },
+  "mapo-mayor-cup-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=9"
+  },
+  "mapo-seo-yun-bok-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://sybrun.com/"
+  },
+  "masters-half-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://mastershalf.kr/"
+  },
+  "mbn-blue-race-geoje": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://marathon-mbngj.com/"
+  },
+  "mbn-sunset-marathon-yeongjong": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://marathon-mbnyj.com/"
+  },
+  "moak-trail-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://samsam3315.imweb.me/78"
+  },
+  "mokpo-mbc-green-step-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.greenstep.co.kr/"
+  },
+  "muan-haean-noeulgil-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?no=4113&mode=view&page=&sub=sub05_m01_c01"
+  },
+  "mudeungsan-doubleheart-trail-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.cuk-sports.com/무등산-트레일런-개요"
+  },
+  "muju-bandibul-peace-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://mujumarathon.com/"
+  },
+  "mungyeong-legend-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://legendtrail.kr/2026RACE"
+  },
+  "mungyeong-omija-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://omijarun.com/"
+  },
+  "mungyeong-saejae-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=330"
+  },
+  "naepo-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.nprace.co.kr/"
+  },
+  "naju-yeongsangang-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://najurun.kr/run/9000.asp?T=1"
+  },
+  "nakdonggang-200k-ultra-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://ndru200.co.kr/"
+  },
+  "namhae-250k": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.namhae250k.com/RTV-RULES"
+  },
+  "namhae-trail-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://rocknrun.kr/JTR"
+  },
+  "namhansanseong-1222-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260604093506&csno=20220731195207"
+  },
+  "namhansanseong-mtr-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=332"
+  },
+  "namsan-woojung-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&csno=20220129141659&opp=20260326180029",
+   "pages": [
+    "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&csno=20220129141659&opp=20260326180029",
+    "http://www.koreatrail.net/home/main.php?link=event&einc=eindex&csno=20220129141659&opp=20250511200816"
+   ],
+   "images": "봄",
+   "note": "신청 쪽 유의사항에 풀, 하프, 10K 값만 있고 이 대회의 15K와 8K 값은 없어 안 씀"
+  },
+  "namwon-chunhyang-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.run1080.com/new/?no=4076&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield="
+  },
+  "nanum-race-in-yongin": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://nanumrun.or.kr/main.php"
+  },
+  "neoritjae-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://marathonworld.kr/run/9000.asp?T=1"
+  },
+  "nowon-mayor-cup-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://nowonsportal.or.kr/bbs/board.php?bo_table=sub3_2&year=2026&month=7&wr_id=58&sc_no="
+  },
+  "oulim-marathon-with-visually-impaired": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.sbsa.or.kr/"
+  },
+  "peace-forest-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://peace-run.kr/"
+  },
+  "peace-ultra-marathon-paju": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=13"
+  },
+  "pink-run-seoul": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.pinkrun.kr/community/index01.php?abmode=view&code=B01&no=1612"
+  },
+  "pohang-homi-peninsula-trail": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=325"
+  },
+  "pohang-steel-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://phsteelrun.com/home/introduce/attention/pageView.ubs",
+   "pages": [
+    "http://phsteelrun.com/home/introduce/attention/pageView.ubs",
+    "http://phsteelrun.com/home/introduce/outline/pageView.ubs",
+    "http://phsteelrun.com/home/community/boardRead.ubs?fboardcd=notice&fboardnum=107&sfpage=1"
+   ],
+   "images": "봄",
+   "note": "「제한시간 통제 이후 회수차」라고만 있고 몇 시간인지 없음"
+  },
+  "polar-bear-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://polarbearrun.kr/",
+   "note": "공식 쪽이 프로그램을 막아 요강 그림을 못 봄"
+  },
+  "pyeongtaek-port-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://ptportmarathon.com/"
+  },
+  "rok-army-trail-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://rokatrail.com/sub/route.asp?scrID=0000000203&pageNum=1&subNum=1&ssubNum=1"
+  },
+  "run-sense": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.runsense.co.kr"
+  },
+  "run-your-way-seoul-10k": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.nbkorea.com/launchingCalendar/detail.action?listStatus=H&launchingIdx=3117"
+  },
+  "saehan-media-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://sh-run.co.kr/"
+  },
+  "samcheok-hwangyoungjo-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=04"
+  },
+  "sand-run-yeongdeok": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://sandrun.co.kr/"
+  },
+  "sandeulsori-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://recyclerun.kr/community/view.asp?cates=notice&idx=4061"
+  },
+  "sangju-gotgam-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=11"
+  },
+  "sasang-eco-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://ssecorun.co.kr/marathon/guide.php?code=guide_caution"
+  },
+  "sejong-boksakkot-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://sejongrun.kr/"
+  },
+  "sejong-hangeul-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://hangeulrun.com/apply/register.php"
+  },
+  "sejong-national-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://sjrun.com/"
+  },
+  "seocheon-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://scrun.co.kr/"
+  },
+  "seodaemun-independence-democracy-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://sdmrun.com/about",
+   "pages": [
+    "https://sdmrun.com/about",
+    "https://sdmrun.com/courses"
+   ],
+   "images": "봄",
+   "note": "「종목별 제한시간은 아직 공지되지 않았습니다」"
+  },
+  "seongbuk-love-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://sportssb.or.kr/organization/event.php?boardid=event&mode=view&idx=21"
+  },
+  "seongbuk-mayor-cup-athletics": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://sportssb.or.kr/organization/event.php?boardid=event&mode=view&idx=47"
+  },
+  "seongdong-federation-cup-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://sdsportal.or.kr/bulletinboard/event.php"
+  },
+  "seongji-sullye-222-ultra": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://cprun222k.com/guide/"
+  },
+  "seongnam-marathon-ktra": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://ktra.kr/69"
+  },
+  "seongnam-trail-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://ktra.kr/46"
+  },
+  "seongnam-ymca-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://runpass.kr/races/seongnam-ymca/2026"
+  },
+  "seoraksan-gongryong-ultra-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260914224956&csno=20191227110239"
+  },
+  "seosan-cosmos-golden-field-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=10"
+  },
+  "seoul-100k": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://seoul100k.com/70"
+  },
+  "seoul-bongsan-aengbongsan-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=csno&csno=20210923204155"
+  },
+  "seoul-buramsan-trail-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=337"
+  },
+  "seoul-citizens-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://soaam.runningdr.co.kr/"
+  },
+  "seoul-daemosan-guryongsan-trail": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=csno&csno=20200702232740"
+  },
+  "seoul-gyeonggi-athletics-union-half-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://sgrun.kr/"
+  },
+  "seoul-peace-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://seoultongilrun.org/"
+  },
+  "seoul-run-yeouido": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://seoulrun.kr/"
+  },
+  "seoul-silver-grass-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://ssrun.kr/"
+  },
+  "seoul-spring-flower-race": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://xn--js0b99nl8d01ed7b48jylb.kr:9002/run/9006.asp?T=1"
+  },
+  "seoul-stroller-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://seoulstrollerrun.co.kr/course/index.php"
+  },
+  "seoul-ultra-trail-17-summits": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260317091239&csno=0317084044"
+  },
+  "siheung-national-half-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.shmarathon.kr/shmarathon/"
+  },
+  "sme-spirit-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://kasmirun.kr/apply/index01.php"
+  },
+  "smile-run-festival": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.smilerun.co.kr/sub_competition/notice.php"
+  },
+  "sonkeechung-peace-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://sonkeechungrun.com/"
+  },
+  "spring-u-running-festa-namyangju": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://urfesta.com/2027/",
+   "pages": [
+    "https://urfesta.com/2027/"
+   ],
+   "images": "봄",
+   "note": "「구간별 제한 시간이 설정될 수 있습니다」뿐. 2026 11월 하남 대회의 10K 1시간 30분은 다른 곳, 다른 대회라 안 씀"
+  },
+  "suncheon-namseungryong-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.sc-marathon.kr/"
+  },
+  "superblue-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://www.superbluemarathon.kr/"
+  },
+  "suwon-trail-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://runsuwon.com/rule"
+  },
+  "taean-national-oullim-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://xn--3e0b74d44h2nczb998h9tb24ds3tnvj.kr/ko/"
+  },
+  "taejongdae-summer-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://www.bsama.co.kr/run/1001.asp?T=3&wma=2"
+  },
+  "the-race-busan": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://busan.therace.co.kr/apply/index01.php"
+  },
+  "the-race-daegu": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://daegu.therace.co.kr/apply/index02.php"
+  },
+  "the-race-daejeon-10k": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://daejeon.therace.co.kr/apply/index01.php"
+  },
+  "the-race-gwangju-10k": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://gwangju.therace.co.kr/apply/index01.php"
+  },
+  "the-race-seoul-21k": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.theraceseoul21k.com/apply/index02.php"
+  },
+  "transjeju-by-utmb": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://transjeju.utmb.world/races/Jeju100M"
+  },
+  "uiryeong-uibyeong-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.urmarathon.com/ko/index.html"
+  },
+  "ulju-trail-nine-peaks": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.utnp.kr/"
+  },
+  "ulleungdo-national-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://ulmarathon.co.kr/"
+  },
+  "ulsan-couple-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://run.ksilbo.co.kr/main.html"
+  },
+  "ulsan-human-rights-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.humanrun.org/"
+  },
+  "ulsan-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run.uaf.co.kr/"
+  },
+  "ulsan-run-festa-u-run": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.ulsanrunfesta.com/"
+  },
+  "ulsan-yeompo-daewang-trail": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=326"
+  },
+  "vrun-seoul": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://vrun.kr/index.asp"
+  },
+  "wanju-trail-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://samsam3315.imweb.me/78"
+  },
+  "wings-for-life-bucheon-app-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.wingsforlifeworldrun.com/en/locations/bucheon"
+  },
+  "wonju-chiak-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://wonju.raceplan.co.kr/"
+  },
+  "worldrun-marathon-festa-geumsan": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?no=4111&mode=view&page=1&sub=sub05_m01_c01"
+  },
+  "yangcheon-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://ycrun.com/"
+  },
+  "yangju-cheonilhong-autumn-festa-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://yangjurun.kr/"
+  },
+  "yangsan-national-half-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://ysmarathon.kr/"
+  },
+  "yangyang-riverside-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://yrun.co.kr/"
+  },
+  "yeoju-sejong-daewang-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?no=4064&mode=view&page=1&sub=sub05_m01_c01"
+  },
+  "yeongam-cherry-blossom-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://yeongamrun.kr/event-guide"
+  },
+  "yeonggwang-gwangpung-marathon": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://run1080.com/new/index.php?no=4089&mode=view&page=&sub=sub05_m01_c01"
+  },
+  "yeongju-sobaeksan-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://www.sobaekmarathon.go.kr/yeongju/"
+  },
+  "yeonsu-mayor-cup-songdo-walk-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "http://walknrun.kr/"
+  },
+  "yeosu-baekri-seomseom-trail-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://speedtrailrun.kr/%EB%8C%80%ED%9A%8C%EA%B7%9C%EC%A0%95"
+  },
+  "yeosu-jindallae-trail-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://rocknrun.kr/JTR"
+  },
+  "yeosu-mayor-cup-trail-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://speedagency.kr/game_join.html?game_code=102"
+  },
+  "yeouido-cherry-blossom-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://xn--js0bk9fwvdgzcd5e88r2kcx06a.kr/"
+  },
+  "young-race": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://youngrace.kr/info/notice.asp",
+   "pages": [
+    "https://youngrace.kr/info/notice.asp",
+    "https://youngrace.kr/info/",
+    "https://youngrace.kr/info/course.asp",
+    "https://youngrace.kr/community/?cates=faq",
+    "https://youngrace.kr/community/?cates=notice"
+   ],
+   "images": "봄",
+   "note": "2026 대회의 당일 안내에도 없음"
+  },
+  "youth-run": {
+   "checked": "2026-12-27",
+   "result": "none",
+   "source": "https://www.youthrun.co.kr/sub_inquiry/join.php"
+  },
+  "ytn-seoul-tour-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "https://run.ytn.co.kr/apply/index02.php"
+  },
+  "yuseong-gukhwa-marathon": {
+   "checked": "2026-12-27",
+   "result": "blocked",
+   "source": "http://ysrun.co.kr/run/9000.asp?T=1"
+  }
+ }
+}
