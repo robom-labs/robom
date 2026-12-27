@@ -2,6 +2,7 @@
 // 서버 함수는 저장소 supabase/migrations 가 만든다(v24_* · 대개편 13의 ov13_*).
 // 쓰기는 모두 RPC(서버가 19세·3명·한도·가림·제재를 다시 확인). 직접 쓰는 표는 신고(chat_reports)·차단(blocks)뿐.
 // 함수마다 { ok, data } 또는 { ok:false, error:{ code, text } } — text 는 화면에 그대로 쓰는 명사형 한 줄.
+import { raceIdNow } from "../race-moved";
 import { BAD_WORD_TEXT, hasBadWord } from "./bad-words";
 import type { DbResult, Filter, LiveDb } from "./db";
 import { ERROR_TEXT, toLiveError, type LiveError } from "./errors";

@@ -278,7 +278,7 @@ const wipe = () => { shut(); JM.splice(0); MI.clear(); BX.tag(); MT.joined = {};
 /** 서버가 말이 없으면 8초만 기다리고 「다시」를 보인다. 그 뒤에 온 답은 새로 묻지 않았을 때만 쓴다. */
 let turn = 0;
 const load = () => (!live ? Promise.resolve() : going ??= Promise.race([ask(++turn), new Promise((r) => setTimeout(r, 8000, "late"))]).then((x) => {
-  if (x === "late") quiet();
+  if (x === "late") { quiet(); tick(); } // 기다리다 만 것도 화면에 바로(「다시」)
   else if (!BX.who.status) setTimeout(() => { if (!BX.who.status) { quiet(); tick(); } }, 8000);
 }).finally(() => { going = null; G.at = Date.now(); REAL.deep(); }));
 /** 폰 알림을 눌러 온 톡방이나 정모를 연다. 목록에 없으면(나갔거나 취소됨) 모임 화면 그대로. */
@@ -307,7 +307,7 @@ const ask = async (my) => {
       const N = await live.openLive({ id: w.id, nickname: w.nickname, region: w.region });
       if (my !== turn) return;
       L = N;
-      if (!L) { G.k = "none"; return; }
+      if (!L) { G.k = "err"; G.text = ""; return; }
       if (L.more) await T9?.start();
       spots();
       L.every(() => { if (G.k === "ok" && Date.now() - G.at > 5e4) load().then(tick); });
