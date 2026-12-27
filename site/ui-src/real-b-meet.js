@@ -672,13 +672,13 @@ A.mrep = (id, mid) => report(live.REASONS.talk, (t) => L.reportMessage(mid, t));
 A.prep = (k) => report(live.REASONS.talk, (t) => L.reportUser(PP[k][2], t));
 A.mhide = (id, mid) => {
   closeSheet();
-  single("hide", async () => { const r = await L.hide(mid); if (!r.ok) return bad(r); const m = msgOf(id, mid); if (m) { m.text = "가려진 글"; m.sticker = null; m.hid = 1; } fill(id); draw(id); toast("가렸어요"); });
+  return single("hide", async () => { const r = await L.hide(mid); if (!r.ok) return bad(r); const m = msgOf(id, mid); if (m) { m.text = "가려진 글"; m.sticker = null; m.hid = 1; } fill(id); draw(id); toast("가렸어요"); });
 };
 A.pp = (k) => sheet(`<div class="p"><div class="row" style="gap:12px;margin-bottom:10px">${pv(k, 52)}<b class="s20">${nm(k)}</b></div><button class="li" ${a("prep", k)}>${ic("flag")}<b class="f1">신고</b></button><button class="li" ${a("blk", k)}>${ic("x")}<b class="f1">차단</b></button></div>`);
 A.blk = (k, q) => {
   if (q !== "1") return sheet(`<div class="p"><h2 class="h2">${nm(k)}님을 차단할까요</h2><p>이 사람의 글이 안 보여요.</p><button class="btn go" style="margin-top:16px" ${a("blk", k, 1)}>차단</button></div>`);
   closeSheet();
-  single("blk", async () => {
+  return single("blk", async () => {
     const id = PP[k][2], r = await L.block(id);
     if (!r.ok) return bad(r);
     for (const [rid, o] of OPEN) { o.list = o.list.filter((m) => m.from !== id); fill(rid); }

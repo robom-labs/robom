@@ -142,4 +142,4 @@ html body.pcx{overflow:visible;height:auto;min-height:100vh;background:none;disp
 /* 태블릿: 열두 달이 한 줄에 서면 달과 수가 부딪친다. 위아래로 세운다 */
 @media(max-width:1199px){#pc .x_row[aria-label="달"]>button{flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 2px}#pc .x_row[aria-label="달"] .x_d{font-size:16px}#pc .x_row[aria-label="달"] .x_n{font-size:26px}#pc .x_row[aria-label="달"] .x_n small{font-size:14px}}
 /* 창을 700보다 좁히면 화면을 구기지 않고 옆으로 민다 */
-@media(max-width:699px){html:has(>body.pcx),body.pcx{overflow-x:auto}#pc{width:700px;min-width:700px}}
+@media(max-width:699px){html:has(#pc:not(.pl)),body.pcx:has(>#pc:not(.pl)){overflow-x:auto}.pcx>#pc:not(.pl):not(.biz){width:700px;min-width:700px}}

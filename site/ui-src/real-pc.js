@@ -63,7 +63,8 @@
   REAL.wup = () => { clearTimeout(wt); wt = setTimeout(all, 60); };
 
   // ── 모임: 서버에 가는 일은 real-b-meet.js 하나로 하고, 됐다는 답이 온 뒤에만 「했어요」라고 한다 ──
-  window.pcToast = (t) => { if (t && live()) pc_.say(esc(t)); };
+  const toast0 = (t) => { if (t && live()) pc_.say(esc(t)); };
+  window.pcToast = toast0;
   const { esc } = api, M = () => BX.pc, W = pc_.win, st = pc_.st, now = () => pc_.cur(), see = (...p) => { if (live()) pc_.draw(...p.filter((n) => n.split(".")[0] === now())); };
   const got = () => BX.meet().catch(() => {});
   fn.meet.ready = fn.feed.ready = got;
@@ -71,9 +72,19 @@
   pc_.skin.screens = pc_.skin.screens.filter((n) => n !== "feed");
   pc_.meetCap = (n) => M()?.cap(n) ?? Math.max(4, Math.min(30, n));
   BX.pcTick = () => { if (["gather", "talk", "today", "make"].includes(now())) all(); };
-  BX.pcRooms = () => { see("talk.rooms"); if (live()) pc_.x.re?.(); };
-  BX.pcTalk = (id, end) => { if (st.talk?.id !== id || now() !== "talk") return; const e = document.querySelector("#pc .tk_ms"), low = end || !e || e.scrollHeight - e.scrollTop - e.clientHeight < 80; if (low) st.talk.dn = 1; see("talk.msgs", "talk.head"); };
-  BX.pcSeen = () => (now() === "talk" && st.talk?.id ? [st.talk.id] : []);
+  BX.pcRooms = () => { if (pc_.ls.el) pc_.ls.name(); see("talk.rooms"); if (live()) pc_.x.re?.(); };
+  BX.pcTalk = (id, end) => { if (pops.has(id)) bc?.postMessage({ t: "ch", id }); if (st.talk?.id !== id || now() !== "talk") return; const e = document.querySelector("#pc .tk_ms"), low = end || !e || e.scrollHeight - e.scrollTop - e.clientHeight < 80; if (low) st.talk.dn = 1; see("talk.msgs", "talk.head"); };
+  // 따로 뜬 톡방 창들(ui-pc/js/pc278.js). 서버 연결은 이 큰 창 하나가 들고, 창은 그것을 빌려 읽고 쓴다.
+  const pops = new Map(), bc = "BroadcastChannel" in window ? new BroadcastChannel("robom-talk") : null, seeing = new EventTarget();
+  Object.defineProperty(seeing, "visibilityState", { get: () => (!document.hidden || [...pops.values()].some((w) => { try { return !w.closed && !w.document.hidden; } catch { return false; } }) ? "visible" : "hidden") });
+  window.liveDoc = seeing;
+  const vis = () => seeing.dispatchEvent(new Event("visibilitychange"));
+  document.addEventListener("visibilitychange", vis);
+  pc_.popOn = window.top === window;
+  pc_.ls.see(); // 업무 모양을 켜 둔 사람에게는 처음부터 문서 목록
+  { const t = document.querySelector("title"); if (t) new MutationObserver(() => { if (pc_.ls.el && document.title !== "문서 목록.xlsx") pc_.ls.name(); }).observe(t, { childList: true }); }
+  BX.pcSeen = () => [...new Set([...(now() === "talk" && st.talk?.id ? [st.talk.id] : []), ...pops.keys()])];
+  BX.onWho.push(() => { if (BX.who.status === "guest") for (const w of pops.values()) try { w.close(); } catch { /* 이미 닫힘 */ } });
   BX.pcRules = (t, name, L, run) => {
     on.pcrule = () => { pc_.shut("rule"); run(); };
     W({ id: "rule", w: 480, title: t, body: () => `<ol style="display:grid;gap:14px;padding-left:22px">${L.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>`, foot: () => `<button class="x_ob b" data-do="shut">취소</button><button class="x_cta" data-do="pcrule">${esc(name)}</button>` });
@@ -162,7 +173,7 @@
   const T = fn.talk, sid = () => st.talk.id, line = (k) => T.messages(sid()).find((m) => m.k === +k), raw = (k) => MS[sid()]?.[+k];
   Object.assign(T, {
     isHost: (id) => !!M()?.lead(id), canNotice: () => false, outs: () => [],
-    open: (id) => { const r = M()?.RI.get(id); if (!r) return false; r.u = 0; M().shut([id]); M().enter(id); return true; },
+    open: (id) => { const r = M()?.RI.get(id); if (!r) return false; r.u = 0; M().shut([id, ...pops.keys()]); M().enter(id); return true; },
     members: (id) => M().names(id),
     find: (q = {}) => {
       const t = (q.text || "").replace(/\s/g, ""), L = (M()?.all || []).filter((r) => !r.joined);
@@ -177,6 +188,25 @@
   wrap("talk", "msgs", (b, s) => gate() || load1(s.id) || (s.id == null ? b().replace('data-do="tk_nw">새 톡방', 'data-do="tk_fd">톡방 찾기') : M().OPEN.get(s.id)?.ok ? b() : M().OPEN.get(s.id)?.err ? `<div style="display:grid;place-content:center;gap:14px;height:100%"><b>${esc(M().OPEN.get(s.id).err)}</b><button class="x_ob" data-do="pcget">다시</button></div>` : ""));
   wrap("talk", "form", (b) => (gate() ? "" : cut(b(), "tk_pl")));
   wrap("talk", "meet", (b) => (gate() ? "" : b()));
+  /** 톡방 창이 부르는 것. tell 은 그 창에 알리는 함수: 한 일을 한 창에 알린다. */
+  const via = async (tell, f) => { window.pcToast = (t) => t && tell(t); try { return await f(); } finally { window.pcToast = toast0; } };
+  const stay = (id) => { const j = JM.findIndex((z) => z.room === id && !z.off); return j >= 0 && MT.joined[j] ? (JM[j].mine ? "내 정모 톡방이에요. 정모를 취소하면 닫혀요" : "정모 참가를 취소하면 톡방에서도 나가요") : ""; };
+  pc_.tkr = {
+    vis,
+    ready: async () => { await got(); for (let i = 0; i < 100 && M()?.G.k !== "ok"; i++) await new Promise((r) => setTimeout(r, 100)); },
+    open: async (id, w) => { pops.set(id, w); vis(); M().enter(id); for (let i = 0; i < 80; i++) { const o = M().OPEN.get(id); if (!o || o.ok || o.err) break; await new Promise((r) => setTimeout(r, 100)); } },
+    gone: (id) => { pops.delete(id); vis(); M()?.shut(BX.pcSeen()); },
+    say: (id, t, tell) => via(tell, () => M().say(id, t)),
+    sticker: (id, k, tell) => via(tell, () => M().sticker(id, k)),
+    stickers: (tell) => via(tell, stk),
+    mute: (id, tell) => via(tell, () => M().mute(id)),
+    leave: (id, tell) => via(tell, async () => { const no = stay(id); if (no) return tell(no), false; await M().exit(id); const ok = !M().RI.has(id); if (ok && sid() === id) { st.talk.id = T.order()[0] ?? null; if (now() === "talk") pc_.draw("talk"); } return ok; }),
+    reportMessage: (id, k, t, tell) => via(tell, () => M().reportMessage(MS[id]?.[k]?.mid, t)),
+    reportUser: (k, t, tell) => via(tell, () => M().reportUser(k, t)),
+    block: (k, tell) => via(tell, () => A.blk(k, "1")),
+    join: (i, tell) => via(tell, async () => { await A.join(i, "both"); all(); }),
+    hide: (id, k, tell) => via(tell, () => A.mhide(id, MS[id][k].mid)),
+  };
   on.pcget = () => { const o = M().OPEN.get(sid()); if (o) { o.err = ""; see("talk.msgs"); o.get(); } };
   on.tk_sd = async () => {
     const s = st.talk, id = s.id, e = document.querySelector("#pc .tk_F textarea"), t = e.value;
@@ -194,17 +224,21 @@
   T.messages = (id) => msg0(id).map((m) => (m && /^\/stickers\//.test(m.image || "") ? { ...m, image: "", sticker: { id: "", src: m.image, word: "이모티콘" } } : m));
   on.tk_em = async (ev) => {
     const at = { target: ev.target };
+    if (!(await stk())) return;
+    st.talk.ek = 0;
+    em0(at);
+  };
+  async function stk() {
     if (!SK) {
       const r = await M().stickers();
-      if (!r.ok) return M().bad(r);
-      if (!r.data.length) return pc_.say("쓸 수 있는 이모티콘이 없어요");
+      if (!r.ok) return void M().bad(r);
+      if (!r.data.length) return window.pcToast("쓸 수 있는 이모티콘이 없어요");
       const G = new Map();
       for (const s of r.data) { if (!G.has(s.set)) G.set(s.set, []); G.get(s.set).push({ id: s.id, word: s.label || "이모티콘", src: `/stickers/${s.set}/${String(s.n).padStart(2, "0")}.svg` }); }
       SK = [...G].map(([k, list], i) => ({ name: SN[k] || `모음 ${i + 1}`, i, list }));
     }
-    st.talk.ek = 0;
-    em0(at);
-  };
+    return true;
+  }
   on.tk_es = (k) => { pc_.shut("em"); M().sticker(sid(), k); };
   on.tk_in = async (id) => { const to = await M().join(id); if (!to) return; const s = st.talk; s.find = 0; s.id = to; T.open(to); pc_.draw("talk"); };
   on.tk_m = (k, ev) => {
@@ -219,12 +253,12 @@
   fn.people.reasons = () => M().live.REASONS.talk;
   on.tk_mo = (ev) => { const r = T.room(sid()), b = (d, t) => `<button class="x_wr" data-do="${d}"><b>${t}</b></button>`; W({ id: "mo", w: 240, at: ev.target.closest("button"), body: () => `<div class="tk_w1">${b("tk_mem", "참가자")}${b("tk_q|mute", r.muted ? "알림 켜기" : "알림 끄기")}${b("tk_q|leave", "나가기")}</div>` }); };
   on.tk_q = (k) => {
-    const id = sid(), j = JM.findIndex((z) => z.room === id && !z.off);
+    const id = sid();
     pc_.shut("mo");
     if (k === "mute") return M().mute(id).then(() => see("talk.rooms"));
     if (k !== "leave") return;
-    if (j >= 0 && MT.joined[j]) return pc_.say(JM[j].mine ? "내 정모 톡방이에요. 정모를 취소하면 닫혀요" : "정모 참가를 취소하면 톡방에서도 나가요");
-    sure("톡방에서 나갈까요", "나가면 이 톡방의 글이 안 보여요.", "나가기", async () => { await M().exit(id); if (!M().RI.has(id)) { st.talk.id = null; pc_.show("talk"); } });
+    if (stay(id)) return pc_.say(stay(id));
+    sure("톡방에서 나갈까요", "나가면 이 톡방의 글이 안 보여요.", "나가기", async () => { await M().exit(id); if (!M().RI.has(id)) { st.talk.id = T.order()[0] ?? null; pc_.draw("talk"); } });
   };
   // 사람 창: 친구와 1:1 톡은 서버에 켜진 뒤에. 지금은 이름, 신고, 차단.
   on.person = (i) => {
@@ -235,7 +269,7 @@
   };
   on.tk_ps = on.person;
   addEventListener("visibilitychange", () => { if (!document.hidden && M() && ["gather", "talk"].includes(now())) M().fresh(); });
-  pc.addEventListener("pc:show", (e) => { if (["gather", "talk", "make"].includes(e.detail.n)) M() ? M().fresh() : got().then(all); if (e.detail.n === "make" && M()?.G.k === "ok") M().spots(); if (e.detail.n !== "talk") M()?.shut(); });
+  pc.addEventListener("pc:show", (e) => { if (["gather", "talk", "make"].includes(e.detail.n)) M() ? M().fresh() : got().then(all); if (e.detail.n === "make" && M()?.G.k === "ok") M().spots(); if (e.detail.n !== "talk") M()?.shut([...pops.keys()]); });
 
   // 알림이나 보낸 주소로 바로 온 톡방과 정모(#room=, #meetup=)
   const to = /^#(room|meetup)=(.+)$/.exec(location.hash);

@@ -419,6 +419,14 @@ async function buildUi() {
   const cssFirst = await paint("first", order.css.filter((c) => !WIDE_CSS.includes(c)), (t) => firstCss(t, [...appParts, read(join(SRC, "index.html"))]));
   const wideCss = await paint("wide", order.css.filter((c) => WIDE_CSS.includes(c)));
 
+  // 따로 뜨는 톡방 창과 업무 모양의 문서 목록
+  if (PC) {
+    const st = ["pc278_st", "pc278_doc"], css = await paint("pcw", ["../ui-pc/css/pc278.css"]);
+    for (const n of ["pc278", "pc278_ls"]) {
+      const js = await pack(n === "pc278" ? "pcw" : "pcl", [...st, n].map((f) => read(join(SITE, "ui-pc", "js", `${f}.js`))));
+      put(join(OUT, `${n}.html`), read(join(SITE, "ui-pc", `${n}.html`)).replace("{css}", css).replace("{js}", js));
+    }
+  }
   const pcCss = PC ? await paint("pc", pcOrder.css.map((n) => join("..", "ui-pc", "css", `${n}.css`))) : "";
 
   const lib = await buildLib();
@@ -448,7 +456,7 @@ async function buildUi() {
       `<script defer src="${appName}"></script>`,
       // 넓은 틀은 휴대폰이 아니거나 이미 넓은 창일 때만. 그때는 나중 묶음도 처음에 다 쓰므로 미리 받기를 같이 건다.
       // 스위치가 켜지면 PC 와 태블릿의 브라우저는 새 PC 화면(ui-pc/)을 받는다. 로봄 앱 안의 태블릿은 달리기가 있어야 하므로 넓은 틀 그대로.
-      `<script>if(KIND!=="phone"||Math.min(screen.width,screen.height)>=600){${PC ? `if(!window.ReactNativeWebView){__UI.big=__UI.pc=1;__UI.late.push(${JSON.stringify(pcName)});document.write('<link rel="stylesheet" href="${pcCss}">'+__UI.late.map(u=>'<link rel="preload" as="script" href="'+u+'">').join(""))}else{` : ""}__UI.big=1;__UI.late.splice(1,0,__UI.wide[0]);document.write('<link rel="stylesheet" href="${wideCss}">${lib.late.map((p) => `<link rel="modulepreload" href="${p}">`).join("")}'+__UI.late.map(u=>'<link rel="preload" as="script" href="'+u+'">').join(""))${PC ? "}" : ""}}</script>`,
+      `<script>if(KIND!=="phone"||Math.min(screen.width,screen.height)>=600){${PC ? `if(!window.ReactNativeWebView){__UI.big=__UI.pc=1;try{const q=JSON.parse(localStorage["robom:chat-stealth:v1"]);if(top===window&&innerWidth>=1000&&matchMedia("(pointer:fine)").matches&&[q.all||q,...Object.values(q.rooms||{})].some(r=>r&&r.theme&&r.theme!=="off")){document.title="문서 목록.xlsx";document.write("<style id=lsp>html{background:#fff}body{visibility:hidden}</style>")}}catch(e){}__UI.late.push(${JSON.stringify(pcName)});document.write('<link rel="stylesheet" href="${pcCss}">'+__UI.late.map(u=>'<link rel="preload" as="script" href="'+u+'">').join(""))}else{` : ""}__UI.big=1;__UI.late.splice(1,0,__UI.wide[0]);document.write('<link rel="stylesheet" href="${wideCss}">${lib.late.map((p) => `<link rel="modulepreload" href="${p}">`).join("")}'+__UI.late.map(u=>'<link rel="preload" as="script" href="'+u+'">').join(""))${PC ? "}" : ""}}</script>`,
     ].join("\n"));
   put(join(OUT, "index.html"), html);
 
