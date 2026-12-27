@@ -159,3 +159,8 @@ test("먼저 부르는 날씨 파일은 화면이 부를 서울의 파일과 같
   const early = JSON.parse(/const EARLY_WEATHER = (\[.*\]);/.exec(readFileSync(new URL("../scripts/build-ui.mjs", import.meta.url), "utf8"))[1]);
   assert.deepEqual(early, [kmaForecastPath(toKmaGrid(+seoul[4], +seoul[5])), kmaMidPath(midRegId(seoul[2], seoul[3])), KMA_MID_TEMP_PATH, AIR_PATH]);
 });
+
+test("옛 화면 시험은 넘기는 줄 없이 본다: 휴대폰만 넘길 때도, 모두 넘길 때도 한 줄을 통째로 뺀다", async () => {
+  const { NEW_UI_HOP } = await import("../scripts/serve-static.mjs"), { newUiScript: script } = await import("../lib/new-ui.ts");
+  for (const pc of [false, true]) assert.equal(`<head><script>${script(pc)}</script><title>a</title><script>b()</script>`.replace(NEW_UI_HOP, ""), "<head><title>a</title><script>b()</script>");
+});
