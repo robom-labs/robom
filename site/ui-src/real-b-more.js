@@ -1,5 +1,7 @@
 // 달리기(진짜 시계와 GPS) · 끝난 달리기 저장 · 내 기록 · 나 · 설정. 첫 화면 뒤에 받는다.
 // 화면 원본(ui/js)의 이름은 모든 파일이 나눠 쓰는 자리라 여기서도 그대로 부르고 다시 정한다.
+/** 말하는 간격. 녹음이 없는 휴대폰에 「기록만」이 저장돼 있으면 화면(c90.js)과 같이 「쉬지 않고」로 본다. */
+const tv = () => (typeof C90 === "object" && C90.tv ? C90.tv() : S.talk);
 let B, X;
 const T = { trk: null, wake: null, last: 0, sec: -1, said: 0, still: 0, off: 0 };
 const hh = (sec) => `${Math.floor(sec / 3600) ? `${Math.floor(sec / 3600)}시간 ` : ""}${Math.floor((sec % 3600) / 60)}분`;
@@ -42,8 +44,18 @@ function native(o, Q) {
   if (won("w", sm)) L.unshift(wcq("w", L[0].k === "run" && L[0].n !== FREE_ && wfast(L[0].n)));
   if (won("c", sm)) L.push(wcq("c", 0));
   SENT = L;
-  BX.post({ t: "start", items: L, ind: !!Run.ind, crs: (o && COURSES[o.crs]?.i) || null, voice: { k: S.coach, talk: S.talk } });
+  BX.post({ t: "start", items: L, ind: !!Run.ind, crs: (o && COURSES[o.crs]?.i) || null, voice: { k: S.coach, talk: tv() } });
 }
+const FULL = "저장하지 못했어요. 저장 공간을 봐 주세요";
+/** 앱이 준 것 가운데 저장 자리가 꽉 차서 못 적은 기록. [다시 저장]이나 다음 저장 때 다시 적는다(이 화면을 닫으면 없어진다). */
+let LEFT = [];
+const wrote = () => {
+  LEFT = LEFT.filter((f) => !f());
+  const ok = Plan.save() !== false;
+  re();
+  if (ok && !LEFT.length) toast("저장했어요");
+  else toast(FULL, null, ["다시 저장", wrote]);
+};
 /** 앱에서 끝낸 것: 계획에 완료로, 기록에 저장. 같은 달리기가 앱 기록함으로 먼저 왔으면 두 번 적지 않는다. */
 export function done(L) {
   let n = 0;
@@ -54,26 +66,26 @@ export function done(L) {
     const m = Math.max(1, Math.round(x.sec / 60)), z = dlog(x.k, id, m, x.u), fl = typeof x.feel === "number" ? x.feel : { easy: 0, right: 1, hard: 2 }[x.feel];
     if (fl >= 0 && fl <= 2) z.fl = fl;
     n++;
-    if (x.k === "str") { strec(z.u, x.sec, SET(id).mv.length, z.rd || SRD(id)); continue; }
-    const km = Number(x.km) || 0, path = Array.isArray(x.path) ? x.path.filter((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]) : [], sp = Array.isArray(x.splits) ? x.splits.map((v) => (typeof v === "number" ? v : v?.sec)).filter(Number.isFinite) : [];
-    const old = B.log.read().find((r) => r.date === TODAY && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05);
-    if (old) B.log.patch(old.id, { blockId: z.u });
-    else X.saveRun({ date: TODAY, km, sec: x.sec, path, splits: sp, blockId: z.u, feel: fl });
+    if (x.k === "str") { const mv = SET(id).mv.length, rd = z.rd || SRD(id); LEFT.push(() => strec(z.u, x.sec, mv, rd)); continue; }
+    const day = TODAY, km = Math.min(300, Math.max(0, Number(x.km) || 0)), path = Array.isArray(x.path) ? x.path.filter((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]) : [], sp = Array.isArray(x.splits) ? x.splits.map((v) => (typeof v === "number" ? v : v?.sec)).filter(Number.isFinite) : [];
+    LEFT.push(() => {
+      const old = B.log.read().find((r) => r.date === day && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05);
+      return old ? B.log.patch(old.id, { blockId: z.u }) : X.saveRun({ date: day, km, sec: x.sec, path, splits: sp, blockId: z.u, feel: fl });
+    });
   }
   if (!n) return;
-  Plan.save();
-  re();
-  toast("저장했어요");
+  wrote();
 }
+/** 근력을 기록에. 적었거나 적을 것이 없으면 참, 못 적었으면 거짓. */
 const strec = (u, sec, moves, sets) => {
-  if (sec >= 60 && !B.log.read().some((r) => r.blockId === u)) X.addRun({ date: TODAY, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, ...(u ? { blockId: u } : {}) });
+  return !(sec >= 60) || B.log.read().some((r) => r.blockId === u) || !!X.addRun({ date: TODAY, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, ...(u ? { blockId: u } : {}) });
 };
 /** 휴대폰 화면에서 끝낸 근력도 기록에. */
 const keep = () => {
   for (const o of QU.log) if (o.k === "str" && !o._b) {
     o._b = 1;
     const f = o.u && Plan.find(o.u);
-    if (o.c && o.s >= 60) strec(o.u, o.s, o.c, (f && f[2].rd) || SRD(o.id));
+    if (o.c && o.s >= 60 && !strec(o.u, o.s, o.c, (f && f[2].rd) || SRD(o.id))) toast(FULL);
   }
 };
 
@@ -150,7 +162,7 @@ function tick() {
   T.sec = s;
   if (s >= T.dr) { T.dr = s + 10; draft({ d: TODAY, o: { n: Run.o.n, m: Run.o.m, u: Run.o.u, g: Run.o.g }, e: Math.round(Run.e), km: Run.km, sp: Run._sp || [], ind: Run.ind ? 1 : 0, at: T.t0 }); }
   if (Run.hold || PD) return;
-  if (!Snd.cur && Run.lt > (S.talk === 2 ? 9 : 60)) Run.speak();
+  if (!Snd.cur && Run.lt > (tv() === 2 ? 9 : 60)) Run.speak();
   else live();
 }
 function startLive() {
@@ -177,7 +189,7 @@ function startLive() {
     Run.line = lineAt();
     Run.li++;
     Run.lt = 0;
-    if (S.talk > 0 || Run.li === 1) Snd.play(vsay(Run.line)[0], () => live());
+    if (tv() > 0 || Run.li === 1) Snd.play(vsay(Run.line)[0], () => live());
     live();
   };
   awake(1);
@@ -230,8 +242,7 @@ const pathMap = () => {
 const ended = (f) => () => {
   T.trk?.stop();
   awake(0);
-  draft(null);
-  const run = { date: TODAY, km: Run.km, sec: Run.e, path: T.km0 ? [] : [...(T.trk?.path || [])], splits: (Run._sp || []).slice(), startAt: T.t0, elapsedSec: (Date.now() - T.t0) / 1000, indoor: !!Run.ind };
+  const o = { n: Run.o?.n, m: Run.o?.m, u: Run.o?.u, g: Run.o?.g }, run = { date: TODAY, km: Run.km, sec: Run.e, path: T.km0 ? [] : [...(T.trk?.path || [])], splits: (Run._sp || []).slice(), startAt: T.t0, elapsedSec: (Date.now() - T.t0) / 1000, indoor: !!Run.ind };
   Run.path = run.path;
   Run.rid = null;
   const u0 = Run.lu;
@@ -240,9 +251,11 @@ const ended = (f) => () => {
   if (run.sec >= 60) {
     const r = X.saveRun({ ...run, blockId: Run.lu || undefined });
     Run.rid = r?.id || null;
-    if (!r) toast("저장하지 못했어요. 저장 공간을 봐 주세요");
+    // 못 적었으면 끝내지 못한 달리기로 남긴다. 다음에 열 때 「여기까지 저장」을 다시 고를 수 있다.
+    draft(r ? null : { d: run.date, o: { ...o, u: Run.lu || o.u }, e: Math.round(run.sec), km: run.km, sp: run.splits, ind: run.indoor ? 1 : 0, at: run.startAt });
+    if (!r) toast(FULL);
     else if (cur().n === "rdone") re();
-  } else Run.lu = u0;
+  } else { draft(null); Run.lu = u0; }
 };
 const stat = (L) => `<div class="row" style="margin-top:20px">${L.map(([k, v]) => `<div class="f1"><span class="s14 mut b">${k}</span><div class="n" style="font-size:34px">${v}</div></div>`).join("")}</div>`;
 const rdoneView = () => {
@@ -264,20 +277,27 @@ const unfinished = () => {
   sheet(`<div class="p" style="text-align:center"><h2 class="h2">끝내지 못한 달리기</h2><div class="n" style="font-size:64px">${mmss(r.e)}</div>${r.km > 0.02 ? `<div class="b mut">${(+r.km).toFixed(2)}km</div>` : ""}<button class="btn go" style="margin-top:18px" ${a("bres", 1)}>이어서</button><button class="btn gh" style="margin-top:10px" ${a("bres", 0)}>여기까지 저장</button></div>`);
   A.bres = (y) => {
     closeSheet();
-    draft(null);
     if (+y && r.d === TODAY) {
+      draft(null);
       Run.ind = r.ind;
       BX.back = r;
       return go(() => _bg(r.o), r.o);
     }
     const m = Math.max(1, Math.round(r.e / 60)), f = r.o.u && Plan.find(r.o.u);
-    let z = f && !f[2].done ? f[2] : null;
-    if (z && f[0] === r.d) Object.assign(z, { done: 1, did: m });
-    else { z = Plan.mk("run", r.o.n, m); z.done = 1; (Plan.d[r.d] = Plan.d[r.d] || []).push(z); }
-    Plan.save();
-    X.saveRun({ date: r.d, km: r.km, sec: r.e, splits: r.sp, startAt: r.at, blockId: z.u, indoor: true });
+    // 계획의 그 자리에: 아직 안 했거나, 했는데 기록만 못 남긴 것.
+    const mine = f && f[0] === r.d && (!f[2].done || !B.log.read().some((q) => q.blockId === f[2].u));
+    const z = mine ? f[2] : Plan.mk("run", r.o.n, m);
+    // 기록부터 적고, 적힌 뒤에만 남겨 둔 것을 지운다. 못 적었으면 그대로 두어 다시 저장할 수 있게 한다.
+    if (!X.saveRun({ date: r.d, km: Math.min(300, r.km || 0), sec: Math.min(86400, r.e), splits: r.sp, startAt: r.at, blockId: z.u, indoor: true })) return toast(FULL, null, ["다시 저장", () => A.bres(0)]);
+    draft(null);
+    // 기록을 적으면 계획을 다시 읽으므로 새로 찾는다.
+    const q = mine && Plan.find(z.u), did = q ? q[2] : z;
+    did.done = 1;
+    if (mine) did.did = m;
+    if (!q) (Plan.d[r.d] = Plan.d[r.d] || []).push(did);
+    const ok = Plan.save() !== false;
     re();
-    toast("저장했어요");
+    if (ok) toast("저장했어요");
   };
 };
 
@@ -453,10 +473,10 @@ export function start(b, x) {
       PR.now = PF.now;
       PR.goal = Math.max(RNG[PR.dist][0], Math.min(PF.goal, PF.now - st));
     }
-    Plan.save();
+    const ok = Plan.save() !== false;
     closeSheet();
     re();
-    toast("저장했어요");
+    if (ok) toast("저장했어요");
   };
   ST.rset = ((f) => () => { const [t, h] = f(); return [t, h.replace(/<div class="li"[^>]*><span class="f1"><b>정모에서 내 자리 보이기[\s\S]*$/, "")]; })(ST.rset);
   ST.priv = privView;

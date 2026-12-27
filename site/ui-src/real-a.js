@@ -428,6 +428,7 @@ REAL.wide(() => wday(WIDE.WM, WIDE.WN));
 /** 동네가 바뀌었을 때: 기준점 · 지도 · 가까운 코스를 다시 맞춘다. */
 function placed(first) {
   const p = RB.place.now(), k = p ? [p.key, p.name, p.at].join() : "";
+  PLC.mid = p ? p.mid : RCT[REAL.rgn()].slice(); // 동네 가운데(정모 지도의 첫 자리)
   if (!first && k === PLC.k) return;
   PLC.k = k;
   PLC.on = !!p;

@@ -163,7 +163,7 @@
     const w = () => {
       const F = new Set(Z().of || []);
       if (!F.size) return;
-      if (!JM.some((x) => x.ll) && ++n < 120) return setTimeout(w, 80);
+      if (!window.MT7D) return setTimeout(w, ++n < 120 ? 80 : 500);
       JM.forEach((x) => {
         if (!x.mine && F.has(idk(x))) x.off = 1;
       });

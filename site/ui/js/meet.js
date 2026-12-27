@@ -60,17 +60,22 @@ const jt = (t) => {
   const [h, m] = t.split(":");
   return hh(+h) + (+m ? ` ${+m}분` : "");
 };
+const jnt = (t) => {
+  if (!N5.ph()) return 0;
+  const [h, m] = t.split(":"), s = SUNT[T0.getMonth()], v = +h + (+m || 0) / 60;
+  return v < s[0] || v >= s[1];
+};
 const jwc = (d, t) => {
   if (REAL.jwc) return REAL.jwc();
   const H = +t.split(":")[0], w = W.find((q) => q.day === d && q.H === H);
   if (w) {
     const r2 = w.sn || w.mm;
-    return `<span class="jwc ${r2 ? "on" : ""}">${r2 ? gi("drop", 17) : ic("sun", 17)}${w.t}°${r2 ? ` ${w.sn ? "눈" : "비"}` : ""}</span>`;
+    return `<span class="jwc ${r2 ? "on" : ""}">${r2 ? gi("drop", 17) : ic(jnt(t) ? "moon" : "sun", 17)}${w.t}°${r2 ? ` ${w.sn ? "눈" : "비"}` : ""}</span>`;
   }
   const z = D10[d];
   if (!z || d < 2) return "";
   const c = z[H < 12 ? 2 : 3], r = "rnx".includes(c[0]);
-  return `<span class="jwc ${r ? "on" : ""}">${r ? gi("drop", 17) : ic("sun", 17)}${H < 12 ? z[4] : z[5]}°${r ? ` ${c[0] === "n" ? "눈" : "비"}` : ""}</span>`;
+  return `<span class="jwc ${r ? "on" : ""}">${r ? gi("drop", 17) : ic(jnt(t) ? "moon" : "sun", 17)}${H < 12 ? z[4] : z[5]}°${r ? ` ${c[0] === "n" ? "눈" : "비"}` : ""}</span>`;
 };
 function jmB() {
   const L = JM.map((x, i) => ({ ...x, i })).filter((x) => !x.off && (MT.d < 0 || x.d === MT.d)).sort((p, q) => p.d - q.d || (p.t < q.t ? -1 : 1));
@@ -230,7 +235,7 @@ const pcs = (v) => `${Math.floor(v / 60)}분${v % 60 ? ` ${v % 60}초` : ""}`;
 const jwx = (d, t) => {
   const h = +t.split(":")[0], w = W.find((q) => q.day === d && q.H === h);
   if (!w) return "";
-  return `<div class="row b" style="gap:8px;margin:10px 4px 0;color:${w.mm ? "var(--act)" : "var(--mut)"}">${w.mm ? gi("drop", 18) : ic("sun", 18)}<span>${w.t}°</span><span>${w.mm ? `비 ${w.mm}mm` : `비 ${w.pp}%`}</span></div>`;
+  return `<div class="row b" style="gap:8px;margin:10px 4px 0;color:${w.mm ? "var(--act)" : "var(--mut)"}">${w.mm ? gi("drop", 18) : ic(jnt(t) ? "moon" : "sun", 18)}<span>${w.t}°</span><span>${w.mm ? `비 ${w.mm}mm` : `비 ${w.pp}%`}</span></div>`;
 };
 R.mkjm = () => {
   const d = dadd(T0, NJ.d), sm = (l, f, ...x) => `<button class="ib" style="width:44px;height:44px;touch-action:manipulation" data-hold aria-label="${l}" ${a(f, ...x)}>${ic(/줄/.test(l) ? "minus" : "plus", 18)}</button>`;

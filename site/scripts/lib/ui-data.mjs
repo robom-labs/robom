@@ -88,8 +88,8 @@ export function uiCourses(site) {
       if (!name.endsWith(".json")) continue;
       for (const place of json(`${dir}/${name}`).places) {
         const path = lines[place.id]?.path;
-        if (!path || path.length < 2 || !(place.km >= 0.3)) continue;
-        add(SLUG[sidoOf(place.sido, place.city)], { i: place.id, n: courseName(place.name), k: place.kind, c: place.city, a: +place.lat.toFixed(5), g: +place.lng.toFixed(5), km: +place.km.toFixed(1), l: Boolean(place.loop), p: points(path), r: tier });
+        if (!path || path.length < 2 || !((place.km ?? place.edgeKm) >= 0.3)) continue;
+        add(SLUG[sidoOf(place.sido, place.city)], { i: place.id, n: courseName(place.name), k: place.kind, c: place.city, a: +place.lat.toFixed(5), g: +place.lng.toFixed(5), km: +(place.km ?? place.edgeKm).toFixed(1), l: Boolean(place.loop || place.edgeKm), p: points(path), r: tier });
       }
     }
   }

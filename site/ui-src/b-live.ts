@@ -21,7 +21,7 @@ import type { LiveMessage, LiveResult, MeetEligibility } from "@/lib/live/types"
 import { regionsNear } from "@/lib/meet-find";
 import { REGIONS, findRegion, migrateRegionKey } from "@/data/regions";
 import { todayInKorea } from "@/lib/dates";
-import { NEW_UI_FEED_ON, NEW_UI_MEET_ON, NEW_UI_MORE_ON } from "@/lib/site";
+import { MEET_PIN_ANYWHERE_ON, NEW_UI_FEED_ON, NEW_UI_MEET_ON, NEW_UI_MORE_ON } from "@/lib/site";
 import { editMeetup, getExtras, getMoreFlags, myFriends, mySeatAlerts, photoUrl, sendPhoto, sendPlace, sendPoll, sendReply, setFriend, setSeatAlert, votePoll, type MeetupPatch } from "@/lib/live/talk-more";
 
 type Row = Record<string, unknown>;
@@ -60,6 +60,8 @@ const GUEST_COUNT_ON: boolean = false;
 export const feedOn = NEW_UI_FEED_ON;
 /** 정모와 톡을 여는 스위치(lib/site.ts). 닫혀 있을 때의 모습은 real-b-closed.js. */
 export const meetOn = NEW_UI_MEET_ON;
+/** 정모 장소를 지도 아무 곳에나 찍을 수 있는지(lib/site.ts). 꺼져 있으면 로봄 장소 목록에서만. */
+export const pinAnywhere = MEET_PIN_ANYWHERE_ON;
 export async function guestCount(at: readonly [number, number], key: string | null): Promise<{ n: number; few: boolean } | null> {
   if (!GUEST_COUNT_ON) return null;
   const db = await getLiveDb();
@@ -88,6 +90,8 @@ const toMeet = (meId: string) => (row: FoundMeetup): UiMeet => {
 export type UiRoom = {
   id: string; title: string; kind: string; count: number; joined: boolean; unread: number; last: string; who: string; when: string; at: number; meet: string | null; race: string | null; region: string | null; waiting: boolean; mode: string; sd: string; gu: string;
 };
+/** 옛 앱의 방 셋. 웹에서는 쓰지 않는다(lib/live/api.ts listRooms 와 같게). */
+export const OLD_APP_ROOMS: ReadonlySet<string> = new Set(["daily", "races", "shoes"]);
 const roomKey = (line: RoomGroupLine) => line.roomId ?? `dong:${line.regionCode ?? ""}`;
 const toUiRoom = (line: RoomGroupLine): UiRoom => ({
   id: roomKey(line), title: line.title, kind: line.roomType, count: line.memberCount, joined: line.joined, unread: line.unread ?? 0,
@@ -153,9 +157,9 @@ export async function openLive(me: Me) {
       return { ok: true, data: { list: result.data.map(toMeet(me.id)).filter((meet) => meet.open), cancelled: rows.filter((row) => row.status === "cancelled").map((row) => ({ id: String(row.id), room: row.room_id ? String(row.room_id) : null })) } };
     },
     /** 모이기 좋은 곳(서버의 공개 장소). 못 받으면 빈 목록. */
-    async places(): Promise<[string, number, number][]> {
-      const result = await listMeetPlaces(db, { limit: 500 });
-      return result.ok ? result.data.map((place) => [place.name, place.lat, place.lon]) : [];
+    async places(): Promise<[string, number, number, string][]> {
+      const result = await listMeetPlaces(db, { limit: 1000 }); // 이름 차례라 500곳에서 자르면 「한강공원」 같은 뒤쪽 이름이 빠진다
+      return result.ok ? result.data.map((place) => [place.name, place.lat, place.lon, place.id]) : [];
     },
     members: async (id: string) => out(await listMeetupMembers(db, id), (rows) => rows.filter((row) => row.status === "going" || row.status === "attended").map((row) => ({ id: row.userId, name: row.nickname, host: row.isHost }))),
     join: async (id: string) => out(await joinMeetup(db, id), same),
@@ -170,7 +174,7 @@ export async function openLive(me: Me) {
       const all: UiRoom[] = [];
       for (const key of ["mine", "dong", "meetup_race", "topic"] as const) for (const line of groups.data[key]) {
         const room = toUiRoom(line);
-        if (line.status === "closed" || seen.has(room.id)) continue;
+        if (line.status === "closed" || seen.has(room.id) || OLD_APP_ROOMS.has(room.id)) continue;
         seen.add(room.id);
         all.push(room);
       }

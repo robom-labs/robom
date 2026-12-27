@@ -8,6 +8,15 @@ export const meetSpot = (m, here) => ({ sd: m.sd || "", gu: m.gu || "", ll: m.at
 const KIND = { dong: "동네", race: "대회" };
 export const findRow = (r, safe, now) => [safe(r.title) || "톡방", KIND[r.kind] || "", r.sd || "", r.gu || "", r.count, r.at ? Math.max(0, Math.floor((now - r.at) / 6e4)) : null, safe(r.last), r.id];
 
+/** 정모의 가장 적은 인원과 정원(약관 제14조). */
+export const MEET_MIN = 3;
+export const meetCap = (n) => Math.max(4, Math.min(30, Math.round(+n) || 4));
+
+/** 고른 자리에서 가까운 로봄 장소 [이름, 위도, 경도, 번호, km]. 정모는 이 목록의 공공장소에서만 모인다(약관 제14조). */
+export const nearSpots = (list, at, n = 5) => list.filter((s) => s[3]).map((s) => [s[0], s[1], s[2], s[3], Math.hypot((s[1] - at[0]) * 111.2, (s[2] - at[1]) * 111.2 * Math.cos((at[0] * Math.PI) / 180))]).sort((p, q) => p[4] - q[4]).slice(0, n);
+/** 고른 자리가 목록의 장소면 그 장소(120m 안, 이름이 같은 곳 먼저), 아니면 null. */
+export const spotAt = (list, at, name) => { const near = nearSpots(list, at).filter((s) => s[4] <= 0.12); return near.find((s) => s[0] === name) || near[0] || null; };
+
 /** 톡 한 줄 [누구, 글, 때, 그림]. 다섯째 칸은 새 화면에서 답장 자리라 비우고, 글 번호는 mid 에 둔다. */
 export const talkRow = (row) => { const x = row.slice(0, 4); x.mid = row[4]; x.at = row.at; x.src = row.src; return x; };
 
@@ -44,3 +53,6 @@ export const meetPatch = (was, now) => {
   if (!same("at") || !same("place") || !same("hint")) p.pin = { lat: now.at[0], lon: now.at[1], label: now.place, hint: now.hint || null };
   return p;
 };
+
+/** 정모 지도의 첫 자리: 화면 원본은 내 위치(here)에서 연다. 안 움직이고 정하면 그 자리가 모두에게 보이므로 동네 가운데(mid)에서 연다. */
+export const openAt = (at, here, mid) => (mid && at[0] === here[0] && at[1] === here[1] ? mid : at).slice();

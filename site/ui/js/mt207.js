@@ -24,6 +24,33 @@
     return c ? c.p[0] : null;
   };
   const f7 = (x, o) => ({ ...x, kd: "f7", o7: o });
+  let er7 = 0, tm7 = 0;
+  const nt7 = (n) => window.MT7D || wd() ? "" : er7 ? `<div class="c8e m7w"><b>${navigator.onLine === false ? "인터넷 연결 안 됨" : n + " 불러올 수 없어요"}</b><button class="k5go" ${a("mt7r")}>다시 시도</button></div>` : `<div class="c8e m7w"><b>${n.slice(0, -1)} 불러오는 중</b></div>`, rp7 = () => {
+    if (cur().n === "meet" && !wd()) re();
+  }, bad7 = () => {
+    if (window.MT7D || er7) return;
+    er7 = 1;
+    rp7();
+  };
+  const ld7 = () => {
+  };
+  ld7();
+  A.mt7r = () => {
+    if (window.MT7D) return;
+    ld7();
+    rp7();
+  };
+  addEventListener("online", () => {
+    if (er7) A.mt7r();
+  });
+  {
+    const o = A.njgo;
+    A.njgo = (...z) => {
+      if (window.MT7D || wd() || NJ.ed != null) return o(...z);
+      if (er7) A.mt7r();
+      toast("정모를 불러오는 중이에요. 조금 뒤에 다시 눌러 주세요");
+    };
+  }
   const near = (L, ll) => {
     const o = RG7.org();
     return RG7.near(L, (x) => x.k7 = ll(x) ? RG7.dis(o, ll(x)) : 999);
@@ -72,7 +99,7 @@
     const [a1, b1] = tm(x.t), me = MT.joined[x.i], f = full(x) && !me;
     return `<button class="j7c ${o.day ? "dy" : ""} ${x.d === 0 ? "d0" : x.d === 1 ? "d1" : ""} ${!me && !f && x.mx - MO5.ppl(x) < 3 ? "lo" : ""} ${o.my ? "my" : ""} ${f ? "fl" : ""}" ${a("go", "jm", JSON.stringify({ i: x.i }))}><span class="t"><small>${o.day ? `${x.d === 0 ? '<span class="nd7">오늘</span>' : x.d === 1 ? "내일" : !N5.ph() && dadd(T0, x.d).getMonth() === T0.getMonth() ? dadd(T0, x.d).getDate() + "일" : md(dadd(T0, x.d))}${a1 ? " " + a1 : ""}` : a1}</small><b>${b1.replace(/(시|분)/g, '<span class="un">$1</span>').replace("</span> ", '</span><span class="mi"></span>')}</b></span><span class="m"><b><span>${MO5.kd7(x.n)}</span></b><small>${esc(x.p)}<span class="fr">${o.gu ? `, ${o.gu === 2 ? x.sd + " " : ""}${x.gu}` : o.k && x.k7 != null && x.k7 < 900 ? `, 여기서 ${wd() ? x.k7 < 1 ? "1km 안" : Math.round(x.k7) + "km" : RG7.ft(x.k7)}` : ""}</span></small><i><em>${x.G && x.G.length > 1 ? x.G.length + "개 조" : un7(kmx(x.km) + "km")}</em><em>${x.G && x.G.length > 1 ? "조별" : un7(pc7(x.pc))}</em><em class="s ${me ? "d3j" : ""}">${me ? ic("check", 15) + "참가" : f ? wd() ? "정원 마감" : "마감" : !wd() && x.mx - MO5.ppl(x) < 3 ? ic("ppl", 14) + (x.mx - MO5.ppl(x)) + "자리 남음" : `${ic("ppl", 14)}${MO5.ppl(x)}/${x.mx}${wd() ? "" : "명"}`}</em></i></span></button>`;
   };
-  const own7 = () => JM.forEach((x) => {
+  const own7 = () => window.MT7D && JM.forEach((x) => {
     if (!x.mine || x.ll && x.ll === x.at) return;
     x.ll = x.at || HERE;
     const n = JM.filter((z) => z.ll && z.sd && !z.mine).map((z) => [RG7.dis(x.ll, z.ll), z]).sort((p, q) => p[0] - q[0])[0];
@@ -93,7 +120,7 @@
       x.i = i;
       return x;
     }).filter((x) => !x.off && x.d >= 0 && (MT.joined[x.i] || !bl(x.w[0] ?? -1))), my = A0.filter((x) => MT.joined[x.i]).sort((p, q) => p.d - q.d || (p.t < q.t ? -1 : 1)), k = RG7.w(), c = MT.cf, nc = (c.k ? 1 : 0) + (c.p ? 1 : 0), ds = (c.o || (k === "me" ? "d" : "t")) === "d";
-    let F = A0.filter((x) => dok(x) && cok(x)), L = k === "me" ? near(F, (x) => x.ll, A0) : F.filter((x) => RG7.hit(x.sd, x.gu));
+    let F = A0.filter((x) => dok(x) && cok(x)), L = !window.MT7D && !wd() ? [] : k === "me" ? near(F, (x) => x.ll, A0) : F.filter((x) => RG7.hit(x.sd, x.gu));
     const o = k === "me" ? RG7.org() : ctr(k);
     if (ds) L.forEach((x) => x.k7 = RG7.dis(o, x.ll));
     const so = (p, q) => ds ? full(p) - full(q) || p.k7 - q.k7 : p.d - q.d || full(p) - full(q) || (p.t < q.t ? -1 : p.t > q.t ? 1 : 0);
@@ -107,12 +134,12 @@
       return h + card(x, { day: ds, k: k === "me" || ds, gu: k !== "me" && !ds ? k === "all" ? 2 : k.startsWith("sd:") ? 1 : 0 : 0 });
     }).join("");
     let nr = "";
-    if (all <= MT.n7 && all < 6) {
+    if ((window.MT7D || wd()) && all <= MT.n7 && all < 6) {
       const s = new Set(L), N = F.filter((x) => !s.has(x)).map((x) => (x.k7 = RG7.dis(o, x.ll), x)).filter((x) => k !== "me" && x.k7 <= 90).sort((p, q) => p.k7 - q.k7).slice(0, 10);
       if (N.length) nr = `<h2>가까운 지역</h2>${N.map((x) => card(x, { day: 1, gu: 2 })).join("")}`;
     }
     const dt = MT.dt7, dl = dt === "" ? "날짜" : DT[dt] || N5.ph() ? md(dadd(T0, +dt)) : `${dadd(T0, +dt).getDate()}일 ${WD[dadd(T0, +dt).getDay()]}`, cl2 = nc ? `조건 ${nc}` : c.o ? ds ? "거리순" : "시간순" : "조건";
-    return `${my.length ? `<h2 class="m7h">내 정모</h2><div class="j7m">${my.map((x) => card(x, { my: 1, day: 1 })).join("")}</div>` : ""}${bar(RG7.btn("f7p on") + fb(dt !== "", dl, a("j7d"), "날짜") + fb(nc || !!c.o, cl2, a("j7f"), "조건") + `<button class="ib j7q" aria-label="정모 검색" ${a("j7q")}>${ic("search", 22)}</button>`)}${ds && li ? '<h2 class="j7n">' + (wd() ? "가까운 순" : "거리순") + "</h2>" : ""}<div class="j7l">${li || (dt !== "" || nc ? '<p class="m7n">조건에 맞는 정모가 없어요</p>' : my.length ? "" : e0("첫 정모", "정모 만들기", a("mkjm")))}${more(all - MT.n7)}${nr}</div>`;
+    return `${my.length ? `<h2 class="m7h">내 정모</h2><div class="j7m">${my.map((x) => card(x, { my: 1, day: 1 })).join("")}</div>` : ""}${bar(RG7.btn("f7p on") + fb(dt !== "", dl, a("j7d"), "날짜") + fb(nc || !!c.o, cl2, a("j7f"), "조건") + `<button class="ib j7q" aria-label="정모 검색" ${a("j7q")}>${ic("search", 22)}</button>`)}${ds && li ? '<h2 class="j7n">' + (wd() ? "가까운 순" : "거리순") + "</h2>" : ""}<div class="j7l">${li || nt7("정모를") || (dt !== "" || nc ? '<p class="m7n">조건에 맞는 정모가 없어요</p>' : my.length ? "" : e0("첫 정모", "정모 만들기", a("mkjm")))}${more(all - MT.n7)}${nr}</div>`;
   };
   A.j7d = () => {
     const w0 = T0.getDay(), B = (v, t) => pill(MT.dt7 === v, t, a("j7e", v));
@@ -193,7 +220,7 @@
   };
   const tk7 = () => {
     const m = MT.tk7 === "my" && TKR.length ? "my" : "fd";
-    return `<div class="t7s">${pill(m === "my", "내 톡방", a("t7m", "my"))}${pill(m === "fd", "찾기", a("t7m", "fd"))}</div>${m === "my" ? my7() : `<label class="t7q">${ic("search", 20)}<input id="t7i" aria-label="톡방 이름 검색" placeholder="톡방 이름" maxlength="16" value="${esc(MT.s7)}"></label>${bar(RG7.btn("f7p on") + `<div class="t7g">${KD.map((k) => pill(MT.g7 === k, KN[k] || k, a("t7k", k))).join("")}</div>`)}<div class="t7l" id="t7f">${fnd()}</div>`}`;
+    return `<div class="t7s">${pill(m === "my", "내 톡방", a("t7m", "my"))}${pill(m === "fd", "찾기", a("t7m", "fd"))}</div>${m === "my" ? my7() : `<label class="t7q">${ic("search", 20)}<input id="t7i" aria-label="톡방 이름 검색" placeholder="톡방 이름" maxlength="16" value="${esc(MT.s7)}"></label>${bar(RG7.btn("f7p on") + `<div class="t7g">${KD.map((k) => pill(MT.g7 === k, KN[k] || k, a("t7k", k))).join("")}</div>`)}<div class="t7l" id="t7f">${nt7("톡방을") || fnd()}</div>`}`;
   };
   A.t7m = (k) => {
     MT.tk7 = k;
@@ -310,7 +337,7 @@
     return `<article class="p7"><div class="mo5k p7k"><button class="p7u" aria-label="${nm(x.w)} 보기" ${a("u7", x.w)}>${av(x.w, 40)}<span><b>${nm(x.w)}</b><small>${x.w !== "me" && x.gu ? (RG7.w() === "all" || MT.f7 !== "rg" ? x.sd + " " : "") + x.gu + '<span class="fr">, </span>' : ""}<span class="fr">${x.ag}</span></small></span></button><button class="ib" aria-label="더 보기" ${a("fmore", i)}>${ic("more", 24)}</button></div>${x.x ? `<p class="tx">${esc(x.x)}</p>` : ""}<div class="p7c" data-like="${i}">${FN7.card(x.o7)}<div class="bh">${ic("heart", 90, 1)}</div></div><div class="mo5j"><button aria-label="응원" aria-pressed="${!!lk}" class="${lk ? "on" : ""}" ${a("lk", i)}>${ic("heart", 24, lk)}${kn(x.lk + (lk ? 1 : 0))}</button><button aria-label="댓글" ${a("cm", i)}>${ic("chat", 24)}${cn(x)}</button></div>${f ? `<button class="mo5z" aria-label="댓글 보기" ${a("cm", i)}><span><b>${nm(f[0])}</b> ${esc(f[1])}</span></button>` : ""}</article>`;
   };
   const fd7 = () => {
-    const t = MT.f7, L0 = FD.map((x, i) => [x, i]).filter(([x]) => !bl(x.w) && (t === "my" ? x.w === "me" : t === "fr" ? S.fr7.includes(x.w) : t === "all" || x.w === "me" || RG7.w() === "me" || inR(x))), nw = t === "rg" || t === "all" ? MT.nw : 0;
+    const t = MT.f7, L0 = FD.map((x, i) => [x, i]).filter(([x]) => !(t !== "my" && !window.MT7D && !wd()) && !bl(x.w) && (t === "my" ? x.w === "me" : t === "fr" ? S.fr7.includes(x.w) : t === "all" || x.w === "me" || RG7.w() === "me" || inR(x))), nw = t === "rg" || t === "all" ? MT.nw : 0;
     if (t === "rg" && RG7.w() === "me") {
       const D9 = new Map(L0.map((z) => [z, z[0].w === "me" ? -1 : fkm(z[0])])), N = new Set(RG7.near(L0.filter((z) => z[0].w !== "me"), (z) => D9.get(z)));
       for (let i = L0.length; i--; ) if (L0[i][0].w !== "me" && !N.has(L0[i])) L0.splice(i, 1);
@@ -326,8 +353,8 @@
         z[3] = (z[3] || 0) + 1;
       }
     });
-    let nf = "";
-    if (t === "rg" && L.length < 4 && !/^(all|me)$/.test(RG7.w())) {
+    let nf = t !== "my" && nt7("피드를") || "";
+    if (!nf && t === "rg" && L.length < 4 && !/^(all|me)$/.test(RG7.w())) {
       const s = new Set(L.map((q) => q[1])), o = RG7.w() === "me" ? RG7.org() : ctr(RG7.w()), N = FD.map((x, i) => [x, i]).filter(([x, i]) => !s.has(i) && !bl(x.w) && x.ll).map((z) => (z[2] = RG7.dis(o, z[0].ll), z)).sort((p, r) => p[2] - r[2]).slice(0, 8);
       if (N.length) nf = `<h2 class="t7n">가까운 지역</h2>${N.map(([x, i]) => post7(x, i)).join("")}`;
     }
@@ -531,7 +558,7 @@
       if (i) i.oninput = () => {
         MT.s7 = i.value;
         MT.n7 = 20;
-        $q("#t7f").innerHTML = fnd();
+        $q("#t7f").innerHTML = nt7("톡방을") || fnd();
       };
       if (MT.t === "feed" && !MT.nw && !MT.nd && window.MT7D) {
         clearTimeout(nt);

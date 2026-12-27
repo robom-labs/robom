@@ -143,9 +143,9 @@ export async function requestDeletion(backend: AuthBackend): Promise<BackendErro
 }
 
 /** 오늘 화면에 쓸 내 자료. 없으면 빈 값(첫 방문 모습). 예시 숫자는 절대 넣지 않는다. */
-export type MemberToday = { userId: string | null; nickname: string | null; regionLabel: string | null; plan: { title: string; startOn: string; endOn: string; plan: unknown } | null; state: SignupState };
+export type MemberToday = { userId: string | null; nickname: string | null; regionLabel: string | null; plan: { title: string; startOn: string; endOn: string; plan: unknown } | null; state: SignupState; /** 서버의 가입 상태를 바로 읽었나(못 읽어 모자란 값으로 채운 것이 아님) */ sure: boolean };
 export async function loadMemberToday(backend: AuthBackend): Promise<MemberToday> {
-  const { state } = await getOnboardingStep(backend);
+  const { state, source } = await getOnboardingStep(backend);
   const user = await backend.getUser().catch(() => null);
   const plans = await backend.select<{ title: string; start_on: string; end_on: string; plan_json: unknown }>(TABLE.plans, "title,start_on,end_on,plan_json", { status: "active" });
   const row = plans.error ? null : (plans.data ?? [])[0] ?? null;
@@ -155,5 +155,6 @@ export async function loadMemberToday(backend: AuthBackend): Promise<MemberToday
     regionLabel: state.regionLabel ?? null,
     plan: row ? { title: row.title, startOn: row.start_on, endOn: row.end_on, plan: row.plan_json } : null,
     state,
+    sure: source === "rpc",
   };
 }

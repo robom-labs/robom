@@ -2,7 +2,7 @@
 // 서버 함수는 저장소 supabase/migrations 가 만든다(v24_* · 대개편 13의 ov13_*).
 // 쓰기는 모두 RPC(서버가 19세·3명·한도·가림·제재를 다시 확인). 직접 쓰는 표는 신고(chat_reports)·차단(blocks)뿐.
 // 함수마다 { ok, data } 또는 { ok:false, error:{ code, text } } — text 는 화면에 그대로 쓰는 명사형 한 줄.
-import { raceIdNow } from "../race-moved";
+import { BAD_WORD_TEXT, hasBadWord } from "./bad-words";
 import type { DbResult, Filter, LiveDb } from "./db";
 import { ERROR_TEXT, toLiveError, type LiveError } from "./errors";
 import { cleanNickname, nicknameRuleProblem, type NicknameVerdict } from "./nickname";
@@ -455,6 +455,7 @@ export async function createCrewRoom(db: LiveDb, input: CreateCrewInput): Promis
   const title = input.title.trim();
   if (title.length < 2 || title.length > 30) return invalid("방 이름 2~30자");
   if ((input.description ?? "").length > 300 || (input.rules ?? "").length > 300) return invalid("소개·규칙 300자까지");
+  if (hasBadWord(title, input.description, input.rules)) return fail({ code: "BANNED_WORD", text: BAD_WORD_TEXT });
   if (!input.rulesAgreed) return fail({ code: "RULES_REQUIRED", text: "규칙 3줄 동의 필요" });
   await agreeCommunityRules(db);
   return done(
@@ -517,6 +518,7 @@ export async function sendChat(db: LiveDb, roomId: string, body: string): Promis
   const text = body.trim();
   if (!text) return invalid("빈 말");
   if (text.length > MESSAGE_MAX) return invalid(`${MESSAGE_MAX}자까지`);
+  if (hasBadWord(text)) return fail({ code: "BANNED_WORD", text: BAD_WORD_TEXT });
   return done(await db.rpc<Row>(LIVE_RPC.sendChat, { p_room_id: roomId, p_body: text }), (raw) => ({
     id: String(raw?.id),
     body: String(raw?.body ?? text),
@@ -620,6 +622,7 @@ export function meetupTimeProblem(startsAt: string, now = new Date()): string | 
 export async function createMeetup(db: LiveDb, input: CreateMeetupInput, now = new Date()): Promise<LiveResult<{ meetupId: string; status: MeetupStatus; masked: boolean }>> {
   const title = input.title.trim();
   if (title.length < 2 || title.length > 40) return invalid("정모 이름 2~40자");
+  if (hasBadWord(title, input.description)) return fail({ code: "BANNED_WORD", text: BAD_WORD_TEXT });
   if (!Number.isInteger(input.capacity) || input.capacity < 4 || input.capacity > 30) return fail({ code: "MEETUP_CAPACITY", text: "최대 인원 4~30명" });
   if (input.paceLabel && !/^[3-9]:[0-5][0-9]$/.test(input.paceLabel)) return invalid("페이스 확인");
   if (input.distanceM !== undefined && input.distanceM !== null && (input.distanceM < 1000 || input.distanceM > 50000)) return invalid("거리 1~50km");
@@ -914,6 +917,7 @@ export function roomSettingsProblem(input: RoomSettingsInput): string | null {
 export async function updateRoomSettings(db: LiveDb, roomId: string, input: RoomSettingsInput): Promise<LiveResult<{ changed: string[]; masked: boolean; maskKinds: string[] }>> {
   const problem = roomSettingsProblem(input);
   if (problem) return invalid(problem);
+  if (hasBadWord(input.title, input.description, ...input.rules)) return fail({ code: "BANNED_WORD", text: BAD_WORD_TEXT });
   return done(
     await db.rpc<Row>(LIVE_RPC.roomSettings, {
       p_room_id: roomId, p_title: input.title.trim(), p_description: input.description, p_region_code: input.regionCode,

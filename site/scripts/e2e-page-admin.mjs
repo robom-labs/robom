@@ -11,6 +11,8 @@ import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
+const { MEET_PIN_ANYWHERE_ON } = await import("../lib/site.ts");
+
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_ADMIN_PORT ?? 4198);
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
@@ -38,7 +40,7 @@ function installFakeDb({ me, admin, kick: KICK }) {
       { room_id: ROOM, user_id: P.새벽솔, role: "member", muted_until: null, last_read_at: null, joined_at: iso(-7 * 24 * H) },
     ],
     chat_messages: [{ id: "m1", room_id: ROOM, sender_id: P.한결, body: "내일 7시 망원나들목 앞", sticker_id: null, masked: false, mask_kinds: [], status: "ACTIVE", created_at: iso(-2 * H) }],
-    meet_places: [{ id: "p-mangwon", source: "robom", source_ref: "mangwon-hangang", name: "망원한강공원", category: "riverside", lat: 37.5546, lon: 126.8956, region_code: "서울 마포구", status: "ACTIVE" }],
+    meet_places: [{ id: "00000000-0000-4000-8000-00000000a001", source: "robom", source_ref: "mangwon-hangang", name: "망원한강공원", category: "riverside", lat: 37.5546, lon: 126.8956, region_code: "서울 마포구", status: "ACTIVE" }],
     meetups: [], meetup_members: [], meetup_praises: [], sanctions: [], appeals: [], stickers: [], chat_reports: [], blocks: [],
     plan_limits: [{ key: "chat_rooms", label: "톡방 참여", free_limit: 3, pass_limit: 30 }, { key: "crew_rooms_owned", label: "크루방 운영", free_limit: 1, pass_limit: 5 }, { key: "place_requests_pending", label: "장소 요청 대기", free_limit: 2, pass_limit: 5 }],
     feature_flags: [{ key: "crew.create_conditions", enabled: false }, { key: "meet.create_min_temp", enabled: false }, { key: "meet.legacy_rooms_enforce", enabled: false }],
@@ -297,6 +299,22 @@ try {
       if (width === 1440) await axe(page, "정모 장소 핀");
       await create.locator(".mc1-next").click();
       await create.locator('button[type="submit"]').click();
+      if (!MEET_PIN_ANYWHERE_ON) {
+        // 로봄 장소에서만(약관 제14조): 아무 자리와 이름은 안 보내지고, 장소를 고르면 그 장소로 간다.
+        await create.getByText(/로봄 장소 300m 안에서만|모이는 곳: |정모 장소/).first().waitFor();
+        assert.equal((await calls(page, "create_meetup_at")).length, 0, `${width}: 아무 자리는 안 보냄`);
+        await create.locator(".mk-card-top").click();
+        await create.getByRole("textbox", { name: /로봄 코스 · 장소 이름 찾기/ }).fill("망원");
+        await create.getByRole("option", { name: /망원한강공원/ }).first().click();
+        await create.locator(".mc1-next").click();
+        await create.locator('button[type="submit"]').click();
+        await waitCall(page, "create_meetup_at");
+        const made = (await calls(page, "create_meetup_at"))[0].p;
+        assert.equal(made.place_id, "00000000-0000-4000-8000-00000000a001", `${width}: 고른 장소`);
+        assert.equal(made.pin, undefined, `${width}: 좌표를 안 보냄`);
+        assert.equal(made.min_members, 3, `${width}: 최소 3명`);
+        return;
+      }
       await waitCall(page, "create_meetup_at");
       const sent = (await calls(page, "create_meetup_at"))[0].p;
       assert.equal(sent.pin.label, "성미산 둘레길 입구", `${width}: 핀 이름`);

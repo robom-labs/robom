@@ -42,6 +42,16 @@ async function visit(width, height, hash, mode, run, region = "서울 마포구"
   });
   if (region) await context.addInitScript((name) => localStorage.setItem("robom:region:v1", name), region);
   const page = await context.newPage();
+  // 멎었을 때 도는 줄을 얻으려면 멎기 전에 이어 두어야 한다(chromium 만).
+  const cdp = process.env.BROWSER === "webkit" ? null : await context.newCDPSession(page);
+  await cdp?.send("Debugger.enable");
+  const stackOf = async () => {
+    if (!cdp) return "";
+    const paused = new Promise((next) => cdp.once("Debugger.paused", next));
+    void cdp.send("Debugger.pause").catch(() => {});
+    const at = await Promise.race([paused, new Promise((next) => setTimeout(next, 5000))]);
+    return at ? at.callFrames.slice(0, 10).map((f) => `${f.functionName || "?"}@${f.url.split("/").pop()}:${f.location.lineNumber + 1}:${f.location.columnNumber}`).join(" < ") : "도는 줄을 못 얻음";
+  };
   // 사파리(webkit)는 화면을 새로 열 때 끊긴 받기를 이렇게 적는다. 우리 주소끼리는 출처 막기가 없으므로 끊긴 것뿐이다. 다른 주소의 것은 그대로 오류로 센다.
   const cut = (line) => line.endsWith("due to access control checks.") && line.includes(`/${new URL(baseUrl).host}/`);
   page.on("pageerror", (error) => { if (!cut(error.message)) errors.push(error.message); });
@@ -49,7 +59,16 @@ async function visit(width, height, hash, mode, run, region = "서울 마포구"
   const open = async () => { gate.mode = ""; for (const route of gate.held.splice(0)) await route.continue(); };
   const text = () => page.locator("#app").innerText();
   await page.goto(`${baseUrl}/m/${hash}`);
-  await run({ page, gate, open, text });
+  // 화면이 30초 넘게 답이 없으면 멎은 것이다. 끝없이 기다리지 않고 그때 돌던 자리를 적고 멈춘다.
+  let done = false;
+  const stuck = (async () => {
+    while (!done) {
+      const live = await Promise.race([page.evaluate("1").catch(() => 1), new Promise((next) => setTimeout(next, 30_000))]);
+      if (!live && !done) throw new Error(`${width} ${hash} 화면이 멎음 · ${await stackOf()}`);
+      await new Promise((next) => setTimeout(next, 1000));
+    }
+  })();
+  try { await Promise.race([run({ page, gate, open, text }), stuck.then(() => new Promise(() => {}))]); } finally { done = true; }
   assert.deepEqual(errors, [], `${width} ${hash} 콘솔 오류`);
   await context.close();
 }
@@ -154,11 +173,18 @@ for (const [what, tab] of [["자유 러닝", "f"], ["오늘 훈련", "t"]]) awai
   if (!WEB_RUN_TRACK_ON) assert.equal(await page.evaluate("window.__geoAsked"), 0, `${what}: 위치를 묻지 않음`);
 }, "서울 마포구", true);
 
-// 6) 첫 화면에서 곧바로 「대회 코스」를 눌러도 늦게 누른 때와 같은 대회 수(자료가 오기 전의 빈 목록이 굳지 않는다)
+// 6) 첫 화면에서 곧바로 「대회 코스」를 눌러도 늦게 누른 때와 같은 대회 수(자료가 오기 전의 빈 목록이 굳지 않고, 지도가 아니라 목록부터 열린다)
 {
-  const count = async (page) => { await page.waitForTimeout(3000); return (await page.locator("#app").innerText()).match(/대회\s*\d+|조건에 맞는 대회가 없어요/)?.[0].replace(/\s+/g, " ") ?? ""; };
+  // 달마다의 개수와 보이는 카드의 이름을 견준다. 빈 글끼리 견주면 늘 같으므로 개수가 하나는 있어야 한다.
+  const count = async (page) => {
+    await page.waitForTimeout(3000);
+    const text = (await page.locator("#app").innerText()).replace(/\s+/g, " ");
+    const months = text.match(/\d+월 \d+개/g) ?? [];
+    assert.ok(months.length, `대회 목록: 달마다의 개수가 보임 · ${text.slice(0, 200)}`);
+    return `${months.join(", ")} · ${text.slice(text.indexOf("목록 달력 지도"))}`;
+  };
   let early = "", late = "";
-  await visit(390, 844, "", "", async ({ page }) => { await page.locator('#bar [data-a^="tab|find"]').click(); await until(page, "LATE.fin === 1 && REAL.up", "나중 묶음"); early = await count(page); });
+  await visit(390, 844, "", "hold", async ({ page, open }) => { await page.locator('#bar [data-a^="tab|find"]').click(); await page.waitForTimeout(500); await open(); await until(page, "LATE.fin === 1 && REAL.up", "나중 묶음"); early = await count(page); });
   await visit(390, 844, "", "", async ({ page }) => { await until(page, "LATE.fin === 1 && REAL.up && RACES.length > 0", "대회 자료"); await page.waitForTimeout(1500); await page.locator('#bar [data-a^="tab|find"]').click(); late = await count(page); });
   assert.equal(early, late, "일찍 누른 대회 수");
 }

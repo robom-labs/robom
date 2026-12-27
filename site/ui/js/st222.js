@@ -280,10 +280,10 @@ window.GO222 = (() => {
       const o = z3.scrollHeight - z3.clientHeight - z3.scrollTop > 6;
       z3.classList.toggle("more", o);
       if (!document.querySelector("#app.wide")) {
-        const B = z3.getBoundingClientRect().bottom;
+        const B = z3.getBoundingClientRect().bottom, U3 = z3.getBoundingClientRect().top;
         z3.querySelectorAll(".s2r b,.s2r small,.s2r em,h2").forEach((t) => {
           const r = t.getBoundingClientRect();
-          t.style.opacity = o && r.top < B && r.bottom > B - 3 ? 0 : "";
+          t.style.opacity = o && r.top < B && r.bottom > B - 3 || z3.scrollTop > 1 && r.top < U3 - 2 && r.bottom > U3 ? 0 : "";
         });
       }
     };
@@ -343,7 +343,24 @@ window.GO222 = (() => {
     const on = e.querySelector(".s2l .s2r.on,.s2c .s2r.on"), bx = on && (on.closest(".s2l") || on.closest(".s2b"));
     const k5 = H.sg + (H.sg === "o" ? H.lc : ""), sk = e._fk === k5;
     e._fk = k5;
-    if (bx && !sk) {
+    if (bx && !sk && H.sg === "t" && !document.querySelector("#app.wide")) {
+      let m9 = null;
+      const f = () => {
+        if (!on.isConnected || m9 != null && Math.abs(bx.scrollTop - m9) > 1) return;
+        const q = bx.getBoundingClientRect(), y = bx.scrollTop, at = (n) => n.getBoundingClientRect().top - q.top + y, B = at(on) + on.offsetHeight, K = [...on.parentElement.children];
+        if (!q.height) return;
+        let t = 0;
+        if (B > q.height - 2) for (const n of K.slice(1, K.indexOf(on) + 1)) {
+          t = at(n);
+          if (B - t <= q.height - 2) break;
+        }
+        bx.scrollTop = t;
+        m9 = bx.scrollTop;
+      };
+      f();
+      requestAnimationFrame(f);
+      setTimeout(f, 380);
+    } else if (bx && !sk) {
       const f = () => {
         if (!on.isConnected) return;
         const r = on.getBoundingClientRect(), q = bx.getBoundingClientRect();

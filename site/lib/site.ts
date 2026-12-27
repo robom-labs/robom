@@ -22,8 +22,8 @@ export const WEB_RUN_TRACK_ON: boolean = false;
 export const LOGIN_GATE_ON: boolean = false;
 
 /** 새 화면(/m/) 스위치 하나. 켜면 첫 화면 여덟 곳에 온 사람이 새 화면으로 넘어간다(규칙은 lib/new-ui). 끄면 옛 화면 그대로.
- *  빌드 때 NEXT_PUBLIC_NEW_UI=on 또는 off 를 주면 그 값으로 굽는다(검수 · 시험용). 여는 날 아래 false 를 true 로 바꾼다. */
-const NEW_UI_DEFAULT: boolean = false;
+ *  빌드 때 NEXT_PUBLIC_NEW_UI=on 또는 off 를 주면 그 값으로 굽는다(검수 · 시험용). 되돌릴 때는 아래와 NEW_UI_MEET_ON 을 함께 false 로 바꾼다. */
+const NEW_UI_DEFAULT: boolean = true;
 /** 새 화면의 피드. 방침에 피드 글 · 댓글 · 응원 이야기를 더하고 알린 뒤에만 켠다(옛 화면도 서버 피드는 닫혀 있음). 꺼져 있으면 피드 칸과 올리기가 안 보이고 서버에 묻지도 않는다. */
 export const NEW_UI_FEED_ON: boolean = false;
 /** 톡의 답장 · 사진 · 투표 · 위치, 정모 고치기 · 자리 알림, 친구(20261227090000). 서버에 표를 넣고, 방침 8번에 적고 알린 뒤에만 켠다. 꺼져 있으면 단추가 없고 서버에 묻지도 않는다. 켠 뒤에도 하나씩은 서버 스위치가 정한다. */
@@ -31,7 +31,9 @@ export const NEW_UI_MORE_ON: boolean = false;
 /** 화면 오류 알림(lib/live/ui-errors.ts, 20261227093000). 방침 시행일(data/legal.ts TOGETHER_NOTICE)부터만 켠다. 꺼져 있으면 듣지도 보내지도 않는다. */
 export const UI_ERRORS_ON: boolean = false;
 /** 새 화면의 정모와 톡(휴대폰과 PC 가 같이 읽는다). 꺼져 있으면 정모는 목록과 「계획에 추가」만, 톡은 이미 들어간 방만 읽는다(쓰기는 이전 화면). 참가, 만들기, 보내기가 없다. 옛 화면(/meet/)에는 걸리지 않는다. 새 화면을 여는 날 NEW_UI_DEFAULT 와 같은 배포에서 함께 켠다. */
-export const NEW_UI_MEET_ON: boolean = false;
+export const NEW_UI_MEET_ON: boolean = true;
+/** 정모 장소를 지도 아무 곳에나 찍기. 약관 제14조(장소)를 고쳐 알린 뒤 시행일(2027년 1월 5일)에 사람이 켠다. 꺼져 있으면 로봄 장소 목록에서만 고른다. */
+export const MEET_PIN_ANYWHERE_ON: boolean = false;
 /** PC 와 태블릿도 새 화면으로(휴대폰이 아닌 기기). 꺼져 있으면 PC 와 태블릿은 옛 화면 그대로이고 휴대폰만 넘어간다. 새 PC 화면이 다 되면 켠다. */
 export const NEW_UI_PC_ON: boolean = false;
 export const NEW_UI_ON: boolean = process.env.NEXT_PUBLIC_NEW_UI === "on" || (process.env.NEXT_PUBLIC_NEW_UI !== "off" && NEW_UI_DEFAULT);

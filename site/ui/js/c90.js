@@ -36,7 +36,7 @@ window.C90 = (() => {
     S.coach = t[4][S.cg] || t[4].m;
     save();
     if (S.ct === "kb") setTimeout(() => ctl("kb"));
-  }, D1 = /* @__PURE__ */ new Map(), CUT = /아프|어지러|^아니면 올려/, D = (k, g) => {
+  }, D1 = /* @__PURE__ */ new Map(), CUT = /아프|어지러|^아니면 올려|^힘든 거면|집에 국|데우기만|불은 씻고|냄비|빨래|^아, 양말은|냉장고|우유|^운동화 먼지|속 버리는/, D = (k, g) => {
     const d = window.C90D && C90D[k] && C90D[k][g || S.cg] || null;
     if (!d || !window.cut9) return d;
     if (!D1.has(d)) D1.set(d, { ...d, X: d.L.map((x, i) => x[4] || !CUT.test(x[3]) ? 0 : [x[1] - 0.05, (d.L[i + 1] || x)[4] ? x[2] : (d.L[i + 1] || [0, x[2]])[1] - 0.02]).filter(Boolean), L: (/신발 ?끈/.test(d.L[0][3]) ? d.L.slice(3) : d.L).filter((x) => x[4] || !CUT.test(x[3])).flatMap((x, o) => {
@@ -56,10 +56,10 @@ window.C90 = (() => {
     return D1.get(d);
   }, nm = (k, g) => NK[k][g || S.cg] || by(k)[1];
   sync();
-  const U = {}, pa3 = (f) => f.startsWith("v/") ? "snd236/" + f.slice(2) + ".mp3" : "snd90/" + f + ".mp3", src = (f) => window.C7U && C7U[f] ? Promise.resolve(C7U[f]) : U[f] || (U[f] = fetch(pa3(f)).then((r) => {
-    if (!r.ok) throw 0;
-    return r.blob();
-  }).then((b) => URL.createObjectURL(b)).catch(() => pa3(f)));
+  const U = {}, pa3 = (f) => f.startsWith("v/") ? "snd236/" + f.slice(2) + ".mp3" : "snd90/" + f + ".mp3", src = (f) => window.C7U && C7U[f] ? Promise.resolve(C7U[f]) : U[f] || (U[f] = pull9(pa3(f), 1).then((b) => URL.createObjectURL(b)).catch(() => {
+    delete U[f];
+    return pa3(f);
+  }));
   function seg(f, s, e, cb, tk) {
     const w = { dead: 0, a: null, s, e, get duration() {
       return e - s;
@@ -78,6 +78,7 @@ window.C90 = (() => {
       if (Snd.cur === w) Snd.cur = null;
       cb && cb(x);
     };
+    const g = setTimeout(() => end(1), 15e3);
     src(f).then((u) => {
       if (w.dead) return;
       const A2 = w.a = new Audio(u);
@@ -90,7 +91,7 @@ window.C90 = (() => {
           A2.currentTime = s;
         } catch {
         }
-        A2.play().catch(() => end(1));
+        A2.play().then(() => clearTimeout(g)).catch(() => end(1));
         w.iv = setInterval(() => {
           if (w.dead) return clearInterval(w.iv);
           if (A2.currentTime >= e) return end();
@@ -134,11 +135,13 @@ window.C90 = (() => {
     const d = D(pick()), L = d ? (d.R || d.L).filter((x) => !x[4] && !no.test(x[3])) : [], u = used();
     return L.length > 0 && L.every((x) => u.s.has(x[3]) || !zok(x[0]));
   };
-  const CT = {}, ctl = (k) => CT[k] || (CT[k] = [], fetch("data/ct_" + k + ".json").then((r) => r.json()).then((L) => {
-    CT[k] = L;
-  }).catch(() => {
-    delete CT[k];
-  }), CT[k]);
+  const CT = {}, ctl = (k) => {
+    const L = CT[k] || (CT[k] = []);
+    if (!L.length) get9("data/ct_" + k + ".json", (L2) => {
+      CT[k] = L2;
+    });
+    return CT[k];
+  };
   let UT = {};
   const T6 = (s) => {
     s = Math.round(s);
@@ -259,15 +262,37 @@ window.C90 = (() => {
   const ct2 = (k) => {
     if (!/^(kk|cg)$/.test(k)) return;
     const q = CT[k + "2"];
-    if (!q) {
-      CT[k + "2"] = 1;
-      fetch("data/ct_" + k + "_2.json").then((r) => r.ok ? r.json() : []).then((L) => {
+    if (q !== 2) {
+      if (!q) CT[k + "2"] = 1;
+      get9("data/ct_" + k + "_2.json", (L) => {
         CT[k] = CT[k].concat(L);
         CT[k + "2"] = 2;
-      }).catch(() => {
-        delete CT[k + "2"];
+      }, () => {
+        CT[k + "2"] = 3;
       });
     }
+  };
+  const tv = () => ph5() && S.talk === 0 && window.KM1 && !KM1() ? 3 : S.talk;
+  let RC5 = [];
+  const rc5 = () => {
+    const k = pick(), L = ctl(k), V = cvl()[k + "_" + S.cg];
+    if (L.length) ct2(k);
+    if (!L.length || !V || /^(kk|cg)$/.test(k) && CT[k + "2"] === 1) return null;
+    if (RC5[0] !== L || RC5[1] !== V) {
+      const R2 = /* @__PURE__ */ new Set();
+      ua(L).forEach((a2, i) => {
+        if (a2.length && a2.every((x) => V[x.h])) R2.add(TP[L[i][0]]);
+      });
+      RC5 = [L, V, R2];
+    }
+    return RC5[2];
+  }, tl5 = () => {
+    const R2 = ph5() && rc5();
+    return R2 ? TL.filter((t) => R2.has(t)) : TL;
+  }, te = () => {
+    if (!ph5()) return S.topics;
+    const L = tl5();
+    return S.topics.filter((t) => L.includes(t));
   };
   const h7 = (s) => {
     let a2 = 3735928559, b = 1103547991;
@@ -312,15 +337,12 @@ window.C90 = (() => {
     }
     return a2;
   };
-  let CV = null, SL = {};
+  let CV = {}, SL = {};
   const NV = {};
   const cvl = () => {
-    if (CV) return CV;
-    CV = {};
-    fetch("data/cv_236.json").then((r) => r.ok ? r.json() : {}).then((j) => {
+    get9("data/cv_236.json", (j) => {
       CV = j;
       SL = {};
-    }).catch(() => {
     });
     return CV;
   }, vk3 = (k, v) => v ? `c90|v/${k}_${S.cg}_${v[0]}|${v[1]}|${v[2]}` : "", lst = (k, snd) => {
@@ -375,7 +397,7 @@ window.C90 = (() => {
       UT.Q = [];
     }
     if (snd) ct2(k);
-    const M = mem(k), z = cx6(), a2 = ua(L), au = snd ? SL.au : null, w = S.topics.map((t) => TP.indexOf(t)).filter((i2) => TL.includes(TP[i2])), since = (i2) => Math.min(...a2[i2].map((x) => UT.at[x.h] === void 0 ? 1e9 : Run.e - UT.at[x.h])), sm = (i2) => !a2[i2].k && src3(L[i2][2]).some((x) => UT.y.has(x)), ok = (i2) => ok6(L[i2], z) && !sm(i2) && !(UT.kn === Math.floor(z.k) && kt3(L[i2][2])) && (!a2[i2].k || since(i2) >= (a2[i2].k === 1 ? 660 : 900)) && a2[i2].every((x) => !x.v || fill(x.t)), long = (i2) => {
+    const M = mem(k), z = cx6(), a2 = ua(L), au = snd ? SL.au : null, w = te().map((t) => TP.indexOf(t)).filter((i2) => TL.includes(TP[i2])), since = (i2) => Math.min(...a2[i2].map((x) => UT.at[x.h] === void 0 ? 1e9 : Run.e - UT.at[x.h])), sm = (i2) => !a2[i2].k && src3(L[i2][2]).some((x) => UT.y.has(x)), ok = (i2) => ok6(L[i2], z) && !sm(i2) && !(UT.kn === Math.floor(z.k) && kt3(L[i2][2])) && (!a2[i2].k || since(i2) >= (a2[i2].k === 1 ? 660 : 900)) && a2[i2].every((x) => !x.v || fill(x.t)), long = (i2) => {
       const q = a2[i2].filter((x) => !x.s && !x.v);
       return q.length ? q : a2[i2];
     }, n1 = (i2) => !a2[i2].k && long(i2).every((x) => !M.m.has(x.h)), age = (i2) => Math.max(...long(i2).map((x) => M.m.get(x.h) ?? -1)), td = (i2) => a2[i2].k || age(i2) < UT.n0 || snd && since(i2) >= 5400;
@@ -417,7 +439,7 @@ window.C90 = (() => {
     if (!N.length && w.length && UT.n && !ch) N = C.filter(n1);
     const sn = N.length;
     if (!N.length && T2.length) N = old(T2, 0.05);
-    const R2 = Run.o.free || !Run.T ? Math.max(1800, 3600 - Run.e) : Math.max(60, Run.T - Run.e), sl = R2 / (([1e9, 300, 55, 9][S.talk] || 55) + 6), st = sn || T2.length, by2 = (q) => (A2) => A2.filter((i2) => tight(L[i2][2]) === q);
+    const R2 = Run.o.free || !Run.T ? Math.max(1800, 3600 - Run.e) : Math.max(60, Run.T - Run.e), sl = R2 / (([1e9, 300, 55, 9][tv()] || 55) + 6), st = sn || T2.length, by2 = (q) => (A2) => A2.filter((i2) => tight(L[i2][2]) === q);
     let P2 = [];
     if (!hi && B.length && N.length && !by2(2)(N).length && UT.nf < 4 && Math.random() > Math.min(sn ? 0.6 : 0.4, Math.max(0.12, st / sl)) || !N.length) {
       const G = [2, 1].map((q) => by2(q)(B)).find((q) => q.length && Math.random() < 0.7) || B, g = G.filter((i2) => a2[i2].k === 2), p = G.filter((i2) => a2[i2].k === 1);
@@ -506,7 +528,7 @@ window.C90 = (() => {
     if (!A2.length) return null;
     const w5 = !!document.querySelector("#app.wide"), B_ = w5 ? A2 : A2.concat((d.R || d.L).filter((x2) => !x2[4] && !no.test(x2[3]) && !A2.includes(x2) && zok(x2[0]))), u = used(), x = w5 ? A2[Math.max(0, Run.li) % A2.length] : B_.find((y) => !u.s.has(y[3])) || B_[0];
     return [`c90|${k}_${S.cg}|${x[1]}|${x[2]}`, x[3], L];
-  }, gap = () => UT.sg && UT.o === Run.o && !UT.Q.length ? Math.max(UT.sg, [1e9, 300, 55, 9][S.talk] || 55) : UT.on && S.talk === 3 && UT.g ? UT.g : [1e9, 300, 55, 9][S.talk] || 55;
+  }, gap = () => UT.sg && UT.o === Run.o && !UT.Q.length ? Math.max(UT.sg, [1e9, 300, 55, 9][tv()] || 55) : UT.on && tv() === 3 && UT.g ? UT.g : [1e9, 300, 55, 9][tv()] || 55;
   let H = { p: 0, x: "" };
   const stop = () => {
     H.p = 0;
@@ -518,10 +540,10 @@ window.C90 = (() => {
   }, tkn = (j) => ph5() && j === 3 ? "쉬지 않고" : TK[j][0];
   const hero = () => {
     const r = rnd(), t = by(pick()), d = D(t[0]), f = d ? ph5() ? fst(t[0]) : d.L.find((x) => !x[4])[3] : t[6];
-    return `<div class="cdj9" style="--c:${r ? "linear-gradient(115deg,#2f63cf,#14707f 34%,#1f7a55 62%,#c23a5e)" : t[3]}"><div class="d cdn9">${r ? "랜덤" : nm(t[0])}</div><b>${r ? "뛸 때마다 다른 코치" : t[2]}</b>${ph5() ? `<p id="c9l" class="c9q">${ic("n9sp", 20)}<q>${H.p && H.x || f}</q></p>` : `<p id="c9l">${H.p && H.x || f}</p>`}${d || r ? `<button class="cdp9" ${a("go", "lyr", "{}", "full")}>${ic("play", 20, 1)}1분 미리 듣기</button>` : ""}</div>`;
+    return `<div class="cdj9" style="--c:${r ? "linear-gradient(115deg,#2f63cf,#14707f 34%,#1f7a55 62%,#c23a5e)" : t[3]}"><div class="d cdn9">${r ? "랜덤" : nm(t[0])}</div><b>${r ? "뛸 때마다 다른 코치" : t[2]}</b>${ph5() ? `<p id="c9l" class="c9q">${ic("n9sp", 20)}<q>${H.p && H.x || f}</q></p>` : `<p id="c9l">${H.p && H.x || f}</p>`}${d || r ? `<button class="cdp9" ${a("go", "lyr", "{}", "full")}>${ic("play", 20, 1)}미리 듣기</button>` : ""}</div>`;
   };
-  const tile = (k, n, on) => `<button class="${on ? "on" : ""}" aria-pressed="${on}" ${a("c9t", k)}>${sv(k)}<b>${n}</b>${by(k) ? `<small>${by(k)[2]}</small>` : ""}</button>`, rb = (f, k, on) => `<button class="c9r ${on ? "on" : ""}" aria-pressed="${on}" ${a(f, k)}>${sv("rnd", 18)}랜덤</button>`, tops = (f = "c9p") => `<div class="c9w">${f === "c9s" ? `<button class="chip ${S.topics.length ? "" : "on"}" aria-pressed="${!S.topics.length}" ${a(f, "")}>${sv("rnd", 18)}${ph5() ? "골고루" : "랜덤"}</button>` : ""}${(ph5() ? TL : TP).map((t) => `<button class="chip ${S.topics.includes(t) ? "on" : ""}" aria-pressed="${S.topics.includes(t)}" ${a(f, t)}>${t}</button>`).join("")}</div>`, tnm = () => rnd() ? "랜덤" : by(S.ct)[1], tpn = () => S.topics.length ? S.topics.slice(0, 2).join(", ") + (S.topics.length > 2 ? ` 외 ${S.topics.length - 2}` : "") : ph5() ? "골고루" : "랜덤";
-  const row9 = (k, n, v) => `<button class="c9o" ${a("c9o", k)}><b>${n}</b><span>${v}</span>${ic("right", 20)}</button>`, SH = { t: () => ["코치", `<div class="c9t">${T.map((t) => tile(t[0], t[1], S.ct === t[0])).join("")}</div><div class="c9x">${rb("c9t", "rnd", rnd())}</div>`], g: () => ["목소리", [["f", "여자"], ["m", "남자"]].map(([k, n]) => `<button class="op9 ${S.cg === k ? "on" : ""}" aria-pressed="${S.cg === k}" ${a("c9g", k)}><b>${n}${rnd() ? "" : ` ${nm(S.ct, k)}`}</b>${S.cg === k ? ic("check", 22) : ""}</button>`).join("")], k: () => [ph5() ? "말하는 간격" : "안내 빈도", TK.map((q, j) => [tkn(j)]).map(([n], j) => `<button class="op9 ${S.talk === j ? "on" : ""}" aria-pressed="${S.talk === j}" ${a("c9k", j)}><b>${n}</b>${S.talk === j ? ic("check", 22) : ""}</button>`).join("")], p: () => [ph5() ? "이야기 주제" : "주제", `${tops()}<div class="c9x">${ph5() ? rb("c9p", "", !S.topics.length).replace("랜덤", "골고루") : rb("c9p", "", !S.topics.length)}</div>`] };
+  const tile = (k, n, on) => `<button class="${on ? "on" : ""}" aria-pressed="${on}" ${a("c9t", k)}>${sv(k)}<b>${n}</b>${by(k) ? `<small>${by(k)[2]}</small>` : ""}</button>`, rb = (f, k, on) => `<button class="c9r ${on ? "on" : ""}" aria-pressed="${on}" ${a(f, k)}>${sv("rnd", 18)}랜덤</button>`, tops = (f = "c9p") => `<div class="c9w">${f === "c9s" ? `<button class="chip ${te().length ? "" : "on"}" aria-pressed="${!te().length}" ${a(f, "")}>${sv("rnd", 18)}${ph5() ? "골고루" : "랜덤"}</button>` : ""}${(ph5() ? tl5() : TP).map((t) => `<button class="chip ${S.topics.includes(t) ? "on" : ""}" aria-pressed="${S.topics.includes(t)}" ${a(f, t)}>${t}</button>`).join("")}</div>`, tnm = () => rnd() ? "랜덤" : by(S.ct)[1], tpn = () => te().length ? te().slice(0, 2).join(", ") + (te().length > 2 ? ` 외 ${te().length - 2}` : "") : ph5() ? "골고루" : "랜덤";
+  const row9 = (k, n, v) => `<button class="c9o" ${a("c9o", k)}><b>${n}</b><span>${v}</span>${ic("right", 20)}</button>`, SH = { t: () => ["코치", `<div class="c9t">${T.map((t) => tile(t[0], t[1], S.ct === t[0])).join("")}</div><div class="c9x">${rb("c9t", "rnd", rnd())}</div>`], g: () => ["목소리", [["f", "여자"], ["m", "남자"]].map(([k, n]) => `<button class="op9 ${S.cg === k ? "on" : ""}" aria-pressed="${S.cg === k}" ${a("c9g", k)}><b>${n}${rnd() ? "" : ` ${nm(S.ct, k)}`}</b>${S.cg === k ? ic("check", 22) : ""}</button>`).join("")], k: () => [ph5() ? "말하는 간격" : "안내 빈도", TK.map((q, j) => [tkn(j)]).map(([n], j) => !j && ph5() && window.KM1 && !KM1() ? "" : `<button class="op9 ${tv() === j ? "on" : ""}" aria-pressed="${tv() === j}" ${a("c9k", j)}><b>${n}</b>${tv() === j ? ic("check", 22) : ""}</button>`).join("")], p: () => [ph5() ? "이야기 주제" : "주제", `${tops()}<div class="c9x">${ph5() ? rb("c9p", "", !te().length).replace("랜덤", "골고루") : rb("c9p", "", !S.topics.length)}</div>`] };
   const PA7 = ["음성, 진동", "진동", "끔"], PW7 = ["조금만", "보통", "꼼꼼히"];
   SH.a = () => ["페이스 알림", PA7.map((n, j) => `<button class="op9 ${(S.pa7 || 0) === j ? "on" : ""}" aria-pressed="${(S.pa7 || 0) === j}" ${a("c9a", "pa7", j)}><b>${n}</b>${(S.pa7 || 0) === j ? ic("check", 22) : ""}</button>`).join("")];
   SH.w = () => ["얼마나 자주", PW7.map((n, j) => `<button class="op9 ${(S.pf7 ?? 1) === j ? "on" : ""}" aria-pressed="${(S.pf7 ?? 1) === j}" ${a("c9a", "pf7", j)}><b>${n}</b>${(S.pf7 ?? 1) === j ? ic("check", 22) : ""}</button>`).join("")];
@@ -536,11 +558,33 @@ window.C90 = (() => {
     sheet(`<div class="p ss9 c9s9"><h2 class="h2">${t}</h2>${h}</div>`);
     if (o) $(".sh").style.animation = "none";
   };
-  A.c9o = (k) => shw(k);
-  R.coach = () => `${top_("코치")}<div class="p">${hero()}</div><div class="p c9l9">${row9("t", "코치", tnm())}${row9("g", "목소리", S.cg === "m" ? "남자" : "여자")}${row9("k", ph5() ? "말하는 간격" : "안내 빈도", tkn(S.talk))}${row9("p", ph5() ? "이야기 주제" : "주제", tpn())}${document.querySelector("#app.wide") ? "" : row9("a", "페이스 알림", PA7[S.pa7 || 0]) + (S.pa7 === 2 ? "" : row9("w", "얼마나 자주", PW7[S.pf7 ?? 1]))}</div>`;
+  A.c9o = (k) => {
+    if (k !== "p" || !ph5() || rc5()) return shw(k);
+    let n = 0;
+    const go = () => {
+      if (cur().n !== "coach") return;
+      if (rc5() || ++n > 80) return shw(k);
+      setTimeout(go, 50);
+    };
+    go();
+  };
+  R.coach = () => `${top_("코치")}<div class="p">${hero()}</div><div class="p c9l9">${row9("t", "코치", tnm())}${row9("g", "목소리", S.cg === "m" ? "남자" : "여자")}${row9("k", ph5() ? "말하는 간격" : "안내 빈도", tkn(tv()))}${row9("p", ph5() ? "이야기 주제" : "주제", tpn())}${document.querySelector("#app.wide") ? "" : row9("a", "페이스 알림", PA7[S.pa7 || 0]) + (S.pa7 === 2 ? "" : row9("w", "얼마나 자주", PW7[S.pf7 ?? 1]))}</div>`;
+  let W5 = 0;
   Mn.coach = () => {
     const k = pick();
     if (D(k)) src(k + "_" + S.cg);
+    if (ph5() && !rc5() && !W5) {
+      const n0 = tpn(), go = (n) => {
+        W5 = 0;
+        if (cur().n !== "coach" || n > 100) return;
+        if (!rc5()) {
+          W5 = setTimeout(() => go(n + 1), 100);
+          return;
+        }
+        if (tpn() !== n0 || SK === "p" && $(".sh .c9s9")) at();
+      };
+      W5 = setTimeout(() => go(0), 60);
+    }
   };
   const at = () => {
     const v = view(), y = v.scrollTop, o = $(".sh .c9s9");
@@ -563,6 +607,8 @@ window.C90 = (() => {
       H.p = 0;
       tx(ph5() ? fst(k) : Q[0][3]);
     }, (t) => {
+      const c = (d.X || []).find((q) => t >= q[0] && t < q[1]);
+      if (c && w.a) return void (w.a.currentTime = c[1]);
       const x = [...Q].reverse().find((q) => t >= q[1] - 0.05);
       if (x && x[3] !== H.x) tx(x[3]);
     });
@@ -603,11 +649,12 @@ window.C90 = (() => {
     at();
   };
   const tog = (t) => {
-    if (!t) S.topics = [];
-    else {
+    if (!t) {
+      if (!ph5() || te().length) S.topics = [];
+    } else {
       const i = S.topics.indexOf(t);
       i < 0 ? S.topics.push(t) : S.topics.splice(i, 1);
-      if (S.topics.length >= (ph5() ? TL : TP).length) S.topics = [];
+      if (ph5() ? te().length >= tl5().length : S.topics.length >= TP.length) S.topics = [];
     }
     save();
   };
@@ -724,7 +771,7 @@ window.C90 = (() => {
       Snd.stop();
     }
   });
-  return { key: pick, say, mark, out, nx, km: km3, has: has3, pre, mem, KF, txt, more, fill, cx6, TL, ctl, vox, tkn, gap, T, TP, sv, by, pick, nm, tnm, tpn, tops, D, sync, get y() {
+  return { key: pick, say, mark, out, nx, km: km3, has: has3, pre, mem, KF, txt, more, fill, cx6, TL, ctl, vox, tkn, tv, te, tl5, gap, T, TP, sv, by, pick, nm, tnm, tpn, tops, D, sync, get y() {
     return Y;
   } };
 })();

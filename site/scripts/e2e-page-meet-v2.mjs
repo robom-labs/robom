@@ -14,6 +14,8 @@ import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
+const { MEET_PIN_ANYWHERE_ON } = await import("../lib/site.ts"); // 꺼져 있으면 정모는 로봄 장소에서만(약관 제14조)
+
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_MEET_V2_PORT ?? 4203);
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
@@ -34,6 +36,7 @@ function installFakeLiveDb({ me, roomMin }) {
   const tables = {
     profiles: [{ user_id: me, nickname: "새벽러너" }, ...Object.entries(P).map(([nickname, user_id]) => ({ user_id, nickname }))],
     feature_flags: [{ key: "meet.room_min_members", enabled: roomMin !== 3, payload: { min: roomMin } }],
+    meet_places: [{ id: "00000000-0000-4000-8000-00000000a001", source: "robom", source_ref: "mangwon-hangang", name: "망원한강공원", category: "riverside", lat: 37.5546, lon: 126.8956, region_code: "서울 마포구", status: "ACTIVE" }],
     chat_rooms: [room(ROOM, "망원 새벽 크루", 4, "open"), ...(roomMin === 1 ? [room(SOLO, "망원 혼자 시작", 1, "open")] : [])],
     chat_members: [
       { room_id: ROOM, user_id: me, role: "leader", muted_until: null, last_read_at: iso(-3.5 * H), joined_at: iso(-10 * 24 * H) },
@@ -245,15 +248,34 @@ try {
       const create = page.locator("dialog.ui-modal[open]");
       await create.locator(".mk-card-top").click();
       await create.locator(".mc1 .pp-map").waitFor();
+      if (!MEET_PIN_ANYWHERE_ON) {
+        await create.getByRole("textbox", { name: /로봄 코스 · 장소 이름 찾기/ }).fill("망원");
+        await create.getByRole("option", { name: /망원한강공원/ }).first().click();
+      }
       await create.getByLabel("장소 이름", { exact: true }).fill("망원나들목 앞");
       await create.getByLabel("눈에 띄는 것", { exact: true }).fill("파란 벤치");
       await create.locator(".mc1-next").click();
-      await create.locator('.mk-dock button[type="submit"]').click();
+      const send = create.locator('.mk-dock button[type="submit"]');
+      await send.click();
+      if (!MEET_PIN_ANYWHERE_ON) {
+        // 로봄 장소와 다른 이름을 적었으면 정한 곳을 보여 주고, 한 번 더 눌러야 보낸다.
+        await create.getByText("모이는 곳: 망원한강공원").first().waitFor();
+        assert.equal(await page.evaluate(() => window.__liveCalls.filter((call) => call.rpc === "create_meetup_at").length), 0, `${width}: 확인하기 전에 안 보냄`);
+        await send.click();
+      }
       await page.waitForFunction(() => window.__liveCalls.some((call) => call.rpc === "create_meetup_at"));
       const made = await page.evaluate(() => window.__liveCalls.find((call) => call.rpc === "create_meetup_at").args.p);
-      assert.equal(made.pin.label, "망원나들목 앞");
-      assert.equal(made.pin.hint, "파란 벤치");
-      assert.ok(Number.isFinite(made.pin.lat) && Number.isFinite(made.pin.lon), `${width}: 핀 좌표(정모 장소)`);
+      assert.equal(made.min_members, 3, `${width}: 최소 3명`);
+      if (MEET_PIN_ANYWHERE_ON) {
+        assert.equal(made.pin.label, "망원나들목 앞");
+        assert.equal(made.pin.hint, "파란 벤치");
+        assert.ok(Number.isFinite(made.pin.lat) && Number.isFinite(made.pin.lon), `${width}: 핀 좌표(정모 장소)`);
+      } else {
+        assert.equal(made.place_id, "00000000-0000-4000-8000-00000000a001", `${width}: 서버 장소로`);
+        assert.equal(made.pin, undefined, `${width}: 고른 좌표를 안 보냄`);
+        assert.equal(made.hint, "파란 벤치");
+      }
+      await create.waitFor({ state: "hidden" });
       assert.equal(await page.evaluate(() => window.__liveCalls.filter((call) => call.rpc === "create_meetup").length), 0, `${width}: 옛 create_meetup 안 부름`);
       // 정모 열기 말고는 서버로 간 좌표 0(정모 장소 핀 빼고): 동네 이름만
       const others = await page.evaluate(() => JSON.stringify(window.__liveCalls.filter((call) => call.rpc !== "create_meetup_at")));

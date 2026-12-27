@@ -1,6 +1,7 @@
 // 대개편 v2 — 8 모임·톡방의 서버 창구(13 서버 2차 함수 + ov13 피드). 화면 틀 없이 쓰는 자료 층.
 // 서버 이름은 api.ts 의 LIVE_RPC 한곳에서 꺼낸다. 서버가 다시 검사하므로 여기 검사는 "보내기 전에 같은 한 줄을 미리 보여 주기"용이다
 // (범위 · 오류 코드 · 한 줄은 서버 create_meetup_at · create_feed_post · add_feed_comment 와 같게 — tests/meet-v2.test.mjs 가 migration 과 맞춰 봄).
+import { BAD_WORD_TEXT, hasBadWord } from "./bad-words";
 import type { DbResult, LiveDb } from "./db";
 import { toLiveError, type LiveError } from "./errors";
 import { COMMUNITY_RULES, LIVE_RPC, meetupTimeProblem } from "./api";
@@ -167,6 +168,7 @@ export function meetupV2Payload(input: CreateMeetupV2Input): Record<string, unkn
 export async function createMeetupAt(db: LiveDb, input: CreateMeetupV2Input, now = new Date()): Promise<LiveResult<CreatedMeetupV2>> {
   const problem = meetupV2Problem(input, now);
   if (problem) return { ok: false, error: problem };
+  if (hasBadWord(input.title, input.description, input.hint, input.pin?.label, input.pin?.hint)) return fail("BANNED_WORD", BAD_WORD_TEXT);
   return done(await db.rpc<Row>(LIVE_RPC.createMeetupAt, { p: meetupV2Payload(input) }), (raw) => {
     const pin = raw?.pin as Row | null | undefined;
     const kinds = raw?.mask_kinds;

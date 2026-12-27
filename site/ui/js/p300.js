@@ -73,4 +73,33 @@
       return r;
     };
   }
+  {
+    const F = /^(rmn9|smn9|rcs12|rct12|n6|njk|njc|njp|dn12|w7x|lvm|w7n)\|/, ap = $("#app");
+    let q = 0;
+    const ck = () => {
+      q = 0;
+      if (wide() || !window.LM13) return;
+      ap.querySelectorAll("button.ib[data-a]").forEach((b) => {
+        const d = b.dataset.a;
+        if (!F.test(d)) return;
+        const L = d.split("|"), nj = /^nj[kc]$/.test(L[0]);
+        let o = 0;
+        try {
+          o = LM13(L[0], nj ? +L[2] : +L[1], nj ? +L[1] : L[2]);
+        } catch {
+        }
+        if (o) {
+          if (b.getAttribute("aria-disabled") !== "true") b.setAttribute("aria-disabled", "true");
+        } else if (b.hasAttribute("aria-disabled")) b.removeAttribute("aria-disabled");
+      });
+    }, go = () => {
+      if (!q) {
+        q = 1;
+        queueMicrotask(ck);
+      }
+    };
+    new MutationObserver(go).observe(ap, { childList: true, subtree: true, characterData: true });
+    ap.addEventListener("input", go);
+    ap.addEventListener("click", () => setTimeout(ck));
+  }
 })();

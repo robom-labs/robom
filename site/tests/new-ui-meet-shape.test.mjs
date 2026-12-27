@@ -73,3 +73,12 @@ test("작은 칸과 화면에 없는 그림(공유 그림)은 우리 지도", ()
   a.M9.draw({ ...canvas(), isConnected: false }, a.v());
   assert.deepEqual(a.calls, ["own", "own"]);
 });
+
+test("정모 지도는 내 위치가 아니라 동네 가운데에서 열림, 고른 코스 자리는 그대로", () => {
+  const here = [37.5561, 126.9012], mid = [37.5639, 126.9084], spot = [37.5133, 127.1001];
+  assert.deepEqual(S.openAt(here.slice(), here, mid), mid);
+  assert.deepEqual(S.openAt(spot, here, mid), spot);
+  const made = S.openAt(here, here, mid);
+  made[0] = 0;
+  assert.equal(mid[0], 37.5639, "지도를 밀어도 동네 가운데 값은 안 바뀜");
+});

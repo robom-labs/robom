@@ -23,7 +23,7 @@ const world = (joined = {}) => {
   return { said, sent };
 };
 
-test("처음 값은 꺼짐", () => assert.equal(NEW_UI_MEET_ON, false));
+test("새 화면과 정모, 톡은 같은 값: 함께 켜고 함께 끈다", () => assert.equal(NEW_UI_MEET_ON, /const NEW_UI_DEFAULT: boolean = true;/.test(read("lib/site.ts"))));
 
 test("새 화면을 열 때 정모와 톡도 같이 켠다: 새 화면만 켠 채로는 못 올린다", () => {
   const on = read("lib/site.ts").match(/const NEW_UI_DEFAULT: boolean = (true|false);/)[1] === "true";

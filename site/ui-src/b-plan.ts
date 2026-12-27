@@ -350,3 +350,10 @@ export function readHead(days: Pick<Days, "lines">): Record<string, unknown> | n
   }
   return best;
 }
+
+/** 새 계획(robom:ui:v1 의 p9)이 시작하는 날. 하고 있거나 기다리는 계획 가운데 가장 이른 날, 없으면 null. df = 고르기 전의 보기 계획. */
+export function newPlanFrom(p9: unknown): string | null {
+  const plans = (p9 as { L?: { st?: string; df?: unknown; start?: unknown }[] } | null | undefined)?.L;
+  if (!Array.isArray(plans)) return null;
+  return plans.filter((plan) => plan && (plan.st === "on" || plan.st === "wait") && !plan.df).map((plan) => plan.start).filter((day): day is string => typeof day === "string").sort()[0] ?? null;
+}

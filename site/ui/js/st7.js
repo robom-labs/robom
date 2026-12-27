@@ -157,7 +157,18 @@
       if (y === B) y = low($("#view"), 320, 1);
       if (y === B) y = low($("#view"));
     }
-    ap.style.setProperty("--tb", Math.round((B - Math.max(y, R.top + 130 * k)) / k) + 10 + "px");
+    let g8 = 0;
+    if (!sh && !hx && y < B) for (const e of document.elementsFromPoint(R.left + R.width / 2, y - 4 * k)) {
+      if (tb.contains(e)) continue;
+      let s = e;
+      while (s && s.id !== "view" && s !== ap && !s.matches(".mo5f") && !/sticky|fixed/.test(getComputedStyle(s).position)) s = s.parentElement;
+      if (s && s.id !== "view" && s !== ap) {
+        const t = s.getBoundingClientRect().top;
+        if (t < y && y - t < 30 * k) g8 = Math.max(0, (y - t) / k - 2);
+      }
+      break;
+    }
+    ap.style.setProperty("--tb", Math.round((B - Math.max(y, R.top + 130 * k)) / k + g8) + 10 + "px");
     tb.dataset.b = 1;
   };
   new MutationObserver(() => {

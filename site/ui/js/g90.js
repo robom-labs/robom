@@ -808,7 +808,7 @@ ${x.k === "str" ? fig(x) : x.g ? (TR5.cols(x) || "") + (k5 ? `<p class="gh5k"><b
   }
   A.gv9 = () => {
     const v = vo();
-    sheet(`<div class="p s9"><h2 class="h2">코치</h2><div class="p9-co">${tl_("voice", "act", 56)}<span class="f1"><b>${C90.tnm()}</b><small>${S.ct === "rnd" ? "달릴 때마다 다르게" : C90.by(S.ct)[2]}</small></span></div><p class="p9-tp">${(S.topics.length ? S.topics : [wide9() ? "주제 랜덤" : "주제 골고루"]).map((t) => `<i>${t}</i>`).join("")}<i>${wide9() ? (TK[S.talk] || TK[0])[0] : "말하기 " + C90.tkn(S.talk || 0)}</i></p><button class="btn" ${a("gvs9")}>변경</button></div>`);
+    sheet(`<div class="p s9"><h2 class="h2">코치</h2><div class="p9-co">${tl_("voice", "act", 56)}<span class="f1"><b>${C90.tnm()}</b><small>${S.ct === "rnd" ? "달릴 때마다 다르게" : C90.by(S.ct)[2]}</small></span></div><p class="p9-tp">${(C90.te().length ? C90.te() : [wide9() ? "주제 랜덤" : "주제 골고루"]).map((t) => `<i>${t}</i>`).join("")}<i>${wide9() ? (TK[S.talk] || TK[0])[0] : "말하기 " + C90.tkn(C90.tv() || 0)}</i></p><button class="btn" ${a("gvs9")}>변경</button></div>`);
   };
   A.gvs9 = () => {
     closeSheet();

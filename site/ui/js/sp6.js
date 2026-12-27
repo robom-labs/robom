@@ -22,7 +22,7 @@
   }
   A.n6 = (d, id) => {
     const e = document.querySelector("#" + id), v = +e.value || 0, up = +d > 0, q = up ? v : v - 1, z = id === "m7v" ? 10 : q < 30 ? 2 : q < 100 ? 5 : 10;
-    e.value = Math.max(+e.min || 5, up ? Math.floor(v / z) * z + z : Math.ceil(v / z) * z - z);
+    e.value = Math.min(+e.max || 900, Math.max(+e.min || 5, up ? Math.floor(v / z) * z + z : Math.ceil(v / z) * z - z));
   };
   const li = (n, v, f) => `<li><button ${a("sh6", f)}><b>${n}</b><span class="f1"></span>${v ? `<em>${v}</em>` : ""}${ic("right", 20)}</button></li>`, box = (L) => sheet(`<div class="p s9 sh6"><h2 class="h2">${N5.ph() ? "수정" : "조정"}</h2><ul>${L.filter(Boolean).join("")}</ul></div>`);
   let S6 = null, J6 = 0;

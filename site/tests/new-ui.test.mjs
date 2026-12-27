@@ -148,7 +148,7 @@ test("휴대폰만 연 배포의 /m/: PC 는 옛 화면으로, 휴대폰과 로�
 // 새 화면을 켜는 것은 여는 날의 PR 하나에서만: 그 PR 이 lib/site.ts 의 NEW_UI_DEFAULT 와 아래 OPEN_DAY 를 함께 바꾼다.
 // 다른 가지에서 켜진 값이 섞여 들어오면(다른 줄기 위에 만든 작은 고침 따위) 여기서 멈춘다.
 test("여는 날의 PR 이 아니면 새 화면 기본값은 꺼짐", () => {
-  const OPEN_DAY = false;
+  const OPEN_DAY = true;
   const site = readFileSync(new URL("../lib/site.ts", import.meta.url), "utf8");
   assert.equal(/const NEW_UI_DEFAULT: boolean = (true|false);/.exec(site)?.[1], String(OPEN_DAY));
 });
