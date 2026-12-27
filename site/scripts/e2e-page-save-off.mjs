@@ -64,7 +64,8 @@ const LOG_KEY = "robom:log:v1";
 const REST_KEY = "robom:rest:v1";
 
 const kst = (ms) => new Date(ms + 9 * 3_600_000).toISOString().slice(0, 10);
-const NOW = Date.now();
+const FIXED = process.env.E2E_DAY ? Date.parse(`${process.env.E2E_DAY}T12:00:00+09:00`) : null; // E2E_DAY=2026-12-27 = 그날로 돌려 보기(기본은 진짜 오늘)
+const NOW = FIXED ?? Date.now();
 const TODAY = kst(NOW);
 const dayNum = (iso) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
 const isoOf = (n) => new Date(n * 86_400_000).toISOString().slice(0, 10);
@@ -117,6 +118,7 @@ async function memberContext({ width, height, userAgent, seedDays = true, seedLo
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", locale: "ko-KR", timezoneId: "Asia/Seoul", ...(userAgent ? { userAgent } : {}) });
   await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" }));
   await context.route(/oapi\.map\.naver\.com/, (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+  if (FIXED !== null) await context.clock.install({ time: FIXED });
   await stubKmaWeather(context);
   await context.route(/\/__e2e-supabase\//, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "null" }));
   await context.addInitScript((seed) => { window.__robomAuthMock = seed; }, MEMBER);

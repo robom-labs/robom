@@ -1,6 +1,8 @@
 /* 태블릿 훈련 화면(클래스 twt-) · 768~1179. 색 · 글자 · 여백은 styles/tokens.css 이름만. 공통 낱개(tw-)는 parts/*.css 것이에요.
    볼 폭: 820 · 768(세로) · 1112 · 1024(가로). 왼쪽 메뉴가 76px 라 본문은 696 · 644 · 988 · 900 이에요. */
 .twt { --twt-gap: 8px; --twt-dock: 86px; color: var(--c-text); }
+/* 휴대폰과 같은 판(고르기 · 옮기기): 아래 탭이 없으니 화면 바닥에, 왼쪽 메뉴 옆에서. 휴대폰 값(--twm-tabs)은 여기 없어서 bottom 이 풀리고 쪽 끝(화면 밖)에 열렸어요. */
+.twt .twm-sheet { left: var(--rail-w); bottom: 0; max-height: calc(100vh - var(--top-h) - 84px); max-height: calc(100dvh - var(--top-h) - 84px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .twt-body, .twt-panel { display: flex; flex-direction: column; }
 .twt-body { gap: var(--sp-3); }
 .twt-panel { gap: 10px; min-width: 0; }
