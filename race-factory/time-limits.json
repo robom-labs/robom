@@ -1,5 +1,5 @@
 {
- "about": "대회 제한 시간. 공식 쪽에서 본 값만. edition은 그 값이 적힌 요강의 해(없으면 해가 적혀 있지 않음). 대회 해와 다르면 화면에 「2026년 기준」처럼 해를 꼭 보여 준다. gates의 at은 시각, sec은 출발부터 걸린 초. 아직 사이트가 읽지 않는다.",
+ "about": "대회 제한 시간. 공식 쪽에서 본 값만. edition은 그 값이 적힌 요강의 해(없으면 해가 적혀 있지 않음). 대회 해와 다르면 화면에 「2026년 기준」처럼 해를 꼭 보여 준다. basis(gun 총성부터, own 내 출발부터)는 공식 글에 그렇게 적힌 것만 넣고 그 말을 basisNote에 남긴다. 「출발시간 기준」처럼 어느 쪽인지 모르는 말이면 비운다. gates의 at은 시각, sec은 출발부터 걸린 초. gateMeans가 leave면 그 시각까지 그 지점을 떠나야 한다. 아직 사이트가 읽지 않는다.",
  "limits": {
   "ansan-marathon": {
    "edition": 2026,
@@ -27,13 +27,11 @@
    "items": [
     {
      "label": "트레일100K",
-     "sec": 75600,
-     "basis": "gun"
+     "sec": 75600
     },
     {
      "label": "트레일45K",
      "sec": 48600,
-     "basis": "gun",
      "gates": [
       {
        "km": 11.12,
@@ -55,19 +53,20 @@
        "at": "21:00",
        "name": "수곡리임도"
       }
-     ]
+     ],
+     "gateMeans": "leave"
     },
     {
      "label": "트레일25K",
      "sec": 25200,
-     "basis": "gun",
      "gates": [
       {
        "km": 16.14,
        "at": "16:00",
        "name": "수곡리임도"
       }
-     ]
+     ],
+     "gateMeans": "leave"
     }
    ]
   },
@@ -163,18 +162,15 @@
    "items": [
     {
      "label": "하프",
-     "sec": 10800,
-     "basis": "gun"
+     "sec": 10800
     },
     {
      "label": "10K",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     },
     {
      "label": "5K",
-     "sec": 3600,
-     "basis": "gun"
+     "sec": 3600
     }
    ]
   },
@@ -185,13 +181,11 @@
    "items": [
     {
      "label": "하프",
-     "sec": 10800,
-     "basis": "gun"
+     "sec": 10800
     },
     {
      "label": "10K",
-     "sec": 5400,
-     "basis": "gun"
+     "sec": 5400
     }
    ]
   },
@@ -333,7 +327,6 @@
     {
      "label": "100K",
      "sec": 57600,
-     "basis": "gun",
      "gates": [
       {
        "km": 51.3,
@@ -342,7 +335,8 @@
       }
      ]
     }
-   ]
+   ],
+   "gatesSource": "https://cndu.kr/page/course/course.php"
   },
   "cheongwon-saengmyeongssal-daecheongho-marathon": {
    "edition": 2026,
@@ -736,8 +730,7 @@
    "items": [
     {
      "label": "11K",
-     "sec": 6600,
-     "basis": "own"
+     "sec": 6600
     }
    ]
   },
@@ -748,33 +741,27 @@
    "items": [
     {
      "label": "트레일100K",
-     "sec": 104400,
-     "basis": "gun"
+     "sec": 104400
     },
     {
      "label": "트레일64K",
-     "sec": 54000,
-     "basis": "gun"
+     "sec": 54000
     },
     {
      "label": "트레일37K",
-     "sec": 39600,
-     "basis": "gun"
+     "sec": 39600
     },
     {
      "label": "트레일27K",
-     "sec": 28800,
-     "basis": "gun"
+     "sec": 28800
     },
     {
      "label": "트레일15K",
-     "sec": 14400,
-     "basis": "gun"
+     "sec": 14400
     },
     {
      "label": "트레일5K",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     }
    ]
   },
@@ -1006,18 +993,15 @@
    "items": [
     {
      "label": "하프",
-     "sec": 10800,
-     "basis": "gun"
+     "sec": 10800
     },
     {
      "label": "10K",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     },
     {
      "label": "5K",
-     "sec": 3600,
-     "basis": "gun"
+     "sec": 3600
     }
    ]
   },
@@ -1103,13 +1087,11 @@
    "items": [
     {
      "label": "10K",
-     "sec": 5400,
-     "basis": "own"
+     "sec": 5400
     },
     {
      "label": "5K",
-     "sec": 2700,
-     "basis": "own"
+     "sec": 2700
     }
    ]
   },
@@ -1430,18 +1412,15 @@
    "items": [
     {
      "label": "풀",
-     "sec": 18000,
-     "basis": "gun"
+     "sec": 18000
     },
     {
      "label": "10K",
-     "sec": 6000,
-     "basis": "gun"
+     "sec": 6000
     },
     {
      "label": "5K",
-     "sec": 3600,
-     "basis": "gun"
+     "sec": 3600
     }
    ]
   },
@@ -1471,8 +1450,7 @@
    "items": [
     {
      "label": "10K",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     }
    ]
   },
@@ -1565,13 +1543,11 @@
    "items": [
     {
      "label": "트레일36K",
-     "sec": 28800,
-     "basis": "gun"
+     "sec": 28800
     },
     {
      "label": "트레일10K",
-     "sec": 9000,
-     "basis": "gun"
+     "sec": 9000
     }
    ]
   },
@@ -1785,18 +1761,15 @@
    "items": [
     {
      "label": "트레일50K",
-     "sec": 46800,
-     "basis": "gun"
+     "sec": 46800
     },
     {
      "label": "트레일20K",
-     "sec": 25200,
-     "basis": "gun"
+     "sec": 25200
     },
     {
      "label": "트레일10K",
-     "sec": 14400,
-     "basis": "gun"
+     "sec": 14400
     }
    ]
   },
@@ -1893,18 +1866,15 @@
    "items": [
     {
      "label": "하프",
-     "sec": 10800,
-     "basis": "gun"
+     "sec": 10800
     },
     {
      "label": "10K",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     },
     {
      "label": "5K",
-     "sec": 3600,
-     "basis": "gun"
+     "sec": 3600
     }
    ]
   },
@@ -1987,23 +1957,19 @@
    "items": [
     {
      "label": "30K",
-     "sec": 14400,
-     "basis": "gun"
+     "sec": 14400
     },
     {
      "label": "하프",
-     "sec": 10800,
-     "basis": "gun"
+     "sec": 10800
     },
     {
      "label": "10K",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     },
     {
      "label": "5.18K",
-     "sec": 3600,
-     "basis": "gun"
+     "sec": 3600
     }
    ]
   },
@@ -2113,8 +2079,7 @@
    "items": [
     {
      "label": "10K",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     }
    ]
   },
@@ -2125,13 +2090,11 @@
    "items": [
     {
      "label": "하프",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     },
     {
      "label": "10K",
-     "sec": 5400,
-     "basis": "gun"
+     "sec": 5400
     }
    ]
   },
@@ -2142,13 +2105,11 @@
    "items": [
     {
      "label": "하프",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     },
     {
      "label": "10K",
-     "sec": 5400,
-     "basis": "gun"
+     "sec": 5400
     }
    ]
   },
@@ -2260,7 +2221,8 @@
      "sec": 3600,
      "basis": "gun"
     }
-   ]
+   ],
+   "basisNote": "각 코스의 출발 신호부터 시간을 재는 건타임 기준"
   },
   "pohang-marathon-championship": {
    "edition": 2026,
@@ -2314,13 +2276,11 @@
    "items": [
     {
      "label": "하프",
-     "sec": 9000,
-     "basis": "gun"
+     "sec": 9000
     },
     {
      "label": "10K",
-     "sec": 5400,
-     "basis": "gun"
+     "sec": 5400
     }
    ]
   },
@@ -2346,13 +2306,11 @@
    "items": [
     {
      "label": "트레일36K",
-     "sec": 36000,
-     "basis": "gun"
+     "sec": 36000
     },
     {
      "label": "트레일16K",
-     "sec": 14400,
-     "basis": "gun"
+     "sec": 14400
     }
    ]
   },
@@ -2484,7 +2442,8 @@
       }
      ]
     }
-   ]
+   ],
+   "basisNote": "제한시간은 건타임(타이머), 완주기록은 넷타임(칩)을 적용"
   },
   "seoul-life-marathon": {
    "edition": 2026,
@@ -2580,28 +2539,23 @@
    "items": [
     {
      "label": "트레일37K",
-     "sec": 32400,
-     "basis": "gun"
+     "sec": 32400
     },
     {
      "label": "트레일20K",
-     "sec": 21600,
-     "basis": "gun"
+     "sec": 21600
     },
     {
      "label": "트레일11K",
-     "sec": 12600,
-     "basis": "gun"
+     "sec": 12600
     },
     {
      "label": "5K",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     },
     {
      "label": "3K",
-     "sec": 9000,
-     "basis": "gun"
+     "sec": 9000
     }
    ]
   },
@@ -2701,7 +2655,7 @@
   },
   "taehwagang-international-marathon": {
    "edition": 2027,
-   "source": "https://marathon.iusm.co.kr/info/overview",
+   "source": "https://marathon.iusm.co.kr/info/guide",
    "checked": "2026-12-27",
    "items": [
     {
@@ -2721,10 +2675,10 @@
     },
     {
      "label": "5K",
-     "sec": 3600,
-     "basis": "own"
+     "sec": 3600
     }
-   ]
+   ],
+   "basisNote": "경기제한시간 칩사용 기준. 5km는 전자칩을 사용하지 않음"
   },
   "tnf100-korea": {
    "edition": 2026,
@@ -2897,7 +2851,6 @@
     {
      "label": "트레일87K",
      "sec": 93600,
-     "basis": "gun",
      "gates": [
       {
        "km": 12,
@@ -2934,7 +2887,6 @@
     {
      "label": "트레일62K",
      "sec": 72000,
-     "basis": "gun",
      "gates": [
       {
        "km": 12,
@@ -2956,7 +2908,6 @@
     {
      "label": "트레일45K",
      "sec": 43200,
-     "basis": "gun",
      "gates": [
       {
        "km": 12,
@@ -2972,13 +2923,11 @@
     },
     {
      "label": "트레일23K",
-     "sec": 25200,
-     "basis": "gun"
+     "sec": 25200
     },
     {
      "label": "트레일17K",
-     "sec": 18600,
-     "basis": "gun"
+     "sec": 18600
     }
    ]
   },
@@ -2989,13 +2938,11 @@
    "items": [
     {
      "label": "10K",
-     "sec": 5400,
-     "basis": "own"
+     "sec": 5400
     },
     {
      "label": "5K",
-     "sec": 3600,
-     "basis": "own"
+     "sec": 3600
     }
    ]
   },
@@ -3006,18 +2953,15 @@
    "items": [
     {
      "label": "하프",
-     "sec": 10800,
-     "basis": "own"
+     "sec": 10800
     },
     {
      "label": "10K",
-     "sec": 7200,
-     "basis": "own"
+     "sec": 7200
     },
     {
      "label": "5K",
-     "sec": 3600,
-     "basis": "own"
+     "sec": 3600
     }
    ]
   },
@@ -3028,13 +2972,11 @@
    "items": [
     {
      "label": "10.19K",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     },
     {
      "label": "5K",
-     "sec": 3600,
-     "basis": "gun"
+     "sec": 3600
     }
    ]
   },
@@ -3045,13 +2987,11 @@
    "items": [
     {
      "label": "하프",
-     "sec": 10800,
-     "basis": "gun"
+     "sec": 10800
     },
     {
      "label": "10K",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     }
    ]
   },
@@ -3062,23 +3002,19 @@
    "items": [
     {
      "label": "풀",
-     "sec": 18000,
-     "basis": "gun"
+     "sec": 18000
     },
     {
      "label": "하프",
-     "sec": 10800,
-     "basis": "gun"
+     "sec": 10800
     },
     {
      "label": "10K",
-     "sec": 7200,
-     "basis": "gun"
+     "sec": 7200
     },
     {
      "label": "5K",
-     "sec": 3600,
-     "basis": "gun"
+     "sec": 3600
     }
    ]
   },
@@ -3594,14 +3530,14 @@
   },
   "geumsan-ginseng-wellbeing-marathon": {
    "checked": "2026-12-27",
-   "result": "none",
+   "result": "blocked",
    "source": "http://run1080.com/new/index.php?no=4098&mode=view&page=&sub=sub05_m01_c01",
    "pages": [
     "http://run1080.com/new/index.php?no=4098&mode=view&page=&sub=sub05_m01_c01",
     "http://run1080.com/new/index.php?no=4048&mode=view&page=&sub=sub05_m01_c01"
    ],
    "images": "봄",
-   "note": "2027과 2026 공지 모두 없음. 요강은 mara1080에만 있어 안 봄"
+   "note": "공지 포스터에는 없음. 요강은 mara1080에만 있어 못 읽음"
   },
   "geumsan-gold-run-race": {
    "checked": "2026-12-27",
@@ -4032,14 +3968,14 @@
   },
   "just-run10-sejong-spring": {
    "checked": "2026-12-27",
-   "result": "none",
+   "result": "blocked",
    "source": "https://runten.co.kr/competitions/a6d83a00-01d5-44f2-8bca-9449612e5c90",
    "pages": [
     "https://runten.co.kr/competitions/a6d83a00-01d5-44f2-8bca-9449612e5c90",
     "https://runten.co.kr/safety"
    ],
    "images": "봄",
-   "note": "글과 요강 그림 2장에 없음. robots가 막은 그림 2장은 안 엶"
+   "note": "글과 열린 그림 2장에는 없음. robots가 막은 그림 2장은 못 봄"
   },
   "just-run10-seongnam-spring": {
    "checked": "2026-12-27",

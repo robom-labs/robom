@@ -38,3 +38,11 @@ test("없음과 막힘에는 연 주소와 날짜가 있다", () => {
     assert.match(row.checked, /^\d{4}-\d{2}-\d{2}$/, id);
   }
 });
+
+test("재는 기준은 공식 글의 말이 함께 남은 것만 적는다", () => {
+  for (const [id, row] of Object.entries(limits)) {
+    const based = row.items.filter((item) => item.basis !== undefined);
+    for (const item of based) assert.ok(["gun", "own"].includes(item.basis), `${id} ${item.label}`);
+    assert.equal(based.length > 0, Boolean(row.basisNote), id);
+  }
+});
