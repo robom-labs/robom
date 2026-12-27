@@ -94,6 +94,8 @@ await visit(1440, 900, "#train", "", async ({ page, text }) => {
 for (const [width, height] of [[390, 844], [1440, 900]]) await visit(width, height, "", "", async ({ page, text }) => {
   await page.locator('.npl [data-a="place"]').waitFor();
   assert.equal((await page.locator("#tb .tbl").innerText()).trim(), "서울");
+  // 위쪽의 동네는 틀과 함께, 본문의 동네는 그다음에 그려진다. 느린 기계에서는 그 사이에 읽을 수 있어 나올 때까지 기다린다.
+  await until(page, '/서울, /.test(document.querySelector("#app").innerText)', "오늘 본문의 동네");
   assert.match(await text(), /서울, /);
   await until(page, "LATE.on === 1", "나중 묶음");
   if (!NEW_UI_FEED_ON) for (const hash of ["train", "race", "course", "meet", "me"]) {
