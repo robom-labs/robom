@@ -3,6 +3,8 @@
 //    가로 넘침 · 겹침 · 잘림(fitcheck) · 글자 가운데 · 하단바 · 오늘 띠 가림 0 · 옛 판(서랍 · 플랜 모음 · 폰 ＋) 없음
 // 2) 키보드만으로 내일에 담기 → 새로고침 뒤 남음 · /train/ 과 같은 자료
 // 3) 플랜 만들기: 단계 주소(?step=) · 뒤로 · 새로고침 · ✕ · Esc · 기기 저장 → 프로그램 탭에 그 프로그램 · 달력 자료에는 안 섞임 · 그만두기(새로고침 뒤에도) · 예시 러너 없음 · 수준 이름
+// 4) 일곱 요일: 오늘이 일 ~ 토 어느 날이어도 이번 주(일~토) 일곱 날이 접힘 없이 보이고, 남은 날마다 바로 담김
+// E2E_DAY=2026-12-27 처럼 주면 이 시험 전체를 그날로 돌린다(기본은 진짜 오늘).
 // 담기 · 끌기 · 되돌리기 · 프로그램 등록은 e2e-page-train-week.mjs 가 본다.
 // `npm run test:e2e` 가 프리렌더와 scripts/e2e.mjs 다음에 돌린다. 축 · 콘솔 오류 0.
 import assert from "node:assert/strict";
@@ -27,7 +29,8 @@ const deviceOf = (w) => (w >= 1180 ? "pc" : w >= 768 ? "tablet" : "mobile");
 const GONE = ".pd, .pd-grid, .pd-drawer, .pd-fab, .pd-line, .pd-phone, .plan-gallery, .plan-gfilters, .plan-gcard";
 
 // 이번 주(일 ~ 토) · 오늘(한국)
-const today = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+const FIXED = process.env.E2E_DAY ? Date.parse(`${process.env.E2E_DAY}T12:00:00+09:00`) : null;
+const today = new Date((FIXED ?? Date.now()) + 9 * 3_600_000).toISOString().slice(0, 10);
 const dayNum = (iso) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
 const isoOf = (n) => new Date(n * 86_400_000).toISOString().slice(0, 10);
 const sunday = isoOf(dayNum(today) - new Date(`${today}T00:00:00Z`).getUTCDay());
@@ -169,12 +172,13 @@ const server = externalBase ? null : await startStaticServer({ port });
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 pinPreviewDay(browser);
 
-async function newPage(width, height, { seed = true } = {}) {
+async function newPage(width, height, { seed = true, at = FIXED, days = SEED } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+  if (at !== null) await context.clock.install({ time: at });
   await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
   await stubKmaWeather(context);
   // 처음 한 번만 심어요(새로고침 뒤에는 고친 값이 남아야 하니까).
-  if (seed) await context.addInitScript(([key, value]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch { /* 없음 */ } }, [DAYS_KEY, SEED]);
+  if (seed) await context.addInitScript(([key, value]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch { /* 없음 */ } }, [DAYS_KEY, days]);
   const page = await context.newPage();
   const errors = [];
   // 오류 글 뒤에 그 요청 주소를 붙여요(거르는 것 없음 — 알려 주기만). 400 넘는 응답은 따로 모아 오류 단언 글에 같이 보여요.
@@ -207,16 +211,20 @@ try {
     assert.deepEqual(await tabs(page).getByRole("tab").allInnerTexts(), ["내 플랜", "러닝", "근력", "프로그램"], `${width}: 탭 넷(식단 없음)`);
     assert.equal((await tabs(page).locator('[aria-selected="true"]').innerText()).trim(), "내 플랜", `${width}: /plan/ 은 내 플랜이 먼저`);
     assert.equal(await page.locator(GONE).count(), 0, `${width}: 옛 판 없음`);
-    const days = await markDays(page, device === "pc" ? pcWeek : week.filter((iso) => iso >= today || iso === other)); // 폰 · 태블릿은 지난 빈 날을 접어 둬요
+    // PC 달력은 월요일부터 한 줄이고 담는 칸은 이번 주 일요일부터예요. 일요일에는 그 줄의 월~토가 지난주라 날짜만 있어요 → 줄은 아래에서 따로 재고, 담는 칸은 「일곱 요일」 시험이 열네 날을 다 봐요.
+    const days = await markDays(page, device === "pc" ? pcWeek.filter((iso) => iso >= sunday) : week.filter((iso) => iso >= today || iso === other)); // 폰 · 태블릿은 지난 빈 날을 접어 둬요
     assert.deepEqual(days.filter((day) => day.w === undefined).map((day) => day.iso), [], `${width}: 이번 주 일곱 칸`);
     const spread = (values) => Math.max(...values) - Math.min(...values);
     if (device !== "pc") { // 시안 2판 TrainA: 휴대폰 · 태블릿 내 플랜은 같은 세로 줄. 오늘이 맨 위 큰 칸, 나머지는 날짜 차례(PlanV3 rest) → 다른 날이 지난 날인 요일(금 · 토)에도 맞게
       const lined = [...days.filter((day) => day.iso === today), ...days.filter((day) => day.iso !== today)];
       assert.ok(spread(days.map((day) => day.x)) <= 1 && lined.every((day, index) => !index || day.y >= lined[index - 1].y + lined[index - 1].h - 1), `${width}: 오늘 다음 나머지 날이 차례로 ${JSON.stringify(lined)}`);
     } else {
-      assert.ok(days.every((day, index) => !index || day.x >= days[index - 1].x + days[index - 1].w - 1) && spread(days.map((day) => day.y)) <= 1, `${width}: 일~토 일곱 칸이 한 줄로 ${JSON.stringify(days)}`);
-      assert.ok(spread(days.map((day) => day.w)) <= 2, `${width}: 일곱 칸 너비 같음 ${JSON.stringify(days.map((day) => day.w))}`);
-      assert.ok(days.every((day) => day.x >= -0.5 && day.x + day.w <= width + 0.5), `${width}: 일곱 칸이 화면 안`);
+      const line = await page.locator(`.tp3-row:has([data-date="${today}"]) .twp-days > *`).evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return { n: Number(el.innerText.match(/\d+/)?.[0]), x: r.x, y: r.y, w: r.width }; }));
+      assert.deepEqual(line.map((slot) => slot.n), pcWeek.map((iso) => Number(iso.slice(8))), `${width}: 오늘 줄은 월~일 일곱 날`);
+      assert.ok(line.every((slot, index) => !index || slot.x >= line[index - 1].x + line[index - 1].w - 1) && spread(line.map((slot) => slot.y)) <= 1, `${width}: 월~일 일곱 칸이 한 줄로 ${JSON.stringify(line)}`);
+      assert.ok(spread(line.map((slot) => slot.w)) <= 2, `${width}: 일곱 칸 너비 같음 ${JSON.stringify(line.map((slot) => slot.w))}`);
+      assert.ok(line.every((slot) => slot.x >= -0.5 && slot.x + slot.w <= width + 0.5), `${width}: 일곱 칸이 화면 안`);
+      if (!days.some((day) => day.iso === other)) await markDays(page, [...days.map((day) => day.iso), other]); // 일요일: 다른 날은 다음 줄에
     }
     const todayText = await dayText(page, today);
     assert.match(todayText, /\d+분\s*템포런|템포런\s*\d+분/, `${width}: 오늘 칸에 러닝(시안 TrainA: 몸풀기까지 더한 전체 분)`);
@@ -262,6 +270,57 @@ try {
     await markDays(page, [today]);
     assert.match(await dayText(page, today), /(\d+분\s*템포런|템포런\s*\d+분)[\s\S]*(코어|근력)/, `${width}: /train/ 에서도 같은 오늘`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
+    await context.close();
+  }
+
+  // ── 2-1) 일곱 요일 모두: 이번 주(일~토) 일곱 날이 접힘 없이 하나씩 · 남은 빈 날마다 [넣기] · 지난주 못 한 훈련은 지난주에만 · 내일 담기 ──
+  const nowSunday = Date.parse("2026-12-20T12:00:00+09:00"); // 정한 주(12/20 일 ~ 12/26 토): 진짜 오늘이 무슨 요일이든 똑같이 본다
+  for (const [width, height] of [[320, 700], [820, 1180], [1024, 768], [1280, 800]]) for (let weekday = 0; weekday < 7; weekday += 1) {
+    const at = nowSunday + weekday * 86_400_000;
+    const isoAt = (by) => new Date(nowSunday + by * 86_400_000 + 9 * 3_600_000).toISOString().slice(0, 10);
+    const name = `${width} ${WD[weekday]}요일`;
+    const easy = (by) => ({ id: `l-${by}`, date: isoAt(by), slot: null, updatedAt: 1, blocks: [run(`b-${by}`, "40분 이지런", "easy", 40, [{ kind: "easy", min: 40, effort: 1 }])] });
+    // 지난주 토요일(못 함)과 이번 주 일요일(일요일이면 오늘 것, 아니면 못 함)에만 심어요.
+    const days = JSON.stringify({ v: 1, lines: [easy(-1), easy(0)], gone: [], mine: [], undo: null });
+    const { context, page, errors, http } = await newPage(width, height, { at, days });
+    await openBoard(page);
+    if (deviceOf(width) === "pc") {
+      // PC: 이번 주 일요일부터 다음 주 토요일까지 열네 칸이 접힘 없이 보이고, 오늘부터는 칸마다 [담기]
+      const cells = await page.locator(".tp3 [data-date]").evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().height > 0).map((el) => ({ iso: el.dataset.date, add: Boolean(el.querySelector('button[aria-label$="훈련 담기"]')) })));
+      const two = Array.from({ length: 14 }, (_, by) => isoAt(by));
+      assert.deepEqual(cells.map((one) => one.iso), two, `${name}: 두 주 열네 칸`);
+      assert.deepEqual(cells.filter((one) => one.add).map((one) => one.iso), two.slice(weekday), `${name}: 오늘부터 칸마다 담기`);
+      assert.deepEqual(errors, [], `${name}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
+      await context.close();
+      continue;
+    }
+    const plan = page.locator(".t3p");
+    const dates = await plan.locator("[data-date]").evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().height > 0).map((el) => ({ iso: el.dataset.date, late: el.classList.contains("t3p-miss") })));
+    const thisWeek = Array.from({ length: 7 }, (_, by) => isoAt(by));
+    const order = [thisWeek[weekday], ...thisWeek.filter((_, by) => by !== weekday)];
+    assert.deepEqual(dates.filter((row) => !row.late).map((row) => row.iso), order, `${name}: 오늘 다음 이번 주 나머지 여섯 날이 접힘 없이 하나씩`);
+    assert.deepEqual(dates.filter((row) => row.late).map((row) => row.iso), [isoAt(-1)], `${name}: 지난주 못 한 훈련은 지난주 것만`);
+    const openDays = thisWeek.filter((_, by) => by > weekday);
+    const addable = await plan.locator("li[data-date]").filter({ has: page.locator(".t3p-add") }).evaluateAll((els) => els.map((el) => el.dataset.date));
+    assert.deepEqual(addable, openDays, `${name}: 남은 날마다 [넣기]`);
+    // 다음 주는 접혀 있고, 펴면 다음 일~토 일곱 날
+    if (weekday < 6) {
+      await plan.locator(`li[data-date="${isoAt(6)}"] .t3p-add`).click(); // 이번 주 토요일에 바로 담기
+      const picker = page.locator('[role="dialog"]').filter({ visible: true }).first();
+      await picker.waitFor();
+      const seen = await picker.evaluate((el) => { const r = el.getBoundingClientRect(); const side = document.querySelector(".sh-side")?.getBoundingClientRect(); return { top: r.top >= 0, bottom: r.bottom <= innerHeight + 0.5, side: r.left >= (side && side.height > innerHeight / 2 ? side.right : 0) - 0.5 }; });
+      assert.deepEqual(seen, { top: true, bottom: true, side: true }, `${name}: 고르기 판이 화면 안(왼쪽 메뉴에 안 가림)`);
+      await picker.getByRole("button", { name: /템포런$/ }).filter({ visible: true }).first().click();
+      await page.waitForFunction(([key, date]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).some((line) => line.date === date && line.blocks.some((block) => /템포런/.test(block.title))), [DAYS_KEY, isoAt(6)]);
+      assert.match(((await plan.locator(`li[data-date="${isoAt(6)}"]`).textContent()) ?? "").replace(/\s+/g, " "), /템포런/, `${name}: 담은 토요일 줄에 템포런`);
+    }
+    await plan.getByRole("button", { name: "다음 주", exact: true }).click();
+    const nextDates = await plan.locator("ol.t3p-days").last().locator("li[data-date]").evaluateAll((els) => els.map((el) => el.dataset.date));
+    assert.deepEqual(nextDates, Array.from({ length: 7 }, (_, by) => isoAt(7 + by)), `${name}: 다음 주 일곱 날(일~토)`);
+    await plan.locator(`li[data-date="${isoAt(13)}"] .t3p-add`).click(); // 쪽이 길어져도 판은 화면 안에
+    const late = await page.locator('[role="dialog"]').filter({ visible: true }).first().evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 0.5; });
+    assert.equal(late, true, `${name}: 다음 주를 편 뒤에도 고르기 판이 화면 안`);
+    assert.deepEqual(errors, [], `${name}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }
 

@@ -873,8 +873,8 @@ async function runBrowser(name, baseOf) {
   await scene("모바일 플랜", "mobile", {}, async ({ page, ok, open, reload }) => {
     await open("/plan/");
     let rows = 0;
-    for (const iso of [...THIS.slice(1), NEXT[0]]) if (await (await cell(page, iso)).count()) rows += 1; // 시안 2판: 월~일
-    await ok("요일 7줄(월~일)", rows === 7, String(rows));
+    for (const iso of THIS) if (await (await cell(page, iso)).count()) rows += 1; // 한 주 = 일~토
+    await ok("요일 7줄(일~토)", rows === 7, String(rows));
     const acts = await rowActs(page, FRI);
     await ok("줄을 누르면 옮기기 · 바꾸기 · 빼기", await soon(async () => /옮기기/.test(await text(acts)) && /바꾸기/.test(await text(acts)) && /빼기/.test(await text(acts))), () => text(acts));
     await byName(acts, /^옮기기$/).first().click();
