@@ -84,6 +84,13 @@ test("코스 선마다: 장소 300m 안 · 점 간격 60m 이하 · km = 하버�
   }
 });
 
+// 앞서 한쪽 2.7km만 이은 선이라 「왕복 5.3km」로 보였다. 서울시 글은 한 바퀴 약 7km(mediahub.seoul.go.kr/archives/1206377).
+test("안산자락길은 한 바퀴 도는 선", () => {
+  const course = data.courses["ansan-jarakgil"];
+  assert.equal(course.loop, true);
+  assert.ok(course.km > 6 && course.km < 7.5, `${course.km}km`);
+});
+
 test("코스 선 출처 쪽: OSM · ODbL · 몇 곳인지", async () => {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `place-courses-${process.pid}-${Date.now()}`);
