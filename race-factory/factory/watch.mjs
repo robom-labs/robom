@@ -343,28 +343,40 @@ export function robotsAllows(robotsText, path) {
   return !best || best.allow;
 }
 
-/** 사이트(호스트)마다 차례로, 호스트 몇 개는 함께. */
-async function fetchAll(urls, state, { today, skip, perHostDelayMs = 2_000, hosts = 4 }) {
+/** 그 사이트의 robots.txt. 401 · 403 은 모두 막은 것으로, 서버에 아예 닿지 않으면(down) 읽지 않는 것으로 본다(RFC 9309). */
+export async function robotsOf(origin) {
+  const got = await fetchText(`${origin}/robots.txt`, { timeoutMs: 10_000 });
+  if (got.ok) return { rules: /<html/i.test(got.raw.slice(0, 500)) ? "" : got.raw };
+  if (typeof got.status === "string" && got.status !== "login") return { down: got.status };
+  return { rules: [401, 403].includes(got.status) ? "User-agent: *\nDisallow: /" : "" };
+}
+
+/** 사이트(호스트)마다 차례로(2초 간격), 서로 다른 사이트 여럿은 함께. 닿지 않는 사이트는 한 번만 두드리고 그날은 그만둔다(down). */
+export async function fetchAll(urls, state, { today, skip, perHostDelayMs = 2_000, hosts = 16 }) {
   const byHost = new Map();
   for (const url of urls) {
     const host = new URL(url).hostname;
     (byHost.get(host) ?? byHost.set(host, []).get(host)).push(url);
   }
   const results = new Map();
-  const queue = [...byHost.entries()];
+  const down = new Map();
+  const queue = [...byHost.entries()].sort((a, b) => b[1].length - a[1].length); // 쪽이 많은 사이트부터(끝에 혼자 남아 기다리지 않게)
   async function worker() {
     for (;;) {
       const next = queue.shift();
       if (!next) return;
-      const [, list] = next;
+      const [host, list] = next;
       let robots = null;
       let first = true;
+      let fails = 0;
       for (const url of list) {
         const why = skip(url, state.urls[url], today);
         if (why) { results.set(url, { ok: false, status: why, skipped: true }); continue; }
+        if (down.has(host)) { results.set(url, { ok: false, status: down.get(host) }); continue; }
         if (robots === null) {
-          const got = await fetchText(`${new URL(url).origin}/robots.txt`, { timeoutMs: 10_000 });
-          robots = got.ok && !/<html/i.test(got.raw.slice(0, 500)) ? got.raw : "";
+          const got = await robotsOf(new URL(url).origin);
+          if (got.down) { down.set(host, got.down); results.set(url, { ok: false, status: got.down }); continue; }
+          robots = got.rules;
           await sleep(perHostDelayMs);
         }
         const target = new URL(url);
@@ -373,11 +385,13 @@ async function fetchAll(urls, state, { today, skip, perHostDelayMs = 2_000, host
         first = false;
         const got = await fetchText(url);
         results.set(url, got.ok ? { ok: true, status: got.status, text: normalizeHtml(got.raw) } : got);
+        fails = typeof got.status === "string" && got.status !== "login" ? fails + 1 : 0;
+        if (fails >= 2) down.set(host, got.status);
       }
     }
   }
   await Promise.all(Array.from({ length: hosts }, worker));
-  return results;
+  return { results, down };
 }
 
 // ───────────── 실행 ─────────────
@@ -415,7 +429,7 @@ export async function main() {
     if (entry?.blockedUntil && entry.blockedUntil > day) return "blocked";
     return null;
   };
-  const results = await fetchAll(urls, state, { today, skip });
+  const { results, down } = await fetchAll(urls, state, { today, skip });
 
   const pages = new Map();
   const counts = { urls: urls.length, ok: 0, failed: 0, skipped: 0 };
@@ -453,6 +467,7 @@ export async function main() {
     counts: { ...counts, flagged: flagged.length, byKind: Object.fromEntries(ORDER.map((kind) => [kind, flagged.filter((row) => row.kinds[kind]).length])) },
     flagged,
     unreachable,
+    down: [...down.keys()].sort(),
     skipped,
   };
   state.version = 1;

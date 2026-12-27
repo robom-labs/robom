@@ -15,7 +15,7 @@ import { appendFile, readFile, writeFile, mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BLOCK_WHY, HOLD_HOSTS, UA, extractDates, fetchText, nameTokens, normalizeHtml, robotsAllows, textHash, todayKorea } from "./watch.mjs";
+import { BLOCK_WHY, HOLD_HOSTS, UA, extractDates, fetchText, nameTokens, normalizeHtml, robotsAllows, robotsOf, textHash, todayKorea } from "./watch.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MAX_PAGES = 9;
@@ -123,23 +123,30 @@ export function dateCandidates(race, pages, today) {
   return [...count].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([date]) => ({ id: `${race.id}@${date}`, name: race.name, sido: race.sido, city: race.city, date, startTime: race.start_time ?? null }));
 }
 
+const within = (job, ms, late) => {
+  let timer;
+  return Promise.race([job, new Promise((resolve) => { timer = setTimeout(resolve, ms, late); })]).finally(() => clearTimeout(timer));
+};
+
 export async function openBrowser() {
   const require = createRequire(join(ROOT, "..", "site", "package.json"));
   const browser = await require("playwright").chromium.launch();
   const context = await browser.newContext({ userAgent: UA, locale: "ko-KR" });
   await context.route("**/*", (route) => (["image", "media", "font"].includes(route.request().resourceType()) ? route.abort() : route.continue()));
+  const draw = async (url) => {
+    const page = await context.newPage();
+    try {
+      const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20_000 });
+      if (!response || (response.status() >= 400 && response.status() !== 404)) return null; // 404 는 아래 visitor 가 글을 보고 가림
+      const host = (value) => new URL(value).hostname.replace(/^www\./, "");
+      await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => {});
+      if (host(page.url()) !== host(url)) return null; // 다른 곳으로 돌려보내면 그 글은 이 대회 것이 아님
+      return (await Promise.all(page.frames().map((frame) => frame.content().catch(() => "")))).join("\n");
+    } catch { return null; } finally { page.close().catch(() => {}); }
+  };
   return {
-    async html(url) {
-      const page = await context.newPage();
-      try {
-        const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20_000 });
-        if (!response || (response.status() >= 400 && response.status() !== 404)) return null; // 404 는 아래 visitor 가 글을 보고 가림
-        const host = (value) => new URL(value).hostname.replace(/^www\./, "");
-        await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => {});
-        if (host(page.url()) !== host(url)) return null; // 다른 곳으로 돌려보내면 그 글은 이 대회 것이 아님
-        return (await Promise.all(page.frames().map((frame) => frame.content().catch(() => "")))).join("\n");
-      } catch { return null; } finally { await page.close(); }
-    },
+    // 글을 꺼내는 일에는 제 시간 한도가 없어 끝없이 매달릴 수 있다. 쪽 하나에 35초까지만.
+    html: (url) => within(draw(url).catch(() => null), 35_000, null),
     close: () => browser.close(),
   };
 }
@@ -150,19 +157,21 @@ export async function blockedHosts() {
 }
 
 /** 쪽 하나를 연다. 쓰지 않기로 한 곳 · 막힌 곳 · robots.txt 를 지키고, 같은 사이트는 한 번에 하나, 2초 간격. */
-export function visitor({ browser = null, blocked = new Set() } = {}) {
+export function visitor({ browser = null, blocked = new Set(), down = new Set() } = {}) {
   const hosts = new Map();
   return async (url, name, { plain = false } = {}) => { // plain: 목록 쪽처럼 글만 필요할 때(브라우저를 안 씀)
     const target = new URL(url);
     const host = target.hostname.replace(/^www\./, "");
     if (HOLD_HOSTS.some((hold) => host === hold || host.endsWith(`.${hold}`))) return { why: "hold" };
     if (blocked.has(host)) return { why: "blocked" };
+    if (down.has(host)) return { why: "down" }; // 방금 공식 페이지 보기(watch.mjs)에서 닿지 않은 곳은 다시 두드리지 않는다
     const site = hosts.get(host) ?? hosts.set(host, { rules: null, turn: Promise.resolve(), fails: 0 }).get(host);
     const job = site.turn.then(async () => {
       if (site.fails >= 2) return { why: "timeout" };
       if (site.rules === null) {
-        const got = await fetchText(`${target.origin}/robots.txt`, { timeoutMs: 10_000 });
-        site.rules = got.ok ? (/<html/i.test(got.raw.slice(0, 500)) ? "" : got.raw) : [401, 403].includes(got.status) ? "User-agent: *\nDisallow: /" : "";
+        const got = await robotsOf(target.origin);
+        if (got.down) { site.fails = 2; return { why: got.down }; }
+        site.rules = got.rules;
       }
       if (!robotsAllows(site.rules, target.pathname + target.search)) return { why: "robots" };
       const allows = (path) => robotsAllows(site.rules, path);
@@ -224,8 +233,8 @@ export async function newPictures(race, page, html, { head = fetch, allows = () 
   return fresh.slice(0, 3);
 }
 
-/** 대회 하나의 공식 쪽들을 열어 줄을 뽑는다. */
-export async function readPages(race, visit) {
+/** 대회 하나의 공식 쪽들을 열어 줄을 뽑는다. until 이 지나면 남은 쪽은 열지 않고 late 로 적는다. */
+export async function readPages(race, visit, { until = Infinity } = {}) {
   const list = pageOrder(race);
   const seen = new Set(list);
   const pages = [];
@@ -235,6 +244,7 @@ export async function readPages(race, visit) {
   let pictures = [];
   for (let at = 0; at < list.length && at < MAX_PAGES; at += 1) {
     const url = list[at];
+    if (Date.now() >= until) { unread.push({ url, why: "late" }); continue; }
     const got = await visit(url, race.name).catch(() => ({ why: "error" }));
     if (got.why) { unread.push({ url, why: got.why }); continue; }
     if (url === race.official_url) pictures = await newPictures(race, url, got.html, { allows: got.allows }).catch(() => []);
@@ -246,6 +256,33 @@ export async function readPages(race, visit) {
     else unread.push({ url, why: "no-lines" });
   }
   return { pages, unread, ...(pictures.length ? { pictures } : {}) };
+}
+
+/**
+ * 대회 여럿을 함께 읽는다. 같은 사이트의 대회는 한 번에 하나만 꺼내(줄 서느라 일손이 묶이지 않게) 다른 사이트부터 읽고,
+ * until 뒤로는 새로 열지 않으며, grace 가 더 지나면 매달린 쪽을 두고 그때까지 읽은 것만 돌려준다.
+ */
+export async function readAll(races, visit, { workers = 12, until = Infinity, grace = 60_000 } = {}) {
+  const out = {};
+  const queue = [...races];
+  const busy = new Set();
+  const siteOf = (race) => { try { return new URL(pageOrder(race)[0]).hostname.replace(/^www\./, ""); } catch { return race.id; } };
+  async function worker() {
+    while (queue.length && Date.now() < until) {
+      const at = queue.findIndex((race) => !busy.has(siteOf(race)));
+      if (at < 0) { await new Promise((resolve) => setTimeout(resolve, 200)); continue; }
+      const [race] = queue.splice(at, 1);
+      const site = siteOf(race);
+      busy.add(site);
+      try {
+        const got = await readPages(race, visit, { until });
+        if (got.pages.length || !got.unread.some((page) => page.why === "late")) out[race.id] = { read: todayKorea(), ...got };
+      } finally { busy.delete(site); }
+    }
+  }
+  const all = Promise.all(Array.from({ length: workers }, worker));
+  await (until === Infinity ? all : within(all, Math.max(0, until - Date.now()) + grace));
+  return { ...out };
 }
 
 function arg(name, fallback) { const at = process.argv.indexOf(name); return at > -1 ? process.argv[at + 1] : fallback; }
@@ -261,22 +298,11 @@ export async function main() {
   const order = only ?? [...near, ...watch.flagged.map((row) => row.id), ...due.map((row) => row.id)];
   const ids = [...new Set(order)].filter((id) => byId.has(id));
   const blocked = await blockedHosts();
-  const until = Date.now() + Number(arg("--minutes", "20")) * 60_000;
+  const until = Date.now() + Number(arg("--minutes", "15")) * 60_000;
   const browser = process.argv.includes("--browser") ? await openBrowser() : null;
-  const visit = visitor({ browser, blocked });
+  const visit = visitor({ browser, blocked, down: new Set((watch.down ?? []).map((host) => host.replace(/^www\./, ""))) });
 
-  const out = {};
-  const queue = [...ids];
-  async function worker() {
-    for (;;) {
-      const id = queue.shift();
-      if (!id || Date.now() > until) return;
-      const race = byId.get(id);
-      out[id] = { read: todayKorea(), ...(await readPages(race, visit)) };
-    }
-  }
-  await Promise.all(Array.from({ length: 8 }, worker));
-  await browser?.close();
+  const out = await readAll(ids.map((id) => byId.get(id)), visit, { until });
   const path = arg("--out", join(ROOT, "reports", "race-lines.json"));
   await mkdir(dirname(path), { recursive: true });
   const kept = Object.fromEntries(ids.filter((id) => out[id]).map((id) => [id, out[id]]));
@@ -290,4 +316,4 @@ export async function main() {
   if (next) await writeFile(next, `${JSON.stringify({ races: Object.keys(kept).flatMap((id) => dateCandidates(byId.get(id), kept[id].pages, doc.today)) })}\n`);
   console.log(`lines ${doc.today}: asked ${ids.length}, read ${doc.counts.read}, no lines ${none.length}, ${JSON.stringify(doc).length} chars`);
 }
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) { await main(); process.exit(0); } // 매달린 쪽이나 브라우저를 기다리지 않는다
