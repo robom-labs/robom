@@ -43,16 +43,16 @@
             "organizer",
             "course_notes"
           ],
-          "checked": "2026-12-10"
+          "checked": "2026-12-27"
         }
       ],
       "status": "확정",
       "verify": "선착순 조기 마감 가능, 정원 표기 없음. 장소는 '너른들판'과 '물빛무대 앞 광장'이 함께 적혀 있어 코스 출발점(물빛무대 앞 광장)으로 씀",
       "prev_edition": null,
       "course_notes": {
-        "10K": "주최 측 안내: 물빛무대 앞 광장 출발, 월드컵대교 다녀오는 왕복 코스",
-        "7K": "주최 측 안내: 물빛무대 앞 광장 출발, 성수하늘다리 다녀오는 왕복 코스",
-        "5K": "주최 측 안내: 물빛무대 앞 광장 출발, 당산철교 다녀오는 왕복 코스"
+        "10K": "공식 안내 반환이 월드컵대교인데 물빛무대 앞 광장에서 강변길로 다녀오면 약 11km 넘음; 절반 5.0km 에 두면 월드컵대교에서 500m 넘게 떨어지고, 코스 그림은 실제 지도가 아닌 그림이라 반환 자리를 따로 잴 수 없음",
+        "7K": "공식 7km 반환점 \"성수하늘다리\" 가 여의도~월드컵대교 강변에 없는 이름이라 반환 위치를 정할 수 없음",
+        "5K": "공식 안내 반환이 당산철교인데 물빛무대 앞 광장에서 강변길로 다녀오면 약 6km; 절반 2.5km 에 두면 당산철교에서 약 500m 떨어지고, 코스 그림은 실제 지도가 아닌 그림"
       }
     },
     {
@@ -95,15 +95,15 @@
             "registration",
             "organizer"
           ],
-          "checked": "2026-12-10"
+          "checked": "2026-12-27"
         }
       ],
       "status": "확정",
       "verify": "요강이 그림으로만 올라와 그림 글자를 읽음. 종목별 선착순 조기 마감 가능, 접수 시작일·정원 없음. 지난 대회 날짜는 공식 페이지에서 못 찾음. https 주소는 접속 안 되고 http로 열림",
       "prev_edition": null,
       "course_notes": {
-        "10K": "주최 측 코스 지도는 홈페이지 대회코스 메뉴에서 안내, 출발·도착은 신정교하부육상트랙구장",
-        "5K": "주최 측 코스 지도는 홈페이지 대회코스 메뉴에서 안내, 출발·도착은 신정교하부육상트랙구장"
+        "10K": "공식 코스도 반환(안양천합수부)이 OSM 길 4.80km(왕복 9.6km)이고, 5.0km 로 하려면 합수부 갈림목을 지나 약 200m 더 가야 하는데 거기서 한강 자전거길이 동·서 두 갈래라 길을 하나로 못 정함(그림 급수대 km 도 목동교 2.2km 로 OSM 1.75km 와 달라 출발 쪽 차이로 보임)",
+        "5K": "공식 \"목동교 300m 앞 반환\"이 OSM 길로 약 2.05km(왕복 약 4.1km)라, 절반 2.5km 에 두면 반환 표시에서 약 450m 떨어져 250m 기준 밖"
       }
     },
     {
@@ -148,7 +148,7 @@
             "fee",
             "organizer"
           ],
-          "checked": "2026-12-10"
+          "checked": "2026-12-27"
         },
         {
           "url": "https://nobulrun.com/?link=document&doc=20261015221303&asno=20261015221303_9356&csno=BQ1899&pcmb=pc",
@@ -169,7 +169,7 @@
         "풀": "주최 측 코스도 메뉴에서 안내, 출발·도착은 광평교 운동장, 탄천 주로",
         "하프": "주최 측 코스도 메뉴에서 안내, 출발·도착은 광평교 운동장, 탄천 주로",
         "10K": "주최 측 코스도 메뉴에서 안내, 출발·도착은 광평교 운동장, 탄천 주로",
-        "6K": "주최 측 코스도 메뉴에서 안내, 출발·도착은 광평교 운동장, 탄천 주로"
+        "6K": "공식 코스도에는 5km(2.5km 장지천 갈림길)·10km·하프·풀 반환점만 있고 6km 반환점 표시가 없음"
       }
     },
     {
@@ -188,7 +188,7 @@
         "5K"
       ],
       "registration": {
-        "open": null,
+        "open": "2026-12-18T00:00:00+09:00",
         "close": null
       },
       "fee": {
@@ -202,8 +202,8 @@
         "5K": 1500
       },
       "organizer": "굿피플착한사람들(주최), 컬처런(주관)",
-      "official_url": "http://www.koreaopenrace.com/dorun/",
-      "registration_url": "http://www.koreaopenrace.com/dorun/app/personal_1.php",
+      "official_url": "https://www.koreaopenrace.com/diorun/index.html",
+      "registration_url": "https://www.koreaopenrace.com/diorun/apply.php",
       "sources": [
         {
           "url": "http://www.koreaopenrace.com/dorun/",
@@ -226,12 +226,21 @@
             "distances"
           ],
           "checked": "2026-12-10"
+        },
+        {
+          "url": "https://www.koreaopenrace.com/diorun/index.html",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "registration.open"
+          ]
         }
       ],
-      "status": "예정",
-      "verify": "첫 화면은 2027년 3월 13일(토), 요강 페이지는 '2026년 3월 13일(토)'로 적혀 연도가 엇갈림. 접수는 '2026년 12월 ~ 선착순'으로 날짜 없음. 참가비는 일반 기준(마니아 할인 별도). https는 접속 안 되고 http로 열림",
+      "status": "확정",
+      "verify": "첫 화면은 2027년 3월 13일(토), 요강 페이지는 '2026년 3월 13일(토)'로 적혀 연도가 엇갈림. 접수는 '2026년 12월 ~ 선착순'으로 날짜 없음. 참가비는 일반 기준(마니아 할인 별도). https는 접속 안 되고 http로 열림 · 12/27: 공식 주소가 /dorun/에서 /diorun/으로 바뀌고 옛 주소는 404. 새 첫 화면에 2027년 3월 13일(토), 접수 2026.12.18부터 선착순(시각 미표기). 종목과 참가비는 새 화면에 확인 중으로 나와 12/10에 읽은 값 그대로 둠",
       "prev_edition": null,
-      "course_url": "http://www.koreaopenrace.com/dorun/course.php",
       "course_notes": {
         "하프": "주최 측 코스안내 페이지에서 안내, 출발·도착은 뚝섬한강공원 수변광장",
         "10K": "주최 측 코스안내 페이지에서 안내, 출발·도착은 뚝섬한강공원 수변광장",
@@ -279,7 +288,7 @@
             "registration",
             "organizer"
           ],
-          "checked": "2026-12-10"
+          "checked": "2026-12-27"
         }
       ],
       "status": "확정",
@@ -287,9 +296,9 @@
       "prev_edition": null,
       "course_url": "http://www.flowerrun.kr/info/course.asp",
       "course_notes": {
-        "하프": "주최 측 코스 설명이 아직 정리 안 됨(다른 대회 내용 섞임), 출발·도착은 안양천 영롱이 억새구장 안내",
-        "10K": "주최 측 코스 설명이 아직 정리 안 됨(다른 대회 내용 섞임), 출발·도착은 안양천 영롱이 억새구장 안내",
-        "5K": "주최 측 코스 설명이 아직 정리 안 됨(다른 대회 내용 섞임), 출발·도착은 안양천 영롱이 억새구장 안내"
+        "하프": "2027 코스 미확정, 전년도 공식 그림(합수부 1차·철산교 2차 반환)의 합수부 구간과 신정교 건너는 자리를 OSM 길로 하나로 못 정함",
+        "10K": "2027 코스 미확정, 전년도 공식 그림(합수부 반환)의 동쪽 둔치 길이 올림픽대로 나들목 부근에서 OSM으로 이어지지 않아 반환점까지 선을 못 만듦",
+        "5K": "2027 코스 미확정; 전년도 공식 5K 그림 \"희망교 반환\"이 억새구장에서 동쪽 둔치 길 2.77~2.85km(왕복 약 5.6km)라, 절반 2.5km 에 두면 희망교에서 약 270~350m 앞이라 250m 기준 밖"
       }
     },
     {
@@ -320,7 +329,7 @@
             "venue",
             "organizer"
           ],
-          "checked": "2026-12-10"
+          "checked": "2026-12-27"
         }
       ],
       "status": "예정",
@@ -749,22 +758,30 @@
       "id": "gyeongcheong-marathon",
       "name": "경청마라톤",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-06-19",
+      "start_time": "09:00",
       "sido": "서울",
       "city": "영등포구",
-      "venue": null,
+      "venue": "신정교 하부 영롱이 억새구장",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
       "registration": {
         "open": null,
-        "close": null
+        "close": "2027-06-13T23:59:00+09:00"
       },
-      "fee": null,
+      "fee": {
+        "하프": 50000,
+        "10K": 50000,
+        "5K": 50000
+      },
       "capacity": null,
-      "organizer": "(사)대한생활체육연맹(주관)",
+      "organizer": "주최·주관 (사)행복한동행",
       "official_url": "http://storyrun.kr/",
-      "registration_url": null,
+      "registration_url": "http://storyrun.kr/join/register.asp",
       "sources": [
         {
           "url": "http://storyrun.kr/",
@@ -773,11 +790,20 @@
             "city",
             "organizer"
           ],
-          "checked": "2026-12-10"
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "http://storyrun.kr/info/",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "venue",
+            "organizer"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트는 2026 대회(2026-10-17, 신정교 하부 영롱이 억새구장, 하프·10K·5K)만 안내. 2027 일정 미발표",
+      "status": "확정",
+      "verify": "제2회 요강이 올라옴(12/27). 접수 시작일은 안 적힘",
       "prev_edition": {
         "date": "2026-10-17",
         "url": "http://storyrun.kr/"

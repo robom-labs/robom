@@ -182,7 +182,7 @@
       "sources": [
         {
           "url": "https://bskrun.co.kr/outline.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "name",
             "date",
@@ -204,7 +204,7 @@
         }
       ],
       "status": "예정",
-      "verify": "대회 일시 줄에 '(예정)' 표기. 건강달리기는 3.5km. 접수 시작일 미표기(선착순 1만 명 차면 조기 마감). 옛 복사골마라톤. 2026-12-10 다시 봄(변동 없음)",
+      "verify": "대회 일시 줄에 '(예정)' 표기. 건강달리기는 3.5km. 접수 시작일 미표기(선착순 1만 명 차면 조기 마감). 옛 복사골마라톤. 2026-12-10 다시 봄(변동 없음) · 12/27 다시 봄: 집결지 부천시청, 대회장소 부천중앙공원 ~ 심곡천 일원, 날짜는 아직 (예정)",
       "course_url": "https://bskrun.co.kr/course.php",
       "course_notes": {
         "10K": "주최 측 코스 지도(그림)로 안내, 부천중앙공원~심곡천 일원",
@@ -534,7 +534,7 @@
       "sources": [
         {
           "url": "https://kihogprun.co.kr/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "name",
             "date",
@@ -568,28 +568,32 @@
       "verify": "접수 기간 미표기(선착순 3,000명 결제순 마감, 환불 마감 2027-01-15 15:00). 주최 로고가 그림이라 미확인(하단에 기호일보, 주관 운영 로드스포츠). 2026-12-10 요강에서 참가비 확인",
       "course_url": "https://kihogprun.co.kr/info/course",
       "course_notes": {
-        "32K": "행사장 출발, 마도산업단지·가축분뇨처리장·농축산 삼거리에서 세 번 반환 뒤 행사장 도착(주최 측 코스 안내)",
-        "하프": "행사장 출발, 마도교 삼거리 반환 뒤 행사장 도착(주최 측 코스 안내)",
-        "10K": "행사장 출발, 영종로 삼거리 반환 뒤 행사장 도착(주최 측 코스 안내)"
+        "32K": "2027 공식 코스도의 출발지(에코팜 테마파크)와 반환점(영종로·마도교·농축산·가축분뇨처리장·마도산업단지 삼거리)이 OSM 에 없고, 그림에 기준이 될 지명이 없어 반환 위치와 길을 하나로 정할 수 없음",
+        "하프": "2027 공식 코스도의 출발지(에코팜 테마파크)와 반환점(영종로·마도교·농축산·가축분뇨처리장·마도산업단지 삼거리)이 OSM 에 없고, 그림에 기준이 될 지명이 없어 반환 위치와 길을 하나로 정할 수 없음",
+        "10K": "2027 공식 코스도의 출발지(에코팜 테마파크)와 반환점(영종로·마도교·농축산·가축분뇨처리장·마도산업단지 삼거리)이 OSM 에 없고, 그림에 기준이 될 지명이 없어 반환 위치와 길을 하나로 정할 수 없음"
       }
     },
     {
       "id": "korea-50k-dongducheon",
       "name": "KOREA 50K 동두천",
       "year": 2027,
-      "date": null,
+      "date": "2027-04-24",
       "start_time": null,
       "sido": "경기",
       "city": "동두천시",
-      "venue": null,
+      "venue": "동두천 보산역 한미우호의광장",
       "type": "트레일",
-      "distances": null,
+      "distances": [
+        "트레일50K",
+        "트레일20K",
+        "트레일10K"
+      ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2026-12-17T16:00:00+09:00",
+        "close": "2026-12-20T23:59:00+09:00"
       },
       "fee": null,
-      "capacity": null,
+      "capacity": 3000,
       "organizer": "JSCENO ltd.",
       "official_url": "https://www.korea50k.com/",
       "registration_url": null,
@@ -608,13 +612,29 @@
           "fields": [
             "prev_edition"
           ]
+        },
+        {
+          "url": "https://www.korea50k.com/ddcnotice/?bmode=view&idx=177002377&t=board",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "capacity",
+            "registration"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "2027 동두천(DDC) 메뉴가 생겼지만 안내 페이지는 '준비중' 그림뿐(2026-12-10). 2027 날짜·종목 미발표. 2026 대회는 4/25(토, 공식 공지)",
+      "status": "확정",
+      "verify": "12/27: 추첨 접수가 12/20에 끝남(대기자 결제 12/28부터). 정원은 DDC50 1,300·DDC20 1,100·DDC20 U23 100·DDC10 500",
       "prev_edition": {
         "date": "2026-04-25",
         "url": "https://www.korea50k.com/ddcnotice/?bmode=view&idx=170987199&t=board"
+      },
+      "course_notes": {
+        "트레일50K": "주최 측 트레일50K 코스 지도 발표 전, 출발·도착은 동두천 보산역 한미우호의광장",
+        "트레일20K": "주최 측 트레일20K 코스 지도 발표 전, 출발·도착은 동두천 보산역 한미우호의광장",
+        "트레일10K": "주최 측 트레일10K 코스 지도 발표 전, 출발·도착은 동두천 보산역 한미우호의광장"
       }
     },
     {
@@ -814,38 +834,60 @@
       "id": "incheon-31-day-short-marathon",
       "name": "3.1절 기념 인천마라톤대회 (단축마라톤)",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-03-01",
+      "start_time": "08:00",
       "sido": "인천",
       "city": "연수구",
-      "venue": null,
+      "venue": "국립인천대학교 송도캠퍼스 정문",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
       "registration": {
         "open": null,
         "close": null
       },
-      "fee": null,
+      "fee": {
+        "하프": 55000,
+        "10K": 55000,
+        "5K": 50000
+      },
       "capacity": null,
-      "organizer": null,
+      "organizer": "주최 기호일보, 주관 로드스포츠",
       "official_url": "http://31day.co.kr/",
-      "registration_url": "https://31day.co.kr/apply/apply.php",
+      "registration_url": "https://31day.co.kr/apply/index",
       "sources": [
         {
           "url": "http://31day.co.kr/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "name",
             "prev_edition",
             "registration_url"
           ]
+        },
+        {
+          "url": "https://31day.co.kr/info/rally",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "venue",
+            "fee"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트가 아직 2026년(3/1) 안내. 글자 깨져 주최·장소 못 읽음(집계 사이트상 기호일보, 인천대 정문). 작년 접수가 12월 말 시작이라 곧 재확인 필요. 2026-12-10 다시 봄: 다음 대회 일정 그대로 미발표. 접수 링크는 공식 사이트의 참가신청 페이지(지금은 지난 대회 기준)",
+      "status": "확정",
+      "verify": "2027 요강이 올라옴(12/27). 접수기간은 추후 공지. 10km 커플런(2인 110,000원), 5km 가족런(2~5인)도 있음",
       "prev_edition": {
         "date": "2026-03-01",
         "url": "http://31day.co.kr/"
+      },
+      "course_notes": {
+        "하프": "주최 측 2027 하프 코스 지도 발표 전, 출발·도착은 국립인천대학교 정문",
+        "10K": "주최 측 2027 10K 코스 지도 발표 전, 출발·도착은 국립인천대학교 정문",
+        "5K": "주최 측 2027 5K 코스 지도 발표 전, 출발·도착은 국립인천대학교 정문"
       }
     },
     {
@@ -1157,26 +1199,34 @@
       "id": "songdo-lee-bong-ju-marathon",
       "name": "송도 이봉주 마라톤",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-04-18",
+      "start_time": "08:00",
       "sido": "인천",
       "city": "연수구",
-      "venue": null,
+      "venue": "인천대학교 송도캠퍼스",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2026-12-22T00:00:00+09:00",
+        "close": "2027-03-05T23:59:00+09:00"
       },
-      "fee": null,
-      "capacity": null,
-      "organizer": "인천광역시육상연맹, 이상커뮤니케이션즈",
+      "fee": {
+        "하프": 50000,
+        "10K": 50000,
+        "5K": 45000
+      },
+      "capacity": 15000,
+      "organizer": "주최 인천육상연맹, 주관 이상커뮤니케이션즈",
       "official_url": "http://runsongdo.co.kr/",
-      "registration_url": "http://runsongdo.co.kr/entryperson.php",
+      "registration_url": "https://runsongdo.co.kr/register",
       "sources": [
         {
           "url": "http://runsongdo.co.kr/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "name",
             "organizer",
@@ -1185,11 +1235,16 @@
           ]
         }
       ],
-      "status": "미정",
-      "verify": "2026년 첫 대회(6/28, 인천대 송도캠퍼스, 10K·5K)만 게시. 2027 개최 여부 미확인. 2026-12-10 다시 봄: 다음 대회 일정 그대로 미발표. 접수 링크는 공식 사이트의 참가신청 페이지(지금은 지난 대회 기준)",
+      "status": "확정",
+      "verify": "2027 대회가 올라옴(12/27). 접수 12/22~3/5(시각 미표기)",
       "prev_edition": {
         "date": "2026-06-28",
         "url": "http://runsongdo.co.kr/"
+      },
+      "course_notes": {
+        "하프": "주최 측 2027 하프 코스 지도 발표 전, 출발·도착은 인천대학교",
+        "10K": "주최 측 2027 10K 코스 지도 발표 전, 출발·도착은 인천대학교",
+        "5K": "주최 측 2027 5K 코스 지도 발표 전, 출발·도착은 인천대학교"
       }
     },
     {
@@ -1336,7 +1391,7 @@
       "sources": [
         {
           "url": "https://samsamis.com/47",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "name",
             "distances"

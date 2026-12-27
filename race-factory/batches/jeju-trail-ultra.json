@@ -6,17 +6,23 @@
       "name": "2027 제주MBC 국제평화마라톤",
       "year": 2027,
       "date": "2027-03-28",
-      "start_time": null,
+      "start_time": "09:00",
       "sido": "제주",
       "city": "제주시",
       "venue": "한림종합운동장",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "하프",
+        "10K"
+      ],
       "registration": {
-        "open": null,
+        "open": "2027-01-11T14:00:00+09:00",
         "close": null
       },
-      "fee": null,
+      "fee": {
+        "하프": 45000,
+        "10K": 40000
+      },
       "capacity": null,
       "organizer": "주최 한국실업육상연맹·제주MBC, 주관 제주특별자치도육상연맹",
       "official_url": "http://marathon.jejumbc.com/index.php",
@@ -24,7 +30,7 @@
       "sources": [
         {
           "url": "http://marathon.jejumbc.com/index.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "venue",
@@ -34,17 +40,21 @@
         },
         {
           "url": "http://marathon.jejumbc.com/01_info/info_01.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "organizer"
           ]
         }
       ],
       "status": "확정",
-      "verify": "2027 요강 '준비 중'(12/10 재확인) - 종목·출발 시각·접수 기간·참가비·정원 미공개. 개인신청 버튼은 '신청 기간이 아닙니다'만 떠서 접수 주소 없음. 지난 대회(2026-02-22)는 하프·10K",
+      "verify": "접수 2027.1.11(월) 14:00부터 정원까지(마감일 미표기). 지난 대회(2026-02-22)는 하프·10K",
       "prev_edition": {
         "date": "2026-02-22",
         "url": "http://marathon.jejumbc.com/index.php"
+      },
+      "course_notes": {
+        "하프": "주최 측 2027 코스 지도 발표 전, 출발·도착은 한림종합운동장",
+        "10K": "주최 측 2027 코스 지도 발표 전, 출발·도착은 한림종합운동장"
       }
     },
     {
@@ -174,19 +184,23 @@
       "id": "korea-50k-dongducheon",
       "name": "KOREA 50K 동두천(DDC)",
       "year": 2027,
-      "date": null,
+      "date": "2027-04-24",
       "start_time": null,
       "sido": "경기",
       "city": "동두천시",
-      "venue": null,
+      "venue": "동두천 보산역 한미우호의광장",
       "type": "트레일",
-      "distances": null,
+      "distances": [
+        "트레일50K",
+        "트레일20K",
+        "트레일10K"
+      ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2026-12-17T16:00:00+09:00",
+        "close": "2026-12-20T23:59:00+09:00"
       },
       "fee": null,
-      "capacity": null,
+      "capacity": 3000,
       "organizer": "JSCENO",
       "official_url": "https://www.korea50k.com/",
       "registration_url": null,
@@ -204,13 +218,29 @@
           "fields": [
             "prev_edition"
           ]
+        },
+        {
+          "url": "https://www.korea50k.com/ddcnotice/?bmode=view&idx=177002377&t=board",
+          "checked": "2026-12-27",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "capacity",
+            "registration"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "사이트 메뉴가 '2027 동두천(DDC)'로 바뀌었으나 본문이 그림뿐이라 2027 날짜·종목을 글로 확인 못 함(12/10). 종목명 DDC50·DDC20·DDC10. 2026 대회일은 공지 글에 2026-04-25(토)",
+      "status": "확정",
+      "verify": "12/27: 추첨 접수가 12/20에 끝남(대기자 결제 12/28부터). 정원은 DDC50 1,300·DDC20 1,100·DDC20 U23 100·DDC10 500",
       "prev_edition": {
         "date": "2026-04-25",
         "url": "https://www.korea50k.com/ddcnotice/?bmode=view&idx=170859930&t=board"
+      },
+      "course_notes": {
+        "트레일50K": "주최 측 트레일50K 코스 지도 발표 전, 출발·도착은 동두천 보산역 한미우호의광장",
+        "트레일20K": "주최 측 트레일20K 코스 지도 발표 전, 출발·도착은 동두천 보산역 한미우호의광장",
+        "트레일10K": "주최 측 트레일10K 코스 지도 발표 전, 출발·도착은 동두천 보산역 한미우호의광장"
       }
     },
     {
@@ -241,7 +271,7 @@
       "sources": [
         {
           "url": "https://dtrail.co.kr/daedeok",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -305,7 +335,7 @@
         },
         {
           "url": "https://dtrail.co.kr/course",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -357,7 +387,7 @@
       "sources": [
         {
           "url": "https://gultra100k.kr/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -430,7 +460,7 @@
         },
         {
           "url": "https://rocknrun.kr/JTR",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "organizer",
             "registration"
@@ -481,7 +511,7 @@
       "sources": [
         {
           "url": "https://geoje100.creatorlink.net/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date"
           ]
@@ -584,7 +614,7 @@
       "sources": [
         {
           "url": "https://www.jejutrail.com/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "distances"
@@ -592,7 +622,7 @@
         },
         {
           "url": "https://www.jejutrail.com/43",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "start_time",
             "venue"
@@ -614,7 +644,7 @@
         }
       ],
       "status": "예정",
-      "verify": "첫 화면은 '2027. 4. 8 – 11', 대회소개는 '2027. 4. OO (금) 06:30'로 날짜 미확정. 접수 '예정', 참가비 '???'. 주최는 사이트 운영사(트레일월드)만 확인. city는 100K 출발지(성읍) 기준, 36K 출발지 하도는 제주시",
+      "verify": "첫 화면은 '2027. 4. 8 – 11', 대회소개는 '2027. 4. OO (금) 06:30'로 날짜 미확정. 접수 '예정', 참가비 '???'. 주최는 사이트 운영사(트레일월드)만 확인. city는 100K 출발지(성읍) 기준, 36K 출발지 하도는 제주시 · 12/27 첫 화면에 접수 마감(마감한 날은 안 적힘)",
       "prev_edition": {
         "date": "2026-04-10",
         "url": "https://www.jejutrail.com/gallery-2026"
@@ -725,7 +755,7 @@
       "sources": [
         {
           "url": "https://daegwallyeongrun.com/ko/races/go-winter",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
             "date",
             "start_time",
@@ -789,18 +819,24 @@
       "id": "seongnam-trail-race",
       "name": "성남 트레일 레이스 (SNTR)",
       "year": 2027,
-      "date": null,
+      "date": "2027-04-17",
       "start_time": null,
       "sido": "경기",
       "city": "성남시",
       "venue": null,
       "type": "트레일",
-      "distances": null,
+      "distances": [
+        "트레일65K",
+        "트레일21K"
+      ],
       "registration": {
-        "open": null,
+        "open": "2027-01-01T12:00:00+09:00",
         "close": null
       },
-      "fee": null,
+      "fee": {
+        "트레일65K": 180000,
+        "트레일21K": 80000
+      },
       "capacity": null,
       "organizer": "대한트레일러닝협회(KTRA)",
       "official_url": "https://ktra.kr/83",
@@ -808,9 +844,13 @@
       "sources": [
         {
           "url": "https://ktra.kr/83",
-          "checked": "2026-12-10",
+          "checked": "2026-12-27",
           "fields": [
-            "official_url"
+            "official_url",
+            "date",
+            "distances",
+            "fee",
+            "registration.open"
           ]
         },
         {
@@ -822,11 +862,15 @@
           ]
         }
       ],
-      "status": "미정",
-      "verify": "사이트 메뉴에 '2027 SNTR'만 있고 내용 없음. 2026은 9/12~13 동서울대학교, 100K·65K·40K·25K·16K",
+      "status": "확정",
+      "verify": "12/27: 시즌 1 안내",
       "prev_edition": {
         "date": "2026-09-12",
         "url": "https://ktra.kr/46"
+      },
+      "course_notes": {
+        "트레일65K": "주최 측 65K 코스 지도와 출발 장소 발표 전, 성남에서 열린다고만 안내",
+        "트레일21K": "주최 측 21K 코스 지도와 출발 장소 발표 전, 성남에서 열린다고만 안내"
       }
     },
     {
