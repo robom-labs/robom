@@ -40,6 +40,8 @@ robom.kr 대회 목록(`site/data/races.json`)의 **원재료**를 만드는 곳
 | `factory/research-rules.md` | 자료를 모을 때 지키는 규칙과 칸 설명이에요(영어). |
 | `factory/watch.mjs` | 공식 페이지 지킴이(위 표). 상태·보고서는 `race-watch-state` 가지의 `reports/watch*.json`. |
 | `factory/lines.mjs` | 오늘 볼 대회의 공식 쪽에서 날짜·접수·참가비 줄만 짧게 뽑음(쪽 전체의 글, 연락처, 계좌는 안 남김). 클라우드 정리는 홈페이지를 열 수 없어 이 줄(`race-watch-state` 가지의 `reports/race-lines.json`)을 읽는다. |
+| `factory/find-new.mjs` | 새 대회 찾기(주 1회, 12월과 1월은 주 2회). 대회 목록 쪽 넷에서 이름과 날짜만 읽고, 우리에게 없는 것만 공식 쪽을 열어 확인함. 결과는 `race-watch-state` 가지의 `reports/new-races.json`: `confirmed`(공식 쪽에서 확인됨) · `person`(사람이 볼 것) · `dates`(날짜가 없던 대회의 날짜). |
+| `factory/same.mjs` | 이름이 달라도 같은 대회인지 가림(날짜 · 고장 · 주최 · 주소). 같은 대회가 두 번 들어가면 `site/tests/race-find-new.test.mjs`가 막음. 정말 다른 두 대회면 대회 칸에 `different_from`을 적음. |
 | `detail/apply_weather.py` | 지킴이가 미리 받아 둔 새 날짜 후보의 지난 날씨(`reports/weather-candidates.json`)를 사이트 자료에 옮김. |
 | `factory/courses.mjs` | 대회 칸의 `gpx_url`(주최 측 .gpx)을 코스 선으로 바꿔 `courses/gpx-lines.json`에 둬요. 사이트로는 `node site/scripts/import-race-courses.mjs --factory`. |
 | `ROUTINE.md` | 클라우드 AI가 정기적으로 읽고 따르는 정리 순서예요(영어). |

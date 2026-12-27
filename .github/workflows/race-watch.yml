@@ -1,7 +1,7 @@
 # 대회 공식 페이지 지킴이(AI 없음): 매일 공식 페이지를 규칙(해시·정규식)으로만 보고, 확인할 것을 이슈 하나("대회 공식 페이지 변화")에 모은다.
 # - 대회 자료(race-factory/**, site/data/**)는 절대 고치지 않는다. 고치는 일은 공식 페이지를 직접 읽는 정리(race-factory/ROUTINE.md) 몫이다.
 # - 지난 상태(watch-state.json)와 보고서(watch.json)는 race-watch-state 가지에 둔다(main 은 PR 로만 바뀌므로).
-# - 정리(클라우드 예약)는 대회 홈페이지를 열 수 없다. 그래서 오늘 볼 대회의 짧은 줄(race-lines.json)과 새 날짜 후보의 지난 날씨(weather-candidates.json)도 같은 가지에 둔다. 그 가지에는 이 네 파일뿐이다.
+# - 정리(클라우드 예약)는 대회 홈페이지를 열 수 없다. 그래서 오늘 볼 대회의 짧은 줄(race-lines.json)과 새 날짜 후보의 지난 날씨(weather-candidates.json)도 같은 가지에 둔다. 그 가지에는 새 대회 후보(new-races.json)까지 다섯 파일뿐이다.
 # - 정리가 대회를 다시 확인하면(sources.checked 가 새 날짜) 다음 날 점검에서 그 대회는 목록에서 빠진다.
 name: Race watch
 
@@ -22,7 +22,7 @@ jobs:
   watch:
     if: github.repository == 'robom-labs/robom'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     permissions:
       contents: write # race-watch-state 가지에만 쓴다(main 은 보호 규칙으로 막혀 있다)
       issues: write
@@ -39,6 +39,7 @@ jobs:
         run: |
           mkdir -p race-factory/reports
           if git fetch --quiet --depth=1 origin "refs/heads/${STATE_BRANCH}:refs/remotes/origin/${STATE_BRANCH}"; then
+            git show "origin/${STATE_BRANCH}:race-factory/reports/new-races.json" > race-factory/reports/new-races.json || rm -f race-factory/reports/new-races.json
             git show "origin/${STATE_BRANCH}:race-factory/reports/watch-state.json" > race-factory/reports/watch-state.json || rm -f race-factory/reports/watch-state.json
             echo "has_state=1" >> "$GITHUB_ENV"
           else
@@ -47,7 +48,7 @@ jobs:
           fi
       - name: 공식 페이지 보기(천천히 · robots.txt 지킴 · 막힌 곳 안 두드림)
         run: node race-factory/factory/watch.mjs --state race-factory/reports/watch-state.json --out race-factory/reports/watch.json --issue "${RUNNER_TEMP}/issue.md"
-      # 아래 넷은 못 해도 지킴이는 끝까지 간다(정리가 race-lines.json 의 날짜를 보고 묵었으면 이슈에 적는다).
+      # 아래 다섯은 못 해도 지킴이는 끝까지 간다(정리가 race-lines.json 의 날짜를 보고 묵었으면 이슈에 적는다).
       - name: 브라우저 준비(스크립트로 그리는 홈페이지용)
         id: browser
         continue-on-error: true
@@ -63,6 +64,13 @@ jobs:
           with_browser=""
           if [ "${{ steps.browser.outcome }}" = "success" ]; then with_browser="--browser"; fi
           node race-factory/factory/lines.mjs --due "${RUNNER_TEMP}/due.json" --watch race-factory/reports/watch.json --out race-factory/reports/race-lines.json --candidates "${RUNNER_TEMP}/candidates.json" --minutes 22 ${with_browser}
+      - name: 새 대회 찾기(주 1회 · 12월과 1월은 주 2회)
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          with_browser=""
+          if [ "${{ steps.browser.outcome }}" = "success" ]; then with_browser="--browser"; fi
+          node race-factory/factory/find-new.mjs --if-due --out race-factory/reports/new-races.json --candidates "${RUNNER_TEMP}/candidates.json" --issue "${RUNNER_TEMP}/issue.md" ${with_browser}
       - name: 새 날짜 후보의 지난 5년 날씨 받기
         continue-on-error: true
         timeout-minutes: 10
@@ -77,7 +85,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          reports=$(for name in race-lines.json watch-state.json watch.json weather-candidates.json; do
+          reports=$(for name in new-races.json race-lines.json watch-state.json watch.json weather-candidates.json; do
             if [ -s "race-factory/reports/${name}" ]; then printf '100644 blob %s\t%s\n' "$(git hash-object -w "race-factory/reports/${name}")" "${name}"; fi
           done | git mktree)
           factory=$(printf '040000 tree %s\treports\n' "$reports" | git mktree)

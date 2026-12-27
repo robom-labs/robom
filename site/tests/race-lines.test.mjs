@@ -57,7 +57,7 @@ test("새 날짜 후보: 앞날이고 우리 날짜와 다른 것만(날씨를 �
 
 test("워크플로: 줄 뽑기가 실패해도 지킴이는 끝까지 가고, 날씨 열쇠는 그 단계에만", async () => {
   const watch = await readFile(new URL("../../.github/workflows/race-watch.yml", import.meta.url), "utf8");
-  assert.equal(watch.match(/continue-on-error: true/g)?.length, 3);
+  assert.equal(watch.match(/continue-on-error: true/g)?.length, 4); // 브라우저 준비 · 줄 뽑기 · 새 대회 찾기 · 날씨
   assert.equal(watch.match(/secrets\.DATA_GO_KR_SERVICE_KEY/g)?.length, 1);
-  assert.match(watch, /race-lines\.json watch-state\.json watch\.json weather-candidates\.json/);
+  assert.match(watch, /new-races\.json race-lines\.json watch-state\.json watch\.json weather-candidates\.json/);
 });

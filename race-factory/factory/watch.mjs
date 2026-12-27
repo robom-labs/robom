@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 export const UA = "Mozilla/5.0 (compatible; robom-race-watch/1.0; +https://robom.kr/help/)";
 export const UA_TOKEN = "robom-race-watch";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-export const HOLD_HOSTS = ["mara1080.com"]; // 피리님이 정할 때까지 보류(사이트 시험이 지킨다)
+export const HOLD_HOSTS = ["mara1080.com", "tjrace.net"]; // mara1080: 정할 때까지 보류(사이트 시험이 지킨다) · tjrace: 해킹된 것으로 보여 열지 않는다
 export const BLOCK_WHY = /403|429|로그인|login|captcha|캡차|로봇|robot|SSO/i;
 const MAX_BYTES = 2_000_000;
 const DAY = 86_400_000;

@@ -40,6 +40,7 @@ Work in the repo root. Read these first, in order:
 git fetch origin race-watch-state
 git show origin/race-watch-state:race-factory/reports/watch.json > /tmp/watch.json   # may not exist on day 1
 git show origin/race-watch-state:race-factory/reports/race-lines.json > /tmp/lines.json
+git show origin/race-watch-state:race-factory/reports/new-races.json > /tmp/new.json   # may not exist
 git show origin/race-watch-state:race-factory/reports/weather-candidates.json > /tmp/weather.json   # may not exist
 python3 -I race-factory/factory/due.py --json > /tmp/due.json   # today's list, most urgent first
 ```
@@ -94,6 +95,25 @@ Optional course fields (only from official pages): `course_url`, `gpx_url`
 (`{"하프": "https://…/x.gpx"}` or `{"트레일20K": {"url": "…gpx", "km": 18.5}}` — direct `.gpx` links only),
 `venue_lat`/`venue_lng` (the venue's coordinates; only if you can locate the exact official venue),
 `course_notes` (`{"트레일12K": "주최 측 12K GPX 미공개"}`, plain Korean, 10+ characters, for distances without a line).
+
+### 2-1. New races and new dates (`new.json`)
+
+The watcher reads four race calendars once or twice a week, removes the races we already have (`factory/same.mjs`),
+and opens the official page of the rest.
+
+- `dates` with `"sure": true`: a race we hold without a date, and its official page now shows one. Treat its `pages` like the
+  lines in step 2 and fill the date. `"sure": false` is only a calendar's word, or our `verify` already says why the date is empty (`"why": "noted"`): change nothing.
+- `confirmed`: the name and the date stand together on the official page. Add it as a new record in
+  `race-factory/batches/auto-new.json` (create the file as `{"races": []}`; copy the shape of a record from another batch).
+  - First search `races-2027.json` for the same date and city, and for each main word of the name. If it could be a race we have, do not add it.
+  - `name`, `date`, `sido`, `city` and `official_url` must be right; every other field only if `pages` states it for this edition, else `null`.
+    Never copy a value that only a calendar has (`venue`, `organizer` in `new.json` come from calendars).
+  - The `sources` entry is the official page, with `checked` = `read`. Never a calendar.
+  - `id`: short English words, never used before, e.g. `seocheon-marathon`. Skip races with no place (virtual, nationwide).
+  - Weather: `python3 -I race-factory/detail/apply_weather.py /tmp/weather.json <key>=<id>` after the build in step 4.
+- `person`: do not add. They are already listed in the watch issue.
+- If the test "우리 자료에 같은 대회가 두 번 들어 있지 않다" fails, you added a race we already had. Remove yours. Only if the official
+  pages show two separate races, write `"different_from": ["<other id>"]` in the new record.
 
 ### 3. Roll over races that ended (`ended`)
 

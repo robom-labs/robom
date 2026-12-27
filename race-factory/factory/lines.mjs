@@ -123,7 +123,7 @@ export function dateCandidates(race, pages, today) {
   return [...count].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([date]) => ({ id: `${race.id}@${date}`, name: race.name, sido: race.sido, city: race.city, date, startTime: race.start_time ?? null }));
 }
 
-async function openBrowser() {
+export async function openBrowser() {
   const require = createRequire(join(ROOT, "..", "site", "package.json"));
   const browser = await require("playwright").chromium.launch();
   const context = await browser.newContext({ userAgent: UA, locale: "ko-KR" });
@@ -144,24 +144,15 @@ async function openBrowser() {
   };
 }
 
-function arg(name, fallback) { const at = process.argv.indexOf(name); return at > -1 ? process.argv[at + 1] : fallback; }
-const readJson = async (path, fallback) => { try { return JSON.parse(await readFile(path, "utf8")); } catch { return fallback; } };
+/** 자동으로 두드리지 않는 곳(reports/blocked.json 의 봇 막음 · 캡차 · robots). */
+export async function blockedHosts() {
+  return new Set((await readJson(join(ROOT, "reports", "blocked.json"), [])).filter((item) => BLOCK_WHY.test(item.why ?? "")).map((item) => String(item.host).replace(/^https?:\/\//, "").split("/")[0].replace(/^www\./, "")));
+}
 
-export async function main() {
-  const races = JSON.parse(await readFile(join(ROOT, "races-2027.json"), "utf8"));
-  const byId = new Map(races.map((race) => [race.id, race]));
-  const due = await readJson(arg("--due", ""), []);
-  const watch = await readJson(arg("--watch", ""), { flagged: [] });
-  const only = arg("--ids", null)?.split(",");
-  const near = due.filter((row) => row.every_days <= 3).map((row) => row.id);
-  const order = only ?? [...near, ...watch.flagged.map((row) => row.id), ...due.map((row) => row.id)];
-  const ids = [...new Set(order)].filter((id) => byId.has(id));
-  const blocked = new Set((await readJson(join(ROOT, "reports", "blocked.json"), [])).filter((item) => BLOCK_WHY.test(item.why ?? "")).map((item) => String(item.host).replace(/^https?:\/\//, "").split("/")[0].replace(/^www\./, "")));
-  const until = Date.now() + Number(arg("--minutes", "20")) * 60_000;
-  const browser = process.argv.includes("--browser") ? await openBrowser() : null;
-  const hosts = new Map(); // host → { rules, turn }: 같은 사이트는 한 번에 하나, 2초 간격
-
-  const visit = async (url, name) => {
+/** 쪽 하나를 연다. 쓰지 않기로 한 곳 · 막힌 곳 · robots.txt 를 지키고, 같은 사이트는 한 번에 하나, 2초 간격. */
+export function visitor({ browser = null, blocked = new Set() } = {}) {
+  const hosts = new Map();
+  return async (url, name, { plain = false } = {}) => { // plain: 목록 쪽처럼 글만 필요할 때(브라우저를 안 씀)
     const target = new URL(url);
     const host = target.hostname.replace(/^www\./, "");
     if (HOLD_HOSTS.some((hold) => host === hold || host.endsWith(`.${hold}`))) return { why: "hold" };
@@ -181,7 +172,7 @@ export async function main() {
       let text = normalizeHtml(withHiddenText(html), { keepTimes: true });
       let lines = pickLines(text, name);
       let drawn = false;
-      if (browser && (text.length < 400 || !lines.some((line) => line.kind === "date" || line.kind === "entry"))) {
+      if (browser && !plain && (text.length < 400 || !lines.some((line) => line.kind === "date" || line.kind === "entry"))) {
         const again = await browser.html(url);
         if (again) {
           const richer = normalizeHtml(withHiddenText(again), { keepTimes: true });
@@ -193,6 +184,46 @@ export async function main() {
     site.turn = job.catch(() => {});
     return job;
   };
+}
+
+/** 대회 하나의 공식 쪽들을 열어 줄을 뽑는다. */
+export async function readPages(race, visit) {
+  const list = pageOrder(race);
+  const seen = new Set(list);
+  const pages = [];
+  const unread = [];
+  let extra = 0;
+  const texts = new Set();
+  for (let at = 0; at < list.length && at < MAX_PAGES; at += 1) {
+    const url = list[at];
+    const got = await visit(url, race.name).catch(() => ({ why: "error" }));
+    if (got.why) { unread.push({ url, why: got.why }); continue; }
+    if (at < 2 || url === race.official_url) for (const link of detailLinks(got.html, url)) if (extra < 3 && !seen.has(link)) { seen.add(link); list.push(link); extra += 1; }
+    const hash = textHash(got.text);
+    if (texts.has(hash)) continue;
+    texts.add(hash);
+    if (got.lines.length) pages.push({ url, edition: editionCues(got.text), ...(got.drawn ? { drawn: true } : {}), lines: got.lines.map((line) => `${line.kind}: ${line.text}`) });
+    else unread.push({ url, why: "no-lines" });
+  }
+  return { pages, unread };
+}
+
+function arg(name, fallback) { const at = process.argv.indexOf(name); return at > -1 ? process.argv[at + 1] : fallback; }
+const readJson = async (path, fallback) => { try { return JSON.parse(await readFile(path, "utf8")); } catch { return fallback; } };
+
+export async function main() {
+  const races = JSON.parse(await readFile(join(ROOT, "races-2027.json"), "utf8"));
+  const byId = new Map(races.map((race) => [race.id, race]));
+  const due = await readJson(arg("--due", ""), []);
+  const watch = await readJson(arg("--watch", ""), { flagged: [] });
+  const only = arg("--ids", null)?.split(",");
+  const near = due.filter((row) => row.every_days <= 3).map((row) => row.id);
+  const order = only ?? [...near, ...watch.flagged.map((row) => row.id), ...due.map((row) => row.id)];
+  const ids = [...new Set(order)].filter((id) => byId.has(id));
+  const blocked = await blockedHosts();
+  const until = Date.now() + Number(arg("--minutes", "20")) * 60_000;
+  const browser = process.argv.includes("--browser") ? await openBrowser() : null;
+  const visit = visitor({ browser, blocked });
 
   const out = {};
   const queue = [...ids];
@@ -201,24 +232,7 @@ export async function main() {
       const id = queue.shift();
       if (!id || Date.now() > until) return;
       const race = byId.get(id);
-      const list = pageOrder(race);
-      const seen = new Set(list);
-      const pages = [];
-      const unread = [];
-      let extra = 0;
-      const texts = new Set();
-      for (let at = 0; at < list.length && at < MAX_PAGES; at += 1) {
-        const url = list[at];
-        const got = await visit(url, race.name).catch(() => ({ why: "error" }));
-        if (got.why) { unread.push({ url, why: got.why }); continue; }
-        if (at < 2 || url === race.official_url) for (const link of detailLinks(got.html, url)) if (extra < 3 && !seen.has(link)) { seen.add(link); list.push(link); extra += 1; }
-        const hash = textHash(got.text);
-        if (texts.has(hash)) continue;
-        texts.add(hash);
-        if (got.lines.length) pages.push({ url, edition: editionCues(got.text), ...(got.drawn ? { drawn: true } : {}), lines: got.lines.map((line) => `${line.kind}: ${line.text}`) });
-        else unread.push({ url, why: "no-lines" });
-      }
-      out[id] = { read: todayKorea(), pages, unread };
+      out[id] = { read: todayKorea(), ...(await readPages(race, visit)) };
     }
   }
   await Promise.all(Array.from({ length: 8 }, worker));

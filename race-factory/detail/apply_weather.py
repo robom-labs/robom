@@ -1,8 +1,9 @@
 """apply_weather.py - 지킴이가 받아 둔 새 날짜 후보의 지난 날씨를 사이트 자료에 옮긴다.
 
-Usage:  python3 -I race-factory/detail/apply_weather.py <weather-candidates.json>
+Usage:  python3 -I race-factory/detail/apply_weather.py <weather-candidates.json> [new-1a2b3c4d=<새 대회 id> ...]
 
-후보의 이름은 "<대회 id>@<날짜>". 사이트 대회의 날짜와 똑같은 후보만 옮긴다.
+후보의 이름은 "<대회 id>@<날짜>". 새 대회는 new-races.json 의 key 로 받아 두었으니 key=id 로 알려 준다.
+ 사이트 대회의 날짜와 똑같은 후보만 옮긴다.
 날짜를 아는데 날씨가 없거나 다른 날의 날씨인 대회가 남으면 이름을 적고 종료 값 1.
 """
 import json
@@ -25,6 +26,7 @@ def read(path, fallback=None):
 
 def main():
     found = read(sys.argv[1], {"races": {}, "stations": {}})
+    keys = {new_id: key for key, new_id in (pair.split("=", 1) for pair in sys.argv[2:])}
     weather = read(os.path.join(SITE, "race-weather.json"))
     races = read(os.path.join(SITE, "races.json"))["races"]
     done, left = [], []
@@ -33,7 +35,7 @@ def main():
         have = weather["races"].get(race["id"])
         if not date or (have and have["basis"] == "date" and have["md"] == date[5:]):
             continue
-        new = found["races"].get(f"{race['id']}@{date}")
+        new = found["races"].get(f"{race['id']}@{date}") or found["races"].get(f"{keys.get(race['id'])}@{date}")
         if not new:
             left.append(f"{race['id']} {date}")
             continue
