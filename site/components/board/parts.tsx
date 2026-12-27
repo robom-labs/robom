@@ -1,6 +1,7 @@
 "use client";
 // 게시판 작은 부품: 말머리 칩 · 베스트 딱지 · 글쓴이 줄 · 본문(링크) · 꺼짐 문 · 신고/차단 시트 · 모임 3칸.
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useSampleView } from "@/components/meet/guest-ask";
 import { A } from "@/components/ui/A";
 import { Button, EmptyState, Sheet, Skeleton } from "@/components/ui/ds";
 import { BOARD_REPORT_REASONS, boardAgo, boardCatLabel, boardCatTone, linkParts, type BoardCat } from "@/lib/live/board";
@@ -57,14 +58,14 @@ export function BodyText({ text, linkOk, className = "bd-body" }: { text: string
   );
 }
 
-/** 모임 3칸 [정모 · 게시판 · 피드](폰 모임 탭 위). 게시판 칸은 스위치가 켜졌을 때만. */
+/** 모임 칸 [정모 · 게시판](폰 모임 탭 위). 게시판 칸은 스위치가 켜졌을 때만, 피드 칸은 보기용 빌드에서만(진짜 사이트는 피드를 열 때까지 손님도 회원도 칸이 없음). */
 export function MeetSwitch({ here }: { here: "meet" | "board" | "feed" }) {
-  const { state } = useBoardSwitch();
+  const { state } = useBoardSwitch(), sample = useSampleView(false);
   return (
     <nav className="bd-meetsw" aria-label="모임 보기">
       <A href="/meet/" aria-current={here === "meet" ? "page" : undefined}>정모</A>
       {state === "on" && <A href="/board/" aria-current={here === "board" ? "page" : undefined}>게시판</A>}
-      <A href="/meet/#feed" aria-current={here === "feed" ? "page" : undefined}>피드</A>
+      {sample && <A href="/meet/#feed" aria-current={here === "feed" ? "page" : undefined}>피드</A>}
     </nav>
   );
 }
