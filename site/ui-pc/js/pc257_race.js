@@ -18,6 +18,8 @@ const row=i=>{const x=info(i),w=api.wd(x.day);return`<button class="x_li ${x.sta
 const act_=x=>x.status==='open'?x.apply?`<button class="x_cta" data-do="r_go|${x.id}">참가 신청</button>`:'':x.status==='tbd'?'':x.status==='end'?`<span class="x_ob b" aria-disabled="true">접수 마감</span>`:`<button class="x_ob b" data-do="r_al|${x.id}" aria-pressed="${!!x.alarm}">${x.alarm?'알림 켬':'알림'}</button>`;
 const wh=x=>x.nd?x.when:X.day(x.day)+(x.time?' '+X.clock(x.time):'');
 const dd=x=>x.nd?'<b class="x_d rc_dd nd">날짜 미정</b>':`<b class="x_n rc_dd">${x.dday?'D-'+x.dday:'오늘'}</b>`;
+/* 낮은 화면에서 지도와 달력을 고르면 큰 대회를 접어 지도와 달력이 바로 보이게 */
+const low=()=>innerHeight<900;
 const hero=x=>x?`<div class="rc_h"><div><span class="rc_wy">${x.status==='open'?'가까운 접수 중 대회':'가까운 대회'}</span><h1 class="x_d"><button data-do="r_o|${x.id}">${br(x.name)}</button></h1></div><div class="rc_b">${act_(x)}<span class="rc_wn">${x.nd?'':`<span>${wh(x)}</span>`}${dd(x)}${x.nd?`<span>${wh(x)}</span>`:''}</span><i class="rc_vl"></i><span>${esc(x.place)}</span>${x.status==='end'?'':`<i class="rc_vl"></i>${tag(x)}<b>${x.statusText.replace(/^접수 /,'')}</b>`}</div></div>`:!R().months().some(m=>m.n)&&pc_.raceState&&pc_.raceState()!=='ok'?(pc_.raceState()==='err'?`<div class="rc_h"><h1 class="x_d">인터넷 연결 확인</h1><div class="rc_b"><button class="x_ob b" data-do="r_ag">다시 시도</button></div></div>`:`<div class="rc_h"><h1 class="x_d" role="status">불러오는 중</h1></div>`):`<div class="rc_h"><h1 class="x_d">대회 없음</h1><div class="rc_b"><button class="x_ob b" data-do="r_x">초기화</button></div></div>`;
 /* ── 목록, 달력, 지도 */
 const none=()=>!S().mo?'':X.empty(`${+S().mo.slice(5)}월 대회 없음`,S().big==null?'':'<button class="x_ob" data-do="r_x">초기화</button>');
@@ -45,7 +47,7 @@ pc_.look('race',{m:'race',d:'head',tool:'race.tool',html:()=>'<section data-pn="
 pc_.reg('race',{init(s){s.vw=s.vw||'list'},enter(s){first(s);R().ready().then(()=>{if(pc_.cur()==='race'&&s.vw==='map')pc_.draw('race.view')})},
  open(i){O.r_o(i)},resize(){pc_.draw('race.big')},
  panes:{
-  big:{body:s=>(first(s),hero(s.big!=null?info(s.big):null)),after:e=>X.fit(e.querySelector('h1'))},
+  big:{body:s=>(first(s),low()&&s.vw!=='list'?'':hero(s.big!=null?info(s.big):null)),after:e=>{const h=e.querySelector('h1');h&&X.fit(h)}},
   tool:{body:s=>`<button class="x_ob rc_x" data-do="r_x" ${(s.rg||s.kd||s.sf)&&s.big!=null?'':'style="visibility:hidden"'}>초기화</button><button class="x_ob rc_f" data-do="r_rg" aria-pressed="${!!s.rg}">${s.rg||'지역'}${ic('down',18)}</button><button class="x_ob rc_f" data-do="r_kd" aria-pressed="${!!s.kd}">${s.kd||'종목'}${ic('down',18)}</button>${X.seg([['list','목록'],['cal','달력'],['map','지도']],s.vw,'r_v')}`},
   row:{body:s=>(first(s),mrow(s))},stat:{body:s=>(first(s),stat(s))},view:{body:s=>(first(s),s.mo?VW[s.vw](s):''),after:(e,s)=>mapIn(e,s)}},
  keys:{ArrowLeft:()=>step(-1),ArrowRight:()=>step(1)}});
@@ -77,7 +79,7 @@ const map1=(e,s)=>{const el=e.querySelector('.r1_m');if(!el||!rdy())return;const
 /* ── 누르기 */
 const kw=(i,at)=>{const x=info(i);pc_.win({id:'pk',w:380,at,title:'종목',body:()=>`<div class="x_ch" style="--c:2">${x.kinds.map(k=>`<button data-do="r_a2|${i}|${esc(k.raw)}" ${x.mine?`aria-pressed="${k.raw===x.myKind}"`:''}>${esc(k.n)}</button>`).join('')}</div>`})};
 Object.assign(O,{
- r_m:m=>{S().mo=m;pc_.draw('race.row','race.stat','race.view')},r_sf:k=>{const s=S();s.sf=typeof k==='string'&&k!==s.sf?k:'';pc_.draw('race.tool','race.stat','race.view')},r_v:v=>{S().vw=v;pc_.draw('race.tool','race.view')},
+ r_m:m=>{S().mo=m;pc_.draw('race.row','race.stat','race.view')},r_sf:k=>{const s=S();s.sf=typeof k==='string'&&k!==s.sf?k:'';pc_.draw('race.tool','race.stat','race.view')},r_v:v=>{S().vw=v;pc_.draw('race.tool',...(low()?['race.big']:[]),'race.view')},
  r_o:i=>{const s=pc_.st.race1=pc_.st.race1||{};s.id=+i;s.w=0;pc_.show('race1')},r_bk:()=>{S().mo=info(C().id).day.slice(0,7);pc_.show('race')},
  r_go:i=>{const x=info(i);if(x.url)open(x.url,'_blank','noopener');else pc_.say('참가 신청 페이지로 이동해요')},
  r_al:i=>pc_.act(()=>info(i).alarm?'알림을 켰어요':'알림을 껐어요',()=>R().alarm(i),['race.big','race1.info']),
