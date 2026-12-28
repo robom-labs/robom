@@ -93,7 +93,7 @@ const NM_={e:['이지런','편하게'],l:['롱런','길게'],t:['템포런','숨
 // 이미 넣어 둔 러닝이 있으면 그 날과 종류와 합을 그대로 살리고, 나머지 날은 쉬는 날로 둔다
 const C=f=>()=>{if(X.first()){const D=X.week(X.today).days.filter(k=>k>=X.today),own=D.map(k=>{const o=X.ownRun(k);return o?[k,X.day(k).find(x=>x.u===o.u).g,o.u,X.kmOf1(k,o.u)]:null}).filter(Boolean),km=X.week(X.today).km;
   own.forEach(o=>X.del(o[2]));const n0=!TN12.RC;X.rcOpen();/* 취소한 뒤 다시 누르면 휴대폰은 「입문」부터 묻는다: 앞서 고른 수준을 그대로 */if(TN12.RC){if(n0)Object.assign(TN12.RC,X.rc0||{nv:0,d:10,t:3600});X.rc0={...TN12.RC}}if(!X.rcOk())return false;
-  if(own.length){D.forEach(k=>{if(X.jmOn(k))return;const o=own.find(q=>q[0]===k),x=X.p9Run(k),g=x?x.lg?'l':x.g:'x';if(o&&'eltfhr'.includes(o[1])){if(g!==o[1])X.dyKind(k,o[1])}else if(o)X.addPl(k,P9.LID[o[1]],40);else if(g!=='x')X.dyKind(k,'x')});/* 롱런을 고른 적이 없으면 똑같이 나눈다. 방금 옮겨 담은 날이 「손댄 날」로 남으면 나누기가 안 들어서 그 표시만 지운다 */if(!X.nv()&&!own.some(o=>o[1]==='l')){const p=T9.on9();if(p)delete p.hd4;X.wkEq(X.today,1)}if(!X.nv()&&km&&X.week(X.today).km!==km)X.wkSet(X.today,km)}}return f()};
+  if(own.length){D.forEach(k=>{if(X.jmOn(k))return;const o=own.find(q=>q[0]===k),x=X.p9Run(k),g=x?x.lg?'l':x.g:'x';if(o&&'eltfhr'.includes(o[1])){if(g!==o[1])X.dyKind(k,o[1])}else if(o)X.addPl(k,P9.LID[o[1]],40);else if(g!=='x')X.dyKind(k,'x')});/* 롱런을 고른 적이 없으면 똑같이 나눈다. 방금 옮겨 담은 날이 「손댄 날」로 남으면 나누기가 안 들어서 그 표시만 지운다 */if(!X.nv()){const p=T9.on9();if(p)delete p.hd4;X.wkEq(X.today,1);/* 롱런을 골랐으면 롱런이 가장 길게 */const l=own.find(o=>o[1]==='l');if(l){X.wkEq(X.today,0);const x=X.p9Run(l[0]);if(!x||!x.lg)X.dyKind(l[0],'l');if(p)delete p.hd4}}if(!X.nv()&&km&&X.week(X.today).km!==km)X.wkSet(X.today,km)}}return f()};
 const TR=F.train={
  unit:()=>X.nv()?'분':'km',
  isFirst:()=>X.first(),isResting:()=>X.resting(),isBlank:k=>X.blank(k),
@@ -151,7 +151,15 @@ const TR=F.train={
  // 저장하기 전에, 지금 고른 기록으로 짠 이번 주. 꼴은 week()와 같다. recOpen 뒤에. 고른 것이 없으면 null
  recWeek:()=>X.rcPeek(()=>TR.week(X.today)),
  // 빠른 날 수(0~3)와 롱런 종류(e LSD, b 점점 빠르게, r 끝만 대회 페이스, s 대회 페이스 3회). 둘째를 비우면 읽기: {on, list:[{v, n, on, ok}]}. 입문은 null
- fast:(k,n)=>{const m=X.wkMix(k);if(n==null)return m&&{on:m.n,list:[0,1,2,3].map(v=>({v,n:v?v+'일':'없음',on:v===m.n,ok:!m.past&&v>=m.lo&&v<=m.mx}))};n=+n;return plan(()=>`${TR.weekName(k)} 빠른 날 ${n?n+'일':'없음'}`,C(()=>!!m&&!m.past&&n>=m.lo&&n<=m.mx&&n!==m.n&&X.wkMixSet(k,()=>A.fd7(n),g=>g.R.filter(x=>'tfhr'.includes(x.g)).length===n)))},
+ // 고른 일수만 빠른 훈련으로: 이지런인 날 가운데 서로, 그리고 롱런과 대회에서 가장 먼 날을 인터벌, 템포런, 힐 차례로. 거리와 나머지 날은 그대로
+ fast:(k,n)=>{if(X.nv())return null;const D=X.week(k).days,H=x=>!!x&&'tfhr'.includes(x.g||'-'),I=D.map((d,i)=>{const t=TR.day(d);return{d,i,x:t.main,race:!!t.race,lk:!t.can||t.runs.some(y=>y.jm||y.done)}}),F=I.filter(z=>H(z.x)&&!z.race),L=F.filter(z=>z.lk),E=I.filter(z=>!z.lk&&z.x&&z.x.g==='e'&&!z.x.lg),past=D[6]<X.today,mx=Math.max(F.length,Math.min(3,F.length+E.length));
+  if(n==null)return{on:F.length,list:[...Array(Math.max(3,F.length)+1).keys()].map(v=>({v,n:v?v+'일':'없음',on:v===F.length,ok:!past&&v>=L.length&&v<=mx}))};
+  n=+n;if(past||n===F.length||n<L.length||n>mx)return plan('',()=>false);
+  const ch=[];if(n<F.length)F.filter(z=>!z.lk).sort((a,b)=>'hrtf'.indexOf(a.x.g)-'hrtf'.indexOf(b.x.g)||b.i-a.i).slice(0,F.length-n).forEach(z=>ch.push([z.d,'e']));
+  else{const fix=I.filter(z=>H(z.x)||z.race||z.x&&(z.x.lg||z.x.g==='l')).map(z=>z.i),m=n-F.length;let B=null;const go_=(a,S_)=>{if(S_.length===m){const A_=[...fix,...S_.map(z=>z.i)].sort((x,y)=>x-y),gp=A_.slice(1).map((v,q)=>v-A_[q]),v=[Math.min(9,...gp),-gp.filter(q=>q<2).length];if(!B||v[0]>B.v[0]||v[0]===B.v[0]&&v[1]>B.v[1])B={v,S_};return}for(let q=a;q<E.length;q++)go_(q+1,[...S_,E[q]])};go_(0,[]);
+   const G=['f','t','h'].filter(g=>!F.some(z=>z.x.g===g));B.S_.forEach((z,q)=>ch.push([z.d,G[q]||'t']))}
+  ch.sort((a,b)=>a[0]<b[0]?-1:1);
+  return plan(()=>`빠른 날 ${n?n+'일':'없음'}: `+ch.map(([d,g])=>`${X.wn(d)} ${NM_[g][0]}`).join(', '),()=>ch.map(([d,g])=>X.first()?X.ownKind(d,g):X.only(d,()=>X.dyKind(d,g))).some(Boolean))},
  long:(k,v)=>{const m=X.wkMix(k),L=PG5.LK;if(v==null)return m&&{on:m.lk,list:L.map(([a,n])=>({v:a,n,on:a===m.lk,ok:!m.past&&m.long}))};return plan(()=>`${TR.weekName(k)} 롱런 ${(L.find(x=>x[0]===v)||[])[1]}`,C(()=>!!m&&!m.past&&m.long&&v!==m.lk&&L.some(x=>x[0]===v)&&X.wkMixSet(k,()=>A.lvlk(v),(g,q)=>q.lk===v)))}
 };
 
