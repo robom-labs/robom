@@ -21,6 +21,7 @@
   const wt = (pr, i) => {
     const t = (pr.tg || {})[i];
     const s = ps(T9.ks7(pr, i));
+    if (window.NM7 && NM7.on(T9.ks7(pr, i)[0])) return s; // 손으로 적은 주는 보이는 날의 합(374)
     if (0) {
       const Z = lost7(pr), K = T9.ks7(pr, i).filter((k) => Z.includes(k));
       if (K.length) return s - ps(K);
@@ -169,6 +170,7 @@
     }
   };
   const mv = (k0, k1) => {
+    if (NM7.ph.move(k0, k1)) return 1;
     const pr = on(), a_ = runk(k0), b_ = runk(k1);
     if (!pr || !pr.lv || !mine7(a_) || a_.done || k1 < TODAY || b_ && (b_.done || !mine7(b_))) return 0;
     if (!wide() && G.rcs().some((r) => r.d === k1)) {
@@ -1435,7 +1437,7 @@ ${of ? `<button class="lvtp" ${a("w7r")}><span>${md_(of[1])}부터 재개</span>
     if (wide()) return;
     [...T9.onL(), ...T9.st9().L.filter((x) => x.df)].forEach((pr) => {
       if (!pr.lv || !pr.pl) return;
-      for (const k in Plan.d) if (k >= TODAY && Plan.d[k].some((x) => x.pid === pr.id && x.src === "p9" && !x.done && !x.hd) && !pr.pl[wi(pr, k)]) Plan.d[k] = Plan.d[k].filter((x) => !(x.pid === pr.id && x.src === "p9" && !x.done && !x.hd));
+      for (const k in Plan.d) if (k >= TODAY && Plan.d[k].some((x) => x.pid === pr.id && x.src === "p9" && !x.done && !x.hd) && !pr.pl[wi(pr, k)] && !NM7.on(k)) Plan.d[k] = Plan.d[k].filter((x) => !(x.pid === pr.id && x.src === "p9" && !x.done && !x.hd));
     });
   };
   const mkdf = () => {

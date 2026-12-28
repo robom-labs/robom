@@ -574,7 +574,7 @@ window.TN12 = (() => {
     return Math.max(5, Math.round(K.wt(pr, i) - mv.reduce((t, x) => t + Math.max(0, kvr(x) - (hr(x.g) && !x.lg ? 4 : 2)), 0)));
   };
   const EB = () => {
-    const pr = on(), i = T9.W9.i, nv = pr.p.nv, ks = T9.ks7(pr, i), of = pr.off && pr.off[1] > TODAY, eq2 = K.get(pr, i).eq ? 1 : 0;
+    const pr = on(), i = T9.W9.i, nv = pr.p.nv, ks = T9.ks7(pr, i), of = pr.off && pr.off[1] > TODAY, eq2 = NM7.on(ks[0]) ? NM7.even(ks[0]) ? 1 : 0 : K.get(pr, i).eq ? 1 : 0;
     return `${nv ? "" : `<div class="sg12 eq7"><button class="${eq2 ? "on" : ""}" aria-pressed="${!!eq2}" ${a("eq7", 1)}>똑같이</button><button class="${eq2 ? "" : "on"}" aria-pressed="${!eq2}" ${a("eq7", 0)}>롱런 길게</button></div>`}<ul class="ed7">${ks.map((k, j) => {
       const d = W7[j], D = day(pr, k), x = mn12(D), g = D.rc ? "c" : !x ? "x" : hr(x.g) && !x.lg ? "h" : "e", no = k < TODAY || off(pr, k) || D.R.length && (nv ? D.R.some((z) => z.done) : D.R.every((z) => z.done)) || D.rc, v = kd12(pr, k);
       return `<li class="${no ? "no" : ""}" data-g="${g}"><b>${WD[d]}</b>${no ? `<span class="s7">${D.rc ? "대회" : D.R.some((z) => z.done) ? "완료" : off(pr, k) && k >= TODAY ? "쉬는 중" : "지난 날"}</span>` : `<span class="s7 ${nv ? "n2" : ""}">${[["x", "휴식"], ["e", nv ? "러닝" : "편하게"], ...nv ? [] : [["h", "빠르게"]]].map(([q, n]) => `<button class="${g === q ? "on" : ""}" data-g="${q}" aria-pressed="${g === q}" aria-label="${WD[d]}요일 ${n}" ${a("ed7", d, q)}>${n}</button>`).join("")}</span>`}<em>${v ? `${v}<small>${nv ? "분" : "km"}</small>` : ""}</em></li>`;
@@ -583,6 +583,11 @@ window.TN12 = (() => {
   const put1 = (id, h) => {
     const e = $1(id);
     if (e) e.innerHTML = h;
+  };
+  T9.DK = () => DK;
+  T9.r12 = () => {
+    put1("#dy12", $1("#dy12") ? DB() : "");
+    put1("#ed12", $1("#ed12") ? EB() : "");
   };
   A.ed12 = () => {
     dy7o("w");
@@ -1075,6 +1080,7 @@ window.TN12 = (() => {
       const i = T9.W9.i;
       if (pr.p.nv) return e((K.get(pr, i) || {}).mn || pr.p.mn || 20, 10, 120);
       const t = Math.round(K.wt(pr, i));
+      if (NM7.on(T9.ks7(pr, i)[0])) return n < 0 && t <= 5;
       if (n > 0) return t >= 400 || T9.ks7(pr, i).every((q) => q < TODAY || off(pr, q));
       const k = [pr.id, i, t, TODAY, JSON.stringify(T9.ks7(pr, i).map((q) => (Plan.d[q] || []).map((x) => [x.u, x.m, x.done ? 1 : 0, x.g])))].join();
       if (M13[0] !== k) M13 = [k, min7(i)];
@@ -1263,6 +1269,7 @@ window.TN12 = (() => {
     const ox = A.w7x, oj = A.w7jg, ok = A.w7jk, go1 = (v) => {
       const pr = on(), i = T9.W9.i;
       v = Math.round(+v);
+      if (!Q && NM7.ph.week(v)) return; // PC에서 숫자를 적은 주(374)
       if (Q || wide() || !pr || pr.p.nv) return o2(v);
       const s = T9.snap(), w0 = Math.round(K.wt(pr, i));
       if (v === w0) return;
@@ -1358,6 +1365,7 @@ window.TN12 = (() => {
     return Object.keys(Plan.d).filter((k) => k.slice(0, 7) === m).reduce((t, k) => t + day(pr, k).R.reduce((q, z) => q + Math.round(kvr(z)), 0), 0) + G.rcs().filter((r) => r.d.slice(0, 7) === m && !(Plan.d[r.d] || []).some((z) => z.race)).reduce((t, r) => t + Math.round(G.rkm(r.d) || 0), 0);
   };
   const mgo7 = (m, v) => {
+    if (NM7.ph.month(m, v)) return;
     const s = T9.snap(), i0 = T9.W9.i, t0 = msm(m);
     quiet(() => {
       const p = on(), c = T9.wkN(p);

@@ -58,7 +58,7 @@ const pull = () => {
   else if (PR.old || (PR.on && PR.ts && !items().some((x) => x.src === "p"))) { PR.on = false; delete PR.old; }
   tag();
   // 어느 계획 것인지 빠진 채 저장된 앞날의 훈련은 빼고, 계획이 다시 채우게 한다(두면 날마다 두 벌이 된다).
-  const stray = (x, k) => k >= TODAY && x.src === "p9" && x.pid == null && !x.done;
+  const stray = (x, k) => k >= TODAY && x.src === "p9" && x.pid == null && !x.done && !x.dx && !NM7.on(k);
   if (typeof T9 === "object" && T9.on9() && Object.entries(Plan.d).some(([k, L]) => L.some((x) => stray(x, k)))) {
     for (const k in Plan.d) Plan.d[k] = Plan.d[k].filter((x) => !stray(x, k));
     T9.fill9(T9.on9());
@@ -77,32 +77,30 @@ BX.noJ = () => {
   return ch;
 };
 /**
- * 다른 기기에서 고친 훈련은 넘어오지만 그 훈련을 만든 계획은 안 넘어온다. 그때도 하루에 러닝은 하나로:
- * 둘째 러닝은 그날 이지런이나 롱런에 더하고, 빠른 날 것은 같은 주의 이지런과 롱런 날이 나눠 가진다. 한 주 거리는 그대로다.
+ * 다른 기기에서 고친 훈련은 넘어오지만 그 훈련을 만든 계획은 안 넘어온다. 그때도 하루에 러닝은 하나로: 둘째 러닝은 뺀다.
+ * 전에는 첫째에 더했는데, 둘로 나누는 옛 화면이 다른 기기에 켜져 있으면 오갈 때마다 불어나 하루가 1244km가 됐다(374).
  */
 const lone = () => {
-  const W = {}, hard = (x) => "tfhrz".includes(x.g || "-") && !x.lg, open = (x) => x.k === "run" && !x.done && !x.sk && !x.race && !x.rc;
+  const open = (x) => x.k === "run" && !x.done && !x.sk && !x.race && !x.rc;
   let ch = 0;
   for (const k in Plan.d) {
     if (k < TODAY) continue;
-    const w = iso(dadd(pd(k), -pd(k).getDay())), q = (W[w] ||= { L: [], m: 0 }), R = Plan.d[k].filter(open);
-    let main = R.find((x) => !x.ev);
-    for (const x of R) {
-      if (!x.ev) continue;
+    const R = Plan.d[k].filter(open), main = R.find((x) => !x.ev) || R[0];
+    if (R.some((x) => x.ev)) {
       ch = 1;
-      if (!main) { delete x.ev; main = x; continue; }
-      Plan.d[k] = Plan.d[k].filter((y) => y !== x);
-      if (hard(main)) q.m += x.m; else { main.m += x.m; delete main.i; }
+      delete main.ev;
+      NM7.refit(main); // 적어 둔 km가 있으면 그대로
+      Plan.d[k] = Plan.d[k].filter((x) => x === main || !R.includes(x) || !x.ev);
     }
     // 계획이 없으면 화면이 임자 없는 훈련으로 보고 지운다: 직접 고친 것으로 두어 남긴다
     for (const x of R) if (x.src === "p9") x.hd = 1;
-    if (main && !hard(main) && main.g !== "w") q.L.push(main);
-    else if (main) (q.H ||= []).push(main);
   }
-  for (const w in W) {
-    const { L, H, m } = W[w], T = L.length ? L : H || [];
-    if (m && T.length) T.forEach((x, n) => { x.m += Math.floor(m / T.length) + (n < m % T.length ? 1 : 0); });
-  }
+  return big() || ch;
+};
+/** 불어나서 하루 300km를 넘은 러닝은 20km로 되돌린다(374) */
+const big = () => {
+  let ch = 0;
+  for (const k in Plan.d) if (k >= TODAY) for (const x of Plan.d[k]) if (x.k === "run" && !x.done && !x.race && (x.kx || PG5.kv(x)) > NM7.MAX) { x.kx = 20; x.kq = x.m = 150; x.dx = 1; delete x.i; ch = 1; }
   return ch;
 };
 /** 예전 판이 하루에 둘로 나눠 둔 러닝과 정모를 걷어 내고 계획으로 다시 채운다. 한 번이면 된다. */
@@ -110,6 +108,7 @@ const tidy = () => {
   let ch = BX.noJ();
   if (typeof T9 !== "object") return ch;
   if (!T9.on9()) return lone() || ch;
+  if (big()) ch = 1;
   for (const k in Plan.d) if (k >= TODAY) { const L = Plan.d[k].filter((x) => !(x.src === "p9" && x.ev && !x.done)); if (L.length !== Plan.d[k].length) { Plan.d[k] = L; ch = 1; } }
   if (ch) T9.fill9(T9.on9());
   return ch;

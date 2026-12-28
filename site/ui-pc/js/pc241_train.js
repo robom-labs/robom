@@ -97,7 +97,7 @@ const C=f=>()=>{if(X.first()){const D=X.week(X.today).days.filter(k=>k>=X.today)
   own.forEach(o=>X.del(o[2]));const n0=!TN12.RC;X.rcOpen();/* 취소한 뒤 다시 누르면 휴대폰은 「입문」부터 묻는다: 앞서 고른 수준을 그대로 */if(TN12.RC){if(n0)Object.assign(TN12.RC,X.rc0||{nv:0,d:10,t:3600});X.rc0={...TN12.RC}}if(!X.rcOk())return false;
   if(own.length){D.forEach(k=>{if(X.jmOn(k))return;const o=own.find(q=>q[0]===k),x=X.p9Run(k),g=x?x.lg?'l':x.g:'x';if(o&&'eltfhr'.includes(o[1])){if(g!==o[1])X.dyKind(k,o[1])}else if(o)X.addPl(k,P9.LID[o[1]],40);else if(g!=='x')X.dyKind(k,'x')});/* 롱런을 고른 적이 없으면 똑같이 나눈다. 방금 옮겨 담은 날이 「손댄 날」로 남으면 나누기가 안 들어서 그 표시만 지운다 */if(!X.nv()){const p=T9.on9();if(p)delete p.hd4;X.wkEq(X.today,1);/* 롱런을 골랐으면 롱런이 가장 길게 */const l=own.find(o=>o[1]==='l');if(l){X.wkEq(X.today,0);const x=X.p9Run(l[0]);if(!x||!x.lg)X.dyKind(l[0],'l');if(p)delete p.hd4}}if(!X.nv()&&km&&X.week(X.today).km!==km)X.wkSet(X.today,km)}}return f()};
 /* 못 한 지난 훈련은 넣을 때의 시간으로 거리를 센다: 계획이 생기면 계획의 하루치(5km)로 바뀌어 100분도 5km로 보였다(350) */
-const pastKm=(k,x)=>{if(k>=X.today||x.k!=='run'||x.done||x.race||x.g==='w'||X.nv())return x;const r=(Plan.d[k]||[]).find(y=>y.u===x.u);if(!r||r.src==='p9'||r.jm!=null||!r.m)return x;const m=/(\d+)'(\d+)"~(\d+)'(\d+)"/.exec(X.pace(x.g==='h'?'e':x.g)||'');if(!m)return x;const v=((+m[1]*60+ +m[2])+(+m[3]*60+ +m[4]))/2;return{...x,km:Math.max(1,Math.round(r.m*60/v))}};
+const pastKm=(k,x)=>{if(k>=X.today||x.k!=='run'||x.done||x.race||X.nv())return x;const r=(Plan.d[k]||[]).find(y=>y.u===x.u);return r&&r.jm==null?{...x,km:NM7.val(r,k)}:x};
 const TR=F.train={
  unit:()=>X.nv()?'분':'km',
  isFirst:()=>X.first(),isResting:()=>X.resting(),isBlank:k=>X.blank(k),
