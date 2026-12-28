@@ -20,9 +20,11 @@ Object.assign(X,{
  pled:k=>{const p=on(),i=wi(k);return!!p&&i>=0&&!!WK7.pl(p,i)},
  raw:(k,u)=>(Plan.d[k]||[]).find(x=>x.u===u),
  kmOf1:(k,u)=>(X.day(k).find(x=>x.u===u)||{}).km||0,
+ // 직접 넣은 인터벌은 빠르게 뛰는 시간이 비어 있어 늘 3회였다: 길이에 맞춘다(3회부터 10회까지, 계획이 짜 주는 것과 같은 폭)
+ fitQ:x=>{if(x&&x.k==='run'&&x.src!=='p9'&&x.g==='f'&&!(x.i&&x.i.v))x.i=Math.round(Math.min(33,Math.max(12,x.m*.42)))<<4},
  // 분으로 적힌 러닝의 거리를 n km 바꾼다
- ownKm:(k,u,n)=>X.calm(()=>{const x=X.raw(k,u),a=X.kmOf1(k,u),to=a+n;if(!x||x.done||to<1)return false;const per=Math.max(3,x.m/Math.max(1,a));let m=Math.max(5,Math.round(to*per));x.hd=1;for(let i=0;i<40;i++){x.m=m;const v=X.kmOf1(k,u);if(v===to)break;m+=v<to?1:-1;if(m<5){m=5;break}}Plan.save();T9.redo();return X.kmOf1(k,u)!==a}),
- ownKind:(k,g)=>{const o=X.ownRun(k);if(g==='x')return o?X.del(o.u):false;return X.add(k,P9.LID[g],o?o.m:40)},
+ ownKm:(k,u,n)=>X.calm(()=>{const x=X.raw(k,u),a=X.kmOf1(k,u),to=a+n;if(!x||x.done||to<1)return false;const per=Math.max(3,x.m/Math.max(1,a));let m=Math.max(5,Math.round(to*per));x.hd=1;for(let i=0;i<40;i++){x.m=m;const v=X.kmOf1(k,u);if(v===to)break;m+=v<to?1:-1;if(m<5){m=5;break}}X.fitQ(x);Plan.save();T9.redo();return X.kmOf1(k,u)!==a}),
+ ownKind:(k,g)=>{const o=X.ownRun(k);if(g==='x')return o?X.del(o.u):false;const r=X.add(k,P9.LID[g],o?o.m:40);if(r&&g==='f')X.calm(()=>{X.fitQ(X.ownRun(k));Plan.save();T9.redo()});return r},
  ownEv:(k,n)=>X.calm(()=>{const L=Plan.d[k]||[],e=L.find(x=>x.ev&&!x.done);if(!n){if(!e)return false;L.splice(L.indexOf(e),1);Plan.save();T9.redo();return true}if(e)return X.ownKm(k,e.u,n);const x=Plan.mk('run',P9.LID.e,30);x.g='e';x.n=P9.NM.e||'이지런';x.ev=1;x.hd=1;x.me=1;(Plan.d[k]=L).push(x);Plan.save();T9.redo();return true}),
  // 헬스, 저녁 러닝, 못 한 지난 훈련을 다른 날로. 놓을 수 없으면 ''
  canIt:(a,u,b)=>{const x=X.raw(a,u);if(!x||x.done||x.race||x.jm!=null||a===b||b<X.today||X.race(b)||X.off(b))return'';const L=X.day(b),R=L.filter(y=>y.k==='run');if(x.k!=='run')return L.some(y=>y.k==='gym'&&!y.done)&&a>=X.today?'맞바꾸기':'이동';if(R.some(y=>y.done||y.jm))return'';if(x.ev&&a>=X.today)return R.some(y=>X.ev(b,y.u))?'':'이동';return R.length?'변경':'이동'},
@@ -62,7 +64,8 @@ Object.assign(X,{
  wkDay:(k,g)=>wk(k,()=>A.ed7(W7[X.wd(k)],g)),
  moStep:(mk,n)=>wk(X.today,()=>{const a=TS.cm;TS.cm=mk+'-01';try{A.m7x(n)}finally{TS.cm=a}}),
  moSet:(mk,v)=>wk(X.today,()=>{const a=TS.cm;TS.cm=mk+'-01';try{A.m7g(v)}finally{TS.cm=a}}),
- dyKm:(k,n)=>dy(k,()=>A.dn12(n)),dyKind:(k,g)=>dy(k,()=>A.dk12(g)),dyEv:(k,n)=>dy(k,()=>A.de12(n)),dyGym:k=>dy(k,()=>A.ds12()),
+ // 똑같이 나눈 주에서 하루뿐인 쉬운 날의 거리를 바꾸면 휴대폰은 그날을 빠른 날로 바꿔 버린다: 그날 거리만 적는다
+ dyKm:(k,n)=>{const p=on(),i=k<X.today?-1:at(k),q=i>=0&&!p.p.nv?WK7.get(p,i):null,d=T9.dw(k),x=q&&X.p9Run(k);if(x&&q.eq&&q.days.includes(d)&&!(q.hard||[]).includes(d)){const v=X.kmOf1(k,x.u)+n,w=X.week(k).km+n;return v<1||v>70?false:wk(k,()=>TN12.op(i,q=>{q.eq=1;q.dk={...(q.dk||{}),[d]:v};q.km=w}))}return dy(k,()=>A.dn12(n))},dyKind:(k,g)=>dy(k,()=>A.dk12(g)),dyEv:(k,n)=>dy(k,()=>A.de12(n)),dyGym:k=>dy(k,()=>A.ds12()),
  dyRun:(k,u,n)=>dy(k,()=>A.do12(u,n)),dyMin:(k,u,n)=>dy(k,()=>A.dz12(u,n)),dyDel:(k,u)=>dy(k,()=>A.dr12(u)),
  ev:(k,u)=>{const x=(Plan.d[k]||[]).find(x=>x.u===u);return!!(x&&x.ev)},main:(k,u)=>{const x=(Plan.d[k]||[]).find(x=>x.u===u);return!!x&&x.src==='p9'&&!x.ev},
  segs:(k,u)=>{const x=(Plan.d[k]||[]).find(x=>x.u===u);if(!x||x.k!=='run'||!x.g)return[];let s;try{s=R9.sg(x)||T9.sg9({...x,k:'run'})}catch(e){}if(!s||!s.L)return[];const f=z=>({t:String(z.t).replace(/^(천천히|편하게)\s*/,'')||X.hm(z.m),g:z.n==='z'?x.g:z.n,m:z.m});const O=s.L.map(f);if(s.rep)O.push({t:`${s.pair[0].t} ${s.rep}회`,g:x.g,r:(z=>/\d/.test(z.t)?z.t:X.hm(z.m))(f(s.pair[1]))});if(s.end)O.push(...s.end.map(f));return O.map(z=>({...z,t:/\d/.test(z.t)?z.t:X.hm(z.m)}))},
