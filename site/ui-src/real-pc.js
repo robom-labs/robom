@@ -141,7 +141,7 @@
   const vis = () => seeing.dispatchEvent(new Event("visibilitychange"));
   document.addEventListener("visibilitychange", vis);
   pc_.popOn = window.top === window;
-  pc_.ls.see(); // 업무 모양을 켜 둔 사람에게는 처음부터 문서 목록
+  pc_.ls.see(); // 문서 목록이 덮인 채 새로 고친 때에만 이어서 덮는다
   { const t = document.querySelector("title"); if (t) new MutationObserver(() => { if (pc_.ls.el && document.title !== "문서 목록.xlsx") pc_.ls.name(); }).observe(t, { childList: true }); }
   BX.pcSeen = () => [...new Set([...(now() === "talk" && st.talk?.id ? [st.talk.id] : []), ...pops.keys()])];
   BX.onWho.push(() => { if (BX.who.status === "guest") for (const w of pops.values()) try { w.close(); } catch { /* 이미 닫힘 */ } });
