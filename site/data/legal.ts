@@ -61,7 +61,7 @@ const LOGIN_FROM = koreanDate(LOGIN_NOTICE.effective);
 export const LOC_USE_NOTICE = { title: "위치를 쓰는 곳", posted: LOGIN_NOTICE_POSTED, effective: isoPlusDays(LOGIN_NOTICE_POSTED, LOC_AUTO_NOTICE_DAYS) } as const;
 const LOC_USE_FROM = koreanDate(LOC_USE_NOTICE.effective);
 const LOGIN_HEAD = `**[공지 ${koreanDate(LOGIN_NOTICE.posted)}] ${LOGIN_NOTICE.title}** — 시행 ${LOGIN_FROM}.`;
-const loginNotice = p(`${LOGIN_HEAD} 로그인하지 않고 보던 대회, 코스, 날씨, 훈련 화면이 로그인한 뒤에 열림. **이미 가입한 사람**: 달라지는 것 없음. **둘러보던 사람**: 카카오나 Google로 로그인(무료). 이 브라우저에 남은 기록, 훈련 계획, 담은 대회는 같은 브라우저에서 로그인하면 그대로 이어짐. 로그인 없이 볼 수 있는 것: 이용약관, 개인정보처리방침, 계정 삭제 안내. 가입할 때 받는 정보는 지금과 같음.`);
+const loginNotice = p(`${LOGIN_HEAD} 로그인하지 않고 보던 대회, 코스, 날씨, 훈련 화면이 로그인한 뒤에 열림. **이미 가입한 사람**: 달라지는 것 없음. **둘러보던 사람**: 카카오나 Google로 로그인(무료). 이 브라우저에 남은 기록, 훈련 계획, 담은 대회는 같은 브라우저에서 로그인하면 그대로 이어짐. 로그인 없이 볼 수 있는 것: 이용약관, 개인정보처리방침, 계정 삭제 안내, 고객센터, 검색이나 링크로 바로 연 페이지 하나(그다음 페이지부터 로그인). 가입할 때 받는 정보는 지금과 같음.`);
 /** 위치를 쓰는 곳을 실제에 맞춤(웹 러닝의 거리 재기, 앱의 "현재 위치"). 둘 다 기기 안에서만 쓰고 좌표를 서버로 보내지 않는다. 시행일(LOC_USE_NOTICE.effective) 전에는 lib/site.ts 의 WEB_RUN_TRACK_ON 을 켜지 않는다. */
 const locUseNotice = p(`**[공지 ${koreanDate(LOC_USE_NOTICE.posted)}] ${LOC_USE_NOTICE.title}** — 시행 ${LOC_USE_FROM}. 웹: 그날부터 러닝을 시작하고 브라우저가 위치를 허락하면 **달리는 동안만** 위치로 거리와 길을 잼. 새 로봄 앱: **[현재 위치]를 누를 때** 휴대폰 위치로 가까운 동네를 찾음. 둘 다 이 기기 안에서만 쓰고 좌표는 서버로 보내지 않음. 그날 전이거나 허락하지 않으면 시간만 재고, 동네는 직접 고름.`);
 const locAutoNotice = p(`**[공지 ${koreanDate(LOC_AUTO_NOTICE.posted)}] ${LOC_AUTO_NOTICE.title}** — 시행 ${koreanDate(LOC_AUTO_NOTICE.effective)}. 웹(robom.kr)에서 위치기반서비스 이용약관에 동의하고 브라우저가 위치를 허락했다면, 쪽을 열 때 위치를 한 번 찾음 · 찾은 동 이름을 이 기기에 기억 · 좌표는 지금처럼 서버로 보내지 않음 · "현재 위치 쓰지 않기"로 언제든 멈춤.`);
@@ -919,7 +919,7 @@ export const TERMS_22_CHANGES: readonly (readonly [string, string, string])[] = 
 const LOGIN_TERMS_CHANGE = [
   "제3조(말의 뜻) 손님",
   "가입 없이 대회·장소·날씨·소개 화면을 보는 사람.",
-  `가입하지 않은 사람. ${koreanDate(LOGIN_NOTICE.prevUntil)}까지는 대회·장소·날씨·소개 화면을, ${LOGIN_FROM}부터는 로그인 화면과 이용약관, 개인정보처리방침, 계정 삭제 안내를 볼 수 있음.`,
+  `가입하지 않은 사람. ${koreanDate(LOGIN_NOTICE.prevUntil)}까지는 대회·장소·날씨·소개 화면을, ${LOGIN_FROM}부터는 로그인 화면과 이용약관, 개인정보처리방침, 계정 삭제 안내, 고객센터, 검색이나 링크로 바로 연 페이지 하나를 볼 수 있음.`,
 ] as const;
 
 /** 정모 장소 알림으로 고치는 두 줄(시행일을 글 안에 적어 앞뒤 모두 맞음). */

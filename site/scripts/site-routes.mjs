@@ -1,4 +1,5 @@
 // 사이트의 모든 공개 경로를 한곳에서 만든다. 프리렌더·사이트맵·테스트·화면 캡처가 같은 목록을 쓴다.
+import { searchRoutes } from "../lib/search-slugs.mjs";
 import { readFile } from "node:fs/promises";
 
 const siteRoot = new URL("..", import.meta.url);
@@ -66,7 +67,7 @@ export const runningToolRoutes = [...toolsSource.matchAll(/href: "(\/tools\/[a-z
 const openPagesSource = await readFile(new URL("components/tools/open-pages.ts", siteRoot), "utf8");
 const openSlugs = [...(openPagesSource.match(/OPEN_TOOL_SLUGS[^=]*=\s*\[([^\]]*)\]/)?.[1] ?? "").matchAll(/"([a-z0-9-]+)"/g)].map((match) => match[1]);
 export const engineToolRoutes = openSlugs.map((slug) => `/tools/${slug}/`).filter((path) => !toolRoutes.includes(path) && !runningToolRoutes.includes(path));
-export const collectionRoutes = [...toolRoutes, ...runningToolRoutes, ...engineToolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
+export const collectionRoutes = [...toolRoutes, ...runningToolRoutes, ...engineToolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes, ...searchRoutes];
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 옛 도구 주소(⑥-4 주소로 옮김): open-pages.ts 의 MOVED_TOOL_PAGES. 쪽은 굽되(canonical 새 주소 · noindex) 사이트맵에서 뺀다(movedPlaceRoutes 와 같은 방식). */
 export const movedToolRoutes = [...(openPagesSource.match(/MOVED_TOOL_PAGES[^=]*=\s*\{([^}]*)\}/)?.[1] ?? "").matchAll(/"(\/tools\/[a-z0-9-]+\/)":/g)].map((match) => match[1]);

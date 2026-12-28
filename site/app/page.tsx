@@ -4,6 +4,7 @@
 // ②-2 타일 아래 초보 입구 "어디서 시작할까요?" 그림 버튼 3개(⑱-2 · 판 Easy ① — 360 첫 화면에 타일이 들게 타일 뒤) ③ 곧 접수하는 대회 3개 ④ "홈 화면에 두기" 한 줄. 로그인은 오른쪽 위 작은 글자 버튼. 결정 2: 앱 받기(Play·QR)는 내렸다.
 // 맨 아래 "지역·달별 대회 모아 보기"는 검색 로봇이 대회·코스 쪽을 찾는 길(§46, 첫 HTML 에 진짜 링크) — 사람 눈엔 접어 둠(v2 11a 1차 · 시안 Home).
 // 로그인했던 브라우저는 /today/ 로 바로 간다(worker/index.ts 가 <head> 바로 뒤에 끼우는 SIGNED_IN_HOME_SCRIPT).
+import { KIND_LINKS, LENGTH_LINKS, SEASON_LINKS } from "@/lib/search-links";
 import type { Metadata } from "next";
 import { IconChevronDown, IconChevronRight, IconPlaces, IconRaces, IconToday, IconTrain } from "@/components/icons";
 import { AddToHome } from "@/components/landing/AddToHome";
@@ -73,6 +74,7 @@ export default function Home() {
           <li><A href="/places/">전국 러닝 코스 {PLACES.length}곳 <IconChevronRight size={16} /></A></li>
           <li><A href="/tools/pace/">페이스 계산기 <IconChevronRight size={16} /></A></li>
           <li><A href="/guide/what-to-wear/">기온별 러닝 복장 <IconChevronRight size={16} /></A></li>
+          <li><A href="/guide/training/">러닝 훈련 계획 <IconChevronRight size={16} /></A></li>
           <li><A href="/dict/">러닝 용어 사전 <IconChevronRight size={16} /></A></li>
           <li><A href="/help/">고객센터 <IconChevronRight size={16} /></A></li>
         </ul>
@@ -81,6 +83,8 @@ export default function Home() {
           {RACE_MONTHS.filter((month) => month.key >= RACES_TODAY.slice(0, 7)).map((month) => <A key={month.key} className="ld-chip" href={`/races/month/${month.key}/`}>{Number(month.key.slice(5))}월 대회</A>)}
           {RACE_REGIONS.map(({ sido }) => <A key={`race-${sido.slug}`} className="ld-chip" href={`/races/region/${sido.slug}/`}>{sido.name} 마라톤</A>)}
           {SIDO.map((sido) => <A key={sido.slug} className="ld-chip" href={`/places/${sido.slug}/`}>{sido.name} 러닝 코스</A>)}
+          {[...LENGTH_LINKS, ...KIND_LINKS].map((item) => <A key={item.href} className="ld-chip" href={item.href}>{item.label} 러닝 코스</A>)}
+          {SEASON_LINKS.map((item) => <A key={item.href} className="ld-chip" href={item.href}>{item.label} 러닝 복장</A>)}
         </nav>
       </details>
 
