@@ -290,6 +290,21 @@ await visit(390, 844, "", "", async ({ page }) => {
   await other.close();
 });
 
+// PC 에서 대회 주소로 바로 들어왔는데 대회 자료가 늦게 옴: 멈추거나 「대회 없음」으로 남지 않고 채워진다
+if (newUiPcOn) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await context.newPage(), errors = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  await context.route((url) => !baseUrl.includes(url.host), (route) => route.abort());
+  await context.route(/races[^/]*\.json/, async (route) => { await new Promise((done) => setTimeout(done, 2500)); await route.continue(); });
+  await page.goto(`${baseUrl}/m/#race`, { waitUntil: "commit" });
+  await page.waitForFunction(() => window.pc_ready === true, null, { timeout: 20000 });
+  assert.doesNotMatch(await page.locator('#pc [data-pn="race.big"]').innerText(), /대회 없음/, "기다리는 동안");
+  await page.locator('#pc .x_row [aria-pressed="true"]').waitFor({ timeout: 10000 });
+  assert.ok(await page.locator("#pc [data-list] > *").count() > 0, "대회 목록이 채워짐");
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
 // 8) 스위치를 켠 빌드: 첫 화면 주소에 오면 새 화면으로, 깊은 주소와 로봄 앱 안은 그대로
 if (newUiOn) for (const [path, userAgent, want, wide] of [["/", null, "/m/#today"], ["/races/", null, "/m/#race"], ["/meet/?utm_source=a", null, "/m/#meet"], ["/races/?region=x", null, "/races/?region=x"], ["/meet/chat/", null, "/meet/chat/"], ["/meet/chat/", null, newUiPcOn ? "/m/#talk" : "/meet/chat/", 1], ["/today/", "Mozilla/5.0 (Linux; Android 17) Chrome/140 Mobile RobomApp/1.0", "/today/"], ["/races/", null, newUiPcOn ? "/m/#race" : "/races/", 1], ["/m/#race", null, newUiPcOn ? "/m/#race" : "/races/", 1]]) {
   const context = await browser.newContext({ ...(wide ? { viewport: { width: 1440, height: 900 } } : { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), ...(userAgent ? { userAgent } : {}) });

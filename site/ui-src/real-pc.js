@@ -22,6 +22,10 @@
   });
   on.login = () => BX.goLogin();
   BX.onWho.push(all);
+  // 대회 자료가 화면보다 늦게 오면 그 화면을 다시 그린다(안 그러면 「대회 없음」이나 빈 목록으로 남는다)
+  pc_.raceState = () => (typeof RB.raceState === "function" ? RB.raceState() : "wait");
+  on.r_ag = () => { A.ragain?.(); pc_.draw("race.big"); };
+  RB.racesIn = () => { if (!live()) setTimeout(RB.racesIn, 200); else if (["race", "race1", "myrace", "today", "train"].includes(pc_.cur())) pc_.draw(pc_.cur()); };
 
   // ── 나: 이름은 서버의 것, 사진은 이 기기의 것. 이름을 바꾸면 휴대폰에서도 바뀐다 ──
   const member = () => BX.who.status === "member", myName = () => (member() ? BX.who.nickname || "" : S.nm || "");

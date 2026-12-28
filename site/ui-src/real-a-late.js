@@ -188,7 +188,9 @@ async function rload() {
     save();
   } catch { RCS.s = "err"; }
   if (["find", "race", "rmap", "myrace"].includes(cur().n) || tab === "find" || lost || was !== JSON.stringify(S.rcs)) wre_();
+  RB.racesIn?.();
 }
+RB.raceState = () => RCS.s;
 {
   // 날짜를 모르는 내 대회가 있으면 목록이 올 때까지 훈련을 열지 않는다: 열면 대회 주가 보통 주로 다시 나뉜다. 한 번 받으면 날짜가 저장되어 다시는 안 온다.
   const f = R.train, g = window.T9_wk;
