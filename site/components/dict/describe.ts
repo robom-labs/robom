@@ -9,7 +9,7 @@ export function firstSentence(text: string): string {
 
 /** 검색 결과 제목(뒤에 " | 로봄" 이 붙는다): "롱런(장거리 천천히 달리기) 뜻 · 러닝 사전". */
 export function termTitle(term: Pick<DictTerm, "word" | "aliases">): string {
-  return `${term.word}${term.aliases[0] ? `(${term.aliases[0]})` : ""} 뜻 · 러닝 사전`;
+  return `${term.word} 뜻, ${term.word.includes("러닝") ? "쉬운" : "러닝"} 용어 사전`;
 }
 
 /** 검색 결과 설명: "<낱말> 뜻: 한 줄 뜻. 첫 문장" 을 160자 안쪽으로(넘치면 한 줄 뜻까지만). */

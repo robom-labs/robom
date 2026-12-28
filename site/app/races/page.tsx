@@ -2,7 +2,6 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell";
 import { RACES, RACES_TODAY, registrationState, toRow, upcomingRaces } from "@/data/races";
-import { SIDO } from "@/data/regions";
 import { scheduleYear } from "@/lib/race-seo";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -21,12 +20,11 @@ const dated = RACES.filter((race) => race.date);
 // 굽는 날 기준 숫자(사이트를 3시간마다 다시 구워 접수 상태만 새로 계산한다 — 대회 정보는 공식 사이트에서 확인한 날짜 그대로).
 // 날짜가 나온 대회와 날짜 발표 전 대회를 나눠 정직하게 적는다.
 const coming = upcomingRaces(RACES, RACES_TODAY);
-const tba = RACES.filter((race) => !race.date).length;
 const openNow = coming.filter((race) => registrationState(race, RACES_TODAY).key === "open").length;
 
 export const metadata: Metadata = pageMeta({
-  title: `${scheduleYear(RACES_TODAY)} 마라톤 대회 일정 · 전국 접수 달력`,
-  description: `날짜가 나온 다가오는 대회 ${coming.length}개(지금 접수 중 ${openNow}개)와 날짜 발표 전 대회 ${tba}개, 전국 ${SIDO.length}개 시·도 ${RACES.length}개. 풀·하프·10K·트레일을 날짜·지역·거리로 찾고, 공식 사이트로 확인한 날짜만 담았어요.`,
+  title: `${scheduleYear(RACES_TODAY)} 마라톤 대회 일정, 지금 접수 중`,
+  description: `전국 마라톤 일정을 달력과 지도로 봐요. 날짜가 나온 대회 ${coming.length}개, 지금 접수 중 ${openNow}개. 5km부터 풀코스, 트레일러닝까지 공식 사이트로 확인했어요.`,
   path: "/races/",
   feed: true,
 });

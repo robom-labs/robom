@@ -14,8 +14,8 @@ import "@/components/seo/collections.css";
 const PATH = "/guide/what-to-wear/";
 
 export const metadata: Metadata = pageMeta({
-  title: "기온별 러닝 복장 · 체감 온도 12단계 옷차림",
-  description: "영하 12도 아래부터 28도 위까지 체감 온도 12단계별 러닝 옷차림을 그림으로. 머리·얼굴·윗옷·아래옷·장갑·양말과 챙길 것, 비·눈·밤·바람·미세먼지·폭염 날 더 챙길 것까지.",
+  title: "기온별 러닝 복장, 겨울부터 여름까지 옷차림",
+  description: "영하 12도부터 28도까지, 몇 도에 뭘 입고 뛸지 그림으로 봐요. 윗옷과 바지, 장갑, 모자를 체감 온도 12단계로 나눴어요.",
   path: PATH,
 });
 
@@ -56,7 +56,7 @@ export default function WhatToWearPage() {
       <ToolsNav current={PATH} />
       <JsonLd graph={[
         {
-          "@type": "Article", "@id": `${SITE_ORIGIN}${PATH}#article`, headline: "기온별 러닝 복장 · 체감 온도 12단계 옷차림", inLanguage: "ko-KR", url: `${SITE_ORIGIN}${PATH}`,
+          "@type": "Article", "@id": `${SITE_ORIGIN}${PATH}#article`, headline: "기온별 러닝 복장, 겨울부터 여름까지 옷차림", inLanguage: "ko-KR", url: `${SITE_ORIGIN}${PATH}`,
           author: { "@id": `${SITE_ORIGIN}/#organization` }, publisher: { "@id": `${SITE_ORIGIN}/#organization` },
         },
         breadcrumbList([{ name: "러닝 도구", path: "/tools/" }, { name: "기온별 러닝 복장", path: PATH }]),

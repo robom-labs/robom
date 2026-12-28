@@ -88,13 +88,13 @@ export const ROBOM_APP_ID = "runningbom";
 export const oldAppIds = ["outbom", "homebom", "certbom"];
 /** 예전부터 있던 주소 중 로봄 것(스토어 등록 정보·검색엔진이 가리킨다). 사이트맵에 넣는다.
  *  정적 배포(GitHub Pages)는 끝에 / 없는 주소를 / 붙은 주소로 넘기므로(301) 대표 주소·사이트맵도 / 붙은 주소다(SEO_PLAN 2-2 B). */
+/** 주소는 열려 있지만 검색에서는 뺀 쪽(PLAN_354): 네이버가 이런 안내 쪽을 로봄 대신 보여 주었다. 사이트맵에 없고 noindex. */
+export const legacyUnlistedRoutes = [`/get/${ROBOM_APP_ID}/`, "/licenses/"];
 export const legacyRoutes = [
-  `/get/${ROBOM_APP_ID}/`,
   "/support/",
   "/privacy/",
   `/privacy/${ROBOM_APP_ID}/`,
   "/terms/",
-  "/licenses/",
 ];
 /** 예전 패밀리 앱의 개인정보 처리방침 주소. Google Play 정책상 등록 정보(registry privacy_url)가 가리키는 방침은 열려 있어야 하므로
  *  주소는 살려 두되(200), 검색에서는 빼고(noindex) 사이트맵에도 넣지 않으며, 사이트 어디에서도 링크하지 않는다. */
@@ -117,4 +117,4 @@ export const dictRoutes = ["/dict/", ...dictTermRoutes, ...dictMoveRoutes];
 /** 검색엔진에 알리는 주소(순서 고정). */
 export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...raceRoutes, ...dictRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...movedToolRoutes, ...raceRoutes, ...movedRaceRoutes, ...previewRoutes, ...chatRoomRoutes, ...boardRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes, ...dictRoutes];
+export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...movedToolRoutes, ...raceRoutes, ...movedRaceRoutes, ...previewRoutes, ...chatRoomRoutes, ...boardRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...legacyUnlistedRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes, ...dictRoutes];

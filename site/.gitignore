@@ -49,3 +49,5 @@ next-env.d.ts
 
 # 빌드 때 만드는 새 화면(scripts/build-ui.mjs) — 원본은 site/ui · site/ui-src
 /public/m/
+# 코스 대표 그림(scripts/build-place-share.mjs 가 구울 때 만든다)
+/public/places/share/

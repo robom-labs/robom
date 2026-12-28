@@ -21,8 +21,8 @@ const TILES = Object.fromEntries(TOOL_TIERS.map((tier) => [tier, toolsOfTier(tie
 const ALL = [...new Map(TOOL_TIERS.flatMap((tier) => TILES[tier]).map((tile) => [tile.href, tile])).values()];
 
 export const metadata: Metadata = pageMeta({
-  title: "러닝 도구 · 걷기·달리기 타이머 · 페이스 계산기 · 기록 예측 · 심박 구간",
-  description: "처음 달리는 사람을 위한 걷기·달리기 타이머 · 몇 바퀴 · 해 지기 전에부터 페이스 계산기 · 기록 예측 · 훈련 페이스 · 심박 구간까지. 처음 · 공통 · 고수 탭으로 나눈 로봄 러닝 도구, 가입 없이 무료예요.",
+  title: "러닝 계산기와 타이머, 페이스와 기록 예측",
+  description: `1km 페이스, 마라톤 완주 기록, 심박 구간, 러닝머신 속도를 바로 계산해요. 걷기 달리기 타이머까지 ${ALL.length}가지가 있어요.`,
   path: PATH,
 });
 

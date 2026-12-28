@@ -39,16 +39,17 @@ const where = (race: Race) => [race.sido, race.city, race.venue].filter(Boolean)
 const distanceText = (race: Race) => race.distances.map((item) => item.label).join("·");
 
 function describe(race: Race) {
-  // 맨 앞에 접수 상태(접수 중 · 마감 D-3 등, 굽는 날 기준). 날짜가 지났거나 접수 일정을 모르면 적지 않는다.
-  const reg = race.date && daysUntil(race.date, RACES_TODAY) >= 0 ? registrationState(race, RACES_TODAY) : null;
-  const when = race.date ? `${formatFullDay(race.date)}${race.startTime ? ` ${race.startTime} 출발` : ""}` : `${race.year}년 날짜 미정${race.prevDate ? `(지난 대회 ${formatFullDay(race.prevDate)})` : ""}`;
-  const parts = [`${reg && reg.key !== "unknown" ? `${regText(reg)}. ` : ""}${race.name} · ${when} · ${where(race)}`];
-  if (race.distances.length) parts.push(`종목 ${distanceText(race)}`);
-  if (race.fee) parts.push(`참가비 ${won(Math.min(...Object.values(race.fee)))}부터`);
-  // 날짜가 지난 대회(빌드 날 기준): 다음 대회 날짜는 아직 모른다고 밝힌다. 3시간마다 다시 구워 저절로 바뀐다.
-  if (race.date && daysUntil(race.date, RACES_TODAY) < 0) parts.push("끝난 대회 · 다음 대회 날짜 발표 전");
-  parts.push("접수 일정, 코스, 구간 페이스 계산과 공식 사이트 링크");
-  return `${parts.join(". ")}.`;
+  // 두 문장 안팎: 접수 상태(굽는 날 기준) → 언제 어디서 → 종목, 참가비. 넘치면 lib/seo-text 가 뒤 문장부터 뺀다.
+  const upcoming = race.date && daysUntil(race.date, RACES_TODAY) >= 0;
+  const reg = upcoming ? registrationState(race, RACES_TODAY) : null;
+  const spot = where(race).length > 26 ? [race.sido, race.city].filter(Boolean).join(" ") : where(race); // 출발지가 여럿인 대회는 지역만
+  const what = race.distances.length ? `종목은 ${distanceText(race)}` : "";
+  const fee = race.fee ? `참가비 ${won(Math.min(...Object.values(race.fee)))}부터` : "";
+  const more = [what, fee].filter(Boolean).join(", ");
+  const tail = `${more ? `${more}. ` : ""}코스와 공식 ${upcoming ? "접수처" : "사이트"}까지 한눈에 봐요.`;
+  if (upcoming) return `${race.name}, ${formatFullDay(race.date!)}${race.startTime ? ` ${race.startTime} 출발` : ""} ${spot}. ${reg && reg.key !== "unknown" ? `${regText(reg)}. ` : ""}${tail}`;
+  const last = race.date ?? race.prevDate;
+  return `${race.name} 다음 날짜는 아직 발표 전이에요. ${last ? `지난 대회는 ${formatFullDay(last)} ${spot}. ` : `${spot}. `}${tail}`;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

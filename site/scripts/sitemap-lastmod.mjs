@@ -31,8 +31,16 @@ export function placeLastmod(place, data) {
   return latest(place.checkedAt ?? data.places.asOf, data.info.places?.[place.id]?.checked, course ? data.courses.asOf : null, photos ? data.photos.checkedAt : null);
 }
 
-/** 주소 → lastmod(YYYY-MM-DD) 또는 null(적지 않음). */
+/** 모든 쪽의 제목과 설명을 새로 쓴 날(PLAN_354). 이런 일을 할 때만 바꾼다: 바뀐 주소가 배포 뒤 네이버와 Bing 에 저절로 알려진다. */
+export const TEXT_REVISED = "2026-12-28";
+
+/** 주소 → lastmod(YYYY-MM-DD) 또는 null(적지 않음). 자료의 날과 글을 새로 쓴 날 가운데 늦은 날. */
 export function lastmodOf(path, data) {
+  if (path === "/privacy/" || path === "/terms/") return data.legalEffective;
+  return latest(dataLastmodOf(path, data), path === "/premium/" ? null : TEXT_REVISED);
+}
+
+function dataLastmodOf(path, data) {
   const raceMatch = path.match(/^\/races\/([a-z0-9-]+)\/$/);
   const race = raceMatch && data.races.races.find((item) => item.id === raceMatch[1]);
   if (race) return day(race.checked) ?? day(data.races.asOf);
@@ -43,8 +51,6 @@ export function lastmodOf(path, data) {
     const pool = data.places.places.filter((place) => (!placeMatch || place.sido === sido) && (!placeMatch?.[2] || place.id === placeMatch[2]));
     return latest(...pool.map((place) => placeLastmod(place, data)));
   }
-  // 개인정보 처리방침·이용약관 2판(웹·앱 공통)만 시행일을 적는다. 앱별 예전 방침(/privacy/<앱>/)은 근거 날짜를 따로 두지 않는다.
-  if (path === "/privacy/" || path === "/terms/") return data.legalEffective;
   return null;
 }
 

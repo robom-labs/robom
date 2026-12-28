@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { checkRaceDetail } from "./e2e-race-detail.mjs";
 import { startStaticServer } from "./serve-static.mjs";
-import { legacyHiddenRoutes, legacyRoutes, oldAppIds, oldAppRoutes, ownBoardRoutes, placeRoutes, premiumRoutes, premiumVisible, previewRoutes, publicRoutes } from "./site-routes.mjs";
+import { legacyHiddenRoutes, legacyRoutes, legacyUnlistedRoutes, oldAppIds, oldAppRoutes, ownBoardRoutes, placeRoutes, premiumRoutes, premiumVisible, previewRoutes, publicRoutes } from "./site-routes.mjs";
 import { readRegistry, siteApps } from "../../ops/scripts/lib/registry.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 import { mapFirst } from "./lib/places-map.mjs";
@@ -115,7 +115,7 @@ try {
 
     // ── 첫 화면 ──
     await open(page, "/");
-    assert.equal(await page.locator("h1").innerText().then((text) => text.replace(/\s+/g, " ")), "달리기 전에 여는 로봄", `${width}: 첫 화면 제목`);
+    assert.equal(await page.locator("h1").innerText().then((text) => text.replace(/\s+/g, " ")), "러닝 전에 여는 로봄", `${width}: 첫 화면 제목`);
     assert.equal(await noOverflow(page), true, `${width}: 첫 화면 가로 스크롤`);
     // 대개편 11a 첫 화면 3초(시안 보드 Home): 앱 틀(손님도 같은 메뉴) · 점수 카드 + 코랄 버튼 하나 · 타일 4개 · 곧 접수 대회 3개 · 홈 화면에 두기 한 줄.
     assert.equal(await page.locator(".pub-links, .pub-get, .pub-menu, .pub-login").count(), 0, `${width}: 옛 공개 머리 없음`);
@@ -694,7 +694,7 @@ try {
   // 예전부터 있던 주소(스토어 등록 정보·검색엔진·광고 확인이 가리킨다)는 실제 배포물에서도 그대로 열린다.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    for (const path of [...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes].map((item) => (item.endsWith("/") ? item : `${item}/`))) {
+    for (const path of [...legacyRoutes, ...legacyUnlistedRoutes, ...oldAppRoutes, ...legacyHiddenRoutes].map((item) => (item.endsWith("/") ? item : `${item}/`))) {
       const response = await context.request.get(`${baseUrl}${path}`);
       assert.equal(response.status(), 200, `예전 주소 ${path}`);
       const body = await response.text();

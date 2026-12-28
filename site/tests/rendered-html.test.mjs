@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
 import test from "node:test";
+import { TEXT_REVISED } from "../scripts/sitemap-lastmod.mjs";
 import { parseRegistry, siteApps } from "../../ops/scripts/lib/registry.mjs";
 import { collectionRoutes, legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, oldAppIds, oldAppRoutes, ownBoardRoutes, placeDetailRoutes, placeRoutes, raceDistanceRoutes, raceMonthRoutes, raceRegionRoutes, toolRoutes, prerenderRoutes, premiumVisible, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapPremiumVisible, sitemapRoutes } from "../scripts/site-routes.mjs";
 // ㉒ 22-W0: premiumVisible = 이번 빌드의 여는 단계(open 이면 거짓). 프리미엄 글을 기대하던 줄은 두 갈래로 나눠 둘 다 지킨다.
@@ -71,8 +72,8 @@ test("첫 화면은 3초 판(점수 카드·타일 4개·곧 접수 대회·홈 
   const html = await response.text();
   const visible = visibleHtml(html);
   assert.match(html, /<html lang="ko"/);
-  assert.match(html, /<title>로봄 \| 오늘 뛰어도 될까\? 러닝 점수·마라톤 대회 일정·러닝 코스<\/title>/);
-  assert.match(visible, /<h1[^>]*>달리기 전에 여는 로봄<\/h1>/);
+  assert.match(html, /<title>로봄 \| 러닝 훈련 계획, 마라톤 대회 일정, 코스 지도<\/title>/);
+  assert.match(visible, /<h1[^>]*>러닝 전에 여는 로봄<\/h1>/);
   assert.equal(countOccurrences(visible, "<h1"), 1);
   assert.match(html, /본문 바로가기/);
   assert.match(html, /data-build-sha="[^"]+"/);
@@ -147,7 +148,7 @@ test("설치 안내 주소(/get/runningbom/)는 '홈 화면에 두기' 안내이
     assert.equal(installResponse.status, 200, `get/${id}`);
     const html = await installResponse.text();
     const visible = visibleHtml(html);
-    assert.match(html, /<title>로봄을 홈 화면에 두기 · 앱처럼 바로 열기 \| 로봄<\/title>/);
+    assert.match(html, /<title>로봄을 홈 화면에 두기, 앱처럼 바로 열기 \| 로봄<\/title>/);
     assert.match(visible, /<h1[^>]*>로봄을 홈 화면에 두기<\/h1>/);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://robom\\.kr/get/${id}/"`));
     // 기기마다 방법(아이폰 사파리·안드로이드·PC), 예전 러닝봄 앱 사용자 안내 한 줄.
@@ -160,7 +161,7 @@ test("설치 안내 주소(/get/runningbom/)는 '홈 화면에 두기' 안내이
     assert.equal(nodes.filter((node) => node["@type"] === "BreadcrumbList").length, 1);
     assert.equal(nodes.filter((node) => node["@type"] === "SoftwareApplication" || node["@type"] === "MobileApplication").length, 0, `${id}: 앱 구조화 자료 없음`);
     assert.doesNotMatch(JSON.stringify(nodes), /"offers"|aggregateRating|review|FAQPage|operatingSystem|installUrl/);
-    assert.doesNotMatch(html, /<meta name="robots" content="noindex/, `${id}: 검색에 올림`);
+    assert.match(html, /<meta name="robots" content="noindex, follow"/, `${id}: 앱이 나올 때까지 검색에서 뺌(PLAN_354)`);
   }
   // 예전 패밀리 앱(야외봄·청약봄·자격증봄) 설치 안내는 12/8 정리로 지웠다: 없는 주소(404).
   for (const id of oldAppIds) assert.equal((await render(`/get/${id}`)).status, 404, `get/${id}`);
@@ -177,7 +178,7 @@ test("예전 패밀리 앱은 새 로봄 사이트 화면·구조화 데이터·
   assert.equal(jsonLdNodes(html).filter((node) => node["@type"] === "SoftwareApplication").length, 0);
   // 새 사이트의 모든 공개·미리 보기 쪽과 /support·/licenses 에는 다른 앱 이름·링크가 없다.
   // (/privacy 개인정보 처리방침 글은 옛 앱이 어느 방침을 따르는지 법적으로 밝혀야 해서 이름은 남기되, 링크는 두지 않는다.)
-  for (const path of [...publicRoutes, ...previewRoutes, ...legacyRoutes.filter((item) => !item.startsWith("/get/") && !item.startsWith("/privacy")), placeRoutes[0], raceRoutes[0], "/privacy"]) {
+  for (const path of [...publicRoutes, ...previewRoutes, ...legacyRoutes.filter((item) => !item.startsWith("/get/") && !item.startsWith("/privacy")), "/licenses/", placeRoutes[0], raceRoutes[0], "/privacy"]) {
     const page = visibleHtml(await (await render(path)).text());
     if (path !== "/privacy") for (const name of ["야외봄", "청약봄", "자격증봄"]) assert.ok(!page.includes(name), `${path}: ${name}`);
     for (const id of oldAppIds) assert.ok(!new RegExp(`href="[^"]*/(?:get|privacy)/${id}`).test(page), `${path}: ${id} 링크`);
@@ -214,7 +215,12 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
     seenDescriptions.set(meta.description, path);
     assert.match(html, /<meta property="og:title" content="[^"]+"/, `${path}: og:title`);
     // 공유 그림은 로봄 러너 새 그림(이름을 바꿔 카톡 옛 그림 기억을 피함). 옛 패밀리 그림 /og.png 는 어디에도 없다.
-    assert.match(html, /<meta property="og:image" content="https:\/\/robom\.kr\/og-v2\.png"/, `${path}: og:image`);
+    // 사진이 있는 코스 쪽은 그 코스 사진(PLAN_354), 나머지는 로봄 그림.
+    assert.match(html, /^\/places\/[a-z-]+\/[a-z0-9-]+\/$/.test(path) ? /<meta property="og:image" content="https:\/\/robom\.kr\/(?:og-v2\.png|places\/share\/[a-z0-9-]+\.jpg)"/ : /<meta property="og:image" content="https:\/\/robom\.kr\/og-v2\.png"/, `${path}: og:image`);
+    // 검색 제목과 설명(PLAN_354): 가운뎃점 없음, 설명은 짧게, 1월 5일부터 틀린 말이 되는 "가입 없이" 없음.
+    assert.doesNotMatch(meta.title.replace(/\d·\d/g, ""), /·/, `${path}: 제목 가운뎃점`);
+    assert.doesNotMatch(`${meta.title} ${meta.description}`, /가입 없이/, `${path}: 가입 없이`);
+    assert.ok(meta.description.length <= 130, `${path}: 설명 ${meta.description.length}자`);
     assert.doesNotMatch(html, /\/og\.png/, `${path}: 옛 공유 그림`);
     assert.doesNotMatch(html, /<meta name="robots" content="noindex/, `${path}: sitemap 에 있는 쪽은 noindex 가 아니다`);
     // /apps 경로로의 내부 링크가 어디에도 남아있지 않다
@@ -242,7 +248,7 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
   // lastmod: 자료에서 정한 진짜 고친 날. 대회 상세 = 그 대회 확인한 날, 장소 = 장소 자료 날, 근거 없는 쪽은 적지 않음.
   const lastmods = new Map([...sitemap.matchAll(/<loc>https:\/\/robom\.kr([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map((match) => [match[1], match[2] ?? null]));
   const racesData = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
-  for (const race of racesData.races) assert.equal(lastmods.get(`/races/${race.id}/`), race.checked, `lastmod ${race.id}`);
+  for (const race of racesData.races) assert.equal(lastmods.get(`/races/${race.id}/`), [race.checked, TEXT_REVISED].sort().at(-1), `lastmod ${race.id}`);
   for (const path of [...placeRoutes, "/", "/races/", "/places/", "/privacy/", "/terms/"]) assert.match(lastmods.get(path) ?? "", /^\d{4}-\d{2}-\d{2}$/, `lastmod ${path}`);
   // ㉒: open 에서는 /premium/ 이 사이트맵에 없다(위 "sitemap 제외" 확인). paid 일 때만 lastmod 없음을 본다.
   if (sitemapPremiumVisible) assert.equal(lastmods.get("/premium/"), null, "근거 없는 쪽은 lastmod 없음");
@@ -265,13 +271,13 @@ test("검색 제목·설명·구조화 자료는 정직하고, 대회는 연도�
   for (const race of [...dated.slice(0, 15), ...undated.slice(0, 15)]) {
     const html = await (await render(`/races/${race.id}/`)).text();
     const { title, description } = metadataOf(html);
-    assert.match(title, /^\d{4} .+ \| 로봄$|^.+ \d{4} 지난 대회 · 다음 대회 날짜 발표 전 \| 로봄$/, `${race.id}: 제목에 연도 "${title}"`);
+    assert.match(title, /^\d{4} .+ \| 로봄$/, `${race.id}: 제목에 연도 "${title}"`);
     // 날짜 없는 대회는 날짜를 지어내지 않고 "날짜 발표 전"이라고 쓴다.
     if (!race.date) {
       assert.match(title, /날짜 발표 전/, `${race.id}: ${title}`);
       assert.ok(!jsonLdNodes(html).some((node) => node["@type"] === "SportsEvent"), `${race.id}: 날짜 없는 대회는 행사 구조화 자료 없음`);
     } else {
-      assert.ok(title.includes("접수·코스") || title.includes("지난 대회"), `${race.id}: ${title}`);
+      assert.match(title, /접수와 코스|날짜 발표 전|지난 대회/, `${race.id}: ${title}`);
       const event = jsonLdNodes(html).find((node) => node["@type"] === "SportsEvent");
       assert.ok(event, `${race.id}: SportsEvent`);
       assert.equal(event.startDate.slice(0, 10), race.date);
@@ -289,14 +295,15 @@ test("검색 제목·설명·구조화 자료는 정직하고, 대회는 연도�
   assert.ok(organization.sameAs.some((url) => url.startsWith("https://play.google.com/")), "Play 앱 연결");
   const website = nodes.find((node) => node["@type"] === "WebSite");
   assert.ok(website.alternateName.includes("러닝봄"));
-  // 첫 화면 설명은 대회 개수만 말하고, 모든 대회 날짜가 나온 것처럼 쓰지 않는다.
+  // 첫 화면 설명에는 날마다 바뀌는 수를 적지 않는다(PLAN_354: 네이버는 첫 화면 설명이 자주 바뀌면 덜 보여 준다).
   const homeDescription = metadataOf(home).description;
-  assert.match(homeDescription, new RegExp(`대회 ${races.length}개`));
-  assert.match(homeDescription, /공식 사이트로 확인한 것만/);
+  assert.doesNotMatch(homeDescription, /\d/);
+  assert.match(homeDescription, /훈련.*마라톤 대회 일정.*코스/);
 
   const racesMeta = metadataOf(await (await render("/races/")).text());
   assert.match(racesMeta.title, /^\d{4} 마라톤 대회 일정/);
-  assert.match(racesMeta.description, new RegExp(`날짜 발표 전 대회 ${undated.length}개`));
+  // 날짜가 나온 대회만 센다: 날짜 발표 전 대회까지 일정이 나온 것처럼 쓰지 않는다.
+  assert.ok(Number(racesMeta.description.match(/날짜가 나온 대회 (\d+)개/)?.[1]) <= dated.length);
   const placesTitle = metadataOf(await (await render("/places/")).text()).title;
   assert.match(placesTitle, /러닝 코스 \d+곳/);
   for (const slug of ["seoul", "busan"]) assert.match(metadataOf(await (await render(`/places/${slug}/`)).text()).title, /^(서울|부산) 러닝 코스 \d+곳/);
@@ -349,7 +356,7 @@ test("자료로 만드는 새 쪽(러닝 코스 곳마다·대회 모아 보기�
   assert.ok(marathon.includes('href="/races/region/seoul/"') && marathon.includes('href="/races/distance/full/"'), "대회 → 모아 보기");
   const beach = await (await render("/places/busan/gwangalli-beach/")).text();
   const beachVisible = visibleHtml(beach);
-  assert.match(metadataOf(beach).title, /^광안리 해변 러닝 코스 · 부산 수영구 해변 \| 로봄$/);
+  assert.match(metadataOf(beach).title, /^광안리 해변 러닝 코스 2\.1km, 부산 수영구 \| 로봄$/);
   assert.ok(beachVisible.includes('href="/places/busan/"') && beachVisible.includes('href="/races/region/busan/"'));
   assert.ok(/href="\/races\/[a-z0-9-]+\/"/.test(beachVisible), "코스 → 가까운 대회");
   assert.ok(jsonLdNodes(beach).some((node) => node["@type"] === "Place" && node.geo?.latitude), "Place 구조화 자료");
@@ -503,7 +510,7 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
   assert.deepEqual(raceRoutes, races.map((race) => `/races/${race.id}/`));
 
   const list = await (await render("/races/")).text();
-  assert.match(visibleHtml(list), /<h1[^>]*>대회<\/h1>/);
+  assert.match(visibleHtml(list), /<h1[^>]*>마라톤 대회 일정<\/h1>/);
   // §53(12/8 밤): 작은 글씨(자료 기준일)·요일 나누기·"거르기" 말을 뺐다.
   // 시안 2판 RaceA(12/21): 구운 HTML(자바스크립트 전)에도 [대회 | 코스] 칸 · 칩 줄 [필터 · 달력 · 지도 · 내 대회] · 해마다 묶은 목록이 다 있다.
   // 처음 보기는 목록(달력 · 지도 칩은 안 눌린 채). 줄마다 종(알림)이 있고, 날짜 발표 전 대회는 맨 끝 "날짜 발표 전" 묶음.
@@ -885,7 +892,7 @@ test("초보 길(/start/)은 앱 틀 안의 한 화면이고, 첫 HTML 은 기�
   const response = await render("/start/");
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /<title>처음 달리기 · 걷기부터 30분 달리기까지 \| 로봄<\/title>/);
+  assert.match(html, /<title>러닝 초보, 걷기부터 30분 달리기까지 \| 로봄<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/start\/"/);
   const visible = visibleHtml(html);
   assert.match(visible, /class="sh-side"/);
