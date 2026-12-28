@@ -173,7 +173,7 @@ function qrSvg(text: string | Promise<string>): string {
 offer({
   qrSvg,
   kind: (window as unknown as { KIND?: "phone" | "tablet" | "pc" }).KIND ?? "pc", // 기기 종류(index.html 이 정하고, 앱이 바꿀 수 있다)
-  place: { now: placeNow, watch: placeWatch, find: placeFind, set: placeSet, locate: placeLocate, canLocate: () => WEB_LOCATE_ENABLED && "geolocation" in navigator, terms: LOCATION_TERMS_HREF, findRegion },
+  place: { now: placeNow, watch: placeWatch, find: placeFind, set: placeSet, locate: placeLocate, /** 이 탭에서 찾은 점(30분)으로 보기. PC 의 「현재 위치」만 쓴다. */ seeHere: () => setView("here"), canLocate: () => WEB_LOCATE_ENABLED && "geolocation" in navigator, terms: LOCATION_TERMS_HREF, findRegion },
   weather, air, airGrades: AIR_GRADES, sun,
   naver: { load: naver, ok: () => !refused, onRefused: (call: () => void) => { refusedCalls.push(call); } },
   raceAlerts: { read: readIds, write: writeIds },

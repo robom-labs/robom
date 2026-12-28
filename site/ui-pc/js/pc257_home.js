@@ -1,6 +1,6 @@
 // 첫 화면(기획 3-1)과 처음 온 사람(3-17). 오늘 훈련, 비와 옷차림, 이번 주, 아래로 대회와 정모와 코스
 (()=>{
-const P=window.pc_,A=P.api,TR=P.F.train,TD=P.F.today,WR=P.F.wear,ic=A.ic,esc=A.esc,X=P.x,O=P.on,T=A.today,S=()=>P.st.today,first=()=>TR.isFirst(),done=x=>x.done&&(x.k==='gym'||A.linked);
+const P=window.pc_,A=P.api,TR=P.F.train,TD=P.F.today,WR=P.F.wear,ic=A.ic,esc=A.esc,X=P.x,O=P.on,T=A.today,S=()=>P.st.today,first=()=>TR.isFirst()&&!TR.week(T).days.some(d=>d.L.length),done=x=>x.done&&(x.k==='gym'||A.linked);
 const nm=x=>x.k==='gym'?x.n.replace(/ 기본$/,''):x.n,val=x=>x.k==='gym'?x.min:A.nv()?x.min:x.km,ut=x=>x.k==='gym'?'분':TR.unit();
 const pick=(s,d)=>d.L.find(x=>x.u===s.u)||(d.race?d.runs.find(y=>y.race):null)||d.main||d.first||null;
 const pm=(d,a,say)=>`<button class="x_pm" data-do="${a}" aria-label="${say}">${ic(d,24)}</button>`;

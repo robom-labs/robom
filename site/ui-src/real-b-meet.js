@@ -38,10 +38,13 @@ const rules = (t, name, run) => {
   sheet(`<div class="p"><h2 class="h2 el">${t}</h2>${RULE.map((r, i) => `<div class="row" style="gap:12px;padding:10px 0;align-items:flex-start"><b class="n" style="font-size:22px;width:20px;color:var(--act)">${i + 1}</b><span class="f1">${r}</span></div>`).join("")}<button class="btn go" style="margin-top:14px" ${a("mrule")}>${name}</button></div>`);
 };
 A.mrule = () => { const f = RUN_; closeSheet(); f?.(); };
+/** 서버의 짧은 까닭을 사람 말로. 여기 없는 것은 서버의 글 그대로. */
+const WHY_ = { MEETUP_FULL: "자리가 다 찼어요", MEETUP_JOIN_BANNED: "지금은 정모에 참가할 수 없어요", MEETUP_NOT_OPEN: "참가 신청이 끝났어요", MEETUP_NOT_FOUND: "정모를 찾을 수 없어요", MEETUP_REJOIN_BLOCKED: "출발 직전에 취소한 정모는 다시 참가할 수 없어요", MEETUP_HOST_LIMIT: "지금은 정모를 더 만들 수 없어요", MEETUP_NOT_ACTIVE: "끝난 정모예요", HOST_USE_CANCEL: "내가 만든 정모는 취소만 할 수 있어요", NOT_HOST: "정모를 만든 사람만 할 수 있어요", NOT_MEETUP_HOST: "정모를 만든 사람만 수정할 수 있어요", MEETUP_EDIT_CLOSED: "출발 2시간 전까지만 수정할 수 있어요", MEETUP_EDIT_LIMIT: "정모는 하루 10번까지 수정할 수 있어요", MEETUP_TITLE: "정모 이름은 2~40자로 적어 주세요", MEETUP_TITLE_PRIVATE: "정모 이름에는 연락처를 적을 수 없어요", MEETUP_PLACE_NOT_PUBLIC: "공원이나 광장 같은 공공장소를 골라 주세요", MEETUP_CAPACITY: "인원은 4~30명으로 정해 주세요", SEAT_LEFT: "지금 자리가 있어요. 바로 참가해 보세요", ROOM_MANAGER_REQUIRED: "방장과 부방장만 할 수 있어요", ROOM_LEADER_REQUIRED: "방장만 할 수 있어요", ROOM_BANNED: "다시 들어갈 수 없는 톡방이에요", NOT_ROOM_MEMBER: "톡방에 들어온 사람만 할 수 있어요", MESSAGE_NOT_FOUND: "이미 삭제된 메시지예요", REPLY_GONE: "이미 삭제된 메시지예요", STICKER_LIMIT: "이모티콘은 한 번에 3개까지 보낼 수 있어요", STICKER_NOT_AVAILABLE: "지금은 쓸 수 없는 이모티콘이에요", DUPLICATE_MESSAGE: "같은 메시지를 연달아 보낼 수 없어요", SLOW_MODE: "잠시 뒤에 보낼 수 있어요", REPORT_ALREADY_OPEN: "이미 신고했어요", REPORT_NOT_ALLOWED: "신고할 수 없어요", FEATURE_OFF: "아직 쓸 수 없는 기능이에요", RATE_LIMITED: "잠시 뒤에 다시 해 주세요", UNKNOWN: "잠시 뒤에 다시 해 주세요", NETWORK: "인터넷 연결을 확인해 주세요", NOT_ALLOWED: "권한이 없어요", INVALID_INPUT: "적은 내용을 확인해 주세요", INVALID_PACE: "페이스를 확인해 주세요", INVALID_COORD: "국내에서만 고를 수 있어요", NICKNAME_TAKEN: "이미 쓰는 이름이에요", NICKNAME_INVALID: "이름은 한글, 영문, 숫자 2~10자예요", NICKNAME_BANNED: "쓸 수 없는 말이 들어 있어요", NICKNAME_CHANGE_TOO_SOON: "이름은 30일에 한 번 바꿀 수 있어요" };
+BX.why = (r) => WHY_[r?.code] || safe(r?.text) || "";
 /** 서버가 안 된다고 했을 때. 소통 규칙 동의가 먼저면 물어보고 다시 한다. */
 const bad = (r, again) => {
   if (again && /RULES_REQUIRED/.test(r.code)) return rules("먼저 약속해요", "동의", async () => { await L.consent(); again(); });
-  toast(safe(r.text) || "잠시 뒤 다시 해 주세요");
+  toast(BX.why(r) || "잠시 뒤 다시 해 주세요");
 };
 const once = {};
 /** 같은 단추를 두 번 눌러도 한 번만. */
@@ -57,13 +60,15 @@ const put = (m) => {
   let i = MI.get(m.id);
   if (i == null) { i = JM.push({ id: m.id, mem: [] }) - 1; MI.set(m.id, i); }
   const x = JM[i], P = m.paces.map(pcOf), km = m.km ?? "자유";
-  Object.assign(x, { day: m.date, d: Math.round((pd(m.date) - T0) / 864e5), t: m.time, p: safe(m.place) || "모이는 곳", at: m.at, sp: safe(m.hint), n: safe(m.title) || "정모", km, P, pc: P.length ? pcT(P[0]) : "편하게", mx: m.cap, go: m.going, room: m.room, host: m.host, mine: m.mine ? 1 : 0, off: 0, cx: 0 });
+  Object.assign(x, { day: m.date, d: Math.round((pd(m.date) - T0) / 864e5), t: m.time, p: safe(m.place) || "모이는 곳", at: m.at, sp: safe(m.hint), n: safe(m.title) || "정모", km, P, pc: P.length ? pcT(P[0]) : "편하게", mx: m.cap, go: m.going, room: m.room ?? roomOf(m.id), host: m.host, mine: m.mine ? 1 : 0, off: 0, cx: 0 });
   if (NEW9) Object.assign(x, meetSpot({ ...m, at: x.at }, HERE));
   if (P.length > 1) x.G = P.map((s) => ({ km, pc: s || "걷다 뛰다" })); else delete x.G;
   MT.joined[i] = m.joined;
   seat(i);
 };
 /** 가는 사람 자리: 아는 사람은 얼굴, 나머지는 빈 자리로 수만 맞춘다. */
+/** 서버의 정모 줄에는 톡방 번호가 비어 있을 수 있다. 그때는 톡방 목록에서 그 정모의 방을 찾는다. */
+const roomOf = (id) => ALL.find((r) => r.meet === id)?.id ?? null;
 const seat = (i) => {
   const x = JM[i], w = x.mem.filter((k) => k !== "me");
   w.length = Math.max(0, x.go - (MT.joined[i] ? 1 : 0));
@@ -122,6 +127,7 @@ const rooms = async () => {
   if (!r.ok) { G.rErr = r.text; return; }
   G.rErr = "";
   ALL = r.data;
+  for (const m of ALL) { const j = m.meet != null ? JM[MI.get(m.meet)] : null; if (j && !j.room) j.room = m.id; }
   const open = new Set(OPEN.keys());
   TKR.splice(0, TKR.length, ...ALL.filter((x) => x.joined).sort((p, q) => q.at - p.at).map((m) => {
     const x = RI.get(m.id) || { id: m.id };
@@ -498,7 +504,7 @@ A.jdel = (i, q) => {
     stack = [{ n: "meet", p: {} }];
     paint("");
     await after();
-    toast("정모 취소함");
+    toast("정모를 취소했어요");
   });
 };
 delete A.jed;
@@ -561,7 +567,7 @@ A.njgo = () => {
     MT.d = -1;
     stack = [{ n: "meet", p: {} }, ...(i == null ? [] : [{ n: "jm", p: { i } }])];
     paint("up");
-    toast(r.data.room ? "정모와 톡방 만듦" : "정모 만듦");
+    toast(r.data.room ? "정모와 톡방을 만들었어요" : "정모를 만들었어요");
   });
 };
 R.pinm = () => (G.k === "ok" ? BX.raw.pinm().replace("역, 공원, 코스 이름", "공원, 코스 이름").replace(/(id="pmn">)(<)/, "$1지도를 밀어 고르기$2") : top_("") + gate());
@@ -664,7 +670,7 @@ A.msg = (id, mid) => {
   const k = who(m.from), li = (f, i, n) => `<button class="li" ${f}>${ic(i)}<b class="f1">${n}</b></button>`;
   sheet(`<div class="p">${m.sticker ? "" : li(a("mcpy", id, mid), "list", "복사")}${k === "me" ? "" : li(a("mrep", id, mid), "flag", "신고") + li(a("pp", k), "ppl", nm(k))}${canHide(id) ? li(a("mhide", id, mid), "x", "가리기") : ""}</div>`);
 };
-A.mcpy = (id, mid) => { closeSheet(); (navigator.clipboard?.writeText(msgOf(id, mid).text) || Promise.reject()).then(() => toast("복사함"), () => toast("복사 못 함")); };
+A.mcpy = (id, mid) => { closeSheet(); (navigator.clipboard?.writeText(msgOf(id, mid).text) || Promise.reject()).then(() => toast("복사했어요"), () => toast("복사하지 못했어요")); };
 /** 신고 까닭 고르기. */
 const report = (L_, run) => { RUN_ = run; sheet(`<div class="p"><h2 class="h2">왜 신고하나요</h2>${L_.map((t) => `<button class="li" ${a("mrep2", t)}><b class="f1">${t}</b></button>`).join("")}</div>`); };
 A.mrep2 = (t) => { const f = RUN_; closeSheet(); single("rep", async () => { const r = await f(t); if (!r.ok) return bad(r); toast("신고했어요"); }); };
@@ -700,7 +706,7 @@ A.ubl = (id, list) => single("ubl", async () => {
   if (list) A.bks();
   await Promise.all([meets(), rooms(), feed(), ...[...OPEN.values()].map((o) => o.get?.())]);
   redo();
-  toast("차단 해제");
+  toast("차단을 해제했어요");
 });
 /** 설정, 내 정보의 「차단한 사람」. */
 window.BLK9 = () => live.meetOn && G.k === "ok";

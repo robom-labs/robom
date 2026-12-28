@@ -131,3 +131,24 @@
 /* 글자 크게, 좁은 창: 날짜와 훈련 이름을 떼고, 앞뒤 단추는 44, 「이 기기에 저장」은 그 아랫줄 */
 @media(max-width:1279px){#pc.big .tn_c{gap:9px;padding-left:10px}#pc.big .tn_nv .x_ib,#pc .tn_nv .x_ib{width:44px}#pc.big .tn_nm{padding:0}#pc.big .tn_b{display:flex}#pc.big .tn_b>*{flex:1 1 auto;padding:0 10px}}
 @media(min-width:1000px) and (max-width:1279px){#pc .tn_nv{position:relative}#pc .tn_nv .tn_dv,#pc.big .tn_nv .tn_dv{position:absolute;left:12px;top:42px;margin:0}#pc.big[data-s=train]{--tn_wn:52px}#pc.big .tn_c>.x_now{margin-left:-3px}}
+
+/* 끌 수 있는 표시와 한 주 수정(342) */
+.tn_gp{width:12px;height:18px;margin-left:auto;flex:none;opacity:.62;background:radial-gradient(circle,currentColor 1.7px,transparent 2.1px) 0 0/6px 6px}#pc .tn_d:hover .tn_gp{opacity:1}
+#pc [data-grab]{cursor:grab}#pc.dg,#pc.dg *{cursor:grabbing!important}
+#pc .tn_o i[data-grab],#pc .tn_c i[data-grab]{border-radius:8px;padding:2px 5px;margin:-2px 0}#pc .tn_o i[data-grab]:hover,#pc .tn_c i[data-grab]:hover{background:var(--x_ov)}
+.tn_dv{display:block;font-size:var(--x_t7);color:var(--mut);line-height:1.3;white-space:nowrap}
+#pc .tn_fx{display:block}
+.tn_x li{display:grid;grid-template-columns:76px minmax(0,1fr) 172px 206px;align-items:center;gap:0 16px;min-height:62px;border-top:1px solid var(--x_line)}#pc .tn_x li.on{background:var(--x_ov);margin:0 -14px;padding:0 14px;border-radius:16px}
+.tn_xd{display:flex;align-items:baseline;gap:8px;white-space:nowrap;font-weight:800;font-size:18px}#pc .tn_xd .x_n{font-size:28px}
+.tn_xk{display:flex;gap:4px}#pc .tn_xk button{flex:1 1 0;min-width:0;height:44px;border-radius:14px;text-align:center;white-space:nowrap;font-size:16px;background:var(--x_ov)}#pc .tn_xk button:hover{box-shadow:inset 0 0 0 1.5px var(--x_edge)}#pc .tn_xk [aria-pressed=true]{background:var(--x_win);box-shadow:inset 0 0 0 3px var(--x_sel)}#pc .tn_xk b{font-weight:800}
+.tn_xs{display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap}.tn_xs.g{justify-content:flex-end}.tn_xs.g>b{flex:1;text-align:center}#pc .tn_xs .x_n{font-size:28px}#pc .tn_xs .x_pm{width:44px;height:44px}#pc .tn_xs .x_ob{height:44px;width:100%}#pc .tn_xs>b.x_c{font-weight:800;font-size:16px}
+.tn_xl{grid-column:2/5;display:flex;align-items:baseline;gap:8px;font-weight:700}#pc .tn_xl .x_n{font-size:24px;margin-right:12px}.tn_xl i{color:var(--mut);font-weight:600}
+.tn_x2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;border-top:1px solid var(--x_line);margin-top:4px}
+@media(max-width:1180px){#pc .tn_x li{grid-template-columns:70px minmax(0,1fr) 172px 196px;padding:12px 0;gap:8px 12px}#pc .tn_x li.on{padding:12px 14px}.tn_xk{grid-column:1/5;grid-row:2}.tn_xs{grid-row:1}.tn_xs:not(.g){grid-column:3}.tn_xs.g{grid-column:4}.tn_x2{grid-template-columns:1fr 1fr}}
+#pc.big .tn_x li{grid-template-columns:86px minmax(0,1fr) 190px 220px;padding:12px 0;row-gap:8px}#pc.big .tn_x li.on{padding:12px 14px}#pc.big .tn_xk{grid-column:1/5;grid-row:2}#pc.big .tn_xs{grid-row:1}#pc.big .tn_xs:not(.g){grid-column:3}#pc.big .tn_xs.g{grid-column:4}#pc.big .tn_x2{grid-template-columns:1fr 1fr}
+@media(max-width:1100px){#pc .tn_c .tn_2 .x_n small{display:none}}
+
+/* 요일 옆 훈련 설명(345) */
+.tn_xw{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.35;font-size:16px;font-weight:600;white-space:nowrap}#pc .tn_xw b{font-weight:800;font-size:18px;margin-right:4px}.tn_xw i{color:var(--mut);font-weight:600}#pc .tn_xt b{font-size:16px;font-weight:700;margin-right:6px}
+@media(min-width:1181px){#pc:not(.big) .tn_x li{padding:10px 0;row-gap:6px}#pc:not(.big) .tn_x li.on{padding:10px 14px}#pc:not(.big) .tn_xw{grid-column:2;grid-row:2;flex-direction:row;justify-content:flex-start;gap:14px;align-items:baseline}#pc:not(.big) .tn_xk{grid-column:2;grid-row:1}#pc:not(.big) .tn_xs:not(.g){grid-column:3;grid-row:1}#pc:not(.big) .tn_xs.g{grid-column:4;grid-row:1}#pc:not(.big) .tn_xd{grid-row:1}}
+@media(max-width:1180px){.tn_xw{grid-column:2;grid-row:1}.tn_xt i.q{display:none}}#pc.big .tn_xw{grid-column:2;grid-row:1}

@@ -13,7 +13,7 @@ const crs={
  // 이름 아래: 무엇(강 이름, 어느 쪽, 한 바퀴 길이), 여기서 얼마
  sub:c=>c.pl?(c.pl===1?c.R.n:c.lb):c.rv?'강변':(l=>l?`${l[0]} ${l[1]}km`:c.ty)(MP10.lap(c)),
  lap:c=>MP10.lap(c),far:(c,p)=>p?MP10.dk(c,p):0,
- whr(c,o){if(o.rg)return MP10.rg(c).filter(Boolean).join(' ').replace(/^서울 /,'');const v=ft(MP10.dk(c,o.p));return o.at!=null?'대회장에서 '+v:place()+'에서 '+v},
+ whr(c,o){if(o.rg)return MP10.rg(c).filter(Boolean).join(' ').replace(/^서울 /,'');const v=ft(MP10.dk(c,o.p));return o.at!=null?'대회장에서 '+v:(pc_.fromHere?pc_.fromHere():place()+'에서')+' '+v},
  rg:c=>MP10.rg(c).filter(Boolean).join(' '),
  // 가까운 순. 강과 천은 가장 가까운 한 곳만
  near(o){const p=o.p,K=o.k,L=[],u=uk(p);for(const c of M9.cl||[]){if(c.my||K&&kg(c)!==K)continue;if(o.rg){const[s,g]=o.rg.split('|');if(c.rv?!(c.sds&&c.sds.has(s)):c.s9!==s)continue;if(g&&!c.rv&&(c.c||'').replace(/\s/g,'')!==g.replace(/\s/g,''))continue}const b=bbx(c);L.push([H_(Math.max(b[0]-p.x,0,p.x-b[2]),Math.max(b[1]-p.y,0,p.y-b[3]))/u,c])}

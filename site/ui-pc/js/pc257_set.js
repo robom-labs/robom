@@ -5,19 +5,25 @@ const go=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 const li=(n,v,d)=>`<button data-do="${d}"><span class="x_1">${esc(n)}</span>${v?`<span class="x_mu x_1">${esc(v)}</span>`:''}${go}</button>`,sw=(n,on,d)=>`<button class="x_wr st_w" role="switch" aria-checked="${!!on}" data-do="${d}"><b>${n}</b><i></i></button>`;
 const rec=()=>{const r=pc_.F.train.record();return r?r.nv||r.stg?'입문':`${r.n} ${r.time}`:'내 기록'};
 const wear=()=>`${F().who()==='f'?'여자':'남자'}, ${(F().brands().find(b=>b.on)||{n:''}).n}`;
-const cols=()=>{const on=LG().on(),me=F().me();return[['나',[[me.name||'이름',api.place()+', '+rec(),'st_me'],['옷차림과 모델',wear(),'st_wr'],['코치 미리 듣기','','st_co']]],['휴대폰',[['휴대폰에서 열기','','st_ph']]],['앱',[['글쇠',F().keys()?'':'꺼짐','st_ky'],['앱 정보','','st_ap'],on?['로그아웃','','st_lo']:['로그인','','login']]]].map(([t,L])=>`<div><h2 class="x_d">${t}</h2>${L.map(x=>li(...x)).join('')}</div>`).join('')};
-pc_.look('set',{m:'',notab:1,d:'band',cta:'line',html:()=>'<h1 class="x_d st_h">설정</h1><section data-pn="set.size"></section><section data-pn="set.th"></section><section data-pn="set.cols"></section>'});
-pc_.reg('set',{resize(){pc_.draw('set')},panes:{
- size:{body:()=>`<div class="st_z"><h2 class="x_d">글자 크기</h2><button data-do="st_b|" aria-pressed="${!F().big()}">보통</button><button data-do="st_b|1" aria-pressed="${F().big()}">크게</button></div>`},
- th:{body:()=>`<div class="st_t" role="group" aria-label="테마">${F().themes().map(t=>`<button data-do="st_th|${t.k}" aria-pressed="${t.on}"><img src="img/pc257_t_${t.k}.webp" alt="" onerror="this.style.visibility='hidden'"><b class="x_d">${t.n}</b></button>`).join('')}</div>`},
+const cols=()=>{const on=LG().on(),f=F().file(),B=F().blocked().length||pc_.fn.people.reports().length;return[['나',[['옷차림과 모델',wear(),'st_wr'],['코치 미리 듣기','','st_co'],['기록 다운로드',f.n?f.n+'개':'없음','st_dl'],B?['차단과 신고','','st_bk']:0]],['휴대폰',[['휴대폰에서 열기','','st_ph'],['계획과 훈련',pc_.saved?pc_.saved():'','go|train']]],['앱',[['글쇠',F().keys()?'':'꺼짐','st_ky'],['앱 정보','','st_ap'],on?['로그아웃','','st_lo']:['로그인','','login'],on?['회원 탈퇴','','st_lv']:0]]].map(([t,L])=>`<div><h2 class="x_d">${t}</h2>${L.filter(Boolean).map(x=>li(...x)).join('')}</div>`).join('')};
+/* ── 나: 이름과 사진, 달린 거리, 내 것들 */
+const face=me=>me.photo?`<img src="${esc(me.photo)}" alt="">`:me.n?`<b class="x_d">${esc([...me.n][0])}</b>`:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.6-4 3.700-6 7.500-6s6.900 2 7.500 6"/></svg>',num=v=>(Math.round(v*10)/10).toLocaleString('ko-KR');
+const meB=()=>{const on=LG().on(),me=api.me(),r=pc_.fn.rec,y=+api.today.slice(0,4),M=r.month(api.today.slice(0,7)),Y=r.year(y),A=r.years().map(z=>r.year(z)),all={km:A.reduce((t,a)=>t+a.km,0),n:A.reduce((t,a)=>t+a.n,0)},bd=r.badges(),g=pc_.F.train.record(),rc=pc_.fn.race.mine?pc_.fn.race.mine().length:0,mt=(z=>z&&z.mine?z.mine.length:0)(on&&pc_.fn.meet.list({})),big=(t,v)=>`<button data-do="go|rec"><span>${t}</span><b class="x_n">${num(v.km)}<small>km</small></b><i>${v.n}회</i></button>`,sm=(t,v,d)=>`<button data-do="${d}"><span>${t}</span><b class="x_n">${v}</b></button>`;
+ return`<div class="st_me"><div class="st_fc">${face(me)}</div><div class="st_mn"><h1 class="x_d">${esc(me.n||(on?'이름 없음':'로그인 전'))}</h1><div class="st_mb"><button class="x_ob" data-do="place">${ic('pin',18)}${esc(api.place())}</button>${on||me.n?'<button class="x_ob" data-do="st_me">이름 변경</button>':''}<button class="x_ob" data-do="st_ph1">사진 변경</button>${on?'':'<button class="x_cta" data-do="login">로그인</button>'}</div></div></div>
+ <div class="st_k3">${big(+api.today.slice(5,7)+'월',M)}${big(y+'년',Y)}${big('전체',all)}</div>
+ <div class="st_k4">${sm('내 기록',g?g.nv?'<span class="x_d">입문</span>':`<small>${esc(g.n)}</small> ${g.time}`:'<span class="x_d">없음</span>','tn_rec')}${sm('배지',`${bd.got}<small>/${bd.all}</small>`,'go|badge')}${sm('내 대회',`${rc}<small>개</small>`,'go|myrace')}${sm('내 정모',`${mt}<small>개</small>`,'go|gather')}</div>`};
+pc_.look('set',{m:'',notab:1,d:'head',cta:'line',html:()=>'<section data-pn="set.me"></section><section data-pn="set.cols"></section><section data-pn="set.th"></section>'});
+pc_.reg('set',{enter(){pc_.fn.meet.ready().then(()=>pc_.cur()==='set'&&pc_.draw('set.me'),()=>{})},resize(){pc_.draw('set')},panes:{
+ me:{body:meB,after:e=>X.fit(e.querySelector('h1'))},
+ th:{body:()=>`<div class="st_hd"><h2 class="x_d">화면</h2>${X.seg([['','보통 글자'],['1','큰 글자']],F().big()?'1':'','st_b')}</div><div class="st_t" role="group" aria-label="테마">${F().themes().map(t=>`<button data-do="st_th|${t.k}" aria-pressed="${t.on}"><img src="img/pc257_t_${t.k}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b class="x_d">${t.n}</b></button>`).join('')}</div>`},
  cols:{body:()=>`<div class="st_c">${cols()}</div>`}}});
 /* ── 창 */
-const re=()=>{pc_.draw('set.cols');X.re&&X.re()},cap=(t,b)=>`<h3 class="st_h3">${t}</h3>${b}`;
+const re=()=>{pc_.draw('set.me','set.cols');X.re&&X.re()},cap=(t,b)=>`<h3 class="st_h3">${t}</h3>${b}`;
 let CO={g:'f',t:'',k:''};const say=()=>{const e=D.querySelector('#pc .st_sy');if(e)e.textContent=CO.t};
 Object.assign(O,{
- st_b:v=>{const big=v==='1',e=D.querySelector('#pc .st_z'),y=e.getBoundingClientRect().top;if(F().setBig(big)){pc_.relay();scrollBy(0,D.querySelector('#pc .st_z').getBoundingClientRect().top-y)}},
+ st_b:v=>{const big=v==='1',e=D.querySelector('#pc .st_hd'),y=e.getBoundingClientRect().top;if(F().setBig(big)){pc_.relay();scrollBy(0,D.querySelector('#pc .st_hd').getBoundingClientRect().top-y)}},
  st_th:k=>{const n=(F().themes().find(t=>t.k===k)||{}).n;pc_.act(n+' 테마로 변경했어요',()=>F().setTheme(k),['set.th'])&&pc_.relay()},
- st_me:()=>pc_.win({id:'me',w:560,title:'나',body:()=>{const m=F().me(),B=F().blocked(),f=F().file();return`${cap('이름',`<div class="st_n"><input class="x_ip" maxlength="10" value="${esc(m.name||'')}" aria-label="이름" autocomplete="off"><button class="x_ob b" data-do="st_nm">저장</button></div>`)}<div class="st_g"><button class="x_wr" data-do="place"><b>동네</b><small>${esc(api.place())}</small></button><button class="x_wr" data-do="tn_rec"><b>내 기록</b><small>${esc(rec())}</small></button>${B.length||pc_.fn.people.reports().length?'<button class="x_wr" data-do="st_bk"><b>차단과 신고</b></button>':''}<button class="x_wr" data-do="st_dl" ${f.n?'':'disabled'}><b>기록 다운로드</b><small>${f.n}개</small></button>${LG().on()?'<button class="x_wr" data-do="st_lv"><b>회원 탈퇴</b></button>':''}</div>`},after:b=>pc_.enter(b.querySelector('input'),()=>O.st_nm())}),
+ st_me:()=>pc_.win({id:'me',w:480,title:'이름 변경',body:()=>`<div class="st_n"><input class="x_ip" maxlength="10" value="${esc(F().me().name||'')}" aria-label="이름" autocomplete="off" autofocus><button class="x_ob b" data-do="st_nm">저장</button></div>`,after:b=>pc_.enter(b.querySelector('input'),()=>O.st_nm())}),
  st_nm:()=>{const v=D.querySelector('#pc .st_n input').value;if(pc_.act('이름을 변경했어요',()=>F().setName(v))){pc_.redraw('me');re()}},
  st_sw:k=>{const on=k==='open'?!F().open():!F().found();pc_.act((k==='open'?'기록 공개를 ':'검색 허용을 ')+(on?'켰어요':'껐어요'),()=>k==='open'?F().setOpen(on):F().setFound(on));pc_.redraw('me')},
  /* 차단과 신고(기획 279-1 나): 줄은 창을 닫을 때까지 그 자리에. 「차단 해제」와 「차단」은 같은 너비 */
@@ -25,7 +31,7 @@ Object.assign(O,{
  st_ub:i=>{const P=pc_.fn.people,b=P.isBlocked(+i);api.tx(()=>b?P.unblock(+i):P.block(+i));pc_.redraw('bk');const e=D.querySelector(`#pc [data-do="st_ub|${i}"]`);e&&e.focus({preventScroll:true})},
  st_rc:i=>{const r=pc_.fn.people.reports().find(r=>r.i===+i);r&&pc_.win({id:'rc',w:400,title:'내 신고',body:()=>`<div class="st_rv"><span>${r.state}</span><b class="x_d">${esc(r.reason)}</b><span>${esc(r.where)}, ${api.md(r.day)}</span></div>`,foot:()=>`<button class="x_ob b" data-do="st_rx|${i}">신고 취소</button>`})},
  st_rx:i=>{pc_.shut('rc');api.tx(()=>pc_.fn.people.unreport(+i));pc_.redraw('bk');pc_.redraw('me');pc_.say('취소했어요')},
- st_dl:()=>{if(F().saveFile())pc_.say('기록을 저장했어요')},
+ st_dl:()=>{pc_.say(F().saveFile()?'기록을 저장했어요':'기록 없음')},
  st_lv:()=>pc_.win({id:'lv',w:440,title:'회원 탈퇴',body:()=>'<p class="st_x">저장한 계획과 기록이 모두 삭제돼요</p>',foot:()=>'<button class="x_ob b" data-do="shut">취소</button><button class="x_ob b st_d" data-do="st_l2">탈퇴</button>'}),
  st_l2:()=>Promise.resolve(LG().leave()).then(ok=>{if(ok){pc_.shut();pc_.relay();pc_.say('탈퇴했어요')}else pc_.say('지금은 탈퇴할 수 없어요')}),
  st_lo:()=>{LG().out();pc_.relay();pc_.say('로그아웃했어요')},

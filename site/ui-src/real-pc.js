@@ -10,7 +10,7 @@
   document.body.prepend(pc);
   document.body.append(box);
   document.body.classList.add("pcx");
-  const { api, fn, on } = pc_, live = () => window.pc_ready, all = () => { if (live()) pc_.relay(); };
+  const { api, fn, on } = pc_, esc_ = api.esc, live = () => window.pc_ready, all = () => { if (live()) pc_.relay(); };
 
   // ── 로그인: 누구인지는 진짜 로그인이 안다. 여기서는 로그인 화면으로 보내기만 한다. ──
   Object.assign(fn.login, {
@@ -22,6 +22,62 @@
   });
   on.login = () => BX.goLogin();
   BX.onWho.push(all);
+
+  // ── 나: 이름은 서버의 것, 사진은 이 기기의 것. 이름을 바꾸면 휴대폰에서도 바뀐다 ──
+  const member = () => BX.who.status === "member", myName = () => (member() ? BX.who.nickname || "" : S.nm || "");
+  api.me = () => ({ n: myName(), photo: REAL.pic || "" });
+  { const me0 = fn.set.me; fn.set.me = () => ({ ...me0(), name: myName() }); }
+  const NICK = { NICKNAME_TAKEN: "이미 쓰는 이름이에요", NICKNAME_INVALID: "이름은 한글, 영문, 숫자 2~10자예요", NICKNAME_BANNED: "쓸 수 없는 말이 들어 있어요", NICKNAME_CHANGE_TOO_SOON: "이름은 30일에 한 번 바꿀 수 있어요" };
+  on.st_nm = async () => {
+    const e = document.querySelector("#pc .st_n input"), n = e.value.replace(/\s+/g, " ").trim(), no = (t) => { pc_.say(esc_(t)); e.isConnected && e.focus(); };
+    if (!n) return no("이름을 적어 주세요");
+    if (n === myName()) return pc_.shut("me");
+    if (on.st_nm.w) return;
+    on.st_nm.w = 1;
+    try {
+      if (member()) {
+        const live = await (await RB.b.live()).openLive({ id: BX.who.id, nickname: BX.who.nickname, region: BX.who.region });
+        if (!live) return no("지금은 바꿀 수 없어요");
+        for (const go of ["check", "change"]) { const r = await live.nickname[go](n); if (!r.ok) return no(NICK[r.code] || r.text || "지금은 바꿀 수 없어요"); if (go === "change") BX.who.nickname = r.data; }
+        ME.n = BX.safe(BX.who.nickname);
+      } else { S.nm = BX.safe(n).slice(0, 10); ME.n = S.nm || "나"; save(); }
+      pc_.shut("me");
+      all();
+      pc_.say("이름을 변경했어요");
+    } catch (x) { no(BX.net(x)); } finally { on.st_nm.w = 0; }
+  };
+  on.st_ph1 = () => {
+    const i = Object.assign(document.createElement("input"), { type: "file", accept: "image/*" });
+    i.onchange = async () => {
+      const u = i.files[0] && (await (await RB.b.more())[1].pickPhoto(i.files[0]));
+      if (!i.files[0]) return;
+      if (!u) return pc_.say("이 사진은 못 써요. 다른 사진을 골라 주세요");
+      REAL.pic = u;
+      all();
+      pc_.say("사진을 변경했어요");
+    };
+    i.click();
+  };
+
+  // 고친 것이 어디까지 저장됐는지. 휴대폰과 맞추는 것은 서버에 저장이 켜진 사람만
+  pc_.saved = () => ({ synced: "휴대폰에도 저장", sending: "저장 중", offline: "인터넷 연결 없음", local: "이 기기에 저장" })[RB.saveState] || "";
+
+  // ── 현재 위치: 누를 때만 브라우저가 묻는다. 좌표는 이 브라우저를 안 떠난다 ──
+  pc_.canHere = () => RB.place.canLocate();
+  pc_.hereTerms = RB.place.terms;
+  pc_.isHere = () => !!RB.place.now()?.fromHere;
+  pc_.fromHere = () => (pc_.isHere() ? "여기서" : `${api.place()}에서`);
+  on.here = async () => {
+    if (on.here.w) return;
+    on.here.w = 1;
+    document.querySelectorAll('#pc [data-do="here"]').forEach((b) => { b.disabled = true; });
+    pc_.say("위치를 찾고 있어요");
+    try {
+      const r = await RB.place.locate();
+      if (r.ok) { RB.place.seeHere(); pc_.shut("place"); all(); return pc_.say("현재 위치로 변경했어요"); }
+      pc_.say({ denied: "브라우저의 위치 허용이 꺼져 있어요", far: "국내에서만 찾을 수 있어요" }[r.reason] || "위치를 찾지 못했어요");
+    } finally { on.here.w = 0; document.querySelectorAll('#pc [data-do="here"]').forEach((b) => { b.disabled = false; }); }
+  };
 
   // ── 동네: 찾기와 바꾸기는 사이트의 동네와 한 곳에서 ──
   const found = new Map(), rows = new Map();
@@ -268,6 +324,14 @@
     W({ id: "person", w: 400, title: M().nm(k), body: () => `<div class="tk_w1"><button class="x_wr" data-do="rp|person|${k}"><b>신고</b></button><button class="x_wr" data-do="mt_bl|${k}"><b>차단</b></button></div>` });
   };
   on.tk_ps = on.person;
+  // 톡방 번호가 아직 없는 정모: 빈 창을 열지 않고 목록을 새로 받아 잇는다
+  const to0 = on.tk_o;
+  on.tk_o = async (id, ...a) => {
+    if (M()?.RI.has(id)) return to0(id, ...a);
+    await M()?.fresh?.();
+    see("gather.card", "talk.rooms");
+    pc_.say(M()?.G.rErr ? esc(M().G.rErr) : "톡방을 다시 불러왔어요. 한 번 더 눌러 주세요");
+  };
   addEventListener("visibilitychange", () => { if (!document.hidden && M() && ["gather", "talk"].includes(now())) M().fresh(); });
   pc.addEventListener("pc:show", (e) => { if (["gather", "talk", "make"].includes(e.detail.n)) M() ? M().fresh() : got().then(all); if (e.detail.n === "make" && M()?.G.k === "ok") M().spots(); if (e.detail.n !== "talk") M()?.shut([...pops.keys()]); });
 
