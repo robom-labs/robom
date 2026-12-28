@@ -82,7 +82,7 @@
       "sources": [
         {
           "url": "http://jcaaf.com/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-28",
           "fields": [
             "date",
             "registration"
@@ -90,7 +90,7 @@
         },
         {
           "url": "http://jcaaf.com/theme/jcaaf/html/company/01.php",
-          "checked": "2026-12-27",
+          "checked": "2026-12-28",
           "fields": [
             "date",
             "start_time",
@@ -104,7 +104,7 @@
         },
         {
           "url": "http://jcaaf.com/theme/jcaaf/html/participation/01.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-28",
           "fields": [
             "date",
             "start_time",
@@ -115,7 +115,7 @@
         },
         {
           "url": "http://jcaaf.com/bbs/board.php?bo_table=notice&wr_id=109",
-          "checked": "2026-12-10",
+          "checked": "2026-12-28",
           "fields": [
             "prev_edition"
           ]
@@ -982,7 +982,11 @@
         "open": null,
         "close": "2026-12-22T23:59:00+09:00"
       },
-      "fee": {"하프": 50000, "10K": 50000, "5K": 35000},
+      "fee": {
+        "하프": 50000,
+        "10K": 50000,
+        "5K": 35000
+      },
       "capacity": 3000,
       "organizer": "전국마라톤협회",
       "official_url": "http://run1080.com/new/index.php?no=4094&mode=view&page=&sub=sub05_m01_c01",
@@ -2202,14 +2206,14 @@
       "sources": [
         {
           "url": "http://yeongammrathon.kr/home/main.ubs",
-          "checked": "2026-12-10",
+          "checked": "2026-12-28",
           "fields": [
             "prev_edition"
           ]
         },
         {
           "url": "https://yeongamrun.kr/application-guide",
-          "checked": "2026-12-27",
+          "checked": "2026-12-28",
           "fields": [
             "date",
             "start_time",

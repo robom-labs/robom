@@ -85,7 +85,7 @@
       "sources": [
         {
           "url": "https://www.jinma.co.kr/ko/index.html",
-          "checked": "2026-12-10",
+          "checked": "2026-12-28",
           "fields": [
             "name",
             "date",
@@ -99,7 +99,7 @@
         },
         {
           "url": "https://www.jinma.co.kr/ko/sub1_2.html",
-          "checked": "2026-12-10",
+          "checked": "2026-12-28",
           "fields": [
             "date",
             "start_time",
@@ -120,7 +120,7 @@
         }
       ],
       "status": "확정",
-      "verify": "참가비는 일반 기준(기념품 없는 매니아 할인가 별도). 접수는 정원 5,000명 도달 시 마감(마감일 없음)",
+      "verify": "참가비는 일반 기준(기념품 없는 매니아 할인가 별도). 접수는 정원 5,000명 도달 시 마감(마감일 없음) · 12/28: 대회는 끝났고 공식 페이지에 다음 대회 날짜 없음. 사이트 코스 선이 지난 대회 종목에 묶여 있어 다음 대회로 넘기기는 사람이 봄",
       "prev_edition": null,
       "course_url": "https://www.jinma.co.kr/ko/sub3_1.html",
       "course_notes": {

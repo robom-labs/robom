@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://robom.kr/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/start/</loc></url>
-  <url><loc>https://robom.kr/races/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/places/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/tools/</loc></url>
   <url><loc>https://robom.kr/help/</loc></url>
-  <url><loc>https://robom.kr/races/weekend/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/weekend/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/tools/pace/</loc></url>
   <url><loc>https://robom.kr/guide/what-to-wear/</loc></url>
   <url><loc>https://robom.kr/tools/predict/</loc></url>
@@ -47,39 +47,39 @@
   <url><loc>https://robom.kr/tools/gap/</loc></url>
   <url><loc>https://robom.kr/tools/reverse-goal/</loc></url>
   <url><loc>https://robom.kr/tools/trail/</loc></url>
-  <url><loc>https://robom.kr/races/distance/full/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/distance/half/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/distance/10k/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/distance/5k/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/distance/trail/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2026-12/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2027-01/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2027-02/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2027-03/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2027-04/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2027-05/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2027-06/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2027-07/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2027-08/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2027-09/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2027-10/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/month/2027-11/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/seoul/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/busan/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/daegu/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/incheon/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/daejeon/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/ulsan/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/sejong/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/gyeonggi/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/gangwon/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/chungbuk/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/chungnam/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/jeonbuk/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/jeonnam-gwangju/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/gyeongbuk/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/gyeongnam/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/region/jeju/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/distance/full/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/distance/half/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/distance/10k/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/distance/5k/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/distance/trail/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2026-12/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2027-01/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2027-02/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2027-03/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2027-04/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2027-05/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2027-06/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2027-07/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2027-08/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2027-09/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2027-10/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/month/2027-11/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/seoul/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/busan/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/daegu/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/incheon/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/daejeon/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/ulsan/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/sejong/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/gyeonggi/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/gangwon/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/chungbuk/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/chungnam/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/jeonbuk/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/jeonnam-gwangju/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/gyeongbuk/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/gyeongnam/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/region/jeju/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/places/seoul/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/places/busan/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/places/daegu/</loc><lastmod>2026-12-10</lastmod></url>
@@ -698,20 +698,19 @@
   <url><loc>https://robom.kr/places/busan/daecheon-park/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/places/daejeon/daejeon-chiyuui-sup/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/seongnam-heritage-run/</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://robom.kr/races/yonhap-hanam-international-trail-run/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://robom.kr/races/yonhap-hanam-international-trail-run/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/pyeongchang-snow-run/</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://robom.kr/races/season-end-marathon-incheon/</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://robom.kr/races/asan-yisunsin-run-festa/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://robom.kr/races/season-end-marathon-incheon/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/asan-yisunsin-run-festa/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/busan-geumjeongsanseong-trail-run/</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://robom.kr/races/jinju-marathon/</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://robom.kr/races/bamseom-marathon/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://robom.kr/races/jinju-marathon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/geumsan-year-end-invitational-marathon/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/gyeongju-tongpo-trail-run/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/gangjin-banban-running-festa/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/gangjin-banban-running-festa/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/daegu-new-year-naked-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/seoul-buramsan-trail-run/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/jma-new-year-winter-marathon/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/jecheon-uirimji-naked-marathon/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/jecheon-uirimji-naked-marathon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/yeosu-haeyang-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/gwangju-mudeungsan-trail-mtr/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/jeju-4full-marathon/</loc><lastmod>2026-12-27</lastmod></url>
@@ -743,7 +742,7 @@
   <url><loc>https://robom.kr/races/mtn-31-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/seodaemun-independence-democracy-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/incheon-31-day-short-marathon/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/gangwon-ilbo-samiljeol-marathon-chuncheon/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/gangwon-ilbo-samiljeol-marathon-chuncheon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/gimhae-buchu-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/anyangcheon-new-spring-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/daejeon-trail-speedrun/</loc><lastmod>2026-12-27</lastmod></url>
@@ -757,7 +756,7 @@
   <url><loc>https://robom.kr/races/changnyeong-bugok-oncheon-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/korea-open-race/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/busan-dadaepo-marathon/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/seongju-chamoe-marathon/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/seongju-chamoe-marathon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/namsan-woojung-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/icheon-dojagi-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/young-race/</loc><lastmod>2026-12-27</lastmod></url>
@@ -768,7 +767,7 @@
   <url><loc>https://robom.kr/races/kim-dae-jung-peace-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/taehwagang-international-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/chuncheon-soyanggang-marathon/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/spring-u-running-festa-namyangju/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/spring-u-running-festa-namyangju/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/jeju-mbc-peace-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/jeongnamjin-jangheung-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/hapcheon-cherry-blossom-marathon/</loc><lastmod>2026-12-27</lastmod></url>
@@ -778,7 +777,7 @@
   <url><loc>https://robom.kr/races/jangsu-trail-race-spring/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/gyeongju-cherry-blossom-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/burning-run/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/yeongam-cherry-blossom-marathon/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/yeongam-cherry-blossom-marathon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/gunsan-saemangeum-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/nanum-race-goyang/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/yeongju-sobaeksan-marathon/</loc><lastmod>2026-12-27</lastmod></url>
@@ -786,17 +785,17 @@
   <url><loc>https://robom.kr/races/jeju-international-trail-running/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/worldrun-marathon-festa-geumsan/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/yangcheon-marathon/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/cheongnamdae-ultra-marathon/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/cheongnamdae-ultra-marathon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/gimje-trail-race/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/incheon-k-marathon/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/buan-beach-marathon/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/buan-beach-marathon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/yeongnam-ilbo-international-half/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/anyangcheon-cherry-blossom-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/seoul-trail-run-surally/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/asan-sinjeongho-trail-run/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/muan-haean-noeulgil-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/seoul-ultra-trail-17-summits/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/seongnam-trail-race/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/seongnam-trail-race/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/nanum-race-in-yongin/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/mudeungsan-doubleheart-trail-run/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/songdo-lee-bong-ju-marathon/</loc><lastmod>2026-12-27</lastmod></url>
@@ -810,8 +809,8 @@
   <url><loc>https://robom.kr/races/ulsan-couple-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/pohang-beach-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/deogyusan-yukgu-jongju-trail/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/dtrail-daedeok/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/mudeungsan-mudolgil-wanju-race/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/dtrail-daedeok/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://robom.kr/races/mudeungsan-mudolgil-wanju-race/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/wings-for-life-bucheon-app-run/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/asan-leebongju-hope-sharing-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/ulsan-run-festa-u-run/</loc><lastmod>2026-12-27</lastmod></url>
@@ -826,7 +825,7 @@
   <url><loc>https://robom.kr/races/samsam-trail-run/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/busan-baegyangsan-forest-run/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/namhansanseong-1222-trail/</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://robom.kr/races/yeongdeok-beach-marathon/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/yeongdeok-beach-marathon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/gyeongcheong-marathon/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/cheonggwang-jongju-trail/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://robom.kr/races/inwangsan-bugaksan-trail/</loc><lastmod>2026-12-27</lastmod></url>
@@ -912,7 +911,7 @@
   <url><loc>https://robom.kr/races/daejeon-hanbat-ultra-marathon/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/boryeong-mud-imhae-marathon/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/jeongi-sarang-marathon/</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://robom.kr/races/daejeon-3-rivers-marathon/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://robom.kr/races/daejeon-3-rivers-marathon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/yongin-marathon/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/seoul-shinmun-half-marathon/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/seocheon-hansan-mosi-marathon/</loc><lastmod>2026-12-10</lastmod></url>
@@ -1136,7 +1135,7 @@
   <url><loc>https://robom.kr/races/seoul-life-marathon/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/gofree-run/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/give-run-busan/</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://robom.kr/races/kim-dae-jung-marathon/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://robom.kr/races/kim-dae-jung-marathon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/races/muju-bandibul-peace-marathon/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/seoul-silver-grass-marathon/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/suwon-trail-race/</loc><lastmod>2026-12-10</lastmod></url>
@@ -1164,6 +1163,7 @@
   <url><loc>https://robom.kr/races/youth-run/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/hwasun-goindol-marathon/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://robom.kr/races/hwang-young-jo-road-race/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://robom.kr/races/bamseom-marathon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://robom.kr/dict/</loc></url>
   <url><loc>https://robom.kr/dict/easy-run/</loc></url>
   <url><loc>https://robom.kr/dict/jogging/</loc></url>

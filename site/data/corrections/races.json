@@ -116,18 +116,6 @@
   "checked": "2026-12-07"
  },
  {
-  "id": "bamseom-marathon",
-  "field": "fee",
-  "current": null,
-  "correct": {
-   "하프": 60000,
-   "10K": 60000,
-   "5K": 60000
-  },
-  "source_url": "https://bamseom.com/join/",
-  "checked": "2026-12-07"
- },
- {
   "id": "jeju-4full-marathon",
   "field": "startTime",
   "current": null,

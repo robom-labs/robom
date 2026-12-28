@@ -271,7 +271,7 @@
       "sources": [
         {
           "url": "https://dtrail.co.kr/daedeok",
-          "checked": "2026-12-27",
+          "checked": "2026-12-28",
           "fields": [
             "date",
             "start_time",
@@ -285,7 +285,7 @@
         },
         {
           "url": "https://dtrail.co.kr/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-28",
           "fields": [
             "date",
             "distances",
@@ -844,7 +844,7 @@
       "sources": [
         {
           "url": "https://ktra.kr/83",
-          "checked": "2026-12-27",
+          "checked": "2026-12-28",
           "fields": [
             "official_url",
             "date",

@@ -148,22 +148,18 @@
   },
   {
    "id": "bamseom-marathon",
-   "name": "제5회 밤섬 마라톤",
-   "year": 2026,
-   "date": "2026-12-13",
-   "start_time": "08:00",
+   "name": "밤섬 마라톤",
+   "year": 2027,
+   "date": null,
+   "start_time": null,
    "sido": "서울",
    "city": "마포구",
-   "venue": "상암 월드컵공원 평화광장",
+   "venue": null,
    "type": "로드",
-   "distances": [
-    "하프",
-    "10K",
-    "5K"
-   ],
+   "distances": null,
    "registration": {
     "open": null,
-    "close": "2026-12-06T23:59:00+09:00"
+    "close": null
    },
    "fee": null,
    "capacity": null,
@@ -173,7 +169,7 @@
    "sources": [
     {
      "url": "https://bamseom.com/info/",
-     "checked": "2026-12-10",
+     "checked": "2026-12-28",
      "fields": [
       "name",
       "date",
@@ -181,21 +177,25 @@
       "venue",
       "distances",
       "registration",
-      "organizer"
+      "organizer",
+      "prev_edition"
      ]
     },
     {
      "url": "https://bamseom.com/info/course.asp",
-     "checked": "2026-12-10",
+     "checked": "2026-12-28",
      "fields": [
       "course_url",
       "course_notes"
      ]
     }
    ],
-   "status": "확정",
-   "verify": "참가비는 거리별이 아닌 일반 60,000원/매니아 45,000원 두 가지로만 표기. 접수 마감 시각 미표기, 접수 시작일·정원 없음. 페이지 일부에 '제4회' 표기 혼재",
-   "prev_edition": null,
+   "status": "미정",
+   "verify": "2026-12-13 대회가 끝남. 공식 페이지에 아직 지난 대회 안내만 있고 다음 대회 날짜·종목·접수 미발표(2026-12-28 확인)",
+   "prev_edition": {
+    "date": "2026-12-13",
+    "url": "https://bamseom.com/info/"
+   },
    "course_url": "https://bamseom.com/info/course.asp",
    "course_notes": {
     "하프": "공식 코스도(2026-12-03 게시)대로 1차(노을공원길)·2차(사천교 하부) 반환을 이으면 약 24km 로 하프 21.1km 와 3% 넘게 다름",
