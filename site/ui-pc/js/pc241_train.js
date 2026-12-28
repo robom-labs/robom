@@ -18,12 +18,26 @@ Object.assign(X,{
   R.forEach(z=>{delete z.x.hd});T9.fill9(p);R.forEach(z=>{const y=X.p9Run(z.k);z.ok=y&&y.g===z.x.g&&Math.abs(y.m-z.x.m)<1;if(!z.ok){z.x.hd=1;const L=(Plan.d[z.k]||[]).filter(q=>q!==y);L.splice(Math.min(z.i,L.length),0,z.x);Plan.d[z.k]=L}});T9.redo();
   const back=m=>{let c=0;R.forEach(z=>{if(!z.ok||!z.t)return;const y=X.p9Run(m[z.k]||z.k);if(y){y.t=z.t;y.tu=1;y.al=z.al;y.hd=1;c=1}});if(c){Plan.save();T9.redo()}},o=f();back(o===false?{}:mp);return o},
  pled:k=>{const p=on(),i=wi(k);return!!p&&i>=0&&!!WK7.pl(p,i)},
- ownRun:k=>(Plan.d[k]||[]).find(x=>x.k==='run'&&!x.done&&!x.race&&x.src!=='p9'&&!x.ev),
+ raw:(k,u)=>(Plan.d[k]||[]).find(x=>x.u===u),
+ kmOf1:(k,u)=>(X.day(k).find(x=>x.u===u)||{}).km||0,
+ // 분으로 적힌 러닝의 거리를 n km 바꾼다
+ ownKm:(k,u,n)=>X.calm(()=>{const x=X.raw(k,u),a=X.kmOf1(k,u),to=a+n;if(!x||x.done||to<1)return false;const per=Math.max(3,x.m/Math.max(1,a));let m=Math.max(5,Math.round(to*per));x.hd=1;for(let i=0;i<40;i++){x.m=m;const v=X.kmOf1(k,u);if(v===to)break;m+=v<to?1:-1;if(m<5){m=5;break}}Plan.save();T9.redo();return X.kmOf1(k,u)!==a}),
+ ownKind:(k,g)=>{const o=X.ownRun(k);if(g==='x')return o?X.del(o.u):false;return X.add(k,P9.LID[g],o?o.m:40)},
+ ownEv:(k,n)=>X.calm(()=>{const L=Plan.d[k]||[],e=L.find(x=>x.ev&&!x.done);if(!n){if(!e)return false;L.splice(L.indexOf(e),1);Plan.save();T9.redo();return true}if(e)return X.ownKm(k,e.u,n);const x=Plan.mk('run',P9.LID.e,30);x.g='e';x.n=P9.NM.e||'이지런';x.ev=1;x.hd=1;x.me=1;(Plan.d[k]=L).push(x);Plan.save();T9.redo();return true}),
+ // 헬스, 저녁 러닝, 못 한 지난 훈련을 다른 날로. 놓을 수 없으면 ''
+ canIt:(a,u,b)=>{const x=X.raw(a,u);if(!x||x.done||x.race||x.jm!=null||a===b||b<X.today||X.race(b)||X.off(b))return'';const L=X.day(b),R=L.filter(y=>y.k==='run');if(x.k!=='run')return L.some(y=>y.k==='gym'&&!y.done)&&a>=X.today?'맞바꾸기':'이동';if(R.some(y=>y.done||y.jm))return'';if(x.ev&&a>=X.today)return R.some(y=>X.ev(b,y.u))?'':'이동';return R.length?'변경':'이동'},
+ mvIt:(a,u,b)=>{if(!X.canIt(a,u,b))return false;const x=X.raw(a,u),put=(k,y)=>{(Plan.d[k]=Plan.d[k]||[]).push(y)},pull=(k,y)=>{const L=Plan.d[k];L.splice(L.indexOf(y),1)};
+  if(x.k!=='run')return X.calm(()=>{const o=a>=X.today?(Plan.d[b]||[]).find(y=>y.k!=='run'&&!y.done):null;pull(a,x);if(o){pull(b,o);put(a,o)}put(b,x);Plan.save();T9.redo();return true});
+  const km=X.kmOf1(a,u),g=x.lg?'l':x.g||X.day(a).find(y=>y.u===u).g,id=P9.LID[g]||x.id,m=x.m;
+  if(x.ev&&a>=X.today){const main=X.day(b).some(y=>y.k==='run');if(!(x.src==='p9'&&!X.first()?X.dyEv(a,0):X.ownEv(a,0)))return false;if(!main)return X.addPl(b,id,m);if(X.first()||!X.pled(b)){if(!X.ownEv(b,1))return false}else{if(!X.dyEv(b,5))return false}const e=X.day(b).find(y=>X.ev(b,y.u)),d=e?km-e.km:0;if(d)X.first()||!X.pled(b)?X.ownKm(b,e.u,d):X.dyEv(b,d);return true}
+  return X.calm(()=>{pull(a,x);Plan.save();if(X.first())return X.add(b,id,m);if(!X.addPl(b,id,m))return false;return true})},
+ ownRun:k=>(Plan.d[k]||[]).find(x=>x.k==='run'&&!x.done&&!x.race&&x.src!=='p9'&&!x.ev&&x.jm==null),
  p9Run:k=>(Plan.d[k]||[]).find(x=>x.k==='run'&&!x.done&&!x.race&&x.src==='p9'&&!x.ev),
  addPl:(k,id,min)=>{const g=Object.keys(P9.LID).find(q=>P9.LID[q]===id),p=on();if(!X.pled(k)||p.p.nv||k<X.today)return X.add(k,id,min);
   if('eltfhr'.includes(g)){if(!X.add(k,id,min))return false;const o=X.ownRun(k),v=o?X.day(k).find(x=>x.u===o.u).km:0;if(!v)return true;const kd=()=>{const x=X.p9Run(k);return x?x.lg?'l':x.g:''};X.dyDel(k,o.u);wk(k,()=>T9.fill9(on()));if(kd()!==g)X.dyKind(k,g);const x=X.p9Run(k);if(kd()===g){const c=X.day(k).find(y=>y.u===x.u).km;if(v!==c)X.dyKm(k,v-c);return true}}
   if(X.p9Run(k))X.dyKind(k,'x');return X.add(k,id,min)},
- canMv:(a,b)=>{const w=X.can(a,b);if(!w)return'';const o=X.ownRun(a);return X.pled(b)||o&&!X.p9Run(b)?w:''},
+ jmOn:k=>(Plan.d[k]||[]).some(x=>x.k==='run'&&x.jm!=null),
+ canMv:(a,b)=>{const w=X.can(a,b);if(!w||X.jmOn(a)||X.jmOn(b))return'';const o=X.ownRun(a);return X.pled(b)||o&&!X.p9Run(b)?w:''},
  mvPl:(a,b)=>{if(!X.canMv(a,b))return false;const A0=X.ownRun(a),B0=X.ownRun(b),pull=(k,x)=>{const L=Plan.d[k];L.splice(L.indexOf(x),1)},put=(k,x)=>{x.hd=1;(Plan.d[k]=Plan.d[k]||[]).unshift(x)};if(!A0&&!B0)return X.move(a,b);
   return X.calm(()=>{if(A0)pull(a,A0);if(B0)pull(b,B0);const f=A0?b:a,to=A0?a:b;if(X.p9Run(f)&&!X.move(f,to))return false;if(A0)put(b,A0);if(B0)put(a,B0);Plan.save();T9.redo();return true})},
  cpWeek:(a,b)=>{const F=X.week(a).days,D=X.week(b).days;if(F[0]===D[0]||D[6]<X.today)return false;if(!X.pled(b)||!X.pled(a)||on().p.nv)return X.copyWeek(a,b);let n=0;const fin=[];D.forEach((k,i)=>{if(k<X.today||X.race(k)||X.day(k).some(x=>x.done))return;n++;const S_=(Plan.d[F[i]]||[]).filter(x=>x.k==='run'&&!x.race),m=S_.find(x=>!x.ev),e=S_.find(x=>x.ev),kmo=(q,u)=>(X.day(q).find(x=>x.u===u)||{}).km||0;const mk_=m?kmo(F[i],m.u):0,ek=e?kmo(F[i],e.u):0;if(X.ownRun(k))X.dyDel(k,X.ownRun(k).u);if(m&&m.src==='p9')fin.push([k,mk_]);
@@ -51,7 +65,7 @@ Object.assign(X,{
  dyKm:(k,n)=>dy(k,()=>A.dn12(n)),dyKind:(k,g)=>dy(k,()=>A.dk12(g)),dyEv:(k,n)=>dy(k,()=>A.de12(n)),dyGym:k=>dy(k,()=>A.ds12()),
  dyRun:(k,u,n)=>dy(k,()=>A.do12(u,n)),dyMin:(k,u,n)=>dy(k,()=>A.dz12(u,n)),dyDel:(k,u)=>dy(k,()=>A.dr12(u)),
  ev:(k,u)=>{const x=(Plan.d[k]||[]).find(x=>x.u===u);return!!(x&&x.ev)},main:(k,u)=>{const x=(Plan.d[k]||[]).find(x=>x.u===u);return!!x&&x.src==='p9'&&!x.ev},
- segs:(k,u)=>{const x=(Plan.d[k]||[]).find(x=>x.u===u);if(!x||x.k!=='run')return[];let s;try{s=R9.sg(x)||T9.sg9({...x,k:'run'})}catch(e){}if(!s||!s.L)return[];const f=z=>({t:String(z.t).replace(/^(천천히|편하게)\s*/,'')||X.hm(z.m),g:z.n==='z'?x.g:z.n,m:z.m});const O=s.L.map(f);if(s.rep)O.push({t:`${s.pair[0].t} ${s.rep}회`,g:x.g,r:(z=>/\d/.test(z.t)?z.t:X.hm(z.m))(f(s.pair[1]))});if(s.end)O.push(...s.end.map(f));return O.map(z=>({...z,t:/\d/.test(z.t)?z.t:X.hm(z.m)}))},
+ segs:(k,u)=>{const x=(Plan.d[k]||[]).find(x=>x.u===u);if(!x||x.k!=='run'||!x.g)return[];let s;try{s=R9.sg(x)||T9.sg9({...x,k:'run'})}catch(e){}if(!s||!s.L)return[];const f=z=>({t:String(z.t).replace(/^(천천히|편하게)\s*/,'')||X.hm(z.m),g:z.n==='z'?x.g:z.n,m:z.m});const O=s.L.map(f);if(s.rep)O.push({t:`${s.pair[0].t} ${s.rep}회`,g:x.g,r:(z=>/\d/.test(z.t)?z.t:X.hm(z.m))(f(s.pair[1]))});if(s.end)O.push(...s.end.map(f));return O.map(z=>({...z,t:/\d/.test(z.t)?z.t:X.hm(z.m)}))},
  pace:g=>{const p=on();if(!p||g==='w'||g==='h')return'';const nb=p.p.nv,v=nb?P9.v0(P9.DM[10],3600):P9.v0(P9.DM[p.p.dist],/[el]/.test(g)?p.p.r||p.p.goal:p.p.goal);const b=P9.band(v,g,nb?10:p.p.dist);return`${X.pf(Math.min(...b))}~${X.pf(Math.max(...b))}`},
  stage:()=>{const p=on();return p?WK7.stg(p.p.run):''},
  // 기록 창과 처음의 「지금 수준」
@@ -72,6 +86,11 @@ X.calm(()=>{try{R.set9&&R.set9({})}catch(e){}})}
 const F=P.F=P.F||{};
 F.go=p=>{if(!p)return{ok:false,say:''};const r=X.tx(p.run);if(!r)return{ok:false,say:X.said()};let u=0;return{ok:true,say:typeof p.say==='function'?p.say():p.say,back:()=>{if(!u){u=1;X.undo(r)}}}};
 const NM_={e:['이지런','편하게'],l:['롱런','길게'],t:['템포런','숨차게'],f:['인터벌','빠르게 반복'],h:['힐 트레이닝','오르막'],r:['레이스페이스','대회처럼'],x:['휴식',''],w:['달리기와 걷기','번갈아 반복']},plan0=(say,run)=>({say,run}),plan=(say,run,mp)=>({say,run:()=>X.keepT(run,mp)}),wdn=k=>X.wn(k)+'요일',SG=g=>({x:'휴식',e:'편하게',h:'빠르게'})[g];
+// 한 주의 셈을 부르는 일: 계획을 아직 안 짠 사람이면 지금 기록으로 먼저 짠다
+// 이미 넣어 둔 러닝이 있으면 그 날과 종류와 합을 그대로 살리고, 나머지 날은 쉬는 날로 둔다
+const C=f=>()=>{if(X.first()){const D=X.week(X.today).days.filter(k=>k>=X.today),own=D.map(k=>{const o=X.ownRun(k);return o?[k,X.day(k).find(x=>x.u===o.u).g,o.u,X.kmOf1(k,o.u)]:null}).filter(Boolean),km=X.week(X.today).km;
+  own.forEach(o=>X.del(o[2]));const n0=!TN12.RC;X.rcOpen();/* 취소한 뒤 다시 누르면 휴대폰은 「입문」부터 묻는다: 앞서 고른 수준을 그대로 */if(TN12.RC){if(n0)Object.assign(TN12.RC,X.rc0||{nv:0,d:10,t:3600});X.rc0={...TN12.RC}}if(!X.rcOk())return false;
+  if(own.length){D.forEach(k=>{if(X.jmOn(k))return;const o=own.find(q=>q[0]===k),x=X.p9Run(k),g=x?x.lg?'l':x.g:'x';if(o&&'eltfhr'.includes(o[1])){if(g!==o[1])X.dyKind(k,o[1])}else if(o)X.addPl(k,P9.LID[o[1]],40);else if(g!=='x')X.dyKind(k,'x')});/* 롱런을 고른 적이 없으면 똑같이 나눈다. 방금 옮겨 담은 날이 「손댄 날」로 남으면 나누기가 안 들어서 그 표시만 지운다 */if(!X.nv()&&!own.some(o=>o[1]==='l')){const p=T9.on9();if(p)delete p.hd4;X.wkEq(X.today,1)}if(!X.nv()&&km&&X.week(X.today).km!==km)X.wkSet(X.today,km)}}return f()};
 const TR=F.train={
  unit:()=>X.nv()?'분':'km',
  isFirst:()=>X.first(),isResting:()=>X.resting(),isBlank:k=>X.blank(k),
@@ -86,38 +105,42 @@ const TR=F.train={
  list:()=>X.kinds().map(x=>({g:x.g,id:x.id,n:NM_[x.g][0],how:NM_[x.g][1],hard:'tfhr'.includes(x.g),pace:X.pace(x.g)})),
  parts:(k,u)=>{const x=X.day(k).find(x=>x.u===u);return x?X.segs(k,u).map(q=>({t:q.t,main:q.g===x.g,n:q.g===x.g?x.n:'조깅',rest:q.r||'',pace:q.g===x.g&&!'eh'.includes(x.g)?x.pace:q.g==='e'?X.pace('e'):''})):[]},
  // 하루 고치기
- dayKm:(k,n)=>plan(`${TR.where(k)} 훈련을 변경했어요`,()=>X.only(k,()=>X.dyKm(k,+n))),
- dayKind:(k,g)=>plan(g==='x'?`${wdn(k)}을 휴식일로 바꿨어요`:`${TR.where(k)} ${NM_[g][0]}`,()=>X.only(k,()=>X.dyKind(k,g))),
- evening:(k,n)=>plan(+n?`${TR.where(k)} 저녁 러닝을 변경했어요`:'저녁 러닝을 삭제했어요',()=>X.dyEv(k,+n)),
+ dayKm:(k,n)=>plan(`${TR.where(k)} 훈련을 변경했어요`,()=>{const o=X.ownRun(k);return X.first()||o&&!X.p9Run(k)?!!o&&X.ownKm(k,o.u,+n):X.only(k,()=>X.dyKm(k,+n))}),
+ dayKind:(k,g)=>plan(g==='x'?`${wdn(k)}을 휴식일로 바꿨어요`:`${TR.where(k)} ${NM_[g][0]}`,()=>X.first()?X.ownKind(k,g):X.only(k,()=>{/* 똑같이 나눈 주에서는 롱런이 이지런으로 나온다: 롱런을 고르면 그 나누기를 끈다 */const e=g==='l'&&!X.nv()&&X.wkEq(k)&&X.wkEq(k,0);return X.dyKind(k,g)||e})),
+ evening:(k,n)=>plan(+n?`${TR.where(k)} 저녁 러닝을 변경했어요`:'저녁 러닝을 삭제했어요',()=>X.first()?X.ownEv(k,+n):X.dyEv(k,+n)),
  addGym:k=>plan(`${TR.where(k)} 헬스를 추가했어요`,()=>X.dyGym(k)),
- runKm:(k,u,n)=>X.ev(k,u)?plan('훈련을 변경했어요',()=>X.dyEv(k,+n)):plan0('훈련을 변경했어요',()=>X.dyRun(k,u,+n)),
+ runKm:(k,u,n)=>X.first()?plan0('훈련을 변경했어요',()=>X.ownKm(k,u,+n)):X.ev(k,u)?plan('훈련을 변경했어요',()=>X.dyEv(k,+n)):plan0('훈련을 변경했어요',()=>X.dyRun(k,u,+n)),
  gymMin:(k,u,n)=>plan0('헬스를 변경했어요',()=>X.dyMin(k,u,+n)),
- remove:(k,u)=>X.ev(k,u)?plan('삭제했어요',()=>X.dyEv(k,0)):plan0('삭제했어요',()=>X.dyDel(k,u)),
+ remove:(k,u)=>X.first()?plan0('삭제했어요',()=>X.del(u)):X.ev(k,u)?plan('삭제했어요',()=>X.dyEv(k,0)):plan0('삭제했어요',()=>X.dyDel(k,u)),
  add:(k,g,min)=>{const x=X.kinds().find(x=>x.g===g);return plan(`${TR.where(k)} ${x.n} ${min}분`,()=>X.only(k,()=>X.addPl(k,x.id,+min)))},
  addMany:(ks,g,min)=>{const x=X.kinds().find(x=>x.g===g);return plan(`${x.n} ${ks.length}일에 추가했어요`,()=>ks.length>0&&ks.every(k=>X.addPl(k,x.id,+min)))},
- canAdd:k=>{if(k<X.today||X.race(k))return'';const L=X.day(k).filter(x=>x.k==='run');return L.some(x=>x.done)?'':L.length?'변경':'추가'},
+ canAdd:k=>{if(k<X.today||X.race(k))return'';const L=X.day(k).filter(x=>x.k==='run');return L.some(x=>x.done||x.jm)?'':L.length?'변경':'추가'},
  // 하는 시각. 'HH:MM', 비우면 시각 없음
  time:(k,u)=>X.timeOf(k,u),setTime:(k,u,t)=>plan0(t?`${TR.where(k)} ${+t.slice(0,2)}시${t.slice(3)==='00'?'':' '+t.slice(3)+'분'}`:'시각을 지웠어요',()=>(!t||/^([01]\d|2[0-3]):[0-5]\d$/.test(t))&&X.setTime(k,u,t||'')),
  // 옮기기와 복사
  canMove:(a,b)=>X.canMv(a,b),
+ // 하나만 옮기기(헬스, 저녁 러닝, 못 한 지난 훈련)
+ canMoveOne:(a,u,b)=>X.canIt(a,u,b),
+ movable:(k,x)=>!!x&&!x.done&&!x.race&&!x.jm&&!X.off(k)&&!X.race(k),
+ moveOne:(a,u,b)=>{const w=X.canIt(a,u,b);return w?plan(w==='맞바꾸기'?`${TR.where(a,b)}과 ${TR.where(b,a)}의 헬스를 맞바꿨어요`:`${TR.where(b,a)}로 이동했어요`,()=>X.mvIt(a,u,b)):null},
  move:(a,b)=>{const w=X.canMv(a,b);return w?plan(w==='이동'?`${TR.where(b,a)}로 이동했어요`:`${TR.where(a,b)}과 ${TR.where(b,a)}을 맞바꿨어요`,()=>X.mvPl(a,b),{[a]:b,[b]:a}):null},
  canCopyWeek:(a,b)=>X.week(a).d0!==X.week(b).d0&&X.week(b).days[6]>=X.today&&X.week(a).km>0?'복사':'',
  copyWeek:(a,b)=>plan(`${TR.weekName(b)}에 복사했어요`,()=>X.cpWeek(a,b)),
  // 끌어 옮기기의 규칙 한 벌. from, to = ['day',날] ['week',첫날] ['run',갈래글자]. 놓을 수 없으면 ''
- canDrop:(a,b)=>a[0]==='day'?b[0]==='day'?X.canMv(a[1],b[1]):'':a[0]==='week'?TR.canCopyWeek(a[1],b[1]):a[0]==='run'&&b[0]==='day'?TR.canAdd(b[1]):'',
+ canDrop:(a,b)=>a[0]==='day'?b[0]==='day'?X.canMv(a[1],b[1]):'':a[0]==='it'?b[0]==='day'?X.canIt(a[1],a[2],b[1]):'':a[0]==='week'?TR.canCopyWeek(a[1],b[1]):a[0]==='run'&&b[0]==='day'?TR.canAdd(b[1]):'',
  drop:(a,b,min)=>!TR.canDrop(a,b)?null:a[0]==='day'?TR.move(a[1],b[1]):a[0]==='week'?TR.copyWeek(a[1],b[1]):TR.add(b[1],a[1],min||45),
  // 한 주와 한 달
- weekKm:(k,n)=>plan(()=>{const w=TR.week(k);return`${X.raceWeek(k)?w.name:'매주'} ${w.value}${w.unit}으로 변경했어요`.replace('km으로','km로')},()=>X.wkStep(k,+n)),
- weekKmSet:(k,v)=>plan(()=>`${X.raceWeek(k)?TR.weekName(k):'매주'} ${X.week(k).km}km로 변경했어요`,()=>X.weekKm(k,v)),
- weekFill:k=>plan(`${TR.weekName(k)} 훈련을 짰어요`,()=>X.fillWeek(k)),
+ weekKm:(k,n)=>plan(()=>{const w=TR.week(k);return`${X.raceWeek(k)?w.name:'매주'} ${w.value}${w.unit}으로 변경했어요`.replace('km으로','km로')},C(()=>X.wkStep(k,+n))),
+ weekKmSet:(k,v)=>plan(()=>`${X.raceWeek(k)?TR.weekName(k):'매주'} ${X.week(k).km}km로 변경했어요`,C(()=>X.weekKm(k,v))),
+ weekFill:k=>plan(`${TR.weekName(k)} 훈련을 짰어요`,C(()=>X.fillWeek(k)||X.week(k).km>0)),
  weekEven:k=>!!X.wkEq(k),
- weekShape:(k,even)=>plan(even?'똑같이 나눴어요':'롱런을 길게 바꿨어요',()=>X.wkEq(k,even?1:0)),
- weekEdit:k=>X.week(k).days.map(d=>{const D=TR.day(d),x=D.runs[0],why=D.past?(x&&D.isDone(x)?'완료':'지난 날'):D.race?'대회':D.off?'쉬는 중':x&&x.done?'완료':'';return{k:d,n:X.wn(d),dd:X.dd(d),on:!x?'x':'elw'.includes(x.g)?'e':'h',opt:X.nv()?[['x','휴식'],['e','러닝']]:[['x','휴식'],['e','편하게'],['h','빠르게']],why,value:D.value}}),
+ weekShape:(k,even)=>plan(even?'똑같이 나눴어요':'롱런을 길게 바꿨어요',C(()=>X.wkEq(k,even?1:0))),
+ weekEdit:k=>X.week(k).days.map(d=>{const D=TR.day(d),x=D.runs[0],why=D.past?(x&&D.isDone(x)?'완료':'지난 날'):D.race?'대회':D.runs.some(y=>y.jm)?'정모':D.off?'쉬는 중':x&&x.done?'완료':'';return{k:d,n:X.wn(d),dd:X.dd(d),on:!x?'x':'elw'.includes(x.g)?'e':'h',opt:X.nv()?[['x','휴식'],['e','러닝']]:[['x','휴식'],['e','편하게'],['h','빠르게']],why,value:D.value}}),
  weekDay:(k,g)=>plan(`${wdn(k)} ${SG(g)}`,()=>X.wkDay(k,g)),
- monthKm:(y,m,n)=>plan(()=>`${m}월 ${X.month(y,m).km}km로 변경했어요`,()=>X.moStep(X.month(y,m).mk,+n)),
- monthKmSet:(y,m,v)=>plan(()=>`${m}월 ${X.month(y,m).km}km로 변경했어요`,()=>X.moSet(X.month(y,m).mk,+v)),
- monthFill:(y,m)=>plan(`${m}월 빈 주를 채웠어요`,()=>X.fillMonth(X.month(y,m).mk)),
- rest:(k,n)=>plan(`${n}일 쉬어요`,()=>X.rest(k,+n)),
+ monthKm:(y,m,n)=>plan(()=>`${m}월 ${X.month(y,m).km}km로 변경했어요`,C(()=>X.moStep(X.month(y,m).mk,+n))),
+ monthKmSet:(y,m,v)=>plan(()=>`${m}월 ${X.month(y,m).km}km로 변경했어요`,C(()=>X.moSet(X.month(y,m).mk,+v))),
+ monthFill:(y,m)=>plan(`${m}월 빈 주를 채웠어요`,C(()=>X.fillMonth(X.month(y,m).mk))),
+ rest:(k,n)=>plan(`${n}일 쉬어요`,C(()=>X.rest(k,+n))),
  restBack:(k,n)=>X.d(k,+n),restTo:()=>X.restTo(), // 쉬는 중일 때 다시 뛰는 날
  resume:()=>plan('오늘부터 재개했어요',()=>X.resume()),
  // 기록과 지금 수준: 여는 것부터 완료까지 한 벌(완료 전에는 아무것도 안 바뀐다)
@@ -125,8 +148,8 @@ const TR=F.train={
  // 저장하기 전에, 지금 고른 기록으로 짠 이번 주. 꼴은 week()와 같다. recOpen 뒤에. 고른 것이 없으면 null
  recWeek:()=>X.rcPeek(()=>TR.week(X.today)),
  // 빠른 날 수(0~3)와 롱런 종류(e LSD, b 점점 빠르게, r 끝만 대회 페이스, s 대회 페이스 3회). 둘째를 비우면 읽기: {on, list:[{v, n, on, ok}]}. 입문은 null
- fast:(k,n)=>{const m=X.wkMix(k);if(n==null)return m&&{on:m.n,list:[0,1,2,3].map(v=>({v,n:v?v+'일':'없음',on:v===m.n,ok:!m.past&&v>=m.lo&&v<=m.mx}))};n=+n;return plan(()=>`${TR.weekName(k)} 빠른 날 ${n?n+'일':'없음'}`,()=>!!m&&!m.past&&n>=m.lo&&n<=m.mx&&n!==m.n&&X.wkMixSet(k,()=>A.fd7(n),g=>g.R.filter(x=>'tfhr'.includes(x.g)).length===n))},
- long:(k,v)=>{const m=X.wkMix(k),L=PG5.LK;if(v==null)return m&&{on:m.lk,list:L.map(([a,n])=>({v:a,n,on:a===m.lk,ok:!m.past&&m.long}))};return plan(()=>`${TR.weekName(k)} 롱런 ${(L.find(x=>x[0]===v)||[])[1]}`,()=>!!m&&!m.past&&m.long&&v!==m.lk&&L.some(x=>x[0]===v)&&X.wkMixSet(k,()=>A.lvlk(v),(g,q)=>q.lk===v))}
+ fast:(k,n)=>{const m=X.wkMix(k);if(n==null)return m&&{on:m.n,list:[0,1,2,3].map(v=>({v,n:v?v+'일':'없음',on:v===m.n,ok:!m.past&&v>=m.lo&&v<=m.mx}))};n=+n;return plan(()=>`${TR.weekName(k)} 빠른 날 ${n?n+'일':'없음'}`,C(()=>!!m&&!m.past&&n>=m.lo&&n<=m.mx&&n!==m.n&&X.wkMixSet(k,()=>A.fd7(n),g=>g.R.filter(x=>'tfhr'.includes(x.g)).length===n)))},
+ long:(k,v)=>{const m=X.wkMix(k),L=PG5.LK;if(v==null)return m&&{on:m.lk,list:L.map(([a,n])=>({v:a,n,on:a===m.lk,ok:!m.past&&m.long}))};return plan(()=>`${TR.weekName(k)} 롱런 ${(L.find(x=>x[0]===v)||[])[1]}`,C(()=>!!m&&!m.past&&m.long&&v!==m.lk&&L.some(x=>x[0]===v)&&X.wkMixSet(k,()=>A.lvlk(v),(g,q)=>q.lk===v)))}
 };
 
 /* ── 말과 모양 */

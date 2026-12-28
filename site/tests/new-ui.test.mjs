@@ -46,6 +46,15 @@ test("PC 와 태블릿은 따로 켠다: 꺼져 있으면 옛 화면 그대로",
   assert.match(readFileSync(`${SITE}ui-src/index.html`, "utf8"), /matchMedia\("\(pointer:coarse\)"\)\.matches\?Math\.min\(screen\.width,screen\.height\)<600\?"phone"/, "새 화면의 KIND 와 같은 규칙");
 });
 
+test("옛 톡방 목록은 PC 와 태블릿에서만 새 톡으로", () => {
+  const at = new URL("https://robom.kr/meet/chat/"), PC = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0 Safari/537.36";
+  for (const [wide, pcOn, want] of [[true, true, "/m/#talk"], [true, false, null], [false, true, null], [false, false, null]]) {
+    assert.equal(newUiTarget(at, PC, wide, pcOn), want);
+    assert.equal(byScript("/meet/chat/", PC, false, wide, pcOn), want);
+  }
+  assert.equal(byScript("/meet/chat/?room=a", PC, false, true, true), null, "방 하나를 연 주소는 그대로");
+});
+
 test("깊은 주소 · 로그인 값 · 가입 단계는 그대로", () => {
   for (const path of ["/races/abc/", "/places/seoul/", "/plan/new/", "/plan/?run=today", "/races/?q=x", "/?code=abc&state=1", "/#access_token=x", "/me/#badges", "/auth/callback/", "/welcome/terms/", "/login/", "/settings/", "/m/", "/constructor/"]) {
     assert.equal(both(path), null, path);

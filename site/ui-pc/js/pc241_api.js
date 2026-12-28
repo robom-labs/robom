@@ -7,11 +7,11 @@ let said='',mute=0;
 {const o=window.toast;window.toast=(t,...z)=>{said=String(t).replace(/<[^>]+>/g,'');if(!mute){window.pcToast&&pcToast(said);return o(t,...z)}}}
 // 휴대폰 함수를 조용히 부른다: 창과 알림은 거두고, 못 한 까닭은 api.said에. 숨은 화면은 다시 그리지 않는다(real이면 그린다. 휴대폰이 그리면서 채우는 자료가 있을 때만)
 const calm=(f,real)=>{said='';mute++;const s=T9.say9,p=paint;T9.say9=()=>{};if(!real&&!window.pcPaint)paint=()=>{};try{return f()}finally{T9.say9=s;paint=p;mute--;if(document.querySelector('#layer').innerHTML)closeSheet()}};
-const G2={e:'ke',l:'kl',t:'kt',f:'kf',h:'khil',r:'race',w:'kwlk',s:'ks9',c:'race'},gk=x=>x.k!=='run'?'s':x.lg?'l':G2[x.g]?x.g:(Object.keys(P9.LID).find(k=>G2[k]&&P9.LID[k]===x.id)||'e');
+const G2={e:'ke',l:'kl',t:'kt',f:'kf',h:'khil',r:'race',w:'kwlk',s:'ks9',c:'race'},OLD=[['l',/롱런|LSD/i],['t',/템포/],['f',/인터벌/],['h',/힐|언덕/],['r',/레이스/],['e',/이지|회복|조깅/],['w',/걷/]],og=x=>x.k==='run'&&!x.g&&x.jm==null&&!x.race?(OLD.find(o=>o[1].test(x.n||''))||[])[0]:'',cln=n=>String(n||'').replace(/\s*\d+\s*분\s*/g,' ').trim(),gk=x=>x.k!=='run'?'s':x.lg?'l':G2[x.g]?x.g:og(x)||(Object.keys(P9.LID).find(k=>G2[k]&&P9.LID[k]===x.id)||'e');
 const nv=()=>{const p=on();return !!(p&&p.p&&p.p.nv)};
 const one=(k,x)=>{const g=gk(x),run=x.k==='run',p=on(),d=p&&p.p?p.p.dist:10;let pace='',seg='';
   if(run&&!x.race)try{pace=x.done&&x.pb8!=null?x.pb8:String(pbx(x,d)||'').replace(/<[^>]+>/g,'');seg=window.Q5?Q5(x):''}catch(e){}
-  return{u:x.u,k:run?'run':'gym',id:x.id,n:run?(x.jm!=null?'정모':TERM9(x)):T9.nm9(x),g,gc:'--'+G2[g],km:run?Math.round(RN().kv(x)):0,min:x.done?x.did||x.m:x.m,pace:g==='w'?'':pace,seg,time:x.tu||x.race?x.t||'':'',done:!!x.done,past:k<TODAY,own:x.src!=='p9',race:!!x.race}};
+  return{u:x.u,k:run?'run':'gym',id:x.id,n:run?(x.jm!=null?'정모':og(x)?TERM9({k:'run',g:og(x)}):cln(TERM9(x))||'러닝'):/~|^x\d/.test(T9.nm9(x)||'')?'헬스':cln(T9.nm9(x))||'헬스',jm:x.jm!=null,g,gc:'--'+G2[g],km:run?Math.round(RN().kv(x)):0,min:x.done?x.did||x.m:x.m,pace:g==='w'?'':pace,seg,time:x.tu||x.race?x.t||'':'',done:!!x.done,past:k<TODAY,own:x.src!=='p9',race:!!x.race}};
 const day=k=>(Plan.d[k]||[]).filter(x=>!x.sk).map(x=>one(k,x)).sort((a,b)=>(a.k==='gym')-(b.k==='gym'));
 const sun=k=>api.d(k,-api.wd(k)),dk=k=>RN().dsum(k),dn=k=>day(k).reduce((t,x)=>t+(x.done?x.km:0),0);
 const wkm=(d0,D)=>{const p=on(),i=weekNo(d0);return p&&i>=0&&p.W[i]?Math.round(WK7.wt(p,i)):D.reduce((t,x)=>t+dk(x),0)};
