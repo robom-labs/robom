@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: "오픈소스 라이선스",
   description: "로봄 웹과 로봄 앱이 쓰는 오픈소스 의존성, 지도·자료 출처의 라이선스를 확인하는 곳을 안내해요.",
   alternates: { canonical: "/licenses/" },
+  robots: { index: false, follow: true }, // 네이버가 이 쪽을 로봄 대신 보여 주어 검색에서 뺀다(PLAN_354)
 };
 
 export default function LicensesPage() {

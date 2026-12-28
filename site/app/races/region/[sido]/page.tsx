@@ -1,5 +1,6 @@
 // 지역별 대회 모아 보기(/races/region/seoul/). 대회가 하나라도 있는 시·도만 쪽이 있다. 같은 지역 러닝 코스로도 잇는다.
 import type { Metadata } from "next";
+import { scheduleYear } from "@/lib/race-seo";
 import { notFound } from "next/navigation";
 import { CollectionNav, RaceCollectionBody } from "@/components/seo/RaceCollection";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -25,8 +26,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const list = RACES.filter((race) => race.sido === sido.name);
   const { upcoming, tba } = splitRaces(list, RACES_TODAY);
   return pageMeta({
-    title: `${sido.name} 마라톤 대회 일정 ${list.length}개`,
-    description: `${sido.fullName}에서 열리는 달리기 대회 ${list.length}개. 날짜가 나온 다가오는 대회 ${upcoming.length}개와 날짜 발표 전 ${tba.length}개를 접수 상태·종목과 함께, 공식 사이트로 확인한 날짜만 담았어요.`,
+    title: `${scheduleYear(RACES_TODAY)} ${sido.name} 마라톤 대회 일정`,
+    description: `${sido.fullName} 달리기 대회 ${list.length}개. 날짜가 나온 대회는 ${upcoming.length}개예요. 하프, 10km, 풀코스 종목과 접수 상태를 가까운 날부터 봐요.`,
     path: `/races/region/${sido.slug}/`,
   });
 }

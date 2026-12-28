@@ -31,17 +31,17 @@ export function raceFeedXml(data, today, limit = 50) {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
     "<channel>",
-    "<title>로봄 · 전국 마라톤 대회 일정 새 소식</title>",
+    "<title>로봄, 전국 마라톤 대회 일정 새 소식</title>",
     `<link>${ORIGIN}/races/</link>`,
     `<atom:link href="${ORIGIN}/races/feed.xml" rel="self" type="application/rss+xml"/>`,
-    "<description>공식 사이트로 확인한 전국 마라톤·하프·10K·트레일 대회의 날짜·장소·종목·접수 기간. 새 대회와 날짜가 정해진 대회가 먼저 와요.</description>",
+    "<description>공식 사이트로 확인한 전국 마라톤, 하프, 10km, 트레일러닝 대회의 날짜와 장소, 종목, 접수 기간. 새 대회와 날짜가 정해진 대회가 먼저 와요.</description>",
     "<language>ko</language>",
     `<lastBuildDate>${rfc822(data.asOf)}</lastBuildDate>`,
     ...items.map((race) => {
       const url = `${ORIGIN}/races/${race.id}/`;
       return [
         "<item>",
-        `<title>${escape(`${race.name} · ${koDay(race.date)} ${race.sido}`)}</title>`,
+        `<title>${escape(`${race.name}, ${koDay(race.date)} ${race.sido}`)}</title>`,
         `<link>${url}</link>`,
         `<guid isPermaLink="false">${url}#${race.checked}</guid>`,
         `<pubDate>${rfc822(race.checked ?? data.asOf)}</pubDate>`,

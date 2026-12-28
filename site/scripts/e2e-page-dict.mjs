@@ -180,7 +180,7 @@ async function fontAtLeast(page, selector, px, where) {
   const emergency = TERMS.find((term) => term.id === "heat-stroke");
   await go(page, `${baseUrl}/dict/heat-stroke/`, { waitUntil: "load" });
   assert.equal(await page.locator("h1").innerText(), emergency.word);
-  assert.match(await page.title(), /^열사병 뜻 · 러닝 사전 \| 로봄$/);
+  assert.match(await page.title(), /^열사병 뜻, 러닝 용어 사전 \| 로봄$/);
   assert.match(await page.locator('meta[name="description"]').getAttribute("content"), /^열사병 뜻: /);
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://robom.kr/dict/heat-stroke/");
   const care = page.locator('.dict-care[data-care="emergency"]');

@@ -1,18 +1,22 @@
 // 쪽마다 고유한 제목·설명·대표 주소(canonical)·공유 정보(OG)를 만든다.
 import type { Metadata } from "next";
+import { tidyDescription, tidyTitle } from "./seo-text";
 import { OG_IMAGE, SITE_NAME } from "./site";
 
 /** 대회 새 소식 RSS(scripts/race-feed.mjs 가 프리렌더 때 굽는다). 대회 쪽 머리에 알림 링크로 단다. */
 export const RACE_FEED_PATH = "/races/feed.xml";
 
-export function pageMeta({ title, description, path, index = true, absoluteTitle = false, feed = false }: { title: string; description: string; path: string; index?: boolean; absoluteTitle?: boolean; feed?: boolean }): Metadata {
+/** image: 그 쪽만의 대표 그림(코스 사진 등). 없으면 로봄 그림. */
+export function pageMeta({ title: rawTitle, description: rawDescription, path, index = true, absoluteTitle = false, feed = false, image = OG_IMAGE }: { title: string; description: string; path: string; index?: boolean; absoluteTitle?: boolean; feed?: boolean; image?: { url: string; width: number; height: number; alt: string } }): Metadata {
+  const title = tidyTitle(rawTitle);
+  const description = tidyDescription(rawDescription);
   const fullTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path, ...(feed ? { types: { "application/rss+xml": [{ url: RACE_FEED_PATH, title: "로봄 · 전국 마라톤 대회 일정 새 소식" }] } } : {}) },
-    openGraph: { title: fullTitle, description, url: path, siteName: SITE_NAME, locale: "ko_KR", type: "website", images: [OG_IMAGE] },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images: [OG_IMAGE.url] },
+    alternates: { canonical: path, ...(feed ? { types: { "application/rss+xml": [{ url: RACE_FEED_PATH, title: "로봄, 전국 마라톤 대회 일정 새 소식" }] } } : {}) },
+    openGraph: { title: fullTitle, description, url: path, siteName: SITE_NAME, locale: "ko_KR", type: "website", images: [image] },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [image.url] },
     ...(index ? {} : { robots: { index: false, follow: true } }),
   };
 }

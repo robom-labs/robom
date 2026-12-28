@@ -1,5 +1,6 @@
 // 거리별 대회 모아 보기(/races/distance/half/). 풀·하프·10K·5K·트레일 5가지.
 import type { Metadata } from "next";
+import { scheduleYear } from "@/lib/race-seo";
 import { notFound } from "next/navigation";
 import { CollectionNav, RaceCollectionBody } from "@/components/seo/RaceCollection";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -24,8 +25,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const list = RACES.filter((race) => hasDistance(race, group.key));
   const { upcoming } = splitRaces(list, RACES_TODAY);
   return pageMeta({
-    title: `${group.title} 일정 ${list.length}개 · 전국`,
-    description: `${group.about} ${list.length}개를 전국에서 모았어요. 날짜가 나온 다가오는 대회 ${upcoming.length}개를 가까운 날부터, 접수 상태와 지역까지 공식 사이트로 확인한 것만.`,
+    title: `${scheduleYear(RACES_TODAY)} ${group.title} 일정`,
+    description: `${group.about} ${list.length}개. 날짜가 나온 대회는 ${upcoming.length}개예요. 지역과 접수 상태를 가까운 날부터 봐요.`,
     path: `/races/distance/${group.key}/`,
   });
 }

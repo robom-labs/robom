@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const sidos = [...new Set(list.map((race) => race.sido))];
   return pageMeta({
     title: `${month.label} 마라톤 대회 일정 ${list.length}개`,
-    description: `${month.label}에 열리는 달리기 대회 ${list.length}개(${sidos.slice(0, 5).join("·")}${sidos.length > 5 ? " 등" : ""}). 날짜·장소·종목과 접수 상태를 한눈에, 공식 사이트로 확인한 날짜만 담았어요.`,
+    description: `${month.label}에 열리는 달리기 대회 ${list.length}개(${sidos.slice(0, 5).join(", ")}${sidos.length > 5 ? " 등" : ""}). 날짜, 장소, 종목과 접수 상태를 한눈에 봐요.`,
     path: `/races/month/${month.key}/`,
   });
 }

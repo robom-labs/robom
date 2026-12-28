@@ -7,8 +7,8 @@ import { AppShell } from "@/components/shell";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "처음 달리기 · 걷기부터 30분 달리기까지",
-  description: "걷기부터 · 걷다 뛰다 · 30분 달리기. 쉬지 않고 달릴 수 있는 시간만 고르면 오늘 할 것 하나. 폰만 있어도, 시계 없어도, 가입 없이 무료.",
+  title: "러닝 초보, 걷기부터 30분 달리기까지",
+  description: "쉬지 않고 몇 분 뛸 수 있는지만 고르면 오늘 할 것 하나가 나와요. 걷다 뛰다부터 30분 달리기까지 타이머로 따라 해요.",
   path: "/start/",
 });
 

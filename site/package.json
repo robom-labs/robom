@@ -9,7 +9,7 @@
     "dev": "vinext dev",
     "family:generate": "node ../ops/scripts/family/generate.mjs && node ../ops/scripts/family/generate-install-assets.mjs",
     "family:verify": "node ../ops/scripts/family/verify-drift.mjs && node ../ops/scripts/family/generate-install-assets.mjs --check && node ../ops/scripts/family/verify-compatibility.mjs && npm run sitemap:check",
-    "prebuild": "npm run family:verify && npm run ui:build",
+    "prebuild": "npm run family:verify && npm run ui:build && node scripts/build-place-share.mjs",
     "ui:build": "node scripts/build-ui.mjs",
     "build": "vinext build",
     "start": "vinext start",

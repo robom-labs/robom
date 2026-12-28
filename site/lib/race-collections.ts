@@ -22,9 +22,9 @@ export type DistanceKey = "full" | "half" | "10k" | "5k" | "trail";
 export const RACE_DISTANCES: readonly { key: DistanceKey; label: string; title: string; about: string }[] = [
   { key: "full", label: "풀코스", title: "풀코스 마라톤 대회", about: "42.195km 풀코스 종목이 있는 대회" },
   { key: "half", label: "하프", title: "하프 마라톤 대회", about: "21.0975km 하프 종목이 있는 대회" },
-  { key: "10k", label: "10K", title: "10km 달리기 대회", about: "10km 종목이 있는 대회" },
-  { key: "5k", label: "5K", title: "5km 달리기 대회", about: "처음 나가기 좋은 5km 종목이 있는 대회" },
-  { key: "trail", label: "트레일", title: "트레일 러닝 대회", about: "산길·숲길을 달리는 트레일 대회" },
+  { key: "10k", label: "10K", title: "10km 마라톤 대회", about: "10km 종목이 있는 대회" },
+  { key: "5k", label: "5K", title: "5km 마라톤 대회", about: "처음 나가기 좋은 5km 종목이 있는 대회" },
+  { key: "trail", label: "트레일", title: "트레일러닝 대회", about: "산길과 숲길을 달리는 트레일 대회" },
 ];
 
 export function hasDistance(race: Pick<Race, "kind" | "distances">, key: DistanceKey) {

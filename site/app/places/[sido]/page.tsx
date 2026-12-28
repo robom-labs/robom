@@ -48,10 +48,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!sido) return {};
   const places = placesOn(todayInKorea(), placesOf(sido.name)); // 철 따라 실내인 곳은 굽는 날 기준(매일 다시 굽기)
   const names = places.slice(0, 3).map((place) => place.name).join(", ");
-  const kinds = kindsOf(places).slice(0, 3).map((group) => group.kind).join("·");
+  const kinds = kindsOf(places).slice(0, 3).map((group) => group.kind).join(", ");
   return pageMeta({
-    title: `${sido.name} 러닝 코스 ${places.length}곳 · ${kinds}`,
-    description: `${sido.fullName} 러닝 코스 ${places.length}곳. ${names}${places.length > 3 ? " 등" : ""} · ${kinds} 코스의 길이·화장실·주차와 네이버 지도 코스 선.`,
+    title: `${sido.name} 러닝 코스 ${places.length}곳, ${kinds}`,
+    description: `${names}${places.length > 3 ? " 등" : ""} ${sido.fullName}의 뛰기 좋은 코스 ${places.length}곳. 길이와 화장실, 주차를 네이버 지도와 같이 봐요.`,
     path: `/places/${sido.slug}/`,
     ...(slug !== sido.slug ? { index: false } : {}),
   });

@@ -3,6 +3,8 @@
 // 거리 글은 설정의 단위(km·마일)대로(units.tsx). 주 버튼(코랄)은 "네이버 지도 길찾기" 하나.
 // 시·도 쪽의 카드(#장소)는 그대로 두고, 카드 이름이 이 쪽으로 온다(SEO_PLAN 5-8). 자료에 없는 것은 지어내지 않는다. 쪽 아래 자료 기준일·후기 준비 중 글은 두지 않는다(§54, 설정 맨 아래 "자료 안내").
 import type { Metadata } from "next";
+import { placeShareImage } from "@/lib/place-share-image";
+import { placeTitle } from "@/lib/place-seo";
 import { notFound } from "next/navigation";
 import { IconArrowRight, IconExternal, IconRoute } from "@/components/icons";
 import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
@@ -52,11 +54,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!found) return {};
   const { place } = found;
   const course = placeCourse(place.id);
+  const kmText = course ? (course.km < 10 ? course.km.toFixed(1) : String(Math.round(course.km))) : "";
   const length = course ? `코스 ${course.km < 10 ? course.km.toFixed(1) : Math.round(course.km)}km${course.loop ? " 한 바퀴" : ""}` : place.course ? `코스 ${place.course}` : null;
+  const image = placeShareImage(place.id, place.name);
   return pageMeta({
-    title: `${place.name} 러닝 코스 · ${placeArea(place)} ${place.kind}`,
-    description: `${placeArea(place)} ${place.name}(${place.kind})${length ? ` · ${length}` : ""}. 개방 시간·요금·주차·화장실 안내와 네이버 지도 코스 선·길찾기, 가까운 마라톤 대회까지.`,
+    title: placeTitle(place, kmText),
+    description: `${placeArea(place)} ${place.name}${length ? `, ${length}` : ""}. 화장실과 주차, 개방 시간을 보고 네이버 지도 길찾기로 바로 가요. 가까운 마라톤 대회도 있어요.`,
     path: placePath(place),
+    ...(image ? { image } : {}),
   });
 }
 

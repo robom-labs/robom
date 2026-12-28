@@ -303,7 +303,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
 
   return (
     <>
-      <h1 id="page-title" className="sr-only">대회</h1>
+      <h1 id="page-title" className="sr-only">마라톤 대회 일정</h1>
 
       {/* PC(1180~, 시안 2판 PcC): 왼쪽 목록 · 오른쪽 네이버 지도. 지도 위 카드 = 고른 대회(없으면 내 대회). */}
       {wide && view === "list" ? (

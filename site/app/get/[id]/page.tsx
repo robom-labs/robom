@@ -24,11 +24,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const app = getFamilyApp((await params).id);
   if (!app) return {};
-  const title = "로봄을 홈 화면에 두기 · 앱처럼 바로 열기 | 로봄";
-  const description = "따로 받을 것 없이 robom.kr 을 휴대폰 홈 화면에 두면 앱처럼 바로 열려요. 아이폰 사파리·안드로이드·PC 방법. 오늘 러닝 점수·마라톤 대회·러닝 코스·훈련.";
+  const title = "로봄을 홈 화면에 두기, 앱처럼 바로 열기 | 로봄";
+  const description = "따로 받을 것 없이 robom.kr 을 휴대폰 홈 화면에 두면 앱처럼 바로 열려요. 아이폰 사파리, 안드로이드, PC 방법이에요.";
   return {
     title: { absolute: title }, description,
     alternates: { canonical: `${app.installPath}/` },
+    robots: { index: false, follow: true },
     openGraph: { title, description, url: `${app.installPath}/`, siteName: "로봄", locale: "ko_KR", type: "website", images: [OG_IMAGE] },
   };
 }

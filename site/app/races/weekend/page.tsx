@@ -18,8 +18,8 @@ const nextRaces = racesOnWeekend(nextWeekend, RACES_TODAY);
 const span = (weekend: { sat: string; sun: string }) => `${formatDay(weekend.sat)}~${formatDay(weekend.sun)}`;
 
 export const metadata: Metadata = pageMeta({
-  title: `이번 주말 마라톤 대회 ${thisRaces.length}개 · ${span(thisWeekend)}`,
-  description: `이번 주말(${span(thisWeekend)}) 전국 달리기 대회 ${thisRaces.length}개와 다음 주말 ${nextRaces.length}개. 출발 장소·종목·접수 상태를 한눈에. 접수 상태는 3시간마다 다시 계산하고, 대회 날짜는 공식 사이트에서 확인한 것만 담았어요.`,
+  title: `이번 주말 마라톤 대회, ${span(thisWeekend)}`,
+  description: `이번 주말 전국 달리기 대회 ${thisRaces.length}개, 다음 주말 ${nextRaces.length}개. 출발 장소와 종목, 접수 상태를 한눈에 봐요.`,
   path: PATH,
 });
 

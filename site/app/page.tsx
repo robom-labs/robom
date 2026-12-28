@@ -17,15 +17,15 @@ import { Button, Card } from "@/components/ui/ds";
 import { PLACES } from "@/data/places";
 import { RACE_ROWS, RACES, RACES_TODAY } from "@/data/races";
 import { SIDO } from "@/data/regions";
-import { RACE_DISTANCES, RACE_MONTHS } from "@/lib/race-collections";
+import { RACE_DISTANCES, RACE_MONTHS, RACE_REGIONS } from "@/lib/race-collections";
 import { jsonLdSafe, pageMeta } from "@/lib/seo";
 import { homeStructuredData } from "./structured-data";
 
-// 검색 결과 첫 줄: 사람들이 찾는 말(마라톤 대회 일정·러닝 코스·러닝 플랜)을 앞에, 숫자로 믿음을 준다(REVISION §46).
-// 대회 수는 날짜가 아직 안 나온 대회도 세므로 "접수 일정"처럼 모두 날짜가 있는 것처럼 쓰지 않는다(날짜는 공식 사이트로 확인한 것만).
-const DESCRIPTION = `오늘 뛰어도 될까? 내 동네 러닝 점수와 제일 좋은 시간, 전국 마라톤 대회 ${RACES.length}개와 러닝 코스 ${PLACES.length}곳, 목표에 맞춘 훈련까지 가입 없이 로봄 한곳에서. 대회 날짜는 공식 사이트로 확인한 것만 담아요.`;
+// 검색 결과 첫 줄(PLAN_354): 네이버는 첫 화면의 제목과 설명이 길거나 자주 바뀌면 덜 보여 준다.
+// 그래서 날마다 바뀌는 대회 수를 적지 않고, 1월 5일부터 틀린 말이 되는 「가입 없이」도 쓰지 않는다.
+const DESCRIPTION = "오늘 뛸 훈련과 날씨에 맞는 러닝 옷차림을 바로 봐요. 전국 마라톤 대회 일정과 달리기 좋은 코스, 동네 정모도 로봄 한곳에서 찾아요.";
 
-export const metadata: Metadata = pageMeta({ title: "로봄 | 오늘 뛰어도 될까? 러닝 점수·마라톤 대회 일정·러닝 코스", description: DESCRIPTION, path: "/", absoluteTitle: true, feed: true });
+export const metadata: Metadata = pageMeta({ title: "로봄 | 러닝 훈련 계획, 마라톤 대회 일정, 코스 지도", description: DESCRIPTION, path: "/", absoluteTitle: true, feed: true });
 
 const TILES = [
   { href: "/today/", label: "오늘", line: "날씨·옷·훈련 한 장", icon: <IconToday size={28} /> },
@@ -38,7 +38,7 @@ export default function Home() {
   return (
     <AppShell mainClassName="ld" termsNotice>
       <header className="ld-head">
-        <h1>달리기 전에 여는 로봄</h1>
+        <h1>러닝 전에 여는 로봄</h1>
         <Button variant="text" size="sm" href="/login/" className="ld-login">로그인</Button>
       </header>
 
@@ -66,19 +66,21 @@ export default function Home() {
       </div>
 
       <details className="ld-guide">
-        <summary><h2 id="ld-guide-title">지역·달별 대회 모아 보기</h2><IconChevronDown size={18} /></summary>
+        <summary><h2 id="ld-guide-title">지역, 달별 대회와 코스</h2><IconChevronDown size={18} /></summary>
         <ul className="ld-glinks">
           <li><A href="/races/">전국 대회 달력 <IconChevronRight size={16} /></A></li>
           <li><A href="/races/weekend/">이번 주말 대회 <IconChevronRight size={16} /></A></li>
           <li><A href="/places/">전국 러닝 코스 {PLACES.length}곳 <IconChevronRight size={16} /></A></li>
           <li><A href="/tools/pace/">페이스 계산기 <IconChevronRight size={16} /></A></li>
           <li><A href="/guide/what-to-wear/">기온별 러닝 복장 <IconChevronRight size={16} /></A></li>
+          <li><A href="/dict/">러닝 용어 사전 <IconChevronRight size={16} /></A></li>
           <li><A href="/help/">고객센터 <IconChevronRight size={16} /></A></li>
         </ul>
         <nav className="ld-race-links" aria-label="대회·코스 모아 보기">
           {RACE_DISTANCES.map((item) => <A key={item.key} className="ld-chip" href={`/races/distance/${item.key}/`}>{item.label}</A>)}
-          {RACE_MONTHS.filter((month) => month.key >= RACES_TODAY.slice(0, 7)).slice(0, 4).map((month) => <A key={month.key} className="ld-chip" href={`/races/month/${month.key}/`}>{Number(month.key.slice(5))}월 대회</A>)}
-          {SIDO.slice(0, 6).map((sido) => <A key={sido.slug} className="ld-chip" href={`/places/${sido.slug}/`}>{sido.name} 러닝 코스</A>)}
+          {RACE_MONTHS.filter((month) => month.key >= RACES_TODAY.slice(0, 7)).map((month) => <A key={month.key} className="ld-chip" href={`/races/month/${month.key}/`}>{Number(month.key.slice(5))}월 대회</A>)}
+          {RACE_REGIONS.map(({ sido }) => <A key={`race-${sido.slug}`} className="ld-chip" href={`/races/region/${sido.slug}/`}>{sido.name} 마라톤</A>)}
+          {SIDO.map((sido) => <A key={sido.slug} className="ld-chip" href={`/places/${sido.slug}/`}>{sido.name} 러닝 코스</A>)}
         </nav>
       </details>
 
