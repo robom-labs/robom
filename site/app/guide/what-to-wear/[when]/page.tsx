@@ -40,7 +40,7 @@ function Look({ level, name }: { level: OutfitLevel; name: string }) {
       <OutfitLook pics={(["w", "m"] as const).map((who) => ({ pic: level.pics[who], alt: `${name} 러닝 복장 ${who === "w" ? "여자" : "남자"}: ${level.items.join(", ")}` }))} parts={outfitParts(level, null)} dots={false}>
         <dl className="cx-wear-more">
           {level.wear.filter(([part]) => part === "바꿔 입기").map(([part, item]) => <div key={part}><dt>{part}</dt><dd>{say(item).replace(/^또는 /, "")}</dd></div>)}
-          {level.carry.length > 0 && <div><dt>챙길 것</dt><dd>{level.carry.map(say).join(", ")}</dd></div>}
+          {level.carry.length > 0 && <div><dt>챙길 것</dt><dd>{level.carry.map((t) => say(t).replace(/\([^)]*\)/g, "")).join(", ")}</dd></div>}
         </dl>
       </OutfitLook>
     </div>
