@@ -111,7 +111,7 @@
 @media(max-width:999px){#pc:is([data-s=train],[data-s=today],[data-s=set]){--tn_mn:22px;--tn_mx:15.5px;--tn_c1:62px}#pc .tn_sum{width:62px;font-size:15px;padding-left:6px}#pc .tn_c{display:flex;gap:3px;padding:0 2px 0 6px}#pc .tn_c>.x,#pc .tn_c>.x_now{min-width:20px}.tn_2{display:grid}.tn_2>span{flex-wrap:wrap;gap:2px 4px}}
 #pc.big .tn_dt>b{font-size:30px}#pc.big .tn_rd{font-size:20px}#pc.big .tn_sum{font-size:18px}#pc.big .tn_c .x_n small,#pc.big .tn_2 i{font-size:16px}@media(max-width:1279px){#pc.big .tn_dt>b{font-size:23px}#pc.big .tn_rd{font-size:17px;min-width:64px}}
 /* 알림은 달력을 덮지 않게 큰 거리의 + 오른쪽에 */
-#pc[data-s=train] [data-say].at{left:var(--tn_sx);top:var(--tn_sy);bottom:auto;transform:none;padding-left:20px;max-width:var(--tn_sm)}
+#pc [data-say].at{left:var(--tn_sx);top:var(--tn_sy);bottom:auto;transform:none;padding-left:20px;max-width:var(--tn_sm)}
 /* 한 주의 윗줄: 뒤의 가림이 테두리를 덮어서 줄을 따로 위에 */
 .tn_wk{position:relative;border-top-color:transparent}.tn_wk::after{content:"";position:absolute;left:0;right:0;top:-2px;height:2px;background:var(--x_bar);pointer-events:none}
 #pc .tn_tm:not(.r){box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 60%,transparent)}#pc[data-th=neon]{--x_vl:70%}
@@ -152,3 +152,34 @@
 .tn_xw{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.35;font-size:16px;font-weight:600;white-space:nowrap}#pc .tn_xw b{font-weight:800;font-size:18px;margin-right:4px}.tn_xw i{color:var(--mut);font-weight:600}#pc .tn_xt b{font-size:16px;font-weight:700;margin-right:6px}
 @media(min-width:1181px){#pc:not(.big) .tn_x li{padding:10px 0;row-gap:6px}#pc:not(.big) .tn_x li.on{padding:10px 14px}#pc:not(.big) .tn_xw{grid-column:2;grid-row:2;flex-direction:row;justify-content:flex-start;gap:14px;align-items:baseline}#pc:not(.big) .tn_xk{grid-column:2;grid-row:1}#pc:not(.big) .tn_xs:not(.g){grid-column:3;grid-row:1}#pc:not(.big) .tn_xs.g{grid-column:4;grid-row:1}#pc:not(.big) .tn_xd{grid-row:1}}
 @media(max-width:1180px){.tn_xw{grid-column:2;grid-row:1}.tn_xt i.q{display:none}}#pc.big .tn_xw{grid-column:2;grid-row:1}
+
+/* ── 말씀 350, 351: 붙고 닿던 곳과 쓰기 불편하던 곳 */
+/* 큰 거리 옆의 시간과 페이스 */
+#pc .tn_mr{display:grid;gap:6px;margin-left:16px;padding:0;text-align:left;white-space:nowrap;align-self:flex-end;font-size:var(--x_t5);font-weight:700;line-height:1.25;border-radius:10px}#pc .tn_mr b{font-weight:700}#pc .tn_mr .x_n{font-size:calc(var(--x_t5)*1.5);min-width:0;margin:0;line-height:1.15}#pc .tn_mr .x_n small{font-size:.62em;font-weight:600}#pc .tn_mr:hover>b:first-child{text-decoration:underline;text-underline-offset:5px}
+#pc .tn_b.t3{grid-template-columns:repeat(3,1fr)}
+#pc .tn_sg li{grid-template-columns:minmax(104px,max-content) minmax(0,1fr) auto;column-gap:14px}
+/* 이번 주 줄 */
+.tn_y{position:relative}#pc .tn_we{position:absolute;right:20px;top:12px;height:40px;padding:0 14px;font-size:var(--x_t6);white-space:nowrap}
+#pc .tn_d>.x_d{margin-top:9px}#pc .tn_d>.x_n{margin-top:6px}.tn_r{margin-top:11px}
+#pc .tn_w .x_now{margin:0;height:1.75em;padding:0 .5em}
+.tn_pl{position:absolute;left:14px;bottom:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--x_line)}#pc .tn_d:hover .tn_pl{color:var(--ink);box-shadow:inset 0 0 0 2px var(--x_edge)}
+#pc .tn_c>.x_now{height:1.7em}
+/* 저장 안내는 달 아래 */
+#pc .tn_mh .tn_dv{position:static;margin:12px 0 0 2px;display:block}.tn_mh p>:nth-child(3){grid-column:1/-1}
+@media(min-width:1280px) and (max-width:1399px),(min-width:1400px) and (max-height:799px){#pc[data-s=train]{--tn_r:50px;--tn_r6:46px}#pc .tn_nv .x_ib{width:36px}#pc .tn_we{right:12px;top:11px;padding:0 11px;font-size:15px}.tn_pl{left:11px;bottom:12px;width:30px;height:30px}.tn_y{padding-top:7px}}
+@media(min-width:1280px) and (max-height:699px){#pc[data-s=train]{--tn_r:48px;--tn_r6:46px;--tn_w:134px}#pc .tn_we{top:6px}.tn_y{padding-top:3px}.tn_pl{bottom:9px}}
+@media(min-width:1700px) and (min-height:940px){#pc .tn_we{top:10px;height:46px;border-radius:23px;padding:0 18px}.tn_pl{bottom:20px;width:40px;height:40px}#pc .tn_d>.x_d{margin-top:12px}.tn_r{margin-top:14px}}
+@media(min-width:1000px) and (max-width:1279px){#pc .tn_nv .x_ib{width:34px}#pc .tn_we{right:4px;top:12px;padding:0 10px;font-size:15px}.tn_pl{left:10px;bottom:38px;width:30px;height:30px}}
+@media(min-width:1000px) and (max-width:1159px){#pc .tn_we span{display:none}#pc .tn_d.td .tn_gp{display:none}#pc .tn_w{gap:5px}}
+@media(max-width:999px){#pc .tn_we{position:static;margin-left:8px}#pc .tn_d.td .tn_gp{display:none}#pc .tn_w{gap:4px}#pc .tn_w .x_now{padding:0 .3em}.tn_pl{left:9px;bottom:40px;width:32px;height:32px}#pc .tn_mh .tn_dv{margin:0 0 0 auto}}
+/* 한 주 수정 창 */
+#pc .tn_x2.tn_xa{grid-template-columns:minmax(210px,.8fr) 1.1fr 1fr;border-top:0;margin:0 0 10px;padding-bottom:12px}#pc .tn_x2.tn_xa .x_gh,#pc .tn_x2.tn_xb .x_gh{padding-top:4px}#pc .tn_x2.tn_xa .tn_fm{justify-content:flex-start;gap:8px}#pc .tn_x2.tn_xa .tn_fm .x_n{font-size:44px;min-width:118px}
+#pc .tn_x2.tn_xb{grid-template-columns:1.3fr 1fr;margin-top:0;padding-top:14px}#pc .tn_xs .x_ob{color:var(--mut)}
+@media(max-width:999px){#pc .tn_x2.tn_xa{grid-template-columns:1fr 1fr}}
+#pc .tn_we span{white-space:pre}#pc .tn_we{display:inline-flex;align-items:center;gap:0}
+#pc .tn_w>b:not(.x_now){font-size:inherit}
+/* 태블릿과 작은 창: 알약이 오른쪽 판 밑으로 안 들어가게 이름만, 자리가 모자라면 이름이 줄어든다 */
+@media(min-width:1000px) and (max-width:1279px){#pc[data-s=train] .tn_dt{max-width:100%;gap:6px}#pc[data-s=train] .tn_dt>b{min-width:0;margin-right:2px}#pc[data-s=train] .tn_dt>*{flex:none}#pc[data-s=train] .tn_dt>.tn_cp{flex:0 1 auto;min-width:0;padding:0 10px;font-size:0}#pc[data-s=train] .tn_cp b{display:block;font-size:var(--x_t6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(min-width:1000px) and (max-width:1160px){#pc[data-s=train] .tn_dt{gap:4px}#pc[data-s=train] .tn_dt>b{font-size:18px}#pc[data-s=train] .tn_dt>.tn_cp{padding:0 7px}#pc[data-s=train] .tn_cp b{font-size:14.5px;letter-spacing:-.02em}#pc[data-s=train] .tn_dt>.tn_tm{padding:0 9px}}
+/* 한 주 수정: 색 글자가 또렷하게 바탕을 걷고 테두리로. 오늘 줄도 음영 대신 테두리 */
+#pc .tn_xk button{background:var(--x_win);box-shadow:inset 0 0 0 1px var(--x_line)}#pc:is([data-th=poster],[data-th=neon]) .tn_xk button{background:var(--bg)}#pc .tn_xk button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--x_sel)}#pc .tn_x li.on{background:none;box-shadow:inset 0 0 0 2px var(--x_edge);border-top-color:transparent}#pc .tn_x li.on+li{border-top-color:transparent}

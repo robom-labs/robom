@@ -77,3 +77,6 @@
 .r1_v{align-items:center}
 /* 달이 11개 이상이면 숫자가 칸 밖으로 나간다: 태블릿처럼 두 줄로 */
 @media(min-width:1200px) and (max-width:1699px){#pc .x_row.m11>button{flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 2px}}
+/* 말씀 350, 351 */
+#pc .rc_wy{margin-bottom:9px}#pc .rc_tg{height:1.9em}
+#pc[data-s=race]:has([data-pn="race.big"]:empty){--x_h:calc(var(--x_top) + var(--x_tl) + 12px)}#pc[data-s=race] [data-pn="race.big"]:empty{height:12px}

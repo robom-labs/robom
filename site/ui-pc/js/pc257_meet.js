@@ -5,7 +5,7 @@ const G={이지런:'e',회복런:'e',롱런:'l',템포런:'t',인터벌:'f',힐:
 /* 글 속의 훈련 이름에만 그 색 */
 X.rn=t=>esc(t).replace(/(이지런|회복런|롱런|템포런|인터벌|레이스페이스)/g,w=>`<span class="x_c" data-g="${G[w]}">${w}</span>`);
 /* 거리를 안 정한 정모는 「거리 자유」. s: 단위를 작게 */
-X.km=(t,s)=>/\d/.test(t)?esc(t)+(s?'<small>km</small>':'km'):s?'<small>거리</small>자유':'거리 자유';
+X.km=(t,s)=>/\d/.test(t)?esc(t)+(s?'<small>km</small>':'km'):s?'<span class="km_f">거리 자유</span>':'거리 자유';
 const nm=i=>i==='me'?(api.me().n||'나'):F().people.name(i);X.who=nm;
 X.av=(i,c='')=>{const p=i==='me'&&api.me().photo;return`<span class="mt_av t${[...nm(i)].reduce((a,c)=>a+c.charCodeAt(0),0)%4} ${c}" aria-hidden="true">${p?`<img src="${esc(p)}" alt="">`:esc(nm(i).slice(0,2))}</span>`};
 /* 날씨 그림과 「3° 비」. 열흘 뒤부터는 예보가 없어 비워 둔다 */

@@ -1,5 +1,5 @@
 /* 공통 겉모습: 바탕 그림, 위쪽 메뉴, 탭 줄, 부품. 크기와 색은 pc257_tok.css에만 있다 */
-html:has(body.pcx){scrollbar-gutter:stable;background:var(--x_htm,#1a0838)}
+html:has(body.pcx){overflow-y:scroll;background:var(--x_htm,#1a0838)}
 html body.pcx{overflow:visible;height:auto;min-height:100vh;background:none;display:block}
 #pc{position:relative;min-height:100vh;background:var(--bg);color:var(--ink);font:500 var(--x_t5)/1.45 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-x:clip}
 #pc *,#pc ::before,#pc ::after{box-sizing:border-box}
@@ -152,3 +152,6 @@ html body.pcx{overflow:visible;height:auto;min-height:100vh;background:none;disp
 @media(max-width:999px){#pc>.x_top{grid-template-columns:auto minmax(0,1fr) auto}.x_nv{grid-column:1/4}#pc .x_rt{grid-column:3;grid-row:1}}
 #pc .x_lw svg{filter:drop-shadow(0 0 .6px var(--ink)) drop-shadow(0 0 .6px var(--ink))}#pc .x_lw .x_lp svg{filter:none}
 @media(min-width:1000px) and (max-width:1160px){#pc .x_lw .x_lp span{display:none}#pc .x_lw{margin-left:4px;gap:0}}
+/* 말씀 350, 351 */
+#pc .x_now{height:1.75em;padding:0 .6em}
+/* 윈도우의 굴림 막대: 화면마다 늘 같은 자리에 있어 폭이 안 바뀌고 옆에 다른 색 띠가 안 생긴다(맨 위 html 줄) */

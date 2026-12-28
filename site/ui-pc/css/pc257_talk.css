@@ -64,3 +64,6 @@
 @media(max-width:1279px){#pc.big .tk_M:has(.tk_d){height:100px}#pc.big .tk_r{height:auto;min-height:calc(var(--x_li) - 4px);padding-top:10px;padding-bottom:10px}}
 @media(max-width:1279px){#pc .tk_M:has(.tk_d):not(.ex *) :is(.tk_rn,.tk_d){position:relative;top:-6px}}
 #pc .tk.ex .tk_M{background:var(--x_card);border-radius:28px}@media(min-width:1280px){#pc .tk.ex .tk_M{padding:26px 22px}}
+/* 말씀 350, 351 */
+/* 방 이름과 정모 이름은 두 줄까지. 같은 이름을 되풀이하지 않는다 */
+#pc .tk_r b.x_1,#pc .tk_nw b.x_1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.3;overflow-wrap:anywhere}#pc .tk_r{height:auto;min-height:calc(var(--x_li) - 4px);padding-top:12px;padding-bottom:12px}#pc .tk_M:not(:has(.tk_rn)) .tk_d{margin-top:18px}

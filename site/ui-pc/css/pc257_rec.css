@@ -28,3 +28,5 @@
 
 /* 46/76은 아래 줄의 「전체」 하나만 */
 #pc .bg_p{grid-template-columns:auto auto}#pc .bg_x,#pc .bg_3{grid-row:1}#pc .bg_x img{width:84px;height:84px}#pc .bg_x b{font-size:var(--x_t4)}#pc .bg_x small{font-size:var(--x_t5)}@media(max-width:1399px),(max-height:799px){#pc .bg_x img{width:64px;height:64px}}
+/* 말씀 350, 351 */
+#pc .rb_h.bd>h1{font-size:calc(var(--bg_t)*.62);white-space:nowrap;align-self:center}

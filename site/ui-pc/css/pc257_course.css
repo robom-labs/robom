@@ -58,3 +58,5 @@
 
 /* 글자 크게(책 254줄): 본문과 곁말 1.3배, 줄의 이름과 숫자 1.15배 */
 #pc.big .cs_n_ span,#pc.big .cs_n_ small{font-size:16px;line-height:22px}
+/* 말씀 350, 351: 긴 이름은 두 줄까지 */
+#pc .cs_r b.x_1{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.25}
