@@ -32,7 +32,7 @@ export default async function GoalPage({ params }: Params) {
   const [dist, sec] = goal, d = DIST[dist], pace = sec / d.km;
   return (
     <Landing active="tools" path={`/tools/splits/${goalSlug(goal)}/`} title={`${goalName(goal)} 페이스`} crumbs={[{ label: "러닝 도구", href: "/tools/" }, { label: "대회 구간표", href: "/tools/splits/" }]}
-      answer={<>{d.name} {timeWord(sec)}, 1km <b>{paceWord(pace)}</b>, <span className="nowrap">러닝머신 시속 <b>{treadmill(pace)}km</b></span></>}
+      answer={<>{d.name} {timeWord(sec)}, <span className="nowrap">1km <b>{paceWord(pace)}</b>,</span> <span className="nowrap">러닝머신 시속 <b>{treadmill(pace)}km</b></span></>}
       rows={[{ name: "목표", links: GOAL_LINKS }, { name: "페이스", links: PACE_LINKS }, { name: "대회", links: [{ href: `/races/distance/${RACES[dist]}/`, label: `${d.name} 대회 일정` }] }]}>
       <LandTable caption={`${goalName(goal)} 구간 기록표`} head={["지점", "통과 시간"]} rows={passTimes(dist, sec).map((r) => [r.at, clock(r.sec)] as [string, string])} />
     </Landing>

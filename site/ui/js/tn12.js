@@ -66,7 +66,7 @@ window.TN12 = (() => {
     const D = day(pr, k), x = D.R.find((z) => !z.done) || D.R[0] || D.S[0], d7 = x && x.k === "run" && !x.done ? D.R.filter((z) => z.done) : [], nv = pr.p.nv, past = k < TODAY, td = k === TODAY, dn = x && D.L.every((z) => z.done), dw = T9.dw(k), run = D.R.length, R7 = d7.length ? D.R.filter((z) => !z.done) : D.R, tot = nv ? R7.reduce((t, z) => t + mnr(z), 0) : R7.reduce((t, z) => t + kvr(z), 0) + (D.rc && !D.R.some((z) => z.race) ? Math.round(G.rkm(k) || 0) : 0);
     const can = x && x.k === "run" && !past && !x.done && !x.race && x.jm == null && !D.rc, g = !x ? "" : x.k !== "run" ? "s" : x.lg ? "l" : x.src === "p9" && x.g ? x.g : nv ? x.g || "e" : fg7(x), own = x && x.k === "run" && x.src !== "p9" && x.done, jm = x && x.jm != null && JM[x.jm];
     const w1 = nv && x && x.k === "run" && x.g === "w" && x.jm == null, n = w1 ? K.stg(pr.p.run) : D.rc ? esc(D.rc.n) : !x ? off(pr, k) ? "쉬는 중" : "휴식" : x.k !== "run" ? T9.nm9(x) : jm ? "정모" : own ? T9.nm9(x) : nv || !GN[g] ? TERM9(x) : GN[g], sub = d7.length ? ic("check", 14) + d7.map((z) => `${esc(z.src === "p9" && GN[z.lg ? "l" : z.g] || T9.nm9(z))} ${nv ? mnr(z) + "분" : kvr(z) + "km"}`).join(", ") : own && !"elt".includes(g) ? "" : D.rc ? "" : jm ? `${/* @__PURE__ */ ((z) => z)(jt12(jm.t))}, ${jm.p}` : w1 ? "" : x && x.k === "run" ? nv && x.g !== "w" ? x.done && x.pb8 || "" : x.done && x.pb8 != null ? x.pb8 : nv || x.g === "w" ? K.stg(pr.p.run) : p5s(x, pr.p.dist) : "", ex = (R7.length > 1 ? `<i>+${R7.length - 1}</i>` : "") + (run && D.S.length ? "<i>+헬스</i>" : "");
-    const gz = (z) => nv ? z.g || "e" : z.lg ? "l" : z.src === "p9" && z.g ? z.g : fg7(z), dd = !wide() && run > 1 && !D.rc ? `<span class="dd7">${D.R.slice(0, 2).map((z, j) => `<span class="dl7" data-g="${gz(z)}">${D.R.some((q) => q.done) ? "" : `<i>${j ? "저녁" : "아침"}</i>`}<b class="nm nofit">${z.jm != null && JM[z.jm] ? "정모" : esc(nv || z.src !== "p9" && z.done ? T9.nm9(z) : GN[gz(z)] || T9.nm9(z))}</b>${z.done && !dn ? ic("check", 14) : ""}${!j && D.S.length ? "<u>+헬스</u>" : j && run > 2 ? `<u>+${run - 2}</u>` : ""}<em>${nv ? mnr(z) : kvr(z)}<small>${nv ? "분" : "km"}</small></em></span>`).join("")}</span>` : "";
+    const gz = (z) => nv ? z.g || "e" : z.lg ? "l" : z.src === "p9" && z.g ? z.g : fg7(z), dd = !wide() && run > 1 && !D.rc ? `<span class="dd7">${D.R.slice(0, 2).map((z, j) => `<span class="dl7" data-g="${gz(z)}">${D.R.some((q) => q.done) ? "" : ""}<b class="nm nofit">${z.jm != null && JM[z.jm] ? "정모" : esc(nv || z.src !== "p9" && z.done ? T9.nm9(z) : GN[gz(z)] || T9.nm9(z))}</b>${z.done && !dn ? ic("check", 14) : ""}${!j && D.S.length ? "<u>+헬스</u>" : j && run > 2 ? `<u>+${run - 2}</u>` : ""}<em>${nv ? mnr(z) : kvr(z)}<small>${nv ? "분" : "km"}</small></em></span>`).join("")}</span>` : "";
     return `<li data-k="${k}" ${x ? `data-u="${x.u}"` : ""} ${can ? 'data-dg="1"' : ""} class="pk5i r12 ${td ? "td" : ""} ${past ? "ps" : ""} ${dn ? "dn" : ""} ${x || D.rc ? "" : "rs"} ${d7.length ? "b7r" : ""}" data-g="${D.rc ? "c" : g}"><button class="pk5h" ${a("d12", k)}><span class="pkd"><b>${td ? "오늘" : WD[dw]}</b><small>${+k.slice(8)}</small></span>${dd || `<span class="n12"><b class="nm nofit"><span>${n}</span>${ex}</b>${sub ? `<small>${sub}</small>` : ""}</span>`}${dd ? "" : tot ? `<span class="k12">${tot}<small>${nv ? "분" : "km"}</small></span>` : x && x.k !== "run" ? `<span class="k12">${x.m}<small>분</small></span>` : ""}<span class="e12">${dn && x ? ic("check", 20) : can ? '<i class="hdl" aria-hidden="true"></i>' : ""}</span></button></li>`;
   };
   const jt12 = (t) => {
@@ -376,7 +376,9 @@ window.TN12 = (() => {
       if (!wide()) mv = fx4(pr, i, mv);
     }
     if (!mv.length) return;
-    const ms7 = new Set(mv.map((z) => z[1])), fx = Math.min(K.wt(pr, i) - mv.reduce((t, z) => t + kvr(z[1]), 0), Math.round(ks.flatMap((k) => day(pr, k).R.filter((x) => !x.ev || (q0.ev || {})[T9.dw(k)])).filter((x) => !ms7.has(x)).reduce((t, x) => t + (kvr(x) || 0), 0))), r = Math.max(mv.length, Math.round(w) - fx), b = Math.floor(r / mv.length), e = r - b * mv.length, V = mv.map(([k], j) => [k, b + (j < e ? 1 : 0)]), H = mv.filter((z) => hr(z[1].g) && !z[1].lg).map((z) => [z[0], z[1].g]);
+    const ms7 = new Set(mv.map((z) => z[1])), fx = Math.min(K.wt(pr, i) - mv.reduce((t, z) => t + kvr(z[1]), 0), Math.round(ks.flatMap((k) => day(pr, k).R.filter((x) => !x.ev || (q0.ev || {})[T9.dw(k)])).filter((x) => !ms7.has(x)).reduce((t, x) => t + (kvr(x) || 0), 0))), r = Math.max(mv.length, Math.round(w) - fx), H = mv.filter((z) => hr(z[1].g) && !z[1].lg).map((z) => [z[0], z[1].g]), nE = mv.length - H.length, b0 = Math.floor(r / mv.length), hv = !wide() && nE && H.length && b0 > 12 ? 12 : 0, r2 = r - hv * H.length, b = hv ? Math.floor(r2 / nE) : b0, e = r2 - b * (hv ? nE : mv.length);
+    let j7 = 0;
+    const V = mv.map(([k]) => hv && H.some((h) => h[0] === k) ? [k, hv] : [k, b + (j7++ < e ? 1 : 0)]);
     const dn7 = ks.map((k) => [T9.dw(k), day(pr, k).R.find((x) => x.src === "p9" && x.done && !x.ev)]).filter((z) => z[1]);
     op(i, (q) => {
       pin(q);
@@ -412,20 +414,37 @@ window.TN12 = (() => {
       });
     }
   };
+  // 직접 넣은 이지런과 롱런도 한 주를 함께 나눠 가지게 계획으로 들인다
+  const abs7 = (i) => {
+    const w9 = T9.W9.i, L = [];
+    T9.ks7(on(), i).forEach((k) => {
+      if (k < TODAY || off(on(), k)) return;
+      (Plan.d[k] || []).slice().forEach((x) => {
+        if (x.k === "run" && x.src !== "p9" && !x.done && !x.sk && !x.race && !x.rc && x.jm == null && (x.g === "e" || x.g === "l" || x.lg)) L.push([k, x.u, x.g === "l" || x.lg ? "l" : "e", Math.max(1, kvr(x)), day(on(), k).R.some((z) => z.src === "p9" && !z.ev)]);
+      });
+    });
+    T9.W9.i = i;
+    L.forEach(([k, u, g, v, two]) => {
+      Plan.d[k] = Plan.d[k].filter((x) => x.u !== u);
+      if (two) Plan.save();
+      else one(k, g, v);
+    });
+    T9.W9.i = w9;
+  };
   let JG7 = 0, AF = 0;
   const fx4 = (pr, i, L) => {
     const px = K.get(pr, i).px || {}, hd = pr.hd4 || {}, g = L.filter((z) => !hd[z[0]] && px[T9.dw(z[0])] == null);
-    return g.length || wide() ? g : AF ? L : [];
+    return wide() ? g : L;
   };
   const hd4 = (k, on7) => {
     if (Q || IN) return;
     const pr = on(), i = Math.floor((Date.parse(k) - Date.parse(T9.w0(pr)) + 36e5) / 6048e5);
     (pr.hd4 = pr.hd4 || {})[k] = 1;
   };
-  const spr = (i, w) => {
+  const spr = (i, w, fx) => {
     if (wide()) return spr0(i, w);
     const pr = on(), ks = T9.ks7(pr, i), q0 = K.get(pr, i), D = Math.round(w - K.wt(pr, i));
-    if (!D) return 0;
+    if (!D && !fx) return 0;
     const A7 = ks.filter((k) => k >= TODAY && !day(pr, k).rc && !off(pr, k)).map((k) => [k, day(pr, k).R.find((x) => x.src === "p9" && !x.ev && !x.done && x.jm == null)]).filter((z) => z[1]), mv = fx4(pr, i, A7);
     if (!mv.length) return A7.length ? 1 : spr0(i, w);
     if (D < 0) {
@@ -447,63 +466,29 @@ window.TN12 = (() => {
     if (!E.length) return spr0(i, w);
     {
       const L = E.find((z) => z.lg), o2 = E.filter((z) => z !== L).map((z) => z.v);
-      if (L && o2.length && L.v < Math.max(...o2)) L.v = Math.max(...o2) + 1;
+      if (L && o2.length) L.v = Math.max(L.v, Math.max(...o2) + 1, Math.min(42, Math.round(Math.max(...o2) * 1.25)));
     }
     let rem = T_ - H.reduce((t, z) => t + z.v, 0);
     if (rem < E.length * 2) return spr0(i, w);
     E.forEach((z) => {
       z.v0 = z.v;
     });
-    const s = E.reduce((t, z) => t + z.v + z.e, 0) + H.reduce((t, z) => t + z.e, 0), f = rem / s;
-    I.forEach((z) => {
-      z.e = z.e ? Math.round(z.e * f) : 0;
-      if (z.e < 5) {
-        if (!z.h) z.v += z.e / f;
-        z.e = 0;
-      }
-    });
-    rem -= I.reduce((t, z) => t + z.e, 0);
     const s2 = E.reduce((t, z) => t + z.v, 0);
     E.forEach((z) => {
       z.v = Math.max(2, Math.round(z.v * rem / s2));
     });
     let r = rem - E.reduce((t, z) => t + z.v, 0);
-    const O = E.slice().sort((a2, b) => b.lg - a2.lg || b.v - a2.v), L4 = E.find((z) => z.lg), c4 = L4 ? Math.ceil(L4.v0 * 1.3) : 0;
+    const O = E.slice().sort((a2, b) => b.lg - a2.lg || b.v - a2.v);
     for (let n = 0; r && n < 400; n++) {
       const z = r > 0 ? O[n % O.length] : E.slice().sort((a2, b) => b.v - a2.v || a2.lg - b.lg)[0];
       if (r < 0 && z.v <= 2) break;
       z.v += Math.sign(r);
       r -= Math.sign(r);
     }
-    const ep = G.mid(pr.p, "e") / 60;
-    if (L4 && L4.v - c4 >= 5 && L4.v * ep > 90 && H.length) {
-      const x = L4.v - c4, n = Math.min(H.length, Math.floor(x / 5));
-      for (let a2 = 0; a2 < n; a2++) {
-        const g = Math.floor(x / n) + (a2 < x % n ? 1 : 0);
-        H[a2].e += g;
-        L4.v -= g;
-      }
-    }
-    E.forEach((z) => {
-      if (z.e || z.v < 10) return;
-      const c = z.lg ? Math.floor(180 / ep) : Math.min(Math.floor(150 / ep), L4 && w >= 60 ? Math.floor(L4.v * 0.7) : 99);
-      if (z.v <= c) return;
-      const g = z.lg ? z.v - c : Math.max(5, z.v - c, Math.round(z.v * 0.35));
-      if (g >= 5 && z.v - g >= 5) {
-        z.e = g;
-        z.v -= g;
-      }
-    });
     op(i, (q) => {
       pin(q);
-      q.ev = { ...q0.ev || {} };
-      day7: for (const k of ks) {
-        const y = evs(k)[0];
-        if (y && q.ev[T9.dw(k)] == null) q.ev[T9.dw(k)] = kvr(y);
-      }
+      q.ev = {};
       I.forEach((z) => {
-        if (z.e) q.ev[z.d] = z.e;
-        else delete q.ev[z.d];
         if (z.h && H.includes(z)) {
           q.hm[z.d] = z.y.m;
           q.ht[z.d] = z.y.g;
@@ -618,10 +603,12 @@ window.TN12 = (() => {
         delete q.dk;
         q.hm = {};
         if (!q.long || !q.long.length || q.al) lng(q);
+        if (!wide() && q.kp && q.kp[q.long[0]] === "e") delete q.kp[q.long[0]];
       });
       quiet(() => {
         W7V(w);
         hold(i, w);
+        if (!wide()) spr(i, w, 1);
       });
       re();
     }
@@ -714,8 +701,8 @@ window.TN12 = (() => {
     const pr = on(), k = DK, D = day(pr, k), nv = pr.p.nv, x = mn12(D), g = !x ? "x" : x.lg ? "l" : x.g, v = x ? nv ? x.m : kvr(x) : 0, ev = D.R.filter((z) => z !== x), x9 = x && x.done, T = nv ? [["w", "달리기와 걷기", ""], ["x", "휴식", ""]] : [..."eltfhr"].map((q) => [q, GN[q], GS[q]]).concat([["x", "휴식", ""], ["c", "대회 추가", ""]]);
     return `<div class="dv12 ${x ? "" : "no"}"><button class="ib" aria-label="줄이기" ${x ? a("dn12", -1) : "disabled"}>${ic("minus", 24)}</button><span><b>${x ? v : 0}</b><small>${nv ? "분" : "km"}</small></span><button class="ib" aria-label="늘리기" ${x ? a("dn12", 1) : "disabled"}>${ic("plus", 24)}</button></div>
 <div class="dt12 ${nv ? "n2" : ""}">${T.map(([q, n, s]) => `<button class="${g === q ? "on" : ""}" data-g="${q}" aria-pressed="${g === q}" ${q === "c" ? a("dc12") : a("dk12", q)}><b>${n}</b>${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>
-<ul class="dx12">${ev.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${nv ? mnr(z) + "분" : kvr(z) + "km"}</span></li>` : `<li><b>${z.ev ? "저녁 " : ""}${T9.nm9(z)}</b>${z.ev ? `<button class="ib" aria-label="저녁 줄이기" ${a("de12", -1)}>${ic("minus", 20)}</button>` : `<button class="ib" aria-label="줄이기" ${a("do12", z.u, -1)}>${ic("minus", 20)}</button>`}<span>${nv ? z.m + "분" : kvr(z) + "km"}</span>${z.ev ? `<button class="ib" aria-label="저녁 늘리기" ${a("de12", 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="저녁 러닝 빼기" ${a("de12", 0)}>${ic("x", 20)}</button>` : `<button class="ib" aria-label="늘리기" ${a("do12", z.u, 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button>`}</li>`).join("")}${D.S.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${z.m}분</span></li>` : `<li><b><button ${a("dv12", z.u)}>${T9.nm9(z)}</button></b><button class="ib" aria-label="헬스 줄이기" ${a("dz12", z.u, -5)}>${ic("minus", 20)}</button><span>${z.m}분</span><button class="ib" aria-label="헬스 늘리기" ${a("dz12", z.u, 5)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button></li>`).join("")}</ul>
-<div class="ea12"><button ${x ? a("dv12", x.u) : "disabled"}>훈련 보기</button>${nv ? "" : `<button ${x && !ev.length ? a("de12", 5) : "disabled"}>러닝 추가</button>`}<button ${D.S.length ? "disabled" : a("ds12")}>헬스 추가</button></div>${wide() ? `<button class="btn" ${a("close")}>닫기</button>` : ""}`;
+<ul class="dx12">${ev.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${nv ? mnr(z) + "분" : kvr(z) + "km"}</span></li>` : `<li><b>${T9.nm9(z)}</b>${z.ev ? `<button class="ib" aria-label="줄이기" ${a("de12", -1)}>${ic("minus", 20)}</button>` : `<button class="ib" aria-label="줄이기" ${a("do12", z.u, -1)}>${ic("minus", 20)}</button>`}<span>${nv ? z.m + "분" : kvr(z) + "km"}</span>${z.ev ? `<button class="ib" aria-label="늘리기" ${a("de12", 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="러닝 빼기" ${a("de12", 0)}>${ic("x", 20)}</button>` : `<button class="ib" aria-label="늘리기" ${a("do12", z.u, 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button>`}</li>`).join("")}${D.S.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${z.m}분</span></li>` : `<li><b><button ${a("dv12", z.u)}>${T9.nm9(z)}</button></b><button class="ib" aria-label="헬스 줄이기" ${a("dz12", z.u, -5)}>${ic("minus", 20)}</button><span>${z.m}분</span><button class="ib" aria-label="헬스 늘리기" ${a("dz12", z.u, 5)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button></li>`).join("")}</ul>
+<div class="ea12"><button ${x ? a("dv12", x.u) : "disabled"}>훈련 보기</button>${nv || !wide() ? "" : `<button ${x && !ev.length ? a("de12", 5) : "disabled"}>러닝 추가</button>`}<button ${D.S.length ? "disabled" : a("ds12")}>헬스 추가</button></div>${wide() ? `<button class="btn" ${a("close")}>닫기</button>` : ""}`;
   };
   A.de12 = (n) => {
     n = +n;
@@ -798,6 +785,12 @@ window.TN12 = (() => {
               delete q.al;
             }
           } else if ((L || q.al) && !(kq && k0 === "e" && !q.days.some((z) => z !== d && !q.hard.includes(z)))) lng(q, q.days.length > 1 ? d : null);
+          // 다른 날이 모두 빠른 날이면 이 날이 이지런으로 남는다
+          if (!wide() && g === "e" && q.al) {
+            delete q.al;
+            q.long = [d];
+            q.kp = { ...q.kp || {}, [d]: "e" };
+          }
         }
       }
       q.n = q.days.length;
@@ -815,6 +808,16 @@ window.TN12 = (() => {
         m = z === m ? m + (w < v ? 1 : -1) : z;
       }
     } else go1();
+  };
+  // 한 주 거리는 그대로 두고 요일에 다시 나눈다
+  const bal = (i, w) => {
+    quiet(() => K.get(on(), i).eq ? evn(i, w) : spr(i, w, 1));
+    if (Math.round(K.wt(on(), i)) !== Math.round(w)) hold(i, Math.round(w));
+  };
+  A.bal12 = (w) => {
+    bal(T9.W9.i, +w);
+    T9.redo();
+    re();
   };
   A.dk12 = (g) => {
     const pr = on(), i = T9.W9.i, d = T9.dw(DK), D = day(pr, DK), x = mn12(D);
@@ -838,7 +841,10 @@ window.TN12 = (() => {
     });
     else {
       if (g === "x" && T9.ks7(pr, i).filter((z) => day(pr, z).R.length).length < 2) return;
-      one(DK, g, x ? Math.max(1, kvr(x)) : 5);
+      const v = x ? Math.max(1, kvr(x)) : 5, w = K.wt(pr, i);
+      one(DK, g, v);
+      // 길게 뛰던 날을 빠른 날로 바꾸면 빠른 날에 맞는 거리로 줄이고, 남는 거리는 다른 날이 나눈다
+      if (!wide() && hr(g) && v > 12) bal(i, w);
     }
     put1("#dy12", DB());
   };
@@ -854,7 +860,7 @@ window.TN12 = (() => {
       re();
       return put1("#dy12", DB());
     }
-    const v = kvr(x), w = Math.max(1, Math.min(70, v + +n));
+    const v = kvr(x), w = Math.max(1, Math.min(wide() ? 70 : 300, v + +n));
     if (w !== v) one(DK, x.lg ? "l" : x.g || "e", w);
     put1("#dy12", DB());
   };
@@ -1063,7 +1069,7 @@ window.TN12 = (() => {
     if (f === "dn12") {
       const x = DK && mn12(day(pr, DK));
       if (!x) return 0;
-      return pr.p.nv ? e(x.m, 10, 120) : e(kvr(x), hr(x.g) && !x.lg && x.src === "p9" ? 4 : 2, x.src === "p9" ? 70 : 1e9);
+      return pr.p.nv ? e(x.m, 10, 120) : e(kvr(x), hr(x.g) && !x.lg && x.src === "p9" ? 4 : 2, x.src === "p9" ? wide() ? 70 : 300 : 1e9);
     }
     if (f === "w7x") {
       const i = T9.W9.i;
@@ -1291,6 +1297,7 @@ window.TN12 = (() => {
         }
         AF = 1;
         try {
+          abs7(i);
           const eq2 = K.get(on(), i).eq;
           if (!eq2) {
             const r = spr(i, v);

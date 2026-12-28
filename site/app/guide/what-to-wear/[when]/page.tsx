@@ -53,7 +53,7 @@ export default async function WearPage({ params }: Params) {
   const path = `/guide/what-to-wear/${when}/`, one = it.levels.length === 1 ? it.levels[0] : null, last = one?.items[one.items.length - 1] ?? "";
   return (
     <Landing active="tools" path={path} title={`${it.name} 러닝 복장`} crumbs={[{ label: "러닝 도구", href: "/tools/" }, { label: "기온별 러닝 복장", href: "/guide/what-to-wear/" }]}
-      answer={one ? <><b>{one.items.join(", ")}</b>{tail(last, "이면", "면")} 돼요. 체감 온도 {feel(one)} 기준이에요.</> : <><b>{it.span}</b> 체감 온도에 맞춰 골라요.</>}
+      answer={one ? <><b>{one.items.slice(0, -1).map((t) => t + ", ").join("")}</b><span className="nowrap"><b>{last}</b>{tail(last, "이면", "면")} 돼요.</span> 체감 온도 {feel(one)} 기준이에요.</> : <><b>{it.span}</b> 체감 온도에 맞춰 골라요.</>}
       rows={[{ name: "기온", links: WEAR_LINKS }, { name: "계절", links: SEASON_LINKS }, { name: "오늘", links: [{ href: "/today/", label: "우리 동네 오늘 옷차림" }] }]}>
       {one ? <Look level={one} name={it.name} /> : it.levels.map((level) => (
         <section key={level.id} className="cx-sec" aria-labelledby={`w-${level.id}`}>

@@ -92,7 +92,7 @@ const jcal = (i, on) => {
   const sw0 = Object.values(Plan.d).some((L) => L.some((y) => y.u === u && y.sw)), mv0 = (Object.values(Plan.d).flat().find((y) => y.u === u) || {}).mv;
   for (const k in Plan.d) Plan.d[k] = Plan.d[k].filter((y) => y.u !== u);
   const x = JM[i];
-  if (on && x && !x.off) {
+  if (on && x && !x.off && document.querySelector("#app.wide")) {
     const g = (x.G || [x])[0], m = Math.max(10, Math.round((g.km || x.km) * (typeof g.pc === "number" ? g.pc : 360) / 300) * 5), k = iso(dadd(T0, x.d)), y = Plan.mk("run", FREE_, m, "j");
     Object.assign(y, { u, n: x.n, jm: +i, jk: g.km || x.km });
     if (sw0) y.sw = 1;
@@ -103,6 +103,7 @@ const jcal = (i, on) => {
   Plan.save();
 };
 const jrn = (i) => {
+  if (!document.querySelector("#app.wide")) return [];
   const k = iso(dadd(T0, JM[i].d));
   return (Plan.d[k] || []).filter((x) => x.k === "run" && !x.done && !x.lost && !x.sk && x.jm == null && !rday(x));
 };

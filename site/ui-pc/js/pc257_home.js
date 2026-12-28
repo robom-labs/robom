@@ -6,7 +6,7 @@ const pick=(s,d)=>d.L.find(x=>x.u===s.u)||(d.race?d.runs.find(y=>y.race):null)||
 const pm=(d,a,say)=>`<button class="x_pm" data-do="${a}" aria-label="${say}">${ic(d,24)}</button>`;
 /* ── 큰 것 */
 const place=()=>{const p=A.place();return p&&(p.n||p.name)||typeof p==='string'&&p||'서울'};
-const line=(s,d,rc)=>`<div class="hm_dt"><button data-do="place">${ic('pin',20)}<b>${esc(place())}</b></button><b>${d.name}</b>${rc?rc.filter(Boolean).map(q=>`<b>${esc(q)}</b>`).join(''):''}${d.L.length>1?d.L.map(y=>`<button class="tn_cp" data-do="hm_u|${y.u}" aria-pressed="${y===pick(s,d)}"><b class="x_c" data-g="${y.g}">${A.ev(T,y.u)?'저녁 ':''}${y.k==='gym'&&d.L.filter(z=>z.k==='gym').length<2?'헬스':esc(P.tn.sh(nm(y)))}</b> ${val(y)}${ut(y)}</button>`).join(''):''}</div>`;
+const line=(s,d,rc)=>`<div class="hm_dt"><button data-do="place">${ic('pin',20)}<b>${esc(place())}</b></button><b>${d.name}</b>${rc?rc.filter(Boolean).map(q=>`<b>${esc(q)}</b>`).join(''):''}${d.L.length>1?d.L.map(y=>`<button class="tn_cp" data-do="hm_u|${y.u}" aria-pressed="${y===pick(s,d)}"><b class="x_c" data-g="${y.g}">${''}${y.k==='gym'&&d.L.filter(z=>z.k==='gym').length<2?'헬스':esc(P.tn.sh(nm(y)))}</b> ${val(y)}${ut(y)}</button>`).join(''):''}</div>`;
 const cta=(d,t,i)=>`<button class="x_cta hm_go" data-cta data-do="${d}">${i||''}${t}</button>`,ph=()=>cta('send','훈련을 휴대폰으로',P.phone);
 const today=s=>{const d=TR.day(T),x=pick(s,d),r=d.race,i=r&&P.fn.race?ri():null;let h,g='',n='',sub='',b=ph();
  if(r){g='c';h=r.n;n=`<b class="hm_rn_">${esc(r.n)}</b>`}

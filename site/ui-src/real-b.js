@@ -63,12 +63,57 @@ const pull = () => {
     for (const k in Plan.d) Plan.d[k] = Plan.d[k].filter((x) => !stray(x, k));
     T9.fill9(T9.on9());
   }
+  tidy();
 };
 /**
  * 참가한 정모(j-)는 정모답게: 자기 시각에 따로 놓이고, 합계에서 빠지고, 날짜를 못 옮긴다.
  * 정모 목록에 있으면 그 번호, 아직 못 받았거나(인터넷 끊김) 취소됐으면 저장해 둔 시각으로 만든 자리(JM["j-…"], 번호가 아니라 목록에는 안 보인다).
  */
 BX.mi = () => null;
+/** 훈련 계획에는 정모를 두지 않는다(말씀 369). 뛰고 끝낸 것은 기록이라 남긴다. 비운 날은 계획이 다시 채운다. */
+BX.noJ = () => {
+  let ch = 0;
+  for (const k in Plan.d) { const L = Plan.d[k].filter((x) => !/^j-/.test(x.u) || x.done); if (L.length !== Plan.d[k].length) { Plan.d[k] = L; ch = 1; } }
+  return ch;
+};
+/**
+ * 다른 기기에서 고친 훈련은 넘어오지만 그 훈련을 만든 계획은 안 넘어온다. 그때도 하루에 러닝은 하나로:
+ * 둘째 러닝은 그날 이지런이나 롱런에 더하고, 빠른 날 것은 같은 주의 이지런과 롱런 날이 나눠 가진다. 한 주 거리는 그대로다.
+ */
+const lone = () => {
+  const W = {}, hard = (x) => "tfhrz".includes(x.g || "-") && !x.lg, open = (x) => x.k === "run" && !x.done && !x.sk && !x.race && !x.rc;
+  let ch = 0;
+  for (const k in Plan.d) {
+    if (k < TODAY) continue;
+    const w = iso(dadd(pd(k), -pd(k).getDay())), q = (W[w] ||= { L: [], m: 0 }), R = Plan.d[k].filter(open);
+    let main = R.find((x) => !x.ev);
+    for (const x of R) {
+      if (!x.ev) continue;
+      ch = 1;
+      if (!main) { delete x.ev; main = x; continue; }
+      Plan.d[k] = Plan.d[k].filter((y) => y !== x);
+      if (hard(main)) q.m += x.m; else { main.m += x.m; delete main.i; }
+    }
+    // 계획이 없으면 화면이 임자 없는 훈련으로 보고 지운다: 직접 고친 것으로 두어 남긴다
+    for (const x of R) if (x.src === "p9") x.hd = 1;
+    if (main && !hard(main) && main.g !== "w") q.L.push(main);
+    else if (main) (q.H ||= []).push(main);
+  }
+  for (const w in W) {
+    const { L, H, m } = W[w], T = L.length ? L : H || [];
+    if (m && T.length) T.forEach((x, n) => { x.m += Math.floor(m / T.length) + (n < m % T.length ? 1 : 0); });
+  }
+  return ch;
+};
+/** 예전 판이 하루에 둘로 나눠 둔 러닝과 정모를 걷어 내고 계획으로 다시 채운다. 한 번이면 된다. */
+const tidy = () => {
+  let ch = BX.noJ();
+  if (typeof T9 !== "object") return ch;
+  if (!T9.on9()) return lone() || ch;
+  for (const k in Plan.d) if (k >= TODAY) { const L = Plan.d[k].filter((x) => !(x.src === "p9" && x.ev && !x.done)); if (L.length !== Plan.d[k].length) { Plan.d[k] = L; ch = 1; } }
+  if (ch) T9.fill9(T9.on9());
+  return ch;
+};
 const tag = BX.tag = () => {
   // 대회 날은 대회 이름과 거리로: 앞 판에서 저장한 것도, 저장하며 글자가 바뀐 것(& 따위)도(누르면 그 대회가 열리게).
   if (PR.on && PR.race) {

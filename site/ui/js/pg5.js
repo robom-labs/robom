@@ -176,7 +176,7 @@
       const i = L.indexOf(x.m);
       return L.length <= 7 ? L : [...L.slice(0, 3), ...L.slice(Math.max(3, Math.min(L.length - 4, i - 1))).slice(0, 4)];
     })([...new Set((b > 75 ? [45, 60, 75, 90, b, x.m, b + 10, b + 20] : [30, 40, 50, 60, b, x.m, b + 10, b + 20]).concat(b > 80 ? [Math.round((b - 20) / 10) * 10] : []))].filter((m) => m >= 20 && m <= 230).sort((p, q) => p - q)) : ((q) => [...new Set((b % 10 ? [q - 10, q, q + 10, q + 20] : [q - 20, q - 10, q, q + 10, q + 20]).concat(b, x.m))])(Math.floor(b / 10) * 10).filter((m) => m >= 20 && m <= 300).sort((p, q) => p - q);
-    return `<li data-k="${k}" data-u="${x.u}" ${can ? 'data-dg="1"' : ""} class="pk5i ${past && !pk ? "ps" : ""} ${o ? "op" : ""} ${x.done ? "dn" : past ? "ms" : ""} ${k === TODAY ? "pktd" : ""} ${x.ev ? "ev8" : ""}"><button class="pk5h" aria-expanded="${o}" ${x.jm != null && !x.done && !WB5() ? a("go", "jm", JSON.stringify({ i: x.jm })) : a("o9", x.u)}><span class="pkd"><b>${wd1(k)}</b><small>${+k.slice(8)}</small></span><span class="pkn"><b>${x.k === "str" ? T9.nm9(x) : TERM(x)}${WB5() ? "" : KQ(x)}${x.jm != null && JM[x.jm] && !WB5() ? `<small>${jt(JM[x.jm].t)}, ${JM[x.jm].p}</small>` : pr.lv && x.g ? `<small>${x.g === "h" ? "오르막" : sp5(pr, x) ? ((z2) => `아침 ${z2[0]}, 저녁 ${z2[1]}km`)(sp5(pr, x)) : (WB5() ? "" : `<i class="gl7">${x.ev ? "저녁" : GL7(x)}</i>`) + pbx(x, pr.p.dist)}</small>` : ""}</b>${WB5() ? KQ(x) : ""}${0 ? `<span class="cx7">${ic("pin", 14)}<span>${COURSES[x.crs].n}</span></span>` : ""}</span>${x.done ? `<span class="pkm dn5">${x.k === "run" ? `${pr.p.nv ? x.did || x.m : ((z2) => z2 > 0 && z2 < 1 ? z2.toFixed(1) : Math.round(z2) || x.did || x.m)(x.dk && (x.did || x.m) >= x.m * 0.9 ? x.dk : pr.lv ? WB5() ? kmr(pr.p, x) * ((x.did || x.m) / x.m) : kv(x) : x.dk || 0)}<small>${!pr.p.nv && (pr.lv || x.dk) ? "km" : "분"}</small>` : ""}</span><span class="pkc">${ic("check", 22)}</span>` : `<span class="pkm">${x.jk || pr.lv && !pr.p.nv && x.k === "run" ? `${x.jk || Math.round(kmr(pr.p, x))}<small>km</small>` : `${x.m}<small>분</small>`}</span>${can ? '<i class="hdl" aria-hidden="true" title="끌어서 옮기기"></i>' : ""}`}</button>${WB5() && x.done && pr.lv && "tfrh".includes(x.g) && k >= T9.kn(TODAY, -7) && !x.fe ? `<div class="k5v w lvfe">${[[1, "쉬움"], [2, "보통"], [3, "힘듦"]].map(([v, n]) => `<button ${a("lvf", x.u, v)}>${n}</button>`).join("")}</div>` : ""}${o ? `<div class="pk5b">${window.WK7 && WK7.tp1 && x.g && !WB5() ? WK7.tp1(x) : ""}${c ? `<div class="pk5c"><span><b>${c[0]}분</b>조깅</span><span class="h"><b>${c[1]}</b>${c[3] || TERM(x)}</span>${c[2] === "" ? "" : `<span><b>${c[2]}분</b>조깅</span>`}</div>${c[3] === "대회 페이스" ? `<p class="k5w1">대회 페이스 ${T9.pb("r", pr.p.dist)}</p>` : ""}` : x.k === "run" && (WB5() || !x.done) ? WB5() || !/^페이스/.test(T9.key9(x)) ? `<p class="k5w1">${T9.key9(x)}</p>` : "" : ""}${can ? `${WB5() ? `<div class="k5v t" aria-label="시간">${(WB5() ? ms : [x.m, ...ms.filter((m) => m % 5 === 0), ...ms].reduce((R2, m) => R2.some((q) => Math.abs(q - m) < 4) ? R2 : [...R2, m], []).sort((a2, b2) => a2 - b2)).map((m) => `<button class="${m === x.m ? "on" : ""}" aria-pressed="${m === x.m}" ${a("min9", x.u, m)}>${m}분</button>`).join("")}</div>` : ((L) => {
+    return `<li data-k="${k}" data-u="${x.u}" ${can ? 'data-dg="1"' : ""} class="pk5i ${past && !pk ? "ps" : ""} ${o ? "op" : ""} ${x.done ? "dn" : past ? "ms" : ""} ${k === TODAY ? "pktd" : ""} ${x.ev ? "ev8" : ""}"><button class="pk5h" aria-expanded="${o}" ${x.jm != null && !x.done && !WB5() ? a("go", "jm", JSON.stringify({ i: x.jm })) : a("o9", x.u)}><span class="pkd"><b>${wd1(k)}</b><small>${+k.slice(8)}</small></span><span class="pkn"><b>${x.k === "str" ? T9.nm9(x) : TERM(x)}${WB5() ? "" : KQ(x)}${x.jm != null && JM[x.jm] && !WB5() ? `<small>${jt(JM[x.jm].t)}, ${JM[x.jm].p}</small>` : pr.lv && x.g ? `<small>${x.g === "h" ? "오르막" : sp5(pr, x) ? ((z2) => `아침 ${z2[0]}, 저녁 ${z2[1]}km`)(sp5(pr, x)) : (WB5() ? "" : `<i class="gl7">${GL7(x)}</i>`) + pbx(x, pr.p.dist)}</small>` : ""}</b>${WB5() ? KQ(x) : ""}${0 ? `<span class="cx7">${ic("pin", 14)}<span>${COURSES[x.crs].n}</span></span>` : ""}</span>${x.done ? `<span class="pkm dn5">${x.k === "run" ? `${pr.p.nv ? x.did || x.m : ((z2) => z2 > 0 && z2 < 1 ? z2.toFixed(1) : Math.round(z2) || x.did || x.m)(x.dk && (x.did || x.m) >= x.m * 0.9 ? x.dk : pr.lv ? WB5() ? kmr(pr.p, x) * ((x.did || x.m) / x.m) : kv(x) : x.dk || 0)}<small>${!pr.p.nv && (pr.lv || x.dk) ? "km" : "분"}</small>` : ""}</span><span class="pkc">${ic("check", 22)}</span>` : `<span class="pkm">${x.jk || pr.lv && !pr.p.nv && x.k === "run" ? `${x.jk || Math.round(kmr(pr.p, x))}<small>km</small>` : `${x.m}<small>분</small>`}</span>${can ? '<i class="hdl" aria-hidden="true" title="끌어서 옮기기"></i>' : ""}`}</button>${WB5() && x.done && pr.lv && "tfrh".includes(x.g) && k >= T9.kn(TODAY, -7) && !x.fe ? `<div class="k5v w lvfe">${[[1, "쉬움"], [2, "보통"], [3, "힘듦"]].map(([v, n]) => `<button ${a("lvf", x.u, v)}>${n}</button>`).join("")}</div>` : ""}${o ? `<div class="pk5b">${window.WK7 && WK7.tp1 && x.g && !WB5() ? WK7.tp1(x) : ""}${c ? `<div class="pk5c"><span><b>${c[0]}분</b>조깅</span><span class="h"><b>${c[1]}</b>${c[3] || TERM(x)}</span>${c[2] === "" ? "" : `<span><b>${c[2]}분</b>조깅</span>`}</div>${c[3] === "대회 페이스" ? `<p class="k5w1">대회 페이스 ${T9.pb("r", pr.p.dist)}</p>` : ""}` : x.k === "run" && (WB5() || !x.done) ? WB5() || !/^페이스/.test(T9.key9(x)) ? `<p class="k5w1">${T9.key9(x)}</p>` : "" : ""}${can ? `${WB5() ? `<div class="k5v t" aria-label="시간">${(WB5() ? ms : [x.m, ...ms.filter((m) => m % 5 === 0), ...ms].reduce((R2, m) => R2.some((q) => Math.abs(q - m) < 4) ? R2 : [...R2, m], []).sort((a2, b2) => a2 - b2)).map((m) => `<button class="${m === x.m ? "on" : ""}" aria-pressed="${m === x.m}" ${a("min9", x.u, m)}>${m}분</button>`).join("")}</div>` : ((L) => {
       const i = L.indexOf(x.m), b2 = (q, n, c2) => `<button class="ib" aria-label="${n}" ${q == null ? "disabled" : a("min9", x.u, q)}>${ic(c2, 22)}</button>`;
       return `<div class="st6"><span>시간</span>${b2(L[i - 1], "줄이기", "minus")}<b>${x.m}분</b>${b2(L[i + 1], "늘리기", "plus")}</div>`;
     })(((lo) => {
@@ -564,7 +564,7 @@
       l = LCP(p, K, l);
       e = (need - l) / n;
     }
-    let X = need - l > 0 && (!n || e > Math.min(Lf ? l : 99, 25)) ? H.slice() : [], v, b;
+    let X = need - l > 0 && !n && !Lf ? H.slice() : [], v, b;
     for (let c = 0; c < 9; c++) {
       b = [...E.map(() => 0), ...X.map((x) => x === Lf ? l : rk(p, x))];
       if (!b.length) break;
@@ -581,6 +581,40 @@
     if (!v) return [];
     E.forEach((x, k) => fitm(p, x, Math.max(2, v[k])));
     return X.map((x, k) => fitm(p, { g: "e", m: Math.max(5, Math.round(v[n + k] * ep)), d: x.d, ev: 1, j: 20 + x.d }, v[n + k]));
+  };
+  // 하루에 러닝은 하나: 더 뛸 거리는 그날 이지런이나 롱런에 바로 더하고, 빠른 날 것은 이지런과 롱런 날이 나눠 가진다
+  const one7 = (p, R2, L, dk) => {
+    const V = R2.filter((x) => x.ev);
+    if (!V.length) return;
+    for (let n = R2.length - 1; n >= 0; n--) if (R2[n].ev) R2.splice(n, 1);
+    const E = R2.filter((x) => x.lg || !"tfhr".includes(x.g)), km = new Map(E.map((x) => [x, rk(p, x)]));
+    let pool = 0;
+    V.forEach((e) => {
+      const m = E.find((x) => x.d === e.d && !x.fx), k = rk(p, e);
+      m ? km.set(m, km.get(m) + k) : pool += k;
+    });
+    if (!E.length) {
+      const h = R2.slice().sort((x, y) => rk(p, x) - rk(p, y));
+      for (let n = 0; n < h.length; n++) fitm(p, h[n], rk(p, h[n]) + Math.floor(pool / h.length) + (n < pool % h.length ? 1 : 0));
+      return;
+    }
+    const F = E.filter((x) => dk[x.d] == null && !x.fx), C = F.length ? F : E;
+    for (; pool > 0; pool--) {
+      const x = C.reduce((a2, b) => km.get(b) < km.get(a2) ? b : a2);
+      km.set(x, km.get(x) + 1);
+    }
+    if (L && dk[L.d] == null && !L.fx) {
+      const m = F.reduce((a2, b) => km.get(b) > km.get(a2) ? b : a2, L), v = km.get(L);
+      if (m !== L) {
+        km.set(L, km.get(m));
+        km.set(m, v);
+      }
+    }
+    E.forEach((x) => {
+      if (km.get(x) === rk(p, x)) return;
+      delete x.fx;
+      fitm(p, x, km.get(x));
+    });
   };
   const ty7 = (p, i, hd) => {
     const ty = [...N4(p) && p.dist === 10 && i % 4 === 3 ? "ft" : RT[p.dist][i % 4], "t"];
@@ -754,6 +788,7 @@
         if (K - s_ >= 1 || K >= 60 && R2.some((x) => x.g === "e" && !x.lg && !x.fx && dk[x.d] == null && rk(p, x) > Math.max(lk_, 26))) over({ ...p, dk }, R2, K, L).forEach((x) => R2.push(x));
         if (N4(p)) fin4(p, R2, K, L, dk);
       }
+      one7(p, R2, L, dk);
     }
     if (p.kp && !WB5()) R2.forEach((x) => {
       if (!x.ev && !x.lg && x.g === "e" && p.kp[x.d] === "l") {

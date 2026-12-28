@@ -436,6 +436,7 @@ const T9 = (() => {
     pr.W.forEach((_, i) => {
       if (kn(wkS(pr, i), 6) < TODAY) return;
       plan9(pr, i).forEach(({ k, r }) => {
+        if (pr.nx && pr.nx[k]) return; // 통째로 지운 주의 마지막 하루: 다시 채우지 않는다(373)
         (Plan.d[k] = Plan.d[k] || []).push(mk9(pr, i, k, r));
       });
       str9(pr, i);
