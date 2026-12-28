@@ -72,3 +72,4 @@ html,body{margin:0;height:100%}*{box-sizing:border-box}.k_f{position:fixed;left:
 html{scrollbar-gutter:auto!important}
 
 .hd .k_c:nth-child(n+8){background:#fff}
+.k_nm .k_of{margin-left:auto;flex:none;height:28px;padding:0 12px;border:1px solid #b9bdc2;border-radius:4px;background:#fff;color:#1f2328;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}.k_nm .k_of:hover{background:#eceef0}.k_nm .k_of:focus-visible{outline:2px solid #3b7d5a;outline-offset:1px}

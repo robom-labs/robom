@@ -2,8 +2,11 @@
 import { SplitsTool } from "@/components/tools/SplitsTool";
 import { ToolPage, toolMeta } from "@/components/tools/ToolPage";
 
+import { ChipRows } from "@/components/seo/ChipRows";
+import { GOAL_LINKS } from "@/lib/search-links";
+
 export const metadata = toolMeta("splits");
 
 export default function Page() {
-  return <ToolPage id="splits"><SplitsTool /></ToolPage>;
+  return <ToolPage id="splits" after={<ChipRows rows={[{ name: "목표", links: GOAL_LINKS }]} />}><SplitsTool /></ToolPage>;
 }

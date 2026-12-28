@@ -249,7 +249,12 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
   const lastmods = new Map([...sitemap.matchAll(/<loc>https:\/\/robom\.kr([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map((match) => [match[1], match[2] ?? null]));
   const racesData = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
   for (const race of racesData.races) assert.equal(lastmods.get(`/races/${race.id}/`), [race.checked, TEXT_REVISED].sort().at(-1), `lastmod ${race.id}`);
-  for (const path of [...placeRoutes, "/", "/races/", "/places/", "/privacy/", "/terms/"]) assert.match(lastmods.get(path) ?? "", /^\d{4}-\d{2}-\d{2}$/, `lastmod ${path}`);
+  for (const path of [...placeRoutes, "/", "/races/", "/places/", "/privacy/", "/terms/"]) {
+    // 날짜만, 또는 글을 새로 쓴 시각(TEXT_REVISED) 그대로. 그 밖의 꼴은 안 된다.
+    const value = lastmods.get(path) ?? "";
+    assert.ok(value === TEXT_REVISED || /^\d{4}-\d{2}-\d{2}$/.test(value), `lastmod ${path}: ${value}`);
+  }
+  assert.match(TEXT_REVISED, /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}\+09:00)?$/, "사이트맵이 받는 날짜 꼴");
   // ㉒: open 에서는 /premium/ 이 사이트맵에 없다(위 "sitemap 제외" 확인). paid 일 때만 lastmod 없음을 본다.
   if (sitemapPremiumVisible) assert.equal(lastmods.get("/premium/"), null, "근거 없는 쪽은 lastmod 없음");
   assert.doesNotMatch(sitemap, /\/apps\//);
@@ -898,4 +903,13 @@ test("초보 길(/start/)은 앱 틀 안의 한 화면이고, 첫 HTML 은 기�
   assert.match(visible, /class="sh-side"/);
   assert.match(visible, /class="ez-wait"/);
   for (const forbidden of ["결제", "D-day", "실패"]) assert.doesNotMatch(visible.slice(visible.indexOf("<main"), visible.indexOf("</main>")), new RegExp(forbidden), forbidden);
+});
+
+test("배포 뒤 점검(smoke)이 찾는 첫 화면 글이 지금 첫 화면에 있다", async () => {
+  // 첫 화면 글을 바꾸고 점검표를 안 고치면 배포는 됐는데 점검이 멈추고, 바뀐 주소도 검색에 안 알려진다(12/28 실제로 그랬다).
+  const yml = await readFile(new URL("../../.github/workflows/deploy-site-pages.yml", import.meta.url), "utf8");
+  const home = await (await render("/")).text();
+  const wanted = [...yml.matchAll(/grep -qF? (?:"([^"]+)"|'([^']+)') <<<"\$\{HOME_HTML\}" \|\| ok=false/g)].map((match) => match[1] ?? match[2]).filter((text) => !text.includes("${"));
+  assert.ok(wanted.length >= 6, "점검표에서 읽은 글");
+  for (const text of wanted) assert.ok(home.includes(text), `첫 화면에 없음: ${text}`);
 });

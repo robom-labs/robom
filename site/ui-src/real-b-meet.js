@@ -75,31 +75,18 @@ const seat = (i) => {
   x.w = w;
 };
 const uOf = (id) => "j-" + id;
-const planned = () => Object.values(Plan.d).flat().filter((x) => /^j-/.test(x.u));
-/** 참가한 정모는 그날 계획에 담고, 빠지면 뺀다. 취소된 정모는 이름에 적어 남긴다. */
+/** 참가한 정모의 번호. 훈련 계획에는 넣지 않고(말씀 369), 취소를 알리려고 번호만 적어 둔다. */
+const planned = () => [...new Set([...(S.jn || []), ...Object.values(Plan.d).flat().filter((x) => /^j-/.test(x.u)).map((x) => x.u.slice(2))])];
 const plan = (gone = []) => {
-  let ch = 0;
-  for (const [id, i] of MI) {
-    const x = JM[i], f = Plan.find(uOf(id)), on = MT.joined[i] && !x.off, ahead = soonMin(x) > -240;
-    if (on && !f && ahead) {
-      const sec = x.P[0] || 420, y = Plan.mk("run", FREE_, x.km === "자유" ? 60 : Math.max(10, Math.round((x.km * sec) / 300) * 5), "j");
-      Object.assign(y, { u: uOf(id), n: x.n, jt: x.t });
-      (Plan.d[x.day] = Plan.d[x.day] || []).push(y);
-      ch = 1;
-    } else if (!on && f && !f[2].done && ahead && !x.cx && !x.off) { Plan.d[f[0]] = Plan.d[f[0]].filter((y) => y !== f[2]); ch = 1; }
-  }
-  for (const [id, i] of MI) { const f = MT.joined[i] && !JM[i].off && Plan.find(uOf(id)); if (f && !f[2].done && f[2].jt !== JM[i].t) { f[2].jt = JM[i].t; ch = 1; } }
-  for (const g of gone) {
-    const f = Plan.find(uOf(g.id));
-    if (f && !f[2].done && !f[2].n.startsWith("취소됨")) { f[2].n = `취소됨 ${f[2].n}`.slice(0, 40); ch = 1; }
-  }
-  if (ch) Plan.save();
-  BX.tag();
+  const g = gone.filter((m) => planned().includes(m.id)), L = [...MI].filter(([, i]) => MT.joined[i] && !JM[i].off && soonMin(JM[i]) > -240).map(([id]) => id);
+  if (JSON.stringify(L) !== JSON.stringify(S.jn || [])) { S.jn = L; save(); }
+  if (BX.noJ()) Plan.save();
+  for (const m of g) toast(`취소된 정모예요. ${safe(m.title) || "정모"}`);
 };
 /** 계획의 정모가 목록의 몇 번인지(BX.tag 가 물어본다). */
 const mi = (id) => { const i = MI.get(id); return i != null && !JM[i].off ? i : null; };
 const meets = async () => {
-  const r = await L.meets(HERE, RB.place.now()?.key ?? null, planned().map((x) => x.u.slice(2)), NEW9 ? RG7.w() : "me");
+  const r = await L.meets(HERE, RB.place.now()?.key ?? null, planned(), NEW9 ? RG7.w() : "me");
   if (!r.ok) { G.noJm = !!r.gone; G.mErr = r.gone ? "" : r.text; return; }
   G.noJm = false;
   G.mErr = "";

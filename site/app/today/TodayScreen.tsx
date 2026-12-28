@@ -23,7 +23,7 @@ import { ReadinessLine } from "@/components/insights/Today";
 import { PLACES, naverMapUrl } from "@/data/places";
 import { getRace } from "@/data/races";
 import { REGIONS, distanceKm, findRegion, isNation, migrateRegionKey, sidoByName, type Region } from "@/data/regions";
-import { weekday } from "@/lib/dates";
+import { regClosed, weekday } from "@/lib/dates";
 import { PREVIEW_ANCHOR, dowOf, shortDayLabel } from "@/lib/preview-clock";
 import { PREVIEW_WEEK, previewSeason, previewYear } from "@/lib/preview-story";
 import { usePreviewClock } from "@/lib/use-preview-clock";
@@ -41,7 +41,7 @@ import { dayStrip, isDark, rainLevel, skyCond, skyTime, sunHours } from "@/lib/t
 import { useRaceAlerts } from "@/lib/race-prefs";
 import { weekendRaceNear } from "@/lib/weekend-race";
 import { carryPills, mannequinFor, outfitFor, type Who } from "@/lib/outfit";
-import { useKoreaClock, useToday } from "@/lib/use-today";
+import { useKoreaClock, useKoreaNow, useToday } from "@/lib/use-today";
 import { useSignupGoals } from "./first-visit";
 import { useCarry } from "./carry-store";
 import { DayCard } from "./DayCard";
@@ -89,6 +89,7 @@ export function TodayScreen() {
   const region: Region = !isNation(chosen) ? chosen : memberRegion ?? findRegion(TODAY_DEFAULT_REGION) ?? chosen;
   const weather = useWeather(region);
   const todayIso = useToday();
+  const nowIso = useKoreaNow();
   const clock = useKoreaClock();
   const [pick, setPick] = useState<number | null>(null);
   const alertIds = useRaceAlerts();
@@ -148,7 +149,7 @@ export function TodayScreen() {
     restDay: Boolean(ex && !first && !tomorrow && main?.kind === "rest"),
   });
   // §15-10: 알림 건 대회가 오늘 접수 마감이면 위 띠에 한 줄.
-  const closingToday = [...new Set(alertIds)].map((id) => getRace(id)).filter((race) => race && race.regClose?.slice(0, 10) === todayIso && (!race.date || race.date >= todayIso));
+  const closingToday = [...new Set(alertIds)].map((id) => getRace(id)).filter((race) => race && race.regClose?.slice(0, 10) === todayIso && !regClosed(race.regClose, nowIso) && (!race.date || race.date >= todayIso));
 
   // 받은 시각·출처 글자는 화면에서 뺐다(§48): 출처는 맨 아래 바닥글 "날씨 자료: 기상청" 한 줄.
   const dateText = `${+todayIso.slice(5, 7)}월 ${+todayIso.slice(8, 10)}일 ${weekday(todayIso)}요일${clock ? ` · ${clockLabel(clock.hour, clock.minute)}` : ""}`;

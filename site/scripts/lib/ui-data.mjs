@@ -12,6 +12,8 @@ const courseName = (name) => name.replace(/ ?\(.*\)/, "").replace(/ ?· ?/g, ", 
 const raceName = (name) => name.replace(/ ?· ?/g, " ").trim();
 const day = (value) => (value ? value.slice(0, 10) : undefined);
 
+const hour = (iso) => { const at = typeof iso === "string" ? iso.slice(11, 16) : ""; return /^\d\d:\d\d$/.test(at) && at !== "00:00" && at !== "23:59" ? at : ""; };
+
 /** 대회 전부. 접수 상태는 화면이 오늘 날짜로 다시 계산한다(lib/race-reg.ts 와 같은 규칙). */
 export function uiRaces(races, venues, locateAt) {
   const names = new Map();
@@ -27,6 +29,8 @@ export function uiRaces(races, venues, locateAt) {
       i: race.id, n, s: sidoOf(race.sido, race.city), c: race.city ?? "", k: race.distances.map((item) => item.label),
       ...(race.date ? { d: race.date } : {}), ...(race.prevDate ? { pd: race.prevDate } : {}), ...(race.startTime ? { t: race.startTime } : {}),
       ...(race.venue ? { v: race.venue.replace(/ ?· ?/g, ", ") } : {}), ...(day(race.regOpen) ? { o: day(race.regOpen) } : {}), ...(day(race.regClose) ? { e: day(race.regClose) } : {}),
+      // 그날 안에서도 열고 닫히는 시각(하루의 처음과 끝은 날짜로 충분해 적지 않는다).
+      ...(hour(race.regOpen) ? { oh: hour(race.regOpen) } : {}), ...(hour(race.regClose) ? { eh: hour(race.regClose) } : {}),
       ...(race.fee ? { f: race.fee } : {}), u: race.registrationUrl ?? race.officialUrl, ...(race.registrationUrl && race.officialUrl !== race.registrationUrl ? { w: race.officialUrl } : {}),
       ...(race.status === "tentative" ? { tt: 1 } : {}), p: at.map((v) => +v.toFixed(5)), ...(exact ? { px: 1 } : {}),
     };

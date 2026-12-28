@@ -1,6 +1,6 @@
 // 대회 자료(진짜). 원본은 data/races.json 이고 scripts/build-races.mjs 로만 만든다. 대회를 손으로 지어내지 않는다.
 import raw from "./races.json";
-import { daysUntil } from "../lib/dates";
+import { daysUntil, regClosed, regNotOpen } from "../lib/dates";
 import { RENDER_DAY } from "../lib/render-day";
 import { locate, type SidoName } from "./regions";
 
@@ -89,8 +89,8 @@ export function registrationState(race: Pick<Race, "regOpen" | "regClose" | "dat
   const close = race.regClose?.slice(0, 10);
   // 대회 날이 지나면 날짜만 보고 저절로 "끝남".
   if (race.date && daysUntil(race.date, todayIso) < 0) return { key: "closed", label: "끝남", detail: "" };
-  if (close && daysUntil(close, todayIso) < 0) return { key: "closed", label: "접수 마감", detail: "" };
-  if (open && daysUntil(open, todayIso) > 0) return { key: "soon", label: "접수 전", detail: `시작 D-${daysUntil(open, todayIso)}` };
+  if (race.regClose && regClosed(race.regClose, todayIso)) return { key: "closed", label: "접수 마감", detail: "" };
+  if (open && regNotOpen(race.regOpen!, todayIso)) return { key: "soon", label: "접수 전", detail: daysUntil(open, todayIso) ? `시작 D-${daysUntil(open, todayIso)}` : `오늘 ${race.regOpen!.slice(11, 16)} 시작` };
   if (close) return { key: "open", label: "접수 중", detail: daysUntil(close, todayIso) === 0 ? "오늘 마감" : `마감 D-${daysUntil(close, todayIso)}` };
   // 시작일만 알고 마감일을 모르면 지금 받는지 단정하지 않는다.
   return { key: "unknown", label: "공식 사이트 확인", detail: "" };

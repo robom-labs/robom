@@ -31,13 +31,13 @@ export function placeLastmod(place, data) {
   return latest(place.checkedAt ?? data.places.asOf, data.info.places?.[place.id]?.checked, course ? data.courses.asOf : null, photos ? data.photos.checkedAt : null);
 }
 
-/** 모든 쪽의 제목과 설명을 새로 쓴 날(PLAN_354). 이런 일을 할 때만 바꾼다: 바뀐 주소가 배포 뒤 네이버와 Bing 에 저절로 알려진다. */
-export const TEXT_REVISED = "2026-12-28";
+/** 모든 쪽의 제목과 설명을 새로 쓴 날(PLAN_354). 이런 일을 할 때만 바꾼다: 바뀐 주소가 배포 뒤 네이버와 Bing 에 저절로 알려진다. 같은 날 다시 알려야 하면 시각까지 적는다(W3C 날짜 꼴). */
+export const TEXT_REVISED = "2026-12-28T17:30:00+09:00";
 
-/** 주소 → lastmod(YYYY-MM-DD) 또는 null(적지 않음). 자료의 날과 글을 새로 쓴 날 가운데 늦은 날. */
+/** 주소 → lastmod(YYYY-MM-DD, 글을 새로 쓴 날은 시각까지) 또는 null(적지 않음). 자료의 날과 글을 새로 쓴 날 가운데 늦은 날. */
 export function lastmodOf(path, data) {
   if (path === "/privacy/" || path === "/terms/") return data.legalEffective;
-  return latest(dataLastmodOf(path, data), path === "/premium/" ? null : TEXT_REVISED);
+  return [dataLastmodOf(path, data), path === "/premium/" ? null : TEXT_REVISED].filter(Boolean).sort().at(-1) ?? null; // 시각이 붙은 날이 같은 날보다 뒤
 }
 
 function dataLastmodOf(path, data) {

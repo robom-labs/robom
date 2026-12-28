@@ -70,6 +70,7 @@
       if (q.dk[x.d] != null && "el".includes(x.g)) q.dk[x.d] = rk(q, x);
     });
     q.fz = { K: q.km, m, h };
+    if (!wide() && q.ev && !q.ev.z) q.ev = {}; // 나눠 둔 두 번째 러닝은 위에서 그날 거리로 합쳐졌다
     return q;
   }, put = (pr, i, q) => {
     q.n = q.days.length;
@@ -84,6 +85,7 @@
     if (o.fz) o.fz = { K: q.km, m: o.fz.m, h: o.fz.h };
     pr.wk = pr.wk || {};
     pr.wk[i] = o;
+    if (pr.nx) for (const k in pr.nx) if (wi(pr, k) === i) delete pr.nx[k];
     G.blk(pr, i, i + 1);
   }, wi = (pr, k) => Math.floor((pd(k) - pd(T9.w0(pr)) + 36e5) / 6048e5), tot = (q, i) => G.gen(q, i, q.km).km;
   const slot = (q, i, d) => {
@@ -786,7 +788,7 @@
       if (r7) return `<button class="rc7" aria-label="${WD[q]}요일 대회 ${r7.n}" ${a("go", "race", JSON.stringify({ i: r7.i }))}><span>${WD[q]}</span><b>${G.rkm(k7) || ic("flag", 18)}</b><small>대회</small></button>`;
       return `<button class="c-${cl2(z)} ${d === q ? "sel" : ""} ${old(q) ? "pa" : ""} ${pn ? "pn" : ""}" ${old(q) ? "disabled" : ""} aria-pressed="${d === q}" aria-label="${WD[q]}요일 ${z ? TERM9(z) + " " + rk7(z) + (nv ? "분" : "km") : "휴식일"}" ${(G.pln || E && !wide()) && !z ? a("w7d", q) : a("lv7", q)}><span>${WD[q]}</span><b>${z ? rk7(z) : (G.pln || E && !wide()) && !old(q) ? '<i class="pl">+</i>' : ""}</b><small>${z ? nv ? "달리기" : G.SN[z.g] : "휴식"}</small></button>`;
     }).join("")}</div>
-${d == null ? "" : `<div class="w7d"><div class="k5v w7k">${(nv ? [["x", "휴식"], ["w", "달리기와 걷기"]] : KD).map(([q, n]) => `<button class="${k === q ? "on" : ""}" aria-pressed="${k === q}" ${a("w7k", q)}>${n}${wide() || nv || q === "x" ? "" : `<small>${GL7({ g: q })}</small>`}</button>`).join("")}${KS[k] && !nv && wide() ? `<i>${KS[k]}</i>` : ""}</div>${x && !nv && ev7(d) ? `<p class="ev11">저녁 이지런 ${ev7(d)}km</p>` : ""}${x && !nv ? `<div class="w7m"><b>${WD[d]}요일</b>${!G.pln && ((p.dk || {})[d] != null || (p.mm || {})[d] || (p.hm || {})[d]) ? `<button class="w7a" ${a("w7a")}>자동으로</button>` : ""}<span class="f1"></span><button class="ib" aria-label="줄이기" ${a("w7n", -1)}>${ic("minus", 20)}</button><em>${rk(p, x)}<small>km</small></em><button class="ib" aria-label="늘리기" ${a("w7n", 1)}>${ic("plus", 20)}</button>${!wide() && hr(x.g) && !x.lg && G.hdD(p).some((q) => q !== d && !old(q)) ? `<button class="w7a o" ${a("w7on")}>나머지는 이지런</button>` : `<i>${x.m}분</i>`}</div>` : ""}</div>`}
+${d == null ? "" : `<div class="w7d"><div class="k5v w7k">${(nv ? [["x", "휴식"], ["w", "달리기와 걷기"]] : KD).map(([q, n]) => `<button class="${k === q ? "on" : ""}" aria-pressed="${k === q}" ${a("w7k", q)}>${n}${wide() || nv || q === "x" ? "" : `<small>${GL7({ g: q })}</small>`}</button>`).join("")}${KS[k] && !nv && wide() ? `<i>${KS[k]}</i>` : ""}</div>${x && !nv && ev7(d) ? `<p class="ev11">이지런 ${ev7(d)}km</p>` : ""}${x && !nv ? `<div class="w7m"><b>${WD[d]}요일</b>${!G.pln && ((p.dk || {})[d] != null || (p.mm || {})[d] || (p.hm || {})[d]) ? `<button class="w7a" ${a("w7a")}>자동으로</button>` : ""}<span class="f1"></span><button class="ib" aria-label="줄이기" ${a("w7n", -1)}>${ic("minus", 20)}</button><em>${rk(p, x)}<small>km</small></em><button class="ib" aria-label="늘리기" ${a("w7n", 1)}>${ic("plus", 20)}</button>${!wide() && hr(x.g) && !x.lg && G.hdD(p).some((q) => q !== d && !old(q)) ? `<button class="w7a o" ${a("w7on")}>나머지는 이지런</button>` : `<i>${x.m}분</i>`}</div>` : ""}</div>`}
 ${nv ? `<div class="w7m nv ${G.pln && !wide() && !(G.LP() && G.LP().nr) ? "no6" : ""}"><b>${stg(p.run)}</b><span class="f1"></span><button class="ib" aria-label="쉽게" ${a("w7g", -1)}>${ic("minus", 20)}</button><button class="ib" aria-label="어렵게" ${a("w7g", 1)}>${ic("plus", 20)}</button></div>${G.pln && p.days.some((d2) => p.days.includes((d2 + 1) % 7)) ? '<p class="k5rt"><em>하루씩 쉬면 덜 아파요</em></p>' : G.pln && G.LP() && G.LP().df && (p.run || 1.5) >= 5 ? '<p class="k5rt"><em>처음에는 짧게 뛰어야 덜 아파요</em></p>' : ""}${E && d == null && !G.pln && wide() ? DROW(p, old) : ""}${G.pln ? "" : `<div class="w7m nv"><b>하루 ${p.mn || 20}분</b><span class="f1"></span><button class="ib" aria-label="5분 줄이기" ${a("w7q", -5)}>${ic("minus", 20)}</button><button class="ib" aria-label="5분 늘리기" ${a("w7q", 5)}>${ic("plus", 20)}</button></div>`}` : `${E && d == null && !G.pln && wide() ? DROW(p, old) : ""}${G.pln && d != null ? "" : !wide() ? fdB(p, i, E, g) : `<div class="k5ln"><span class="${G.pln || !wide() ? "rt2" : ""}">비율${G.pln || !wide() ? `<small>${g.fast ? `빠른 날 ${g.R.filter((x2) => "tfhr".includes(x2.g)).length || 1}번` : G.rto(p) ? "이번엔 편하게" : "모두 편하게"}</small>` : ""}</span>${(() => {
       let mx = -9, nz = 0;
       const RO = RT5(p), GX = RO.map(([v]) => G.gen(rat7(p, v, i, E), i)), F = GX.map((x2) => x2.fast), SL = GX.map((x2) => {

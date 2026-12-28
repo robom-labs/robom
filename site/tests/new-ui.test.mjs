@@ -32,6 +32,9 @@ test("첫 화면 여덟 곳에 온 사람은 새 화면의 같은 자리로", ()
   for (const [path, place] of Object.entries(NEW_UI_ROUTES)) assert.equal(both(path), `/m/#${place}`);
   assert.equal(both("/races"), "/m/#race");
   assert.equal(both("/?utm_source=blog&fbclid=x"), "/m/#today");
+  for (const tag of ["NaPm=ct%3Dabc", "kakao_from=1", "srsltid=x", "n_media=27758", "from=anything", "whatever"]) assert.equal(both(`/?${tag}`), "/m/#today", `첫 화면은 꼬리표가 붙어도 새 화면: ${tag}`);
+  for (const tag of ["NaPm=x", "kakao_from=1", "ref=naver"]) assert.equal(both(`/races/?${tag}`), "/m/#race", tag);
+  for (const key of ["code=a&state=b", "error=x&error_description=y", "access_token=x"]) assert.equal(both(`/?${key}`), null, `로그인 값은 그대로: ${key}`);
 });
 
 test("PC 와 태블릿은 따로 켠다: 꺼져 있으면 옛 화면 그대로", () => {

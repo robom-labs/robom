@@ -6,6 +6,8 @@ import { AppShell } from "@/components/shell";
 import { A, PageHeader, SectionTitle } from "@/components/ui";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
+import { SEASON_LINKS, WEAR_LINKS } from "@/lib/search-links";
+import { ChipRows } from "@/components/seo/ChipRows";
 import { OUTFIT_CONDITIONS, OUTFIT_LEVELS, outfitParts } from "@/lib/outfit";
 import { OutfitLook } from "@/components/outfit/OutfitLook";
 import data from "@/data/outfit-v24.json";
@@ -28,9 +30,9 @@ export default function WhatToWearPage() {
       <section className="cx-sec" aria-labelledby="cx-wear-t">
         <SectionTitle id="cx-wear-t">체감 온도별 옷차림</SectionTitle>
         <ol className="cx-wear">
-          {OUTFIT_LEVELS.map((step) => (
+          {OUTFIT_LEVELS.map((step, index) => (
             <li key={step.id} className="cx-wear-card">
-              <h3><span>체감</span> {step.range}</h3>
+              <h3><A href={WEAR_LINKS[index].href}><span>체감</span> {step.range}</A></h3>
               <OutfitLook pics={(["w", "m"] as const).map((who) => ({ pic: step.pics[who], alt: `${who === "w" ? "여자" : "남자"} 러너: ${step.items.join(", ")}` }))} parts={outfitParts(step, null)} dots={false}>
                 <dl className="cx-wear-more">
                   {step.wear.filter(([part]) => part === "바꿔 입기").map(([part, item]) => <div key={part}><dt>{part}</dt><dd>{item}</dd></div>)}
@@ -53,6 +55,7 @@ export default function WhatToWearPage() {
       </section>
 
       <p className="cx-intro cx-after">내 동네의 지금 체감 온도와 오늘 제일 뛰기 좋은 시간은 <A href="/today/">로봄 오늘 화면</A>에서 볼 수 있어요.</p>
+      <ChipRows rows={[{ name: "기온", links: WEAR_LINKS }, { name: "계절", links: SEASON_LINKS }]} />
       <ToolsNav current={PATH} />
       <JsonLd graph={[
         {

@@ -12,7 +12,9 @@ export const NEW_UI_ROUTES: Readonly<Record<string, string>> = {
 /** 검색 로봇 · 미리 보기 로봇, 그리고 옛 로봄 앱(RobomApp/1.x, 105판까지): 앱이 제 하단바에 옛 화면을 담아 단추 줄이 겹친다. 새 앱은 RobomApp/2.x 로 오고 사람과 같게 넘긴다. "CUBOT" 은 휴대폰 이름이라 먼저 지운다. 카카오톡 · 다음 앱 안 브라우저는 사람이다. */
 const BOTS = /bot|crawl|spider|slurp|yeti|daumoa|scrap|facebookexternalhit|lighthouse|pagespeed|google-inspectiontool|robomapp\/1\./i;
 /** 광고 · 공유가 붙이는 꼬리표뿐인 ? 는 없는 것과 같다. */
-const TAGS = /^(utm_\w+|fbclid|gclid|gbraid|wbraid|n_\w+|igshid|igsh)$/;
+const TAGS = /^(utm_\w+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|ttclid|twclid|srsltid|_ga|_gl|n_\w+|NaPm|kakao\w*|igshid|igsh|ref|source|si)$/;
+/** 첫 화면(/)에는 거르기가 없다: 로그인이 돌아올 때 쓰는 이름이 아니면 무엇이 붙어 와도 넘긴다(네이버와 카카오톡이 모르는 꼬리표를 붙여 옛 화면에 머물던 것). */
+const LOGIN_KEYS = /^(code|state|error\w*|access_token|refresh_token|token\w*|type|provider\w*|next)$/;
 
 /** 휴대폰인가(새 화면의 KIND 와 같은 규칙): 손가락으로 누르고 화면의 짧은 변이 600 아래. */
 export const NEW_UI_PHONE = '(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<600)';
@@ -26,12 +28,12 @@ export function newUiTarget(at: { pathname: string; search: string; hash: string
   const place = Object.hasOwn(NEW_UI_ROUTES, path) ? NEW_UI_ROUTES[path] : wide && pcOn && path === NEW_UI_PC_TALK ? "talk" : null;
   if (wide && !pcOn) return null; // PC 와 태블릿은 lib/site.ts 의 NEW_UI_PC_ON 이 켜질 때만
   if (!place || at.hash.length > 1 || BOTS.test(userAgent.replace(/cubot/gi, ""))) return null;
-  for (const key of new URLSearchParams(at.search).keys()) if (!TAGS.test(key)) return null;
+  for (const key of new URLSearchParams(at.search).keys()) if (path === "/" ? LOGIN_KEYS.test(key) : !TAGS.test(key)) return null;
   return `/m/#${place}`;
 }
 
-/** newUiTarget 과 같은 규칙의 <head> 스크립트(옛 브라우저도 읽는 글로). */
-export const newUiScript = (pcOn: boolean) => `try{(function(){${pcOn ? "" : `if(!${NEW_UI_PHONE})return;`}var l=location,p=l.pathname,r=${JSON.stringify(NEW_UI_ROUTES)},t,q;if(p.slice(-1)!=="/")p+="/";t=Object.prototype.hasOwnProperty.call(r,p)?r[p]:0;${pcOn ? `if(!t&&p===${JSON.stringify(NEW_UI_PC_TALK)}&&!${NEW_UI_PHONE})t="talk";` : ""}if(!t||window.__robomStay||l.hash.length>1||${BOTS}.test(navigator.userAgent.replace(/cubot/gi,"")))return;q=l.search.slice(1).split("&");for(var i=0;i<q.length;i++)if(q[i]&&!${TAGS}.test(q[i].split("=")[0]))return;l.replace("/m/#"+t)})()}catch(e){}`;
+/** newUiTarget 과 같은 규칙의 <head> 스크립트(옛 브라우저도 읽는 글로). 넘어가는 1~2초 동안 옛 화면이 비치지 않게 가리고, 못 넘어가면 6초 뒤 다시 보인다. */
+export const newUiScript = (pcOn: boolean) => `try{(function(){${pcOn ? "" : `if(!${NEW_UI_PHONE})return;`}var l=location,p=l.pathname,r=${JSON.stringify(NEW_UI_ROUTES)},t,q;if(p.slice(-1)!=="/")p+="/";t=Object.prototype.hasOwnProperty.call(r,p)?r[p]:0;${pcOn ? `if(!t&&p===${JSON.stringify(NEW_UI_PC_TALK)}&&!${NEW_UI_PHONE})t="talk";` : ""}if(!t||window.__robomStay||l.hash.length>1||${BOTS}.test(navigator.userAgent.replace(/cubot/gi,"")))return;q=l.search.slice(1).split("&");for(var i=0;i<q.length;i++)if(q[i]){var k=q[i].split("=")[0];if(p==="/"?${LOGIN_KEYS}.test(k):!${TAGS}.test(k))return}l.replace("/m/#"+t);var d=document.documentElement.style;d.visibility="hidden";setTimeout(function(){d.visibility=""},6000)})()}catch(e){}`;
 
 /** 새 화면이 이 기기에 두는 설정(방침 8번 표 · 로그아웃 때 지움). 화면 쪽 글자는 scripts/ui-swaps.mjs 의 EVERY 가 이 이름으로 바꾼다. */
 export const NEW_UI_STORE_KEY = "robom:ui:v1";

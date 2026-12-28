@@ -196,10 +196,10 @@ jobs:
 
             # 첫 화면은 로봄 "3초 판"(대개편 11a: 점수 카드 + 버튼 하나)이고, 다른 앱은 보여 주지 않는다(tests/rendered-html.test.mjs 와 같은 글).
             # "달리는 모든 날의"·Play 주소는 모든 쪽 머리의 Organization 구조화 자료(설명·sameAs)에 있다.
-            grep -qF "<title>로봄 | 오늘 뛰어도 될까? 러닝 점수·마라톤 대회 일정·러닝 코스</title>" <<<"${HOME_HTML}" || ok=false
+            grep -qF "<title>로봄 | 러닝 훈련 계획, 마라톤 대회 일정, 코스 지도</title>" <<<"${HOME_HTML}" || ok=false
             grep -q "달리는 모든 날의" <<<"${HOME_HTML}" || ok=false
             grep -q "play.google.com/store/apps/details?id=kr.robom.runningbom" <<<"${HOME_HTML}" || ok=false
-            grep -q "달리기 전에 여는 로봄" <<<"${HOME_HTML}" || ok=false
+            grep -q "러닝 전에 여는 로봄" <<<"${HOME_HTML}" || ok=false
             grep -qF "오늘 뛰어도 될까? 보기" <<<"${HOME_HTML}" || ok=false
             grep -q '"@type":"WebSite"' <<<"${HOME_HTML}" || ok=false
             grep -q 'lang="ko"' <<<"${HOME_HTML}" || ok=false
@@ -249,7 +249,7 @@ jobs:
             # 고객 지원에는 다른 앱 안내가 없다.
             grep -q "고객 지원" <<<"${SUPPORT_HTML}" || ok=false
             grep -Eq "야외봄|청약봄|자격증봄|다른 앱 안내" <<<"${SUPPORT_HTML}" && ok=false
-            # 로봄(러닝봄) 앱 설치 안내·QR·방침은 열리고 검색에 올린다.
+            # 로봄(러닝봄) 앱 설치 안내·QR·방침은 열린다. 설치 안내는 앱이 스토어에 나올 때까지 검색에서 뺀다(PLAN_354, site-routes 의 legacyUnlistedRoutes).
             for id in ${SITE_IDS}; do
               INSTALL="$(curl -fsS --max-time 25 "${BASE}get/${id}/" || true)"
               QR="$(curl -fsS --max-time 25 "${BASE}install/qr/${id}.svg" || true)"
@@ -260,8 +260,8 @@ jobs:
               grep -q "출시 예정" <<<"${INSTALL}" && ok=false
               grep -q "robom.kr/get/${id}" <<<"${INSTALL}" || ok=false
               grep -q "<svg" <<<"${QR}" || ok=false
-              grep -q 'name="robots" content="noindex' <<<"${INSTALL}" && ok=false
-              grep -q "<loc>https://robom.kr/get/${id}/</loc>" <<<"${SITEMAP}" || ok=false
+              grep -q 'name="robots" content="noindex' <<<"${INSTALL}" || ok=false
+              grep -q "<loc>https://robom.kr/get/${id}/</loc>" <<<"${SITEMAP}" && ok=false
             done
             # 예전 패밀리 앱(12/8 정리): 설치 안내·QR·아이콘은 없고(404), Play 정책 때문에 개인정보 처리방침만 열리되 검색 제외다.
             for id in ${OLD_IDS}; do

@@ -37,6 +37,12 @@ export function useIsClient() {
   return useSyncExternalStore(noop, () => true, () => false);
 }
 
+/** 지금 한국 시각 "2026-12-28T17:30". 서버 렌더와 첫 하이드레이션에서는 구운 날(날짜만), 브라우저에서 1분마다 바뀐다. */
+export function useKoreaNow() {
+  const minute = useSyncExternalStore(tick, () => Math.floor(Date.now() / 60_000), () => 0);
+  return minute ? new Date(minute * 60_000 + 9 * 3_600_000).toISOString().slice(0, 16) : RENDER_DAY;
+}
+
 const tick = (onChange: () => void) => { const timer = window.setInterval(onChange, 20_000); return () => window.clearInterval(timer); };
 
 /** 지금 한국 시각(시·분). 서버 렌더와 첫 하이드레이션에서는 null, 브라우저에서 1분마다 바뀐다. */
