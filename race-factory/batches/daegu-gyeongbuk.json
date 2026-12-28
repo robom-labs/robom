@@ -265,7 +265,7 @@
       "sources": [
         {
           "url": "https://sjmelon.kr/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-28",
           "fields": [
             "name",
             "date",
@@ -276,14 +276,14 @@
         },
         {
           "url": "https://sjmelon.kr/bbs/board.php?bo_table=sub4_1&wr_id=33",
-          "checked": "2026-12-10",
+          "checked": "2026-12-28",
           "fields": [
             "prev_edition"
           ]
         },
         {
           "url": "https://sjmelon.kr/sub1_1.php",
-          "checked": "2026-12-27",
+          "checked": "2026-12-28",
           "fields": [
             "date",
             "start_time",
@@ -296,7 +296,7 @@
         },
         {
           "url": "https://sjmelon.kr/bbs/board.php?bo_table=sub4_1&wr_id=55",
-          "checked": "2026-12-27",
+          "checked": "2026-12-28",
           "fields": [
             "registration",
             "distances"

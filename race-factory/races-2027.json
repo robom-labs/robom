@@ -87,7 +87,7 @@
     "sources": [
       {
         "url": "https://yhitf.co.kr/",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "name",
           "date",
@@ -125,7 +125,7 @@
       }
     ],
     "status": "확정",
-    "verify": "이틀 대회: 12/12(토) 15K 트레일·10K·5K 10:00, 12/13(일) 28K 트레일 08:00·10K 10:00. 참가비·정원·주최 공식 페이지에서 못 읽음(뉴스상 연합뉴스·하남시·한국체대 공동 주최, 5천 명). 시간은 날씨 따라 바뀔 수 있다고 표기. 접수 링크를 /access(교통 안내)에서 /registration(참가신청, 로그인 필요)로 고침. GPX는 페이지 버튼만 있고 직접 링크 못 찾음(2026-12-10)",
+    "verify": "이틀 대회: 12/12(토) 15K 트레일·10K·5K 10:00, 12/13(일) 28K 트레일 08:00·10K 10:00. 참가비·정원·주최 공식 페이지에서 못 읽음(뉴스상 연합뉴스·하남시·한국체대 공동 주최, 5천 명). 시간은 날씨 따라 바뀔 수 있다고 표기. 접수 링크를 /access(교통 안내)에서 /registration(참가신청, 로그인 필요)로 고침. GPX는 페이지 버튼만 있고 직접 링크 못 찾음(2026-12-10) · 12/28: 대회는 끝났고 공식 페이지에 다음 대회 날짜 없음. 사이트 코스 선이 지난 대회 종목에 묶여 있어 다음 대회로 넘기기는 사람이 봄",
     "course_url": "https://yhitf.co.kr/course",
     "course_notes": {
       "트레일28K": "위례둘레길·남한산성 일대, 12/13 08:00 출발. 주최 측 코스 페이지에 안내",
@@ -236,7 +236,7 @@
       },
       {
         "url": "https://42195race.com/new_sub01/page01.php",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "name",
           "date",
@@ -256,7 +256,7 @@
       }
     ],
     "status": "확정",
-    "verify": "접수 기간 미표기(환불 마감 11/23 15:00). 서해구민 각 종목 60,000원 할인. 주최·주관은 로고 그림(하단 기호일보, 로드스포츠)",
+    "verify": "접수 기간 미표기(환불 마감 11/23 15:00). 서해구민 각 종목 60,000원 할인. 주최·주관은 로고 그림(하단 기호일보, 로드스포츠) · 12/28: 대회는 끝났고 공식 페이지에 다음 대회 날짜 없음. 사이트 코스 선이 지난 대회 종목에 묶여 있어 다음 대회로 넘기기는 사람이 봄",
     "course_url": "https://42195race.com/new_sub01/page04.php",
     "course_notes": {
       "하프": "인천아시아드경기장 일원 출발·도착, 세부 경로는 주최 측 코스 안내 페이지 그림",
@@ -291,7 +291,7 @@
     "sources": [
       {
         "url": "https://yssmarathon.com/",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "name",
           "date",
@@ -305,7 +305,7 @@
       },
       {
         "url": "https://yssmarathon.com/course/",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "course_url",
           "course_notes",
@@ -314,7 +314,7 @@
       }
     ],
     "status": "확정",
-    "verify": "접수 시작일 미표기. 기본 접수 12/2까지, 추가 접수 12/6까지로 적혀 있어 마감은 추가 접수일로 기록(시각 미표기). 정원 미표기. 12/7·12/9 공지: 온라인 접수는 12/6로 끝났고 대회 당일 아침 현장 추가 접수(07:00부터 배번 지급)",
+    "verify": "접수 시작일 미표기. 기본 접수 12/2까지, 추가 접수 12/6까지로 적혀 있어 마감은 추가 접수일로 기록(시각 미표기). 정원 미표기. 12/7·12/9 공지: 온라인 접수는 12/6로 끝났고 대회 당일 아침 현장 추가 접수(07:00부터 배번 지급) · 12/28: 대회는 끝났고 공식 페이지에 다음 대회 날짜 없음. 사이트 코스 선이 지난 대회 종목에 묶여 있어 다음 대회로 넘기기는 사람이 봄",
     "course_url": "https://yssmarathon.com/course/",
     "course_notes": {
       "6.4K": "주최 측 코스 안내: 신정호 국민관광지 야외음악당 출발, 신정호 외곽도로를 도는 6.4km"
@@ -428,7 +428,7 @@
     "sources": [
       {
         "url": "https://www.jinma.co.kr/ko/index.html",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "name",
           "date",
@@ -442,7 +442,7 @@
       },
       {
         "url": "https://www.jinma.co.kr/ko/sub1_2.html",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "date",
           "start_time",
@@ -463,7 +463,7 @@
       }
     ],
     "status": "확정",
-    "verify": "참가비는 일반 기준(기념품 없는 매니아 할인가 별도). 접수는 정원 5,000명 도달 시 마감(마감일 없음)",
+    "verify": "참가비는 일반 기준(기념품 없는 매니아 할인가 별도). 접수는 정원 5,000명 도달 시 마감(마감일 없음) · 12/28: 대회는 끝났고 공식 페이지에 다음 대회 날짜 없음. 사이트 코스 선이 지난 대회 종목에 묶여 있어 다음 대회로 넘기기는 사람이 봄",
     "prev_edition": null,
     "course_url": "https://www.jinma.co.kr/ko/sub3_1.html",
     "course_notes": {
@@ -471,63 +471,6 @@
       "하프": "주최 측 코스 지도는 그림으로만 안내, 출발·도착은 진주노을공원",
       "10K": "공식 10km 코스도 반환점(호반로가 북쪽으로 꺾이는 곳)이 OSM 같은 길로 5.6~5.8km(왕복 11.2~11.6km)라, 절반 5.0km 에 두면 반환 표시에서 600m 넘게 떨어짐",
       "5K": "공식 5km 코스도 반환점(경서대로 삼계교 남쪽, 내축로 갈림목 앞)이 OSM 길로 약 2.8km(왕복 약 5.6km)라, 절반 2.5km 에 두면 반환 표시에서 약 300m 떨어져 250m 기준 밖"
-    }
-  },
-  {
-    "id": "bamseom-marathon",
-    "name": "제5회 밤섬 마라톤",
-    "year": 2026,
-    "date": "2026-12-13",
-    "start_time": "08:00",
-    "sido": "서울",
-    "city": "마포구",
-    "venue": "상암 월드컵공원 평화광장",
-    "type": "로드",
-    "distances": [
-      "하프",
-      "10K",
-      "5K"
-    ],
-    "registration": {
-      "open": null,
-      "close": "2026-12-06T23:59:00+09:00"
-    },
-    "fee": null,
-    "capacity": null,
-    "organizer": "(사)대한생활체육연맹",
-    "official_url": "https://bamseom.com/info/",
-    "registration_url": "https://bamseom.com/join/register.asp",
-    "sources": [
-      {
-        "url": "https://bamseom.com/info/",
-        "checked": "2026-12-10",
-        "fields": [
-          "name",
-          "date",
-          "start_time",
-          "venue",
-          "distances",
-          "registration",
-          "organizer"
-        ]
-      },
-      {
-        "url": "https://bamseom.com/info/course.asp",
-        "checked": "2026-12-10",
-        "fields": [
-          "course_url",
-          "course_notes"
-        ]
-      }
-    ],
-    "status": "확정",
-    "verify": "참가비는 거리별이 아닌 일반 60,000원/매니아 45,000원 두 가지로만 표기. 접수 마감 시각 미표기, 접수 시작일·정원 없음. 페이지 일부에 '제4회' 표기 혼재",
-    "prev_edition": null,
-    "course_url": "https://bamseom.com/info/course.asp",
-    "course_notes": {
-      "하프": "공식 코스도(2026-12-03 게시)대로 1차(노을공원길)·2차(사천교 하부) 반환을 이으면 약 24km 로 하프 21.1km 와 3% 넘게 다름",
-      "10K": "공식 코스도(2026-12-03)의 노을공원 북쪽·서쪽 둘레는 OSM 길(way 334293512·475040727)로 반환점까지 이어지나(평화광장에서 약 4.3km), 출발 쪽 평화의공원 서쪽 지그재그 구간이 OSM 길로 하나로 정해지지 않아(그 구간 따라 왕복 약 8.5~9.8km) 10km ±3% 로 그릴 수 없음",
-      "5K": "공식 코스도(2026-12-03 게시)대로 연결브릿지·홍제천을 지나 상암교 하부까지 왕복하면 약 7.2km 로 5km 와 3% 넘게 다름"
     }
   },
   {
@@ -701,7 +644,7 @@
     "sources": [
       {
         "url": "https://2027banbanrun.gangjinsports.co.kr/",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "name",
           "date",
@@ -960,7 +903,7 @@
     "sources": [
       {
         "url": "http://jcaaf.com/",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "date",
           "registration"
@@ -968,7 +911,7 @@
       },
       {
         "url": "http://jcaaf.com/theme/jcaaf/html/company/01.php",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "date",
           "start_time",
@@ -982,7 +925,7 @@
       },
       {
         "url": "http://jcaaf.com/theme/jcaaf/html/participation/01.php",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "date",
           "start_time",
@@ -993,7 +936,7 @@
       },
       {
         "url": "http://jcaaf.com/bbs/board.php?bo_table=notice&wr_id=109",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "prev_edition"
         ]
@@ -3112,7 +3055,7 @@
           "distances",
           "organizer"
         ],
-        "checked": "2026-12-27"
+        "checked": "2026-12-28"
       },
       {
         "url": "http://kw-marathon.com/theme/krf/content/samil/01_01.php",
@@ -3120,11 +3063,11 @@
           "name",
           "organizer"
         ],
-        "checked": "2026-12-10"
+        "checked": "2026-12-28"
       }
     ],
     "status": "확정",
-    "verify": "2027 요강이 올라옴(12/27). 춘천은 5K·10K, 접수 1/2(토)~2/19(금) 14:00, 시작 시각 미표기. 참가비는 추후 안내",
+    "verify": "2027 요강이 올라옴(12/27). 춘천은 5K·10K, 접수 1/2(토)~2/19(금) 14:00, 시작 시각 미표기. 참가비는 추후 안내 · 12/28: 요강에 대회 시각 오후 1시. 접수 쪽에는 접수 기간이 2027.01.01 00:00~2027.02.26 14:00으로 적혀 있어 요강(1/2~2/19 14:00)과 다름. 요강대로 둠",
     "prev_edition": {
       "date": "2026-03-01",
       "url": "http://kw-marathon.com/theme/krf/content/samil/01_02.php"
@@ -4069,7 +4012,7 @@
     "sources": [
       {
         "url": "https://sjmelon.kr/",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "name",
           "date",
@@ -4080,14 +4023,14 @@
       },
       {
         "url": "https://sjmelon.kr/bbs/board.php?bo_table=sub4_1&wr_id=33",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "prev_edition"
         ]
       },
       {
         "url": "https://sjmelon.kr/sub1_1.php",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "date",
           "start_time",
@@ -4100,7 +4043,7 @@
       },
       {
         "url": "https://sjmelon.kr/bbs/board.php?bo_table=sub4_1&wr_id=55",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "registration",
           "distances"
@@ -4819,7 +4762,7 @@
     "sources": [
       {
         "url": "https://urfesta.com/2027/",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "name",
           "date",
@@ -5418,14 +5361,14 @@
     "sources": [
       {
         "url": "http://yeongammrathon.kr/home/main.ubs",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "prev_edition"
         ]
       },
       {
         "url": "https://yeongamrun.kr/application-guide",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "date",
           "start_time",
@@ -5892,7 +5835,7 @@
     "sources": [
       {
         "url": "https://cndu.kr/page/cndu/guideline.php",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "date",
           "start_time",
@@ -5906,7 +5849,7 @@
       },
       {
         "url": "https://cndu.kr/",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "capacity"
         ]
@@ -5920,7 +5863,7 @@
       }
     ],
     "status": "확정",
-    "verify": "접수 마감 시각이 공식 페이지에 '2027-02-28 12:59'로 표기(입금순 선착순 900명). 제한시간 16시간, 다음날 07:00까지",
+    "verify": "접수 마감 시각이 공식 페이지에 '2027-02-28 12:59'로 표기(입금순 선착순 900명). 제한시간 16시간, 다음날 07:00까지 · 12/28: 요강 접수기간 줄이 「2027년 1월 1일 ~ 입금순 선착순 900명 마감」으로만 보여 2/28 마감 표기가 안 보임. 마감은 그대로 둠",
     "prev_edition": {
       "date": "2026-04-11",
       "url": "http://kumf.kr/main/ra/race/list_A/list.php?idx1=race&idx2=1"
@@ -6104,7 +6047,7 @@
       },
       {
         "url": "http://buan.myrunup.kr/home/introduce/outline/pageView.ubs",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "date",
           "start_time",
@@ -6117,14 +6060,14 @@
       },
       {
         "url": "http://buan.myrunup.kr/",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "capacity"
         ]
       }
     ],
     "status": "확정",
-    "verify": "2027 대회의 새 공식 홈페이지(12/27). 하프 09:00, 10K 09:10, 5K 09:20 출발. 종목별 선착순이라 일찍 마감될 수 있음. 전체 선착순 4,000명(종목별 정원은 추후 공지)",
+    "verify": "2027 대회의 새 공식 홈페이지(12/27). 하프 09:00, 10K 09:10, 5K 09:20 출발. 종목별 선착순이라 일찍 마감될 수 있음. 전체 선착순 4,000명(종목별 정원은 추후 공지) · 12/28: 참가신청 동의 쪽에는 개인·일반단체 접수가 2027.01.31 18:00까지로 적혀 있어 요강(2/28 18:00)과 다름. 마감은 요강대로 둠",
     "prev_edition": {
       "date": "2026-04-19",
       "url": "http://www.buanmarathon.kr/run/9000.asp?T=1"
@@ -6521,7 +6464,7 @@
     "sources": [
       {
         "url": "https://ktra.kr/83",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "official_url",
           "date",
@@ -7406,7 +7349,7 @@
     "sources": [
       {
         "url": "https://dtrail.co.kr/daedeok",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "date",
           "start_time",
@@ -7420,7 +7363,7 @@
       },
       {
         "url": "https://dtrail.co.kr/",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "date",
           "distances",
@@ -7461,7 +7404,7 @@
     "sources": [
       {
         "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "organizer",
           "city",
@@ -7470,7 +7413,7 @@
       },
       {
         "url": "http://www.mudolgil518.or.kr/board.php?id=55&acode=1771&mode=v",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "name",
           "year"
@@ -8368,7 +8311,7 @@
           "organizer",
           "registration"
         ],
-        "checked": "2026-12-27"
+        "checked": "2026-12-28"
       },
       {
         "url": "http://www.runmp.kr/s3p1",
@@ -8377,18 +8320,18 @@
           "start_time",
           "registration"
         ],
-        "checked": "2026-12-10"
+        "checked": "2026-12-28"
       },
       {
         "url": "http://www.runmp.kr/s4ranking",
         "fields": [
           "prev_edition"
         ],
-        "checked": "2026-12-10"
+        "checked": "2026-12-28"
       },
       {
         "url": "http://www.runmp.kr/",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "registration.open"
         ]
@@ -12602,7 +12545,7 @@
       },
       {
         "url": "https://www.mokpo.go.kr/www/mokpo_news/press_release/report_material?mode=view&idx=540720",
-        "checked": "2026-12-10",
+        "checked": "2026-12-28",
         "fields": [
           "prev_edition"
         ]
@@ -13308,7 +13251,7 @@
     "sources": [
       {
         "url": "https://www.daejonilbo.com/news/articleView.html?idxno=2274089",
-        "checked": "2026-12-27",
+        "checked": "2026-12-28",
         "fields": [
           "prev_edition",
           "organizer"
@@ -14457,6 +14400,63 @@
     "prev_edition": {
       "date": "2026-06-05",
       "url": "http://ndru200.co.kr/run/9000.asp?T=1"
+    }
+  },
+  {
+    "id": "bamseom-marathon",
+    "name": "밤섬 마라톤",
+    "year": 2027,
+    "date": null,
+    "start_time": null,
+    "sido": "서울",
+    "city": "마포구",
+    "venue": null,
+    "type": "로드",
+    "distances": null,
+    "registration": {
+      "open": null,
+      "close": null
+    },
+    "fee": null,
+    "capacity": null,
+    "organizer": "(사)대한생활체육연맹",
+    "official_url": "https://bamseom.com/info/",
+    "registration_url": "https://bamseom.com/join/register.asp",
+    "sources": [
+      {
+        "url": "https://bamseom.com/info/",
+        "checked": "2026-12-28",
+        "fields": [
+          "name",
+          "date",
+          "start_time",
+          "venue",
+          "distances",
+          "registration",
+          "organizer",
+          "prev_edition"
+        ]
+      },
+      {
+        "url": "https://bamseom.com/info/course.asp",
+        "checked": "2026-12-28",
+        "fields": [
+          "course_url",
+          "course_notes"
+        ]
+      }
+    ],
+    "status": "미정",
+    "verify": "2026-12-13 대회가 끝남. 공식 페이지에 아직 지난 대회 안내만 있고 다음 대회 날짜·종목·접수 미발표(2026-12-28 확인)",
+    "prev_edition": {
+      "date": "2026-12-13",
+      "url": "https://bamseom.com/info/"
+    },
+    "course_url": "https://bamseom.com/info/course.asp",
+    "course_notes": {
+      "하프": "공식 코스도(2026-12-03 게시)대로 1차(노을공원길)·2차(사천교 하부) 반환을 이으면 약 24km 로 하프 21.1km 와 3% 넘게 다름",
+      "10K": "공식 코스도(2026-12-03)의 노을공원 북쪽·서쪽 둘레는 OSM 길(way 334293512·475040727)로 반환점까지 이어지나(평화광장에서 약 4.3km), 출발 쪽 평화의공원 서쪽 지그재그 구간이 OSM 길로 하나로 정해지지 않아(그 구간 따라 왕복 약 8.5~9.8km) 10km ±3% 로 그릴 수 없음",
+      "5K": "공식 코스도(2026-12-03 게시)대로 연결브릿지·홍제천을 지나 상암교 하부까지 왕복하면 약 7.2km 로 5km 와 3% 넘게 다름"
     }
   },
   {
