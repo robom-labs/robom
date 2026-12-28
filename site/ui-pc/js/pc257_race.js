@@ -18,9 +18,9 @@ const row=i=>{const x=info(i),w=api.wd(x.day);return`<button class="x_li ${x.sta
 const act_=x=>x.status==='open'?x.apply?`<button class="x_cta" data-do="r_go|${x.id}">참가 신청</button>`:'':x.status==='tbd'?'':x.status==='end'?`<span class="x_ob b" aria-disabled="true">접수 마감</span>`:`<button class="x_ob b" data-do="r_al|${x.id}" aria-pressed="${!!x.alarm}">${x.alarm?'알림 켬':'알림'}</button>`;
 const wh=x=>x.nd?x.when:X.day(x.day)+(x.time?' '+X.clock(x.time):'');
 const dd=x=>x.nd?'<b class="x_d rc_dd nd">날짜 미정</b>':`<b class="x_n rc_dd">${x.dday?'D-'+x.dday:'오늘'}</b>`;
-const hero=x=>x?`<div class="rc_h"><div><span class="rc_wy">${x.status==='open'?'가까운 접수 중 대회':'가까운 대회'}</span><h1 class="x_d"><button data-do="r_o|${x.id}">${br(x.name)}</button></h1></div><div class="rc_b">${act_(x)}<span class="rc_wn">${x.nd?'':`<span>${wh(x)}</span>`}${dd(x)}${x.nd?`<span>${wh(x)}</span>`:''}</span><i class="rc_vl"></i><span>${esc(x.place)}</span>${x.status==='end'?'':`<i class="rc_vl"></i>${tag(x)}<b>${x.statusText.replace(/^접수 /,'')}</b>`}</div></div>`:`<div class="rc_h"><h1 class="x_d">대회 없음</h1><div class="rc_b"><button class="x_ob b" data-do="r_x">초기화</button></div></div>`;
+const hero=x=>x?`<div class="rc_h"><div><span class="rc_wy">${x.status==='open'?'가까운 접수 중 대회':'가까운 대회'}</span><h1 class="x_d"><button data-do="r_o|${x.id}">${br(x.name)}</button></h1></div><div class="rc_b">${act_(x)}<span class="rc_wn">${x.nd?'':`<span>${wh(x)}</span>`}${dd(x)}${x.nd?`<span>${wh(x)}</span>`:''}</span><i class="rc_vl"></i><span>${esc(x.place)}</span>${x.status==='end'?'':`<i class="rc_vl"></i>${tag(x)}<b>${x.statusText.replace(/^접수 /,'')}</b>`}</div></div>`:!R().months().some(m=>m.n)&&pc_.raceState&&pc_.raceState()!=='ok'?(pc_.raceState()==='err'?`<div class="rc_h"><h1 class="x_d">인터넷 연결 확인</h1><div class="rc_b"><button class="x_ob b" data-do="r_ag">다시 시도</button></div></div>`:`<div class="rc_h"><h1 class="x_d" role="status">불러오는 중</h1></div>`):`<div class="rc_h"><h1 class="x_d">대회 없음</h1><div class="rc_b"><button class="x_ob b" data-do="r_x">초기화</button></div></div>`;
 /* ── 목록, 달력, 지도 */
-const none=()=>X.empty(`${+S().mo.slice(5)}월 대회 없음`,S().big==null?'':'<button class="x_ob" data-do="r_x">초기화</button>');
+const none=()=>!S().mo?'':X.empty(`${+S().mo.slice(5)}월 대회 없음`,S().big==null?'':'<button class="x_ob" data-do="r_x">초기화</button>');
 const VW={
  list:s=>{const L=R().list({...q(s),month:s.mo});return L.length?`<div class="x_ls rc_l" data-list>${L.map(row).join('')}</div>`:none()},
  // 날 칸 전체가 눌린다: 하나면 그 대회, 둘부터 그날의 창. 주의 높이는 늘 같다
@@ -37,18 +37,20 @@ const card=()=>{const s=S(),c=document.querySelector('#pc .rc_mc');if(!c)return;
 /* ── 접수로 거르기: 그 달의 개수. 다시 누르면 전체 */
 const stat=s=>{const L=R().list({...q0(s),month:s.mo}).map(i=>info(i).status),n=k=>L.filter(x=>x===k).length;return`<div class="rc_sf" role="group" aria-label="접수">${[['','전체',L.length],['open','접수 중',n('open')],['soon','접수 전',n('soon')],['tbd','접수일 미정',n('tbd')],['end','접수 마감',n('end')]].map(([k,t,c])=>`<button data-do="r_sf|${k}" aria-pressed="${(s.sf||'')===k}" ${c||(s.sf||'')===k?'':'disabled'}>${t}<b class="x_n">${c}</b></button>`).join('')}</div>`};
 /* ── 화면 */
-const mrow=(s,L=months())=>`<div class="x_row" style="--n:${L.length}" role="group" aria-label="달">${L.map(m=>`<button data-do="r_m|${m.month}" aria-pressed="${m.month===s.mo}" ${m.n?'':'disabled'}><span class="x_d">${m.m}월</span><b class="x_n">${m.n}<small>개</small></b></button>`).join('')}</div>`;
+const mrow=(s,L=months())=>`<div class="x_row${L.length>10?' m11':''}" style="--n:${L.length}" role="group" aria-label="달">${L.map(m=>`<button data-do="r_m|${m.month}" aria-pressed="${m.month===s.mo}" ${m.n?'':'disabled'}><span class="x_d">${m.m}월</span><b class="x_n">${m.n}<small>개</small></b></button>`).join('')}</div>`;
 // 거르면 큰 것도 그 안에서. 그 달이 비면 큰 대회의 달로
 const pick=s=>{s.big=R().near(1,q0(s))[0]??null;if(s.big!=null&&!R().list({...q0(s),month:s.mo}).length)s.mo=info(s.big).day.slice(0,7)};
 const fill=()=>{pick(S());pc_.draw('race.tool','race.big','race.row','race.stat','race.view')};
 pc_.look('race',{m:'race',d:'head',tool:'race.tool',html:()=>'<section data-pn="race.big"></section><section data-pn="race.row"></section><section data-pn="race.stat"></section><section data-pn="race.view" class="rc_v"></section>'});
-pc_.reg('race',{init(s){s.vw=s.vw||'list'},enter(s){const g=()=>{if(s.big==null)s.big=R().near(1,q(s))[0]??R().first();if(!s.mo)s.mo=s.big!=null?info(s.big).day.slice(0,7):R().months().find(m=>m.n).month};g();R().ready().then(()=>{if(pc_.cur()==='race'&&s.vw==='map')pc_.draw('race.view')})},
+pc_.reg('race',{init(s){s.vw=s.vw||'list'},enter(s){first(s);R().ready().then(()=>{if(pc_.cur()==='race'&&s.vw==='map')pc_.draw('race.view')})},
  open(i){O.r_o(i)},resize(){pc_.draw('race.big')},
  panes:{
-  big:{body:s=>hero(s.big!=null?info(s.big):null),after:e=>X.fit(e.querySelector('h1'))},
+  big:{body:s=>(first(s),hero(s.big!=null?info(s.big):null)),after:e=>X.fit(e.querySelector('h1'))},
   tool:{body:s=>`<button class="x_ob rc_x" data-do="r_x" ${(s.rg||s.kd||s.sf)&&s.big!=null?'':'style="visibility:hidden"'}>초기화</button><button class="x_ob rc_f" data-do="r_rg" aria-pressed="${!!s.rg}">${s.rg||'지역'}${ic('down',18)}</button><button class="x_ob rc_f" data-do="r_kd" aria-pressed="${!!s.kd}">${s.kd||'종목'}${ic('down',18)}</button>${X.seg([['list','목록'],['cal','달력'],['map','지도']],s.vw,'r_v')}`},
-  row:{body:s=>mrow(s)},stat:{body:s=>stat(s)},view:{body:s=>VW[s.vw](s),after:(e,s)=>mapIn(e,s)}},
+  row:{body:s=>(first(s),mrow(s))},stat:{body:s=>(first(s),stat(s))},view:{body:s=>(first(s),s.mo?VW[s.vw](s):''),after:(e,s)=>mapIn(e,s)}},
  keys:{ArrowLeft:()=>step(-1),ArrowRight:()=>step(1)}});
+// 큰 대회와 달. 대회 자료가 화면보다 늦게 오면 비어 있다가, 다시 그릴 때 채운다(거른 결과가 없는 것과 다름)
+function first(s){if(s.big==null&&!s.rg&&!s.kd)s.big=R().near(1,q(s))[0]??R().first()??null;if(!s.mo)s.mo=s.big!=null?info(s.big).day.slice(0,7):(R().months().find(m=>m.n)||{}).month}
 const step=d=>{const L=months().filter(m=>m.n),i=L.findIndex(m=>m.month===S().mo)+d;if(L[i])O.r_m(L[i].month)};
 /* ── 대회 하나 */
 const near3=id=>{const P=pc_.fn.place;return R().nearPlaces(id).filter(i=>{const c=P.info(i,{race:id});return c&&!c.river}).sort((a,b)=>!!P.info(b).photo-!!P.info(a).photo).slice(0,3)};
