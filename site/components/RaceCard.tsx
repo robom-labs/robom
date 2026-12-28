@@ -2,13 +2,16 @@
 // 대회 카드(첫 화면·대회 목록·비슷한 대회에서 함께 쓴다). 날짜가 아직 없는 대회는 "미정"과 지난 대회 달을 보여 준다.
 import { registrationState, regText, type RaceRow } from "@/data/races";
 import { weekday } from "@/lib/dates";
+import { useIsClient, useKoreaNow } from "@/lib/use-today";
 import { IconPin } from "./icons";
 import { A } from "./ui/A";
 import { DistanceChip, StateLabel } from "./ui/Chip";
 import "./race-card.css";
 
 export function RaceCard({ race, today }: { race: RaceRow; today: string }) {
-  const state = registrationState(race, today);
+  // 정적 HTML 은 받은 날짜로, 브라우저에서는 지금 시각으로(마감 시각이 지나면 바로 접수 마감).
+  const live = useIsClient(), now = useKoreaNow();
+  const state = registrationState(race, live ? now : today);
   return (
     <A className="ui-card rcard" href={`/races/${race.id}/`}>
       {race.date ? (

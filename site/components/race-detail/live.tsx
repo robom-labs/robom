@@ -8,7 +8,7 @@ import { A, DistanceChip, toast } from "@/components/ui";
 import { PREMIUM_LIMITS, PREMIUM_VISIBLE } from "@/lib/site";
 import type { Race, RaceRow } from "@/data/races";
 import { daysUntil, dday, formatDay, formatFullDay, weekday } from "@/lib/dates";
-import { useToday } from "@/lib/use-today";
+import { useKoreaNow, useToday } from "@/lib/use-today";
 import { FREE_RACE_ALERTS, raceAlertFull, raceAlertLimitText } from "@/lib/race-alert-limit";
 import { setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
 
@@ -54,7 +54,7 @@ export function statusOf(race: Pick<LiveRace, "date" | "regOpen" | "regClose">, 
 }
 
 function useStatus(race: Pick<LiveRace, "date" | "regOpen" | "regClose">): Status {
-  return statusOf(race, useToday());
+  return statusOf(race, useKoreaNow());
 }
 
 /** 상태 칩 + 접수 한 줄("1.18(월) 시작 · 마감일 미공개"). 색과 말을 함께 쓴다. */

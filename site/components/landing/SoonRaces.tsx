@@ -3,7 +3,7 @@
 // 순서: 접수 시작이 가까운 대회 → 모자라면 마감이 가까운 접수 중 대회. 접수 날짜를 모르는 대회는 넣지 않는다(지어낸 날짜 없음).
 import { registrationState, type RaceRow } from "@/data/races";
 import { daysUntil, formatDay } from "@/lib/dates";
-import { useToday } from "@/lib/use-today";
+import { useKoreaNow } from "@/lib/use-today";
 import { A } from "../ui/A";
 
 type Pick = { race: RaceRow; key: "soon" | "open"; days: number; line: string };
@@ -24,7 +24,7 @@ export function pickSoonRaces(rows: readonly RaceRow[], today: string, count = 3
 }
 
 export function SoonRaces({ rows }: { rows: readonly RaceRow[] }) {
-  const today = useToday();
+  const today = useKoreaNow();
   const list = pickSoonRaces(rows, today);
   if (!list.length) return <p className="ld-soon-none">지금은 곧 접수하는 대회가 없어요 · 대회 달력에서 날짜순으로 보기</p>;
   return (

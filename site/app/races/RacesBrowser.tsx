@@ -22,7 +22,7 @@ import { FREE_RACE_ALERTS, raceAlertFull, raceAlertLimitText } from "@/lib/race-
 import { setMyRace, setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
 import { raceCellName, raceCellTiny } from "@/lib/race-short-name";
 import { PREMIUM_LIMITS, PREMIUM_VISIBLE, premiumHas } from "@/lib/site";
-import { useToday } from "@/lib/use-today";
+import { useKoreaNow, useToday } from "@/lib/use-today";
 import { RaceSheet } from "./RacePanel";
 import { ChipBar, DdayCard, FilterSheet, RaceList, RaceSeg, UndoToast, inArea } from "./RaceV3";
 import { RACE_GROUPS, SIDE_GROUPS, groupOf, groupRaces, monthScope, type GroupDef, type GroupKey } from "./race-groups";
@@ -147,6 +147,7 @@ function Group({ def, races, more, onMore, ctx }: { def: GroupDef; races: Item[]
 
 export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
   const today = useToday();
+  const now = useKoreaNow();
   const units = useUnits();
   const example = useRacePrefsExample();
   // 기준점 4단(⑲ 62-A ③): 지금 위치로 보는 중 → 내 동의 가운데 → 시·군·구 가운데. 없으면 [내 주변]을 누를 때만 위치를 묻고 이 화면 메모리에만 둔다.
@@ -184,12 +185,12 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
 
   const items: Item[] = useMemo(() => rows.map((race) => ({
     ...race,
-    badge: raceBadge(race, today),
+    badge: raceBadge(race, now),
     km: spot ? distanceKm(spot, race) : null,
     // 달력 칸 이름 = 지역 + 종류("하남 트레일" · "인천 하프", v2 5 대회 B-7). 폰은 지역만.
     short: raceCellName(race),
     tiny: raceCellTiny(race),
-  })), [rows, today, spot]);
+  })), [rows, now, spot]);
   const lastMonth = useMemo(() => items.reduce((max, race) => (race.date && monthKey(race.date) > max ? monthKey(race.date) : max), thisMonth), [items, thisMonth]);
 
   // 고르기 조각. 거리 칩 개수를 셀 때는 그 칩만 바꿔 넣는다.

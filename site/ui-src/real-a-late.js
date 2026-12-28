@@ -148,7 +148,7 @@ const RCS = { s: "wait" };
  * 내 대회(담은 것 · 알림 켠 것 · 직접 적은 것)는 날짜와 거리까지 저장한다(S.rcs, 저장할 때마다 지금 것으로).
  * 대회 목록은 화면이 뜬 뒤에 온다. 그 사이나 끝내 못 받은 때에도 훈련이 대회 주를 보통 주로 다시 나누지 않게, 이것으로 먼저 채운다.
  */
-const RCF = ["id", "n", "s", "c", "v", "k", "d", "t", "o", "e", "f", "url", "off", "tt", "at", "px", "own"];
+const RCF = ["id", "n", "s", "c", "v", "k", "d", "t", "o", "e", "oh", "eh", "f", "url", "off", "tt", "at", "px", "own"];
 const rmine = (x) => S.races.includes(x.n) || (S.rn || []).includes(x.n);
 RACES.splice(0, 1e9, ...(Array.isArray(S.rcs) ? S.rcs : []).filter((x) => x && typeof x.n === "string" && /^\d{4}-\d\d-\d\d$/.test(x.d) && Array.isArray(x.k) && rmine(x)).map((x) => ({ ...x, s: x.s || "", c: x.c || "", v: x.v || "", t: x.t || "", f: x.f || {} })));
 /** 사이트의 대회 id 가운데 이미 읽은 것. 여기 없는 것만 「옛 화면에서 새로 담은 것」으로 더한다(뺀 대회가 다시 살아나지 않게). */
@@ -162,7 +162,7 @@ async function rload() {
   try {
     const r = await fetch(UID.races);
     if (!r.ok) throw new Error(String(r.status));
-    const L = (await r.json()).map((x) => ({ id: x.i, n: REAL.qt(x.n), s: x.s, c: x.c, v: x.v || "", k: x.k, d: x.d, t: x.t || "", o: x.o, e: x.e, f: x.f || {}, url: x.u, off: x.w, tt: x.tt, at: x.p, px: x.px }));
+    const L = (await r.json()).map((x) => ({ id: x.i, n: REAL.qt(x.n), s: x.s, c: x.c, v: x.v || "", k: x.k, d: x.d, t: x.t || "", o: x.o, e: x.e, oh: x.oh, eh: x.eh, f: x.f || {}, url: x.u, off: x.w, tt: x.tt, at: x.p, px: x.px }));
     if (!L.length) throw new Error("empty");
     // 이미 있던 것(내 대회)은 제자리에서 새것으로: 열어 둔 대회 화면은 번호로 찾는다. 직접 적은 것은 목록에 없으니 그대로.
     let moved = 0;
@@ -222,7 +222,10 @@ for (const k of ["rfav", "apply"]) { const f = A[k]; A[k] = (...q) => { f(...q);
 rst = (x) => {
   const e = x.e ? diff(x.e) : null, o = x.o ? diff(x.o) : null;
   if (x.d && diff(x.d) < 0) return ["end", "끝난 대회"];
-  if (e != null && e < 0) return ["end", "접수 끝"];
+  // 그날 안에서도 본다: 16시에 끝난 접수가 밤까지 「오늘 마감」으로 남지 않게.
+  const n = new Date(), hm = `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`;
+  if (e != null && (e < 0 || (e === 0 && x.eh && hm > x.eh))) return ["end", "접수 끝"];
+  if (o === 0 && x.oh && hm < x.oh) return ["soon", `오늘 ${x.oh} 접수`];
   if (o != null && o > 0) return ["soon", `${o}일 뒤 접수`];
   if (e != null) return ["open", e === 0 ? "오늘 마감" : document.querySelector("#app.wide") ? `마감 ${e}일 전` : e === 1 ? "내일 마감" : `${e}일 뒤 마감`];
   return ["tbd", x.tt ? "날짜 예정" : "접수 확인"];

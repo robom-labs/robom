@@ -57,6 +57,22 @@ export function daysUntil(iso: string, todayIso: string) {
   return dayNumber(iso) - dayNumber(todayIso);
 }
 
+/** "…T16:00:00+09:00" 의 시각 "16:00". 날짜만 있으면 "". */
+const clockOf = (iso: string) => (iso.length > 10 ? iso.slice(11, 16) : "");
+
+/**
+ * 접수가 끝났나 · 아직 안 열렸나. now 는 오늘 날짜("2026-12-28")거나 지금 시각("2026-12-28T17:30", 한국).
+ * 시각까지 주면 그날 안에서도 본다: 16시에 끝난 접수가 밤까지 "오늘 마감"으로 남지 않게. 마감 시각이 0시(시각을 모름)면 날짜만 본다.
+ */
+export function regClosed(close: string, now: string) {
+  const left = daysUntil(close, now), at = clockOf(close), clock = clockOf(now);
+  return left < 0 || (left === 0 && clock !== "" && at !== "" && at !== "00:00" && clock > at);
+}
+export function regNotOpen(open: string, now: string) {
+  const left = daysUntil(open, now), clock = clockOf(now);
+  return left > 0 || (left === 0 && clock !== "" && clock < clockOf(open));
+}
+
 export function dday(iso: string, todayIso: string) {
   const left = daysUntil(iso, todayIso);
   if (left === 0) return "D-DAY";

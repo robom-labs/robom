@@ -1,6 +1,6 @@
 // 대회 목록의 상태 표(배지 5가지 + 마감일을 모를 때 "공식 사이트 확인"). 날짜만 보고 정한다(브라우저에서는 오늘 기준).
 import type { RaceRow } from "@/data/races";
-import { daysUntil, formatShortDay, weekday } from "@/lib/dates";
+import { daysUntil, formatShortDay, regClosed, regNotOpen, weekday } from "@/lib/dates";
 
 /** 마감 며칠 안을 "마감 임박"으로 보나(달력의 빨간 점도 같은 기준). */
 export const CLOSING_DAYS = 7;
@@ -17,11 +17,11 @@ export const BADGE_LEGEND: readonly Badge[] = [
 ];
 
 export function raceBadge(race: Pick<RaceRow, "date" | "regOpen" | "regClose">, today: string): Badge {
+  // today 는 날짜 또는 지금 시각(useKoreaNow). 시각이 있으면 마감 시각이 지난 접수를 그날 안에 "마감"으로 본다.
   if (race.date && daysUntil(race.date, today) < 0) return { key: "ended", label: "끝남" };
   const close = race.regClose?.slice(0, 10);
-  const open = race.regOpen?.slice(0, 10);
-  if (close && daysUntil(close, today) < 0) return { key: "closed", label: "마감" };
-  if (open && daysUntil(open, today) > 0) return { key: "soon", label: "접수 전" };
+  if (race.regClose && regClosed(race.regClose, today)) return { key: "closed", label: "마감" };
+  if (race.regOpen && regNotOpen(race.regOpen, today)) return { key: "soon", label: "접수 전" };
   if (close) {
     const left = daysUntil(close, today);
     if (left === 0) return { key: "closing", label: "오늘 마감" };
@@ -81,7 +81,7 @@ export const STATUS_GROUPS: readonly { key: StatusGroup; label: string }[] = [
 export function statusMatches(race: Pick<RaceRow, "date" | "regClose"> & { badge: Badge }, group: StatusGroup, today: string) {
   switch (group) {
     case "today": return race.date === today;
-    case "todayClose": return race.regClose?.slice(0, 10) === today && race.badge.key !== "ended";
+    case "todayClose": return race.regClose?.slice(0, 10) === today && race.badge.key !== "ended" && race.badge.key !== "closed";
     case "open": return race.badge.key === "open" || race.badge.key === "closing";
     case "soon": return race.badge.key === "soon";
     case "ended": return race.badge.key === "ended";
