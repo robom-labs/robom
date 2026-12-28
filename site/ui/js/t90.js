@@ -420,10 +420,11 @@ const T9 = (() => {
     const o = pr.ov[i] || {}, p = pr.p;
     return { ...Plan.mk("run", P9.LID[r.g], r.m, "p9"), n: P9.NM[r.g], g: r.g, pid: pr.id, wk: i, j: r.j, o: i + "." + r.j, ...r.race ? { t: p.race.t || "09:00" } : r.mid ? { t: "09:00" } : o.td && o.td[dw(k)] ? { t: o.td[dw(k)], tu: 1, al: [30] } : {}, ...r.i != null ? { i: r.i } : {}, ...r.run ? { run: r.run } : {}, ...r.fin ? { fin: r.fin } : {}, ...r.d != null && "zy".includes(r.g) ? { dd: pr.W[i].R.find((z) => z.j === r.j || z.lg)?.d || p.dist } : {}, ...r.lg ? { lg: 1 } : {}, ...r.race ? { race: 1, n: "대회 " + P9.DK[p.dist], dd: p.dist } : {}, ...r.mid ? { mid: 1, dd: r.d, n: "중간 대회" } : {}, ...r.was && (pr.ov[i] || pr.rz) ? { was: r.was } : {}, ...r.rt ? { rt: r.rt } : {}, ...r.rw ? { rw: 1 } : {}, ...r.ex ? { me: 1 } : {}, ...r.ev ? { ev: 1 } : {}, ...P9.novice(p) ? { p0: 1 } : {} };
   };
+  const fz9 = (k) => !!window.NM7 && NM7.on(k); // 손으로 숫자를 적은 주는 다시 짜지 않는다(374)
   const fill9 = (pr) => {
     const L = [...onL(), ...wtL()];
     if (pr && !L.includes(pr)) L.push(pr);
-    for (const k in Plan.d) if (k >= TODAY) Plan.d[k] = Plan.d[k].filter((x) => !(x.src === "p9" && !x.done && !x.hd && L.some((p) => p.id === x.pid)));
+    for (const k in Plan.d) if (k >= TODAY) if (!fz9(k)) Plan.d[k] = Plan.d[k].filter((x) => !(x.src === "p9" && !x.done && !x.hd && L.some((p) => p.id === x.pid)));
     L.forEach(fil1);
     if (window.WK7 && WK7.cl) WK7.cl();
     merge9();
@@ -432,9 +433,9 @@ const T9 = (() => {
     Plan.save();
   };
   function fil1(pr) {
-    for (const k in Plan.d) if (k >= TODAY) Plan.d[k] = Plan.d[k].filter((x) => !(mine(pr, x) && !x.done && !x.hd));
+    for (const k in Plan.d) if (k >= TODAY && !fz9(k)) Plan.d[k] = Plan.d[k].filter((x) => !(mine(pr, x) && !x.done && !x.hd));
     pr.W.forEach((_, i) => {
-      if (kn(wkS(pr, i), 6) < TODAY) return;
+      if (kn(wkS(pr, i), 6) < TODAY || fz9(wkS(pr, i))) return;
       plan9(pr, i).forEach(({ k, r }) => {
         if (pr.nx && pr.nx[k]) return; // 통째로 지운 주의 마지막 하루: 다시 채우지 않는다(373)
         (Plan.d[k] = Plan.d[k] || []).push(mk9(pr, i, k, r));
@@ -442,7 +443,7 @@ const T9 = (() => {
       str9(pr, i);
     });
     for (const k of Object.keys(Plan.d).sort()) if (k >= TODAY) Plan.d[k].forEach((x) => {
-      if (mine(pr, x) && !x.hd && !x.done && !pr.mine && !pr.lv && P9.hard(x.g) && [1, -1].some((n) => (Plan.d[kn(k, n)] || []).some((y) => y !== x && hot(y) && !y.sk && (y.pid === x.pid || y.src !== "p9" || y.done || y.hd)))) {
+      if (mine(pr, x) && !x.dx && !x.hd && !x.done && !pr.mine && !pr.lv && P9.hard(x.g) && [1, -1].some((n) => (Plan.d[kn(k, n)] || []).some((y) => y !== x && hot(y) && !y.sk && (y.pid === x.pid || y.src !== "p9" || y.done || y.hd)))) {
         x.g = "e";
         x.n = P9.NM.e;
         x.id = P9.LID.e;
@@ -695,7 +696,7 @@ const T9 = (() => {
     for (const k of ds) for (const x of Plan.d[k]) {
       if (x.k !== "run") continue;
       if (k < TODAY && !x.done) continue;
-      if (k >= TODAY && x.src === "p9" && !x.done && !x.me && !(pr9(x.pid) || {}).mine && !(pr9(x.pid) || {}).lv && "le".includes(x.g) && !x.p0) {
+      if (k >= TODAY && x.src === "p9" && !x.done && !x.me && !x.dx && !(pr9(x.pid) || {}).mine && !(pr9(x.pid) || {}).lv && "le".includes(x.g) && !x.p0) {
         const w = x.full || x.m, b = Math.max(0, ...H.filter((h) => h[0] >= kn(k, -30) && h[0] <= k).map((h) => h[1])) || mx0, cap = Math.max(b + 5, f5(b * 1.1));
         if (w > cap) {
           x.full = w;

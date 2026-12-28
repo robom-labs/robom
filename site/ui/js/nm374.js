@@ -1,0 +1,140 @@
+/* 훈련 숫자 그대로(말씀 374). 적힌 km(kx)가 곧 저장되는 숫자다. 한 번이라도 손으로 고친 주(dx)는 계획 엔진이 다시 짜지 않는다.
+   날마다의 거리를 여기서만 바꾼다: 누른 날만 바뀌고, 한 주와 한 달은 보이는 날의 합이다. 다른 기기로도 숫자 그대로 넘어간다 */
+(() => {
+  const D = (k, n) => iso(dadd(pd(k), n)), sun = (k) => D(k, -pd(k).getDay()), week = (k) => { const a = sun(k); return [0, 1, 2, 3, 4, 5, 6].map((i) => D(a, i)); };
+  const pr_ = () => T9.on9() || T9.st9().L.find((x) => x.df && x.st === "on"), nv = () => { const p = pr_(); return !!(p && p.p && p.p.nv); };
+  const FAST = "tfhr", MAX = 300, NAME = [["l", /롱런|LSD/i], ["t", /템포/], ["f", /인터벌/], ["h", /힐|언덕/], ["r", /레이스/], ["w", /걷/]];
+  const kind = (x) => x.lg ? "l" : x.g && "eltfhrw".includes(x.g) ? x.g : Object.keys(P9.LID).find((g) => "eltfhrw".includes(g) && P9.LID[g] === x.id) || (NAME.find((q) => q[1].test(x.n || "")) || ["e"])[0], fast = (x) => FAST.includes(kind(x));
+  const box = () => S.nm7 = S.nm7 || {}, L_ = (k) => Plan.d[k] || [];
+  const race = (k) => PG5.rcs().some((r) => r.d === k) || L_(k).some((x) => x.race);
+  const open = (x) => x.k === "run" && !x.done && !x.race && !x.sk && x.jm == null;
+  const main = (k) => L_(k).find(open), val = (x, k) => !x ? 0 : nv() ? x.m : (x.kx && x.kq === x.m ? x.kx : 0) || (k && k < TODAY && !x.done && x.src !== "p9" ? Math.max(1, Math.round(x.m / 7.5)) : Math.max(1, Math.round(PG5.kv(x)))); // 지난 날에 분으로 적어 둔 것은 1km에 7분 30초로
+  const on = (k) => { const a = sun(k); return !!(S.nm7 && S.nm7[a]) || week(k).some((q) => L_(q).some((x) => x.dx)); };
+  const sumDay = (k) => L_(k).filter((x) => x.k === "run" && !x.sk && !x.race).reduce((t, x) => t + (nv() ? x.done ? x.did || x.m : x.m : x.done ? Math.round(PG5.kv(x)) : val(x, k)), 0) + (nv() ? 0 : Math.round(PG5.rkm(k) || 0));
+  const sum = (K) => K.reduce((t, k) => t + sumDay(k), 0);
+  /* 분과 횟수: 설명(「10분 3회, 약 1시간 30분」)에만 쓴다. 거리는 kx가 정한다 */
+  const prm = () => { const p = pr_(); return p && p.p && p.p.dist ? p.p : { dist: 10, goal: 3600, now: 3600 }; };
+  const fit = (x) => {
+    if (nv() || !x.kx) return x;
+    const g = kind(x), v = x.kx, p = prm(), lk = x.lk || { 1: "r", 2: "b", 3: "s" }[(x.i || 0) & 15], li = (m) => { const q = Math.round(lk === "b" ? m * 0.4 : Math.min(m * (p.dist >= 21 ? 0.45 : 0.3), 60)); return q < 9 ? void 0 : q << 4 | { r: 1, b: 2, s: 3 }[lk]; }, mk = (m) => FAST.includes(g) && window.HDM5 ? HDM5(p, g, m) : { g, m, i: g === "l" && lk && lk !== "e" ? li(m) : void 0 }, km = (m) => { try { return g === "w" ? m / 9 : PG5.kmr(p, mk(m)); } catch (e) { return m / 7; } };
+    let m = Math.max(10, Math.round(v * 7));
+    for (let n = 0; n < 8; n++) { const q = km(m); if (!(q > 0) || Math.abs(q - v) < 0.35) break; m = Math.max(5, Math.min(9999, Math.round(m * Math.max(0.4, Math.min(2.5, v / q))))); }
+    const z = mk(m); x.m = x.kq = z.m; if (z.i != null) x.i = z.i; else delete x.i;
+    return x;
+  };
+  const set = (x, v) => { v = Math.max(1, Math.min(nv() ? 600 : MAX, Math.round(v))); if (nv()) x.m = Math.max(5, v); else { x.kx = v; fit(x); } x.dx = 1; };
+  const make = (k, g, v) => { const p = pr_(), x = Plan.mk("run", P9.LID[g] || P9.LID.e, nv() ? v : 40, "p9"), y = nv() && Object.values(Plan.d).flat().find((z) => z.k === "run" && z.src === "p9" && z.p0); x.g = g; x.n = P9.NM[g] || x.n;
+    if (y) ["g", "id", "n", "run", "p0", "i"].forEach((q) => { if (y[q] != null) x[q] = y[q]; }); else if (g === "l") x.lg = 1; if (p) x.pid = p.id; set(x, v); (Plan.d[k] = L_(k)).unshift(x); return x; };
+  const drop = (k, f) => { const a = L_(k).length; Plan.d[k] = L_(k).filter((x) => !f(x)); return a !== L_(k).length; };
+  /** 그 주를 지금 보이는 숫자로 굳힌다. 하루에 러닝은 하나, 대회 날의 다른 러닝은 뺀다 */
+  const hold = (k) => {
+    const a = sun(k), p = pr_(), b = box();
+    for (const q in b) if (q < D(TODAY, -70)) delete b[q];
+    for (const q of week(k)) {
+      const R = L_(q).filter(open);
+      if (!R.length) continue;
+      if (q >= TODAY && race(q)) { drop(q, open); continue; }
+      const x = R.find((y) => !y.ev) || R[0];
+      if (R.length > 1) drop(q, (y) => y !== x && R.includes(y));
+      const v = val(x, q); delete x.ev; if (!nv()) { x.kx = Math.min(MAX, v); x.kq = x.m; } x.dx = 1;
+    }
+    b[a] = 1;
+    if (p) { if (p.tg) for (const j in p.tg) if (T9.ks7(p, +j)[0] === a) delete p.tg[j]; if (p.mk7) for (const q of week(k)) delete p.mk7[q.slice(0, 7)]; }
+  };
+  /** 다 바꾼 뒤 한 번 */
+  const end = () => { for (const k in Plan.d) if (!Plan.d[k].length) delete Plan.d[k]; T9.redo(); return true; };
+  const can = (k) => k >= TODAY && !race(k) && !L_(k).some((x) => x.k === "run" && (x.done || x.jm != null));
+  /* 나누기: total을 무게대로, 저마다 min 이상, 합은 정확히 */
+  const share = (total, W, min) => {
+    const n = W.length, s = W.reduce((a, b) => a + b, 0) || n, V = W.map((w) => Math.max(min, total * (W.some(Boolean) ? w : 1) / s)), F = V.map(Math.floor);
+    let r = total - F.reduce((a, b) => a + b, 0);
+    const O = V.map((v, i) => [v - F[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((q) => q[1]);
+    for (let z = 0; r > 0; z++, r--) F[O[z % n]]++;
+    for (let z = 0; r < 0 && z < 1e5; z++) { const i = F.indexOf(Math.max(...F)); if (F[i] <= min) break; F[i]--; r++; }
+    return F;
+  };
+  // 한 주나 한 달을 여러 번 누르는 동안의 처음 모양. +를 누른 만큼 -를 누르면 처음 숫자로 돌아온다
+  let SH = null;
+  /** 여러 날의 합을 want로. 쉬운 날이 비율대로 나눠 갖고, 빠른 날은 쉬운 날이 바닥날 때만 준다 */
+  const total = (K, want) => {
+    const I = K.filter((k) => k >= TODAY && !race(k) && main(k)), rest = sum(K) - I.reduce((t, k) => t + val(main(k)), 0), T = Math.round(want) - rest, u = nv() ? 10 : 1;
+    if (!I.length || T < I.length * u) return false;
+    const X = I.map(main), now = X.map(val), sig = I.map((k, i) => k + kind(X[i])).join(), B = SH && SH.sig === sig && SH.last.join() === now.join() ? SH.base : now, E = X.map((x, i) => fast(x) ? -1 : i).filter((i) => i >= 0), F = X.map((x, i) => fast(x) ? i : -1).filter((i) => i >= 0), V = B.slice(), put = (J, t, m) => share(t, J.map((i) => B[i]), m).forEach((v, q) => { V[J[q]] = v; });
+    const sf = F.reduce((t, i) => t + B[i], 0), low = E.length ? Math.min(2 * u, Math.floor(T / I.length)) : 0;
+    if (!E.length) put(F, T, u);
+    else if (T - sf >= E.length * low) { const b0 = E.reduce((t, i) => t + B[i], 0), more = T - sf - b0, w = E.map((i) => kind(X[i]) === "l" ? 1.5 : 1), sw = w.reduce((a, b) => a + b, 0); // 늘어난 만큼은 쉬운 날이 고르게(롱런은 1.5배), 줄 때는 비율대로
+      if (more > 0) share(T - sf, E.map((i, q) => B[i] + more * w[q] / sw), low).forEach((v, q) => { V[E[q]] = v; }); else put(E, T - sf, low); }
+    else { E.forEach((i) => { V[i] = low; }); put(F, T - E.length * low, u); }
+    if (!nv() && V.some((v) => v > MAX)) return false;
+    X.forEach((x, i) => set(x, V[i])); SH = { sig, base: B, last: V };
+    return true;
+  };
+  const NEW = (k, g) => { const E = week(k).map((q) => q !== k && main(q)).filter((x) => x && !fast(x)).map(val).sort((a, b) => a - b), m = E.length ? E[E.length >> 1] : 5; return nv() ? 30 : FAST.includes(g) ? 8 : g === "l" ? Math.max(12, Math.min(30, Math.round(m * 1.5))) : Math.max(3, m); };
+  const turn = (x, g) => { ["i", "lg", "fin", "run", "rw", "was", "dd", "full", "mx", "w2", "fe", "lk"].forEach((n) => delete x[n]); x.g = g; x.id = P9.LID[g] || x.id; x.n = P9.NM[g] || x.n; if (g === "l") x.lg = 1; };
+  const N = window.NM7 = {
+    on, sum, sumDay, main, kind, fast, val, week, sun, race, hold, MAX,
+    /** 하루: v로 */
+    day: (k, v) => { hold(k); const x = main(k); if (!x || !can(k) && k >= TODAY) return false; if (val(x) === Math.round(v) || v < 1 || !nv() && v > MAX) return false; set(x, v); SH = null; return end(); },
+    /** 하루의 종류. x는 휴식. 길게 뛰던 날을 빠른 날로 바꾸면 10km로 줄이고 나머지는 쉬운 날이 나눠 갖는다 */
+    turn: (k, g) => {
+      hold(k); if (!can(k)) return false; const x = main(k), K = week(k), w = sum(K); SH = null;
+      if (g === "x") { if (!x) return false; drop(k, open); return end(); }
+      if (!x) { make(k, g, NEW(k, g)); return end(); }
+      if (kind(x) === g) return false;
+      const v = val(x); turn(x, g);
+      if (FAST.includes(g) && v > 12 && !nv() && K.some((q) => q >= TODAY && main(q) && !fast(main(q)))) { set(x, 10); total(K, w); SH = null; } else set(x, v);
+      return end();
+    },
+    /** 여러 날의 종류를 한꺼번에. 합은 그대로 */
+    turns: (L) => { const K = week(L[0][0]); hold(K[0]); const w = sum(K); L.forEach(([k, g]) => { const x = main(k); if (!x) return; const v = val(x); turn(x, g); set(x, FAST.includes(g) && !nv() ? Math.min(v, 10) : v); }); total(K, w); SH = null; return end(); },
+    week_: (k, v) => { hold(k); const K = week(k); return sum(K) !== v && total(K, v) && end(); },
+    month: (K, v) => { K.forEach((k) => { if (k >= TODAY && main(k)) hold(k); }); return sum(K) !== v && total(K, v) && end(); },
+    /** 나누기: 똑같이 또는 롱런을 길게 */
+    even: (k) => { const V = week(k).filter((q) => q >= TODAY && main(q) && !fast(main(q))).map((q) => val(main(q))); return V.length > 1 && Math.max(...V) - Math.min(...V) <= 1; },
+    shape: (k, ev) => { hold(k); const K = week(k), J = K.filter((q) => q >= TODAY && !race(q) && main(q) && !fast(main(q))); if (J.length < 2) return false; const w = J.reduce((t, q) => t + val(main(q)), 0), l = J.find((q) => kind(main(q)) === "l") || J[J.length - 1]; SH = null; if (!ev && kind(main(l)) !== "l") turn(main(l), "l"); share(w, J.map((q) => ev ? 1 : q === l ? 2 : 1), 1).forEach((v, i) => set(main(J[i]), v)); return end(); },
+    /** 넣기, 지우기 */
+    put: (k, g, v, gym) => { if (race(k) || L_(k).some((x) => x.done && x.k === "run")) return false; hold(k); SH = null; if (g) { drop(k, open); make(k, g, v || NEW(k, g)); } (gym || []).forEach((y) => { const n = { ...JSON.parse(JSON.stringify(y)), u: Plan.mk("str", y.id, y.m).u, hd: 1 }; ["done", "did", "pid", "wk", "lost", "sk", "tu", "t"].forEach((q) => delete n[q]); (Plan.d[k] = L_(k)).push(n); }); return end(); },
+    wipe: (K) => { let r = false; K.forEach((k) => { hold(k); r = drop(k, (x) => !x.done && !x.race && x.jm == null) || r; }); SH = null; return r && end(); },
+    /** 옮기기: [[어디서, 어디로]]. 하루에 있는 것을 통째로. 그 자리에 있던 것은 비는 날로 가서 서로 바뀐다. 뛴 날과 대회 날은 못 옮긴다 */
+    free: (k) => !race(k) && !L_(k).some((x) => x.done || x.jm != null),
+    has: (k) => L_(k).some((x) => !x.done && !x.race && !x.sk && x.jm == null),
+    move: (M) => {
+      M = M.filter(([a, b]) => a !== b); if (!M.length || M.some(([a, b]) => !N.free(a) || !N.free(b))) return false;
+      const A = M.map((m) => m[0]), B = M.map((m) => m[1]); [...new Set([...A, ...B].map(sun))].forEach(hold);
+      const old = {}; [...A, ...B].forEach((k) => { old[k] = L_(k).slice(); });
+      const out = B.filter((k) => !A.includes(k)), hole = A.filter((k) => !B.includes(k));
+      M.forEach(([a, b]) => { Plan.d[b] = old[a]; }); hole.forEach((k, i) => { Plan.d[k] = old[out[i]] || []; });
+      [...A, ...B].forEach((k) => (Plan.d[k] || []).forEach((x) => { delete x.lost; delete x.sk; if (x.k === "run") x.dx = 1; })); SH = null; return end();
+    },
+    /** 하나만(헬스 따위) */
+    one: (a, u, b) => { const x = L_(a).find((y) => y.u === u); if (!x || x.done || !N.free(b)) return false; hold(a); hold(b); drop(a, (y) => y === x); if (x.k === "run") { drop(b, open); (Plan.d[b] = L_(b)).unshift(x); } else (Plan.d[b] = L_(b)).push(x); SH = null; return end(); },
+    /** 롱런의 종류: e 천천히, b 점점 빠르게, r 끝만 대회 페이스, s 대회 페이스 3회 */
+    long: (k) => { const q = week(k).find((z) => z >= TODAY && main(z) && kind(main(z)) === "l"), x = q && main(q); return x ? { k: q, lk: x.lk || { 1: "r", 2: "b", 3: "s" }[(x.i || 0) & 15] || "e" } : null; },
+    longTo: (k, v) => { hold(k); const o = N.long(k), x = o && main(o.k); if (!x || o.lk === v) return false; x.lk = v; delete x.i; fit(x); return end(); },
+    /** 빈 주 채우기: 가장 가까운 앞 주를 그대로. 앞 주가 없으면 false(그때는 엔진이 짠다) */
+    like: (k) => { let a = sun(k); for (let n = 0; n < 10; n++) { a = D(a, -7); if (week(a).some((q) => main(q) || L_(q).some((x) => x.k === "run" && x.done))) break; if (n === 9) return false; }
+      const F = week(a), T = week(k); let r = false; hold(k); T.forEach((q, i) => { const x = L_(F[i]).find((y) => y.k === "run" && !y.race && y.jm == null); if (!x || !can(q) || main(q)) return; make(q, kind(x), nv() ? x.m : val({ ...x, done: 0 }, F[i])); r = true; }); SH = null; return r && end(); },
+    refit: (x) => { if (x.kx && !nv()) { x.dx = 1; fit(x); } },
+    /** 새 계획을 만들 때: 앞날은 다시 엔진이 짠다 */
+    clear: () => { S.nm7 = {}; for (const k in Plan.d) if (k >= TODAY) Plan.d[k] = Plan.d[k].filter((x) => !(x.dx && open(x))); }
+  };
+  /* 휴대폰: PC에서 숫자를 적은 주(굳은 주)를 휴대폰에서 고칠 때도 같은 셈으로. 굳지 않은 주는 하던 대로 */
+  const held = (k) => !WB5() && !!k && on(k), show = () => { re(); T9.r12(); }, wk_ = (d) => { const p = pr_(), k = p && T9.ks7(p, T9.W9.i)[0]; return held(k) && (d == null ? k : T9.ks7(p, T9.W9.i).find((q) => T9.dw(q) === +d)); }, dk_ = () => { const k = T9.DK(); return held(k) && k; };
+  const say = (t, s) => T9.say9(t, T9.undo(s)), days = (m) => { const [y, q] = m.split("-").map(Number); return [...Array(new Date(y, q, 0).getDate())].map((_, i) => `${m}-${String(i + 1).padStart(2, "0")}`); };
+  N.ph = {
+    week: (v) => { const k = wk_(); if (!k) return false; const s = T9.snap(); if (N.week_(k, Math.round(+v))) { show(); say(`한 주 ${sum(week(k))}km로 변경했어요`, s); } return true; },
+    month: (m, v) => { const K = days(m); if (WB5() || !K.some((k) => k >= TODAY && on(k))) return false; const s = T9.snap(); if (N.month(K, Math.round(+v))) { show(); say(`${+m.slice(5)}월 ${sum(K)}km로 변경했어요`, s); } return true; },
+    move: (a, b) => { if (!held(a) && !held(b)) return false; const s = T9.snap(), w = N.has(b); if (N.move([[a, b]])) { show(); say(w ? "맞바꿨어요" : `${T9.dfull(b)}로 이동했어요`, s); } return true; }
+  };
+  const rt = (n, c, f) => { const o = A[n]; if (o) A[n] = (...q) => { const z = c(...q); return z ? f(z, ...q) : o(...q); }; };
+  rt("dn12", dk_, (k, n) => { N.day(k, val(main(k)) + +n * (nv() ? 5 : 1)); show(); });
+  rt("dk12", dk_, (k, g) => { N.turn(k, g); show(); });
+  rt("eq7", () => wk_(), (k, v) => { N.shape(k, +v); show(); });
+  rt("ed7", (d) => !nv() && wk_(d), (k, d, g) => { N.turn(k, g === "h" ? "f" : g); show(); });
+  const mo_ = () => { const m = (TS.cm || TS.cd || TODAY).slice(0, 7); return !WB5() && days(m).some((k) => k >= TODAY && on(k)) && m; };
+  rt("m7x", mo_, (m, d) => { const t = sum(days(m)); N.ph.month(m, +d > 0 ? Math.floor(t / 10) * 10 + 10 : Math.max(10, Math.ceil(t / 10) * 10 - 10)); });
+  const of_ = (u) => { const f = T9.F9(u); return f && f[2] && f[2].k === "run" && open(f[2]) && held(f[0]) && f; };
+  rt("min9", of_, (f, u, m) => { const x = f[2], v = nv() ? +m : Math.round(PG5.kv({ ...x, kx: 0, m: +m })); N.day(f[0], v === val(x) ? v + (+m > x.m ? 1 : -1) : v); re(); if (document.querySelector("#hubx")) A.gsw9(u); });
+  rt("x9", of_, (f, u) => { const s = T9.snap(); closeSheet(); hold(f[0]); drop(f[0], (x) => x.u === u); end(); re(); say("삭제했어요", s); });
+  { const o = A.k5rs; if (o) A.k5rs = (...q) => { const r = o(...q), p = pr_(); if (!WB5() && p && p.off) { const K = Object.keys(Plan.d).filter((k) => k >= p.off[0] && k <= p.off[1] && on(k)); if (K.length && N.wipe(K)) re(); } return r; }; }
+})();

@@ -1347,7 +1347,8 @@
     pr.cut = (pr.cut || []).filter((c) => +String(c).split(".")[0] < i0);
   };
   A.lvs = () => {
-    const s = T9.snap(), p = fixL(PL()), z = T9.st9(), pr = { id: ++z.n, lv: 1, name: nmL(p), st: "on", start: E5.w === 1 && p.w0 ? T9.kn(TODAY, 6 - T9.dw(TODAY)) : TODAY, p: { ...P(), ...p.nv || p.fn ? {} : { can: 60 }, ...p, w0: void 0, L: void 0, kn: 1, now: p.goal, n: p.days.length }, W: [], ov: {}, wk: p.w0 && E5.w !== 1 ? { 0: (({ km, days, hard, long, rt, lk, ht, hm, dk }) => ({ km, days, hard, long, rt, lk, ht, hm, dk, fx: 1 }))(p.w0) } : {}, hs: [[TODAY, p.goal]] };
+    const s = T9.snap(), nm = T9.st9().L.some((x) => x.lv && !x.df && x.st === "on") && NM7.clear(), // 있던 계획을 새로 짤 때만
+      p = fixL(PL()), z = T9.st9(), pr = { id: ++z.n, lv: 1, name: nmL(p), st: "on", start: E5.w === 1 && p.w0 ? T9.kn(TODAY, 6 - T9.dw(TODAY)) : TODAY, p: { ...P(), ...p.nv || p.fn ? {} : { can: 60 }, ...p, w0: void 0, L: void 0, kn: 1, now: p.goal, n: p.days.length }, W: [], ov: {}, wk: p.w0 && E5.w !== 1 ? { 0: (({ km, days, hard, long, rt, lk, ht, hm, dk }) => ({ km, days, hard, long, rt, lk, ht, hm, dk, fx: 1 }))(p.w0) } : {}, hs: [[TODAY, p.goal]] };
     z.L.filter((x) => x.lv && x.st === "on").forEach((x) => {
       x.st = "done";
       x.res = nmL(x.p);
@@ -1384,6 +1385,7 @@
     const pr = T9.on9(), nv = pr && pr.p.nv;
     if (nv) return x.done ? x.did || x.m : x.m;
     if (x.done && x.dk) return x.dk;
+    if (x.kx && x.kq === x.m && !(x.done && x.did && x.did !== x.m)) return x.kx; // 손으로 적은 거리는 그대로(374)
     if (x.jk) return x.jk;
     const o = T9.pr9(x.pid) || (!WB5() && pr && pr.lv && !x.done ? pr : null);
     return o && o.lv && (x.g || !WB5() && !x.done) && x.g !== "w" ? x.done && x.did ? ((v) => v >= 1 ? Math.round(v) : v)(kmr(o.p, { ...x, m: x.did })) : rk(o.p, x) : x.done ? kmx(x) : Math.round(kmx(x));

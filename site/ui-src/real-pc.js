@@ -343,5 +343,21 @@
   const to = /^#(room|meetup)=(.+)$/.exec(location.hash);
   if (to) got().then(() => { const id = decodeURIComponent(to[2]); if (to[1] === "room") { if (M()?.RI.has(id)) on.open("talk", id); else pc_.show("talk"); } else { const i = M()?.MI.get(id); i != null ? on.open("gather", i) : pc_.show("gather"); } });
 
+  // 새 판이 나오면 켜 둔 탭도 저절로 새 화면으로(374). 옛 화면과 새 화면이 같이 켜져 있으면 한 훈련을 서로 다르게 고친다.
+  // 창이 열려 있거나, 글자를 치거나, 날짜를 고르는 중이면 기다린다.
+  const APP = /js\/app-[\w-]+\.js/, mine = [...document.scripts].map((e) => (APP.exec(e.src) || [])[0]).find(Boolean);
+  let seen = Date.now(), next = false;
+  const calm = () => !pc_.win_.length && !pc_.hold && !(pc_.sel && pc_.sel.on()) && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !["make", "talk"].includes(pc_.cur());
+  const newer = async () => {
+    if (!mine || document.hidden) return;
+    if (!next && Date.now() - seen > 3e5) {
+      seen = Date.now();
+      try { const r = await fetch(location.pathname, { cache: "no-store" }), t = r.ok ? APP.exec(await r.text()) : null; next = !!t && t[0] !== mine; } catch { /* 끊긴 동안은 그대로 */ }
+    }
+    if (next && calm()) location.reload();
+  };
+  addEventListener("visibilitychange", newer);
+  setInterval(newer, 60000);
+
   REAL.ok ? pc_.boot() : REAL.hooks.push(() => pc_.boot());
 }
