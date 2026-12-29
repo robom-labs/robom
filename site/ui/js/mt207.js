@@ -120,7 +120,7 @@
     (!window.MT7D && !wd() ? [] : k === "me" ? near(F, (x) => x.ll, A0) : F.filter((x) => RG7.hit(x.sd, x.gu))).forEach((x) => C[x.d] = (C[x.d] || 0) + 1);
     return C;
   };
-  const MA7 = 60, cal7 = () => {
+  const MA7 = 14, cal7 = () => {
     const c = new Date(T0.getFullYear(), T0.getMonth() + MT.m7, 1), o = Math.round((c - T0) / 864e5), n = new Date(c.getFullYear(), c.getMonth() + 1, 0).getDate(), l = dadd(T0, MA7), more7 = l.getFullYear() * 12 + l.getMonth() > c.getFullYear() * 12 + c.getMonth();
     return `<div class="j7h"><button class="ib" aria-label="이전 달" ${MT.m7 ? a("j7m", -1) : "disabled"}>${ic("back", 22)}</button><b>${c.getFullYear()}년 ${c.getMonth() + 1}월</b><button class="ib" aria-label="다음 달" ${more7 ? a("j7m", 1) : "disabled"}>${ic("right", 22)}</button></div><div class="j7g">${[..."일월화수목금토"].map((t) => `<i>${t}</i>`).join("")}${Array.from({ length: 42 }, (_, i) => i - c.getDay()).map((i) => {
       const d = o + i, q = i >= 0 && i < n && MT.c7[d];

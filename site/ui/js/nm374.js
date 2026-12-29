@@ -18,7 +18,9 @@
     if (nv() || !x.kx) return x;
     const g = kind(x), v = x.kx, p = prm(), lk = x.lk || { 1: "r", 2: "b", 3: "s" }[(x.i || 0) & 15], li = (m) => { const q = Math.round(lk === "b" ? m * 0.4 : Math.min(m * (p.dist >= 21 ? 0.45 : 0.3), 60)); return q < 9 ? void 0 : q << 4 | { r: 1, b: 2, s: 3 }[lk]; }, mk = (m) => FAST.includes(g) && window.HDM5 ? HDM5(p, g, m) : { g, m, i: g === "l" && lk && lk !== "e" ? li(m) : void 0 }, km = (m) => { try { return g === "w" ? m / 9 : PG5.kmr(p, mk(m)); } catch (e) { return m / 7; } };
     let m = Math.max(10, Math.round(v * 7));
-    for (let n = 0; n < 8; n++) { const q = km(m); if (!(q > 0) || Math.abs(q - v) < 0.35) break; m = Math.max(5, Math.min(9999, Math.round(m * Math.max(0.4, Math.min(2.5, v / q))))); }
+    let bm = m, bd = 1e9; // 가장 가까운 분을 고른다. 짧은 빠른 훈련도 페이스를 바꾸면 시간이 따라온다
+    for (let n = 0; n < 10; n++) { const q = km(m), d = Math.abs(q - v); if (!(q > 0)) break; if (d < bd) { bd = d; bm = m; } if (d < 0.05) break; const z = Math.max(5, Math.min(9999, Math.round(m * Math.max(0.4, Math.min(2.5, v / q))))); m = z === m ? m + (q < v ? 1 : -1) : z; }
+    m = bm;
     const z = mk(m); x.m = x.kq = z.m; if (z.i != null) x.i = z.i; else delete x.i;
     return x;
   };
