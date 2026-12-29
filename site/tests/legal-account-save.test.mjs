@@ -7,7 +7,7 @@ import test from "node:test";
 
 register("./support/ts-resolve.mjs", import.meta.url);
 
-const { ACCOUNT_SAVE_NOTICE, ACCOUNT_SAVE_NOTICE_DAYS, ACCOUNT_SAVE_NOTICE_POSTED, LEGAL_EFFECTIVE, LEGAL_VERSION, PRIVACY, SAME_ID_NOTICE, SAME_ID_NOTICE_POSTED, TOGETHER_NOTICE, koreanDateOf } = await import("../data/legal.ts");
+const { ACCOUNT_SAVE_NOTICE, ACCOUNT_SAVE_NOTICE_DAYS, ACCOUNT_SAVE_NOTICE_POSTED, LEGAL_EFFECTIVE, LEGAL_VERSION, PRIVACY, SAME_ID_NOTICE, SAME_ID_NOTICE_POSTED, GARMIN_NOTICE, TOGETHER_NOTICE, koreanDateOf } = await import("../data/legal.ts");
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const FROM = "2027년 1월 13일";
 /** 같은 아이디로 이어 보기(두 번째 공지)의 시행일. */
@@ -34,8 +34,8 @@ test("15번 공지: 알린 날 · 시행일 · 다섯 가지 · 그 전엔 이 �
   assert.ok(blocks[at - 1].kind === "p" && blocks[at - 1].text.includes("위치 사용 방식이 바뀌어요"), "위치 공지 바로 뒤");
   assert.equal(blocks[at].text, `**[공지 2026년 12월 14일] 계정에 저장하는 것이 늘어요** — 시행 ${FROM}. 시행일부터 로그인한 회원의 **플랜 진행**(끝냄·건너뜀·옮김), **내가 만든 훈련**, **앱 기록 요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과), **날짜별 훈련 블록 줄**, **쉬는 날**(날짜·쉬기 켬/끔)을 계정에도 저장 · 쓰는 곳은 기기를 바꿔도 이어 쓰기 · 시행일 전에는 지금처럼 이 기기에만 저장 · 달린 길(좌표)·심박은 시행 뒤에도 서버로 보내지 않음 · 탈퇴하면 계정의 이 자료도 함께 삭제.`);
   const changes = tableOf("changes", "바뀐 기록").table.rows;
-  const own = changes.filter((row) => !(TOGETHER_NOTICE && row[2] === TOGETHER_NOTICE.change[2])); // 톡과 피드 공지를 알린 뒤에는 그 줄이 맨 끝에 하나 더 온다(tests/legal-together.test.mjs)
-  assert.equal(changes.length - own.length, TOGETHER_NOTICE ? 1 : 0);
+  const own = changes.filter((row) => row[2] !== GARMIN_NOTICE.change[2] && !(TOGETHER_NOTICE && row[2] === TOGETHER_NOTICE.change[2])); // 톡과 피드 공지를 알린 뒤에는 그 줄이 맨 끝에 하나 더 온다(tests/legal-together.test.mjs)
+  assert.equal(changes.length - own.length, TOGETHER_NOTICE ? 2 : 1); // 톡과 피드, 그다음 가민
   assert.deepEqual([...own.at(-2)], ["2판 고침", FROM, "계정에 저장하는 것이 늘어남: 플랜 진행, 내가 만든 훈련, 앱 기록 요약, 날짜별 훈련 블록 줄, 쉬는 날(2026년 12월 14일 알림)"]);
 });
 
@@ -48,7 +48,7 @@ test("15번 두 번째 공지(같은 아이디로 이어 보기): 알린 날 + 3
   const text = blocks[at].text;
   assert.ok(text.startsWith(`**[공지 ${koreanDateOf(SAME_ID_NOTICE_POSTED)}]`) && text.includes(`시행 ${NEXT}`));
   for (const word of ["**프로그램**", "**지금 기록과 목표**", "**훈련 화면 설정**", "**훈련 기록 요약**", "시행일 전에는 지금처럼 이 기기에만 저장", "몸무게·나이·심박·달린 길(좌표)은 시행 뒤에도 서버로 보내지 않음", "탈퇴하면 계정의 이 자료도 함께 삭제"]) assert.ok(text.includes(word), word);
-  assert.equal(tableOf("changes", "바뀐 기록").table.rows.at(TOGETHER_NOTICE ? -2 : -1)[1], NEXT);
+  assert.equal(tableOf("changes", "바뀐 기록").table.rows.at(TOGETHER_NOTICE ? -3 : -2)[1], NEXT);
   const gate = read("../lib/live/server-save.ts");
   assert.match(gate, /export const SERVER_SAVE_ON = false;/);
   assert.match(gate, /export const SAME_ID_ON = false;/);

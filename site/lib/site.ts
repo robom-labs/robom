@@ -38,6 +38,8 @@ export const MEET_PIN_ANYWHERE_ON: boolean = false;
 export const MEET_NAVER_NAME_ON: boolean = false;
 /** PC 와 태블릿도 새 화면으로(휴대폰이 아닌 기기). 꺼져 있으면 PC 와 태블릿은 옛 화면 그대로이고 휴대폰만 넘어간다. 새 PC 화면이 다 되면 켠다. */
 export const NEW_UI_PC_ON: boolean = true;
+/** 가민 연결. 방침 공지의 시행일(data/legal.ts GARMIN_NOTICE.effective) 전에는 켜지 않는다. 그 전 시험은 운영자 본인 계정으로만. */
+export const GARMIN_ON: boolean = false;
 export const NEW_UI_ON: boolean = process.env.NEXT_PUBLIC_NEW_UI === "on" || (process.env.NEXT_PUBLIC_NEW_UI !== "off" && NEW_UI_DEFAULT);
 
 /**
