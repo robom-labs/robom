@@ -61,6 +61,7 @@
 .cx-wear-more li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 5px; height: 5px; border-radius: 50%; background: var(--coral); }
 .cx-extra b { color: var(--navy); font-size: 17px; font-weight: 900; text-wrap: balance; }
 .cx-extra .cx-when { color: var(--navy); text-wrap: balance; }
+.cx-extra li > span:not(.cx-when) { text-wrap: balance; }
 .cx-wear-pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .cx-wear-pics img { display: block; width: 100%; height: auto; border-radius: 14px; background: linear-gradient(180deg, var(--c-sunken), var(--c-sunken)); }
 .cx-sit-pics { grid-template-columns: repeat(auto-fill, minmax(min(46%, 176px), 1fr)); gap: 12px; margin-bottom: 16px; }
