@@ -1612,7 +1612,7 @@ const M9 = (() => {
   R.me = (p) => {
     if (!ph()) return oldMe(p);
     const z = S9();
-    return `${top_("설정")}${z.hd()}<div class="p s6">${z.t.map(([i, n, v, k]) => `<button ${/^data/.test(k) ? k : a("go", "set9", JSON.stringify({ k }))}>${ic2(i, 30)}<b>${n}</b><small>${v}</small></button>`).join("")}</div><div class="p s6f"><button ${a("go", "set9", JSON.stringify({ k: "app" }))}>앱 정보</button><button ${a("st", "ask")}>문의하기</button><button ${a("pv", "로그아웃")}>로그아웃</button></div>`;
+    return `${top_("내 프로필")}${z.hd()}<h2 class="h2 st451">설정</h2><div class="p s6">${z.t.map(([i, n, v, k]) => `<button ${/^data/.test(k) ? k : a("go", "set9", JSON.stringify({ k }))}>${ic2(i, 30)}<b>${n}</b><small>${v}</small></button>`).join("")}</div><div class="p s6f"><button ${a("go", "set9", JSON.stringify({ k: "app" }))}>앱 정보</button><button ${a("st", "ask")}>문의하기</button><button ${a("pv", "로그아웃")}>로그아웃</button></div>`;
   };
   const N9 = { run: "러닝 화면", bell: "알림", view: "화면", wear: "옷차림과 모델", mine: "내 정보", app: "앱 정보" };
   const PV9 = { run: () => {

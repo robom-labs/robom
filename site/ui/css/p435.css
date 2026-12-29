@@ -43,3 +43,6 @@
 #app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .lk.w5:not(.fst *) .lk0{height:22px!important}
 #app#app#app#app#app:not(.wide) .lk.w5:not(.fst *) .tx>.row{height:48px!important}
 #app#app#app#app#app:not(.wide) .lk.w5:not(.fst *) .tx{gap:5px}}
+/* 말씀 426, 451: 마감이 가까운 대회의 글자 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rcl .rcs.hot{color:var(--oncta,#fff)}
+#app#app#app:not(.wide) .st451{padding:0 20px;margin:26px 0 12px}
