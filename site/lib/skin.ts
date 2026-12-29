@@ -4,4 +4,4 @@ import { NEW_UI_THEME_KEY } from "./new-ui";
 
 export const SKINS = ["poster", "neon", "track", "band"] as const;
 
-export const SKIN_SCRIPT = `(function(){var d=document,h=d.documentElement,t="poster";try{t=localStorage.getItem("${NEW_UI_THEME_KEY}")||t}catch(e){}if(!/^(${SKINS.join("|")})$/.test(t))t="poster";if(location.pathname.indexOf("/admin")===0)t="band";h.dataset.th=t;var l=d.createElement("link");l.rel="stylesheet";l.href="/fonts/ui.css";d.head.appendChild(l)})()`;
+export const SKIN_SCRIPT = `(function(){var d=document,h=d.documentElement,t="band";try{t=localStorage.getItem("${NEW_UI_THEME_KEY}")||t}catch(e){}t=t==="poster"?"band":t.replace("!","");if(!/^(${SKINS.join("|")})$/.test(t))t="band";if(location.pathname.indexOf("/admin")===0)t="band";h.dataset.th=t;var l=d.createElement("link");l.rel="stylesheet";l.href="/fonts/ui.css";d.head.appendChild(l)})()`;

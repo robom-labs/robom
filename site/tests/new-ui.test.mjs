@@ -125,13 +125,13 @@ test("처음 받는 묶음에는 오늘 화면과 틀만, 한도는 235KB", asyn
 test("고른 테마는 첫 그림보다 먼저 읽는다: 글 묶음 밖의 한 줄이 화면 틀 바로 뒤에", () => {
   const html = readFileSync(`${SITE}ui-src/index.html`, "utf8"), line = html.match(/<script>(try\{var t=.*?)<\/script>/)[1];
   assert.ok(html.indexOf(line) > html.indexOf('id="app"'));
-  const run = (store) => { const app = { dataset: { th: "poster" } }; new Function("localStorage", "document", line)({ getItem: (k) => store[k] ?? null }, { getElementById: () => app }); return app.dataset.th; };
-  assert.equal(run({}), "poster");
-  assert.equal(run({ [NEW_UI_THEME_KEY]: "band" }), "band");
+  const run = (store) => { const app = { dataset: { th: "band" } }; new Function("localStorage", "document", line)({ getItem: (k) => store[k] ?? null }, { getElementById: () => app }); return app.dataset.th; };
+  assert.equal(run({}), "band");
+  assert.equal(run({ [NEW_UI_THEME_KEY]: "poster!" }), "poster", "직접 고른 포스터");
   assert.equal(run({ [NEW_UI_STORE_KEY]: '{"th":"neon"}' }), "neon");
   assert.equal(run({ [NEW_UI_THEME_KEY]: "track", [NEW_UI_STORE_KEY]: '{"th":"neon"}' }), "track");
-  for (const old of ["white", "black", "<b>"]) assert.equal(run({ [NEW_UI_THEME_KEY]: old }), "poster", old);
-  assert.equal(run({ [NEW_UI_STORE_KEY]: "{" }), "poster");
+  for (const old of ["poster", "white", "black", "<b>"]) assert.equal(run({ [NEW_UI_THEME_KEY]: old }), "band", old);
+  assert.equal(run({ [NEW_UI_STORE_KEY]: "{" }), "band");
 });
 
 test("새 화면을 끄는 비상 스위치: 배포가 끔만 넘기고, 끔은 코드의 켬보다 세다", () => {

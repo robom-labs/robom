@@ -17,11 +17,12 @@ REAL.net = (e) => {
 /** 넓은 틀(ui/js/wide*.js, window.WIDE)을 고치는 일은 이 안에서. 휴대폰에서는 그 파일을 처음에 받지 않고, 받은 뒤에 차례로 돈다. */
 window.UIAT = () => String(cur()?.n ?? ""); // 화면 오류 알림이 볼 화면 이름(ui-src/a.ts)
 REAL.wide = (f) => { window.WIDE ? f() : REAL.wides.push(f); };
+// 기본은 색 띠. 「poster」는 예전 기본값이 저절로 적힌 것이라 고른 것으로 보지 않고, 직접 고른 포스터는 「poster!」로 적는다.
 // 고른 테마는 화면 취향이라 따로 둔다. 로그아웃하면 다른 설정(robom:ui:v1)은 지워지고 이것은 남는다. 첫 그림 앞의 한 줄은 index.html.
 {
   const THEME_KEY = "robom:theme:v1", ok = (t) => TH.some(([k]) => k === t), app = document.getElementById("app");
-  try { const t = localStorage.getItem(THEME_KEY); if (ok(t)) S.th = t; } catch { /* 저장 막힘 */ }
-  new MutationObserver(() => { const t = app.dataset.th; if (ok(t)) try { localStorage.setItem(THEME_KEY, t); } catch { /* 저장 막힘 */ } }).observe(app, { attributes: true, attributeFilter: ["data-th"] });
+  try { const t = localStorage.getItem(THEME_KEY); if (t === "poster!") S.th = "poster"; else if (ok(t) && t !== "poster") S.th = t; else if (S.th === "poster") S.th = "band"; } catch { /* 저장 막힘 */ }
+  new MutationObserver(() => { const t = app.dataset.th; if (ok(t)) try { localStorage.setItem(THEME_KEY, t === "poster" ? "poster!" : t); } catch { /* 저장 막힘 */ } }).observe(app, { attributes: true, attributeFilter: ["data-th"] });
 }
 /** 바깥에서 온 글(이름, 제목)을 화면 글에 끼워도 되게. 원본에는 글을 그대로 끼우는 자리가 있다. */
 REAL.safe = (t) => String(t ?? "").replace(/[<>"`|\\]/g, "").replace(/&/g, "＆").replace(/'/g, "’").trim();
@@ -142,10 +143,28 @@ const UID = window.__UI.data;
 const wideOn = () => !window.__UI.pc && innerWidth >= 768 && !(window.KIND === "phone" && Math.min(screen.width, screen.height) < 600);
 const wOn = () => !!window.WIDE?.on;
 
+// ── 떠난 때(화면 설정 안의 숫자 하나) ──
+const away = {
+  /** 다른 탭이 적은 것을 덮지 않게, 저장된 것을 읽어 떠난 때만 바꿔 적는다. */
+  mark() {
+    S.vt = Date.now();
+    try { const o = JSON.parse(localStorage.getItem("robom:ui:v1")); if (o) localStorage.setItem("robom:ui:v1", JSON.stringify({ ...o, vt: S.vt })); } catch { /* 못 적으면 보던 화면 그대로 */ }
+  },
+  far: () => !window.__UI.big && !wideOn() && S.vt > 0 && Date.now() - S.vt > 18e5 && !away.run(),
+  tab: (h) => ["train", "race", "course", "meet", "me"].includes(h),
+  /** 달리는 중이거나 끝내지 않은 달리기가 있으면 그 화면을 지킨다. */
+  run() { try { return !!document.getElementById("lv") || !!localStorage.getItem("robom:ui:run:v1"); } catch { return false; } },
+  /** 쓰던 글이 있으면 지킨다. */
+  free: () => ![...document.querySelectorAll("#app textarea, #app input:not([type=range]):not([type=checkbox]):not([type=radio])")].some((e) => e.value.trim()),
+};
+
 // ── 시작 · 주소(#today · train · race · course · meet · me) ──
 Object.assign(REAL, {
   start() {
     REAL.h0 = location.hash.slice(1);
+    // 휴대폰: 30분 넘게 떠났다 다시 들어오면 보던 화면이 아니라 오늘(날씨)부터. 읽는 쪽에서 눌러 온 것과 톡방, 정모 링크는 그대로.
+    const nav = (performance.getEntriesByType("navigation")[0] || {}).type;
+    if (away.far() && away.tab(REAL.h0) && !(nav === "navigate" && document.referrer.startsWith(location.origin + "/"))) REAL.h0 = "today";
     clock(1);
     placed(1);
     // PC 와 태블릿은 틀부터 나중 묶음이라 받은 뒤에 연다. 못 받으면 휴대폰 틀의 오늘이라도.
@@ -159,7 +178,12 @@ Object.assign(REAL, {
     RB.place.watch(() => placed());
     const w = wload();
     setInterval(clock, 15e3);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) { clock(); wload(); } });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) return away.mark();
+      clock(); wload();
+      if (away.far() && away.free()) { document.querySelector("#layer.on") && closeSheet(); REAL.open("today"); }
+    });
+    addEventListener("pagehide", away.mark);
     REAL.up = 1;
     if (window.ROBOM) REAL.post({ t: "ready" });
     if (LATE.on) return REAL.join();

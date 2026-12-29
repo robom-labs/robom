@@ -8,16 +8,16 @@ const store = (() => {
     return {};
   }
 })();
-const S = Object.assign({ th: "poster", favs: [], coach: "g", talk: 2, topics: ["자세", "호흡", "마음", "페이스"], races: [], going: [], garmin: false }, store);
+const S = Object.assign({ th: "band", favs: [], coach: "g", talk: 2, topics: ["자세", "호흡", "마음", "페이스"], races: [], going: [], garmin: false }, store);
 if (S.v2 !== 1) {
-  S.th = "poster";
+  S.th = "band";
   S.v2 = 1;
 }
 if (S.v3 !== 1) {
-  S.th = "poster";
+  S.th = "band";
   S.v3 = 1;
 }
-if (S.th !== "poster" && !THT[S.th]) S.th = "poster";
+if (S.th !== "poster" && !THT[S.th]) S.th = "band";
 const save = () => {
   try {
     localStorage.setItem("robom:ui:v1", JSON.stringify(S));

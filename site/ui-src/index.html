@@ -18,7 +18,7 @@
 <!--js-->
 </head>
 <body>
-<div class="desk"><aside class="side" id="side" hidden></aside><div class="phone"><div class="app" id="app" data-th="poster"><main id="view"></main><nav id="bar" aria-label="메뉴"></nav><div id="layer"></div><div id="toast" role="status"></div></div></div></div>
-<script>try{var t=localStorage.getItem("robom:theme:v1")||JSON.parse(localStorage.getItem("robom:ui:v1")||"{}").th;if(/^(poster|neon|track|band)$/.test(t))document.getElementById("app").dataset.th=t}catch(e){}</script>
+<div class="desk"><aside class="side" id="side" hidden></aside><div class="phone"><div class="app" id="app" data-th="band"><main id="view"></main><nav id="bar" aria-label="메뉴"></nav><div id="layer"></div><div id="toast" role="status"></div></div></div></div>
+<script>try{var t=localStorage.getItem("robom:theme:v1")||JSON.parse(localStorage.getItem("robom:ui:v1")||"{}").th;if(/^(poster!|neon|track|band)$/.test(t))document.getElementById("app").dataset.th=t.replace("!","")}catch(e){}</script>
 </body>
 </html>

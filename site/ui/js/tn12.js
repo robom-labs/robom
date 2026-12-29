@@ -704,10 +704,27 @@ window.TN12 = (() => {
   const mn12 = (D) => D.R.find((z) => z.src === "p9" && !z.ev) || D.R.find((z) => !z.ev) || D.R[0];
   const DB = () => {
     const pr = on(), k = DK, D = day(pr, k), nv = pr.p.nv, x = mn12(D), g = !x ? "x" : x.lg ? "l" : x.g, v = x ? nv ? x.m : kvr(x) : 0, ev = D.R.filter((z) => z !== x), x9 = x && x.done, T = nv ? [["w", "달리기와 걷기", ""], ["x", "휴식", ""]] : [..."eltfhr"].map((q) => [q, GN[q], GS[q]]).concat([["x", "휴식", ""], ["c", "대회 추가", ""]]);
-    return `<div class="dv12 ${x ? "" : "no"}"><button class="ib" aria-label="줄이기" ${x ? a("dn12", -1) : "disabled"}>${ic("minus", 24)}</button><span><b>${x ? v : 0}</b><small>${nv ? "분" : "km"}</small></span><button class="ib" aria-label="늘리기" ${x ? a("dn12", 1) : "disabled"}>${ic("plus", 24)}</button></div>
+    return `${wide() ? "" : wd7(pr, k)}<div class="dv12 ${x ? "" : "no"}"><button class="ib" aria-label="줄이기" ${x ? a("dn12", -1) : "disabled"}>${ic("minus", 24)}</button><span><b>${x ? v : 0}</b><small>${nv ? "분" : "km"}</small></span><button class="ib" aria-label="늘리기" ${x ? a("dn12", 1) : "disabled"}>${ic("plus", 24)}</button></div>
 <div class="dt12 ${nv ? "n2" : ""}">${T.map(([q, n, s]) => `<button class="${g === q ? "on" : ""}" data-g="${q}" aria-pressed="${g === q}" ${q === "c" ? a("dc12") : a("dk12", q)}><b>${n}</b>${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>
 <ul class="dx12">${ev.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${nv ? mnr(z) + "분" : kvr(z) + "km"}</span></li>` : `<li><b>${T9.nm9(z)}</b>${z.ev ? `<button class="ib" aria-label="줄이기" ${a("de12", -1)}>${ic("minus", 20)}</button>` : `<button class="ib" aria-label="줄이기" ${a("do12", z.u, -1)}>${ic("minus", 20)}</button>`}<span>${nv ? z.m + "분" : kvr(z) + "km"}</span>${z.ev ? `<button class="ib" aria-label="늘리기" ${a("de12", 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="러닝 빼기" ${a("de12", 0)}>${ic("x", 20)}</button>` : `<button class="ib" aria-label="늘리기" ${a("do12", z.u, 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button>`}</li>`).join("")}${D.S.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${z.m}분</span></li>` : `<li><b><button ${a("dv12", z.u)}>${T9.nm9(z)}</button></b><button class="ib" aria-label="헬스 줄이기" ${a("dz12", z.u, -5)}>${ic("minus", 20)}</button><span>${z.m}분</span><button class="ib" aria-label="헬스 늘리기" ${a("dz12", z.u, 5)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button></li>`).join("")}</ul>
-<div class="ea12"><button ${x ? a("dv12", x.u) : "disabled"}>훈련 보기</button>${nv || !wide() ? "" : `<button ${x && !ev.length ? a("de12", 5) : "disabled"}>러닝 추가</button>`}<button ${D.S.length ? "disabled" : a("ds12")}>헬스 추가</button></div>${wide() ? `<button class="btn" ${a("close")}>닫기</button>` : ""}`;
+<div class="ea12"><button ${x ? a("dv12", x.u) : "disabled"}>훈련 보기</button>${nv || !wide() ? "" : `<button ${x && !ev.length ? a("de12", 5) : "disabled"}>러닝 추가</button>`}<button ${D.S.length ? "disabled" : a("ds12")}>헬스 추가</button></div>${`<button class="btn" ${a("close")}>${wide() ? "닫기" : ok7(k)}</button>`}`;
+  };
+  // 그 날에 든 것. 창을 연 때와 견주어 무엇이 바뀌었는지 안다
+  const sg7 = (k) => ((D) => JSON.stringify([D.R.map((x) => [x.lg ? "l" : x.g, x.m, kvr(x)]), D.S.map((x) => [x.id, x.m])]))(day(on(), k)), ok7 = (k) => {
+    const b = DY && DY.w && DY.w[k], n = sg7(k);
+    return b == null || b === n ? "완료" : JSON.parse(b).flat().length ? "이대로 변경" : "이대로 추가";
+  };
+  const wd7 = (pr, k) => `<div class="wd12" role="group" aria-label="요일">${T9.ks7(pr, T9.W9.i).map((q) => {
+    const D = day(pr, q), v = D.R.reduce((s, x) => s + (pr.p.nv ? mnr(x) : kvr(x)), 0), no = q !== k && (q < TODAY || D.rc || D.L.length && D.L.every((x) => x.done) || off(pr, q) || D.L[0] && D.L[0].jm != null);
+    return `<button class="${q === k ? "on" : ""}" aria-pressed="${q === k}" ${no ? "disabled" : a("wd12", q)}><small>${WD[T9.dw(q)]}</small><b>${+q.slice(8)}</b><span>${D.rc ? "대회" : v ? v + (pr.p.nv ? "분" : "km") : D.S.length ? "헬스" : "휴식"}</span></button>`;
+  }).join("")}</div>`;
+  A.wd12 = (k) => {
+    if (k === DK) return;
+    DK = k;
+    if (DY) DY.k = k;
+    const h = $1("#layer .sh .h2");
+    if (h) h.textContent = `${+k.slice(8)}일 ${WD[T9.dw(k)]}요일`;
+    put1("#dy12", DB());
   };
   A.de12 = (n) => {
     n = +n;
@@ -928,6 +945,7 @@ window.TN12 = (() => {
     VB = 0;
     if (DY && DY.k === k && $1("#layer .sh")) return;
     DY = { k, i: T9.W9.i, s: T9.snap(), j: j7() };
+    if (k !== "w" && !wide()) DY.w = Object.fromEntries(T9.ks7(on(), T9.W9.i).map((q) => [q, sg7(q)]));
   };
   const dy7f = () => {
     const d = DY;
@@ -935,8 +953,11 @@ window.TN12 = (() => {
     if (!d || d.j === j7()) return;
     const k = d.k;
     if (k === "w") return save9(`${wn(on(), d.i, T9.ks7(on(), d.i))}${d.i === T9.wkN(on()) ? "를" : " 훈련을"} 변경했어요`, d.s);
-    const D = day(on(), k);
-    save9(D.R.length || D.rc ? `${+k.slice(8)}일 훈련을 변경했어요` : `${WD[T9.dw(k)]}요일을 휴식일로 바꿨어요`, d.s);
+    const C = d.w ? Object.keys(d.w).filter((q) => d.w[q] !== sg7(q)) : [];
+    if (C.length > 1) return save9(`${C.length > 3 ? "한 주" : C.map((q) => +q.slice(8) + "일").join(", ")} 훈련을 변경했어요`, d.s);
+    const q = C[0] || k, D = day(on(), q);
+    if (C[0] && D.R.length && !JSON.parse(d.w[q]).flat().length) return save9(`${+q.slice(8)}일 훈련을 추가했어요`, d.s);
+    save9(D.R.length || D.rc ? `${+q.slice(8)}일 훈련을 변경했어요` : `${WD[T9.dw(q)]}요일을 휴식일로 바꿨어요`, d.s);
   };
   {
     const o2 = A.close;
@@ -1034,7 +1055,7 @@ window.TN12 = (() => {
     if (f === "rct12") {
       if (!RC) return 0;
       const L = G.RGL[RC.d];
-      return RC.m ? n < 0 && RC.g && RC.g <= L[0] : e(RC.t, L[0], L[1]);
+      return RC.m ? n < 0 || !RC.g ? (RC.g || RC.t) <= L[0] : stp(RC.g, 1) >= RC.t : e(RC.t, L[0], L[1]);
     }
     if (f === "n6") {
       const q = document.getElementById(z);
@@ -1092,6 +1113,25 @@ window.TN12 = (() => {
     const t = P9.tm(P9.DM[n], P9.v0(P9.DM[d], v)), L = G.RGL[n], s = SP[n];
     return Math.max(L[0], Math.min(L[1], Math.round(t / s) * s));
   };
+  const stp = (v, n) => ((s) => n > 0 ? Math.floor(v / s) * s + s : Math.ceil(v / s) * s - s)(SP[RC.d]);
+  // 자주 쓰는 시간. 지금 기록은 다섯, 목표는 지금보다 빠른 것 가운데 가까운 넷과 「없음」
+  const QN = { 5: [20, 25, 30, 35, 40], 10: [40, 50, 60, 70, 80], 21: [90, 105, 120, 135, 150], 42: [180, 210, 240, 270, 300] }, QG = { 5: [14, 15, 16, 17, 18, 19, 20, 22, 23, 25, 27, 28, 30, 33, 35, 40, 45], 10: [30, 33, 35, 37, 38, 40, 42, 45, 48, 50, 53, 55, 57, 60, 65, 70, 75, 80, 90], 21: [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 130, 140, 150, 165, 180, 195], 42: [130, 140, 150, 160, 170, 180, 195, 210, 225, 240, 255, 270, 285, 300, 330, 360, 390] };
+  const qk = () => {
+    const nv = RC.nv, L = nv ? [1, 3, 5, 10, 30] : RC.m ? QG[RC.d].filter((m) => m * 60 < RC.t).slice(-4) : QN[RC.d], v = nv ? RC.run || 1.5 : (RC.m ? RC.g : RC.t) / 60;
+    const h = (m) => !nv && RC.d > 10 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}` : m + "분", l = (m) => nv ? `달리기 ${m}분` : m < 60 ? m + "분" : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`;
+    return `<div class="qk12">${L.map((m) => `<button class="${v === m ? "on" : ""}" aria-pressed="${v === m}" aria-label="${l(m)}" ${a("rcq12", nv ? m : m * 60)}>${h(m)}</button>`).join("")}${RC.m && !nv ? `<button class="${RC.g ? "" : "on"}" aria-pressed="${!RC.g}" aria-label="목표 없음" ${a("rcg12")}>없음</button>` : ""}</div>`;
+  };
+  A.rcq12 = (v) => {
+    v = +v;
+    RC.bk = 0;
+    if (RC.nv) RC.run = v;
+    else if (RC.m) RC.g = v;
+    else {
+      RC.t = v;
+      if (RC.g && RC.g >= RC.t) RC.g = 0;
+    }
+    rs();
+  };
   const paces = () => {
     const nb = RC.nv && !wide(), v = nb ? P9.v0(P9.DM[10], 3600) : P9.v0(P9.DM[RC.d], RC.t), g = !nb && RC.g ? P9.v0(P9.DM[RC.d], RC.g) : v;
     return [["e", "이지런", v], ["l", "롱런", v], ["t", "템포런", g], ["f", "인터벌", g], ["r", "레이스페이스", g]].map(([k, n, z]) => {
@@ -1101,9 +1141,9 @@ window.TN12 = (() => {
   };
   const rb = () => {
     const nv = RC.nv, m = RC.m && !nv, v = m ? RC.g || RC.t : RC.t;
-    return `${RC.f ? "" : `<div class="sg12"><button class="${m ? "" : "on"}" aria-pressed="${!m}" ${a("rcm12", 0)}>지금</button><button class="${m ? "on" : ""}" aria-pressed="${m}" ${nv ? "disabled" : ""} ${a("rcm12", 1)}>목표</button></div>`}<div class="lv12"><button class="${nv ? "on" : ""}" aria-pressed="${!!nv}" ${m ? "disabled" : ""} ${a("rcd12", "nv")}>입문</button>${[5, 10, 21, 42].map((d) => `<button class="${!nv && RC.d === d ? "on" : ""}" aria-pressed="${!nv && RC.d === d}" ${a("rcd12", d)}>${DN[d]}</button>`).join("")}</div>
-<div class="rv12"><button class="ib" aria-label="빠르게" ${nv ? a("rcs12", -1) : a("rct12", -1)}>${ic("minus", 24)}</button><span>${nv ? `<em>입문</em>${((s) => s[0] === "쉬" ? `<b class="nv2 st">${s}</b>` : `<b class="nv2">${s.replace(", ", "").replace(/([가-힣]+) (\d+)분/g, "<i>$1</i>$2<i>분</i>")}</b>`)(K.stg(RC.run))}<small>하루 ${RC.mn || 20}분</small>` : `<em>${{ 5: "5K", 10: "10K", 21: "하프", 42: "풀코스" }[RC.d] || RC.d} ${m ? "목표" : "완주"} 기록</em><b>${m && !RC.g ? "없음" : clk(v)}</b><small>${m && !RC.g ? "&nbsp;" : pc(v / km(RC.d)) + "/km"}</small>`}</span><button class="ib" aria-label="느리게" ${nv ? a("rcs12", 1) : a("rct12", 1)}>${ic("plus", 24)}</button></div>
-<ul class="pc8l rl12 ${nv ? "off" : ""}">${paces()}</ul>${RC.f ? "" : `<button class="ng12" ${m && RC.g ? a("rcg12") : "disabled"}>목표 없음</button>`}`;
+    return `${RC.f ? "" : `<div class="sg12"><button class="${m ? "" : "on"}" aria-pressed="${!m}" ${a("rcm12", 0)}>지금</button><button class="${m ? "on" : ""}" aria-pressed="${m}" ${nv && wide() ? "disabled" : ""} ${a("rcm12", 1)}>목표</button></div>`}<div class="lv12"><button class="${nv ? "on" : ""}" aria-pressed="${!!nv}" ${m && wide() ? "disabled" : ""} ${a("rcd12", "nv")}>입문</button>${[5, 10, 21, 42].map((d) => `<button class="${!nv && RC.d === d ? "on" : ""}" aria-pressed="${!nv && RC.d === d}" ${a("rcd12", d)}>${DN[d]}</button>`).join("")}</div>
+<div class="rv12"><button class="ib" aria-label="빠르게" ${nv ? a("rcs12", -1) : a("rct12", -1)}>${ic("minus", 24)}</button><span>${nv ? `<em>입문</em>${((s) => s[0] === "쉬" ? `<b class="nv2 st">${s}</b>` : `<b class="nv2">${s.replace(", ", "").replace(/([가-힣]+) (\d+)분/g, "<i>$1</i>$2<i>분</i>")}</b>`)(K.stg(RC.run))}<small>하루 ${RC.mn || 20}분</small>` : `<em>${{ 5: "5K", 10: "10K", 21: "하프", 42: "풀코스" }[RC.d] || RC.d} ${m ? "목표" : "완주"} 기록</em><b>${m && !RC.g ? "없음" : clk(v)}</b><small>${m && !RC.g ? "&nbsp;" : pc(v / km(RC.d)) + "/km"}</small>`}</span><button class="ib" aria-label="느리게" ${nv ? a("rcs12", 1) : a("rct12", 1)}>${ic("plus", 24)}</button></div>${wide() ? "" : qk()}
+<ul class="pc8l rl12 ${nv ? "off" : ""}">${paces()}</ul>${RC.f || !wide() ? "" : `<button class="ng12" ${m && RC.g ? a("rcg12") : "disabled"}>목표 없음</button>`}`;
   };
   const rs = () => put1("#rc12", rb());
   A.rc12 = () => {
@@ -1123,17 +1163,37 @@ window.TN12 = (() => {
     const o7 = A.g7e;
     A.g7e = (...q) => wide() ? o7(...q) : A.rc12();
   }
+  // 입문에서 목표를 누르면 5K 목표로 바로. 목표를 안 고르고 돌아오면 입문 그대로
+  const bk0 = () => {
+    if (!RC.bk) return;
+    [RC.d, RC.t] = RC.bk;
+    RC.bk = 0;
+    RC.nv = 1;
+    RC.m = 0;
+  };
   A.rcm12 = (v) => {
+    if (+v && RC.nv) {
+      RC.bk = [RC.d, RC.t];
+      RC.nv = 0;
+      if (!(on() || {}).b12) {
+        RC.t = eq(RC.d, RC.t, 5);
+        RC.d = 5;
+      }
+    } else if (!+v) bk0();
     RC.m = +v;
     rs();
   };
   A.rcg12 = () => {
+    RC.bk = 0;
     RC.g = 0;
     rs();
   };
   A.rcd12 = (d) => {
-    if (d === "nv") RC.nv = 1;
-    else {
+    RC.bk = 0;
+    if (d === "nv") {
+      RC.nv = 1;
+      RC.m = 0;
+    } else {
       d = +d;
       if (RC.d !== d) {
         RC.t = eq(RC.d, RC.t, d);
@@ -1150,12 +1210,15 @@ window.TN12 = (() => {
     rs();
   };
   A.rct12 = (n) => {
-    const L = G.RGL[RC.d], s = SP[RC.d], st = (v) => +n > 0 ? Math.floor(v / s) * s + s : Math.ceil(v / s) * s - s;
+    const L = G.RGL[RC.d];
     if (RC.m) {
-      const v = Math.max(L[0], RC.g ? st(RC.g) : RC.t - s);
-      RC.g = v >= RC.t ? 0 : v;
+      // 목표는 지금 기록보다 빠른 데까지만. 닿으면 멈추고, 지우는 것은 「없음」만 한다
+      const v = Math.max(L[0], RC.g ? stp(RC.g, +n) : stp(RC.t, -1));
+      if (v >= RC.t) return;
+      RC.bk = 0;
+      RC.g = v;
     } else {
-      RC.t = Math.max(L[0], Math.min(L[1], st(RC.t)));
+      RC.t = Math.max(L[0], Math.min(L[1], stp(RC.t, +n)));
       if (RC.g && RC.g >= RC.t) RC.g = 0;
     }
     rs();
@@ -1166,6 +1229,7 @@ window.TN12 = (() => {
     A.rc12o();
   };
   A.rc12o = () => {
+    if (!RC.g) bk0();
     const pr = on(), p = pr.p, s = T9.snap(), f = RC.f, c = T9.wkN(pr);
     if (!f) {
       for (const k in Plan.d) for (const x of Plan.d[k] || []) if (x.k === "run" && x.done && !x.sk && x.pb8 == null) {
@@ -1463,6 +1527,37 @@ window.TN12 = (() => {
     });
     T9.W9.i = i0;
   };
+  // 휴대폰: −와 +를 꾹 누르면 이어서 움직인다. 손을 떼면 바로 멈추고, 떼면서 한 번 더 눌리지 않는다
+  {
+    let t = 0, n = 0, end = 0;
+    const stop = () => {
+      clearTimeout(t);
+      t = 0;
+      if (n) end = Date.now();
+      n = 0;
+    };
+    document.addEventListener("pointerdown", (e) => {
+      stop();
+      const b = !wide() && e.isPrimary !== false && e.target.closest && e.target.closest(".rv12 .ib,#dy12 .dv12 .ib");
+      if (!b || b.disabled || !b.dataset.a) return;
+      const [f, v] = b.dataset.a.split("|"), go = () => {
+        if (!$1(".rv12,#dy12") || LM13(f, +v)) return stop();
+        for (let q = n > 18 && f === "rct12" ? 3 : 1; q--; ) A[f](+v);
+        n++;
+        t = setTimeout(go, Math.max(70, 170 - n * 12));
+      };
+      t = setTimeout(go, 430);
+    });
+    ["pointerup", "pointercancel"].forEach((k) => addEventListener(k, stop, true));
+    addEventListener("blur", stop);
+    document.addEventListener("click", (e) => {
+      if (end && Date.now() - end < 350) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      end = 0;
+    }, true);
+  }
   return { ez, PAGE, inh, rp: rp12, md: md12, day, op, one, setH, setR, get RC() {
     return RC;
   } };
