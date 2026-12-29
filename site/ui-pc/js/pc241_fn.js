@@ -335,6 +335,10 @@ const rec={
  years:()=>[...new Set(ML5.calc().L.map(x=>+x.k.slice(0,4)))].sort((a,b)=>b-a),
  // 한 달: 합과 러닝들(새것부터). 헬스는 gym에 횟수로
  month(m){const L=runs_().filter(z=>z.x.k.slice(0,7)===m),R=L.filter(z=>!z.x.h),H=L.filter(z=>z.x.h);return{month:m,km:r1(sum(R,z=>z.x.km)),n:R.length,sec:sum(R,z=>z.x.s||0),gym:H.length,runs:R.map(z=>z.id).reverse()}},
+ // 기간: 이번 주(w), 달(m), 해(y), 전체(a). from과 to를 넣어 센다(말씀 392)
+ span(a,b){const L=runs_().filter(z=>!z.x.h&&z.x.k>=a&&z.x.k<=b),km=r1(sum(L,z=>z.x.km)),sec=sum(L,z=>z.x.s||0),kp=sum(L.filter(z=>z.x.s),z=>z.x.km);return{km,n:L.length,sec,pace:kp?api.pf(sec/kp):'',runs:L.map(z=>z.id).reverse()}},
+ // 진짜로 뛴 것 가운데 가장 빠른 것과 가장 긴 것. 그 거리를 뛴 적이 없으면 줄이 없다
+ best(){const L=runs_().filter(z=>!z.x.h&&z.x.s&&z.x.km),O=[['가장 빠른 5km',5],['가장 빠른 10km',10],['가장 빠른 하프',21.1],['가장 빠른 풀코스',42.2]].map(([n,d])=>{const z=L.filter(z=>z.x.km>=d-.1&&z.x.km<=d*1.05).sort((a,b)=>a.x.s/a.x.km-b.x.s/b.x.km)[0];return z&&{n,id:z.id,v:api.t(z.x.s),day:z.x.k}}).filter(Boolean),l=runs_().filter(z=>!z.x.h).sort((a,b)=>b.x.km-a.x.km)[0];if(l)O.push({n:'가장 긴 러닝',id:l.id,v:l.x.km+'<small>km</small>',day:l.x.k});return O},
  run(id){const z=ML5.calc().L[id];if(!z||z.h)return null;const p=(Plan.d[z.k]||[]).find(x=>x.k==='run'&&x.done),g=p?(p.lg?'l':p.g||'e'):'',i=z.i??null,f=i!=null&&window.FN7?FN7.from(i):null;let pk=null;if(p)try{pk=Math.round(PG5.kv({...p,done:0,did:0,dk:0}))||null}catch(e){}
   return{id,day:z.k,kind:g,name:p?(p.race?p.n:GN[g]||p.n):'러닝',km:z.km,sec:z.s,time:api.t(z.s),pace:z.km>0?api.pf(z.s/z.km):'',place:z.p||'',effort:p&&p.fe?['쉬움','보통','힘듦'][p.fe-1]:'',planKm:pk,planMin:p?p.m:null,route:f&&f.q&&f.q.length>2?f.q:null,splits:f&&f.sp?f.sp.map(s=>({n:s[0],pace:s[1]})):[],phone:i}},
  next:(id,n)=>{const L=runs_().filter(z=>!z.x.h).map(z=>z.id),i=L.indexOf(id);return L[i+n]??null},

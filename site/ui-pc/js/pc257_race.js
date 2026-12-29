@@ -25,8 +25,9 @@ const hero=x=>x?`<div class="rc_h"><div><span class="rc_wy">${x.status==='open'?
 const none=()=>!S().mo?'':X.empty(`${+S().mo.slice(5)}월 대회 없음`,S().big==null?'':'<button class="x_ob" data-do="r_x">초기화</button>');
 const VW={
  list:s=>{const L=R().list({...q(s),month:s.mo});return L.length?`<div class="x_ls rc_l" data-list>${L.map(row).join('')}</div>`:none()},
- // 날 칸 전체가 눌린다: 하나면 그 대회, 둘부터 그날의 창. 주의 높이는 늘 같다
- cal:s=>{const W=R().calendar(s.mo,q(s)),nd=R().list({...q(s),month:s.mo}).filter(i=>info(i).nd),one=(i,n)=>{const x=info(i);return`<span class="${n>1?'x_1':'rc_l2'} ${x.status==='open'?'':'of'}">${x.status==='open'?'<i class="rc_ti">접수 중</i>':''}${n>1?esc(x.name):br(x.name)}</span>`},day=(d,j)=>{const n=d.races.length,hd=`<span class="rc_hd"><span class="${d.today?'x_now':'rc_n'}">${d.today?'오늘':d.d}</span>${n>1?`<em class="${n>2?'':'n2'}"><i class="a">${n-2}개 더</i><i class="b">${n}개</i></em>`:n?'<em class="n2"><i class="b">1개</i></em>':''}</span>`,c=j>0&&j<6?'rc_wk':'';return!d.in?'<div></div>':n?`<button class="has ${c}" data-do="${n>1?'r_d|'+d.day:'r_o|'+d.races[0]}" title="${esc(d.races.map(i=>info(i).name).join(', '))}" aria-label="${d.d}일, ${esc(d.races.map(i=>info(i).name).join(', '))}">${hd}${d.races.slice(0,2).map(i=>one(i,n)).join('')}</button>`:`<div class="${c}">${hd}</div>`};return`<div class="rc_c"><div class="rc_w">${['일','월','화','수','목','금','토'].map(d=>`<span>${d}</span>`).join('')}</div>${W.map(w=>`<div class="rc_r">${w.map(day).join('')}</div>`).join('')}</div>${nd.length?`<div class="x_ls rc_l" data-list>${nd.map(row).join('')}</div>`:''}`},
+ // 달력(말씀 392): 하루에 셋까지. 접수 중이 먼저 오고 왼쪽에 굵은 줄. 하나면 그 대회, 둘부터 그날의 창
+ cal:s=>{const D={},[y,m]=s.mo.split('-').map(Number),nd=R().list({...q(s),month:s.mo}).filter(i=>info(i).nd);R().calendar(s.mo,q(s)).flat().forEach(d=>{if(d.in)D[d.day]=[...d.races].sort((a,b)=>(info(b).status==='open')-(info(a).status==='open'))});const N=R().months(q(s)).map(x=>x.month),k=N.indexOf(s.mo);
+  return`<div class="c7_h">${pc_.cal.head(y,m,'r_cm',{a:k>0?1:0,b:k<N.length-1?1:0})}</div>${pc_.cal.grid({y,m,c:'rc',cell:d=>{const L=D[d]||[],n=L.length,z=n>4?3:4;return n?{do:n>1?'r_d|'+d:'r_o|'+L[0],label:L.map(i=>info(i).name).join(', '),attr:`title="${esc(L.map(i=>info(i).name).join(', '))}"`,cls:'has',body:`<span class="c7_l">${L.slice(0,z).map(i=>{const x=info(i);return`<b class="${x.status==='open'?'op':''}">${br(x.name)}</b>`}).join('')}${n>z?`<i>${n-z}개 더</i>`:''}</span>`}:{}}})}${nd.length?`<h3 class="x_d c7_nd">날짜 미정 <b class="x_n">${nd.length}<small>개</small></b></h3><div class="x_ls rc_l" data-list>${nd.map(row).join('')}</div>`:''}`},
  map:()=>`<div class="x_mp rc_m"><div class="rc_mc" data-nomap hidden></div>${X.zoom()}<span class="x_os">© OpenStreetMap</span></div>`
 };
 let M=null;
@@ -79,7 +80,7 @@ const map1=(e,s)=>{const el=e.querySelector('.r1_m');if(!el||!rdy())return;const
 /* ── 누르기 */
 const kw=(i,at)=>{const x=info(i);pc_.win({id:'pk',w:380,at,title:'종목',body:()=>`<div class="x_ch" style="--c:2">${x.kinds.map(k=>`<button data-do="r_a2|${i}|${esc(k.raw)}" ${x.mine?`aria-pressed="${k.raw===x.myKind}"`:''}>${esc(k.n)}</button>`).join('')}</div>`})};
 Object.assign(O,{
- r_m:m=>{S().mo=m;pc_.draw('race.row','race.stat','race.view')},r_sf:k=>{const s=S();s.sf=typeof k==='string'&&k!==s.sf?k:'';pc_.draw('race.tool','race.stat','race.view')},r_v:v=>{S().vw=v;pc_.draw('race.tool',...(low()?['race.big']:[]),'race.view')},
+ r_cm:n=>{const N=R().months(q()).map(x=>x.month),m=N[N.indexOf(S().mo)+ +n];m&&O.r_m(m)},r_m:m=>{S().mo=m;pc_.draw('race.row','race.stat','race.view')},r_sf:k=>{const s=S();s.sf=typeof k==='string'&&k!==s.sf?k:'';pc_.draw('race.tool','race.stat','race.view')},r_v:v=>{S().vw=v;pc_.draw('race.tool',...(low()?['race.big']:[]),'race.view')},
  r_o:i=>{const s=pc_.st.race1=pc_.st.race1||{};s.id=+i;s.w=0;pc_.show('race1')},r_bk:()=>{S().mo=info(C().id).day.slice(0,7);pc_.show('race')},
  r_go:i=>{const x=info(i);if(x.url)open(x.url,'_blank','noopener');else pc_.say('참가 신청 페이지로 이동해요')},
  r_al:i=>pc_.act(()=>info(i).alarm?'알림을 켰어요':'알림을 껐어요',()=>R().alarm(i),['race.big','race1.info']),

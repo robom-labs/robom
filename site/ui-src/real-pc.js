@@ -322,7 +322,7 @@
   };
   // 사람 창: 친구와 1:1 톡은 서버에 켜진 뒤에. 지금은 이름, 신고, 차단.
   on.person = (i) => {
-    if (i === "me") return pc_.show("set");
+    if (i === "me") return pc_.show("prof");
     const k = +i;
     if (!PP[k]?.[2]) return;
     W({ id: "person", w: 400, title: M().nm(k), body: () => `<div class="tk_w1"><button class="x_wr" data-do="rp|person|${k}"><b>신고</b></button><button class="x_wr" data-do="mt_bl|${k}"><b>차단</b></button></div>` });
