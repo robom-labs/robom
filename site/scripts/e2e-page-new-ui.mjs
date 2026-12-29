@@ -130,6 +130,17 @@ else for (const [width, height] of [[1440, 900], [820, 1180]]) await visit(width
     assert.doesNotMatch((await pc()).replaceAll("스피드", ""), /피드|준비 중|undefined|NaN/, `${width} ${hash}`);
     assert.ok(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), `${width} ${hash}: 옆으로 안 넘침`);
   }
+  // 달력은 진짜 달력처럼: 일부터 토까지 요일 줄, 고른 일곱 칸. 설정과 프로필은 서로 다른 화면(392)
+  await page.evaluate("pc_.show('train')");
+  await page.waitForTimeout(400);
+  const cal = await page.evaluate(`[...document.querySelectorAll("#pc .c7_w.hd > span")].slice(0, 7).map((e) => [e.textContent, Math.round(e.getBoundingClientRect().width)])`);
+  assert.equal(cal.map((c) => c[0]).join(""), "일월화수목금토", `${width} 요일 줄`);
+  assert.ok(Math.max(...cal.map((c) => c[1])) - Math.min(...cal.map((c) => c[1])) <= 1, `${width} 고른 칸`);
+  await page.locator("#pc .x_st").click();
+  assert.equal(await at(), "set", `${width} 톱니바퀴는 설정`);
+  await page.evaluate("pc_.show('prof')");
+  await page.waitForTimeout(500);
+  assert.ok(await page.locator("#pc .pf_h").isVisible() && !(await page.locator("#pc .sv").count()), `${width} 프로필은 설정과 다름`);
   await page.locator('#pc [data-do="go|train"]').first().click();
   await page.locator('#pc [data-do="go|gym"]').first().click();
   await page.goBack();

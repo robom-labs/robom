@@ -1,7 +1,7 @@
 /* 여러 날 고르기, 통째로 옮기기, 복사와 붙여넣기(372~374)
    훈련 글자를 끌면 옮기기, 칸의 빈 곳을 끌면 여러 날 고르기. 고르는 중에는 누를 때마다 더하고 뺀다. 고른 것 하나를 끌면 모두 같이 간다 */
 (()=>{
-const P=pc_,D=document,TR=P.F.train,A=P.api,S=()=>P.st.train,CELL='#pc :is(.tn_wk .tn_d,.tn_c)[data-drop^="day|"]',ROW='#pc .tn_x li[data-day]';
+const P=pc_,D=document,TR=P.F.train,A=P.api,S=()=>P.st.train,CELL='#pc :is(.tn_wk .tn_d,.c7_c)[data-drop^="day|"]',ROW='#pc .tn_x li[data-day]';
 let CL=null,SRC=[],AN='',NEW=0,AT='',MODE=0,BAR=null,skip=0;const SEL=new Set;
 const here=()=>{const w=P.win_.at(-1);return P.cur()==='train'&&S()&&!w},dk=e=>e.dataset.day||e.dataset.drop.split('|')[1],root=()=>D.querySelector('#pc');
 const multi=()=>MODE&&SEL.size>0||SEL.size>1,live=()=>{if(SEL.size&&AT!==S().k)drop()},drop=()=>{SEL.clear();AN='';MODE=0};

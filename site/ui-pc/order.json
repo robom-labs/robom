@@ -12,6 +12,7 @@
     "pc257_frame",
     "pc257_home",
     "pc257_wear",
+    "pc392_cal",
     "pc257_train",
     "pc373_copy",
     "pc257_gym",
@@ -47,6 +48,7 @@
     "pc257_rec",
     "pc257_set",
     "pc386",
+    "pc392",
     "pc257_send"
   ]
 }
