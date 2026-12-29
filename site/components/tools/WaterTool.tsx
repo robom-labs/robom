@@ -23,7 +23,7 @@ export function WaterTool() {
         <NumberField label="기온" unit="℃" signed value={values.c} onChange={(c) => set({ c })} />
       </>}
       result={made.ok ? <>
-        <Big label={`${values.min}분 · ${values.c}℃`} value={NAME[made.level]} sub={<span className="te-row">{made.perHourL && <span className="te-tag">시간당 {made.perHourL[0]}~{made.perHourL[1]}L</span>}{made.hot && <span className="te-tag" data-tone="bad">더운 날</span>}</span>} />
+        <Big label={`${values.min}분, ${values.c}℃`} value={NAME[made.level]} sub={<span className="te-row">{made.perHourL && <span className="te-tag">시간당 {made.perHourL[0]}~{made.perHourL[1]}L</span>}{made.hot && <span className="te-tag" data-tone="bad">더운 날</span>}</span>} />
         <svg className="te-pic" viewBox="0 0 180 80" role="img" aria-label={`물병 ${fill}칸`} width="180" height="80">
           {[0, 1, 2].map((i) => <g key={i} transform={`translate(${12 + i * 58} 4)`}><rect x="10" y="0" width="16" height="8" rx="2" fill="var(--c-line)" /><rect x="2" y="8" width="32" height="64" rx="8" fill={i < fill ? "var(--c-accent-strong)" : "var(--c-line)"} /></g>)}
         </svg>

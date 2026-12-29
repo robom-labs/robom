@@ -46,12 +46,12 @@ export default async function TermPage({ params }: { params: Promise<{ id: strin
           <Chip tone={term.level === "beginner" ? "ok" : "neutral"}>{levelLabel(term)}</Chip>
         </p>
         <p className="dict-term-short">{term.short}</p>
-        {term.aliases.length > 0 && <p className="dict-term-alias">같은 말 · {term.aliases.join(" · ")}</p>}
+        {term.aliases.length > 0 && <p className="dict-term-alias">같은 말, {term.aliases.join(", ")}</p>}
         {term.care && <CareNote care={term.care} />}
         <section className="dict-term-long" aria-labelledby="dict-long-t">
           <h2 className="dict-h2" id="dict-long-t">자세히</h2>
           <p><AutoTerms text={term.long} scope={scope} max={4} /></p>
-          {term.source && <p className="dict-term-source">숫자 근거 · {term.source}</p>}
+          {term.source && <p className="dict-term-source">숫자 근거, {term.source}</p>}
         </section>
         {related.length > 0 && (
           <section className="dict-term-related" aria-labelledby="dict-related-t">

@@ -19,7 +19,7 @@
 .fp-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .fp-chiprow { display: flex; gap: 8px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .fp-chiprow::-webkit-scrollbar { display: none; }
-.fp-kmh[aria-pressed="true"] { background: var(--navy); color: var(--c-on-accent); box-shadow: none; }
+.fp-kmh[aria-pressed="true"] { background: var(--c-inverse); color: var(--c-on-inverse); box-shadow: none; }
 
 /* ── 오늘 넣은 운동(새로 고쳐도 남음) ── */
 .fp-todayline { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -113,7 +113,7 @@
 .fp-steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .fp-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; border-radius: 12px; }
 .fp-steps li[data-main] { background: var(--c-accent-tint); }
-.fp-no { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: var(--c-on-accent); font-size: var(--fs-tag); font-weight: 900; }
+.fp-no { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c-inverse); color: var(--c-on-inverse); font-size: var(--fs-tag); font-weight: 900; }
 .fp-st { display: flex; flex-direction: column; min-width: 0; }
 .fp-st b { font-size: var(--fs-sub); color: var(--navy); }
 .fp-st em { font-style: normal; color: var(--coral-ink); }

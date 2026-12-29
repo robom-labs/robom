@@ -34,7 +34,7 @@ test("내 플랜과 맞춤 플랜 만들기는 손님 · 회원 같은 화면(�
     assert.doesNotMatch(visible, /class="sh-preview"/, `${path}: 미리 보기 띠 없음`);
     assert.doesNotMatch(visible, /예시 러너/, `${path}: 예시 러너 문구 없음`);
     assert.match(html, /<meta name="robots" content="noindex, follow"/, `${path}: noindex`);
-    assert.match(visible, /<a href="\/plan\/" class="sh-it" aria-current="page"/, `${path}: 왼쪽 메뉴 플랜 켜짐`);
+    assert.match(visible, /<a href="\/train\/" aria-current="page">훈련</, `${path}: 위 메뉴 훈련 켜짐`);
     assert.equal(count(visible, "<h1"), 1, `${path}: h1 하나`);
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
     assert.ok(title && !titles.has(title), `${path}: 고유 title`);
@@ -44,16 +44,14 @@ test("내 플랜과 맞춤 플랜 만들기는 손님 · 회원 같은 화면(�
   assert.deepEqual([...titles], ["내 플랜 | 로봄", "맞춤 플랜 만들기 | 로봄"]);
 });
 
-test("/plan 첫 HTML: 제목 하나 · 왼쪽 메뉴의 탭 넷(내 플랜이 지금 쪽) · 여는 중 자리 하나. 예시 숫자와 옛 판은 없다", async () => {
+test("/plan 첫 HTML: 제목 하나 · 위 메뉴는 훈련이 지금 쪽 · 여는 중 자리 하나. 예시 숫자와 옛 판은 없다", async () => {
   const html = await (await render("/plan/")).text();
   const visible = visibleHtml(html);
   assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/plan\/"/);
   // 본문: 달력은 이 기기 값과 화면 폭을 읽은 뒤 그린다(e2e-page-plan · e2e-page-train-week 이 본다). 그 전에는 제목과 자리뿐 — 지어낸 값이 낄 틈이 없게 통째로 맞춘다.
   const main = visible.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.equal(main, '<h1 class="sr-only" id="page-title">내 플랜</h1><div class="tw-wait" role="status" aria-label="훈련 여는 중"></div>');
-  // 탭 넷은 자바스크립트 전에도 왼쪽 메뉴에 진짜 링크로 있다.
-  const subs = visible.match(/<div class="sh-subs" role="group" aria-label="훈련 안">([\s\S]*?)<\/div>/)?.[1] ?? "";
-  assert.deepEqual([...subs.matchAll(/<a href="([^"]+)"( aria-current="page")?>([^<]+)<\/a>/g)].map((match) => `${match[3]} ${match[1]}${match[2] ? " 지금" : ""}`), ["내 플랜 /plan/ 지금", "러닝 /train/", "근력 /train/#strength", "프로그램 /train/#program"]);
+  assert.match(visible, /<nav class="sh-nav" aria-label="메뉴">[\s\S]*?<a href="\/train\/" aria-current="page">훈련<\/a>/, "위 메뉴 훈련이 지금 쪽");
   // 옛 판(서랍 · 주간 판 · 폰 미리보기 · 플랜 고르기)과 예시 러너 화면은 없다.
   for (const gone of ['class="pd-', 'class="plan-', "플랜 고르기", "플랜 시작하기", "맞춤 만들기", "목표 고르기", "예시", "안중근", "4주차", "이번 주 <b"]) assert.ok(!visible.includes(gone), `옛 화면 ${gone} 없음`);
   // ㉒ 22-W0: open 단계에는 가린 값 · 프리미엄 칩이 없다.

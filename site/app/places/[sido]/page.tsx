@@ -117,7 +117,7 @@ export default async function PlacesRegionPage({ params }: Params) {
       <PageHeader
         breadcrumb={[{ label: "러닝 코스", href: "/places/" }, { label: sido.name }]}
         title={`${sido.name} 러닝 코스`}
-        meta={byKind.map((group) => `${group.kind} ${group.items.length}`).join(" · ")}
+        meta={byKind.map((group) => `${group.kind} ${group.items.length}`).join(", ")}
         action={<Button href="/places/"><IconMap size={18} />전국 지도에서 찾기</Button>}
       />
 

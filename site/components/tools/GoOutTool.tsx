@@ -18,13 +18,13 @@ export function GoOutTool() {
   const at = useKoreaClock(); // 서버 · 첫 하이드레이션은 null, 브라우저에서 지금(한국) · 20초마다
   const now = at ? at.hour * 60 + at.minute : null;
   const made = goOut(now ?? 0, Number(values.min));
-  const text = made.ok ? `지금 출발 · ${clock(made.end)}쯤 끝${values.where ? ` · ${values.where}` : ""} (로봄)` : "";
+  const text = made.ok ? `지금 출발, ${clock(made.end)}쯤 끝${values.where ? `, ${values.where}` : ""} (로봄)` : "";
   const send = async () => {
     if (!made.ok) return;
     if (typeof navigator.share === "function") {
       try { await navigator.share({ text }); setNote(null); return; } catch (error) { if ((error as Error)?.name === "AbortError") return; }
     }
-    try { await navigator.clipboard.writeText(text); setNote("복사함 · 메신저에 붙여 넣기"); } catch { setNote(text); }
+    try { await navigator.clipboard.writeText(text); setNote("복사함, 메신저에 붙여 넣기"); } catch { setNote(text); }
   };
   return (
     <ToolCard

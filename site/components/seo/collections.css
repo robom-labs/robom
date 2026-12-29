@@ -3,29 +3,29 @@
 .cx-sec { margin-top: 32px; }
 .cx-n { color: var(--sub); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .cx-lead { max-width: 760px; margin: -4px 0 14px; color: var(--sub); font-size: 14px; font-weight: 500; line-height: 1.6; text-wrap: pretty; }
-.cx-empty { padding: 20px 22px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); font-size: 14.5px; font-weight: 700; line-height: 1.6; text-wrap: pretty; }
+.cx-empty { padding: 20px 22px; border-radius: 18px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); font-size: 14.5px; font-weight: 700; line-height: 1.6; text-wrap: pretty; }
 .cx-empty a { display: inline-block; white-space: nowrap; }
 .cx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
 
 /* 짧은 줄 목록: 넓으면 두 칸, 좁으면 한 칸 */
 /* 줄 사이 선은 위쪽 선으로 긋고, 맨 윗줄 선은 상자 밖이라 가려진다(두 칸이어도 맨 아래에 선이 남지 않게). */
-.cx-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 28px; padding: 0 22px; overflow: hidden; border-radius: var(--r-card); background: #fff; box-shadow: var(--shadow); }
+.cx-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 28px; padding: 0 22px; overflow: hidden; border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--shadow); }
 .cx-list li { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; min-height: 64px; margin-top: -1px; padding: 11px 0; border-top: 1px solid var(--line-soft); }
 .cx-list a { align-self: flex-start; padding: 2px 0; color: var(--navy); font-size: 15px; font-weight: 900; letter-spacing: -.02em; line-height: 1.45; text-wrap: pretty; }
 .cx-list a:hover { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }
 .cx-list span { color: var(--sub); font-size: 13px; font-weight: 700; line-height: 1.5; }
 
 /* 모아 보기 길잡이 */
-.cx-nav { display: grid; gap: 12px; margin-top: 40px; padding: 22px 24px; border-radius: var(--r-card); background: #fff; box-shadow: var(--shadow); }
+.cx-nav { display: grid; gap: 12px; margin-top: 40px; padding: 22px 24px; border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--shadow); }
 .cx-nav-t { font-size: 17px; font-weight: 900; letter-spacing: -.03em; }
 .cx-nav-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 10px; }
 .cx-nav-k { padding-top: 9px; color: var(--sub); font-size: 13px; font-weight: 900; white-space: nowrap; }
 .cx-nav-row > div { display: flex; flex-wrap: wrap; gap: 6px; }
-.cx-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 13px; border-radius: 999px; background: #f7f3ef; color: var(--navy); font-size: 13.5px; font-weight: 900; white-space: nowrap; }
+.cx-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 13px; border-radius: 999px; background: var(--c-sunken); color: var(--navy); font-size: 13.5px; font-weight: 900; white-space: nowrap; }
 .cx-chip small { color: var(--sub); font-size: 12px; font-weight: 700; }
 .cx-chip:hover { background: var(--coral-tint); color: var(--coral-ink); }
-.cx-chip[aria-current="page"] { background: var(--navy); color: #fff; }
-.cx-chip[aria-current="page"] small { color: #ffd2c8; }
+.cx-chip[aria-current="page"] { background: var(--c-inverse); color: var(--c-on-inverse); }
+.cx-chip[aria-current="page"] small { color: inherit; }
 .cx-note { margin-top: 24px; color: var(--sub); font-size: 12.5px; font-weight: 500; line-height: 1.6; text-wrap: pretty; }
 
 /* 주말 두 칸 머리 */
@@ -49,7 +49,7 @@
 
 /* 기온별 러닝 복장 */
 .cx-wear { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.cx-wear-card { display: grid; align-content: start; gap: 12px; min-width: 0; padding: 20px 22px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+.cx-wear-card { display: grid; align-content: start; gap: 12px; min-width: 0; padding: 20px 22px; border-radius: 20px; background: var(--c-surface); box-shadow: var(--shadow); }
 .cx-wear-card h3 { color: var(--navy); font-size: 22px; font-weight: 900; letter-spacing: -.03em; white-space: nowrap; }
 .cx-wear-card h3 span { margin-right: 4px; color: var(--sub); font-size: var(--fs-body); font-weight: 700; }
 .cx-wear-more { display: grid; gap: 0; margin: 0; }
@@ -61,8 +61,9 @@
 .cx-wear-more li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 5px; height: 5px; border-radius: 50%; background: var(--coral); }
 .cx-extra b { color: var(--navy); font-size: 17px; font-weight: 900; text-wrap: balance; }
 .cx-extra .cx-when { color: var(--navy); text-wrap: balance; }
+.cx-extra li > span:not(.cx-when) { text-wrap: balance; }
 .cx-wear-pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.cx-wear-pics img { display: block; width: 100%; height: auto; border-radius: 14px; background: linear-gradient(180deg, #fbf4ee, #f6ece4); }
+.cx-wear-pics img { display: block; width: 100%; height: auto; border-radius: 14px; background: linear-gradient(180deg, var(--c-sunken), var(--c-sunken)); }
 .cx-sit-pics { grid-template-columns: repeat(auto-fill, minmax(min(46%, 176px), 1fr)); gap: 12px; margin-bottom: 16px; }
 .cx-sit-pics img { aspect-ratio: 540 / 900; }
 .cx-sit-pics figure { margin: 0; }
@@ -93,7 +94,7 @@
 
 /* 대회 목록 아래 접어 둔 전체 목록 */
 .cx-index { margin-top: 8px; }
-.cx-fold { margin-top: 14px; border-radius: var(--r-card); background: #fff; box-shadow: var(--shadow); }
+.cx-fold { margin-top: 14px; border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--shadow); }
 .cx-fold summary { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 0 24px; color: var(--navy); font-size: 15px; font-weight: 900; cursor: pointer; }
 .cx-fold summary .num { color: var(--coral-ink); font-size: 17px; }
 .cx-fold summary:hover { color: var(--coral-ink); }

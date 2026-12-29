@@ -56,7 +56,7 @@ test("루틴 모두(옛 24 + 판 2 틀)의 모든 횟수 동작: 짐작(itemSeco
     const phases = B.movePhases([{ moveId: item.move, reps: item.reps, sets: item.sets, restSec: item.restSec ?? 0 }], moveOf);
     const work = phases.filter((p) => p.type === "work").reduce((sum, p) => sum + p.sec, 0);
     const estimate = item.sets * item.reps * T.repSec(dose.tempoSec) * (dose.perSide ? 2 : 1);
-    assert.ok(Math.abs(work - estimate) <= item.sets * (dose.perSide ? 2 : 1) * 0.5, `${routine.id} ${item.move}: 타이머 ${work} · 짐작 ${estimate}`);
+    assert.ok(Math.abs(work - estimate) <= item.sets * (dose.perSide ? 2 : 1) * 0.5, `${routine.id} ${item.move}: 타이머 ${work}, 짐작 ${estimate}`);
     checked += 1;
   }
   assert.ok(checked >= 20, `횟수 동작 ${checked}`);

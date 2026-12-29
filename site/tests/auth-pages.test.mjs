@@ -75,10 +75,9 @@ test("첫 화면·회원 화면의 작은 스크립트는 세션 값을 읽지 �
   assert.ok(home.indexOf(go) < home.indexOf('rel="stylesheet"'), "넘김 스크립트는 스타일보다 앞");
   const today = await page("/today/");
   assert.match(today.html, /try\{if\(localStorage\.getItem\("robom-auth"\)\)document\.documentElement\.dataset\.member="1"\}catch\(e\)\{\}/);
-  assert.match(today.visible, /예시 러너의 화면 · 앱에서 달리면 내 기록으로/, "로그인 값이 없는 빌드는 지금 미리 보기 띠 그대로");
+  assert.match(today.visible, /예시 러너의 화면, 앱에서 달리면 내 기록으로/, "로그인 값이 없는 빌드는 지금 미리 보기 띠 그대로");
   assert.match(today.visible, /class="mb-preview"/);
-  const settings = await page("/settings/");
-  assert.match(settings.visible, /로그인 준비 중/, "왼쪽 메뉴 로그인 칸");
+  assert.match(today.visible, /<a href="\/login\/" class="sh-login">로그인</, "위 메뉴 로그인 단추");
 });
 
 test("@supabase/supabase-js 는 2.119.2 정확히 고정, 비밀 열쇠·운영 값은 저장소와 빌드에 없다", async () => {

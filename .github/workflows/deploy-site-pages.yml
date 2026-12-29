@@ -195,9 +195,9 @@ jobs:
             test "${MISSING_STATUS}" = "404" || ok=false
 
             # 첫 화면은 로봄 "3초 판"(대개편 11a: 점수 카드 + 버튼 하나)이고, 다른 앱은 보여 주지 않는다(tests/rendered-html.test.mjs 와 같은 글).
-            # "달리는 모든 날의"·Play 주소는 모든 쪽 머리의 Organization 구조화 자료(설명·sameAs)에 있다.
+            # "달리는 모든 날, 로봄"·Play 주소는 모든 쪽 머리의 Organization 구조화 자료(설명·sameAs)에 있다.
             grep -qF "<title>로봄 | 러닝 훈련 계획, 마라톤 대회 일정, 코스 지도</title>" <<<"${HOME_HTML}" || ok=false
-            grep -q "달리는 모든 날의" <<<"${HOME_HTML}" || ok=false
+            grep -q "달리는 모든 날, 로봄" <<<"${HOME_HTML}" || ok=false
             grep -q "play.google.com/store/apps/details?id=kr.robom.runningbom" <<<"${HOME_HTML}" || ok=false
             grep -q "러닝 전에 여는 로봄" <<<"${HOME_HTML}" || ok=false
             grep -qF "오늘 뛰어도 될까? 보기" <<<"${HOME_HTML}" || ok=false

@@ -54,7 +54,7 @@ function SearchPalette({ open, onClose, hint }: { open: boolean; onClose: () => 
     <dialog
       ref={dialogRef}
       className="ui-modal sh-palette"
-      aria-label="대회·장소·훈련 찾기"
+      aria-label="대회, 코스, 훈련 찾기"
       onClose={() => { setQuery(""); setActive(0); onClose(); }}
       onClick={(event) => { if (event.target === dialogRef.current) dialogRef.current?.close(); }}
     >
@@ -64,7 +64,7 @@ function SearchPalette({ open, onClose, hint }: { open: boolean; onClose: () => 
           ref={inputRef}
           type="search"
           value={query}
-          placeholder="대회·장소·훈련 찾기"
+          placeholder="대회, 코스, 훈련 찾기"
           aria-label="찾을 말"
           autoComplete="off"
           enterKeyHint="search"
@@ -82,7 +82,7 @@ function SearchPalette({ open, onClose, hint }: { open: boolean; onClose: () => 
       <div className="sh-palette-list" aria-live="polite">
         {failed && <p className="sh-palette-empty">찾기를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>}
         {!failed && !index && <p className="sh-palette-empty">불러오는 중</p>}
-        {index && !results.length && <p className="sh-palette-empty">‘{query}’에 맞는 대회·장소·훈련이 없어요</p>}
+        {index && !results.length && <p className="sh-palette-empty">‘{query}’에 맞는 대회, 코스, 훈련이 없어요</p>}
         {results.map((item, position) => {
           const Icon = KIND_ICON[item.kind];
           const first = position === 0 || results[position - 1].kind !== item.kind;
@@ -111,7 +111,7 @@ export function PhoneHandoff({ open, onClose }: { open: boolean; onClose: () => 
           <h3>휴대폰 카메라로 QR을 찍어요</h3>
           <p>타이머로 달리기, 목소리 코치, 워치 연결은 앱에서 해요.</p>
           <span className="sh-handoff-addr">robom.kr/get/runningbom</span>
-          <p style={{ marginTop: 10 }}>로봄 앱은 Google Play에서 받아요. 웹에서 쓴 기록·플랜은 같은 계정으로 앱에 이어져요.</p>
+          <p style={{ marginTop: 10 }}>로봄 앱은 Google Play에서 받아요. 웹에서 쓴 기록, 플랜은 같은 계정으로 앱에 이어져요.</p>
           <A className="ui-btn ui-btn--dark" href={PLAY_URL}>Google Play 열기 <IconExternal size={16} /></A>
         </div>
       </div>

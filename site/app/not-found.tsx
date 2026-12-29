@@ -12,7 +12,7 @@ const TITLE = "길을 잘못 들었어요";
 
 export const metadata: Metadata = {
   title: TITLE,
-  description: "없는 주소 · 찾기 · 오늘 · 대회로 이동.",
+  description: "없는 주소, 찾기, 오늘, 대회로 이동.",
   robots: { index: false, follow: true },
 };
 
@@ -36,8 +36,8 @@ export default function NotFound() {
         </div>
         <h1 id="nf-title">길을 잘못 들었어요</h1>
         <p>주소가 바뀌었거나 없는 화면</p>
-        <OverlayButton overlay="search" className="nf-search" aria-label="대회·장소·훈련 찾기">
-          <IconSearch size={19} /><span>대회·장소·훈련 찾기</span>
+        <OverlayButton overlay="search" className="nf-search" aria-label="대회, 코스, 훈련 찾기">
+          <IconSearch size={19} /><span>대회, 코스, 훈련 찾기</span>
         </OverlayButton>
         <div className="nf-go">
           <BackButton className={buttonClass({ variant: "secondary", size: "lg" })} />

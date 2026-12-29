@@ -59,37 +59,36 @@ test("OverlayButton 과 앱 받기 링크가 data-overlay 를 단다", () => {
   assert.doesNotMatch(read("app/log/[id]/RunDetailView.tsx"), /휴대폰으로 보내기/);
 });
 
-test("CSS: 앱일 때만 왼쪽 메뉴 줄·보내기 버튼을 숨기고 본문을 왼쪽 끝까지", () => {
-  assert.match(shell, /^html\[data-robom-app\] \.sh-side \{ display: none; \}$/m);
-  assert.match(shell, /^html\[data-robom-app\] \.sh-main \{ margin-left: 0; \}$/m);
+test("CSS: 앱일 때만 위 메뉴 줄·보내기 버튼을 숨긴다(앱이 자기 메뉴를 가짐)", () => {
+  assert.match(shell, /^html\[data-robom-app\] \.sh-nav \{ display: none; \}$/m);
   const hide = shell.match(/^(html\[data-robom-app\] \[data-overlay="phone"\][^{]*)\{ display: none !important; \}$/m);
   assert.ok(hide, "보내기 숨김 규칙");
   for (const sel of ['[data-overlay="phone"]', "[data-app-off]", ".rd-phone", ".plan-send-note"]) assert.ok(hide[1].includes(`html[data-robom-app] ${sel}`), sel);
-  // 앱 규칙은 모두 html[data-robom-app] 아래에만 — 다른 overlay(찾기·동네·전체 메뉴)는 숨기지 않는다.
+  // 앱 규칙은 모두 html[data-robom-app] 아래에만 — 다른 overlay(찾기)는 숨기지 않는다.
   const appRules = shell.split("\n").filter((line) => line.startsWith("html[data-robom-app]"));
-  assert.equal(appRules.length, 5);
+  assert.equal(appRules.length, 4);
   assert.ok(!/data-overlay="(search|region|more|menu)"/.test(shell));
-  assert.ok(!/sh-top/.test(appRules.join("\n")), "위 줄은 건드리지 않음");
+  assert.ok(!/sh-top/.test(appRules.join("\n")), "위 줄(로고 · 찾기 · 로그인)은 건드리지 않음");
 });
 
 test("CSS: 앱일 때만 사이트 아래 탭을 숨기고 탭 몫 여백(--tabs-h)을 0 으로", () => {
   assert.match(shell, /^html\[data-robom-app\] \.sh-tabs \{ display: none; \}$/m);
-  assert.match(shell, /^html\[data-robom-app\] \{ --tabs-h: 0px; \}$/m);
+  assert.match(shell, /^html\[data-robom-app\] \{ --tabs-h: 0px !important; \}$/m);
   // 아래 여백은 --tabs-h 로만 잡는다: 휴대폰 폭 본문 아래 여백과 아래 탭 높이 모두 그 값을 쓴다.
-  assert.match(shell, /@media \(max-width: 767px\) \{\n  :root \{ --top-h: 56px; --tabs-h: 66px; \}\n  \.sh-side \{ display: none; \}\n  \.sh-main \{ margin-left: 0; padding-bottom: calc\(var\(--tabs-h\) \+ env\(safe-area-inset-bottom, 0px\)\); \}/);
-  assert.match(shell, /\n  \.sh-tabs \{ position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid;/);
-  // html[data-robom-app](특정도 0,1,1)이 :root(0,1,0)보다 세서 휴대폰 폭 --tabs-h: 66px 을 이긴다. 다른 곳은 --tabs-h 를 다시 정하지 않는다.
+  assert.match(shell, /@media \(max-width: 767px\) \{[\s\S]*?\n  \.sh-main \{ padding-bottom: calc\(var\(--tabs-h\) \+ env\(safe-area-inset-bottom, 0px\)\); \}/);
+  assert.match(shell, /\n  \.sh-tabs \{ position: fixed; z-index: 40; inset: auto 0 0; display: grid;[^}]*height: calc\(var\(--tabs-h\)/);
+  // html[data-robom-app](특정도 0,1,1)은 !important 로 tokens.css 의 휴대폰 폭 --tabs-h: 70px 을 이긴다. 다른 곳은 --tabs-h 를 다시 정하지 않는다.
   const css = ["app", "components", "styles"].flatMap((dir) => readdirSync(new URL(dir + "/", root), { recursive: true }).filter((f) => f.endsWith(".css")).map((f) => `${dir}/${f}`));
   const setters = css.filter((f) => /--tabs-h\s*:/.test(read(f))).sort();
   assert.deepEqual(setters, ["styles/shell.css", "styles/tokens.css"]);
-  assert.equal(read("styles/shell.css").match(/--tabs-h\s*:/g).length, 2);
+  assert.equal(read("styles/shell.css").match(/--tabs-h\s*:/g).length, 1);
 });
 
-test("보통 규칙(data 없음)은 그대로: 왼쪽 메뉴 248/76, 768 아래에서만 숨김", () => {
-  assert.match(shell, /^\.sh-main \{ margin-left: var\(--side-w\);/m);
-  assert.match(shell, /^\.sh-side \{ position: fixed; left: 0; top: 0; bottom: 0; z-index: 40; display: flex;/m);
-  assert.match(shell, /@media \(max-width: 1279px\) \{\n  \.sh-main \{ margin-left: var\(--rail-w\); \}\n  \.sh-side \{ width: var\(--rail-w\);/);
-  assert.match(shell, /@media \(max-width: 767px\) \{[\s\S]*?\n  \.sh-side \{ display: none; \}/);
+test("보통 규칙(data 없음): 위 메뉴는 PC · 태블릿, 아래 탭은 768 아래에서만", () => {
+  assert.match(shell, /^\.sh-top \{ position: fixed; z-index: 40; inset: 0 0 auto; height: var\(--top-h\);/m);
+  assert.match(shell, /^\.sh-tabs \{ display: none; \}$/m);
+  assert.match(shell, /@media \(max-width: 767px\) \{[\s\S]*?\n  \.sh-nav, \.sh-top \.sh-wx \{ display: none; \}/);
+  assert.doesNotMatch(shell, /sh-side|sh-sfoot|sh-phone/, "옛 왼쪽 메뉴 없음(378)");
   // data-robom-app 없는 규칙이 data-overlay 로 무엇을 숨기지 않는다.
   for (const line of shell.split("\n")) if (line.includes("data-overlay")) assert.ok(line.includes("html[data-robom-app]"), line);
 });

@@ -133,7 +133,7 @@ async function pickRoutes(all) {
   if (shard) {
     const [index, count] = shard;
     picked = picked.filter((_, i) => i % count === index - 1);
-    pickNote += ` · 조각 ${index}/${count}`;
+    pickNote += `, 조각 ${index}/${count}`;
   }
   return picked;
 }

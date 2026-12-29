@@ -1,7 +1,7 @@
 // 사이트 전체에서 쓰는 이름·주소·가격을 한곳에 둔다. 화면에 값을 직접 적지 않고 여기서 읽는다.
 export const SITE_ORIGIN = "https://robom.kr";
 export const SITE_NAME = "로봄";
-export const SITE_TAGLINE = "달리는 모든 날의 러닝 코치, 로봄";
+export const SITE_TAGLINE = "달리는 모든 날, 로봄";
 export const SUPPORT_EMAIL = "hello.robom@gmail.com";
 
 /** 공유 그림(카톡·블로그·검색 미리 보기, 1200×630). 그림을 바꿀 때는 이름도 바꾼다(카톡이 옛 그림을 주소로 기억). scripts/generate-og-image.mjs 가 만든다. */

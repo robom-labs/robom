@@ -98,7 +98,7 @@
 .rg-pill[data-mode="none"] { box-shadow: inset 0 0 0 2px var(--c-accent); color: var(--c-accent-ink); }
 
 /* 머리줄 알약 안쪽 꼴(바깥 자리 · 크기는 셸이 정함) */
-.sh-wx[data-mode="none"] { box-shadow: inset 0 0 0 2px var(--c-accent); color: var(--c-accent-ink); }
+.sh-wx[data-mode="none"] { box-shadow: inset 0 0 0 2px var(--c-accent); color: var(--c-text); }
 .sh-wx[data-mode="here"] { background: var(--c-info-tint); }
 .sh-wx[data-mode="here"] .wx-loc svg { color: var(--c-info); }
 

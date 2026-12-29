@@ -18,17 +18,17 @@ import { useWelcome } from "./context";
 /** "보기"로 펼치는 짧은 요약. 전체 문안은 약관 쪽(/terms/ · /privacy/)에 있다. */
 const SUMMARY: Partial<Record<ConsentId, string[]>> = {
   // ㉒ 22-W1(#271 새 약관 제11조): open 단계는 모든 기능 지금 무료 · 결제 없음. paid 는 옛 줄 그대로.
-  TERMS: ["로봄 이용 기본 규칙", "모임·톡방 커뮤니티 규칙", PREMIUM_VISIBLE ? "결제는 앱에서만" : "모든 기능 지금 무료"],
-  PRIVACY: ["회원 번호 · 이메일 · 닉네임 · 동네 · 출생연도 · 질문 답 · 플랜", "출생연도 · 이메일 비공개", "탈퇴 시 보통 15분 안 삭제"],
-  HEALTH_DATA: ["워치 심박 · 직접 쓴 몸무게", "심박 구간 · 훈련 강도 계산", "연결 안 해도 기록 그대로"],
-  MARKETING_PUSH: ["대회 접수 · 새 기능 소식", "꺼도 서비스 그대로"],
+  TERMS: ["로봄 이용 기본 규칙", "모임, 톡방 커뮤니티 규칙", PREMIUM_VISIBLE ? "결제는 앱에서만" : "모든 기능 지금 무료"],
+  PRIVACY: ["회원 번호, 이메일, 닉네임, 동네, 출생연도, 질문 답, 플랜", "출생연도, 이메일 비공개", "탈퇴 시 보통 15분 안 삭제"],
+  HEALTH_DATA: ["워치 심박, 직접 쓴 몸무게", "심박 구간, 훈련 강도 계산", "연결 안 해도 기록 그대로"],
+  MARKETING_PUSH: ["대회 접수, 새 기능 소식", "꺼도 서비스 그대로"],
   NIGHT_PUSH: ["21시~08시에도 알림", "끄면 아침에 모아서"],
 };
 
 /** 위치 안내 세 줄(약관 화면). data/legal.ts "웹(robom.kr)" 줄과 같은 사실만. */
 const LOCATION_LINES = [
   "지금 위치는 위치 찾기 버튼을 누를 때만 브라우저에서 써요",
-  "좌표는 이 기기에서만 · 서버엔 시·군·구만",
+  "좌표는 이 기기에서만, 서버엔 시, 군, 구만",
   "달린 길 기록은 앱에서 처음 기록할 때 따로 동의를 받아요",
 ] as const;
 
@@ -94,7 +94,7 @@ export function TermsStep() {
     <section className="wc-step" aria-labelledby="wc-h">
       <h1 id="wc-h">{changed ? "바뀐 약관 동의" : "약관 동의"}</h1>
       {provider && !changed && <p className="wc-via"><IconCheck size={14} strokeWidth={2.6} />{provider.name} 계정으로 가입 중</p>}
-      <p className="wc-why">필수 3개만 고르면 돼요 · 선택은 안 해도 다음으로 가요</p>
+      <p className="wc-why">필수 3개만 고르면 돼요, 선택은 안 해도 다음으로 가요</p>
 
       <label className="wc-all" data-on={all || undefined}>
         <input type="checkbox" checked={all} onChange={() => setChecked(all ? new Set() : new Set(WEB_CONSENTS.map((item) => item.id)))} />
@@ -116,7 +116,7 @@ export function TermsStep() {
       </div>
       <p className="wc-fine">선택은 거부해도 불이익이 없고, 설정에서 바꿀 수 있어요</p>
 
-      {status === "error" && <p className="wc-err" role="alert">저장하지 못했어요 · 다시 눌러 주세요</p>}
+      {status === "error" && <p className="wc-err" role="alert">저장하지 못했어요, 다시 눌러 주세요</p>}
       <div className="wc-actions">
         <Button variant="primary" size="lg" className="wc-next" disabled={left > 0} busy={status === "saving"} aria-describedby={left > 0 ? "wc-need" : undefined} onClick={() => void submit()} iconEnd={status === "saving" ? undefined : <IconArrowRight size={18} />}>
           {status === "saving" ? "저장 중" : status === "error" ? "다시 시도" : "동의하고 다음"}

@@ -37,7 +37,7 @@ export function WeekStrip({ days, label = "이번 주", onSelect, selected }: {
   return (
     <ol className="ds-week" aria-label={label}>
       {days.map((day) => {
-        const name = `${day.dow}요일 ${day.kind ? WORKOUTS[day.kind].label : "쉬는 날"} · ${day.today ? "오늘 · " : ""}${STATUS_TEXT[day.status]}`;
+        const name = `${day.dow}요일 ${day.kind ? WORKOUTS[day.kind].label : "쉬는 날"}, ${day.today ? "오늘, " : ""}${STATUS_TEXT[day.status]}`;
         const body = (
           <>
             <span className="ds-week-dow" aria-hidden="true">{day.dow}</span>

@@ -105,16 +105,10 @@ test("대회 · 코스 화면 소스: 프리미엄 · 옛 한도 글은 PREMIUM_
 
 test("paid 갈래 = 옛 화면 그대로: 안내 · n/3 · 막대 · 프리미엄 30개 길이 PREMIUM_VISIBLE 쪽에 남아 있다(지운 것 0)", () => {
   const list = src("app/races/RacesBrowser.tsx");
-  assert.match(list, /toast\(PREMIUM_VISIBLE \? `무료 알림 \$\{full\}개까지 · \$\{premiumHas\(PREMIUM_LIMITS\.raceAlerts\)\}\(곧 오픈\)` : raceAlertLimitText\(full\)\)/, "목록: 한도 안내");
+  assert.match(list, /toast\(PREMIUM_VISIBLE \? `무료 알림 \$\{full\}개까지, \$\{premiumHas\(PREMIUM_LIMITS\.raceAlerts\)\}\(곧 오픈\)` : raceAlertLimitText\(full\)\)/, "목록: 한도 안내");
   // 시안 2판(12/21): open 은 「알림을 켰어요 되돌리기」, paid 는 n/3 안내 그대로.
-  assert.match(list, /if \(PREMIUM_VISIBLE\) toast\(`접수 알림 \$\{alerts\.length \+ 1\}\/\$\{FREE_RACE_ALERTS\} · 실제 알림은 앱에서`\);\s*else setUndo\(\{ text: "알림을 켰어요"/, "목록: n/3 켬 안내");
-  const live = src("components/race-detail/live.tsx");
-  assert.match(live, /toast\(PREMIUM_VISIBLE \? `무료 알림 \$\{full\}개까지 · 프리미엄 무제한\(곧 오픈\)` : raceAlertLimitText\(full\)\)/, "상세: 한도 안내");
-  assert.match(live, /PREMIUM_VISIBLE \? `\$\{race\.name\} 알림 미리 보기 \$\{alerts\.length \+ 1\}\/\$\{FREE_RACE_ALERTS\} · 실제 알림은 새 로봄 앱`/, "상세: n/3 켬 안내");
-  assert.match(live, /\{PREMIUM_VISIBLE \? <span aria-label=\{`무료 알림 \$\{used\}\/\$\{FREE_RACE_ALERTS\} · 미리 보기`\}>무료 알림 <b className="num">\{used\}<\/b>\/\{FREE_RACE_ALERTS\}<i aria-hidden="true">\{Array\.from\(\{ length: FREE_RACE_ALERTS \}/, "상세: n/3 막대");
-  assert.match(live, /\{PREMIUM_VISIBLE && <A className="rd-alert-pm" href="\/premium\/"><IconPremium size=\{14\} \/>프리미엄 \{PREMIUM_LIMITS\.raceAlerts\}개<\/A>\}/, "상세: 프리미엄 30개 길");
-  assert.match(live, /: <span>실제 알림은 새 로봄 앱<small>미리 보기<\/small><\/span>\}/, "상세: open 은 한도 없이 한 줄");
-  // 막대 · 프리미엄 길 모양도 그대로 남김(paid 에서 그려짐).
-  const css = src("app/races/[slug]/race-detail.css");
-  for (const rule of [".rd-alert-foot .num {", ".rd-alert-foot i {", ".rd-alert-foot em {", ".rd-alert-foot em[data-on] {", ".rd-alert-pm {"]) assert.ok(css.includes(rule), `race-detail.css: ${rule}`);
+  assert.match(list, /if \(PREMIUM_VISIBLE\) toast\(`접수 알림 \$\{alerts\.length \+ 1\}\/\$\{FREE_RACE_ALERTS\}, 실제 알림은 앱에서`\);\s*else setUndo\(\{ text: "알림을 켰어요"/, "목록: n/3 켬 안내");
+  // 378: 대회 상세의 「이 대회 알림」은 웹에서 실제 알림이 가지 않아 없앴다.
+  assert.doesNotMatch(src("components/race-detail/live.tsx"), /알림|raceAlert|setRaceAlerts/, "상세: 울리지 않는 알림 단추 없음");
+  assert.doesNotMatch(src("app/races/[slug]/race-detail.css").replace(/\/\*[\s\S]*?\*\//g, ""), /rd-alert|rd-switch/, "쓰지 않는 모양 없음");
 });

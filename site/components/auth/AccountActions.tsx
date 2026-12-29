@@ -24,7 +24,7 @@ export function AccountActions() {
       <Card as="section" className="mb-account" aria-labelledby="mb-acc-h">
         <h2 className="ui-card-title" id="mb-acc-h">탈퇴를 요청했어요</h2>
         {/* ㉒ §65-3: open 단계에는 프리미엄 해지 안내 없음. */}
-        <p className="mb-detail">{PREMIUM_VISIBLE ? "보통 15분 안 삭제 · 되살릴 수 없음 · 프리미엄은 Google Play에서 따로 해지" : "보통 15분 안 삭제 · 되살릴 수 없음"}</p>
+        <p className="mb-detail">{PREMIUM_VISIBLE ? "보통 15분 안 삭제, 되살릴 수 없음, 프리미엄은 Google Play에서 따로 해지" : "보통 15분 안 삭제, 되살릴 수 없음"}</p>
         <Button href="/">첫 화면으로</Button>
       </Card>
     );
@@ -55,7 +55,7 @@ export function AccountActions() {
       {leave.sheet}
       <dl className="ui-dl">
         <dt>닉네임</dt><dd>{view.data.nickname ?? "러너"}</dd>
-        <dt>로그인 방법</dt><dd>{provider ? `${provider.name} 로그인` : "소셜 로그인"} · 휴대폰 앱과 같은 계정</dd>
+        <dt>로그인 방법</dt><dd>{provider ? `${provider.name} 로그인` : "소셜 로그인"}, 휴대폰 앱과 같은 계정</dd>
       </dl>
       <div className="mb-acc-row">
         <Button onClick={() => leave.ask(() => void out("local"))} disabled={Boolean(busy)}>{busy === "local" ? "로그아웃 중" : "이 브라우저에서 로그아웃"}</Button>
@@ -72,11 +72,11 @@ export function AccountActions() {
       <div className="mb-acc-del">
         {confirm === "delete" ? (
           <div className="mb-confirm mb-confirm--del" role="group" aria-label="계정 지우기 확인">
-            <p><b>정말 계정을 지울까요?</b> 프로필 · 플랜 · 기록 · 동의 기록 · 보통 15분 안 삭제 · 되살릴 수 없음</p>
+            <p><b>정말 계정을 지울까요?</b> 프로필, 플랜, 기록, 동의 기록, 보통 15분 안 삭제, 되살릴 수 없음</p>
             {/* 위험한 일은 빨강 + 확인(OVERHAUL_PLAN ④-3) */}
             <DsButton variant="danger" onClick={() => void remove()} disabled={Boolean(busy)}>{busy === "delete" ? "요청하는 중" : "계정 지우기"}</DsButton>
             <Button variant="quiet" onClick={() => setConfirm(null)}>취소</Button>
-            {failed && <p className="wc-err" role="alert">요청 실패 · 다시 시도 또는 <a href={mailto("로봄 계정 지우기")}>메일</a></p>}
+            {failed && <p className="wc-err" role="alert">요청 실패, 다시 시도 또는 <a href={mailto("로봄 계정 지우기")}>메일</a></p>}
           </div>
         ) : (
           <button type="button" className="mb-del" onClick={() => setConfirm("delete")}><IconTrash size={15} />계정 지우기</button>

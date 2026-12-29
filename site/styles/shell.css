@@ -1,136 +1,61 @@
-/* 앱 틀: ≥1280 왼쪽 메뉴 248px · 768–1279 아이콘 줄 76px · <768 아래 탭. components/shell/* 가 쓴다.
-   (오른쪽 칸 경계 1200은 그대로 — 1200–1279는 레일 + 오른쪽 칸이라 본문 칸이 넓다. MASTER_PLAN §3-1, 보드 PcSide) */
-.sh { min-height: 100vh; min-height: 100dvh; }
-.sh-main { margin-left: var(--side-w); min-width: 0; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-.sh-page { flex: 1 0 auto; width: 100%; max-width: 1192px; margin: 0 auto; padding: 28px 36px 72px; }
+/* 읽는 쪽의 틀(378): 새 화면(/m/)과 같은 위 메뉴 · 바닥글 · 휴대폰 하단 메뉴. 색은 tokens.css 의 테마를 따라간다. components/shell/* 가 쓴다. */
+.sh { position: relative; min-height: 100vh; min-height: 100dvh; --sh-px: 5vw; }
+.sh-main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; min-height: 100dvh; padding-top: var(--top-h); }
+.sh-page { flex: 1 0 auto; width: 100%; padding: 32px var(--sh-px) 72px; }
 .sh-page--bleed { max-width: none; padding: 0; }
-/* 0-B: 약관·안내·설치 쪽도 앱 틀 안에서 — 틀이 여백을 주므로 문서 칸 자체 여백은 아래만. */
 .sh-page > .doc, .sh-page > .legal-page, .sh-page > .info-page, .sh-page > .install-page { padding: 0 0 var(--sp-8); }
-/* 앱 받기 안내: 앱 틀 안(아이콘 줄 76px)에서는 1024 아래에서 한 칸으로 — 두 칸이면 안내 글 칸이 좁아 줄을 쓸데없이 더 쓴다(fitcheck lines). */
 @media (max-width: 1023px) { .sh-page .install-layout { grid-template-columns: minmax(0, 1fr); } }
+/* 맨 위 그림(PC 와 태블릿): 새 화면의 띠와 같은 그림을 얇게 */
+.sh::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--top-h) + 210px); pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--k-bg) 34%, transparent), var(--k-bg)), var(--k-pic) var(--k-pos) / cover no-repeat; }
+[data-th="band"] .sh::before { height: var(--top-h); background: var(--k-sky); }
+.sh-main { position: relative; }
 
-/* ── 왼쪽 메뉴(보드 PcSide, 24판): 묶음 제목 · 켜진 항목은 둥근 알약 · 켜짐 = 채운 아이콘 ── */
-.sh-side { position: fixed; left: 0; top: 0; bottom: 0; z-index: 40; display: flex; flex-direction: column; width: var(--side-w); padding: 18px 14px 14px; background: #fff; box-shadow: 1px 0 0 var(--line); }
-.sh-brand { display: flex; align-items: flex-end; gap: 8px; height: 44px; padding: 0 10px 1px; border-radius: 12px; flex: none; }
-.sh-brand small { padding-bottom: 5px; color: var(--sub); font-size: 12px; font-weight: 700; white-space: nowrap; }
-.sh-brand .wm-rail { display: none; }
-.sh-scroll { flex: 1 1 auto; min-height: 0; margin: 10px -6px 0; padding: 0 6px 6px; overflow-y: auto; scrollbar-width: none; }
-.sh-scroll::-webkit-scrollbar { display: none; }
-.sh-grp { display: flex; flex-direction: column; gap: 4px; }
-.sh-grp + .sh-grp { margin-top: 10px; padding-top: 10px; box-shadow: inset 0 1px 0 var(--line-soft); }
-.sh-cap { display: flex; align-items: center; height: 24px; padding: 0 13px; color: var(--sub); font-size: 12px; font-weight: 700; letter-spacing: .01em; }
-.sh-it { position: relative; display: flex; align-items: center; gap: 13px; height: 44px; padding: 0 14px 0 13px; border-radius: 999px; color: #3a4a60; font-size: 15px; font-weight: 700; letter-spacing: -.02em; transition: background-color .15s, color .15s; }
-.sh-ic { display: block; flex: none; width: 22px; height: 22px; color: var(--sub); transition: color .15s, transform .2s; }
-.sh-ic svg { display: block; }
-.sh-it:hover { background: #f8f3ef; color: var(--navy); }
-.sh-it:hover .sh-ic { color: var(--navy); }
-.sh-it:active { background: #f2eae4; }
-.sh-it:active .sh-ic { transform: scale(.92); }
-.sh-it[aria-current="page"] { background: var(--coral-tint); color: var(--coral-ink); font-weight: 900; box-shadow: inset 0 0 0 1px #ffe2d8; }
-.sh-it[aria-current="page"] .sh-ic { color: var(--coral); }
-/* 0-B: 훈련·모임 묶음 안의 쪽(러닝·톡방 등)에 있으면 큰 칸은 같은 색, 작은 칸이 그 쪽을 가리킨다. PC 왼쪽 메뉴(≥1280)에서만 펼친다. */
-.sh-it[aria-current="true"] { background: var(--c-accent-tint); color: var(--c-accent-ink); font-weight: var(--fw-heavy); }
-.sh-it[aria-current="true"] .sh-ic { color: var(--c-accent); }
-.sh-subs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1); margin: 0 0 var(--sp-1) var(--sp-6); padding-left: var(--sp-2); box-shadow: inset 2px 0 0 var(--c-line); }
-.sh-subs a { display: flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-3); white-space: nowrap; border-radius: var(--rad-pill); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
-.sh-subs a:hover { background: var(--c-hover); color: var(--c-text); }
-.sh-subs a[aria-current="page"] { color: var(--c-accent-ink); font-weight: var(--fw-heavy); background: var(--c-accent-tint); }
-.sh-sfoot { flex: none; margin: 0 -2px; padding: 12px 2px 0; box-shadow: inset 0 1px 0 var(--line-soft); }
-/* §56: 메뉴 아래 작은 줄(고객센터 · 앱 받기). 큰 QR 카드는 뺐다 — 앱 받기를 누르면 QR 창. */
-.sh-slinks { display: flex; gap: 4px; }
-.sh-slinks > a, .sh-slinks > button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border-radius: 12px; color: var(--sub); font-size: 13px; font-weight: 700; letter-spacing: -.02em; cursor: pointer; transition: background-color .15s, color .15s; }
-.sh-slinks > a:hover, .sh-slinks > button:hover { background: #f8f3ef; color: var(--navy); }
-.sh-slinks > a[aria-current="page"] { background: var(--coral-tint); color: var(--coral-ink); }
-.sh-slinks svg { flex: none; }
-.sh-who { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 7px 8px; border-radius: 16px; transition: background-color .15s; }
-.sh-who:hover { background: #f8f3ef; }
-.sh-who-ava { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #f6efe9; color: var(--sub); flex: none; }
-.sh-who-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.sh-who b { font-size: 14.5px; font-weight: 900; line-height: 1.2; letter-spacing: -.02em; }
-.sh-who small { color: var(--sub); font-size: 12px; font-weight: 700; line-height: 1.3; }
-/* ⑲ 62-14 ②: PC 왼쪽 메뉴는 1280×800 에 다 든다(계정 줄이 "러닝 사전"을 가리지 않게). 메뉴 12줄(게시판 포함) + 펼친 안 칸 2줄까지 잼.
-   ① 아래 줄: 앱 받기 · 계정을 한 줄로(110 → 66). ② ≤960: 사이만 좁히고 칸 40. ③ ≤820: 묶음 제목 대신 가는 줄. ④ ≤780: 칸 38. */
-@media (min-width: 1280px) {
-  .sh-sfoot { display: flex; align-items: center; gap: var(--sp-1); padding-top: var(--sp-2); }
-  /* 한 줄에서 계정 글자 폭을 넉넉히(손님 "로그인 준비 중" · 켜진 방법 이름이 줄임표 없이): 계정 안쪽 · 그림 사이 · 앱 받기 안쪽을 한 단계씩 줄인다. */
-  .sh-sfoot .sh-who { order: -1; flex: 1 1 auto; min-width: 0; margin-top: 0; gap: var(--sp-2); padding-inline: var(--sp-1); }
-  .sh-sfoot .sh-slinks > a, .sh-sfoot .sh-slinks > button { padding: 0 var(--sp-2); }
-  .sh-sfoot .sh-who-t { min-width: 0; }
-  .sh-sfoot .sh-who b, .sh-sfoot .sh-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sh-sfoot .sh-slinks { flex: none; }
-}
-@media (min-width: 1280px) and (max-height: 960px) {
-  .sh-cap { height: 22px; }
-  .sh-grp { gap: 2px; }
-  .sh-grp + .sh-grp { margin-top: 6px; padding-top: 6px; }
-  .sh-it { height: 40px; }
-}
-@media (min-width: 1280px) and (max-height: 820px) {
-  .sh-cap { display: none; }
-  .sh-grp + .sh-grp { margin-top: 5px; padding-top: 5px; }
-}
-@media (min-width: 1280px) and (max-height: 780px) { .sh-it { height: 38px; } .sh-grp + .sh-grp { margin-top: 4px; padding-top: 4px; } }
+/* ── 위 메뉴 ── */
+.sh-top { position: fixed; z-index: 40; inset: 0 0 auto; height: var(--top-h); padding: 0 var(--sh-px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: linear-gradient(var(--c-veil) 60%, color-mix(in srgb, var(--k-bg) 70%, transparent)); }
+[data-th="band"] .sh-top { background: var(--k-sky); }
+[data-th="band"] .sh-nav a { color: color-mix(in srgb, var(--k-ink) 82%, var(--k-sky)); }
+.sh-logo { display: inline-flex; align-items: center; gap: 10px; justify-self: start; min-height: var(--tap); font: 400 30px/1 var(--ff-poster); letter-spacing: -.01em; color: var(--c-text); }
+.sh-nav { display: flex; }
+.sh-nav a { position: relative; display: inline-flex; align-items: center; min-height: 56px; padding: 0 20px; margin: 0 2px; border-radius: var(--rad-md); font-size: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; color: var(--c-text-2); }
+.sh-nav a:is(:hover, [aria-current]) { color: var(--c-text); }
+.sh-nav a[aria-current]::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 6px; height: 5px; border-radius: 3px; background: currentColor; }
+.sh-top-r { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.sh-ib { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; color: var(--c-text); }
+.sh-ib:hover, .sh-login:hover { background: color-mix(in srgb, var(--k-ink) 10%, transparent); }
+.sh-login { display: inline-flex; align-items: center; min-height: var(--tap); margin-left: 8px; padding: 0 16px; border-radius: var(--rad-pill); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--k-ink) 58%, transparent); font-size: var(--fs-body); font-weight: 800; letter-spacing: 0; white-space: nowrap; }
+.sh-me { position: relative; display: grid; place-items: center; width: var(--btn-md); height: var(--btn-md); margin-left: 4px; border-radius: 50%; }
+.sh-me-ava { position: relative; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; }
+.sh-me-dot { position: absolute; right: 0; top: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--c-accent); box-shadow: 0 0 0 2px var(--c-bg); }
+.mp { position: relative; display: inline-grid; place-items: center; flex: none; border-radius: 50%; overflow: hidden; background: var(--c-surface); }
+.mp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mp[data-ring] { overflow: visible; }
+.mp[data-ring] > svg, .mp[data-ring] > img { border-radius: 50%; box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 3.5px var(--coral-strong); }
+.mp-guest { box-shadow: inset 0 0 0 1.5px var(--line); color: var(--navy); }
 
-/* ── 윗줄(보드 PcTop): 찾기 · 동네·날씨(비 칩)·점수 · 알림 · 프리미엄 곧 오픈 ── */
-.sh-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; height: var(--top-h); padding: 0 36px; background: rgba(255, 249, 245, .94); box-shadow: 0 1px 0 var(--line); flex: none; }
-@supports (backdrop-filter: blur(8px)) { .sh-top { backdrop-filter: saturate(1.4) blur(10px); } }
-.sh-top-brand { display: none; align-items: center; min-height: 44px; }
-.sh-top-brand .rb-logo { gap: 4px; }
-.sh-find { display: flex; align-items: center; gap: 10px; flex: 0 1 360px; width: 360px; min-width: 0; height: 42px; padding: 0 8px 0 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); font-size: 14px; font-weight: 500; cursor: text; transition: box-shadow .15s; }
-.sh-find:hover { box-shadow: inset 0 0 0 1.5px #e3d6cc; }
-.sh-find svg { flex: none; }
-.sh-find span { flex: 1 1 auto; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sh-find kbd { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 8px; background: #f7f2ee; box-shadow: inset 0 -1px 0 #ebe1d9; color: var(--sub); font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .02em; flex: none; }
-.sh-top-r { margin-left: auto; display: flex; align-items: center; gap: 10px; min-width: 0; }
-.sh-wx { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 6px 0 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 13.5px; font-weight: 900; white-space: nowrap; cursor: pointer; min-width: 0; transition: box-shadow .15s; }
-.sh-wx[data-ready="false"] { padding-right: 14px; }
-.sh-wx:hover { box-shadow: inset 0 0 0 1.5px #e3d6cc, 0 4px 12px rgba(29, 48, 71, .06); }
-.sh-wx > i { flex: none; width: 1px; height: 16px; background: var(--line-2); }
-.sh-wx .wx-loc, .sh-wx .wx-tp, .sh-wx .wx-rain { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-.sh-wx .wx-loc svg { color: var(--coral); flex: none; }
-.sh-wx .wx-tp svg { color: #f2a100; flex: none; }
-.sh-wx .wx-tp[data-wet="true"] svg { color: #3f73e6; }
-.sh-wx em { color: var(--sub); font-style: normal; font-weight: 700; }
-.sh-wx .wx-rain { height: 28px; padding: 0 10px 0 8px; border-radius: 999px; background: #eaf1ff; color: #2552c4; font-size: 13px; }
-.sh-wx .wx-rain svg { color: #3f73e6; flex: none; }
-.sh-wx .wx-rain-s { display: none; }
-.sh-wx .sc { display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 11px 0 10px; border-radius: 999px; background: #e3f7ec; color: var(--green-ink); line-height: 1; }
-.sh-wx .sc small { margin-right: 2px; font-size: 12px; font-weight: 700; }
-.sh-wx .sc[data-lv="ok"] { background: #fff4d9; color: #7a5200; }
-.sh-wx .sc[data-lv="hard"], .sh-wx .sc[data-lv="rest"] { background: var(--coral-tint); color: var(--coral-ink); }
-.sh-wx .sc b { margin-top: -1px; font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 21px; line-height: 1; }
-.sh-wx .wx-place { overflow: hidden; text-overflow: ellipsis; }
-.sh-bell { position: relative; display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); cursor: pointer; transition: box-shadow .15s; }
-.sh-bell:hover { box-shadow: inset 0 0 0 1.5px #e3d6cc, 0 4px 12px rgba(29, 48, 71, .06); }
-.sh-pm { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 8px 0 15px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 900; white-space: nowrap; flex: none; transition: background-color .15s; }
-.sh-pm:hover { background: var(--dark-1); }
-.sh-pm svg { flex: none; color: #ffc95c; }
-.sh-pm span { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-size: 12.5px; font-weight: 900; }
-@media (prefers-reduced-motion: reduce) { .sh-it, .sh-ic, .sh-slinks > a, .sh-slinks > button, .sh-who, .sh-find, .sh-wx, .sh-bell, .sh-pm { transition: none; } }
+/* 동네와 알림 단추: 새 화면을 끄는 비상 때 보는 옛 기능 화면에만 */
+.sh-wx { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 14px; border-radius: var(--rad-pill); font-size: var(--fs-body); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.sh-wx .wx-loc { display: inline-flex; align-items: center; gap: 6px; }
+.sh-wx .wx-loc svg { color: var(--c-accent); }
+.sh-wx > :not(.wx-loc) { display: none; }
+@media (max-width: 1099px) { .sh-top .sh-wx { display: none; } }
+.sh-top .nb { position: relative; }
+.sh-bell { position: relative; display: grid; place-items: center; width: var(--btn-md); height: var(--btn-md); border-radius: 50%; color: var(--c-text); cursor: pointer; }
+.sh-wx:hover, .sh-bell:hover { background: color-mix(in srgb, var(--k-ink) 10%, transparent); }
 
-/* ── 미리 보기 띠 ── */
+/* ── 큰 제목: 새 화면의 포스터 글씨 ── */
+.sh-page h1 { font-family: var(--ff-poster); font-weight: 400; letter-spacing: -.01em; line-height: 1.12; }
+
+/* ── 바닥글 ── */
+.sh-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; margin: 32px var(--sh-px) 0; padding: 18px 0 22px; border-top: 1px solid var(--c-line); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: 500; }
+.sh-foot-b { margin-right: auto; font: 400 24px/1 var(--ff-poster); color: var(--c-text); }
+.sh-foot a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.sh-foot a:hover { color: var(--c-text); text-decoration: underline; text-underline-offset: 4px; }
+.sh-foot-meta { width: 100%; }
+
+/* ── 미리 보기 띠(예시 자료를 보여 주는 옛 회원 화면. 사람은 새 화면으로 넘어가고 검색 로봇만 읽는다) ── */
 .sh-preview { display: flex; align-items: center; justify-content: center; gap: 10px 14px; flex-wrap: wrap; padding: 9px 36px; background: var(--dark-1); color: #fff; font-size: 13.5px; font-weight: 700; flex: none; }
-.sh-preview .ui-chip { background: var(--coral-strong); color: #fff; min-height: 24px; }
-.sh-preview a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; background: #fff; color: var(--navy); font-size: 13px; font-weight: 900; }
-.sh-preview a:hover { background: var(--coral-tint); }
-
-/* ── 틀 안 바닥글 ── */
-.sh-foot { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; padding: 18px 36px 28px; border-top: 1px solid var(--line); color: var(--sub); font-size: 12.5px; font-weight: 700; flex: none; }
-.sh-foot a { display: inline-flex; align-items: center; min-height: 36px; }
-.sh-foot a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
-.sh-foot .sh-foot-meta { margin-left: auto; }
-
-/* ── 아래 탭(<768) ── */
-.sh-tabs { display: none; }
-/* 공개 쪽 메뉴 시트(☰). 휴대폰에서는 아래에서 올라오는 시트. 앱 틀의 "전체" 시트는 ⑲ 에서 "나"로 합쳤다. */
-@media (max-width: 767px) {
-  .ui-modal.sh-more { width: 100vw; max-width: 100vw; margin: auto 0 0; max-height: min(88dvh, 720px); border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); }
-}
-.sh-more-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.sh-more-list a, .sh-more-list button { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 15px; font-weight: 900; width: 100%; text-align: left; cursor: pointer; }
-.sh-more-list a[aria-current="page"] { background: var(--coral-tint); color: var(--coral-ink); box-shadow: inset 0 0 0 1px #ffe2d8; }
-.sh-more-list svg { color: var(--sub); flex: none; }
-.sh-more-list a[aria-current="page"] svg { color: var(--coral); }
+.sh-preview .ui-chip { background: var(--c-accent-strong); color: var(--c-on-accent); min-height: 24px; }
+.sh-preview a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--c-surface); color: var(--c-text); font-size: 13px; font-weight: 900; }
 
 /* ── 찾기 ── */
 .sh-palette { width: min(640px, calc(100vw - 32px)); margin-top: min(12vh, 110px); }
@@ -147,7 +72,7 @@
 .sh-palette-item small { display: block; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .sh-palette-empty { padding: 28px 16px 32px; text-align: center; color: var(--sub); font-weight: 700; }
 .sh-palette-hint { display: flex; gap: 14px; padding: 10px 20px; border-top: 1px solid var(--line); color: var(--sub); font-size: 12px; font-weight: 700; }
-.sh-palette-hint kbd { padding: 1px 6px; border-radius: 6px; background: #f6f1ed; font-family: inherit; font-size: 12px; }
+.sh-palette-hint kbd { padding: 1px 6px; border-radius: 6px; background: var(--c-sunken); font-family: inherit; font-size: 12px; }
 
 /* ── 휴대폰에서 이어 하기 ── */
 .sh-handoff { display: grid; grid-template-columns: 180px 1fr; gap: 22px; align-items: center; }
@@ -155,166 +80,41 @@
 .sh-handoff h3 { font-size: 17px; margin-bottom: 6px; }
 .sh-handoff p { color: var(--sub); font-size: 14px; }
 .sh-handoff .ui-btn { margin-top: 14px; }
-.sh-handoff-addr { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 8px; background: #f6f1ed; font-size: 13px; font-weight: 900; }
+.sh-handoff-addr { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 8px; background: var(--c-sunken); font-size: 13px; font-weight: 900; }
 @media (max-width: 520px) { .sh-handoff { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
 
-/* 태블릿·좁은 PC(768–1199): 비 칩이 뜨면 짧은 말("3시 비")만, 체감은 빼고, 동네 이름은 줄이지 않는다(1024 에서 잘리고 넘치던 것). */
-@media (min-width: 768px) and (max-width: 1199px) {
-  .sh-wx .wx-place { flex: none; overflow: visible; text-overflow: clip; }
-  .sh-wx[data-rain="true"] .wx-tp em, .sh-wx[data-rain="true"] .wx-rain-l { display: none; }
-  .sh-wx[data-rain="true"] .wx-rain-s { display: inline; }
-}
-/* 보통 PC(1200–1439) 윗줄에 비 칩이 함께 뜨면 칸이 모자라다: 찾기 칸을 줄이고, 체감 기온은 비 칩에 자리를 준다(동네 이름은 잘리지 않게). */
-@media (min-width: 1200px) and (max-width: 1439px) {
-  .sh-find { flex-basis: 260px; width: 260px; }
-  .sh-wx[data-rain="true"] .wx-tp em { display: none; }
-  .sh-wx .wx-place { overflow: visible; text-overflow: clip; }
-}
 
-/* ── 768–1279: 아이콘 줄(76px, 아이콘 + 12px 이름, 켜짐 = 알약). 1200–1279(좁은 PC·배율 125~175%)도 같은 레일 ── */
-@media (max-width: 1279px) {
-  .sh-main { margin-left: var(--rail-w); }
-  .sh-side { width: var(--rail-w); padding: 14px 8px 12px; }
-  .sh-brand { justify-content: center; align-items: center; height: 40px; padding: 0; }
-  .sh-brand small, .sh-brand .wm-full { display: none; }
-  .sh-brand .wm-rail { display: block; }
-  .sh-scroll { margin: 8px -8px 0; padding: 0 8px 6px; }
-  .sh-cap { display: none; }
-  .sh-subs { display: none; }
-  .sh-grp { gap: 2px; }
-  .sh-grp + .sh-grp { margin-top: 6px; padding-top: 6px; }
-  .sh-it { flex-direction: column; justify-content: center; gap: 3px; height: 58px; padding: 0 2px; border-radius: 16px; font-size: 12px; letter-spacing: -.04em; text-align: center; }
-  .sh-it[aria-current="page"] { font-weight: 800; }
-  .sh-sfoot { margin: 0 -8px; padding: 8px 8px 0; }
-  .sh-slinks { flex-direction: column; gap: 2px; }
-  .sh-slinks > a, .sh-slinks > button { flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; padding: 0 2px; font-size: 12px; letter-spacing: -.04em; }
-  .sh-who { flex-direction: column; gap: 3px; margin-top: 6px; padding: 6px 0; text-align: center; }
-  .sh-who-ava { width: 34px; height: 34px; }
-  .sh-who b { font-size: 12px; font-weight: 700; color: var(--sub); }
-  .sh-who small { display: none; }
-}
-/* ── 768–1199: 태블릿 윗줄·본문 여백 ── */
-@media (max-width: 1199px) {
-  .sh-top { padding: 0 24px; }
-  .sh-find { flex-basis: 280px; width: 280px; }
-  .sh-wx .sc small { display: none; }
-  .sh-page { padding: 24px 24px 64px; }
-  .sh-page--bleed { padding: 0; }
-  .sh-preview, .sh-foot { padding-left: 24px; padding-right: 24px; }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  .sh-find { flex-basis: 42px; width: 42px; padding: 0; justify-content: center; border-radius: 50%; cursor: pointer; }
-  .sh-find span, .sh-find kbd { display: none; }
-  .sh-pm span { display: none; }
-  .sh-pm { padding: 0 15px; }
-}
-/* 레일이 낮은 화면(태블릿 가로 1024×768 등)에서 메뉴 11개가 다 보이게: 작은 줄(고객센터는 바닥 줄에도 있음)을 빼고 칸을 조금 낮춘다(48px 이상 유지). */
-@media (min-width: 768px) and (max-width: 1279px) and (max-height: 920px) { .sh-slinks { display: none; } .sh-it { height: 50px; } }
-/* ⑲: 게시판 줄이 더해져도(12칸) 1024×768 레일에 다 들게 — 칸 48(누르는 칸 그대로) · 묶음 사이를 좁힌다. */
-@media (min-width: 768px) and (max-width: 1279px) and (max-height: 800px) { .sh-it { height: 48px; } .sh-grp + .sh-grp { margin-top: 3px; padding-top: 3px; } }
-
-/* ── <768: 아래 탭 5칸(⑲ 62-2 · 시안 Top: 오늘·훈련·기록(가운데 코랄)·대회·모임, 아이콘 28px, 이름 12.5px 600 / 켜짐 800 산호).
-   윗줄 = [로고] … [동네 칩] [프로필] 3덩어리(찾기 · 종 · 프리미엄 없음). 칩 · 프로필은 보이는 40 · 누르는 칸 48. ── */
+/* ── 휴대폰 하단 메뉴 ── */
+.sh-tabs { display: none; }
+@media (min-width: 1700px) and (min-height: 940px) { .sh-nav a { font-size: 21px; padding: 0 26px; } .sh-nav a[aria-current]::after { left: 26px; right: 26px; bottom: 2px; } }
+@media (min-width: 1920px) { .sh { --sh-px: calc(50vw - 864px); } }
+@media (max-width: 1199px) { .sh { --sh-px: 32px; } .sh-page { padding: 24px 32px 64px; } .sh-page--bleed { padding: 0; } .sh-nav a { padding: 0 12px; font-size: 17px; } .sh-nav a[aria-current]::after { left: 12px; right: 12px; } }
 @media (max-width: 767px) {
-  :root { --top-h: 56px; --tabs-h: 66px; }
-  .sh-side { display: none; }
-  .sh-main { margin-left: 0; padding-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); }
-  .sh-top { gap: 8px; padding: 0 12px 0 16px; }
-  .sh-top-brand { display: flex; }
-  .sh-find, .sh-top .nb, .sh-pm { display: none; }
-  .sh-top-r { gap: var(--sp-1); }
-  /* 동네 칩: 핀 + 구 이름만(날씨 · 점수 숫자는 오늘 카드에). 위아래 4px 투명 테두리로 누르는 칸 48 · 보이는 알약 40. 칩 안쪽 글은 RegionPill(19-F1). */
-  .sh-wx { gap: var(--sp-1); height: var(--btn-md); padding: 0 var(--sp-3) 0 var(--sp-2); border: solid transparent; border-width: var(--sp-1) 0; background-clip: padding-box; }
-  .sh-wx > i, .sh-wx em, .sh-wx .wx-tp, .sh-wx .wx-rain, .sh-wx .sc, .sh-wx .wx-here, .sh-wx .wx-sido { display: none; }
-  .sh-wx .wx-loc { gap: var(--sp-1); }
-  .sh-wx .wx-place { max-width: 84px; font-size: var(--fs-sub); }
-  /* 프로필 동그라미(ProfileButton): 40 그림 + 오른쪽 아래 숫자 딱지 + 오른쪽 위 코랄 점 · 누르는 칸 48. */
-  .sh-me { position: relative; display: grid; place-items: center; flex: none; width: var(--btn-md); height: var(--btn-md); border-radius: var(--rad-pill); -webkit-tap-highlight-color: transparent; }
-  .sh-me-ava { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--rad-pill); }
-  .sh-me[data-guest] .sh-me-ava { background: var(--c-sunken); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text-2); }
-  .sh-me .me-frame { display: block; }
-  .sh-me-lv { position: absolute; right: -6px; bottom: -4px; display: flex; align-items: center; height: 17px; padding: 0 var(--sp-1); border-radius: var(--rad-pill); background: var(--c-inverse); color: var(--c-on-inverse); font-family: var(--font-num); font-size: var(--fs-tag); font-style: italic; font-weight: var(--fw-bold); line-height: 1; white-space: nowrap; box-shadow: 0 0 0 2px var(--c-bg); }
-  .sh-me-dot { position: absolute; right: 0; top: 0; width: 10px; height: 10px; border-radius: var(--rad-pill); background: var(--c-accent); box-shadow: 0 0 0 2px var(--c-bg); }
-  .sh-me[aria-current="page"] .sh-me-ava { box-shadow: 0 0 0 2px var(--c-accent-tint); }
-  .sh-page { padding: 18px 16px 40px; }
+  .sh { --sh-px: 16px; }
+  .sh::before { display: none; }
+  .sh-top { grid-template-columns: 1fr auto; background: var(--c-veil); }
+  [data-th="band"] .sh-top { background: var(--c-veil); }
+  .sh-nav, .sh-top .sh-wx { display: none; }
+  .sh-logo { font-size: 24px; gap: 8px; }
+  .sh-logo .rb-mascot { width: auto; height: 32px; }
+  .sh-login { min-height: 40px; margin-left: 2px; padding: 0 14px; font-size: 15px; }
+  .sh-page { padding: 14px 16px 40px; }
   .sh-page--bleed { padding: 0; }
+  .sh-main { padding-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); }
+  .sh--pub .sh-main { padding-bottom: 0; }
+  .sh-foot { gap: 0 18px; margin-top: 24px; padding: 14px 0 20px; }
+  .sh-foot-b { width: 100%; padding: 8px 0; }
   .sh-preview { padding: 8px 16px; font-size: 12.5px; }
-  .sh-foot { padding: 16px 16px 22px; }
-  .sh-foot .sh-foot-meta { margin-left: 0; width: 100%; }
-  .sh-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); padding: 0 4px env(safe-area-inset-bottom, 0px); background: linear-gradient(#fff, #fffaf7); box-shadow: 0 -1px 0 var(--line), 0 -6px 18px rgba(29, 48, 71, .06); }
-  .sh-tabs a, .sh-tabs button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; min-width: 48px; color: #4a5668; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .sh-tab-ic { display: block; width: 28px; height: 28px; transform-origin: 50% 90%; }
-  .sh-tab-ic svg { display: block; }
-  .sh-tab-lb { font-size: 12.5px; font-weight: 600; line-height: 17px; letter-spacing: -.03em; white-space: nowrap; }
-  .sh-tabs a[aria-current="page"], .sh-tabs button[data-on] { color: #c4361c; }
-  .sh-tabs a[aria-current="page"] .sh-tab-ic, .sh-tabs button[data-on] .sh-tab-ic { color: var(--coral); }
-  .sh-tabs a[aria-current="page"] .sh-tab-lb, .sh-tabs button[data-on] .sh-tab-lb { font-weight: 800; }
-  .sh-tabs a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; top: 2px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: var(--coral); }
-  .sh-tabs a[aria-current="page"] .sh-tab-ic { animation: sh-pop .52s cubic-bezier(.3, 1.5, .5, 1) both; }
-  /* 가운데 기록 칸(시안 Top): 코랄 동그라미 + 흰 +, 줄 위로 살짝 올라옴. 켜짐 표시 막대는 동그라미가 대신한다. */
-  .sh-tabs .sh-tab-rec .sh-tab-ic { display: grid; place-items: center; width: var(--btn-md); height: var(--btn-md); margin-top: calc(var(--sp-4) * -1); border-radius: var(--rad-pill); background: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 0 0 var(--sp-1) var(--c-surface), var(--elev-2); }
-  .sh-tabs .sh-tab-rec[aria-current="page"] .sh-tab-ic { color: var(--c-on-accent); background: var(--c-accent-strong); }
-  .sh-tabs .sh-tab-rec[aria-current="page"]::after { display: none; }
+  .sh-tabs { position: fixed; z-index: 40; inset: auto 0 0; display: grid; grid-template-columns: 1fr 1fr 92px 1fr 1fr; align-items: center; height: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); padding: 0 6px env(safe-area-inset-bottom, 0px); background: var(--c-bg); border-top: 1px solid var(--c-line); }
+  .sh-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 58px; color: color-mix(in srgb, var(--k-ink) 74%, var(--k-bg)); font-size: 13px; font-weight: 700; letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
+  .sh-tabs a[aria-current="page"] { color: var(--c-text); }
+  .sh-tabs svg { display: block; max-width: none; }
+  .sh-tab-lb { line-height: 17px; white-space: nowrap; }
 }
-/* ⑲ 62-2: 태블릿·PC 윗줄은 그대로 — 프로필 동그라미는 폰에만, 알약 글자는 구 이름("구로구")만(시 · 도 이름은 고르기 창 안). */
-@media (min-width: 768px) {
-  .sh-me { display: none; }
-  .sh-wx .wx-sido { display: none; }
-}
-@media (max-width: 389px) { .sh-top { padding: 0 8px 0 12px; gap: 6px; } .sh-top-brand .wm { width: 58px; height: auto; } .sh-top-brand .rb-mascot { width: 27px; height: auto; } }
-@keyframes sh-pop { 0% { transform: translateY(0) scale(.84); } 45% { transform: translateY(-4px) scale(1.1); } 100% { transform: translateY(0) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .sh-tabs a[aria-current="page"] .sh-tab-ic { animation: none; } }
-@media (max-width: 359px) { .sh-wx .wx-place { max-width: 56px; } .sh-tab-lb { font-size: 12px; letter-spacing: -.05em; } }
 
-/* 로봄 앱 웹 화면(app/layout.tsx 가 UA RobomApp/ 일 때 <html data-robom-app>): 앱이 자기 아래 탭을 가지므로
-   폭과 상관없이 왼쪽 메뉴 줄·사이트 아래 탭을 빼고 본문을 왼쪽 끝까지, 휴대폰으로 보내기·앱 받기(QR)는 모두 숨긴다(버튼은 휴대폰 overlay 표시 · 앱으로 가라는 칸은 [data-app-off]). 보통 브라우저는 그대로.
-   아래 탭 몫 여백·떠 있는 버튼 높이(.sh-main padding-bottom, 토스트·독·톡 입력칸 등)는 모두 --tabs-h 를 쓰므로 그 값을 0 으로(:root 보다 셈). */
-html[data-robom-app] { --tabs-h: 0px; }
+/* 로봄 앱 웹 화면(app/layout.tsx 가 UA RobomApp/ 일 때 <html data-robom-app>): 앱이 자기 하단 메뉴를 가지므로 사이트의 위 메뉴와 하단 메뉴를 빼고,
+   휴대폰으로 보내기 · 앱 받기(QR)도 숨긴다. 떠 있는 단추 높이는 모두 --tabs-h 를 쓰므로 0 으로. */
+html[data-robom-app] { --tabs-h: 0px !important; }
 html[data-robom-app] .sh-tabs { display: none; }
-html[data-robom-app] .sh-side { display: none; }
-html[data-robom-app] .sh-main { margin-left: 0; }
+html[data-robom-app] .sh-nav { display: none; }
 html[data-robom-app] [data-overlay="phone"], html[data-robom-app] [data-app-off], html[data-robom-app] .rd-phone, html[data-robom-app] .plan-send-note { display: none !important; }
-
-/* ══ 시안 2판(아침 트랙, 12/21) 틀 ══
-   폰: 왼쪽 위 내 사진 · 가운데 로봄 · 오른쪽 종 / 아래 탭 오늘 · 훈련 · ▶ · 대회 · 모임.
-   PC · 태블릿: 왼쪽 메뉴 맨 위 큰 내 사진 · 이름, 묶음 이름 없음, 아래 로고 · 앱 받기. 윗줄은 종 하나(날짜 · 동네는 각 화면 머리에). */
-.mp { position: relative; display: inline-grid; place-items: center; flex: none; border-radius: 50%; overflow: hidden; background: var(--c-surface); }
-.mp img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mp[data-ring] { overflow: visible; }
-.mp[data-ring] > svg, .mp[data-ring] > img { border-radius: 50%; box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 3.5px var(--coral-strong); }
-.mp-guest { box-shadow: inset 0 0 0 1.5px var(--line); color: var(--navy); }
-.sh-sme { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px 12px 18px; border-radius: 16px; flex: none; }
-.sh-sme b { font-size: var(--fs-subtitle); line-height: 28px; font-weight: 800; color: var(--navy); letter-spacing: -.02em; }
-.sh-sme:hover { background: var(--c-hover); }
-.sh-side .sh-grp + .sh-grp { margin-top: 12px; padding-top: 12px; box-shadow: inset 0 1px 0 var(--line); }
-.sh-side .sh-it { border-radius: 14px; font-size: var(--fs-body); font-weight: 500; color: var(--navy); }
-.sh-side .sh-it[aria-current="page"], .sh-side .sh-it[aria-current="true"] { background: var(--coral-tint); color: var(--coral-ink); font-weight: 800; box-shadow: none; }
-.sh-sfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sh-sfoot .sh-brand { height: 40px; padding: 0 6px; }
-.sh-sfoot .sh-who { display: none; }
-@media (min-width: 768px) {
-  .sh-top { background: transparent; box-shadow: none; justify-content: flex-end; }
-  @supports (backdrop-filter: blur(8px)) { .sh-top { backdrop-filter: none; } }
-  .sh-top-brand, .sh-find, .sh-wx, .sh-me { display: none !important; }
-  .sh-top .nb { display: block; }
-}
-@media (min-width: 768px) and (max-width: 1279px) { .sh-sme { align-items: center; padding: 10px 0 14px; } .sh-sme b { display: none; } .sh-sme .mp { width: 44px !important; height: 44px !important; } .sh-sme .mp svg, .sh-sme .mp img { width: 44px; height: 44px; } .sh-sfoot .sh-slinks { display: none; } }
-@media (max-width: 767px) {
-  .sh-top { height: 56px; padding: 0 6px 0 12px; justify-content: space-between; background: var(--c-veil); box-shadow: none; }
-  .sh-top-r { display: contents; }
-  .sh-top .sh-me { order: -1; }
-  .sh-top-brand { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-  .sh-top .sh-wx { display: none; }
-  .sh-top .nb { display: block; }
-  .sh-tabs { background: var(--c-surface); box-shadow: 0 -1px 0 var(--c-line); }
-  .sh-tabs a { color: var(--navy); }
-  .sh-tab-ic { /* not-tap: 아이콘 그림(누르는 칸은 탭 전체) */ width: 24px; height: 24px; }
-  .sh-tabs a[aria-current="page"] .sh-tab-lb { font-weight: 800; }
-  .sh-tab-lb { font-size: var(--fs-tag); font-weight: 500; }
-  .sh-tabs a[aria-current="page"]::after { display: none; }
-  .sh-tabs a[aria-current="page"] { color: var(--coral-ink); }
-  .sh-tabs .sh-tab-run { justify-content: flex-start; }
-  .sh-tabs .sh-tab-run .sh-tab-ic { display: grid; place-items: center; width: 60px; height: 60px; margin-top: -18px; border-radius: 50%; background: var(--coral); color: var(--c-on-accent); box-shadow: var(--sh-run), 0 0 0 4px var(--c-surface); }
-}
-/* 시안 2판: 종은 테두리 없이 아이콘만 */
-.sh-top .sh-bell { background: transparent; box-shadow: none; border: 0; width: 48px; height: 48px; color: var(--navy); }

@@ -7,7 +7,7 @@ import { MyGoals } from "@/components/me/MyGoals";
 export function MemberGoals() {
   return (
     <Card as="section" className="mb-goals" aria-labelledby="mb-goals-h">
-      <h2 className="ui-card-title" id="mb-goals-h">내 목표 <small className="ui-meta">추천 플랜 · 훈련 · 알림 요일</small></h2>
+      <h2 className="ui-card-title" id="mb-goals-h">내 목표 <small className="ui-meta">추천 플랜, 훈련, 알림 요일</small></h2>
       <MyGoals />
     </Card>
   );

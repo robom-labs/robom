@@ -43,7 +43,7 @@ export function SplitsTool({ embed, initial }: SplitsToolProps) {
           label="평균 페이스"
           value={paceText(paces.even).value}
           unit={paceText(paces.even).unit}
-          sub={s ? `앞 절반 ${paceText(paces.first).text} · 뒤 절반 ${paceText(paces.second).text}` : "처음부터 끝까지 같은 빠르기"}
+          sub={s ? `앞 절반 ${paceText(paces.first).text}, 뒤 절반 ${paceText(paces.second).text}` : "처음부터 끝까지 같은 빠르기"}
         />
       ) : <Waiting />}
       extra={rows.length > 0 && <>
@@ -52,7 +52,7 @@ export function SplitsTool({ embed, initial }: SplitsToolProps) {
           head={["지점", "지나는 시각"]}
           rows={rows.map((row) => ({ key: String(row.km), cells: [markName(row.km, row), clockText(row.sec)], mark: row.half || row.finish }))}
         />
-        {!embed && <NextLinks links={[{ href: `/tools/fuel/?t=${values.t}`, label: "이 기록으로 물·젤 계획" }]} />}
+        {!embed && <NextLinks links={[{ href: `/tools/fuel/?t=${values.t}`, label: "이 기록으로 물, 젤 계획" }]} />}
       </>}
     />
   );

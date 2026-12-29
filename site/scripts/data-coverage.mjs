@@ -1,7 +1,7 @@
 // 자료 고르기 점검: 칸마다 "진짜 값이 있는 항목 수 / 전체"를 센다. 있는 칸이 항목마다 들쭉날쭉하지 않게(2026-12-07 자료 채우기).
 // - tests/data-coverage.test.mjs 가 이 숫자로 "채운 비율이 줄면 실패"를 본다.
 // - 사람이 볼 때: node scripts/data-coverage.mjs  (표를 찍는다)
-// 빈 값 = null·undefined·""·빈 배열·빈 객체. null 은 "주최 측 발표 전"이라는 뜻(화면은 같은 칸에 공개 전 표시).
+// 빈 값 = null·undefined·""·빈 배열·빈 객체. null 은 "주최 측 발표 전"이라는 뜻(화면은 지난 대회 값 또는 칸 없음).
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -12,7 +12,7 @@ export const isFilled = (value) =>
   !(Array.isArray(value) && value.length === 0) &&
   !(typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === 0);
 
-/** 대회에서 화면에 나오는 칸(모든 대회에 같은 칸이 나오고, 비면 "공개 전"). */
+/** 대회에서 화면에 나오는 칸(비면 지난 대회 값에 해를 적고, 그것도 없으면 칸을 뺀다). */
 export const RACE_FIELDS = ["date", "startTime", "city", "venue", "distances", "regOpen", "regClose", "fee", "capacity", "organizer", "registrationUrl", "prevDate"];
 /** 장소 안내 칸(data/place-info.json, found:true 일 때). */
 export const PLACE_INFO_FIELDS = ["address", "hours", "closed", "fee", "parking", "toilet", "tel", "homepage"];

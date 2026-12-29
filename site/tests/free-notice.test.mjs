@@ -133,15 +133,15 @@ test("이용 한도 글: 지금 = 운영 값 · 그 줄 없음 / 켜는 날 = �
   const row = (rows, label) => rows.find((item) => item.label === label)?.value;
   // 약관 제13 · 14조(#271)가 "이용 한도로 정하며 고객센터에 적음" — 정모 · 톡방 · 크루방 숫자가 여기 꼭 있어야 한다.
   assert.equal(row(now, "동시에 여는 정모"), "3개");
-  assert.equal(row(now, "들어갈 수 있는 톡방"), "3개 · 공식 동네방은 한도 밖");
+  assert.equal(row(now, "들어갈 수 있는 톡방"), "3개, 공식 동네방은 한도 밖");
   assert.equal(row(now, "운영할 수 있는 크루방"), "1개");
   assert.equal(row(on, "동시에 여는 정모"), "7개");
-  assert.equal(row(on, "들어갈 수 있는 톡방"), "100개 · 공식 동네방은 한도 밖");
+  assert.equal(row(on, "들어갈 수 있는 톡방"), "100개, 공식 동네방은 한도 밖");
   assert.equal(row(on, "운영할 수 있는 크루방"), "5개");
   for (const rows of [now, on]) {
     assert.equal(row(rows, "톡 보내기"), "30초에 6개");
-    assert.equal(row(rows, "피드 글"), "1분에 3개 · 하루 30개");
-    assert.equal(row(rows, "댓글"), "1분에 10개 · 하루 200개");
+    assert.equal(row(rows, "피드 글"), "1분에 3개, 하루 30개");
+    assert.equal(row(rows, "댓글"), "1분에 10개, 하루 200개");
   }
   assert.equal(limits.helpLimitsSameLine(false), null, "지금은 그 줄 없음(운영 한도표가 등급별로 다름)");
   assert.equal(limits.helpLimitsSameLine(true), "요금과 상관없이 모두에게 같게 적용하는 한도예요.");
@@ -180,9 +180,9 @@ test("open 에서 유료 · 결제 낱말 0: /support/ 설명 · 계정 지우�
   assert.match(support, /description: PREMIUM_VISIBLE\s*\? "[^"]*환불 안내도 여기서[^"]*"\s*: "[^"]*자주 묻는 질문도 여기서[^"]*"/);
   assert.doesNotMatch(support.match(/: "(로봄 고객 지원[^"]*자주 묻는 질문도 여기서[^"]*)"/)[1], /환불|결제|유료/);
   const del = src("app/account/delete/page.tsx");
-  assert.match(del, /\{PREMIUM_VISIBLE && <li>결제·환불 기록: 유료 판매 시작 뒤 전자상거래법 5년 · 지금은 결제 없음<\/li>\}/);
+  assert.match(del, /\{PREMIUM_VISIBLE && <li>결제, 환불 기록: 유료 판매 시작 뒤 전자상거래법 5년, 지금은 결제 없음<\/li>\}/);
   const terms = src("components/welcome/TermsStep.tsx");
-  assert.match(terms, /TERMS: \["로봄 이용 기본 규칙", "모임·톡방 커뮤니티 규칙", PREMIUM_VISIBLE \? "결제는 앱에서만" : "모든 기능 지금 무료"\]/);
+  assert.match(terms, /TERMS: \["로봄 이용 기본 규칙", "모임, 톡방 커뮤니티 규칙", PREMIUM_VISIBLE \? "결제는 앱에서만" : "모든 기능 지금 무료"\]/);
   const connect = src("components/insights/ConnectList.tsx");
   assert.match(connect, /status = PREMIUM_VISIBLE \? "준비 중 · 열리면 알림" : "앱에서 연결";/);
   assert.match(connect, /: <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick=\{\(\) => onQr\("가민 연결", "설정 › 기록·연결"\)\}>앱에서 연결하기<\/button>;/);

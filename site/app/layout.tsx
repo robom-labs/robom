@@ -1,8 +1,10 @@
 // 로봄(robom.kr) 전역 문서 구조·글꼴·기본 메타데이터를 정한다.
+import { SKIN_SCRIPT } from "@/lib/skin";
+import { newUiLinkScript } from "@/lib/new-ui";
 import type { Metadata, Viewport } from "next";
 import { APP_UA } from "@/lib/auth/app-handoff";
 import { jsonLdSafe } from "@/lib/seo";
-import { OG_IMAGE, PLAY_URL, SITE_NAME, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
+import { NEW_UI_ON, NEW_UI_PC_ON, OG_IMAGE, PLAY_URL, SITE_NAME, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
 import { PwaCleanup } from "./PwaRegistration";
 import "./globals.css";
 
@@ -10,13 +12,13 @@ const DESCRIPTION = "전국 마라톤 대회 일정, 동네 러닝 코스, 오�
 
 // 브라우저 UI 색을 사이트 바탕색과 맞추고, 아래 탭이 기기 안전 영역을 지키게 한다.
 export const viewport: Viewport = {
-  themeColor: "#fff9f5",
+  themeColor: "#1a0838",
   viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
-  title: { default: `${SITE_NAME} | 전국 마라톤 대회 일정·러닝 코스·러닝 플랜`, template: `%s | ${SITE_NAME}` },
+  title: { default: `${SITE_NAME} | 전국 마라톤 대회 일정, 러닝 코스, 러닝 플랜`, template: `%s | ${SITE_NAME}` },
   description: DESCRIPTION,
   applicationName: SITE_NAME,
   openGraph: {
@@ -84,7 +86,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* 같은 쪽 안에서 주소의 # 만 바뀌면(건너뛰기 링크·#장소 링크·뒤로) 앱 라우터가 <쪽>.rsc 를 다시 받으려다 정적 배포에서 404 를 되풀이한다.
             라우터보다 먼저(이 줄은 모듈 스크립트보다 앞서 돈다) popstate 를 잡아 # 만 바뀐 때는 라우터에 넘기지 않고 그 자리로 스크롤만 한다.
             ? 만 바뀐 뒤로·앞으로도 라우터에 넘기지 않는다 — 다루는 화면(lib/query-nav)에 알리거나, 없으면 새로 읽는다. */}
+        <script dangerouslySetInnerHTML={{ __html: SKIN_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: APP_FLAG }} />
+        {NEW_UI_ON && <script dangerouslySetInnerHTML={{ __html: newUiLinkScript(NEW_UI_PC_ON) }} />}
         <script dangerouslySetInnerHTML={{ __html: RSC_CHUNKS_EARLY }} />
         <script dangerouslySetInnerHTML={{ __html: HASH_NAV_GUARD }} />
       </head>

@@ -55,7 +55,7 @@
 .td-streak { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
 .td-streak i { height: 7px; border-radius: 99px; background: var(--line-soft); }
 .td-streak i[data-on] { background: linear-gradient(90deg, #ff9e66, var(--coral)); }
-.td-shield { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 10px 14px; border-radius: 14px; background: #fbf6f2; font-size: 13.5px; font-weight: 900; }
+.td-shield { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 10px 14px; border-radius: 14px; background: var(--c-sunken); font-size: 13.5px; font-weight: 900; }
 .td-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .td-stats dt { color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .td-stats dd { font-size: 13px; font-weight: 900; }
@@ -121,9 +121,9 @@
 .td-next small { color: var(--sub); font-size: 12px; font-weight: 700; }
 .td-pbar { display: block; height: 6px; margin: 6px 0 4px; border-radius: 99px; background: var(--line-soft); overflow: hidden; }
 .td-pbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ff9e66, var(--coral)); }
-.td-badge { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #fff3d6; color: #7a5200; font-family: var(--font-num); font-style: italic; font-size: 13px; font-weight: 700; box-shadow: inset 0 0 0 2px #ffd36b; }
+.td-badge { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--c-warn-tint); color: var(--c-warn); font-family: var(--font-num); font-style: italic; font-size: 13px; font-weight: 700; box-shadow: inset 0 0 0 2px #ffd36b; }
 .td-badge.lv { background: var(--coral-tint); color: var(--coral-ink); box-shadow: inset 0 0 0 2px #f9b4a6; font-size: 15px; }
-.td-badge.ss { background: #e9f0ff; color: var(--blue-ink); box-shadow: inset 0 0 0 2px #b9cdff; font-family: var(--font); font-style: normal; font-size: 12px; font-weight: 900; }
+.td-badge.ss { background: var(--c-info-tint); color: var(--blue-ink); box-shadow: inset 0 0 0 2px #b9cdff; font-family: var(--font); font-style: normal; font-size: 12px; font-weight: 900; }
 
 /* 가까운 달리기 코스(전체 폭): 지도와 목록 높이를 맞춘다 */
 .td-near-in { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
@@ -131,7 +131,7 @@
 .td-near-map .wmap { min-height: 0; height: 100%; }
 .td-near-map .kmap { height: 100%; }
 .td-near-list { display: grid; gap: 8px; align-content: start; margin: 0; padding: 0; list-style: none; }
-.td-near-list li { display: grid; gap: 4px; padding: 8px 10px; border-radius: 14px; background: #fbf6f2; }
+.td-near-list li { display: grid; gap: 4px; padding: 8px 10px; border-radius: 14px; background: var(--c-sunken); }
 .td-near-list li[data-on] { background: var(--coral-tint); box-shadow: inset 0 0 0 1.5px #f9b4a6; }
 .td-near-list button { display: grid; min-width: 0; min-height: 44px; text-align: left; cursor: pointer; }
 .td-near-list b { font-size: 15px; font-weight: 900; word-break: keep-all; }

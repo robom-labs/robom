@@ -11,7 +11,7 @@ export async function copyAddress() {
     toast("주소 복사 완료");
     return true;
   } catch {
-    toast(`복사하지 못했어요 · ${SUPPORT_EMAIL}`);
+    toast(`복사하지 못했어요, ${SUPPORT_EMAIL}`);
     return false;
   }
 }
@@ -31,8 +31,8 @@ export function ContactButton() {
           </div>
           <ul className="hp-contact-points">
             <li><IconClock size={16} />평일 2일 안 답변</li>
-            <li><IconCheck size={16} />어떤 화면 · 무슨 일</li>
-            <li><IconCheck size={16} />비밀번호·인증번호는 빼고</li>
+            <li><IconCheck size={16} />어떤 화면, 무슨 일</li>
+            <li><IconCheck size={16} />비밀번호, 인증번호는 빼고</li>
           </ul>
           <div className="hp-contact-actions">
             <Button variant="dark" href={mailto("[로봄 문의]")} external={false}><IconMail size={18} />메일 앱 열기</Button>

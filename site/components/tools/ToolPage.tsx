@@ -33,7 +33,7 @@ export function ToolPage({ id, children, after }: { id: string; children: ReactN
   const tool = need(id);
   return (
     <AppShell active="tools">
-      <PageHeader breadcrumb={[{ label: "러닝 도구", href: "/tools/" }, { label: tool.title }]} title={tool.title} meta="가입 없이 무료 · 넣은 값은 이 브라우저에 기억해요" />
+      <PageHeader breadcrumb={[{ label: "러닝 도구", href: "/tools/" }, { label: tool.title }]} title={tool.title} meta="가입 없이 무료, 넣은 값은 이 브라우저에 기억해요" />
       <p className="tl-about">{tool.about}</p>
       {children}
       <details className="tl-how">
@@ -43,7 +43,7 @@ export function ToolPage({ id, children, after }: { id: string; children: ReactN
           <ul>{tool.how.map((line) => <li key={line}>{line}</li>)}</ul>
           <h3>출처</h3>
           <ul>{tool.sources.map((source) => <li key={source.label}>{source.href ? <A href={source.href} external>{source.label}</A> : source.label}</li>)}</ul>
-          <p className="tl-how-date">식·숫자 확인한 날 {TOOLS_CHECKED} · 모든 계산은 이 브라우저 안에서만 해요(서버로 보내지 않아요).</p>
+          <p className="tl-how-date">식, 숫자 확인한 날 {TOOLS_CHECKED}, 모든 계산은 이 브라우저 안에서만 해요(서버로 보내지 않아요).</p>
         </div>
       </details>
       {after}

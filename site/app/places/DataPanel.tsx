@@ -19,8 +19,8 @@ function SourceDot({ source, old, edge, label }: { source: DataSourceLine; old?:
       <summary aria-label={label} title={label}><IconInfo size={16} /></summary>
       <p>
         자료 <A href={source.url}>{source.text}<IconExternal size={12} /></A>
-        {edge && <> · 선은 공원 경계</>}
-        {old && <> · 3년 넘은 자료</>}
+        {edge && <>, 선은 공원 경계</>}
+        {old && <>, 3년 넘은 자료</>}
       </p>
     </details>
   );

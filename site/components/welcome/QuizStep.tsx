@@ -84,11 +84,11 @@ export function QuizStep({ races }: { races: QuizRace[] }) {
     <section className="wc-step wc-quiz" aria-labelledby="wc-h">
       <h1 id="wc-h">네 가지만 알려 주세요</h1>
       <p className="wc-why">나중에 내 정보에서 바꿀 수 있어요</p>
-      <p className="wc-qcount">질문 <b className="num">{focus === LAST ? "3·4" : focus + 1}</b> / 4</p>
+      <p className="wc-qcount">질문 <b className="num">{focus === LAST ? "3, 4" : focus + 1}</b> / 4</p>
 
       <fieldset className="wc-q" data-focus={focus === 0 || undefined}>
         <legend><span className="wc-qn">1</span>어떤 러너가 되고 싶어요?<span className="wc-use">{QUESTION_USES[0]}</span></legend>
-        <p className="wc-fb" aria-live="polite">{goals.length ? `${goals.map((item) => item.use).join(" · ")}` : `1~${MAX_GOALS}개 골라요`}</p>
+        <p className="wc-fb" aria-live="polite">{goals.length ? `${goals.map((item) => item.use).join(", ")}` : `1~${MAX_GOALS}개 골라요`}</p>
         <div className="wc-goals">
           {GOALS.map((item) => (
             <button key={item.key} type="button" className="wc-goal" data-g={item.key} aria-pressed={answers.goals.includes(item.key)} aria-disabled={!answers.goals.includes(item.key) && answers.goals.length >= MAX_GOALS ? true : undefined} onClick={() => toggleGoal(item.key)}>
@@ -100,7 +100,7 @@ export function QuizStep({ races }: { races: QuizRace[] }) {
         </div>
         {answers.goals.includes("race") && nearRaces.length > 0 && (
           <div className="wc-races" role="group" aria-label="준비할 대회">
-            <small>{region.sido} 가까운 대회 · 골라도 되고 안 골라도 돼요</small>
+            <small>{region.sido} 가까운 대회, 골라도 되고 안 골라도 돼요</small>
             {nearRaces.map((race) => (
               <button key={race.id} type="button" className="wc-chip wc-chip--sm" aria-pressed={answers.raceId === race.id} onClick={() => update({ raceId: answers.raceId === race.id ? null : race.id })}>{race.name} · {race.date.slice(5).replace("-", "/")}</button>
             ))}
@@ -132,7 +132,7 @@ export function QuizStep({ races }: { races: QuizRace[] }) {
 
       <fieldset className="wc-q" data-focus={focus === 2 || undefined} data-pair>
         <legend><span className="wc-qn">4</span>무슨 요일에 달려요?<span className="wc-use">{QUESTION_USES[3]}</span></legend>
-        <p className="wc-fb">미리 골라 뒀어요 · 눌러서 바꿔요 ({MIN_RUN_DAYS}~{MAX_RUN_DAYS}일)</p>
+        <p className="wc-fb">미리 골라 뒀어요, 눌러서 바꿔요 ({MIN_RUN_DAYS}~{MAX_RUN_DAYS}일)</p>
         <div className="wc-week" role="group" aria-label="달리는 요일">
           {daysInOrder.map(({ name, day }) => (
             <button key={name} type="button" className="wc-day" data-sun={day === 6 || undefined} data-sat={day === 5 || undefined} aria-pressed={answers.days.includes(day)} aria-disabled={!answers.days.includes(day) && answers.days.length >= MAX_RUN_DAYS ? true : undefined} onClick={() => toggleDay(day)}>{name}</button>
@@ -140,7 +140,7 @@ export function QuizStep({ races }: { races: QuizRace[] }) {
         </div>
       </fieldset>
 
-      {status === "error" && <p className="wc-err" role="alert">저장하지 못했어요 · 다시 눌러 주세요</p>}
+      {status === "error" && <p className="wc-err" role="alert">저장하지 못했어요, 다시 눌러 주세요</p>}
       <div className="wc-actions" data-last={focus === LAST || undefined}>
         <Button variant="primary" size="lg" className="wc-qnext" disabled={Boolean(focusReason)} aria-describedby={focusReason ? "wc-qneed" : undefined} onClick={() => setFocus(Math.min(LAST, focus + 1))} iconEnd={<IconArrowRight size={18} />}>다음 질문</Button>
         <Button variant="primary" size="lg" className="wc-save" disabled={!complete} busy={status === "saving"} aria-describedby={reason ? "wc-need" : undefined} onClick={() => void save()} iconEnd={status === "saving" ? undefined : <IconArrowRight size={18} />}>

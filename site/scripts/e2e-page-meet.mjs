@@ -298,7 +298,7 @@ try {
       assert.equal(await noOverflow(page), true, `${width}: 방 창 가로 스크롤`);
       assert.equal(await page.locator(".sh-side, .sh-tabs, .sh-top").count(), 0, `${width}: 공통 틀 없음`);
       assert.deepEqual(await visiblePrimaries(page), ["보내기"], `${width}: 산호 주 버튼은 보내기 하나`);
-      assert.equal(await page.locator(".mc-pin .mt-att").evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)", `${width}: 다음 정모 띠 참석은 테두리`);
+      assert.equal(await page.locator(".mc-pin .mt-att").evaluate((el) => { const probe = document.createElement("i"); probe.style.color = "var(--card)"; el.after(probe); const card = getComputedStyle(probe).color; probe.remove(); return getComputedStyle(el).backgroundColor === card; }), true, `${width}: 다음 정모 띠 참석은 테두리`);
       assert.ok(await atBottom(page), `${width}: 마지막 말부터`);
       assert.equal(await page.locator(".mc-chat-head").evaluate((el) => getComputedStyle(el).position), "sticky", `${width}: 머리줄 붙음`);
       const form = await page.locator(".mc-form").boundingBox();

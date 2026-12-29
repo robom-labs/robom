@@ -612,12 +612,12 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
 
   // 위 줄의 위치 글.
   const where = (() => {
-    if (useMe && me) return { on: true, text: <><b>내 위치</b><span>· {nearestCity(me).label} 근처</span></> };
+    if (useMe && me) return { on: true, text: <><b>내 위치</b><span>, {nearestCity(me).label} 근처</span></> };
     if (here.status === "asking" && !preferRegion) return { on: false, text: <span>내 위치 찾는 중…</span> };
     // 위 알약과 같은 말: 현재 위치로 찾은 동네면 "현재 위치 · 구로구 기준"(켜져 있는데 "켜기"만 보이던 것, 12/9 점검).
-    if (regionOn && located) return { on: true, text: <><b>현재 위치</b><span>· {region.label} 기준</span></> };
+    if (regionOn && located) return { on: true, text: <><b>현재 위치</b><span>, {region.label} 기준</span></> };
     if (regionOn) return { on: false, text: <><b>{region.label}</b><span>기준</span></> };
-    return { on: false, text: <><b>서울</b><span>기준</span><span className="pl-where-more">· 위치를 켜면 가까운 코스부터</span></> };
+    return { on: false, text: <><b>서울</b><span>기준</span><span className="pl-where-more">, 위치를 켜면 가까운 코스부터</span></> };
   })();
   const canLocate = here.status !== "unsupported";
   // 자료 카드(가벼운 카드): 검수 카드와 같은 틀 — 종류 그림 · 이름 · 종류 · 지역 · 길이(알 때만) · "검수 전", 사진 · 한 줄 설명 없음.
@@ -677,7 +677,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
           <div className="pl-tools">
             <div className="ui-search">
               <IconSearch size={18} />
-              <input className="ui-input" type="search" value={query} onChange={(event) => { setQuery(event.target.value); setLimit(PAGE); }} placeholder="코스·동네 검색" aria-label="코스·동네 검색" enterKeyHint="search" autoComplete="off" />
+              <input className="ui-input" type="search" value={query} onChange={(event) => { setQuery(event.target.value); setLimit(PAGE); }} placeholder="코스, 동네 검색" aria-label="코스, 동네 검색" enterKeyHint="search" autoComplete="off" />
             </div>
             <div className="pl-kinds" role="group" aria-label="종류">
               {/* 지금 범위에 0곳인 종류는 숨긴다(눌러 둔 칩은 남김 — 12/9 점검 "바다 0·실내 0"). */}
@@ -708,7 +708,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
               </div>
             )}
             <p className="pl-count" role="status">
-              <b className="pl-count-scope">{scopeLabel}</b> <b className="num">{total}</b>곳<span>{showKm || mode.type === "area" ? " · 가까운 순" : ""}</span>
+              <b className="pl-count-scope">{scopeLabel}</b> <b className="num">{total}</b>곳<span>{showKm || mode.type === "area" ? ", 가까운 순" : ""}</span>
             </p>
           </div>
 
@@ -738,7 +738,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
               </ul>
             ) : (
               <EmptyState icon={<IconPlaces size={28} />} title={mode.type === "area" ? "이 지역엔 아직 코스가 없어요" : "조건 하나를 빼 볼까요?"} action={widen && <Button onClick={widen.run}>{widen.label}</Button>}>
-                {scopeLabel} · {query.trim() ? `‘${query.trim()}’ · ` : ""}맞는 곳 없음
+                {scopeLabel}, {query.trim() ? `‘${query.trim()}’, ` : ""}맞는 곳 없음
               </EmptyState>
             )}
             {rowsShown.length > shown.length && (
@@ -747,7 +747,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
               </button>
             )}
             {/* 그린 지도(네이버 지도를 못 불러올 때)만: 휴대폰은 지도 안 출처 글이 지도를 가려 목록 아래로 옮긴다(네이버 지도면 숨김). */}
-            <p className="pl-note pl-credit" id="map-credit">{courseCredit} · {KOREA_MAP_CREDIT}</p>
+            <p className="pl-note pl-credit" id="map-credit">{courseCredit}, {KOREA_MAP_CREDIT}</p>
           </div>
         </section>
 

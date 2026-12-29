@@ -62,11 +62,11 @@ export function PlaceInfoView({ place, info: given, facts, meta }: { place: Pick
         <summary aria-label="안내 출처" title="안내 출처"><IconInfo size={16} /></summary>
         <p>
           {info.found
-            ? <>안내 출처 <A href={meta.url}>{meta.text}</A> · {meta.license}{info.homepage && <> · <A href={info.homepage}>공식 누리집<IconExternal size={12} /></A></>}</>
-            : officialUrl ? null : <>공식 안내 없음 · 가기 전 현장 확인</>}
-          {officialUrl && <>{info.found ? " · " : "안내 출처 "}<A href={officialUrl}>관리 기관 공식 안내<IconExternal size={12} /></A></>}
-          {byArea && <> · 주소 일대: {meta.area}</>}
-          {byNear && <> · 가까운 곳: {meta.facility}</>}
+            ? <>안내 출처 <A href={meta.url}>{meta.text}</A>, {meta.license}{info.homepage && <>, <A href={info.homepage}>공식 누리집<IconExternal size={12} /></A></>}</>
+            : officialUrl ? null : <>공식 안내 없음, 가기 전 현장 확인</>}
+          {officialUrl && <>{info.found ? ", " : "안내 출처 "}<A href={officialUrl}>관리 기관 공식 안내<IconExternal size={12} /></A></>}
+          {byArea && <>, 주소 일대: {meta.area}</>}
+          {byNear && <>, 가까운 곳: {meta.facility}</>}
         </p>
       </details>
     </section>

@@ -41,7 +41,7 @@ test("훈련법 자료: 40가지, id 가 겹치지 않고, 별 1~5개, 프리미
   assert.deepEqual(premium, ["fast-finish-long-run", "marathon-pace-run", "race-pace-run"]);
 });
 
-test("/train 첫 HTML: 제목 하나 · 왼쪽 메뉴의 탭 넷(러닝이 지금 쪽) · 여는 중 자리 하나. 예시 숫자와 옛 판은 없고 검색에 올리지 않는다", async () => {
+test("/train 첫 HTML: 제목 하나 · 위 메뉴는 훈련이 지금 쪽 · 여는 중 자리 하나. 예시 숫자와 옛 판은 없고 검색에 올리지 않는다", async () => {
   const response = await render("/train/");
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -53,9 +53,7 @@ test("/train 첫 HTML: 제목 하나 · 왼쪽 메뉴의 탭 넷(러닝이 지�
   // 본문: 훈련은 이 기기 값과 화면 폭을 읽은 뒤 그린다(e2e-page-train · e2e-page-train-week 이 본다). 그 전에는 제목과 자리뿐 — 지어낸 값이 낄 틈이 없게 통째로 맞춘다.
   const main = visible.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.equal(main, '<h1 class="sr-only" id="page-title">훈련</h1><div class="tw-wait" role="status" aria-label="훈련 여는 중"></div>');
-  // 탭 넷은 자바스크립트 전에도 왼쪽 메뉴에 진짜 링크로 있다.
-  const subs = visible.match(/<div class="sh-subs" role="group" aria-label="훈련 안">([\s\S]*?)<\/div>/)?.[1] ?? "";
-  assert.deepEqual([...subs.matchAll(/<a href="([^"]+)"( aria-current="page")?>([^<]+)<\/a>/g)].map((match) => `${match[3]} ${match[1]}${match[2] ? " 지금" : ""}`), ["내 플랜 /plan/", "러닝 /train/ 지금", "근력 /train/#strength", "프로그램 /train/#program"]);
+  assert.match(visible, /<nav class="sh-nav" aria-label="메뉴">[\s\S]*?<a href="\/train\/" aria-current="page">훈련<\/a>/, "위 메뉴 훈련이 지금 쪽");
   // 옛 판(고르는 표 · 훈련법 창 · 폰 서랍 · 식단 탭)과 예시 러너 값은 없다.
   for (const gone of ['class="sh-preview"', 'class="fp-', 'class="tr-', 'id="tr-sheet"', "유명 훈련", "식단", "예시", "안중근", "55:00"]) assert.ok(!visible.includes(gone), `옛 화면 ${gone} 없음`);
   if (!premiumVisible) for (const gone of ['data-locked="true"', "ui-locked-value", 'class="ui-pchip"', "까지 무료"]) assert.equal(count(visible, gone), 0, `열림: ${gone} 없음`);

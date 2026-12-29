@@ -22,7 +22,7 @@ export function WalkRunTool() {
   const starts = useMemo(() => phases.reduce<number[]>((list, phase, i) => [...list, i ? list[i - 1] + phases[i - 1].sec : 0], []), [phases]);
   return (
     <ToolCard
-      title="걷기·달리기 타이머"
+      title="걷기 달리기 타이머"
       share={shareUrl}
       inputs={<>
         <ChipRadio label="전체 시간" options={WALK_RUN_MINUTES.map((m) => ({ value: String(m), label: `${m}분` }))} value={values.min} onChange={(min) => change({ min })} />
@@ -30,10 +30,10 @@ export function WalkRunTool() {
       </>}
       result={plan.ok ? (
         <div className="tl-big">
-          <span className="tl-big-l">걷기·달리기 {Math.round(plan.totalSec / 60)}분</span>
+          <span className="tl-big-l">걷기, 달리기 {Math.round(plan.totalSec / 60)}분</span>
           <span className="tl-big-v"><b className="tl-num">{plan.rounds}</b><small>번 반복</small></span>
-          <span className="tl-big-s">달리기 {dur(plan.run)} · 걷기 {dur(plan.walk)}</span>
-          <svg className="te-pic" viewBox={`0 0 ${total} 24`} preserveAspectRatio="none" role="img" aria-label={`달리기 ${plan.rounds}번 · 걷기 ${plan.rounds}번`} height="24">
+          <span className="tl-big-s">달리기 {dur(plan.run)}, 걷기 {dur(plan.walk)}</span>
+          <svg className="te-pic" viewBox={`0 0 ${total} 24`} preserveAspectRatio="none" role="img" aria-label={`달리기 ${plan.rounds}번, 걷기 ${plan.rounds}번`} height="24">
             {phases.map((phase, i) => <rect key={i} x={starts[i]} y={0} width={phase.sec} height={24} fill={phase.type === "work" ? "var(--c-accent-strong)" : "var(--c-line)"} />)}
             {timer.started && <rect x={Math.max(0, Math.min(timer.sec, total) - total / 300)} y={0} width={total / 150} height={24} fill="var(--c-text)" />}
           </svg>

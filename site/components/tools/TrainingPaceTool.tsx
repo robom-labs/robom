@@ -25,13 +25,13 @@ export function TrainingPaceTool({ embed, initial }: TrainingPaceToolProps) {
       title="훈련 페이스"
       embed={embed}
       share={shareUrl}
-      caution="기록을 낸 날의 날씨·코스에 따라 숫자가 달라져요. 쉬운 달리기는 표보다 느려도 괜찮아요."
+      caution="기록을 낸 날의 날씨, 코스에 따라 숫자가 달라져요. 쉬운 달리기는 표보다 느려도 괜찮아요."
       inputs={<>
         <DistanceField label="최근 대회 거리" value={values.d} onChange={(d) => set({ d })} />
         <TimeField label="그때 기록" sec={sec} onChange={(next) => set({ t: next ? clockText(next) : "" })} hint="6주 안 기록이 좋아요" />
       </>}
       result={result ? (
-        <Big label="달리기 실력 숫자" value={result.score.toFixed(1)} sub="다니엘스 방식 · 기록이 빨라지면 숫자가 커져요" />
+        <Big label="달리기 실력 숫자" value={result.score.toFixed(1)} sub="다니엘스 방식, 기록이 빨라지면 숫자가 커져요" />
       ) : <Waiting>{sec !== null && km !== null && !ok ? "1.5km 이상, 3분~4시간 사이 기록을 넣어 주세요." : undefined}</Waiting>}
       extra={result && <>
         <ResultTable

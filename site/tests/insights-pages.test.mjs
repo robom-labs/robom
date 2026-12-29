@@ -27,7 +27,7 @@ test("기록 상세: 달리기 자세(로봄 타이머 케이던스) · 자세 �
   assert.match(watch, /케이던스 이 기기는 안 줌/);
 });
 
-test("내 정보·설정·대회 상세에 실력 카드·가져오는 항목·내 예상 기록", async () => {
+test("내 정보·설정·대회 상세에 실력 카드·가져오는 항목(대회 상세에 예시 러너의 예상 기록 없음, 말씀 309)", async () => {
   // 시안 2판 오늘은 날씨 · 옷 · 시간 칸뿐(준비도 카드 없음) — 준비도는 내 정보 쪽에서 본다.
   const me = text(await html("/me/"));
   assert.match(me, /실력 카드/);
@@ -36,7 +36,7 @@ test("내 정보·설정·대회 상세에 실력 카드·가져오는 항목·�
   // ㉒ 22-W1: 가민 줄은 open 에서 "앱에서 연결" · paid 는 옛 "준비 중 · 열리면 알림".
   for (const word of ["가져오는 항목", premiumVisible ? "준비 중 · 열리면 알림" : "앱에서 연결", "VO2max", "심박 변이(HRV)"]) assert.ok(settings.includes(word), word);
   const race = text(await html("/races/ahn-jung-geun-peace-marathon/"));
-  assert.match(race, /내 예상 기록/);
+  assert.doesNotMatch(race, /내 예상 기록|미리 보기/);
   const other = text(await html("/races/" + prerenderRoutes.find((p) => /^\/races\/[^/]+\/$/.test(p) && !p.includes("ahn-jung-geun")).split("/")[2] + "/"));
   assert.doesNotMatch(other, /내 예상 기록/);
 });

@@ -244,3 +244,37 @@
   --elev-1: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
   --elev-2: 0 8px 20px rgba(0, 0, 0, .4), 0 24px 60px rgba(0, 0, 0, .5);
 }
+
+/* ═══ 지금 화면의 네 테마(378) ═══
+   새 화면(/m/)과 같은 색. 고른 테마(robom:theme:v1)를 lib/skin.ts 가 <html data-th> 로 달아 준다. 없으면 포스터.
+   위의 옛 이름은 모두 아래에서 이 색을 부른다. 테마를 더할 때는 색표 한 줄만 더하면 된다. */
+:root { --k-bg: #1a0838; --k-sf: #2b1553; --k-up: #361d63; --k-ink: #fff; --k-mut: #d6c9ee; --k-line: #43286f; --k-ac: #ff86a8; --k-cta: #ff86a8; --k-oncta: #1c1046; --k-wo: #1c1046; --k-ok: #7fe0a0; --k-okb: #1d3a45; --k-bad: #ffb070; --k-badb: #43203f; --k-rn: #8db8ff; --k-rnb: #23235e; --k-warn: #ffd55a; --k-dk1: #361d63; --k-dk2: #2b1553; --k-half: #c4a6ff; --k-trail: #f2ba74; --k-pic: url("/m/img/pc257_poster.webp"); --k-pos: 50% 38%; }
+:root[data-th="neon"] { --k-bg: #070a18; --k-sf: #10173a; --k-up: #1a2350; --k-ink: #eaf0ff; --k-mut: #b4c0e6; --k-line: #2a3568; --k-ac: #c6ff2b; --k-cta: #c6ff2b; --k-oncta: #0b1005; --k-wo: #0b1024; --k-ok: #5dffb4; --k-okb: #0f3329; --k-bad: #ffa86b; --k-badb: #3a2012; --k-rn: #7cc4ff; --k-rnb: #0e2c49; --k-warn: #ffd55a; --k-dk1: #1a2350; --k-dk2: #10173a; --k-half: #c79bff; --k-trail: #f2ba74; --k-pic: url("/m/img/pc257_neon.webp"); --k-pos: 50% 50%; }
+:root[data-th="track"] { --k-bg: #f5e7cf; --k-sf: #fffaf0; --k-up: #fff; --k-ink: #2b1710; --k-mut: #64493a; --k-line: #e2cfae; --k-ac: #b2371c; --k-cta: #173a63; --k-oncta: #fff8ec; --k-wo: #fff8ec; --k-ok: #1a6440; --k-okb: #dcebd9; --k-bad: #8a3700; --k-badb: #fbe3cd; --k-rn: #1a5a9e; --k-rnb: #dfeaf6; --k-warn: #6f5600; --k-dk1: #3a2118; --k-dk2: #2b1710; --k-half: #6a3fb0; --k-trail: #6e3406; --k-pic: url("/m/img/pc257_track.webp"); --k-pos: 100% 40%; }
+:root[data-th="band"] { --k-bg: #fff; --k-sf: #f1effa; --k-up: #fff; --k-ink: #1c1046; --k-mut: #5b5378; --k-line: #e2def0; --k-ac: #5a2fe0; --k-cta: #5a2fe0; --k-oncta: #fff; --k-wo: #fff; --k-ok: #12784a; --k-okb: #ddf3e6; --k-bad: #8f4400; --k-badb: #fdeee2; --k-rn: #1d57b8; --k-rnb: #e3eefc; --k-warn: #6f5600; --k-dk1: #2b1c60; --k-dk2: #1c1046; --k-half: #6a3fb0; --k-trail: #6e3406; --k-pic: none; --k-pos: 0 0; }
+:root:root {
+  color-scheme: dark;
+  --bg: var(--k-bg); --c-bg: var(--k-bg); --card: var(--k-sf); --c-surface: var(--k-sf); --c-sunken: color-mix(in srgb, var(--k-ink) 9%, var(--k-sf)); --hover: color-mix(in srgb, var(--k-ink) 6%, var(--k-sf)); --c-hover: color-mix(in srgb, var(--k-ink) 6%, var(--k-sf));
+  --line: var(--k-line); --line-2: var(--k-line); --line-soft: var(--k-line); --c-line: var(--k-line); --c-line-strong: color-mix(in srgb, var(--k-ink) 46%, var(--k-sf)); --c-dash: var(--k-line);
+  --navy: var(--k-ink); --ink: var(--k-ink); --c-text: var(--k-ink); --sub: var(--k-mut); --c-text-2: var(--k-mut); --c-text-3: var(--k-mut); --c-dim: var(--k-mut); --faint: var(--k-mut);
+  --c-veil: color-mix(in srgb, var(--k-bg) 94%, transparent); --c-scrim: color-mix(in srgb, #000 58%, transparent);
+  --coral: var(--k-ac); --c-accent: var(--k-ac); --coral-ink: var(--k-ac); --c-accent-ink: var(--k-ac); --coral-tint: color-mix(in srgb, var(--k-ac) 15%, var(--k-sf)); --c-accent-tint: color-mix(in srgb, var(--k-ac) 15%, var(--k-sf)); --coral-hover: color-mix(in srgb, var(--k-ac) 8%, var(--k-sf));
+  --coral-strong: var(--k-cta); --c-accent-strong: var(--k-cta); --c-accent-press: color-mix(in srgb, var(--k-cta) 88%, var(--k-ink)); --c-on-accent: var(--k-oncta);
+  --c-inverse: var(--k-ink); --c-on-inverse: var(--k-wo); --c-on-inverse-2: color-mix(in srgb, var(--k-wo) 78%, var(--k-ink)); --dark-1: var(--k-dk1); --dark-2: var(--k-dk2); --dark-sub: #d9d2ea;
+  --green: var(--k-ok); --green-ink: var(--k-ok); --green-tint: var(--k-okb); --blue: var(--k-rn); --blue-ink: var(--k-rn); --gold: var(--k-warn); --c-sun: var(--k-warn);
+  --c-ok: var(--k-ok); --c-ok-tint: var(--k-okb); --c-warn: var(--k-warn); --c-warn-tint: color-mix(in srgb, var(--k-warn) 16%, var(--k-sf)); --c-bad: var(--k-bad); --c-bad-tint: var(--k-badb); --c-info: var(--k-rn); --c-info-tint: var(--k-rnb);
+  --d-5k: var(--k-ok); --d-5k-ink: var(--k-ok); --d-10k: var(--k-rn); --d-10k-ink: var(--k-rn); --d-half: var(--k-half); --d-half-ink: var(--k-half); --d-full: var(--k-ac); --d-full-ink: var(--k-ac); --d-trail: var(--k-trail); --d-trail-ink: var(--k-trail); --d-etc: var(--k-mut); --d-etc-ink: var(--k-mut);
+  --t-strength: var(--k-half); --t-strength-ink: var(--k-half); --t-strength-tint: color-mix(in srgb, var(--k-half) 16%, var(--k-sf));
+  --shadow: 0 0 0 1px var(--k-line); --shadow-lift: 0 0 0 1px color-mix(in srgb, var(--k-ink) 30%, var(--k-sf)); --shadow-pop: 0 0 0 1px var(--k-line), 0 24px 60px rgba(0, 0, 0, .4); --elev-1: var(--shadow); --elev-2: var(--shadow-pop); --sh-run: none;
+  --side-w: 0px; --rail-w: 0px; --top-h: 84px;
+  --k-sky: #8fc6ff; --map-ink: #1c1046; --map-ink-2: #55496f; --map-pin: #c2321a; --map-paper: #fff; --map-sea: #dcebf7;
+  --ff-poster: "Black Han Sans", var(--font); --run-1: #ff1f2d; --run-2: #c4001a; --run-on: #fff;
+}
+:root:root:is([data-th="track"], [data-th="band"]) { color-scheme: light; }
+/* 어두운 두 테마: 훈련과 점수의 연한 바탕과 글자(위 다크 값과 같은 뜻) */
+:root:root:not([data-th="track"], [data-th="band"]) {
+  --t-easy-ink: #6fd8a0; --t-easy-tint: color-mix(in srgb, var(--k-ok) 14%, var(--k-sf)); --t-tempo-ink: #ffb468; --t-tempo-tint: color-mix(in srgb, var(--k-warn) 14%, var(--k-sf)); --t-interval-ink: #ff9d8b; --t-interval-tint: color-mix(in srgb, var(--k-ac) 14%, var(--k-sf)); --t-lsd-ink: #8fb0ff; --t-lsd-tint: var(--k-rnb); --t-rest-ink: var(--k-mut); --t-rest-tint: color-mix(in srgb, var(--k-ink) 9%, var(--k-sf)); --t-race-ink: #f0cb5a; --t-race-tint: color-mix(in srgb, var(--k-warn) 14%, var(--k-sf));
+  --g-best-ink: #ffd55a; --g-best-tint: color-mix(in srgb, var(--k-warn) 16%, var(--k-sf)); --g-good-ink: #7fe0a0; --g-good-tint: var(--k-okb); --g-ok-ink: #a9c6ff; --g-ok-tint: var(--k-rnb); --g-hard-ink: #ffb07a; --g-hard-tint: var(--k-badb); --g-rest-ink: var(--k-mut); --g-rest-tint: color-mix(in srgb, var(--k-ink) 9%, var(--k-sf)); --c-cert: #6fd8c9; --c-cert-tint: color-mix(in srgb, var(--k-ok) 14%, var(--k-sf));
+}
+@media (min-width: 1700px) and (min-height: 940px) { :root:root { --top-h: 100px; } }
+@media (max-width: 767px) { :root:root { --top-h: 60px; --tabs-h: 70px; } }

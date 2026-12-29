@@ -35,7 +35,7 @@ export type ScoreLevel = { key: "best" | "good" | "ok" | "hard" | "rest"; min: n
 export const SCORE_LEVELS: readonly ScoreLevel[] = [
   { key: "best", min: 85, word: "최고", say: "뛰기 좋은 날" },
   { key: "good", min: 70, word: "좋음", say: "평소대로" },
-  { key: "ok", min: 50, word: "보통", say: "옷·시간 맞추기" },
+  { key: "ok", min: 50, word: "보통", say: "옷, 시간 맞추기" },
   { key: "hard", min: 30, word: "나쁨", say: "짧게, 천천히" },
   { key: "rest", min: 0, word: "실내", say: "러닝머신" },
 ];
@@ -67,7 +67,7 @@ export function scoreHour(h: HourWeather): HourScore {
   const heavy = rainAtLeast(h, 4);
   const wet = rainAtLeast(h, 0.3) || h.pop >= 60;
   if (wet) { cap = 49; capWhy = "비가 와요"; }
-  if (thunder || heavy) { cap = 29; capWhy = thunder ? "천둥·번개가 쳐요" : "비가 많이 와요"; }
+  if (thunder || heavy) { cap = 29; capWhy = thunder ? "천둥, 번개가 쳐요" : "비가 많이 와요"; }
   if (h.pm25 != null && h.pm25 > 75) { cap = Math.min(cap, 29); capWhy = "초미세먼지가 매우 나빠요"; }
   if (h.feel >= 33 || h.feel <= -15) { cap = Math.min(cap, 29); capWhy = h.feel >= 33 ? "너무 더워요" : "너무 추워요"; }
   score = Math.max(0, Math.min(cap, Math.round(score)));
@@ -124,19 +124,19 @@ export function bestWindow(view: TodayView) {
 
 /** 체감 온도로 고르는 달리기 옷차림. */
 export function outfitFor(feel: number, wet = false) {
-  const base = feel <= -5 ? "기모 긴팔 · 바람막이 · 기모 타이츠 · 장갑 · 귀마개"
-    : feel <= 3 ? "긴팔 · 바람막이 · 긴 타이츠 · 장갑"
-    : feel <= 9 ? "긴팔 · 얇은 조끼 · 긴 타이츠"
-    : feel <= 15 ? "긴팔 · 반바지"
-    : feel <= 21 ? "반팔 · 반바지"
-    : "민소매 · 반바지 · 모자";
-  return wet ? `${base} · 방수 모자` : base;
+  const base = feel <= -5 ? "기모 긴팔, 바람막이, 기모 타이츠, 장갑, 귀마개"
+    : feel <= 3 ? "긴팔, 바람막이, 긴 타이츠, 장갑"
+    : feel <= 9 ? "긴팔, 얇은 조끼, 긴 타이츠"
+    : feel <= 15 ? "긴팔, 반바지"
+    : feel <= 21 ? "반팔, 반바지"
+    : "민소매, 반바지, 모자";
+  return wet ? `${base}, 방수 모자` : base;
 }
 
 const SHORT_WHY: Record<string, string> = {
   "많이 더워요": "더움", "조금 더워요": "조금 더움", "많이 추워요": "추움", "쌀쌀해요": "쌀쌀", "습해요": "습함",
   "비가 올 수도 있어요": "비 소식", "바람이 세요": "바람 셈", "초미세먼지가 나빠요": "초미세먼지 나쁨", "초미세먼지가 보통이에요": "초미세먼지 보통",
-  "햇볕이 강해요": "햇볕 강함", "어두워요": "어두움", "비가 와요": "비", "천둥·번개가 쳐요": "천둥·번개", "비가 많이 와요": "많은 비",
+  "햇볕이 강해요": "햇볕 강함", "어두워요": "어두움", "비가 와요": "비", "천둥, 번개가 쳐요": "천둥, 번개", "비가 많이 와요": "많은 비",
   "초미세먼지가 매우 나빠요": "초미세먼지 매우 나쁨", "너무 더워요": "폭염", "너무 추워요": "한파",
 };
 
@@ -159,6 +159,6 @@ export function rainAhead(view: TodayView) {
   const now = hit.hour === view.now.hour;
   const clock = `${hit.hour < 12 ? "오전" : "오후"} ${hit.hour % 12 || 12}시`;
   // 윗줄 칩(§15-18): "비 80% · 3시부터" / "비 80% · 지금"
-  const withPop = `비 ${Math.round(hit.pop)}% · ${now ? "지금" : `${hit.hour % 12 || 12}시부터`}`;
+  const withPop = `비 ${Math.round(hit.pop)}%, ${now ? "지금" : `${hit.hour % 12 || 12}시부터`}`;
   return { hour: hit.hour, pop: hit.pop, now, withPop, short: now ? "지금 비" : `비 ${clock}부터`, tiny: now ? "지금 비" : `${hit.hour % 12 || 12}시 비`, spoken: now ? `지금 비가 와요(확률 ${hit.pop}%)` : `${clock}부터 비 소식(확률 ${hit.pop}%)` };
 }

@@ -29,7 +29,7 @@ test("모임: 시안 2판 정모 — 제목 정모 + 기준 칩(PC), [정모 | �
   const text = textOf(html);
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
   assert.match(visible, /class="sh-preview"/);
-  assert.match(text, /예시 러너의 화면 · 앱에서 달리면 내 기록으로/);
+  assert.match(text, /예시 러너의 화면, 앱에서 달리면 내 기록으로/);
   assert.match(visible, /<h1[^>]*>정모<\/h1>/);
   assert.equal(count(visible, "<h1"), 1);
   // 기준 칩(📍 동네 → 동네 고르기 창). 손님 미리 보기는 예시 동네.
@@ -63,7 +63,7 @@ test("모임: 시안 2판 정모 — 제목 정모 + 기준 칩(PC), [정모 | �
   assert.match(rules, /aria-label="모임 규칙 더 보기"/);
   assert.match(rules, /class="idot-body mt-rulemore" hidden=""/);
   assert.equal(count(rules.slice(rules.indexOf('class="mt-rulelist"')), "<li"), 1, "보이는 규칙은 19세 한 줄");
-  for (const line of ["만 19세 이상", "최소 3명 · 4~30명", "네이버 지도 공공장소 · 05:00~22:00", ...(premiumVisible ? ["3개 · 프리미엄 30개", "1개 · 프리미엄 5개"] : ["톡방 참여 3개", "크루방 운영 1개"]), "1:1 대화 없음"]) assert.ok(text.includes(line), line);
+  for (const line of ["만 19세 이상", "최소 3명 · 4~30명", "네이버 지도 공공장소 · 05:00~22:00", ...(premiumVisible ? ["3개, 프리미엄 30개", "1개, 프리미엄 5개"] : ["톡방 참여 3개", "크루방 운영 1개"]), "1:1 대화 없음"]) assert.ok(text.includes(line), line);
   assert.doesNotMatch(text, /러닝 온도 38° · 최소/);
   for (const line of ["따뜻 구간 · 38.0~41.9°", "왜 바뀌었나", "하루 최대 +0.6 · 칭찬 30일 1번 · 제재 중 안 오름"]) assert.ok(text.includes(line), line);
   assert.match(text, /사전 체험 톡방 참여 2 \/ 3개/);

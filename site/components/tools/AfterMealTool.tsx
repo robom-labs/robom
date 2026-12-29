@@ -25,7 +25,7 @@ export function AfterMealTool() {
       </>}
       result={made.ok ? <>
         <Big label="달리기 좋은 때" value={`${clock(made.from)}~${clock(made.to)}`} sub={<span className="te-tag">{made.wait[0] < 60 ? `${made.wait[0]}분` : `${made.wait[0] / 60}시간`} ~ {made.wait[1] / 60}시간 뒤</span>} />
-        <svg className="te-pic" viewBox="0 0 320 40" role="img" aria-label={`${clock(at!)} 먹음 · ${clock(made.from)}부터`} width="320" height="40">
+        <svg className="te-pic" viewBox="0 0 320 40" role="img" aria-label={`${clock(at!)} 먹음, ${clock(made.from)}부터`} width="320" height="40">
           <rect x="8" y="10" width="304" height="20" rx="10" fill="var(--c-line)" />
           {made.to >= made.from
             ? <rect x={x(made.from)} y="10" width={x(made.to) - x(made.from)} height="20" fill="var(--c-accent-strong)" />

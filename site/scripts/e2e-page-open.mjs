@@ -275,7 +275,6 @@ if (!premiumVisible) {
   const premium = pages.find((item) => item.route === "/premium/")?.html ?? "";
   for (const text of ["11,900", "59,900", "99,000", "129,000", "결제 후 7일 안 전액 환불"]) assert.ok(premium.includes(text), `paid: /premium/ ${text}`);
   assert.doesNotMatch(premium, /<meta name="robots" content="noindex/, "paid: /premium/ 검색 허용");
-  assert.ok(pages.find((item) => item.route === "/races/")?.html.includes('class="sh-pm"'), "paid: 머리줄 프리미엄 버튼");
   // 22-W1: paid 에는 "모든 기능 무료" 안내 글 · 이용 안내 칸 · 두 질문이 없다(옛 화면 그대로).
   for (const { route, html } of pages) assert.ok(!html.includes(FREE_NOTICE_LEAD), `paid: ${route} 안내 글 없음`);
   assert.ok(!pages.find((item) => item.route === "/settings/")?.html.includes('id="st-usage"'), "paid: 이용 안내 칸 없음");
@@ -358,7 +357,7 @@ try {
         assert.equal(await page.locator(".sh-pm").count(), 0, `${label}: 머리줄 프리미엄 버튼 0`);
         assert.equal(await page.locator('a[href^="/premium"]:visible, a[href^="/refund"]:visible').count(), 0, `${label}: 보이는 프리미엄 · 환불 링크 0`);
         // 틀(머리줄 · 왼쪽 메뉴 · 아래 메뉴 · 손님 윗줄)은 어디서나 0. 쪽 글은 / 는 0, /today/ 는 여기서 틀만 본다(쪽 글은 1 정적 훑기 · 3 잠금 풀기 눈이 본다).
-        const shellText = await page.locator(".sh-top, .sh-side, .sh-tabs, .pub-nav").evaluateAll((nodes) => nodes.map((node) => node.innerText).join("\n"));
+        const shellText = await page.locator(".sh-top, .sh-tabs").evaluateAll((nodes) => nodes.map((node) => node.innerText).join("\n"));
         assert.doesNotMatch(shellText, /프리미엄|사전\s*체험|곧\s*오픈|오픈하면\s*알림/, `${label}: 틀에 프리미엄 글 0`);
         if (!member) assert.doesNotMatch(await page.locator("body").innerText(), /프리미엄/, `${label}: 보이는 글 프리미엄 0`);
         console.log(`  ${label}: 머리줄 버튼 0 · 링크 0 · 틀 글 0`);
@@ -375,12 +374,6 @@ try {
     assert.equal(page.url(), `${baseUrl}/premium/`, "paid: /premium/ 에 머묾");
     assert.match(await page.locator("main").innerText(), /59,900/, "paid: 값 보임");
     await context.close();
-    // paid: 태블릿 폭(960)에서 머리줄 프리미엄 버튼이 보인다(768 이상).
-    const tablet = await browser.newContext({ viewport: { width: 960, height: 1400 }, reducedMotion: "reduce" });
-    const tabletPage = await tablet.newPage();
-    await tabletPage.goto(`${baseUrl}/races/`, { waitUntil: "domcontentloaded" });
-    await tabletPage.locator(".sh-pm").waitFor({ state: "visible", timeout: 10000 });
-    await tablet.close();
   }
 } finally {
   await browser.close();

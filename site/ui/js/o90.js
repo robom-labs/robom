@@ -589,7 +589,7 @@ const M9 = (() => {
       x.u9 = p ? M9.pj(p[0], p[1]) : [0, 0];
     });
     return RL();
-  }, okr = (x, s, no) => (no === "mo" || s.mo === "all" || x.d.slice(0, 7) === s.mo) && (no === "f" || RKF[s.f](x)) && (no === "op" || !s.op || rst(x)[0] === "open"), RL9 = () => {
+  }, okr = (x, s, no) => !(x.nd > 1) && (no === "mo" || s.mo === "all" || x.d.slice(0, 7) === s.mo) && (no === "f" || RKF[s.f](x)) && (no === "op" || !s.op || rst(x)[0] === "open"), RL9 = () => {
     const s = Q.race, k = s.mo + s.f + s.op + RACES.length;
     if (k !== rk || rn !== RACES.length) {
       rk = k;
@@ -1439,7 +1439,7 @@ const M9 = (() => {
   Mn.mxfind = () => {
     const e = $("#mxfq"), r = $("#mxfr");
     Promise.all([M9.load(), M9.dongs(), M9.courses()]).then(() => dr());
-    const X = () => Object.keys(M9.bs.j.x), row = (i, n, s, f) => `<button class="li" ${f}><span class="mut">${ic(i, 22)}</span><span class="f1"><b class="mxl2">${n}</b><small class="mut" style="font-size:14px">${s}</small></span></button>`, rq9 = (x) => row("flag", pn() && window.RC5 && RC5.nmr ? esc(RC5.nmr(x)) : x.n.replace(/\([^)]*[\u4e00-\u9fff][^)]*\)/g, ""), `${x.nd ? x.nd > 1 ? "날짜 미정" : +x.d.slice(5, 7) + "월 날짜 미정" : md(pd(x.d))}, ${[rsd(x), x.c].filter((z, i, L) => z && L.indexOf(z) === i && !(i && z === L[0] + "시")).join(" ")}`, a("mxgo", "i:" + RACES.indexOf(x))), dr = () => {
+    const X = () => Object.keys(M9.bs.j.x), row = (i, n, s, f) => `<button class="li" ${f}><span class="mut">${ic(i, 22)}</span><span class="f1"><b class="mxl2">${n}</b><small class="mut" style="font-size:14px">${s}</small></span></button>`, rq9 = (x) => row("flag", pn() && window.RC5 && RC5.nmr ? esc(RC5.nmr(x)) : x.n.replace(/\([^)]*[\u4e00-\u9fff][^)]*\)/g, ""), `${x.nd ? x.nd > 1 || x.pd ? "날짜 미정" : +x.d.slice(5, 7) + "월 날짜 미정" : md(pd(x.d))}, ${[rsd(x), x.c].filter((z, i, L) => z && L.indexOf(z) === i && !(i && z === L[0] + "시")).join(" ")}`, a("mxgo", "i:" + RACES.indexOf(x))), dr = () => {
       const v = e.value.trim();
       if (!M9.bs || !M9.dd || !M9.cl) return;
       if (!v) {

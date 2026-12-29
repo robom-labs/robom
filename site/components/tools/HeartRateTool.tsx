@@ -31,11 +31,11 @@ export function HeartRateTool({ embed, initial }: HeartRateToolProps) {
       caution="나이 공식은 사람마다 10회 넘게 틀릴 수 있어요. 심장 질환이 있거나 혈압약(베타차단제 등)을 먹는다면 '말할 수 있는 정도'로 강도를 정하고 의사와 상의하세요."
       inputs={<>
         <NumberField label="나이" unit="세" value={values.a} onChange={(a) => set({ a })} error={ageError} />
-        <NumberField label="최대 심박" hint="알면 · 대회에서 본 가장 높은 값" unit="회/분" value={values.mx} onChange={(mx) => set({ mx })} error={maxError} />
+        <NumberField label="최대 심박" hint="알면, 대회에서 본 가장 높은 값" unit="회/분" value={values.mx} onChange={(mx) => set({ mx })} error={maxError} />
         <NumberField label="안정 심박" hint="모르면 비워 두기" unit="회/분" value={values.r} onChange={(r) => set({ r })} error={restError} />
       </>}
       result={z2 ? (
-        <Big label="2구간(존2) 쉬운 달리기" value={`${z2.low}~${z2.high}`} unit="회/분" sub={`최대 ${max}회 ${knownMax !== null && !maxError ? "(넣은 값)" : "(나이로 어림)"} · ${rest !== null && !restError ? "여유 심박 방식" : "최대 심박 % 방식"}`} />
+        <Big label="2구간(존2) 쉬운 달리기" value={`${z2.low}~${z2.high}`} unit="회/분" sub={`최대 ${max}회 ${knownMax !== null && !maxError ? "(넣은 값)" : "(나이로 어림)"}, ${rest !== null && !restError ? "여유 심박 방식" : "최대 심박 % 방식"}`} />
       ) : <Waiting>나이나 최대 심박을 넣으면 바로 계산해요.</Waiting>}
       extra={zones.length > 0 && (
         <ResultTable

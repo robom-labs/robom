@@ -21,9 +21,9 @@ export function TrackTool({ embed, initial }: TrackToolProps) {
       title="트랙 한 바퀴"
       embed={embed}
       share={shareUrl}
-      caution="트랙은 시계 반대 방향이에요. 안쪽 1·2레인은 빠른 사람에게 비켜 주세요(규칙은 시설마다 달라요)."
+      caution="트랙은 시계 반대 방향이에요. 안쪽 1, 2레인은 빠른 사람에게 비켜 주세요(규칙은 시설마다 달라요)."
       inputs={<PaceField label="목표 페이스" secPerKm={pace} onChange={(sec) => set({ p: sec ? clockText(sec) : "" })} />}
-      result={pace ? <Big label="400m 한 바퀴" value={secText(repTime(pace, 400))} sub={`1레인 기준 · 바깥 레인은 한 바퀴에 약 ${LANE_EXTRA_M.toFixed(1)}m씩 길어요`} /> : <Waiting />}
+      result={pace ? <Big label="400m 한 바퀴" value={secText(repTime(pace, 400))} sub={`1레인 기준, 바깥 레인은 한 바퀴에 약 ${LANE_EXTRA_M.toFixed(1)}m씩 길어요`} /> : <Waiting />}
       extra={pace && <ResultTable
         caption="반복 거리별 시각"
         head={["반복 거리", "시각"]}

@@ -41,7 +41,7 @@
 .t3p-tile { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 14px; border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-body); font-weight: 600; text-align: left; }
 .t3p-moon { display: inline-grid; place-items: center; width: 40px; height: 20px; border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-dim); }
 .t3p-toast { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(var(--tabs-h, 64px) + 12px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 8px 0 16px; border-radius: var(--rad-md); background: var(--c-inverse); color: var(--c-on-inverse); font-size: var(--fs-sub); font-weight: 700; }
-.t3p-toast button { min-height: var(--tap); padding: 0 10px; background: none; color: var(--c-accent); font-weight: 800; font-size: var(--fs-sub); }
+.t3p-toast button { min-height: var(--tap); padding: 0 10px; background: none; color: inherit; text-decoration: underline; text-underline-offset: 4px; font-weight: 800; font-size: var(--fs-sub); }
 .t3-gym[data-big] { place-items: start center; padding-top: 10px; }
 .t3-gym[data-big] .t3-track-in { padding-top: 26px; }
 /* 훈련 줄 판(시안 2판 TrainB): 옮기기 · 바꾸기 · 빼기 · 자세히. 옮기는 중에는 날마다 놓을 자리. */

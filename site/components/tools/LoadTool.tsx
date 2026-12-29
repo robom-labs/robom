@@ -14,7 +14,7 @@ export function LoadTool() {
   const made = weeklyLoad([Number(values.past)], Number(values.now));
   return (
     <ToolCard
-      title="주간 거리 · 부하"
+      title="주간 거리와 부하"
       share={shareUrl}
       inputs={<>
         <NumberField label="지난주" hint="또는 지난 4주 평균" unit="km" decimal value={values.past} onChange={(past) => set({ past })} />

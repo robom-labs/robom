@@ -18,7 +18,7 @@ export function CutoffTool() {
       title="제한시간 체크"
       share={shareUrl}
       inputs={<>
-        <NumberField label="거리" hint="하프 21.0975 · 풀 42.195" unit="km" decimal value={values.km} onChange={(km) => set({ km })} />
+        <NumberField label="거리" hint="하프 21.0975, 풀 42.195" unit="km" decimal value={values.km} onChange={(km) => set({ km })} />
         <PaceField label="내 페이스" secPerKm={n(values.p)} onChange={(sec) => set({ p: sec == null ? "" : String(Math.round(sec)) })} />
         <TimeField label="제한시간" sec={n(values.lim)} onChange={(sec) => set({ lim: sec == null ? "" : String(sec) })} />
       </>}

@@ -32,11 +32,11 @@ export function helpLimitRows(freeOpen: boolean = LIMITS_FREE_OPEN): readonly Li
   const rooms = freeOpen ? ROOM_LIMITS.open : ROOM_LIMITS.now;
   return [
     { label: "동시에 여는 정모", value: `${rooms.meetupsHosting}개` },
-    { label: "들어갈 수 있는 톡방", value: `${rooms.chatRooms}개 · 공식 동네방은 한도 밖` },
+    { label: "들어갈 수 있는 톡방", value: `${rooms.chatRooms}개, 공식 동네방은 한도 밖` },
     { label: "운영할 수 있는 크루방", value: `${rooms.crewRoomsOwned}개` },
     { label: "톡 보내기", value: `${RATE_LIMITS.chat.seconds}초에 ${RATE_LIMITS.chat.count}개` },
-    { label: "피드 글", value: `1분에 ${RATE_LIMITS.post.perMinute}개 · 하루 ${RATE_LIMITS.post.perDay}개` },
-    { label: "댓글", value: `1분에 ${RATE_LIMITS.comment.perMinute}개 · 하루 ${RATE_LIMITS.comment.perDay}개` },
+    { label: "피드 글", value: `1분에 ${RATE_LIMITS.post.perMinute}개, 하루 ${RATE_LIMITS.post.perDay}개` },
+    { label: "댓글", value: `1분에 ${RATE_LIMITS.comment.perMinute}개, 하루 ${RATE_LIMITS.comment.perDay}개` },
   ];
 }
 

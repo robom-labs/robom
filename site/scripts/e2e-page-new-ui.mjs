@@ -306,14 +306,15 @@ if (newUiPcOn) {
 }
 
 // 8) 스위치를 켠 빌드: 첫 화면 주소에 오면 새 화면으로, 깊은 주소와 로봄 앱 안은 그대로
-if (newUiOn) for (const [path, userAgent, want, wide] of [["/", null, "/m/#today"], ["/races/", null, "/m/#race"], ["/meet/?utm_source=a", null, "/m/#meet"], ["/races/?region=x", null, "/races/?region=x"], ["/meet/chat/", null, "/meet/chat/"], ["/meet/chat/", null, newUiPcOn ? "/m/#talk" : "/meet/chat/", 1], ["/today/", "Mozilla/5.0 (Linux; Android 17) Chrome/140 Mobile RobomApp/1.0", "/today/"], ["/races/", null, newUiPcOn ? "/m/#race" : "/races/", 1], ["/m/#race", null, newUiPcOn ? "/m/#race" : "/races/", 1]]) {
+if (newUiOn) for (const [path, userAgent, want, wide] of [["/", null, "/m/#today"], ["/races/", null, "/m/#race"], ["/meet/?utm_source=a", null, "/m/#meet"], ["/races/?region=x", null, "/m/#race"], ["/meet/chat/", null, "/m/#meet"], ["/settings/", null, "/m/#me"], ["/log/", null, "/m/#me"], ["/board/", null, "/m/#meet"], ["/plan/?run=today", null, /^\/m\/#(start|today)$/], ["/settings/", null, newUiPcOn ? "/m/#set" : "/settings/", 1], ["/login/?next=%2Fraces%2F", null, "/login/?next=%2Fraces%2F"], ["/meet/chat/", null, newUiPcOn ? "/m/#talk" : "/meet/chat/", 1], ["/today/", "Mozilla/5.0 (Linux; Android 17) Chrome/140 Mobile RobomApp/1.0", "/today/"], ["/races/", null, newUiPcOn ? "/m/#race" : "/races/", 1], ["/m/#race", null, newUiPcOn ? "/m/#race" : "/races/", 1]]) {
   const context = await browser.newContext({ ...(wide ? { viewport: { width: 1440, height: 900 } } : { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), ...(userAgent ? { userAgent } : {}) });
   await context.route((url) => !baseUrl.includes(url.host), (route) => route.abort());
   const page = await context.newPage();
   await page.goto(`${baseUrl}${path}`, { waitUntil: "commit" });
   await page.waitForTimeout(1500);
   const at = new URL(page.url());
-  assert.equal(at.pathname + at.search + at.hash, want, `${path} 넘김`);
+  if (want instanceof RegExp) assert.match(at.pathname + at.search + at.hash, want, `${path} 넘김`); // 시작 화면은 오늘 위에 열리며 주소가 today 로 바뀐다
+  else assert.equal(at.pathname + at.search + at.hash, want, `${path} 넘김`);
   await context.close();
 }
 

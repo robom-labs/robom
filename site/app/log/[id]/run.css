@@ -8,15 +8,15 @@
 .lgd-green { color: var(--green-ink); }
 
 /* 지도 + 숫자 */
-.lgd-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0; border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow); background: #fff; }
-.lgd-map { position: relative; min-width: 0; min-height: 420px; overflow: hidden; background: #f6efe8; }
+.lgd-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0; border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow); background: var(--card); }
+.lgd-map { position: relative; min-width: 0; min-height: 420px; overflow: hidden; background: var(--c-sunken); }
 .lgd-map .lgn { position: absolute; inset: 0; }
-.lgd-map-key { position: absolute; left: 14px; top: 14px; display: flex; gap: 12px; padding: 6px 12px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); font-size: 12px; font-weight: 900; }
+.lgd-map-key { position: absolute; left: 14px; top: 14px; display: flex; gap: 12px; padding: 6px 12px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-size: 12px; font-weight: 900; }
 .lgd-map-key li { display: inline-flex; align-items: center; gap: 6px; }
 .lgd-map-key i, .lgd-split-keys i { display: inline-block; width: 16px; height: 5px; border-radius: 3px; background: var(--coral); }
 .lgd-map-key i[data-t="warm"], .lgd-split-keys i[data-t="warm"] { background: var(--blue); }
-.lgd-map-now { position: absolute; left: 14px; bottom: 44px; display: flex; align-items: baseline; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 14px; background: #fff; box-shadow: var(--shadow-lift); color: var(--sub); font-size: 12px; font-weight: 700; }
-.lgd-map-now > b { padding: 4px 8px; border-radius: 9px; background: var(--coral-strong); color: #fff; font-size: 17px; }
+.lgd-map-now { position: absolute; left: 14px; bottom: 44px; display: flex; align-items: baseline; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow-lift); color: var(--sub); font-size: 12px; font-weight: 700; }
+.lgd-map-now > b { padding: 4px 8px; border-radius: 9px; background: var(--coral-strong); color: var(--c-on-accent); font-size: 17px; }
 .lgd-map-now > b small { margin-left: 1px; font-size: 12px; font-family: var(--font); font-style: normal; }
 .lgd-map-now span b { color: var(--navy); font-size: 17px; }
 .lgd-map-foot { position: absolute; right: 14px; top: 14px; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-end; gap: 6px; pointer-events: none; }
@@ -24,7 +24,7 @@
 .lgd-hide { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(29, 48, 71, .78); color: #fff; font-size: 12px; font-weight: 700; }
 .lgd-osm { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; background: rgba(255, 255, 255, .85); color: var(--sub); font-size: 12px; font-weight: 700; }
 .lgd-naver { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--navy); font-size: 12px; font-weight: 900; }
-.lgd-naver:hover { background: #fff; color: var(--coral-ink); }
+.lgd-naver:hover { background: var(--card); color: var(--coral-ink); }
 .lgd-nums { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 24px 26px; background: linear-gradient(160deg, var(--dark-1), var(--dark-2)); color: #fff; }
 .lgd-nums-km { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; }
 .lgd-nums-km small { flex-basis: 100%; color: var(--dark-sub); font-size: 12.5px; font-weight: 700; }
@@ -56,7 +56,7 @@
 .lgd-target-nums b[data-ok] { color: var(--green-ink); }
 .lgd-target-nums span { color: var(--sub); font-size: 13px; font-weight: 700; }
 .lgd-gauge { position: relative; height: 54px; margin: 12px 0 8px; }
-.lgd-gauge::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 10px; border-radius: 99px; background: #f1ebe5; }
+.lgd-gauge::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 10px; border-radius: 99px; background: var(--c-sunken); }
 .lgd-gauge-band { position: absolute; top: 4px; height: 22px; border-radius: 8px; background: var(--green-tint); box-shadow: inset 0 0 0 1.5px #9fdcbb; }
 .lgd-gauge-dot { position: absolute; top: 2px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 4px #fff, 0 4px 10px rgba(243, 95, 70, .4); }
 .lgd-gauge-l { position: absolute; top: 34px; transform: translateX(-50%); color: var(--sub); font-size: 12px; font-weight: 700; }
@@ -102,7 +102,7 @@
 .lgd-chart > p { display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--sub); font-size: 12px; font-weight: 700; }
 .lgd-chart > p > b { color: var(--navy); font-weight: 900; font-size: 12.5px; }
 .lgd-chart > p .num { color: var(--navy); font-size: 15px; }
-.lgd-plot { position: relative; height: 92px; border-radius: 10px; background: #fdfaf7; }
+.lgd-plot { position: relative; height: 92px; border-radius: 10px; background: var(--c-sunken); }
 .lgd-chart--short .lgd-plot { height: 56px; }
 .lgd-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .lgd-tband { position: absolute; left: 0; right: 0; background: rgba(31, 191, 117, .14); }
@@ -118,7 +118,7 @@
 .lgd-area[data-k="cad"] { fill: rgba(243, 95, 70, .12); }
 .lgd-ylab { position: absolute; left: 4px; z-index: 1; padding: 0 4px; border-radius: 6px; background: rgba(255, 255, 255, .85); color: var(--sub); font-size: 12px; font-weight: 700; line-height: 16px; pointer-events: none; }
 .lgd-cur { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px solid var(--navy); pointer-events: none; }
-.lgd-cur i { position: absolute; left: -6px; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 3px var(--navy); }
+.lgd-cur i { position: absolute; left: -6px; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 3px var(--navy); }
 [data-k="hr"] .lgd-cur i { box-shadow: inset 0 0 0 3px var(--coral); }
 .lgd-xaxis { position: relative; height: 18px; margin-top: 4px; }
 .lgd-xaxis span { position: absolute; transform: translateX(-50%); color: var(--sub); font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -137,13 +137,13 @@
 .lgd-zbar { display: flex; gap: 3px; height: 12px; margin-bottom: 10px; }
 .lgd-zbar span { border-radius: 99px; }
 .lgd-zlist li { display: grid; grid-template-columns: 80px minmax(0, 1fr) 64px 44px; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 10px; }
-.lgd-zlist li[data-on] { background: #fff7e2; }
+.lgd-zlist li[data-on] { background: var(--c-warn-tint); }
 .lgd-zlist li > b:first-child { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 900; }
 .lgd-zlist li > b:first-child i { width: 9px; height: 9px; border-radius: 3px; }
 .lgd-zlist li .ui-chip { min-height: 22px; margin-left: 8px; font-size: 12px; }
 .lgd-zlist .num { font-size: 18px; }
 .lgd-zlist .r { text-align: right; }
-.lgd-cad { position: relative; height: 150px; margin: 0; border-radius: 10px; background: #fdfaf7; }
+.lgd-cad { position: relative; height: 150px; margin: 0; border-radius: 10px; background: var(--c-sunken); }
 .lgd-cad svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* 더 깊이(프리미엄) */
@@ -162,16 +162,16 @@
 
 /* 오른쪽 칸 */
 .lgd-coach-h { display: flex; align-items: center; gap: 8px; color: var(--coral-ink); font-size: 13.5px; }
-.lgd-coach-h span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--coral); color: #fff; font-size: 12px; }
+.lgd-coach-h span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--coral); color: var(--c-on-inverse); font-size: 12px; }
 .lgd-coach-t { text-wrap: pretty; margin: 12px 0 14px; font-size: 16px; font-weight: 900; line-height: 1.55; letter-spacing: -.03em; }
 .lgd-coach-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.lgd-coach-2 > div { padding: 10px 12px; border-radius: 14px; background: #fbf6f2; }
+.lgd-coach-2 > div { padding: 10px 12px; border-radius: 14px; background: var(--c-sunken); }
 .lgd-coach-2 dt { color: var(--sub); font-size: 12px; font-weight: 700; }
 .lgd-coach-2 dd { display: flex; align-items: baseline; gap: 5px; }
 .lgd-coach-2 dd b { font-size: 26px; }
 .lgd-coach-2 dd small { color: var(--sub); font-size: 12px; font-weight: 700; }
 .lgd-next { display: flex; align-items: center; gap: 10px; margin-top: 10px; min-height: 56px; padding: 8px 12px 8px 14px; border-radius: 14px; background: var(--coral-tint); }
-.lgd-next:hover { background: #ffe6de; }
+.lgd-next:hover { background: var(--c-accent-tint); }
 .lgd-next > span:first-child { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .lgd-next small { color: var(--coral-ink); font-size: 12px; font-weight: 700; }
 .lgd-next b { font-size: 15px; font-weight: 900; }
@@ -183,7 +183,7 @@
 .lgd-shoe-name { display: flex; flex-direction: column; margin-bottom: 10px; }
 .lgd-shoe-name b { font-size: 15.5px; font-weight: 900; }
 .lgd-shoe-name small { color: var(--sub); font-size: 12px; font-weight: 700; }
-.lgd-shoe-bar { height: 8px; border-radius: 99px; background: #f1ebe5; overflow: hidden; }
+.lgd-shoe-bar { height: 8px; border-radius: 99px; background: var(--c-sunken); overflow: hidden; }
 .lgd-shoe-bar span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
 .lgd-shoe-bar[data-alert] span { background: linear-gradient(90deg, var(--gold), var(--coral)); }
 .lgd-shoe-km { margin-top: 8px; font-size: 13px; }
@@ -192,21 +192,21 @@
 .lgd-shoe-other { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .lgd-shoe-other b { color: var(--navy); }
 .lgd-src2 { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr); align-items: center; gap: 4px; margin-bottom: 10px; }
-.lgd-src2 > div { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 14px; background: #eef3ff; min-width: 0; }
+.lgd-src2 > div { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--c-info-tint); min-width: 0; }
 .lgd-src2 > div[data-s="robom"] { background: var(--coral-tint); }
 .lgd-src2 p { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12.5px; }
 .lgd-src2 p b { font-weight: 900; }
 .lgd-src2 p small { color: var(--sub); font-size: 12px; font-weight: 700; }
 .lgd-src2 > div > span { color: var(--sub); font-size: 12px; font-weight: 700; }
 .lgd-src2 > div > span .num { color: var(--navy); font-size: 20px; }
-.lgd-plus { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: var(--shadow); font-weight: 900; }
+.lgd-plus { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); font-weight: 900; }
 .lgd-src-rows li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; border-bottom: 1px solid var(--line-soft); font-size: 13px; font-weight: 700; }
 .lgd-src-rows li:last-child { border-bottom: 0; }
 .lgd-src-rows b { display: inline-flex; align-items: center; gap: 6px; color: var(--blue-ink); font-size: 12.5px; font-weight: 900; white-space: nowrap; }
 .lgd-src-rows b i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
 .lgd-src-rows b[data-s="robom"] { color: var(--coral-ink); }
 .lgd-src-rows b[data-s="robom"] i { background: var(--coral); }
-.lgd-src-xp { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #fbf6f2; color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.lgd-src-xp { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: var(--c-sunken); color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .lgd-src-xp b { color: var(--navy); font-size: 18px; }
 
 /* 아래 */

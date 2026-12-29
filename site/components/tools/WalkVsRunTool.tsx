@@ -19,10 +19,10 @@ export function WalkVsRunTool() {
       share={shareUrl}
       inputs={<>
         <NumberField label="시간" unit="분" value={values.min} onChange={(min) => set({ min })} />
-        <NumberField label="몸무게" hint="선택 · 이 기기에만" unit="kg" decimal value={values.kg} onChange={(kg) => set({ kg })} />
+        <NumberField label="몸무게" hint="선택, 이 기기에만" unit="kg" decimal value={values.kg} onChange={(kg) => set({ kg })} />
       </>}
       result={made.ok ? (
-        <ul className="te-cards" aria-label={`${values.min}분 · 몸무게 ${made.weightKg}kg`}>
+        <ul className="te-cards" aria-label={`${values.min}분, 몸무게 ${made.weightKg}kg`}>
           {made.rows.map((row) => (
             <li key={row.key} className="te-card" data-on={row.key === "walkrun" ? "" : undefined}>
               <small>{row.name}</small>

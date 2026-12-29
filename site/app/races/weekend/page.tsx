@@ -38,7 +38,7 @@ export default function RaceWeekendPage() {
   const all = [...thisRaces, ...nextRaces];
   return (
     <AppShell active="races">
-      <PageHeader breadcrumb={[{ label: "대회", href: "/races/" }, { label: "이번 주말" }]} title="이번 주말 마라톤 대회" meta={`${formatDay(RACES_TODAY)} 기준 · 이번 주말 ${thisRaces.length}개 · 다음 주말 ${nextRaces.length}개`} />
+      <PageHeader breadcrumb={[{ label: "대회", href: "/races/" }, { label: "이번 주말" }]} title="이번 주말 마라톤 대회" meta={`${formatDay(RACES_TODAY)} 기준, 이번 주말 ${thisRaces.length}개, 다음 주말 ${nextRaces.length}개`} />
       <p className="cx-intro">주말에 나갈 대회를 찾나요? 이번 주말과 다음 주말에 열리는 전국 대회예요. 접수가 끝난 대회도 응원하러 가거나 내년을 준비할 수 있게 함께 보여 줘요.</p>
       <Weekend id="cx-this" title="이번 주말" weekend={thisWeekend} races={thisRaces} />
       <Weekend id="cx-next" title="다음 주말" weekend={nextWeekend} races={nextRaces} />

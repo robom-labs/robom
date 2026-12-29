@@ -16,7 +16,7 @@ const isTab = (value: string): value is DictTab => (TAB_IDS as readonly string[]
 
 const TAB_HINT: Record<DictTab, string> = {
   beginner: "처음 달리기를 시작했다면 이 낱말부터 알아 두면 좋아요.",
-  ...Object.fromEntries(DICT_TOPICS.map((topic) => [topic.id, `${topic.label} · ${topic.hint}`])) as Record<DictTopic, string>,
+  ...Object.fromEntries(DICT_TOPICS.map((topic) => [topic.id, `${topic.label}, ${topic.hint}`])) as Record<DictTopic, string>,
 };
 
 const kstDateLabel = (date: Date) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric" }).format(date);
@@ -27,7 +27,7 @@ function TodayCard({ item, dateLabel }: { item: DictListItem; dateLabel: string 
     <Card as="section" className="dict-today" aria-labelledby="dict-today-t" tone="accent">
       <p className="dict-today-eyebrow" id="dict-today-t">
         <Glyph name={topic.glyph} size={20} />
-        <span>오늘의 러닝 용어{dateLabel && <span className="dict-today-date"> · {dateLabel}</span>}</span>
+        <span>오늘의 러닝 용어{dateLabel && <span className="dict-today-date">, {dateLabel}</span>}</span>
       </p>
       <h2 className="dict-today-word" data-term-of-day={item.id}>{item.word}</h2>
       <p className="dict-today-short">{item.short}</p>
@@ -154,7 +154,7 @@ function DictBrowserInner({ items, todayId }: { items: DictListItem[]; todayId: 
           )}
         </label>
         <p className="dict-search-hint" id={hintId} aria-live="polite">
-          {ready ? `낱말 ${items.length}개 · 첫소리(ㅍㅇㅅ)로도 찾아요` : "검색 준비 중이에요…"}
+          {ready ? `낱말 ${items.length}개, 첫소리(ㅍㅇㅅ)로도 찾아요` : "검색 준비 중이에요…"}
         </p>
       </form>
 

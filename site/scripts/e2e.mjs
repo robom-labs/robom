@@ -111,15 +111,14 @@ try {
       try { new PerformanceObserver((list) => { for (const entry of list.getEntries()) window.__robomVitals.inp = Math.max(window.__robomVitals.inp, entry.duration ?? 0); }).observe({ type: "event", buffered: true, durationThreshold: 16 }); } catch { /* 미지원 */ }
     });
     const phone = width < 768;
-    const rail = width >= 768 && width < 1280; // 1200–1279도 76px 레일(MASTER_PLAN §3-1)
-
+    
     // ── 첫 화면 ──
     await open(page, "/");
     assert.equal(await page.locator("h1").innerText().then((text) => text.replace(/\s+/g, " ")), "러닝 전에 여는 로봄", `${width}: 첫 화면 제목`);
     assert.equal(await noOverflow(page), true, `${width}: 첫 화면 가로 스크롤`);
     // 대개편 11a 첫 화면 3초(시안 보드 Home): 앱 틀(손님도 같은 메뉴) · 점수 카드 + 코랄 버튼 하나 · 타일 4개 · 곧 접수 대회 3개 · 홈 화면에 두기 한 줄.
     assert.equal(await page.locator(".pub-links, .pub-get, .pub-menu, .pub-login").count(), 0, `${width}: 옛 공개 머리 없음`);
-    assert.equal(await page.locator(phone ? ".sh-tabs" : ".sh-side").isVisible(), true, `${width}: 첫 화면에도 메뉴(${phone ? "아래 탭" : "왼쪽 메뉴"})`);
+    assert.equal(await page.locator(phone ? ".sh-tabs" : ".sh-nav").isVisible(), true, `${width}: 첫 화면에도 메뉴(${phone ? "아래 탭" : "위 메뉴"})`);
     assert.equal(await page.locator("h1").count(), 1, `${width}: h1 하나`);
     // 결정 2: 앱 받기(Play·QR)·로그인 카드는 내렸다. 로그인은 작은 글자 버튼 하나.
     assert.equal(await page.locator('main a[href*="play.google.com"], main .ld-get, main .ld-start, main img[src*="/install/qr/"]').count(), 0, `${width}: 첫 화면에 앱 받기·로그인 카드 없음`);
@@ -189,33 +188,31 @@ try {
     // ── 대회(앱 틀) ──
     await open(page, "/races/");
     assert.equal(await noOverflow(page), true, `${width}: 대회 가로 스크롤`);
-    const side = page.locator(".sh-side");
+    const side = page.locator(".sh-nav");
     const tabs = page.locator(".sh-tabs");
     if (phone) {
-      assert.equal(await side.isVisible(), false, `${width}: 휴대폰에서는 왼쪽 메뉴 숨김`);
+      assert.equal(await side.isVisible(), false, `${width}: 휴대폰에서는 위 메뉴 숨김`);
       // 시안 2판 FrameA: 오늘 · 훈련 · (가운데 달리기) · 대회 · 모임
       const tabItems = tabs.locator("a:not(.sh-tab-run), button:not(.sh-tab-run)");
       assert.equal(await tabItems.count(), 4, `${width}: 아래 탭 4칸 + 가운데 달리기`);
       assert.equal(await tabs.locator(".sh-tab-run").count(), 1, `${width}: 가운데 달리기 단추 하나`);
-      assert.deepEqual(await tabItems.evaluateAll((nodes) => nodes.map((node) => node.querySelector(".sh-tab-lb").textContent)), ["오늘", "훈련", "대회", "모임"], `${width}: 아래 탭 이름(시안 2판)`);
+      assert.deepEqual(await tabItems.evaluateAll((nodes) => nodes.map((node) => node.querySelector(".sh-tab-lb").textContent)), ["오늘", "훈련", "대회 코스", "모임"], `${width}: 아래 탭 이름(새 화면과 같음)`);
       assert.equal(await tabs.locator("button").count(), 0, `${width}: 아래 탭에 시트 여는 단추 없음`);
-      // 폰 윗줄 = 프로필 · 로고 · 종 3덩어리만 · 겹침 0 · 잘림 0 · 누르는 칸 44 이상.
+      // 폰 윗줄 = 로고 · 찾기 · 종(옛 기능 화면만) · 로그인 · 겹침 0 · 잘림 0 · 누르는 칸 44 이상.
       const top = await page.locator(".sh-top").evaluate((bar) => {
         const shown = [...bar.querySelectorAll("a, button")].filter((node) => { const r = node.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(node).visibility !== "hidden"; });
         return shown.map((node) => { const r = node.getBoundingClientRect(); return { cls: node.className, x: r.x, right: r.right, w: r.width, h: r.height, label: node.getAttribute("aria-label") }; });
       });
-      // 시안 2판 FrameA: 왼쪽 프로필 · 가운데 로고 · 오른쪽 종(찾기 · ▦ 없음). 화면 차례(왼쪽부터)로 본다.
       top.sort((a, b) => a.x - b.x);
-      assert.deepEqual(top.map((item) => item.cls.split(" ")[0]), ["sh-me", "sh-top-brand", "sh-bell"], `${width}: 윗줄 3덩어리(프로필 · 로고 · 종) ${JSON.stringify(top)}`);
+      assert.deepEqual(top.map((item) => item.cls.split(" ")[0]), ["sh-logo", "sh-ib", "sh-bell", "sh-login"], `${width}: 윗줄 ${JSON.stringify(top)}`);
       for (let index = 1; index < top.length; index += 1) assert.ok(top[index].x >= top[index - 1].right, `${width}: 윗줄 겹침 0 ${JSON.stringify(top)}`);
       assert.ok(top.every((item) => item.x >= 0 && item.right <= width), `${width}: 윗줄 잘림 0`);
-      for (const item of [top[0], top[2]]) assert.ok(item.w >= 48 && item.h >= 48, `${width}: ${item.cls} 누르는 칸 48 (${item.w}×${item.h})`);
-      assert.equal(top[0].label, "로그인", `${width}: 손님 프로필 = 로그인(레벨 · 닉네임 0)`);
-      assert.equal(await page.locator(".sh-top .sh-me .me-frame, .sh-top .sh-me-lv").count(), 0, `${width}: 손님 머리줄에 레벨 그림 · 딱지 0`);
+      for (const item of top) assert.ok(item.w >= 40 && item.h >= 40, `${width}: ${item.cls} 누르는 칸 40 (${item.w}×${item.h})`);
+      assert.equal(await page.locator(".sh-top .sh-me").count(), 0, `${width}: 손님 머리줄에 남의 사진 0`);
       assert.equal(await page.locator(".sh-menu").count(), 0, `${width}: 윗줄 메뉴 버튼 없음`);
       for (let index = 0; index < 4; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
       assert.equal(await tabs.evaluate((element) => getComputedStyle(element).position), "fixed", `${width}: 아래 탭 고정`);
-      assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 탭`);
+      assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회 코스", `${width}: 지금 탭`);
       // 시안 2판 FrameA: 아이콘 24px, 이름 13px 이상(꺼짐 500 글자색 / 켜짐 800 강조색).
       const tabLook = await tabs.evaluate((element) => [...element.querySelectorAll("a:not(.sh-tab-run), button:not(.sh-tab-run)")].map((item) => {
         const label = getComputedStyle(item.querySelector(".sh-tab-lb"));
@@ -225,17 +222,17 @@ try {
       for (const look of tabLook) {
         assert.equal(look.icon, 24, `${width}: 탭 아이콘 24px`);
         assert.ok(look.size >= 13, `${width}: 탭 글자 ${look.size}px`);
-        assert.equal(look.weight, look.on ? 800 : 500, `${width}: 탭 글자 굵기`);
-        assert.equal(look.color, look.on ? "rgb(194, 50, 26)" : "rgb(28, 37, 51)", `${width}: 탭 글자 색`);
+        assert.equal(look.weight, 700, `${width}: 탭 글자 굵기`);
+        assert.equal(look.color === "rgb(255, 255, 255)", look.on, `${width}: 켜진 탭만 가장 밝은 글자(포스터)`);
       }
     } else {
-      const sideBox = await side.boundingBox();
-      assert.equal(sideBox?.width, rail ? 76 : 248, `${width}: ${rail ? "아이콘 줄 76px" : "왼쪽 메뉴 248px"}`);
       assert.equal(await tabs.isVisible(), false, `${width}: 넓은 화면에서는 아래 탭 숨김`);
-      assert.equal((await side.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 메뉴`);
-      // 시안 2판 PcA 왼쪽 메뉴: 오늘 · 훈련 · 대회 · 모임 · 기록 | 도구 · 설정(사전은 도구 안).
-      const menu = await side.locator("a[href]").evaluateAll((els) => els.map((el) => el.getAttribute("href")).filter((href) => ["/today/", "/plan/", "/races/", "/meet/", "/log/", "/tools/", "/settings/", "/dict/", "/me/"].includes(href)));
-      assert.deepEqual(menu, ["/today/", "/plan/", "/races/", "/meet/", "/log/", "/tools/", "/settings/"], `${width}: 왼쪽 메뉴 일곱 칸 ${menu}`);
+      assert.equal((await side.locator('a[aria-current="page"]').innerText()).trim(), "대회 코스", `${width}: 지금 메뉴`);
+      const menu = await side.locator("a[href]").evaluateAll((els) => els.map((el) => `${el.textContent} ${el.getAttribute("href")}`));
+      assert.deepEqual(menu, ["오늘 /today/", "훈련 /train/", "헬스 /m/#gym", "대회 코스 /races/", "모임 /meet/", "기록 /me/"], `${width}: 위 메뉴 여섯 칸 ${menu}`);
+      const bar = await page.locator(".sh-top").evaluate((el) => [...el.querySelectorAll("a, button")].map((n) => n.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left, r.right]).sort((a, b) => a[0] - b[0]));
+      for (let index = 1; index < bar.length; index += 1) assert.ok(bar[index][0] >= bar[index - 1][1] - 0.5, `${width}: 위 메뉴 겹침 0 ${JSON.stringify(bar)}`);
+      assert.ok(bar.at(-1)[1] <= width, `${width}: 위 메뉴 잘림 0`);
     }
     // 시안 2판 RaceA: [대회 | 코스] → D-day 카드 → [필터] [달력] [지도] [내 대회] → 해마다 묶은 목록(날짜 · 이름 · 거리 · 종).
     assert.equal((await page.locator('.r3-seg a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 대회 | 코스 중 대회`);
@@ -369,7 +366,7 @@ try {
     assert.equal(await page.locator("h1").innerText(), "로봄을 홈 화면에 두기", `${width}: 홈 화면에 두기 제목`);
     const installBody = await page.locator("main").innerText();
     for (const device of ["아이폰 사파리", "안드로이드 크롬", "PC 크롬"]) assert.ok(installBody.includes(device), `${width}: 기기별 방법 ${device}`);
-    assert.ok(installBody.includes("예전 러닝봄 앱"), `${width}: 예전 앱 쓰던 분 안내`);
+    assert.ok(!installBody.includes("예전 러닝봄"), `${width}: 옛 앱 이름 없음`);
     assert.equal(await page.locator('main a[href="/"]').first().isVisible(), true, `${width}: 첫 화면으로 가는 길`);
     for (const gone of [".store-action", ".qr-card", ".manual-install-guide", 'a[href*="play.google.com"]']) assert.equal(await page.locator(gone).count(), 0, `${width}: ${gone} 없음`);
     assert.equal(await page.locator("main .ds-btn--primary:visible").count(), 0, `${width}: 설치 창이 없으면 코랄 설치 버튼 없음`);
@@ -439,16 +436,9 @@ try {
     if (await page.locator('dialog[open] .rg-row[data-kind="all"]').count()) await page.locator('dialog[open] .rg-row[data-kind="all"]').click();
     await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "해운대구");
     assert.equal(await page.evaluate(() => window.localStorage.getItem("robom:region:v1")), "부산 해운대구");
-    await page.waitForFunction(() => /\d+점/.test(document.querySelector(".sh-wx .sc")?.textContent ?? ""));
+    await page.waitForFunction(() => /\d+점/.test(document.querySelector(".sh-wx .sc")?.textContent ?? ""), null, { timeout: 15000 });
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "해운대구");
-    // 휴대폰에서 이어 하기: QR 모달이 열리고 ✕ 로 닫힌다.
-    await page.locator(".sh-phone").click();
-    const handoff = page.locator("dialog[open]");
-    assert.equal(await handoff.locator("img").getAttribute("src"), "/install/qr/runningbom.svg");
-    assert.equal(await handoff.locator("h2").innerText(), "휴대폰에서 이어 하기");
-    await handoff.locator('button[aria-label="닫기"]').click();
-    assert.equal(await page.locator("dialog[open]").count(), 0, "모달 닫기");
     await context.close();
   }
 
@@ -463,7 +453,7 @@ try {
     await mapFirst(page); // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
     assert.equal(await page.locator(".sh-tabs").getByText("전체").count(), 0, "아래 탭에 전체 없음");
     // 손님: 프로필 동그라미 = 로그인. "나" 화면은 주소로 바로(회원은 프로필 한 번).
-    assert.equal(await page.locator('.sh-top .sh-me[href="/login/"]').count(), 1, "손님 프로필 → 로그인");
+    assert.equal(await page.locator('.sh-top .sh-login[href="/login/"]').count(), 1, "손님 → 로그인");
     await open(page, "/me/");
     const hub = page.locator(".me-hub");
     assert.equal(await hub.isVisible(), true, '폰 "나" 화면');

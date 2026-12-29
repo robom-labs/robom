@@ -9,7 +9,7 @@ import "./tools.css";
 const ERROR_TEXT: Record<NonNullable<ClockCheck["error"]>, string> = {
   empty: "시간을 넣어 주세요.",
   number: "숫자만 넣어 주세요.",
-  range: "분·초는 0~59까지 넣어 주세요.",
+  range: "분, 초는 0~59까지 넣어 주세요.",
   zero: "0보다 큰 시간을 넣어 주세요.",
 };
 

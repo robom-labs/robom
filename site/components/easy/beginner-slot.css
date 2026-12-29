@@ -32,7 +32,7 @@
 .bs-tile-ic { display: inline-flex; color: var(--bs-ic); }
 .bs-tile-tx { font-size: var(--fs-sub); font-weight: var(--fw-bold); word-break: keep-all; }
 .bs-state { padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
-.bs-state[data-on] { background: var(--c-ok); color: var(--c-on-accent); }
+.bs-state[data-on] { background: var(--c-ok); color: var(--c-on-inverse); }
 /* 어두운 판 */
 .bs[data-dark] { border-color: var(--c-inverse); background: var(--c-inverse); }
 .bs[data-dark] .bs-head { color: var(--c-on-inverse); }

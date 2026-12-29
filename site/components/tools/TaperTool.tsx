@@ -19,14 +19,14 @@ export function TaperTool() {
   const made = taperPlan(race, today, Number(values.km), Number(values.wk));
   return (
     <ToolCard
-      title="D-day · 테이퍼"
+      title="D-day와 테이퍼"
       share={shareUrl}
       inputs={<>
         <div className="te-time tl-field">
           <label className="tl-label" htmlFor="te-race-day">대회 날</label>
           <input id="te-race-day" type="date" value={race} onChange={(event) => set({ d: event.target.value })} />
         </div>
-        <NumberField label="거리" hint="하프 21.0975 · 풀 42.195" unit="km" decimal value={values.km} onChange={(km) => set({ km })} />
+        <NumberField label="거리" hint="하프 21.0975, 풀 42.195" unit="km" decimal value={values.km} onChange={(km) => set({ km })} />
         <NumberField label="가장 많이 달린 주" unit="km" decimal value={values.wk} onChange={(wk) => set({ wk })} />
       </>}
       result={made.ok ? <Big label="대회까지" value={`D-${made.dday}`} sub={<span className="tl-num">{race.replaceAll("-", ".")}</span>} /> : <ErrorLine>{made.error}</ErrorLine>}

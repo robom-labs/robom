@@ -39,7 +39,7 @@ async function contextFor({ seed, hint = false, slowAuth = 0, display } = {}) {
 // 1) 손님
 {
   const { context, page } = await contextFor({ seed: { signedIn: false } });
-  for (const [path, label] of [["/today/", "오늘"], ["/plan/", "훈련"], ["/races/", "대회"], ["/meet/", "모임"]]) {
+  for (const [path, label] of [["/today/", "오늘"], ["/train/", "훈련"], ["/races/", "대회"], ["/meet/", "모임"]]) {
     await page.goto(`${baseUrl}${path}`, { waitUntil: "load" });
     await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
     await page.waitForTimeout(600);
@@ -49,8 +49,8 @@ async function contextFor({ seed, hint = false, slowAuth = 0, display } = {}) {
   }
   // ⑲ 62-2: "전체" 칸 대신 머리줄 프로필 — 손님은 사람 동그라미 → 로그인(레벨 · 닉네임 0).
   assert.equal(await page.locator(".sh-tabs button").count(), 0, "손님: 아래 탭에 전체 단추 없음");
-  assert.equal(await page.locator('.sh-top .sh-me[href="/login/"][aria-label="로그인"]').count(), 1, "손님 머리줄 프로필 = 로그인");
-  assert.equal(await page.locator(".sh-top .sh-me-lv, .sh-top .sh-me .me-frame").count(), 0, "손님 머리줄: 레벨 0");
+  assert.equal(await page.locator('.sh-top .sh-login[href="/login/"]').count(), 1, "손님 머리줄 = 로그인 단추");
+  assert.equal(await page.locator(".sh-top .sh-me").count(), 0, "손님 머리줄: 남의 사진 0");
   for (const path of ["/log/", "/me/", "/settings/"]) {
     await page.goto(`${baseUrl}${path}`, { waitUntil: "load" });
     await page.locator(".mb-login-first").waitFor();
@@ -84,13 +84,11 @@ for (const path of ["/settings/", "/me/"]) {
     // ⑲ 62-2: 회원 머리줄 프로필(레벨은 내 정보의 레벨과 같음) → "나"(1번) → 설정(2번).
     const me = page.locator(".sh-top .sh-me[data-member]");
     await me.waitFor();
-    assert.equal(await me.getAttribute("href"), "/me/", "프로필 한 번 = 나");
+    assert.equal(await me.getAttribute("href"), "/settings/", "내 사진 = 내 정보와 설정");
     // 시안 2판 FrameA: 40px 동그라미는 내 사진(숫자 딱지 없음) · 레벨은 읽어 주는 이름에.
     assert.equal(await me.locator(".sh-me-ava").count(), 1, "머리줄 프로필 = 내 사진");
-    const tab = (/Lv(\d+)/.exec((await me.getAttribute("aria-label")) ?? "") ?? [])[1] ?? "";
-    assert.match(tab, /^\d+$/, "읽어 주는 이름에 레벨 숫자");
+    assert.match((await me.getAttribute("aria-label")) ?? "", /^새벽러너, 내 정보와 설정/, "읽어 주는 이름 = 내 닉네임");
     if (path === "/me/") {
-      assert.match(await page.locator("main").innerText(), new RegExp(`Lv\\. ${tab}\\b`), "머리줄 레벨 = 내 정보 레벨");
       assert.equal(await page.locator('.me-hub-foot a[href="/settings/"]').count(), 1, "나 → 설정(2번)");
       assert.equal(await page.locator(".me-hub-card h2").innerText(), "새벽러너", "나 프로필 카드: 내 닉네임");
     }

@@ -15,7 +15,7 @@ export function WeekDaysTool() {
   const made = pickRunDays(Number(values.n), off);
   return (
     <ToolCard
-      title="주 몇 번 · 무슨 요일"
+      title="주 몇 번, 무슨 요일"
       share={shareUrl}
       inputs={<>
         <Choice label="주 몇 번" options={["2", "3", "4"].map((n) => ({ value: n, label: `${n}번` }))} value={values.n} onChange={(n) => set({ n })} />

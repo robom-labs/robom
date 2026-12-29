@@ -74,7 +74,7 @@ export function ErrorScreen({ onRetry, framed }: { onRetry: () => void; /** 앱 
         {!framed && <A href="/" aria-label="로봄 첫 화면"><RobomLogo width={104} title={null} /></A>}
         <span className="st-ic" aria-hidden="true"><IconInfo size={26} /></span>
         <h1 id="st-title">화면을 못 그렸어요</h1>
-        <p>잠깐 문제 발생 · 다시 시도</p>
+        <p>잠깐 문제 발생, 다시 시도</p>
         <div className="st-go">
           <button type="button" className="ui-btn ui-btn--primary" onClick={onRetry}>다시 시도</button>
           <A className="ui-btn ui-btn--secondary" href="/today/">오늘로 가기</A>

@@ -9,8 +9,8 @@ import { copyAddress } from "./ContactButton";
 
 // 메일 주소 줄(mailto)은 길이에 한계가 있어 짧게 받는다. 긴 이야기는 열린 메일에서 이어 쓴다.
 const MAX = 400;
-// ㉒ §65-3: open 단계에는 "프리미엄·결제" · "환불" 문의 종류 없음.
-const KINDS = ["계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소 정보", "모임·신고", "그 밖의 문의"].filter((kind) => PREMIUM_VISIBLE || (kind !== "프리미엄·결제" && kind !== "환불"));
+// ㉒ §65-3: open 단계에는 "프리미엄과 결제" · "환불" 문의 종류 없음.
+const KINDS = ["계정과 로그인", "기록과 기기 연결", "훈련", "프리미엄과 결제", "환불", "대회와 코스 정보", "모임과 신고", "그 밖의 문의"].filter((kind) => PREMIUM_VISIBLE || (kind !== "프리미엄과 결제" && kind !== "환불"));
 
 export function AskForm() {
   const [kind, setKind] = useState(KINDS[0]);
@@ -28,13 +28,13 @@ export function AskForm() {
       </label>
       <label className="ui-field">
         <span className="ui-label hp-form-label">내용<span>{body.length} / {MAX}</span></span>
-        <textarea className="ui-textarea" value={body} maxLength={MAX} placeholder="어떤 화면 · 무슨 일" onChange={(event) => setBody(event.target.value)} />
+        <textarea className="ui-textarea" value={body} maxLength={MAX} placeholder="어떤 화면, 무슨 일" onChange={(event) => setBody(event.target.value)} />
       </label>
-      <p className="hp-form-note">비밀번호·인증번호는 빼고</p>
+      <p className="hp-form-note">비밀번호, 인증번호는 빼고</p>
       <div className="hp-form-actions">
         <Button type="submit" icon={<IconMail size={18} />} iconEnd={<IconExternal size={15} />}>메일 앱 열기</Button>
         <Button onClick={() => { void copyAddress(); }}>주소 복사</Button>
-        <span className="ui-meta">메일 앱으로 · {SUPPORT_EMAIL}</span>
+        <span className="ui-meta">메일 앱으로, {SUPPORT_EMAIL}</span>
       </div>
       {tried && <p className="hp-form-tried" role="status">메일 앱이 안 열리면 <b>주소 복사</b>를 눌러 쓰시는 메일에서 {SUPPORT_EMAIL} 로 보내 주세요.</p>}
     </form>

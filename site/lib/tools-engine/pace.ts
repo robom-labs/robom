@@ -6,7 +6,7 @@ import { LIMIT, MILE_KM, fail, num, ok, type Result } from "./result";
 export function solvePace(input: { km?: number | null; sec?: number | null; pace?: number | null }): Result<{ km: number; sec: number; pace: number; solved: "km" | "sec" | "pace" }> {
   const { km, sec, pace } = input;
   const has = [km, sec, pace].filter((value) => value != null).length;
-  if (has < 2) return fail("거리 · 시간 · 페이스 중 둘을 넣어 주세요");
+  if (has < 2) return fail("거리, 시간, 페이스 중 둘을 넣어 주세요");
   if (km != null && !num(km, ...LIMIT.km)) return fail("거리는 0.1~100km");
   if (sec != null && !num(sec, ...LIMIT.sec)) return fail("시간을 다시 확인해 주세요");
   if (pace != null && !num(pace, ...LIMIT.pace)) return fail("페이스는 2:00~15:00");

@@ -78,8 +78,9 @@ test("첫 화면은 3초 판(점수 카드·타일 4개·곧 접수 대회·홈 
   assert.match(html, /본문 바로가기/);
   assert.match(html, /data-build-sha="[^"]+"/);
 
-  // 대개편 11a(시안 보드 Home): 손님도 앱과 같은 틀(왼쪽 메뉴·아래 탭), 점수 카드 + 코랄 하나, 타일 4개, 곧 접수 대회, 홈 화면에 두기 한 줄.
-  assert.match(visible, /class="sh-side"/, "왼쪽 메뉴");
+  // 대개편 11a(시안 보드 Home): 손님도 앱과 같은 틀(위 메뉴·아래 탭), 점수 카드 + 코랄 하나, 타일 4개, 곧 접수 대회, 홈 화면에 두기 한 줄.
+  assert.match(visible, /class="sh-nav"/, "위 메뉴");
+  assert.doesNotMatch(visible, /class="sh-side"/, "옛 왼쪽 메뉴 없음");
   assert.match(visible, /class="sh-tabs"/, "아래 탭");
   assert.equal(countOccurrences(visible, 'class="ld-score '), 1, "점수 카드");
   assert.match(visible, /<a[^>]*href="\/today\/"[^>]*class="ds-btn ds-btn--primary ds-btn--lg ld-sc-go"|<a[^>]*class="ds-btn ds-btn--primary ds-btn--lg ld-sc-go"[^>]*href="\/today\/"/, "코랄: 오늘 뛰어도 될까? 보기 → /today/");
@@ -152,11 +153,11 @@ test("설치 안내 주소(/get/runningbom/)는 '홈 화면에 두기' 안내이
     assert.match(visible, /<h1[^>]*>로봄을 홈 화면에 두기<\/h1>/);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://robom\\.kr/get/${id}/"`));
     // 기기마다 방법(아이폰 사파리·안드로이드·PC), 예전 러닝봄 앱 사용자 안내 한 줄.
-    for (const text of ["아이폰 사파리", "홈 화면에 추가", "안드로이드", "PC", "예전 러닝봄 앱"]) assert.ok(visible.includes(text), `${id}: ${text}`);
+    for (const text of ["아이폰 사파리", "홈 화면에 추가", "안드로이드", "PC"]) assert.ok(visible.includes(text), `${id}: ${text}`);
     // 앱 받기(스토어 버튼·QR)는 내렸다. 브라우저가 설치 창을 줄 때만 진짜 버튼이 생겨서, 구운 HTML 에는 설치 버튼이 없다.
     for (const forbidden of [/href="[^"]*play\.google\.com/, /Google Play에서 받기/, /class="store-action"/, /src="\/install\/qr\//, /App Store/, /출시 예정/]) assert.doesNotMatch(visible, forbidden, `${id}: ${forbidden}`);
     assert.equal(countOccurrences(visible, "ds-btn--primary"), 0, `${id}: 구운 HTML 에 가짜 설치 버튼 없음`);
-    assert.match(visible, /class="sh-side"/, `${id}: 앱 틀`);
+    assert.match(visible, /class="sh-nav"/, `${id}: 앱 틀`);
     const nodes = jsonLdNodes(html);
     assert.equal(nodes.filter((node) => node["@type"] === "BreadcrumbList").length, 1);
     assert.equal(nodes.filter((node) => node["@type"] === "SoftwareApplication" || node["@type"] === "MobileApplication").length, 0, `${id}: 앱 구조화 자료 없음`);
@@ -395,11 +396,11 @@ test("회원 화면은 틀 안에서 열리고 검색에 올리지 않는다 · 
       assert.doesNotMatch(visible, /예시 러너/, `${path}: 예시 러너 문구 없음`);
     } else {
       assert.match(visible, /class="sh-preview"/, `${path}: 미리 보기 띠`);
-      assert.match(visible, /예시 러너의 화면 · 앱에서 달리면 내 기록으로/, path);
+      assert.match(visible, /예시 러너의 화면, 앱에서 달리면 내 기록으로/, path);
     }
-    assert.match(visible, /class="sh-side"/, `${path}: 왼쪽 메뉴`);
+    assert.match(visible, /class="sh-nav"/, `${path}: 위 메뉴`);
     assert.match(visible, /class="sh-tabs"/, `${path}: 아래 탭`);
-    assert.equal(countOccurrences(visible, 'aria-current="page"') >= 1, true, `${path}: 지금 메뉴 표시`);
+    if (path !== "/settings/") assert.equal(countOccurrences(visible, 'aria-current="page"') >= 1, true, `${path}: 지금 메뉴 표시`); // 설정은 위 메뉴에 칸이 없다(새 화면과 같음)
     assert.match(html, /<meta name="robots" content="noindex, follow"/, `${path}: noindex`);
     const { title } = metadataOf(html);
     assert.ok(title && !titles.has(title), `${path}: 고유 title`);
@@ -412,53 +413,33 @@ test("회원 화면은 틀 안에서 열리고 검색에 올리지 않는다 · 
   for (const provider of ["카카오로 시작하기", "네이버로 시작하기", "Google로 시작하기"]) assert.match(login, new RegExp(provider));
 });
 
-test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·찾기·동네·종·프로필과 아래 5칸(오늘·훈련·기록·대회·모임)을 제공한다(대개편 0-B ④-6 · ⑲ 62-2)", async () => {
-  const visible = visibleHtml(await (await render("/races/")).text());
-  const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
-  const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
-  // 시안 2판(PcA): 맨 위 내 사진 · 이름, 오늘 · 훈련 · 대회 · 모임 · 기록, 줄 하나, 도구 · 설정. 코스는 대회 안, 사전은 도구 안, 고객센터는 설정 안.
-  assert.deepEqual(order, ["/today/", "/plan/", "/races/", "/meet/", "/log/", "/tools/", "/settings/"]);
-  assert.match(side, /<a href="\/login\/" class="sh-sme" aria-label="로그인"/, "맨 위 내 사진(손님 = 로그인)");
-  assert.match(side, /<a href="\/races\/" class="sh-it" aria-current="page"/);
-  assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["메뉴", "도움"]);
-  assert.doesNotMatch(side, /class="sh-subs"/, "대회 쪽에서는 훈련·모임 안 칸을 펼치지 않음");
+test("읽는 쪽의 틀은 새 화면과 같은 위 메뉴 여섯 칸 · 찾기 · 로그인과 아래 다섯 칸(378)", async () => {
+  const visible = visibleHtml(await (await render("/races/weekend/")).text());
+  const top = visible.slice(visible.indexOf('<header class="sh-top"'), visible.indexOf("</header>", visible.indexOf('<header class="sh-top"')));
+  const nav = top.slice(top.indexOf('<nav class="sh-nav"'), top.indexOf("</nav>"));
+  assert.deepEqual([...nav.matchAll(/<a href="([^"]+)"( aria-current="page")?>([^<]+)</g)].map((match) => `${match[3]} ${match[1]}${match[2] ? " 지금" : ""}`),
+    ["오늘 /today/", "훈련 /train/", "헬스 /m/#gym", "대회 코스 /races/ 지금", "모임 /meet/", "기록 /me/"]);
+  assert.match(top, /<a href="\/" class="sh-logo" aria-label="로봄, 첫 화면"/);
+  assert.match(top, /aria-label="검색"/);
+  assert.match(top, /<a href="\/login\/" class="sh-login">로그인</, "손님 = 로그인");
   const tabs = visible.slice(visible.indexOf('<nav class="sh-tabs"'));
   const tabBar = tabs.slice(0, tabs.indexOf("</nav>"));
-  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/plan/?run=today", "/races/", "/meet/"], "아래 탭 5칸(가운데 ▶, 시안 2판)");
-  assert.match(tabBar, /<a href="\/plan\/\?run=today" class="sh-tab-run" aria-label="오늘 훈련 시작"/, "가운데 = ▶ 오늘 훈련 시작(코랄)");
-  assert.doesNotMatch(tabBar, /<button|>전체</, '"전체" 칸 없음(⑲ — "나"로 합침)');
-  assert.equal(countOccurrences(tabBar, 'width="24" height="24"'), 4, "아래 탭 아이콘 24px(시안 2판)");
-  assert.doesNotMatch(visible, /class="sh-menu"/, "윗줄 메뉴 버튼은 없앰");
-  assert.match(visible, /<a href="\/login\/" class="sh-me" aria-label="로그인" data-guest/, "윗줄 프로필(손님 = 로그인)");
-  assert.match(visible, /aria-label="대회·장소·훈련 찾기"/);
-  assert.match(visible, /class="sh-wx"/);
-  if (premiumVisible) assert.match(visible, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/);
-  else {
-    // 대회 쪽 본문의 알림 한도 글은 22-D1 몫 — 여기서는 틀(머리줄 · 왼쪽 메뉴 · 아래 탭)만 본다.
-    assert.doesNotMatch(visible, /class="sh-pm"/, "open: 머리줄 프리미엄 버튼 없음");
-    const top = visible.slice(visible.indexOf('<header class="sh-top"'), visible.indexOf("</header>", visible.indexOf('<header class="sh-top"')));
-    for (const [name, part] of [["머리줄", top], ["왼쪽 메뉴", side], ["아래 탭", tabBar]]) assert.doesNotMatch(part, /프리미엄|href="\/premium\/"/, `open: ${name}에 프리미엄 없음`);
-  }
-  assert.doesNotMatch(visible, /class="sh-preview"/, "공개 쪽에는 미리 보기 띠가 없다");
-  assert.doesNotMatch(side, /class="sh-qr"/, "왼쪽 메뉴 QR 카드 없음");
-  assert.match(side, /class="sh-phone"[^>]*>[\s\S]{0,400}앱 받기/, "메뉴 아래 작은 줄: 앱 받기");
-  // 훈련 안(러닝)에 있으면 큰 칸 "훈련"은 묶음 표시, 작은 칸 "러닝"이 지금 쪽.
-  const train = visibleHtml(await (await render("/train/")).text());
-  const trainSide = train.slice(train.indexOf('<aside class="sh-side"'), train.indexOf("</aside>"));
-  assert.match(trainSide, /<a href="\/plan\/" class="sh-it" aria-current="true"/);
-  assert.match(trainSide, /<div class="sh-subs" role="group" aria-label="훈련 안">[\s\S]*<a href="\/train\/" aria-current="page">러닝</);
-  assert.match(trainSide, /<a href="\/train\/#strength">근력</, "메뉴 근력 = 근력 탭(21-W1)");
-  assert.doesNotMatch(trainSide, /<a href="\/train\/#gym">/, "헬스 탭은 메뉴에 없고 근력 탭 아래 [헬스 기록]으로");
-  assert.match(trainSide, /<a href="\/train\/#program">프로그램</);
-  assert.doesNotMatch(trainSide, /식단|#diet/, "식단은 메뉴에 없음(훈련 화면 다섯째 판)");
+  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/train/", "/plan/?run=today", "/races/", "/meet/"], "아래 다섯 칸(가운데 ▶)");
+  assert.match(tabBar, /<a href="\/plan\/\?run=today" class="sh-tab-run" aria-label="오늘의 훈련 시작"/);
+  assert.doesNotMatch(tabBar, /<button|>전체</);
+  assert.equal(countOccurrences(tabBar, 'width="24" height="24"'), 4, "아래 탭 아이콘 24px");
+  for (const gone of ['class="sh-side"', 'class="sh-wx"', 'class="sh-preview"', "앱 받기", "러닝 코치"]) assert.ok(!visible.includes(gone), `옛 틀 ${gone} 없음`);
+  if (!premiumVisible) for (const [name, part] of [["위 메뉴", top], ["아래 탭", tabBar]]) assert.doesNotMatch(part, /프리미엄|href="\/premium\/"/, `open: ${name}에 프리미엄 없음`);
+  // 사람은 새 화면으로, 첫 그림 전에 테마를 단다.
+  assert.match(visible.length ? await (await render("/races/weekend/")).text() : "", /robom:theme:v1/);
 });
 
-test("약관·404·환불·계정 지우기도 앱 틀(왼쪽 메뉴·아래 탭) 안에서 연다(대개편 0-B)", async () => {
+test("약관·404·환불·계정 지우기도 앱 틀(위 메뉴·아래 탭) 안에서 연다(대개편 0-B)", async () => {
   // ㉒: open 단계의 /refund/ 는 틀 없이 넘기는 화면(misc-pages 시험)이라 뺀다.
   for (const path of ["/terms/", "/privacy/", "/terms/location/", ...(premiumVisible ? ["/refund/"] : []), "/account/delete/", "/support/", "/no-such-page/"]) {
     const response = await render(path);
     const visible = visibleHtml(await response.text());
-    assert.match(visible, /class="sh-side"/, `${path}: 왼쪽 메뉴`);
+    assert.match(visible, /class="sh-nav"/, `${path}: 위 메뉴`);
     assert.match(visible, /class="sh-tabs"/, `${path}: 아래 탭`);
     assert.doesNotMatch(visible, /class="pub-nav"/, `${path}: 공개 윗줄 없음`);
   }
@@ -574,7 +555,7 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
       if (race.fee) assert.equal(events[0].offers.length, Object.keys(race.fee).length, `${race.id}: 참가비`);
     } else {
       assert.equal(events.length, 0, `${race.id}: 날짜 미정은 Event 없음`);
-      assert.match(visible, /날짜 미정/, race.id);
+      assert.match(visible, /날짜 발표 전/, race.id);
     }
     assert.doesNotMatch(JSON.stringify(nodes), /aggregateRating|"review"/, `${race.id}: 지어낸 평점 없음`);
   }
@@ -622,7 +603,7 @@ test("장소 자료와 장소 쪽은 16개 시·도 모두의 진짜 장소를 �
     const response = await render(path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.match(visibleHtml(html), /네이버 지도에서 사진·리뷰 보기/, path); // §15-21: 장소마다 네이버 지도 사진·리뷰로 가는 링크
+    assert.match(visibleHtml(html), /네이버 지도에서 사진, 리뷰 보기/, path); // §15-21: 장소마다 네이버 지도 사진·리뷰로 가는 링크
     assert.equal(jsonLdNodes(html).filter((node) => node["@type"] === "ItemList").length, 1, path);
   }
   const busan = visibleHtml(await (await render("/places/busan/")).text());
@@ -769,7 +750,7 @@ test("QR·글꼴·아이콘 자산과 모바일 접근성 계약이 존재하며
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--coral\)/);
   // 디자인 토큰(PC_BRIEF §3)과 세 가지 틀 모양.
-  for (const token of ["--bg: #fffdf9", "--navy: #1c2533", "--sub: #5c6b80", "--coral: #f35f46", "--coral-strong: #d93d22", "--side-w: 248px", "--rail-w: 76px"]) assert.ok(css.includes(token), token);
+  for (const token of ["--k-bg: #1a0838", "--k-bg: #070a18", "--k-bg: #f5e7cf", "--k-bg: #fff", "--bg: var(--k-bg)", "--navy: var(--k-ink)", "--coral: var(--k-ac)"]) assert.ok(css.includes(token), token);
   assert.match(css, /@media \(max-width: 1199px\)/);
   assert.match(css, /@media \(max-width: 767px\)/);
   assert.doesNotMatch(css, /\.ad-placeholder/);
@@ -900,7 +881,7 @@ test("초보 길(/start/)은 앱 틀 안의 한 화면이고, 첫 HTML 은 기�
   assert.match(html, /<title>러닝 초보, 걷기부터 30분 달리기까지 \| 로봄<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/start\/"/);
   const visible = visibleHtml(html);
-  assert.match(visible, /class="sh-side"/);
+  assert.match(visible, /class="sh-nav"/);
   assert.match(visible, /class="ez-wait"/);
   for (const forbidden of ["결제", "D-day", "실패"]) assert.doesNotMatch(visible.slice(visible.indexOf("<main"), visible.indexOf("</main>")), new RegExp(forbidden), forbidden);
 });

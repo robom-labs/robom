@@ -84,7 +84,7 @@ export function PaceCalculator({ distances }: { distances: readonly PaceDistance
         ))}
       </div>
       <fieldset className="rd-pace-input">
-        <legend>목표 기록 <small>{dist.label} · {mile ? `${miText(dist.km / MILE_KM)}mi` : `${kmText(dist.km)}km`}</small></legend>
+        <legend>목표 기록 <small>{dist.label}, {mile ? `${miText(dist.km / MILE_KM)}mi` : `${kmText(dist.km)}km`}</small></legend>
         <label htmlFor={`${id}-h`}><input id={`${id}-h`} className="ui-input num" type="number" inputMode="numeric" min={0} max={30} value={h} onChange={(event) => setPart("h", event.target.value)} /><span>시간</span></label>
         <label htmlFor={`${id}-m`}><input id={`${id}-m`} className="ui-input num" type="number" inputMode="numeric" min={0} max={59} value={m} onChange={(event) => setPart("m", event.target.value)} /><span>분</span></label>
         <label htmlFor={`${id}-s`}><input id={`${id}-s`} className="ui-input num" type="number" inputMode="numeric" min={0} max={59} value={s} onChange={(event) => setPart("s", event.target.value)} /><span>초</span></label>

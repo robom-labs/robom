@@ -24,7 +24,7 @@ export type MapPadding = { top?: number; right?: number; bottom?: number; left?:
 export type MapViewState = { view: MapView; bounds: MapBounds };
 /** 지도에게 묻는 길: view() = 누르는 순간 지금 보이는 자리(멈춤 알림을 기다리지 않음). 아직 크기를 못 쟀으면 null. */
 export type MapHandle = { view(): MapViewState | null };
-/** 지도 위 원 하나(km 반지름). dash = 종목 거리 반지름(장소를 앎), dot = 장소를 모름(시·군·구 둘레, 가운데 "?"). chip 은 원 위 칩 글. */
+/** 지도 위 원 하나(km 반지름). dash = 종목 거리 반지름(장소를 앎), dot = 장소를 모름(시·군·구 둘레, 칩에 지역 이름). chip 은 원 위 칩 글. */
 export type MapRing = { id: string; lat: number; lng: number; radiusKm: number; tone: "dash" | "dot"; chip?: string };
 
 const { kx, ox, ky, oy } = map.projection;
@@ -125,7 +125,7 @@ export function KoreaMap({
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [creditOpen, setCreditOpen] = useState(false);
   const creditId = useId();
-  const extraCredit = credits?.length ? [...new Set(credits)].join(" · ") : "";
+  const extraCredit = credits?.length ? [...new Set(credits)].join(", ") : "";
 
   useEffect(() => {
     const node = svgRef.current;
@@ -641,12 +641,6 @@ export function KoreaMap({
           return (
             <g key={ring.id} className="kmap-ring-area" data-tone={ring.tone} aria-hidden="true">
               <ellipse cx={cx} cy={cy} rx={rx} ry={ry} strokeWidth={2 * unit} strokeDasharray={ring.tone === "dot" ? `${1.5 * unit} ${5 * unit}` : `${8 * unit} ${6 * unit}`} />
-              {ring.tone === "dot" && (
-                <g className="kmap-ring-q" transform={place({ x: cx, y: cy })}>
-                  <circle r={17} />
-                  <text textAnchor="middle" dominantBaseline="central" y={0.5} fontSize={19}>?</text>
-                </g>
-              )}
               {ring.chip && (
                 <g className="kmap-ring-chip" transform={place({ x: cx, y: cy - ry })}>
                   <rect x={-chipW / 2} y={-14} width={chipW} height={28} rx={14} />
@@ -725,12 +719,12 @@ export function KoreaMap({
           {extraCredit && <span className="kmap-credit-extra">{extraCredit}</span>}
           <span className="kmap-credit-full" id={creditId} hidden={!creditOpen}>{KOREA_MAP_CREDIT}</span>
           <span className="kmap-credit-row">
-            {!creditOpen && <span>경계 통계청 SGIS · CC BY 4.0</span>}
+            {!creditOpen && <span>경계 통계청 SGIS, CC BY 4.0</span>}
             <button type="button" className="kmap-credit-btn" aria-expanded={creditOpen} aria-controls={creditId} onClick={() => setCreditOpen((open) => !open)}>{creditOpen ? "접기" : "ⓘ 출처"}</button>
           </span>
         </figcaption>
       ) : (
-        <figcaption className="kmap-credit">{extraCredit && <span className="kmap-credit-extra">{extraCredit} · </span>}{KOREA_MAP_CREDIT}</figcaption>
+        <figcaption className="kmap-credit">{extraCredit && <span className="kmap-credit-extra">{extraCredit}, </span>}{KOREA_MAP_CREDIT}</figcaption>
       )}
     </figure>
   );

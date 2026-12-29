@@ -3,7 +3,7 @@
 // 2) 모음 쪽(손님·폰 390): 메뉴 칸 · 준비 뒤 검색 · 초성 검색 · 검색 0개(버튼 하나) · 지우기 · ?q= · 탭 6칸 · #주소 조각 · 오늘의 용어.
 // 3) 준비 중: 자바스크립트가 아직 안 왔을 때 목록은 보이고 검색 칸은 "준비 중"(aria-busy).
 // 4) 낱말 쪽: 제목·설명·DefinedTerm · 응급 = 119 줄(전화 링크) · 통증 = 병원 줄 · 아픈 말 아니면 없음 · 이어 보기 주소 200 · 밑줄 팝업.
-// 5) 글자 16·누르는 곳 44(폰) · 회원(가짜 로그인)도 같은 화면 · 콘솔 오류 0. PC 1440 에서 왼쪽 메뉴 "러닝 사전" 켜짐.
+// 5) 글자 16·누르는 곳 44(폰) · 회원(가짜 로그인)도 같은 화면 · 콘솔 오류 0. PC 1440 에서 위 메뉴 여섯 칸.
 // BROWSER=webkit 로 웹킷. E2E_DICT_PORT 로 포트(14번 묶음 범위 5160~5179, 기본 5161).
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -102,7 +102,7 @@ async function fontAtLeast(page, selector, px, where) {
   const todayId = pickTermOfDay(TERMS, new Date(pageNow)).id;
   assert.equal(await page.locator(".dict-today [data-term-of-day]").getAttribute("data-term-of-day"), todayId, "오늘의 용어");
   assert.equal(await page.locator(`.dict-today a[href="/dict/${todayId}/"]`).count(), 1, "오늘의 용어 자세히");
-  assert.match(await page.locator(".dict-today-eyebrow").innerText(), /오늘의 러닝 용어\s*· \d+월 \d+일/);
+  assert.match(await page.locator(".dict-today-eyebrow").innerText(), /오늘의 러닝 용어\s*, \d+월 \d+일/);
   // 탭 6칸: 초보 먼저가 기본
   assert.equal(await page.locator('.dict-tabs [role="tab"]').count(), 6);
   assert.equal(await page.locator('#dict-tab-beginner[aria-selected="true"]').count(), 1);
@@ -237,12 +237,11 @@ async function fontAtLeast(page, selector, px, where) {
   const { context, page } = await open({ width: 1440, height: 900, seed: MEMBER });
   await go(page, `${baseUrl}/dict/`, { waitUntil: "load" });
   await ready(page);
-  // 시안 2판 PC 왼쪽 메뉴: 사전은 「도구」 안이라 도구가 켜져요.
-  assert.equal(await page.locator('.sh-side a[href="/tools/"][aria-current="page"]').count(), 1, "왼쪽 메뉴 도구 켜짐(사전은 도구 안)");
+  assert.equal(await page.locator(".sh-nav a:visible").count(), 6, "위 메뉴 여섯 칸");
   assert.equal(await page.locator(".mb-login-first").count(), 0);
   assert.equal(await visibleRows(page).count(), beginnerCount, "회원도 같은 목록");
   await go(page, `${baseUrl}/dict/hyponatremia/`, { waitUntil: "load" });
-  assert.equal(await page.locator('.sh-side a[href="/tools/"][aria-current="page"]').count(), 1, "낱말 쪽에서도 도구 메뉴 켜짐");
+  assert.equal(await page.locator(".sh-nav a:visible").count(), 6, "위 메뉴 여섯 칸");
   await leaveReady(page);
   await context.close();
 }

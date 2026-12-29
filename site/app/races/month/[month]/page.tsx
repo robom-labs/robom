@@ -39,8 +39,8 @@ export default async function RaceMonthPage({ params }: Params) {
   const path = `/races/month/${month.key}/`;
   return (
     <AppShell active="races">
-      <PageHeader breadcrumb={[{ label: "대회", href: "/races/" }, { label: month.label }]} title={`${month.label} 마라톤 대회`} meta={`대회 ${list.length}개 · 다가오는 대회 ${upcoming.length}개`} />
-      <p className="cx-intro">{month.label}에 열리는 전국 달리기 대회예요. 카드를 누르면 접수 일정·코스·참가비와 공식 사이트 링크가 있어요.</p>
+      <PageHeader breadcrumb={[{ label: "대회", href: "/races/" }, { label: month.label }]} title={`${month.label} 마라톤 대회`} meta={`대회 ${list.length}개, 다가오는 대회 ${upcoming.length}개`} />
+      <p className="cx-intro">{month.label}에 열리는 전국 달리기 대회예요. 카드를 누르면 접수 일정, 코스, 참가비와 공식 사이트 링크가 있어요.</p>
       <RaceCollectionBody races={list} today={RACES_TODAY} empty={`${month.label} 대회 종료`} />
       <CollectionNav current={path} />
       <JsonLd graph={[

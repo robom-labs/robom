@@ -39,7 +39,7 @@ export default async function RaceDistancePage({ params }: Params) {
   const path = `/races/distance/${group.key}/`;
   return (
     <AppShell active="races">
-      <PageHeader breadcrumb={[{ label: "대회", href: "/races/" }, { label: group.label }]} title={group.title} meta={`대회 ${list.length}개 · 다가오는 대회 ${upcoming.length}개`} />
+      <PageHeader breadcrumb={[{ label: "대회", href: "/races/" }, { label: group.label }]} title={group.title} meta={`대회 ${list.length}개, 다가오는 대회 ${upcoming.length}개`} />
       <p className="cx-intro">{group.about}를 전국에서 모았어요. 목표 기록이 있다면 <A href="/tools/pace/">페이스 계산기</A>로 구간마다 지나는 시각을 미리 볼 수 있어요.</p>
       <RaceCollectionBody races={list} today={RACES_TODAY} empty={`날짜가 나온 다가오는 ${group.label} 대회는 아직 없어요. 날짜가 나오면 공식 사이트로 확인해 바로 올려요.`} />
       <CollectionNav current={path} />

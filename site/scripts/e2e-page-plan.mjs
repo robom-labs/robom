@@ -308,8 +308,8 @@ try {
       await plan.locator(`li[data-date="${isoAt(6)}"] .t3p-add`).click(); // 이번 주 토요일에 바로 담기
       const picker = page.locator('[role="dialog"]').filter({ visible: true }).first();
       await picker.waitFor();
-      const seen = await picker.evaluate((el) => { const r = el.getBoundingClientRect(); const side = document.querySelector(".sh-side")?.getBoundingClientRect(); return { top: r.top >= 0, bottom: r.bottom <= innerHeight + 0.5, side: r.left >= (side && side.height > innerHeight / 2 ? side.right : 0) - 0.5 }; });
-      assert.deepEqual(seen, { top: true, bottom: true, side: true }, `${name}: 고르기 판이 화면 안(왼쪽 메뉴에 안 가림)`);
+      const seen = await picker.evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top >= 0, bottom: r.bottom <= innerHeight + 0.5, left: r.left >= -0.5, right: r.right <= innerWidth + 0.5 }; });
+      assert.deepEqual(seen, { top: true, bottom: true, left: true, right: true }, `${name}: 고르기 판이 화면 안`);
       await picker.getByRole("button", { name: /템포런$/ }).filter({ visible: true }).first().click();
       await page.waitForFunction(([key, date]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).some((line) => line.date === date && line.blocks.some((block) => /템포런/.test(block.title))), [DAYS_KEY, isoAt(6)]);
       assert.match(((await plan.locator(`li[data-date="${isoAt(6)}"]`).textContent()) ?? "").replace(/\s+/g, " "), /템포런/, `${name}: 담은 토요일 줄에 템포런`);

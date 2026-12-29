@@ -17,22 +17,22 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-head-actions { display: flex; gap: 8px; margin-left: auto; }
 /* 내 위치 줄(§54): 파란 점 + "내 위치 · 마포구 근처" 또는 "서울 기준", 옆에 작은 "내 위치 켜기". */
 .pl-where-row { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; min-width: 0; }
-.pl-where { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 14px 0 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); font-size: var(--fs-sub); font-weight: 700; white-space: nowrap; }
+.pl-where { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 14px 0 12px; border-radius: 999px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); font-size: var(--fs-sub); font-weight: 700; white-space: nowrap; }
 .pl-where b { color: var(--navy); font-weight: 900; }
-.pl-where-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #b9c3cf; }
-.pl-where[data-on] .pl-where-dot { background: #2f7cf6; box-shadow: 0 0 0 4px rgba(47, 124, 246, .2); }
-.pl-locate { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); padding: 0 12px; border-radius: 999px; color: #1f5fc4; font-size: var(--fs-sub); font-weight: 900; cursor: pointer; }
-.pl-locate:hover { background: #eaf2ff; }
+.pl-where-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c-line); }
+.pl-where[data-on] .pl-where-dot { background: var(--c-info); box-shadow: 0 0 0 4px rgba(47, 124, 246, .2); }
+.pl-locate { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); padding: 0 12px; border-radius: 999px; color: var(--c-info); font-size: var(--fs-sub); font-weight: 900; cursor: pointer; }
+.pl-locate:hover { background: var(--c-info-tint); }
 .pl-regions { display: flex; gap: 6px; margin: -3px; padding: 3px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .pl-regions::-webkit-scrollbar { display: none; }
-.pl-region { flex: 1 0 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 0 4px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font-size: 13.5px; cursor: pointer; }
+.pl-region { flex: 1 0 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 0 4px; border-radius: 14px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font-size: 13.5px; cursor: pointer; }
 /* 바탕 전환 효과는 두지 않는다: 눌린 칩이 남색으로 바뀌는 사이 숫자(#ffb9aa)가 흰 바탕 위에 잠깐 남아 대비 검사(axe)가 가끔 실패했다. */
 .pl-region b { font-weight: 900; line-height: 1; white-space: nowrap; }
-.pl-region .num { color: #4d5b6f; font-size: 15px; } /* --sub 보다 한 단계 진하게: 흰·옅은 칩 바탕 모두 AA 넉넉히 */
-.pl-region[data-zero] { background: #faf6f2; color: var(--sub); }
-.pl-region:hover { background: var(--hover); box-shadow: inset 0 0 0 1.5px #e3d5ca; }
-.pl-region[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: none; }
-.pl-region[aria-pressed="true"] .num { color: #ffb9aa; }
+.pl-region .num { color: var(--c-text-2); font-size: 15px; } /* --sub 보다 한 단계 진하게: 흰·옅은 칩 바탕 모두 AA 넉넉히 */
+.pl-region[data-zero] { background: var(--c-sunken); color: var(--sub); }
+.pl-region:hover { background: var(--hover); box-shadow: inset 0 0 0 1.5px var(--c-line); }
+.pl-region[aria-pressed="true"] { background: var(--c-inverse); color: var(--c-on-inverse); box-shadow: none; }
+.pl-region[aria-pressed="true"] .num { color: inherit; }
 
 /* ── 목록 칸 400px + 지도 ── */
 .pl-body { display: grid; grid-template-columns: 400px minmax(0, 1fr); flex: 1 1 auto; min-height: 0; border-top: 1px solid var(--line); }
@@ -50,9 +50,9 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-count span { margin-left: 7px; color: var(--sub); font-size: var(--fs-sub); font-weight: 700; }
 .pl-count .pl-count-scope { margin-right: 4px; color: var(--navy); font-weight: 900; }
 .pl-more { margin-top: 12px; }
-.pl-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 16px 20px 20px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #e3d5ca transparent; }
+.pl-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 16px 20px 20px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--c-line) transparent; }
 .pl-list { display: flex; flex-direction: column; gap: 8px; }
-.pl-item { position: relative; border-radius: 18px; background: #fff; box-shadow: var(--shadow); scroll-margin: 10px; }
+.pl-item { position: relative; border-radius: 18px; background: var(--c-surface); box-shadow: var(--shadow); scroll-margin: 10px; }
 .pl-item[data-on] { background: var(--hover); }
 .pl-item[data-on]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--coral); pointer-events: none; }
 .pl-card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; padding: 12px 16px 12px 18px; border-radius: 18px; text-align: left; cursor: pointer; transition: background .12s ease; }
@@ -70,16 +70,16 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-pane .ui-empty { padding: 40px 16px; }
 
 /* 지도 */
-.pl-map { position: relative; min-width: 0; min-height: 0; background: #dcebf7; }
+.pl-map { position: relative; min-width: 0; min-height: 0; background: var(--c-info-tint); }
 .pl-map .wmap { position: absolute; inset: 0; }
 .pl-credit, .pl-credit-link, .pl-r-credit { display: none; }
 /* 이 지역에서 다시 찾기(네이버 지도처럼): 지도를 움직이면 지도 위 가운데에 뜬다. 누를 때만 목록이 바뀐다. */
-.pl-research { position: absolute; z-index: 4; top: 14px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 999px; background: #fff; box-shadow: 0 4px 14px rgba(19, 36, 58, .22), inset 0 0 0 1.5px #2f7cf6; color: #1f5fc4; font-size: 15px; font-weight: 900; white-space: nowrap; cursor: pointer; }
+.pl-research { position: absolute; z-index: 4; top: 14px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 999px; background: var(--c-surface); box-shadow: 0 4px 14px rgba(19, 36, 58, .22), inset 0 0 0 1.5px var(--c-info); color: var(--c-info); font-size: 15px; font-weight: 900; white-space: nowrap; cursor: pointer; }
 .pl-research svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.pl-research:hover { background: #eaf2ff; }
+.pl-research:hover { background: var(--c-info-tint); }
 .pl[data-open] .pl-research { left: calc((100% - 392px) / 2); }
 /* 휴대폰: 지도 핀을 누르면 지도 아래쪽에 뜨는 작은 카드(자세히 · 길찾기). */
-.pl-peek { position: absolute; z-index: 4; left: 10px; right: 10px; bottom: 10px; display: grid; gap: 8px; padding: 10px 10px 10px 10px; border-radius: 18px; background: #fff; box-shadow: var(--shadow-pop); }
+.pl-peek { position: absolute; z-index: 4; left: 10px; right: 10px; bottom: 10px; display: grid; gap: 8px; padding: 10px 10px 10px 10px; border-radius: 18px; background: var(--c-surface); box-shadow: var(--shadow-pop); }
 .pl-peek-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .pl-peek .pl-thumb { width: 60px; height: 60px; border-radius: 12px; }
 .pl-peek .pl-card-main { gap: 3px; }
@@ -89,7 +89,7 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-peek-actions .ui-btn { min-height: 44px; gap: 4px; }
 
 /* ── 고른 장소 칸: 지도 위 오른쪽에 뜬 칸(높이는 지도 안, 안에서 스크롤, ✕로 닫음) ── */
-.pl-panel { position: absolute; z-index: 3; top: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; width: 360px; border-radius: 24px; background: #fff; box-shadow: var(--shadow-pop); overflow: hidden; }
+.pl-panel { position: absolute; z-index: 3; top: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; width: 360px; border-radius: 24px; background: var(--c-surface); box-shadow: var(--shadow-pop); overflow: hidden; }
 .pl-panel-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 16px; overscroll-behavior: contain; scrollbar-width: thin; }
 .pl-panel-scroll > * { flex-shrink: 0; }
 .pl-panel-top { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; padding-right: 40px; color: var(--sub); font-size: var(--fs-sub); font-weight: 700; }
@@ -97,21 +97,21 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-panel h2 { margin-top: -6px; font-size: 22px; letter-spacing: -.04em; line-height: 1.3; }
 /* 코스 칸(모든 장소 같은 모양): 지도 선과 같은 산호색 짧은 선 + "코스 4.2km · 한 바퀴", 아래 작은 줄에 달리는 법 · 선 출처.
    실내 트랙은 선 대신 건물 위치 점(같은 칸, 같은 자리). */
-.pl-coursebox { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: 16px; background: #fff; }
+.pl-coursebox { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--c-surface); }
 .pl-course { display: flex; align-items: center; gap: 8px; color: var(--navy); font-size: var(--fs-sub); font-weight: 800; line-height: 1.35; }
-.pl-course i { flex: none; width: 18px; height: 5px; border-radius: 999px; background: #f35f46; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(29, 48, 71, .12); }
+.pl-course i { flex: none; width: 18px; height: 5px; border-radius: 999px; background: var(--c-accent); box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 3px rgba(29, 48, 71, .12); }
 .pl-course[data-indoor] i { width: 10px; height: 10px; margin: 0 4px; }
 .pl-course-src { padding-left: 26px; color: var(--sub); font-size: var(--fs-tag); font-weight: 700; line-height: 1.4; }
 .pl-panel .pl-coursebox { margin-top: -6px; }
-.pl-panel-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: #fff; color: var(--sub); cursor: pointer; }
+.pl-panel-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: var(--c-surface); color: var(--sub); cursor: pointer; }
 .pl-panel-close:hover { background: var(--coral-hover); color: var(--navy); }
-.pl-panel-actions { flex: none; display: grid; gap: 8px; padding: 14px 20px 18px; border-top: 1px solid var(--line-soft); background: #fff; }
+.pl-panel-actions { flex: none; display: grid; gap: 8px; padding: 14px 20px 18px; border-top: 1px solid var(--line-soft); background: var(--c-surface); }
 .pl-panel-link { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; min-height: var(--tap); color: var(--coral-ink); font-size: var(--fs-sub); font-weight: 900; }
 .pl-panel-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* 지금 러닝 점수 */
-.pl-score { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border-radius: 16px; background: #f7f3ef; }
-.pl-score-n { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 4px var(--sc, #c7cfd9); color: var(--navy); font-size: 20px; }
+.pl-score { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border-radius: 16px; background: var(--c-sunken); }
+.pl-score-n { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--c-surface); box-shadow: inset 0 0 0 4px var(--sc, #c7cfd9); color: var(--navy); font-size: 20px; }
 .pl-score[data-level="best"], .pl-score[data-level="good"] { --sc: var(--green); background: var(--green-tint); }
 .pl-score[data-level="ok"] { --sc: var(--gold); }
 .pl-score[data-level="hard"], .pl-score[data-level="rest"] { --sc: #9fb0c8; }
@@ -120,8 +120,8 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-score[data-level="best"] strong, .pl-score[data-level="good"] strong { color: var(--green-ink); }
 .pl-score-t small { color: var(--sub); font-size: var(--fs-tag); font-weight: 700; }
 .pl-score-t .pl-score-rain { color: var(--navy); }
-.pl-score[data-state="loading"] .pl-score-n { box-shadow: none; background: #efe7e0; }
-.pl-score[data-state="loading"] i { flex: 1 1 auto; height: 14px; max-width: 160px; border-radius: 8px; background: #efe7e0; }
+.pl-score[data-state="loading"] .pl-score-n { box-shadow: none; background: var(--c-sunken); }
+.pl-score[data-state="loading"] i { flex: 1 1 auto; height: 14px; max-width: 160px; border-radius: 8px; background: var(--c-sunken); }
 
 /* 사실 */
 .pl-facts { display: grid; grid-template-columns: 1fr 1fr; border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--line-soft); overflow: hidden; }
@@ -191,7 +191,7 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
   .pl-where-more { display: none; }
   .pl-map .kmap-credit { display: none; }
   .pl-credit { display: block; margin-top: 14px; scroll-margin-top: calc(var(--top-h) + var(--pl-map-h) + 12px); }
-  .pl-credit-link { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: var(--sub); font-size: 12px; font-weight: 700; }
+  .pl-credit-link { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; background: var(--c-veil); color: var(--sub); font-size: 12px; font-weight: 700; }
   .pl-credit-link::after { content: ""; position: absolute; inset: -10px -6px -8px; }
   .pl-body:has(.wmap[data-engine="naver"]) :is(.pl-credit, .pl-credit-link) { display: none; }
   .pl-map:has(.pl-peek) .pl-credit-link { display: none; }
@@ -213,8 +213,8 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-r-regions { display: flex; gap: 6px; margin: 0 -3px 20px; padding: 3px; overflow-x: auto; scrollbar-width: none; }
 .pl-r-regions::-webkit-scrollbar { display: none; }
 .pl-r-regions .pl-region { text-decoration: none; }
-.pl-r-regions .pl-region[aria-current="page"] { background: var(--navy); color: #fff; box-shadow: none; }
-.pl-r-regions .pl-region[aria-current="page"] .num { color: #ffb9aa; }
+.pl-r-regions .pl-region[aria-current="page"] { background: var(--c-inverse); color: var(--c-on-inverse); box-shadow: none; }
+.pl-r-regions .pl-region[aria-current="page"] .num { color: inherit; }
 .pl-r-map { position: relative; height: 420px; }
 .pl-r-map .wmap { position: absolute; inset: 0; }
 .pl-r-group { margin-top: 32px; }
@@ -222,7 +222,7 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-r-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .pl-r-item { min-width: 0; }
 .pl-r-item[hidden] { display: none; }
-.pl-r-card { min-width: 0; border-radius: 18px; background: #fff; box-shadow: var(--shadow); scroll-margin-top: calc(var(--top-h) + 20px); }
+.pl-r-card { min-width: 0; border-radius: 18px; background: var(--c-surface); box-shadow: var(--shadow); scroll-margin-top: calc(var(--top-h) + 20px); }
 .pl-r-card .pl-card-name { font-size: 16px; letter-spacing: -.03em; text-wrap: balance; } /* 긴 장소 이름(용인미르스타디움 보조경기장 트랙)이 마지막 줄에 한 낱말만 떨어지지 않게 두 줄을 고르게 */
 .pl-r-card:target { box-shadow: inset 0 0 0 2px var(--coral), var(--shadow); background: var(--hover); }
 .pl-r-card .pl-card-say { white-space: normal; }
@@ -256,21 +256,21 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 
 /* ── 장소 사진(MASTER_PLAN §15-21, 보드 PcPlaces): 목록 카드 왼쪽 76px · 고른 장소 칸 위 16:10 · 출처 한 줄 · 네이버 지도 버튼 ── */
 .pl-card { padding-left: 12px; }
-.pl-thumb { flex: none; display: block; width: 76px; height: 76px; border-radius: 14px; object-fit: cover; background: #efe7e0; }
-.pl-thumb--kind, .pl-gal-frame:not(:has(img)) { display: grid; place-items: center; background: color-mix(in srgb, var(--kc) 13%, #fff); }
+.pl-thumb { flex: none; display: block; width: 76px; height: 76px; border-radius: 14px; object-fit: cover; background: var(--c-sunken); }
+.pl-thumb--kind, .pl-gal-frame:not(:has(img)) { display: grid; place-items: center; background: color-mix(in srgb, var(--kc) 13%, var(--card)); }
 .pl-kart { fill: none; stroke: var(--kc); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pl-gal { display: grid; gap: 6px; min-width: 0; }
-.pl-gal-frame { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: #efe7e0; }
+.pl-gal-frame { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--c-sunken); }
 .pl-gal-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pl-gal-count { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(19, 36, 58, .76); color: #fff; font-size: 13px; white-space: nowrap; }
-.pl-gal-arrow { position: absolute; top: calc(50% - var(--tap) / 2); display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--navy); box-shadow: 0 2px 8px rgba(19, 36, 58, .22); cursor: pointer; }
-.pl-gal-arrow:hover { background: #fff; }
+.pl-gal-arrow { position: absolute; top: calc(50% - var(--tap) / 2); display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: var(--c-veil); color: var(--navy); box-shadow: 0 2px 8px rgba(19, 36, 58, .22); cursor: pointer; }
+.pl-gal-arrow:hover { background: var(--c-surface); }
 .pl-gal-arrow[data-dir="prev"] { left: 8px; }
 .pl-gal-arrow[data-dir="next"] { right: 8px; }
 .pl-gal-frame img[data-fit="contain"] { object-fit: contain; }
 /* 작은 사진 줄: 큰 사진 아래 같은 폭을 4칸으로(3장이면 3칸 + 빈칸 1 — 장소마다 줄 높이가 같게). 고른 사진은 코랄 테두리. */
 .pl-gal-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.pl-gal-pick { position: relative; display: block; aspect-ratio: 4 / 3; padding: 0; border-radius: 10px; overflow: hidden; background: #efe7e0; cursor: pointer; opacity: .72; transition: opacity .15s; }
+.pl-gal-pick { position: relative; display: block; aspect-ratio: 4 / 3; padding: 0; border-radius: 10px; overflow: hidden; background: var(--c-sunken); cursor: pointer; opacity: .72; transition: opacity .15s; }
 .pl-gal-pick img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pl-gal-pick img[data-fit="contain"], .pl-thumb[data-fit="contain"] { object-fit: contain; }
 .pl-gal-pick:hover { opacity: 1; }
@@ -278,9 +278,9 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-gal-pick:focus-visible { outline: 3px solid var(--blue-ink); outline-offset: 1px; opacity: 1; }
 /* 로봄이 그린 그림(사진이 모자란 곳의 빈자리): 사진과 같은 16:10 틀 · 따뜻한 바탕 · 위 왼쪽 "코스 그림" 같은 표 */
 .pl-tile { position: absolute; inset: 0; display: grid; overflow: hidden; background: var(--coral-hover); }
-.pl-tile-tag { position: absolute; top: 8px; left: 8px; display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--coral-ink); font-size: 12.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 1px 3px rgba(29, 48, 71, .08); }
-.pl-tile--course { background: var(--coral-hover) radial-gradient(circle, #f6dccf 1px, transparent 1.3px) 0 0 / 16px 16px; }
-.pl-tile-chip { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.pl-tile-tag { position: absolute; top: 8px; left: 8px; display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: var(--c-veil); color: var(--coral-ink); font-size: 12.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 1px 3px rgba(29, 48, 71, .08); }
+.pl-tile--course { background: var(--coral-hover) radial-gradient(circle, var(--c-accent-tint) 1px, transparent 1.3px) 0 0 / 16px 16px; }
+.pl-tile-chip { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--c-inverse); color: var(--c-on-inverse); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .pl-tile-north { position: absolute; right: 10px; bottom: 10px; color: var(--sub); font-size: 12px; font-weight: 800; letter-spacing: .02em; }
 .pl-cline { display: block; width: 100%; height: 100%; }
 .pl-cline-under { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
@@ -290,26 +290,26 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-cline-loop { fill: #fff; stroke: var(--coral-ink); stroke-width: 3; }
 .pl-tile--info { align-content: center; gap: 8px; padding: 38px 56px 12px; background: color-mix(in srgb, var(--kc) 7%, #fff8f3); }
 .pl-tile-name { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--navy); font-size: 17px; font-weight: 800; line-height: 1.3; word-break: keep-all; }
-.pl-tile-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; }
-.pl-tile-facts { display: grid; gap: 4px; margin: 0; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .88); }
+.pl-tile-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c-surface); }
+.pl-tile-facts { display: grid; gap: 4px; margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--c-veil); }
 .pl-tile-facts > div { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: baseline; gap: 8px; min-width: 0; }
 .pl-tile-facts dt { color: var(--sub); font-size: 12px; font-weight: 700; }
 .pl-tile-facts dd { margin: 0; color: var(--navy); font-size: 13.5px; font-weight: 800; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
-.pl-tile--where { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px; padding: 10px 56px; background: #f7f3ef; }
+.pl-tile--where { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px; padding: 10px 56px; background: var(--c-sunken); }
 .pl-where-text { display: grid; gap: 2px; margin: 0; color: var(--navy); }
 .pl-where-text b { font-size: 24px; font-weight: 800; line-height: 1.15; }
 .pl-where-text span { color: var(--sub); font-size: 15px; font-weight: 700; }
 .pl-where-box { height: 100%; min-height: 0; padding: 6px 0; }
 .pl-where-map { display: block; }
 .pl-where-map path { fill: #e2d8cf; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
-.pl-where-map path[data-on] { fill: color-mix(in srgb, var(--coral) 42%, #fff); }
+.pl-where-map path[data-on] { fill: color-mix(in srgb, var(--coral) 42%, var(--card)); }
 .pl-where-halo { fill: color-mix(in srgb, var(--coral) 26%, transparent); }
 .pl-where-pin { fill: var(--coral); stroke: #fff; stroke-width: 3; }
 .pl-pick-tile { display: grid; place-items: center; width: 100%; height: 100%; }
 .pl-pick-tile--course { background: var(--coral-hover); }
-.pl-pick-tile--info { background: color-mix(in srgb, var(--kc) 13%, #fff); }
+.pl-pick-tile--info { background: color-mix(in srgb, var(--kc) 13%, var(--card)); }
 .pl-pick-tile--info .pl-kart, .pl-tile-icon .pl-kart { stroke: var(--kc); }
-.pl-pick-tile--where { padding: 3px 0; background: #f7f3ef; }
+.pl-pick-tile--where { padding: 3px 0; background: var(--c-sunken); }
 .pl-thumb--course { display: block; overflow: hidden; background: var(--coral-hover); }
 .pl-gal-credit { justify-self: start; color: var(--sub); font-size: var(--fs-tag); font-weight: 700; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
 .pl-gal-credit:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
@@ -338,12 +338,12 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pc-intro { display: grid; gap: 4px; max-width: 760px; color: var(--navy); font-size: 14.5px; font-weight: 500; line-height: 1.55; word-break: keep-all; }
 .pc-group { margin-top: 28px; }
 .pc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-.pc-place { min-width: 0; padding: 14px 18px 10px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); scroll-margin-top: calc(var(--top-h) + 20px); }
+.pc-place { min-width: 0; padding: 14px 18px 10px; border-radius: 18px; background: var(--c-surface); box-shadow: var(--shadow); scroll-margin-top: calc(var(--top-h) + 20px); }
 .pc-place h3 { font-size: 16px; letter-spacing: -.03em; }
 .pc-place h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pc-photos { display: grid; gap: 2px; margin-top: 6px; }
 .pc-photos li { display: flex; align-items: center; gap: 2px 10px; flex-wrap: wrap; min-height: 32px; color: var(--sub); font-size: 13px; font-weight: 700; }
-.pc-n { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #f4eee9; color: var(--navy); font-size: 13px; }
+.pc-n { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--c-sunken); color: var(--navy); font-size: 13px; }
 .pc-author { color: var(--navy); font-weight: 900; overflow-wrap: anywhere; }
 .pc-from { color: var(--sub); font-weight: 700; }
 .pc-lic, .pc-src { display: inline-flex; align-items: center; gap: 3px; min-height: 32px; color: var(--coral-ink); font-weight: 900; white-space: nowrap; }
@@ -355,10 +355,10 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-course-actions .ui-btn { flex: 1 1 auto; }
 .pl[data-big] .pl-map { position: fixed; inset: 0; z-index: 400; }
 .pl[data-big] .pl-panel { display: none; }
-.pl-bigbar { position: absolute; z-index: 5; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); padding: 8px 8px 8px 18px; border-radius: 18px; background: #fff; box-shadow: var(--shadow-pop); white-space: nowrap; }
+.pl-bigbar { position: absolute; z-index: 5; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); padding: 8px 8px 8px 18px; border-radius: 18px; background: var(--c-surface); box-shadow: var(--shadow-pop); white-space: nowrap; }
 .pl-bigbar b { font-size: 15px; font-weight: 900; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .pl-bigbar-km { color: var(--sub); font-size: var(--fs-sub); font-weight: 700; }
-.pl-big-close { background: var(--navy); color: #fff; }
+.pl-big-close { background: var(--c-inverse); color: var(--c-on-inverse); }
 .pl-big-close kbd { margin-left: 2px; padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, .16); color: #dbe3ee; font: 700 12px/1 var(--font); }
 
 /* 장소 안내 7줄: 모든 장소에 같은 줄이 같은 차례로. 공식 안내가 없는 줄은 흐린 글 "공식 안내 없음"(칸은 그대로). 긴 안내는 두 줄까지(전체는 title). */

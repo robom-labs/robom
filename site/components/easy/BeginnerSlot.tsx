@@ -26,7 +26,7 @@ const CAT: Record<SlotCategory, { name: string; tone: Tone; icon: ReactNode }> =
   train: { name: "훈련", tone: "ok", icon: <IconTrain size={18} /> },
   tools: { name: "러닝 도구", tone: "info", icon: <IconSettings size={18} /> },
   me: { name: "내 정보", tone: "accent", icon: <IconMe size={18} /> },
-  help: { name: "고객센터 · 검색", tone: "info", icon: <IconHelp size={18} /> },
+  help: { name: "고객센터, 검색", tone: "info", icon: <IconHelp size={18} /> },
   app: { name: "앱", tone: "ink", icon: <IconPhone size={18} /> },
   privacy: { name: "내가 드러나지 않게", tone: "ink", icon: <IconLock size={18} /> },
 };

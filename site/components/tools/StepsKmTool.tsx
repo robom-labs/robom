@@ -18,7 +18,7 @@ export function StepsKmTool() {
       share={shareUrl}
       inputs={<>
         <NumberField label="걸음 수" unit="걸음" value={values.n} onChange={(n) => set({ n })} />
-        <NumberField label="키" hint="선택 · 이 기기에만" unit="cm" value={values.cm} onChange={(cm) => set({ cm })} />
+        <NumberField label="키" hint="선택, 이 기기에만" unit="cm" value={values.cm} onChange={(cm) => set({ cm })} />
       </>}
       result={made.ok
         ? <Big label={`${Number(values.n).toLocaleString("ko-KR")}걸음`} value={made.km} unit="km" sub={<span className="te-row"><span className="te-tag">보폭 {made.strideM}m</span><span className="te-tag">걸어서 {made.minutes}분</span>{made.assumed && <span className="te-tag">키 165cm로 어림</span>}</span>} />

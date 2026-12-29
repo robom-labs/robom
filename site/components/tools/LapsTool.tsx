@@ -24,10 +24,10 @@ export function LapsTool() {
       inputs={<>
         <ChipRadio label="레인" options={Array.from({ length: 8 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))} value={values.lane} onChange={(lane) => set({ lane })} />
         <ChipRadio label="목표" options={GOALS.map((g) => ({ value: g, label: g }))} value={goal} onChange={(g) => set({ g })} />
-        {byTime && <NumberField label="1km 시간" hint="걷기·달리기 8 · 걷기 12" unit="분" decimal value={values.p} onChange={(p) => set({ p })} error={made.ok ? undefined : made.error} />}
+        {byTime && <NumberField label="1km 시간" hint="걷기, 달리기 8, 걷기 12" unit="분" decimal value={values.p} onChange={(p) => set({ p })} error={made.ok ? undefined : made.error} />}
       </>}
       result={made.ok ? <>
-        <Big label={`${values.lane}레인 · 한 바퀴 ${Math.round(made.lapM)}m`} value={made.whole} unit="바퀴" sub={<span className="tl-num">{(made.meters / 1000).toFixed(1)}km</span>} />
+        <Big label={`${values.lane}레인, 한 바퀴 ${Math.round(made.lapM)}m`} value={made.whole} unit="바퀴" sub={<span className="tl-num">{(made.meters / 1000).toFixed(1)}km</span>} />
         <svg className="te-pic" viewBox="0 0 240 120" role="img" aria-label={`트랙 ${made.whole}바퀴`} width="240" height="120">
           <rect x="8" y="8" width="224" height="104" rx="52" fill="none" stroke="var(--c-accent-strong)" strokeWidth="10" />
           {Array.from({ length: dots }, (_, i) => <circle key={i} cx={60 + (i % 10) * 13.5} cy={i < 10 ? 48 : 72} r="5" fill="var(--c-text)" />)}

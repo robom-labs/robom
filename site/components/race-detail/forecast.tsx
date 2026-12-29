@@ -45,7 +45,7 @@ function useStartForecast(race: Where): { on: boolean; hour: number; forecast: F
       const cell = file?.hours.find((item) => item.time === at);
       if (cell) {
         const line = rainForDay(cell.pop, cell.rain, left, cell.snow, cell.grade);
-        if (live) setResult({ key, forecast: { state: "ready", text: `${line.text} · ${Math.round(cell.temp)}°`, note: line.note } });
+        if (live) setResult({ key, forecast: { state: "ready", text: `${line.text}, ${Math.round(cell.temp)}°`, note: line.note } });
         return;
       }
       // 단기예보 밖(4~10일 뒤): 중기예보 하루 확률만

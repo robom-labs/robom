@@ -140,7 +140,7 @@ try {
     assert.match(await credit.getAttribute("href"), /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     assert.ok(parseFloat(await credit.evaluate((node) => getComputedStyle(node).fontSize)) >= 12, "출처 글자 12px 이상");
     const naver = panel.locator("a.pl-naver");
-    assert.equal(await naver.innerText(), "네이버 지도에서 사진·리뷰 보기");
+    assert.equal(await naver.innerText(), "네이버 지도에서 사진, 리뷰 보기");
     assert.equal(await naver.getAttribute("href"), `https://map.naver.com/p/search/${encodeURIComponent("이촌한강공원")}`);
     assert.equal(await naver.getAttribute("target"), "_blank");
     assert.match(await naver.getAttribute("rel"), /noopener/);
@@ -174,7 +174,7 @@ try {
     assert.equal(await zero.locator(".pl-gal-strip button.pl-gal-pick").count(), 3);
     assert.ok(await zero.locator(".pl-tile--course .pl-cline-path").isVisible(), "코스 선");
     assert.equal(await zero.locator(".pl-tile-tag").innerText(), "코스 그림");
-    assert.match(await zero.locator(".pl-tile-chip").innerText(), /^코스 \d+(\.\d)?(km|m) · (한 바퀴|편도)$/);
+    assert.match(await zero.locator(".pl-tile-chip").innerText(), /^코스 \d+(\.\d)?(km|m), (한 바퀴|편도)$/);
     assert.match(await zero.locator(".pl-gal-credit").innerText(), /^로봄이 그린 코스 그림 · 지도 자료 (OpenStreetMap|두루누비\(한국관광공사\))$/);
     const zeroFrame = await zero.locator(".pl-gal-frame").boundingBox();
     assert.ok(zeroFrame && Math.abs(zeroFrame.width / zeroFrame.height - 1.6) < 0.02, "그림도 16:10");

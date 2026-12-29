@@ -41,7 +41,7 @@ export default async function RaceRegionPage({ params }: Params) {
   const placeCount = placesOf(sido.name).length;
   return (
     <AppShell active="races">
-      <PageHeader breadcrumb={[{ label: "대회", href: "/races/" }, { label: `${sido.name} 대회` }]} title={`${sido.name} 마라톤 대회`} meta={`대회 ${list.length}개 · 다가오는 대회 ${upcoming.length}개`} />
+      <PageHeader breadcrumb={[{ label: "대회", href: "/races/" }, { label: `${sido.name} 대회` }]} title={`${sido.name} 마라톤 대회`} meta={`대회 ${list.length}개, 다가오는 대회 ${upcoming.length}개`} />
       <p className="cx-intro">
         {sido.fullName}에서 열리는 달리기 대회예요.
         {placeCount > 0 && <> 대회 전에 몸 풀 곳은 <A href={`/places/${sido.slug}/`}>{sido.name} 러닝 코스 {placeCount}곳</A>에서 찾아보세요.</>}

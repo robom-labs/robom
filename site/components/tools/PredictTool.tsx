@@ -36,7 +36,7 @@ export function PredictTool({ embed, initial }: PredictToolProps) {
         <Big
           label={`${target.label} 예상 기록`}
           value={row.fast === row.slow ? clockText(row.fast) : `${clockText(row.fast)}~${clockText(row.slow)}`}
-          sub={`리겔 ${clockText(row.riegel)} · 다니엘스 ${clockText(row.daniels)}`}
+          sub={`리겔 ${clockText(row.riegel)}, 다니엘스 ${clockText(row.daniels)}`}
         />
       ) : <Waiting>{outOfRange ? "3분보다 짧거나 4시간보다 긴 기록은 이 식이 맞지 않아요." : undefined}</Waiting>}
       extra={row && <>
@@ -50,7 +50,7 @@ export function PredictTool({ embed, initial }: PredictToolProps) {
         />
         {!embed && <NextLinks links={[
           { href: `/tools/splits/?d=${target.key}&t=${clockText(row.slow)}`, label: "이 기록으로 구간표 만들기" },
-          { href: `/tools/fuel/?t=${clockText(row.slow)}`, label: "이 대회 물·젤 계획" },
+          { href: `/tools/fuel/?t=${clockText(row.slow)}`, label: "이 대회 물, 젤 계획" },
           { href: `/tools/vdot/?d=${values.d}&t=${values.t}`, label: "같은 기록으로 훈련 페이스" },
         ]} />}
       </>}

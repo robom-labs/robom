@@ -129,3 +129,6 @@ await writeFile(new URL("../data/races-search.json", import.meta.url), `${JSON.s
   const noOrganizer = races.filter((race) => !race.organizer).length;
   console.log(`칸 점검: 주최 없음 ${noOrganizer}개 · 날씨 없음 ${noWeather.length}개 (자세히: node scripts/data-coverage.mjs)`);
 }
+
+// 지난 대회 값과 제한 시간(빈칸을 채우는 자료)도 같이 새로 만든다.
+await (await import("./build-race-last.mjs")).buildRaceLast();

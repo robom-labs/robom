@@ -10,13 +10,13 @@ export function ShareButton({ title, getUrl }: { title: string; getUrl: () => st
   const share = async () => {
     const url = getUrl();
     if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ title: `${title} · 로봄`, url }); setNote(null); return; } catch (error) {
+      try { await navigator.share({ title: `${title}, 로봄`, url }); setNote(null); return; } catch (error) {
         if ((error as Error)?.name === "AbortError") return;
       }
     }
     try {
       await navigator.clipboard.writeText(url);
-      setNote({ text: "주소를 복사했어요. 카톡·메시지에 붙여 넣으면 같은 값으로 열려요." });
+      setNote({ text: "주소를 복사했어요. 카톡, 메시지에 붙여 넣으면 같은 값으로 열려요." });
     } catch {
       setNote({ text: "이 주소를 길게 눌러 복사해 주세요.", url });
     }

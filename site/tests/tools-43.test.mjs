@@ -19,11 +19,11 @@ const oneLine = (made, msg) => {
 test("등록부: 42개 도구 + 러닝머신 속도가 입문에도 = 탭 칸 43 · 입문 16 · 공통 14 · 고수 12 · 이름은 ⑱-9 표", () => {
   assert.equal(T.TOOLS.length, 42);
   const by = (tier) => T.TOOLS.filter((tool) => tool.tier === tier).map((tool) => tool.title);
-  assert.deepEqual(by("intro"), ["걷기·달리기 타이머", "내 편한 속도 찾기", "내 걷기 빠르기", "주 몇 번 · 무슨 요일", "처음 준비물", "러닝화 고르기", "몇 바퀴", "30분 달리기까지", "내 속도로 5K는", "첫 대회 고르기", "쉬어야 할 신호", "해 지기 전에", "밥 먹고 언제 뛰지", "걷기와 달리기", "만 보는 몇 km", "뛰기 전 · 뒤 5분"]);
+  assert.deepEqual(by("intro"), ["걷기 달리기 타이머", "내 편한 속도 찾기", "내 걷기 빠르기", "주 몇 번, 무슨 요일", "처음 준비물", "러닝화 고르기", "몇 바퀴", "30분 달리기까지", "내 속도로 5K는", "첫 대회 고르기", "쉬어야 할 신호", "해 지기 전에", "밥 먹고 언제 뛰지", "걷기와 달리기", "만 보는 몇 km", "뛰기 전과 뒤 5분"]);
   assert.equal(by("common").length, 14);
   assert.equal(by("pro").length, 12);
-  for (const title of ["페이스 3방향", "단위 · 트랙 랩", "기록 예측", "칼로리", "러닝머신 속도", "러닝화 주행거리", "케이던스", "제한시간 체크", "D-day · 테이퍼", "수분 · 땀 손실", "물 얼마나", "대회 날 시간표", "응원 시각표", "출발해요"]) assert.ok(by("common").includes(title), title);
-  for (const title of ["스플릿 · 페이스 밴드", "훈련 페이스", "심박 구간", "VO2max 추정", "주간 거리 · 부하", "보급 계획", "카보로딩", "더위 보정 페이스", "나이 · 성별 보정", "언덕 보정", "목표에서 거꾸로", "트레일 환산 거리"]) assert.ok(by("pro").includes(title), title);
+  for (const title of ["페이스 3방향", "단위와 트랙 랩", "기록 예측", "칼로리", "러닝머신 속도", "러닝화 주행거리", "케이던스", "제한시간 체크", "D-day와 테이퍼", "수분과 땀 손실", "물 얼마나", "대회 날 시간표", "응원 시각표", "출발해요"]) assert.ok(by("common").includes(title), title);
+  for (const title of ["스플릿과 페이스 밴드", "훈련 페이스", "심박 구간", "VO2max 추정", "주간 거리와 부하", "보급 계획", "카보로딩", "더위 보정 페이스", "나이와 성별 보정", "언덕 보정", "목표에서 거꾸로", "트레일 환산 거리"]) assert.ok(by("pro").includes(title), title);
   const cells = T.TOOL_TIERS.reduce((sum, tier) => sum + T.TOOLS.filter((tool) => tool.tier === tier || tool.alsoIn?.includes(tier)).length, 0);
   assert.equal(cells, 43);
   assert.ok(T.toolsOfTier("intro").some((tool) => tool.slug === "treadmill"), "러닝머신 속도는 입문 탭에도");

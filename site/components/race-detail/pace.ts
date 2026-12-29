@@ -11,6 +11,15 @@ export const STANDARD_DISTANCES: readonly PaceDistance[] = [
 ];
 
 /** 종목 이름에서 거리(km)를 읽는다. 못 읽으면 null. */
+/** 종목 글 → 색 묶음(지난 대회 종목은 글만 있다). */
+export function groupOf(label: string, kind: "road" | "trail"): DistanceGroup {
+  if (kind === "trail") return "trail";
+  if (label === "풀") return "full";
+  if (label === "하프") return "half";
+  const km = Number(label.match(/^([\d.]+)K$/i)?.[1]);
+  return km === 5 ? "5k" : km === 10 ? "10k" : km > 42.2 ? "ultra" : "etc";
+}
+
 export function kmOf(label: string, group: DistanceGroup): number | null {
   if (group === "full" || /풀|42\.195/.test(label)) return 42.195;
   if (group === "half" || /하프/.test(label)) return 21.0975;
