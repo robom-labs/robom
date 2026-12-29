@@ -6,7 +6,7 @@
     const o = GEAR[k];
     GEAR[k] = (g) => nar() ? o(g).map((q) => SH7[q[0]] ? [SH7[q[0]], ...q.slice(1)] : q).sort((p, q) => rk(p) - rk(q)) : o(g);
   }
-  const TP = ["얇은 장갑", "물 500ml", "얇은 조끼", "얇은 바람막이", "바람막이", "마른 양말", "선크림", "허리 랜턴"], tr = (s) => {
+  const TP = ["얇은 장갑", "물 500ml", "얇은 조끼", "얇은 바람막이", "바람막이", "마른 양말", "선크림", "랜턴"], tr = (s) => {
     const i = TP.indexOf(s.replace(/<[^>]+>/g, ""));
     return i < 0 ? 9 : i;
   }, L0 = lookCard;
