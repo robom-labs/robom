@@ -1,5 +1,5 @@
 // 대회 상세의 칸들(서버에서 그린다). 자료가 진짜로 있는 것만 보여 주고, 올해 값이 없으면 지난 대회 값에 해를 적고, 그것도 없는 칸은 빼서 빈칸을 두지 않는다(말씀 382).
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { IconCalendar, IconCheck, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { InfoDot } from "@/components/InfoDot";
@@ -36,13 +36,13 @@ function closeTime(iso: string) {
 // ── 핵심 칸 ──
 type Fact = { key: string; icon: ReactNode; label: string; value: ReactNode; sub?: ReactNode };
 
-/** 제한 시간 칸: 가장 긴 종목을 크게, 나머지는 아랫줄. 올해 요강이 아니면 해를 적는다. */
+/** 제한 시간 칸: 가장 긴 종목을 크게, 다음 종목 하나와 해(올해 요강이 아닐 때)는 아랫줄. 나머지 종목은 아래 표에 다 있다. */
 function limitFact(race: Race) {
   const limits = limitsOf(race.id);
   if (!limits) return null;
   const [first, ...rest] = [...limits.i].sort((a, b) => b[1] - a[1]);
-  const sub = [...rest.map(([label, sec]) => `${label} ${limitText(sec)}`), ...(limits.y === race.year ? [] : [editionText(limits.y)])];
-  return { value: `${first[0]} ${limitText(first[1])}`, sub: sub.length ? sub.join(", ") : undefined };
+  const sub = [...rest.slice(0, 1).map(([label, sec]) => `${label} ${limitText(sec)}`), ...(limits.y === race.year ? [] : [editionText(limits.y)])];
+  return { value: `${first[0]} ${limitText(first[1])}`, sub: sub.length ? sub.map((part, i) => <Fragment key={part}>{i > 0 && " "}<span className="rd-nw">{part}{i < sub.length - 1 ? "," : ""}</span></Fragment>) : undefined };
 }
 
 /** 값이 있는 칸만. 올해 값이 아직 없으면 지난 대회 값에 해를 적어 보여 준다(지어낸 값 없음 · 빈 칸 없음, 말씀 382). */
