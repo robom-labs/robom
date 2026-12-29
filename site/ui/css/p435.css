@@ -37,3 +37,6 @@
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .l12 .t35 .n12>.d35{font-size:14px!important}
 }
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .l12:has(>.t35)>.r12.rs:not(.td) .nm{color:color-mix(in srgb,var(--wi) 68%,transparent)!important}
+/* 말씀 426, 451: 마감이 가까운 대회의 글자 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rcl .rcs.hot{color:var(--oncta,#fff)}
+#app#app#app:not(.wide) .st451{padding:0 20px;margin:26px 0 12px}

@@ -610,7 +610,7 @@
   const far = (c) => {
     const p = org();
     return p ? dkm(c, p) : 0;
-  }, whr = (c) => !M9.bs ? "" : BPo() ? `여기서 ${ft(far(c))}` : at() == null && window.RG7 && RG7.w() !== "me" && far(c) > 15 ? rg9(c).filter((v, i) => v && (i || v !== "서울")).join(" ") : at() == null ? `${place()}에서 ${ft(far(c))}` : `${at() != null ? big() ? "대회장" : "대회장에서" : "여기서"} ${ft(far(c))}`;
+  }, whr = (c) => !M9.bs ? "" : BPo() ? `여기서 ${ft(far(c))}` : at() == null && (place() === "서울" || window.RG7 && RG7.w() !== "me" && far(c) > 15) ? rg9(c).filter((v, i) => v && (i || v !== "서울")).join(" ") : at() == null ? `${place()}에서 ${ft(far(c))}` : `${at() != null ? big() ? "대회장" : "대회장에서" : "여기서"} ${ft(far(c))}`;
   const NK = () => {
     const J = CS8.J();
     return J ? NK.s || (NK.s = new Set(J.nk || [])) : 0;
