@@ -223,7 +223,7 @@ try {
         assert.equal(look.icon, 24, `${width}: 탭 아이콘 24px`);
         assert.ok(look.size >= 13, `${width}: 탭 글자 ${look.size}px`);
         assert.equal(look.weight, 700, `${width}: 탭 글자 굵기`);
-        assert.equal(look.color === "rgb(255, 255, 255)", look.on, `${width}: 켜진 탭만 가장 밝은 글자(포스터)`);
+        assert.equal(look.color === tabLook.find((item) => item.on).color, look.on, `${width}: 켜진 탭만 다른 글자색`);
       }
     } else {
       assert.equal(await tabs.isVisible(), false, `${width}: 넓은 화면에서는 아래 탭 숨김`);

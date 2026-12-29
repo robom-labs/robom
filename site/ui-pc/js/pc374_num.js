@@ -3,7 +3,7 @@
 const P=pc_,X=P.api,N=NM7,TR=P.F.train,T=()=>X.today,nv=()=>X.nv(),plan=(say,run)=>({say,run}),NAME={e:'이지런',l:'롱런',t:'템포런',f:'인터벌',h:'힐',r:'레이스페이스',w:'걷기',x:'휴식'},wdn=k=>X.wn(k)+'요일',sum=k=>N.sum(N.week(k)),mdays=(y,m)=>[...Array(new Date(y,m,0).getDate())].map((_,i)=>`${y}-${String(m).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`),days=n=>n+'일';
 // 합계는 언제나 칸의 합
 {const w=X.week,m=X.month;X.week=k=>{const r=w(k);if(!nv())r.km=N.sum(r.days);return r};X.month=(y,q)=>{const r=m(y,q);if(!nv())r.km=N.sum(mdays(y,q));return r}}
-const old={fill:TR.weekFill,mfill:TR.monthFill,blank:TR.isBlank,kind:TR.dayKind,rest:TR.rest};
+const old={fill:TR.weekFill,mfill:TR.monthFill,blank:TR.isBlank,kind:TR.dayKind,rest:TR.rest,rec:TR.recSave};
 const kmOf=(g,min)=>{if(nv())return min;const x=Plan.mk('run',P9.LID[g],min,'p9');x.g=g;return Math.max(1,Math.round(PG5.kv(x)))};
 const cur=k=>N.val(N.main(k)),to=v=>nv()?`${v}분으로`:`${v}km로`;
 const free=k=>N.free(k)&&!X.off(k),swap=(a,b)=>N.has(b)?'맞바꾸기':'이동';
@@ -34,6 +34,7 @@ Object.assign(TR,{
  paste:(C,k)=>{const L=TR.pasteTo(C,k);return L.length?plan(L.length<C.length?`${days(C.length)} 가운데 ${L.length}일에 붙여넣었어요`:L.length>1?`${days(L.length)}에 붙여넣었어요`:`${TR.where(L[0].k)}에 붙여넣었어요`,()=>L.map(z=>{const g=(Plan.d[z.k]||[]).some(y=>y.k!=='run');return N.put(z.k,z.c.g,nv()?z.c.min:z.c.km,g?[]:z.c.gym)}).some(Boolean)):null},
  wipe:ks=>{const K=[...ks].filter(k=>!X.race(k)&&N.has(k));return K.length?plan(K.length>1?`${days(K.length)} 훈련을 삭제했어요`:`${TR.where(K[0])} 훈련을 삭제했어요`,()=>N.wipe(K)):null},
  canDrop:(a,b)=>a[0]==='day'?b[0]==='day'?TR.canMove(a[1],b[1]):'':a[0]==='it'?b[0]==='day'?TR.canMoveOne(a[1],a[2],b[1]):'':a[0]==='week'?b[0]==='week'?TR.canCopyWeek(a[1],b[1]):'':a[0]==='run'&&b[0]==='day'?TR.canAdd(b[1]):'',
+ recSave:first=>{const p=old.rec(first);return plan(p.say,()=>{const r=p.run();if(r!==false)N.repace();return r})},
  /* 한 주와 한 달 */
  weekKm:(k,n)=>plan(()=>`${TR.weekName(k)} ${to(sum(k))} 변경했어요`,()=>N.week_(k,sum(k)+ +n)),
  weekKmSet:(k,v)=>plan(()=>`${TR.weekName(k)} ${to(sum(k))} 변경했어요`,()=>N.week_(k,+v)),

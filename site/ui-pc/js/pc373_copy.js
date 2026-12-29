@@ -3,7 +3,7 @@
 (()=>{
 const P=pc_,D=document,TR=P.F.train,A=P.api,S=()=>P.st.train,CELL='#pc :is(.tn_wk .tn_d,.tn_c)[data-drop^="day|"]',ROW='#pc .tn_x li[data-day]';
 let CL=null,SRC=[],AN='',NEW=0,AT='',MODE=0,BAR=null,skip=0;const SEL=new Set;
-const here=()=>{const w=P.win_.at(-1);return P.cur()==='train'&&S()&&(!w||w.id==='tn_fx')},dk=e=>e.dataset.day||e.dataset.drop.split('|')[1],root=()=>D.querySelector('#pc');
+const here=()=>{const w=P.win_.at(-1);return P.cur()==='train'&&S()&&!w},dk=e=>e.dataset.day||e.dataset.drop.split('|')[1],root=()=>D.querySelector('#pc');
 const multi=()=>MODE&&SEL.size>0||SEL.size>1,live=()=>{if(SEL.size&&AT!==S().k)drop()},drop=()=>{SEL.clear();AN='';MODE=0};
 const all=()=>live()||multi()?[...SEL].sort():[S().k],L_=()=>[...SEL].sort();
 /* ── 그리기 */

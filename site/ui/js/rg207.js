@@ -2,7 +2,7 @@ window.RG7 = (() => {
   const wide = () => !!document.querySelector("#app.wide"), $q = (s) => document.querySelector(s);
   S.rg7 = S.rg7 || { fav: [], rec: [] };
   let K = "me", OP = "", DR = { course: "me", race: "me" };
-  const GN = (k) => k.slice(k.indexOf(" ") + 1), nm = (k = K) => k === "me" ? "내 주변" : k === "all" ? "전국" : k.startsWith("sd:") ? k.slice(3) : GN(k.slice(2)), full = (k) => k.startsWith("g:") ? k.slice(2) : nm(k), fav = (k) => S.rg7.fav.includes(k);
+  const GN = (k) => k.slice(k.indexOf(" ") + 1), nm = (k = K) => k === "me" ? FT.t === "race" && !wide() ? "전국" : "내 주변" : k === "all" ? "전국" : k.startsWith("sd:") ? k.slice(3) : GN(k.slice(2)), full = (k) => k.startsWith("g:") ? k.slice(2) : nm(k), fav = (k) => S.rg7.fav.includes(k);
   const org = () => {
     if (PLC.on) return HERE;
     const p = window.MX9 && M9.bs && MX9.me(), pk = [place(), S.sd, plg()].join("|");
@@ -59,7 +59,7 @@ window.RG7 = (() => {
   const app = () => {
     const X = window.MX9;
     if (!X || wide()) return;
-    const t = FT.t === "race" ? "race" : "course", v = K === "me" ? t === "race" ? "gr" : "r5" : K;
+    const t = FT.t === "race" ? "race" : "course", v = K === "me" ? t === "race" ? "all" : "r5" : K; // 대회는 지역을 고르기 전에 전국(386: 휴대폰과 PC의 수가 같게)
     DR[t] = K;
     const go1 = (n) => {
       if (!document.getElementById("mxv") || cur().n !== "find") return;
@@ -100,7 +100,7 @@ window.RG7 = (() => {
       return `<ul class="rg7l">${li("sd:" + OP, "전체")}${L.map((x) => li("g:" + x)).join("")}</ul>`;
     }
     const F = S.rg7.fav, R = S.rg7.rec.filter((k) => !F.includes(k));
-    return `<ul class="rg7l">${li("me", place())}${F.map((k) => li(k, sub(k))).join("")}</ul>${R.length ? `<h3>최근</h3><ul class="rg7l">${R.map((k) => li(k, sub(k))).join("")}</ul>` : ""}<h3>전국</h3><div class="rg7g">${SDN.map((s) => `<button class="${K === "sd:" + s || K.startsWith("g:" + s + " ") ? "on" : ""}" ${a("rg7o", s)}>${s}</button>`).join("")}<button class="${K === "all" ? "on" : ""}" ${a("rg7u", "all")}>전체</button></div>`;
+    return `<ul class="rg7l">${li("me", FT.t === "race" ? "" : place())}${F.map((k) => li(k, sub(k))).join("")}</ul>${R.length ? `<h3>최근</h3><ul class="rg7l">${R.map((k) => li(k, sub(k))).join("")}</ul>` : ""}<h3>전국</h3><div class="rg7g">${SDN.map((s) => `<button class="${K === "sd:" + s || K.startsWith("g:" + s + " ") ? "on" : ""}" ${a("rg7o", s)}>${s}</button>`).join("")}<button class="${K === "all" ? "on" : ""}" ${a("rg7u", "all")}>전체</button></div>`;
   };
   const paint1 = () => {
     const e = $q("#rg7b");
