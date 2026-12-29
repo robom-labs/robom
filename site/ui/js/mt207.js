@@ -114,6 +114,23 @@
       }
     }
   });
+  // 날짜마다 정모 몇 개(고른 지역과 조건 그대로)
+  const cnt7 = (A0, k) => {
+    const F = A0.filter(cok), C = {};
+    (!window.MT7D && !wd() ? [] : k === "me" ? near(F, (x) => x.ll, A0) : F.filter((x) => RG7.hit(x.sd, x.gu))).forEach((x) => C[x.d] = (C[x.d] || 0) + 1);
+    return C;
+  };
+  const MA7 = 60, cal7 = () => {
+    const c = new Date(T0.getFullYear(), T0.getMonth() + MT.m7, 1), o = Math.round((c - T0) / 864e5), n = new Date(c.getFullYear(), c.getMonth() + 1, 0).getDate(), l = dadd(T0, MA7), more7 = l.getFullYear() * 12 + l.getMonth() > c.getFullYear() * 12 + c.getMonth();
+    return `<div class="j7h"><button class="ib" aria-label="이전 달" ${MT.m7 ? a("j7m", -1) : "disabled"}>${ic("back", 22)}</button><b>${c.getFullYear()}년 ${c.getMonth() + 1}월</b><button class="ib" aria-label="다음 달" ${more7 ? a("j7m", 1) : "disabled"}>${ic("right", 22)}</button></div><div class="j7g">${[..."일월화수목금토"].map((t) => `<i>${t}</i>`).join("")}${Array.from({ length: 42 }, (_, i) => i - c.getDay()).map((i) => {
+      const d = o + i, q = i >= 0 && i < n && MT.c7[d];
+      return i < 0 || i >= n ? "<span></span>" : `<button class="${MT.dt7 === String(d) ? "on" : ""}" aria-pressed="${MT.dt7 === String(d)}" aria-label="${dn(d)}${q ? `, 정모 ${q}개` : ""}" ${d < 0 || d > MA7 ? "disabled" : a("j7e", d)}>${i + 1}${q ? `<small>${q}개</small>` : ""}</button>`;
+    }).join("")}</div>`;
+  };
+  A.j7m = (n) => {
+    MT.m7 = Math.max(0, MT.m7 + +n);
+    $q("#j7k").innerHTML = cal7();
+  };
   const jm7 = () => {
     own7();
     const A0 = JM.map((x, i) => {
@@ -142,8 +159,10 @@
     return `${my.length ? `<h2 class="m7h">내 정모</h2><div class="j7m">${my.map((x) => card(x, { my: 1, day: 1 })).join("")}</div>` : ""}${bar(RG7.btn("f7p on") + fb(dt !== "", dl, a("j7d"), "날짜") + fb(nc || !!c.o, cl2, a("j7f"), "조건") + `<button class="ib j7q" aria-label="정모 검색" ${a("j7q")}>${ic("search", 22)}</button>`)}${ds && li ? '<h2 class="j7n">' + (wd() ? "가까운 순" : "거리순") + "</h2>" : ""}<div class="j7l">${li || nt7("정모를") || (dt !== "" || nc ? '<p class="m7n">조건에 맞는 정모가 없어요</p>' : my.length ? "" : e0("첫 정모", "정모 만들기", a("mkjm")))}${more(all - MT.n7)}${nr}</div>`;
   };
   A.j7d = () => {
-    const w0 = T0.getDay(), B = (v, t) => pill(MT.dt7 === v, t, a("j7e", v));
-    sheet(`<div class="p mo5s"><h2 class="h2">날짜</h2><div class="k5v g4">${B("", "전체")}${B("0", "오늘")}${B("1", "내일")}${B("w", "주말")}</div><div class="j7g">${[..."일월화수목금토"].map((t) => `<i>${t}</i>`).join("")}${Array.from({ length: 14 }, (_, i) => i - w0).map((d) => d < 0 ? "<span></span>" : `<button class="${MT.dt7 === String(d) ? "on" : ""}" aria-label="${dn(d)}" ${a("j7e", d)}>${dadd(T0, d).getDate()}</button>`).join("")}</div></div>`);
+    const B = (v, t) => pill(MT.dt7 === v, t, a("j7e", v)), s = /^\d+$/.test(MT.dt7) ? dadd(T0, +MT.dt7) : T0;
+    MT.m7 = (s.getFullYear() - T0.getFullYear()) * 12 + s.getMonth() - T0.getMonth();
+    MT.c7 = cnt7(JM.map((x, i) => (x.i = i, x)).filter((x) => !x.off && x.d >= 0 && (MT.joined[x.i] || !bl(x.w[0] ?? -1))), RG7.w());
+    sheet(`<div class="p mo5s"><h2 class="h2">날짜</h2><div class="k5v g4">${B("", "전체")}${B("0", "오늘")}${B("1", "내일")}${B("w", "주말")}</div><div id="j7k">${cal7()}</div></div>`);
   };
   A.j7e = (v) => {
     MT.dt7 = String(v);

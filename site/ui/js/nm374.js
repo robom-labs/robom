@@ -72,6 +72,8 @@
   const NEW = (k, g) => { const E = week(k).map((q) => q !== k && main(q)).filter((x) => x && !fast(x)).map(val).sort((a, b) => a - b), m = E.length ? E[E.length >> 1] : 5; return nv() ? 30 : FAST.includes(g) ? 8 : g === "l" ? Math.max(12, Math.min(30, Math.round(m * 1.5))) : Math.max(3, m); };
   const turn = (x, g) => { ["i", "lg", "fin", "run", "rw", "was", "dd", "full", "mx", "w2", "fe", "lk"].forEach((n) => delete x[n]); x.g = g; x.id = P9.LID[g] || x.id; x.n = P9.NM[g] || x.n; if (g === "l") x.lg = 1; };
   const N = window.NM7 = {
+    /** 내 기록이 바뀌면 km는 그대로, 걸리는 분과 횟수만 새 페이스로 다시 잰다(386) */
+    repace: () => { if (nv()) return; for (const k in Plan.d) if (k >= TODAY) for (const x of L_(k)) if (open(x) && x.kx && x.dx) { x.kx = val(x, k); fit(x); } T9.redo(); },
     on, sum, sumDay, main, kind, fast, val, week, sun, race, hold, MAX,
     /** 하루: v로 */
     day: (k, v) => { hold(k); const x = main(k); if (!x || !can(k) && k >= TODAY) return false; if (val(x) === Math.round(v) || v < 1 || !nv() && v > MAX) return false; set(x, v); SH = null; return end(); },

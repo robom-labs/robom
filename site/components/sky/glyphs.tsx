@@ -35,7 +35,7 @@ export const skyGlyph = (cond: "clear" | "cloud" | "overcast" | "rain" | "snow" 
 /** 챙길 것 이름 → 그림(물 · 불빛 · 해 · 휴대폰 · 핫팩, 나머지는 가방). */
 export function carryGlyph(name: string): GlyphName {
   if (/물|음료/.test(name)) return "water";
-  if (/손전등|라이트|LED|헤드랜턴/.test(name)) return "light";
+  if (/손전등|라이트|LED|랜턴/.test(name)) return "light";
   if (/선크림|선글라스|모자/.test(name)) return "sun";
   if (/휴대폰/.test(name)) return "phone";
   if (/핫팩/.test(name)) return "heat";

@@ -1194,13 +1194,14 @@ const CORE8 = /* @__PURE__ */ (() => {
   const FI8 = { w: '<svg width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><rect x="-10" y="-10" width="20" height="20" rx="6" fill="#3b4a63" stroke="#fff" stroke-width="1.6"/><g fill="#fff"><circle cx="-4" cy="-5" r="1.9"/><rect x="-6" y="-2.4" width="4" height="8" rx="1"/><circle cx="4" cy="-5" r="1.9"/><path d="M4-2.6L7 3H5.4v2.8H2.600V3H1z"/></g></svg>', u: '<svg width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><rect x="-10" y="-10" width="20" height="20" rx="6" fill="#b02a12" stroke="#fff" stroke-width="1.6"/><path d="M-6 5.500H6V-5.500z" fill="#fff"/></svg>' }, thm = (c, big) => {
     const o = c.my || !window.PC7 ? null : MP10.phi(c);
     return o && PC7.big(o) ? [PC7.big(o), PC7.cr(o) || []] : null;
+  }, up8 = (c) => { // 오르막 몇 m. 휴대폰과 PC가 같은 셈을 쓴다(386)
+    const u = c.r && !c.my && !c.pl && !nl8(c) ? Math.round(c.r.uk * (c.l ? 1 : 2) * X().rkm9(c)) : 0;
+    return u >= 10 ? u : 0;
   }, nl8 = (c) => (c.l || /공원|호수/.test(c.ty)) && !!J && (J.nk || []).includes(c.i), ftL = (c) => {
     const o = [], k = c.my ? 0 : MP10.wc(c);
     if (k) o.push(["w", k === true ? "화장실" : `화장실 ${k}곳`]);
-    if (c.r && !c.my && !c.pl && !nl8(c)) {
-      const u = Math.round(c.r.uk * (c.l ? 1 : 2) * X().rkm9(c));
-      if (u >= 10) o.push(["u", `오르막 ${u}m`]);
-    }
+    const u = up8(c);
+    if (u) o.push(["u", `오르막 ${u}m`]);
     if (c.my && c.sl) o.push(["", "길 없는 구간 포함"]);
     return o;
   }, ner8 = (c) => {
@@ -2268,5 +2269,5 @@ ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m<
     };
   }
   window.COURSES = window.COURSES || COURSES;
-  window.CS8 = { PL, atk, nearS, sub, best: best8, day: day8, J: () => J, has, plan8, one8, nearR, kp };
+  window.CS8 = { up: up8, PL, atk, nearS, sub, best: best8, day: day8, J: () => J, has, plan8, one8, nearR, kp };
 })();

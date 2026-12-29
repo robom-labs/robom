@@ -234,6 +234,43 @@ await visit(390, 844, "", "", async ({ page }) => {
   await until(page, "typeof BX !== 'undefined' && !!BX.on", "한가한 때가 없는 기기의 뒤 묶음");
 });
 
+// 6-4) 휴대폰 훈련: 목표는 지금 기록에 닿으면 멈추고(「없음」이 되지 않음), 하루 창에서 날을 오가며 넣고 「이대로 추가」로 끝낸다. 30분 넘게 떠났다 오면 오늘부터
+await visit(390, 844, "#train", "", async ({ page }) => {
+  await until(page, "LATE.fin === 1 && REAL.up && !!document.querySelector('#view .lv12')", "첫 수준");
+  await page.locator("#view .lv12 button", { hasText: "5K" }).click();
+  await page.locator("#view .btn", { hasText: "완료" }).click();
+  await until(page, "!!T9.on9() && !document.querySelector('#view .lv12')", "첫 계획");
+  await page.evaluate("A.rc12()");
+  await page.waitForTimeout(700); // 창이 뜨는 동안의 누름은 흘려보낸다
+  const goal = page.locator("#layer .rv12 b"), press = (name) => page.evaluate(`document.querySelector('#layer .rv12 .ib[aria-label="${name}"]').click()`);
+  await page.locator("#layer .sg12 button", { hasText: "목표" }).click();
+  assert.equal((await goal.innerText()).trim(), "없음");
+  await press("빠르게");
+  const near = (await goal.innerText()).trim();
+  for (let i = 0; i < 30; i++) await press("느리게");
+  assert.equal((await goal.innerText()).trim(), near, "느리게를 눌러도 목표가 지워지지 않음");
+  await page.locator("#layer .qk12 button").nth(1).click();
+  assert.equal(await page.locator("#layer .qk12 .on").count(), 1, "고른 시간 하나");
+  await page.locator("#layer .btn", { hasText: "완료" }).click();
+  // 다음 주 첫날과 둘째 날: 어느 요일에 돌려도 지난 날이 아니다
+  await page.evaluate("(() => { const k = iso(dadd(T0, 7 - T0.getDay())); T9.W9.i = T9.wkN(T9.on9()) + 1; A.d12(k); })()");
+  await page.waitForTimeout(700);
+  const end = page.locator("#dy12 .btn");
+  await page.locator('#dy12 .dt12 [data-g="x"]').click().catch(() => {});
+  await page.evaluate("A.close(); A.d12(T9.DK())");
+  await page.waitForTimeout(700);
+  assert.equal((await end.innerText()).trim(), "완료");
+  await page.locator('#dy12 .dt12 [data-g="t"]').click();
+  assert.match(await end.innerText(), /이대로 (추가|변경)/);
+  await page.locator("#dy12 .wd12 button").nth(1).click();
+  assert.equal(await page.locator("#dy12 .wd12 .on").count(), 1, "날을 옮겨도 창이 그대로");
+  assert.equal((await end.innerText()).trim(), "완료");
+  await end.click();
+  assert.equal(await page.locator("#dy12").count(), 0);
+  await page.evaluate("(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); S.vt = Date.now() - 40 * 6e4; document.dispatchEvent(new Event('visibilitychange')); })()");
+  assert.equal(await page.evaluate("tab"), "today", "40분 뒤에는 오늘(날씨)부터");
+});
+
 // 7) 로그아웃: 취소하면 저장이 그대로 되고, 나가면 이 화면과 다른 탭 어디에서도 앞사람 것이 되살아나지 않는다(열쇠 목록이 아니라 남은 글을 본다).
 await visit(390, 844, "", "", async ({ page }) => {
   const MARK = "앞사람표시", ready = (at) => until(at, "LATE.fin === 1 && REAL.up && BX.on", "준비");

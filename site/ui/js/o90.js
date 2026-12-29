@@ -412,7 +412,7 @@ const M9 = (() => {
   const R5 = () => window.RC5 && !document.querySelector("#app.wide") ? window.RC5 : null;
   Object.assign(IC, { d3lk: "M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5z", gw: "M3 8c3-3 6 3 9 0s6-3 9 0M3 15c3-3 6 3 9 0s6-3 9 0", gp: "M12 2.500l5 6.500h-3l4.500 6h-13L10 9H7zM12 15v6", gt: "M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6zM9 10h6a2 2 0 0 1 0 4H9a2 2 0 0 1 0-4z", gm: "M2 19L9 7l4 6 2-3 7 9z", gf: "M3 16h18M6 12h4M14 12h4", wc: "M7 4.500h.01M4.500 8.500h5L10 14H8.500v6h-3v-6H4zM17 4.500h.01M14.500 8.500h5v6h-1v5.500h-3v-5.500h-1z", rul: "M2.500 8h19v8h-19zM7 8v3.500M12 8v4.500M17 8v3.500", lamp: "M12 3v2M12 21V11M8 11h8l-1.500-5h-5zM8 21h8", link: "M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1" });
   const ph = () => !(window.WIDE && WIDE.on), wv = (c) => c.t9 & 8, sea9 = (c) => c.k === "해변" || c.t9 & 8 && /해수욕|해변|해안|바다|포구|갯벌/.test(c.n), FX = [["w", "gw", "강변", (c) => c.t9 & 8 && !sea9(c) && c.k !== "운동장"], ["p", "gp", "공원", (c) => c.t9 & 16], ["t", "gt", "트랙", (c) => CG(c.k) === "t"], ["m", "gm", "트레일", (c) => CG(c.k) === "m"], ["b", "gw", "해안", sea9], ["f", "gf", "평지", (c) => c.t9 & 1], ["n", "lamp", "야간 조명", (c) => c.t9 & 2], ["wc", "wc", "화장실", (c) => c.t9 & 4]], FM = Object.fromEntries(FX.map((f) => [f[0], f])), LEN = [0.5, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 99], kg = (c) => CG(c.k) === "w" ? "gw" : CG(c.k) === "p" ? "gp" : CG(c.k) === "t" ? "gt" : "gm", ln = (v) => v === 99 ? "20km 넘게" : v + "km";
-  const M = { x: 0, y: 0, z: 0, w: 0, h: 0 }, Q = { course: { w: "r5", fx: [], lo: 0, hi: 11, s: 0, sel: null, only: null }, race: { w: "gr", mo: "all", f: "all", op: 0, s: 0, sel: null, only: null } }, q = () => Q[FT.t === "race" ? "race" : "course"], isR = () => FT.t === "race";
+  const M = { x: 0, y: 0, z: 0, w: 0, h: 0 }, Q = { course: { w: "r5", fx: [], lo: 0, hi: 11, s: 0, sel: null, only: null }, race: { w: innerWidth < 768 ? "all" : "gr", mo: "all", f: "all", op: 0, s: 0, sel: null, only: null } }, q = () => Q[FT.t === "race" ? "race" : "course"], isR = () => FT.t === "race";
   let sv = {};
   const NB = { 서울: ["경기", "인천"], 경기: ["서울", "인천", "강원", "충북", "충남"], 인천: ["서울", "경기"], 강원: ["경기", "충북", "경북"], 대전: ["세종", "충남", "충북"], 세종: ["대전", "충남", "충북"], 충북: ["경기", "강원", "충남", "대전", "세종", "경북"], 충남: ["대전", "세종", "경기", "충북", "전북"], 부산: ["경남", "울산"], 대구: ["경북", "경남"], 울산: ["부산", "경남", "경북"], 경북: ["대구", "울산", "경남", "강원", "충북"], 경남: ["부산", "울산", "대구", "경북", "전남"], 광주: ["전남", "전북"], 전북: ["전남", "광주", "충남"], 전남: ["광주", "전북", "경남"], 제주: [] }, GP = { 서울: ["서울", "경기"], 경기: ["서울", "경기"], 인천: ["인천", "경기"], 부산: ["부산", "경남"], 경남: ["부산", "경남"], 대구: ["대구", "경북"], 경북: ["대구", "경북"], 광주: ["광주", "전남"], 전남: ["광주", "전남"], 대전: ["대전", "충남"], 충남: ["대전", "충남"], 세종: ["세종", "대전"], 충북: ["충북", "대전"], 울산: ["울산", "부산"], 강원: ["강원", "경기"], 전북: ["전북", "전남"] };
   const wa = (n) => (n.charCodeAt(n.length - 1) - 44032) % 28 ? "과" : "와", sd0 = () => S.sd || "서울";
@@ -602,7 +602,7 @@ const M9 = (() => {
   const pn = () => !document.querySelector("#app.wide") && window.RG7;
   const its = () => isR() ? RL9() : FL(), XY = (c) => c.u9 || [c.cx, c.cy], vis = (L) => {
     if (!M9.bs) return [];
-    const R2 = isR(), sd = (c) => R2 ? rsd(c) : c.s9, w = R2 && pn() && q().s ? RG7.w() === "me" ? "gr" : RG7.w() : q().w;
+    const R2 = isR(), sd = (c) => R2 ? rsd(c) : c.s9, w = R2 && pn() && q().s ? RG7.w() === "me" ? "all" : RG7.w() : q().w;
     if (w && M9.bs) {
       const p = me();
       if (w === "all") return L;
@@ -929,12 +929,12 @@ const M9 = (() => {
       if (!sv[k] || sv.nm !== nm) {
         if (sv.nm !== nm) {
           sv = { nm };
-          if (q().w == null) q().w = isR() && pn() ? "gr" : "r5";
+          if (q().w == null) q().w = isR() && pn() ? "all" : "r5";
           Q.course.sel = Q.race.sel = null;
           rowu();
           card();
         }
-        const w = q().w || (isR() && pn() ? "gr" : "r5");
+        const w = q().w || (isR() && pn() ? "all" : "r5");
         q().w = w;
         Object.assign(M, fitv(bb(w), w[0] === "r" ? 14 : 22, 16, 0, z12(w)));
         window.FLZ = M.z;
