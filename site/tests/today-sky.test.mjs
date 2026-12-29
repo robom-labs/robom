@@ -138,9 +138,9 @@ test("mannequinTags: 이름표 5(머리 · 윗옷 · 장갑 · 아래 · 양말)
   const cold = outfit.outfitFor(hourOf(9, { feel: -6, light: true }), "fit", "w");
   const tags = outfit.mannequinTags(cold.parts, cold.pic);
   assert.deepEqual(tags.map((tag) => tag.label), ["머리", "윗옷", "장갑", "아래", "양말"]);
-  assert.deepEqual(tags.map((tag) => tag.text), ["비니", "바람막이", "장갑", "기모 타이츠", "긴 양말"]);
-  const wind = cold.pic.dots.find((dot) => dot.item === "바람막이");
-  assert.deepEqual(tags[1].at, wind.at, "윗옷 이름표는 겉옷(바람막이) 점에");
+  assert.deepEqual(tags.map((tag) => tag.text), ["비니", "경량 패딩", "장갑", "기모 긴바지", "긴 양말"]);
+  const wind = cold.pic.dots.find((dot) => dot.item === "경량 패딩");
+  assert.deepEqual(tags[1].at, wind.at, "윗옷 이름표는 겉옷(경량 패딩) 점에");
   assert.deepEqual(tags[2].at, cold.pic.dots.find((dot) => dot.item === "장갑").at);
   for (const tag of tags) assert.ok(tag.at[0] >= 0 && tag.at[0] <= 1 && tag.at[1] >= 0 && tag.at[1] <= 1, `${tag.label} 점은 그림 안`);
   assert.ok(tags.every((tag, index) => index === 0 || tag.at[1] >= tags[0].at[1]), "머리가 맨 위");
@@ -155,8 +155,8 @@ test("mannequinTags: 이름표 5(머리 · 윗옷 · 장갑 · 아래 · 양말)
   const night = outfit.outfitFor(hourOf(22, { feel: -3, light: false }), "fit", "w");
   assert.equal(night.sit?.id, "N1");
   const nightTags = outfit.mannequinTags(night.parts, night.pic);
-  assert.equal(nightTags[1].text, "바람막이");
-  assert.deepEqual(nightTags[1].at, night.pic.dots.find((dot) => dot.item === "바람막이").at);
+  assert.equal(nightTags[1].text, "긴팔");
+  assert.deepEqual(nightTags[1].at, night.pic.dots.find((dot) => dot.item === "긴팔").at);
   assert.equal(outfit.tagText("반팔(빨리 마르는 옷, 면은 피하기)"), "반팔");
   assert.equal(outfit.tagText("기모 긴팔 + 패딩 러닝 재킷(지퍼 끝까지)"), "패딩 러닝 재킷");
 });
@@ -172,9 +172,9 @@ test("마네킹 그림: 비 오는 밤 = RN · 눈 = SN · 폭염 = H1 그림과
   assert.equal(outfit.wantedArtId(fitAt({ feel: 10, temp: 10, rain: 1, pop: 80, code: 61 })), "R2", "낮 비는 R 그림 그대로");
   assert.equal(outfit.wantedArtId(fitAt({ feel: 10, temp: 10, light: false })), "N2", "맑은 밤은 N 그림 그대로");
   const want = {
-    RN2: { head: "챙 모자", top: "방수 재킷", bottom: "긴 타이츠" },
-    SN1: { head: "비니", top: "보온 방수 재킷", hand: "방한 장갑", bottom: "기모 타이츠", feet: "방한 양말" },
-    H1: { head: "모자", top: "메시 싱글렛", bottom: "짧은 스플릿 반바지" },
+    RN2: { head: "챙 모자", top: "방수 재킷", bottom: "러닝 긴바지" },
+    SN1: { head: "비니", top: "두꺼운 패딩", hand: "방한 장갑", bottom: "두꺼운 긴바지", feet: "방한 양말" },
+    H1: { head: "모자", top: "민소매", bottom: "반바지" },
   };
   for (const fit of [rainNight, snow, heat]) for (const who of ["w", "m"]) {
     const id = outfit.wantedArtId(fit);

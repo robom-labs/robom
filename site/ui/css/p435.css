@@ -37,3 +37,9 @@
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .l12 .t35 .n12>.d35{font-size:14px!important}
 }
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .l12:has(>.t35)>.r12.rs:not(.td) .nm{color:color-mix(in srgb,var(--wi) 68%,transparent)!important}
+/* 말씀 453: 옷차림 사진의 머리부터 신발까지 한 화면에. 위쪽 줄 58, 하단바 70 */
+#app#app#app:not(.wide) :not(.fst)>.lkw>.lk.w5,#app#app#app:not(.wide) .lk.w5:not(.fst *){height:clamp(452px,calc(100dvh - 132px),612px)}
+@media (max-height:700px){#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .lk.w5:not(.fst *) .lki{min-height:44px!important;padding-block:4px!important;gap:0!important}
+#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .lk.w5:not(.fst *) .lk0{height:22px!important}
+#app#app#app#app#app:not(.wide) .lk.w5:not(.fst *) .tx>.row{height:48px!important}
+#app#app#app#app#app:not(.wide) .lk.w5:not(.fst *) .tx{gap:5px}}

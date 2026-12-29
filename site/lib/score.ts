@@ -124,9 +124,9 @@ export function bestWindow(view: TodayView) {
 
 /** 체감 온도로 고르는 달리기 옷차림. */
 export function outfitFor(feel: number, wet = false) {
-  const base = feel <= -5 ? "기모 긴팔, 바람막이, 기모 타이츠, 장갑, 귀마개"
-    : feel <= 3 ? "긴팔, 바람막이, 긴 타이츠, 장갑"
-    : feel <= 9 ? "긴팔, 얇은 조끼, 긴 타이츠"
+  const base = feel <= -5 ? "기모 긴팔, 바람막이, 기모 긴바지, 장갑, 귀마개"
+    : feel <= 3 ? "긴팔, 바람막이, 러닝 긴바지, 장갑"
+    : feel <= 9 ? "긴팔, 얇은 조끼, 러닝 긴바지"
     : feel <= 15 ? "긴팔, 반바지"
     : feel <= 21 ? "반팔, 반바지"
     : "민소매, 반바지, 모자";

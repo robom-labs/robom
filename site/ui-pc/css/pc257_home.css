@@ -61,3 +61,6 @@
 @container (max-width:640px){#pc .hm_sk .hm_ps{width:132px;right:6px}#pc .hm_sk .hm_wr{right:0}#pc .hm_sk .hm_wo{right:138px;width:10.3em}#pc .hm_sk .hm_wm{column-gap:.35em}#pc .hm_wm span:nth-child(odd) b{margin-right:.5em}#pc .hm_sk .hm_wo{font-size:clamp(15px,3.7cqh,19px)}#pc .hm_wo span{padding:0 .6em}}
 .hm_top{z-index:1}
 @media(min-width:1700px) and (min-height:940px) and (max-height:1059px){#pc .hm_km{margin-top:36px}#pc .hm_go{margin-top:28px}#pc[data-s=today][data-s]{--hm_h1:220px;--hm_n:124px;--hm_b:72px}}
+/* 옷 이름표 자리 */
+@container (max-width:640px){#pc .hm_sk .hm_wo{bottom:calc(var(--st) + clamp(12px,3.4cqh,24px) + 3.4*clamp(14.5px,min(3.7cqh,2.1cqw),23px))}}
+@container (max-width:360px){#pc .hm_sk .hm_wr{justify-content:flex-start}#pc .hm_sk .hm_wm{margin-top:auto}#pc .hm_sk .hm_wt_{display:flex;align-items:center;gap:12px;margin-top:8px}#pc .hm_wt_>.x_n{font-size:46px;margin:0;order:-1}#pc .hm_sk .hm_wo{grid-template-rows:repeat(3,1.9em);gap:5px;font-size:15px}}
