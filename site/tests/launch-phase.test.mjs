@@ -102,16 +102,16 @@ test("사이트맵 · 길 목록: 단계를 빌드와 같은 규칙으로 읽고
   assert.ok(!src("public/sitemap.xml").includes("https://robom.kr/refund/"), "public/sitemap.xml 에 /refund/ 없음");
 });
 
-test("고객센터: open 은 프리미엄·결제 · 환불 두 묶음과 프리미엄 숫자 답을 숨기고, paid 는 옛 목록 그대로", async () => {
-  assert.deepEqual(open.faqCats, ["계정·로그인", "기록·기기 연결", "훈련·플랜", "대회·장소", "모임·신고"]);
-  assert.deepEqual(paid.faqCats, ["계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소", "모임·신고"]);
+test("고객센터: open 은 프리미엄과 결제 · 환불 두 묶음과 프리미엄 숫자 답을 숨기고, paid 는 옛 목록 그대로", async () => {
+  assert.deepEqual(open.faqCats, ["계정과 로그인", "기록과 기기 연결", "훈련", "대회와 코스", "모임과 신고"]);
+  assert.deepEqual(paid.faqCats, ["계정과 로그인", "기록과 기기 연결", "훈련", "프리미엄과 결제", "환불", "대회와 코스", "모임과 신고"]);
   assert.deepEqual(findForbidden([{ where: "faq", text: open.faqText }]), [], "open: 질문 · 답 · 링크에 프리미엄 글 · 값 없음");
   assert.ok(!/\/premium\/|\/refund\/|결제|환불|할인/.test(open.faqText), "open: 결제 · 환불 · 할인 말 · 링크 없음");
   for (const id of ["p1", "p2", "p3", "p4", "p5", "r1", "r2", "r3", "m4"]) assert.ok(!open.faqIds.includes(id), `open: ${id} 숨김`);
-  assert.deepEqual(open.keywords, ["워치", "플랜", "톡방", "탈퇴"]);
+  assert.deepEqual(open.keywords, ["워치", "훈련", "톡방", "탈퇴"]);
   // paid = 예전 그대로(값 · 환불 · 숫자 답).
-  assert.deepEqual(paid.keywords, ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"]);
-  for (const text of ["월 11,900원", "연 59,900원", "평생 99,000원", "결제 후 7일 안 전액 환불", "프리미엄은 매주 내 기록에 맞춰 조정", "무료 3개 · 프리미엄 30개"]) assert.ok(paid.faqText.includes(text), `paid: ${text}`);
+  assert.deepEqual(paid.keywords, ["환불", "워치", "해지", "훈련", "톡방", "탈퇴"]);
+  for (const text of ["월 11,900원", "연 59,900원", "평생 99,000원", "결제 후 7일 안 전액 환불", "무료 3개, 프리미엄 30개"]) assert.ok(paid.faqText.includes(text), `paid: ${text}`);
   // 22-W1: open 맨 앞에 "로봄은 무료인가요?" · "이용 한도가 있나요?"(f1 · f2) — 숨긴 9개 대신 2개(tests/free-notice.test.mjs 가 글을 봄).
   assert.deepEqual(open.faqIds.slice(0, 2), ["f1", "f2"]);
   assert.equal(paid.faqIds.length, open.faqIds.length + 9 - 2);
@@ -204,17 +204,15 @@ test("notice: 프리미엄은 open 과 똑같이 가림 — 칩 · LockedValue �
 
 test("가릴 곳(§65-3 다 · 22-W0 표)은 모두 PREMIUM_VISIBLE 하나만 읽는다 · 아이콘 파일은 둔다", () => {
   const places = {
-    "components/shell/AppShell.tsx": [/\{PREMIUM_VISIBLE && <A className="sh-pm"/, /\{PREMIUM_VISIBLE && <A href="\/refund\/">/],
-    "components/shell/PublicLayout.tsx": [/PREMIUM_VISIBLE \|\| link\.key !== "premium"/, /\{PREMIUM_VISIBLE && <A href="\/refund\/">/],
     "components/shell/ShellOverlays.tsx": [/PREMIUM_VISIBLE \|\| entry\.key !== "premium"/],
     "components/shell/nav.tsx": [/NAV_EXTRA: readonly NavItem\[\] = PREMIUM_VISIBLE \? \[item\("premium", "프리미엄", "\/premium\/"\)\] : \[\]/],
     "components/ui/Chip.tsx": [/if \(!PREMIUM_VISIBLE\) return null;/, /if \(!PREMIUM_VISIBLE\) return <>\{children\}<\/>;/],
     "components/settings/SettingsScreen.tsx": [/section\.key === "premium" \? PREMIUM_VISIBLE :/, /\{PREMIUM_VISIBLE && <Panel k="premium"/, /\{PREMIUM_VISIBLE && <Row title="프리미엄 오픈 알림"/, /sub=\{PREMIUM_VISIBLE \? "선택 · 새 기능과 할인" : "선택"\}/, /\{PREMIUM_VISIBLE && <Row title="환불 안내와 요청"/],
     "app/account/delete/page.tsx": [/\{PREMIUM_VISIBLE && <li>프리미엄 정기 결제는/],
-    "components/auth/AccountActions.tsx": [/PREMIUM_VISIBLE \? "보통 15분 안 삭제 · 되살릴 수 없음 · 프리미엄은 Google Play에서 따로 해지"/],
+    "components/auth/AccountActions.tsx": [/PREMIUM_VISIBLE \? "보통 15분 안 삭제, 되살릴 수 없음, 프리미엄은 Google Play에서 따로 해지"/],
     "app/help/faq.ts": [/const NOW = faqFor\(PREMIUM_VISIBLE\);/],
     "app/help/HelpScreen.tsx": [/export const HELP_DESCRIPTION = PREMIUM_VISIBLE/, /\{PREMIUM_VISIBLE && <Card className="col-5 col-md-12 hp-refund"/],
-    "app/help/AskForm.tsx": [/PREMIUM_VISIBLE \|\| \(kind !== "프리미엄·결제" && kind !== "환불"\)/],
+    "app/help/AskForm.tsx": [/PREMIUM_VISIBLE \|\| \(kind !== "프리미엄과 결제" && kind !== "환불"\)/],
     "components/me/MeLive.tsx": [/\{PREMIUM_VISIBLE && <> <span className="ui-pchip">사전 체험<\/span><\/>\}/],
     "components/insights/ConnectList.tsx": [/actions = PREMIUM_VISIBLE \? <button[^\n]*\{PREMIUM_NOTIFY\}<\/button> : null;\n\s*if \(app\) actions = null;\n[^\n]*\n\s*if \(!PREMIUM_VISIBLE\) \{\n\s*actions = app \? null : <button[^\n]*>앱에서 연결하기<\/button>;/],
     "app/premium/page.tsx": [/!PREMIUM_VISIBLE \? launchRedirectMeta\("\/premium\/"\)/, /if \(!PREMIUM_VISIBLE\) return <LaunchRedirectScreen kind="premium" \/>;/],

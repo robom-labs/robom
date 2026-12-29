@@ -235,7 +235,7 @@ try {
       const want = expected(state, PREVIEW_ROOMS);
       assert.deepEqual([state.open, state.bars], [want.open, want.bars], `${width}: 펼친 창 · 접힌 띠`);
       assert.equal(state.more, want.overflow ? `＋${want.overflow}` : null, `${width}: ＋N 묶음`);
-      if (width === 1440) assert.deepEqual([state.open.length, state.bars.length, state.more], [3, 2, null], "1440: 펼친 3 + 접힌 2");
+      if (width === 1440) assert.deepEqual([state.open.length, state.bars.length, state.more], [4, 1, null], "1440: 펼친 4 + 접힌 1(옆 메뉴가 없어 한 칸 더)");
       if (width === 1680) assert.deepEqual([state.open.length, state.bars.length, state.more], [4, 1, null], "1680: 펼친 4");
       if (width === 1024) assert.equal(state.open.length, 3, "1024: 펼친 3");
       if (width === 820) assert.equal(state.open.length, 2, "820: 아래 반반 2개");

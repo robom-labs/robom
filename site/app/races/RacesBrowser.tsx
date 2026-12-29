@@ -90,7 +90,7 @@ function Tag({ race, group, today }: { race: Item; group: GroupKey; today: strin
     }
     case "open": return <span className="rc-tag num" data-k="open">D-{daysUntil(race.date!, today)}</span>;
     case "soon": return race.regOpen ? <span className="rc-tag" data-k="soon">{md(race.regOpen)} 시작</span> : <span className="rc-tag" data-k="soon">{race.badge.label}</span>;
-    case "check": return <A className="rc-tag rc-tag-link" data-k="check" href={race.officialUrl} aria-label={`${race.name} 접수 일정 · 공식 사이트`}>공식<IconExternal size={13} /></A>;
+    case "check": return <A className="rc-tag rc-tag-link" data-k="check" href={race.officialUrl} aria-label={`${race.name} 접수 일정, 공식 사이트`}>공식<IconExternal size={13} /></A>;
     case "closed": return <span className="rc-tag" data-k="closed">{race.regClose ? `${md(race.regClose)} 마감` : race.badge.label}</span>;
     case "tba": return race.prevDate ? <span className="rc-tag" data-k="tba">지난 대회 {formatDotDay(race.prevDate)}</span> : null;
     default: return <span className="rc-tag" data-k="ended">끝남</span>;
@@ -110,7 +110,7 @@ function Row({ race, group, today, kmText, onPick }: { race: Item; group: GroupK
         <span className="rc-row-sub">
           <Dists race={race} />
           {race.organizerCheck && <small className="rc-check">{ORGANIZER_CHECK_NOTE}</small>}
-          <span className="rc-row-place">{km && <><IconPin size={13} /><b className="num">{km}</b> · </>}{race.city ?? race.sido}</span>
+          <span className="rc-row-place">{km && <><IconPin size={13} /><b className="num">{km}</b>, </>}{race.city ?? race.sido}</span>
         </span>
       </span>
       <Tag race={race} group={group} today={today} />
@@ -220,15 +220,15 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
     // ㉒ open: 접수 알림은 한도를 보여 주지 않는다 · 숨은 천장(lib/race-alert-limit)에 닿았을 때만 한 줄.
     //    paid(PREMIUM_VISIBLE): 옛 화면 그대로 — 무료 3개까지 · n/3 · 프리미엄 안내(웹은 미리 보기: 이 브라우저에만 기억, 진짜 알림은 앱).
     const full = raceAlertFull(alerts.length);
-    if (full !== null) { toast(PREMIUM_VISIBLE ? `무료 알림 ${full}개까지 · ${premiumHas(PREMIUM_LIMITS.raceAlerts)}(곧 오픈)` : raceAlertLimitText(full)); return; }
+    if (full !== null) { toast(PREMIUM_VISIBLE ? `무료 알림 ${full}개까지, ${premiumHas(PREMIUM_LIMITS.raceAlerts)}(곧 오픈)` : raceAlertLimitText(full)); return; }
     setRaceAlerts([...alerts, race.id]);
-    if (PREMIUM_VISIBLE) toast(`접수 알림 ${alerts.length + 1}/${FREE_RACE_ALERTS} · 실제 알림은 앱에서`);
+    if (PREMIUM_VISIBLE) toast(`접수 알림 ${alerts.length + 1}/${FREE_RACE_ALERTS}, 실제 알림은 앱에서`);
     else setUndo({ text: "알림을 켰어요", back: () => setRaceAlerts(before) });
   };
   const toggleMine = (race: Item) => {
     if (myRace === race.id) { setMyRace(""); toast("내 대회 지움"); return; }
     setMyRace(race.id);
-    toast(`내 대회 · ${race.name}`);
+    toast(`내 대회, ${race.name}`);
   };
 
   // 달력 칸(일요일 시작). 접으면 고른 날(없으면 오늘, 그것도 아니면 첫 대회 날)이 있는 한 주만.
@@ -357,7 +357,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
                             {/* PC·태블릿: 칸 안에 대회 이름(누르면 그날 줄 + 그 대회). */}
                             <span className="rc-cal-names">
                               {here.slice(0, CELL_NAMES).map((race) => (
-                                <button key={race.id} type="button" className="rc-cal-name" data-k={race.badge.key} data-sel={sel === race.id && day === iso ? "" : undefined} title={race.name} aria-label={`${race.name} · ${race.badge.label}`} onClick={() => pickFromCal(race)}>{race.short}</button>
+                                <button key={race.id} type="button" className="rc-cal-name" data-k={race.badge.key} data-sel={sel === race.id && day === iso ? "" : undefined} title={race.name} aria-label={`${race.name}, ${race.badge.label}`} onClick={() => pickFromCal(race)}>{race.short}</button>
                               ))}
                               {here.length > CELL_NAMES && <span className="rc-cal-more">+{here.length - CELL_NAMES}개</span>}
                             </span>
@@ -368,7 +368,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
                   ))}
                 </div>
                 <div className="rc-cal-foot">
-                  <p className="rc-legend" aria-hidden="true"><span className="rc-lgd" data-k="open">접수 중</span><span className="rc-lgd" data-k="closing">마감 임박</span><span className="rc-lgd" data-k="soon">접수 전·확인 필요</span><span className="rc-lgd" data-k="ended">마감·끝</span></p>
+                  <p className="rc-legend" aria-hidden="true"><span className="rc-lgd" data-k="open">접수 중</span><span className="rc-lgd" data-k="closing">마감 임박</span><span className="rc-lgd" data-k="soon">접수 전, 확인 필요</span><span className="rc-lgd" data-k="ended">마감, 끝</span></p>
                   <button type="button" className="rc-fold" aria-expanded={!folded} onClick={() => setFolded(!folded)}>{folded ? "달 펼치기" : "주로 접기"}<IconChevronDown size={15} /></button>
                 </div>
               </Card>

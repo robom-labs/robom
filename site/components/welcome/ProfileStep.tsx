@@ -18,10 +18,10 @@ import { WEB_LOCATE_ENABLED } from "@/lib/site";
 import { RegionPicker, choiceName } from "@/components/region/RegionPicker";
 import { useWelcome } from "./context";
 
-const NICK_RULE = "2~10자 · 한글, 영문, 숫자";
+const NICK_RULE = "2~10자, 한글, 영문, 숫자";
 /** 출생연도 처음 값(§57 피리님: 1990, 고칠 수 있게). 14세 확인 규칙은 그대로 적용된다. */
 const DEFAULT_BIRTH_YEAR = 1990;
-const LOC_SAY = { denied: "브라우저에서 위치 허락이 꺼져 있어요 · 아래에서 골라 주세요", far: "위치는 국내에서만 찾을 수 있어요 · 아래에서 골라 주세요", error: "위치를 못 찾았어요 · 아래에서 골라 주세요", unsupported: "이 브라우저는 위치를 못 써요 · 아래에서 골라 주세요", off: "아래에서 골라 주세요" } as const;
+const LOC_SAY = { denied: "브라우저에서 위치 허락이 꺼져 있어요, 아래에서 골라 주세요", far: "위치는 국내에서만 찾을 수 있어요, 아래에서 골라 주세요", error: "위치를 못 찾았어요, 아래에서 골라 주세요", unsupported: "이 브라우저는 위치를 못 써요, 아래에서 골라 주세요", off: "아래에서 골라 주세요" } as const;
 
 function suggestions(seed: string, city: string) {
   const base = city.replace(/(특별자치)?[시군구]$|읍$/, "") || "동네";
@@ -108,7 +108,7 @@ export function ProfileStep() {
     return (
       <section className="wc-step" aria-labelledby="wc-h">
         <h1 id="wc-h">만 14세부터 가입</h1>
-        <p className="wc-why">가입 없이도 대회 · 러닝 코스는 볼 수 있어요 · 받은 로그인 정보는 지워요</p>
+        <p className="wc-why">가입 없이도 대회, 러닝 코스는 볼 수 있어요, 받은 로그인 정보는 지워요</p>
         <div className="wc-actions">
           <Button variant="primary" size="lg" className="wc-next" busy={status === "leaving"} onClick={() => void leave()}>{status === "leaving" ? "나가는 중" : "나가기"}</Button>
           <button type="button" className="wc-link" onClick={() => { setBirthYear(""); setBirthdayPassed(null); }}>출생연도 다시 선택</button>
@@ -120,7 +120,7 @@ export function ProfileStep() {
   return (
     <section className="wc-step" aria-labelledby="wc-h">
       <h1 id="wc-h">프로필 만들기</h1>
-      <p className="wc-why">닉네임은 모임·톡방에, 동네는 날씨·가까운 대회에 써요</p>
+      <p className="wc-why">닉네임은 모임, 톡방에, 동네는 날씨, 가까운 대회에 써요</p>
 
       <div className="wc-field">
         <div className="wc-field-head"><label htmlFor="wc-nick">닉네임</label><small>{NICK_RULE}</small></div>
@@ -138,7 +138,7 @@ export function ProfileStep() {
               {locating === "asking" ? "위치 찾는 중" : "내 위치 확인하기"}
             </Button>
             <p className="wc-loc-say" role="status">
-              {locating === "found" ? <>지금 위치 · <b>{region.label}</b></> : locating !== "idle" && locating !== "asking" ? LOC_SAY[locating] : <>위치는 이 버튼을 누를 때만 써요 · 좌표는 이 기기에서만 쓰고, 서버엔 시·군·구만 가요 · <a href="/terms/location/">위치 약관</a></>}
+              {locating === "found" ? <>지금 위치, <b>{region.label}</b></> : locating !== "idle" && locating !== "asking" ? LOC_SAY[locating] : <>위치는 이 버튼을 누를 때만 써요, 좌표는 이 기기에서만 쓰고, 서버엔 시, 군, 구만 가요, <a href="/terms/location/">위치 약관</a></>}
             </p>
           </div>
         )}
@@ -154,7 +154,7 @@ export function ProfileStep() {
           </select>
           <IconChevronDown size={18} />
         </span>
-        {status === "birth-locked" && <p className="wc-err" role="alert">출생연도는 바꿀 수 없어요 · 고객센터에 물어봐 주세요</p>}
+        {status === "birth-locked" && <p className="wc-err" role="alert">출생연도는 바꿀 수 없어요, 고객센터에 물어봐 주세요</p>}
         {age === "ask-birthday" && (
           <div className="wc-bday" role="group" aria-labelledby="wc-bday-q">
             <p id="wc-bday-q">올해 생일 지났나요?</p>
@@ -166,7 +166,7 @@ export function ProfileStep() {
         )}
       </div>
 
-      {status === "error" && <p className="wc-err" role="alert">저장하지 못했어요 · 다시 눌러 주세요</p>}
+      {status === "error" && <p className="wc-err" role="alert">저장하지 못했어요, 다시 눌러 주세요</p>}
       <div className="wc-actions">
         <Button variant="primary" size="lg" className="wc-next" disabled={!ready} busy={status === "saving"} aria-describedby={need ? "wc-need" : undefined} onClick={() => void submit()} iconEnd={status === "saving" ? undefined : <IconArrowRight size={18} />}>
           {status === "saving" ? "저장 중" : "다음"}

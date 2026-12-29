@@ -30,7 +30,7 @@
 
 /* 손가락 · 마우스를 따라오는 떠 있는 줄. */
 .drag-ghost { position: fixed; z-index: calc(var(--z-toast) + 5); margin: 0; list-style: none; pointer-events: none; border-radius: var(--rad-md); box-shadow: var(--elev-2); transform-origin: 50% 50%; scale: 1.02; cursor: grabbing; will-change: transform; transition: none !important; }
-.drag-ghost[data-copy]::after { content: "+"; position: absolute; top: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--rad-pill); background: var(--c-ok); color: var(--c-on-accent); font: var(--fw-heavy) var(--fs-body)/1 var(--ff-text); box-shadow: var(--elev-1); }
+.drag-ghost[data-copy]::after { content: "+"; position: absolute; top: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--rad-pill); background: var(--c-ok); color: var(--c-on-inverse); font: var(--fw-heavy) var(--fs-body)/1 var(--ff-text); box-shadow: var(--elev-1); }
 .drag-ghost[data-refused] { opacity: .7; }
 
 /* 손잡이 · ⋯ · × — 누르는 곳 44px. */

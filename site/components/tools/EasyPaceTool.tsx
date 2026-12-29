@@ -20,10 +20,10 @@ export function EasyPaceTool() {
       share={shareUrl}
       inputs={<>
         <Choice label="3분 뛰어 본 숨" options={(Object.keys(BREATH_NAME) as Breath[]).map((key) => ({ value: key, label: BREATH_NAME[key] }))} value={breath} onChange={(b) => set({ b })} />
-        <NumberField label="그때 속도" hint="선택 · 러닝머신" unit="km/h" decimal value={values.v} onChange={(v) => set({ v })} error={made.ok ? undefined : made.error} />
+        <NumberField label="그때 속도" hint="선택, 러닝머신" unit="km/h" decimal value={values.v} onChange={(v) => set({ v })} error={made.ok ? undefined : made.error} />
       </>}
       result={made.ok
-        ? <Big label={BREATH_NAME[breath]} value={VERDICT[made.verdict]} sub={made.easyKmh ? <span className="tl-num">편한 속도 {made.easyKmh}km/h · 1km {dur(made.pace!)}</span> : undefined} />
+        ? <Big label={BREATH_NAME[breath]} value={VERDICT[made.verdict]} sub={made.easyKmh ? <span className="tl-num">편한 속도 {made.easyKmh}km/h, 1km {dur(made.pace!)}</span> : undefined} />
         : <ErrorLine>{made.error}</ErrorLine>}
     />
   );

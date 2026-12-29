@@ -54,10 +54,10 @@ test("계획에 추가: 시각이 붙은 보통 러닝으로 들어가고, 다�
   assert.equal(planName({ t: "07:00", n: "가".repeat(60) }).length, 40);
 });
 
-test("이전 화면의 톡방 주소는 새 화면으로 넘어가지 않는다", () => {
-  const u = new URL(oldRoom("a b&c"), "https://robom.kr");
-  assert.equal(u.searchParams.get("room"), "a b&c");
-  assert.equal(newUiTarget(u, "Mozilla/5.0"), null);
+test("이전 화면의 톡방 주소는 새 화면의 같은 방으로 넘어간다", () => {
+  const u = new URL(oldRoom("a-b_c"), "https://robom.kr");
+  assert.equal(u.searchParams.get("room"), "a-b_c");
+  assert.equal(newUiTarget(u, "Mozilla/5.0"), "/m/#room=a-b_c");
 });
 
 test("만들기, 새 톡방, 톡방 찾기 단추는 어디서나 숨긴다", () => {

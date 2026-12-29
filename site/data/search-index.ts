@@ -13,12 +13,12 @@ const slugOf = new Map(SIDO.map((sido) => [sido.name as string, sido.slug]));
 const norm = (value: string) => value.toLowerCase().replace(/\s+/g, "");
 
 const races: SearchItem[] = (racesRaw as [string, string, string, string | null, string | null][]).map(([id, name, sido, city, date]) => ({
-  kind: "race", title: name, sub: `${sido}${city ? ` ${city}` : ""} · ${date ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일` : "날짜 미정"}`,
+  kind: "race", title: name, sub: `${sido}${city ? ` ${city}` : ""}, ${date ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일` : "날짜 미정"}`,
   href: `/races/${id}/`, text: norm(`${name}${sido}${city ?? ""}`),
 }));
 
 const places: SearchItem[] = (placesRaw as { places: { id: string; name: string; kind: string; sido: string; city: string }[] }).places.map((place) => ({
-  kind: "place", title: place.name, sub: `${place.sido} ${place.city} · ${place.kind}`,
+  kind: "place", title: place.name, sub: `${place.sido} ${place.city}, ${place.kind}`,
   href: `/places/${slugOf.get(place.sido)}/#${place.id}`, text: norm(`${place.name}${place.sido}${place.city}${place.kind}`),
 }));
 
@@ -29,7 +29,7 @@ const ALSO: Record<TagKey, string> = {
 };
 const hasStride = (workout: (typeof LIBRARY)[number]) => workout.steps.some((step) => step.kind === "stride");
 const workouts: SearchItem[] = LIBRARY.map((workout) => ({
-  kind: "workout", title: workout.name, sub: `${TAGS[workout.tag].name} · ${workout.min}분`, href: `/train/#${workout.id}`,
+  kind: "workout", title: workout.name, sub: `${TAGS[workout.tag].name}, ${workout.min}분`, href: `/train/#${workout.id}`,
   text: norm([workout.name, TAGS[workout.tag].name, ALSO[workout.tag], ...(hasStride(workout) ? ["스트라이드"] : [])].join("")),
 }));
 const BASIC = ["novice-easy-30", "novice-recovery-25", "novice-lsd-60"];

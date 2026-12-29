@@ -32,7 +32,7 @@ export function AppStep() {
       <h1 id="wc-h">휴대폰 앱도 같은 계정</h1>
       <div className="wc-me">
         <span className="wc-ava">{nickname.slice(0, 1)}</span>
-        <span><b>{nickname}</b><small>{provider ? `${provider.name} 계정 · ` : ""}{region.label}</small></span>
+        <span><b>{nickname}</b><small>{provider ? `${provider.name} 계정, ` : ""}{region.label}</small></span>
         <Chip tone="ok" icon={<IconCheck size={12} strokeWidth={3} />}>가입 완료</Chip>
       </div>
 
@@ -44,14 +44,14 @@ export function AppStep() {
         </div>
         <div className="wc-phone-copy">
           <b>Google Play</b>
-          <p>앱에서도 이 계정으로 바로 로그인<br />달릴 때는 앱 · 기록은 웹과 앱 어디서나</p>
+          <p>앱에서도 이 계정으로 바로 로그인<br />달릴 때는 앱, 기록은 웹과 앱 어디서나</p>
           <ul>
             <li><IconCheck size={14} strokeWidth={2.6} />타이머로 달리기</li>
             <li><IconCheck size={14} strokeWidth={2.6} />목소리 코치</li>
-            <li><IconCheck size={14} strokeWidth={2.6} />갤럭시 워치 · 삼성 헬스 · 가민</li>
+            <li><IconCheck size={14} strokeWidth={2.6} />갤럭시 워치, 삼성 헬스, 가민</li>
           </ul>
           <Button variant="secondary" size="md" className="wc-play" href={PLAY_URL} icon={<IconPlay size={15} fill="currentColor" stroke="none" />}>Google Play에서 받기</Button>
-          <p className="wc-fine">아이폰 앱은 없어요 · 아이폰은 웹으로 써요</p>
+          <p className="wc-fine">아이폰 앱은 없어요, 아이폰은 웹으로 써요</p>
         </div>
       </div>
 
@@ -59,7 +59,7 @@ export function AppStep() {
         <div className="wc-dict">
           <div>
             <b>처음이면 이 낱말부터</b>
-            <p>{BEGINNER_WORDS.join(" · ")} · 러닝 사전 초보 묶음</p>
+            <p>{BEGINNER_WORDS.join(", ")}, 러닝 사전 초보 묶음</p>
           </div>
           <Button variant="secondary" size="md" href={BEGINNER_DICT_HREF}>용어 보기</Button>
         </div>

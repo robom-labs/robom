@@ -28,8 +28,6 @@ export const newUiOn = envNewUi === "on" || (envNewUi !== "off" && /const NEW_UI
 export const newUiPcOn = /const NEW_UI_PC_ON: boolean = true;/.test(siteSource);
 const newUiSource = await readFile(new URL("lib/new-ui.ts", siteRoot), "utf8");
 export const newUiRoutes = [...(newUiSource.match(/NEW_UI_ROUTES[^{]*\{([^}]*)\}/)?.[1] ?? "").matchAll(/"(\/[a-z/]*)":/g)].map((match) => match[1]);
-/** PC 와 태블릿을 열었을 때만 더 넘기는 옛 주소(lib/new-ui NEW_UI_PC_TALK). 스크립트가 넓은 화면인지 보고 넘긴다. */
-export const newUiPcRoutes = newUiPcOn ? [newUiSource.match(/NEW_UI_PC_TALK = "([^"]+)"/)?.[1]].filter(Boolean) : [];
 /** open 단계에 noindex + 곧바로 넘기는 쪽(프리미엄 · 환불). 파일은 그대로 굽는다. */
 export const premiumRoutes = ["/premium/", "/refund/"];
 /** 사이트맵은 저장소에 든 파일(public/sitemap.xml)이라 기본 단계를 따른다 — 시험용 paid 빌드도 같은 파일로 빌드 앞 확인을 지난다. */

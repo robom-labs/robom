@@ -32,17 +32,17 @@ export function MemberTemp() {
   if (!db || data === "teen") return null;
   return (
     <Card as="section" className="mb-goals mb-temp" aria-labelledby="mb-temp-h">
-      <h2 className="ui-card-title" id="mb-temp-h">모임에서 보이는 나 <small className="ui-meta">정모 · 톡방 · 러너 프로필에서</small></h2>
-      {data === null ? <p className="mb-detail" role="status">불러오는 중</p> : data === "error" ? <p className="mb-detail" role="alert">연결 끊김 · 새로 고침</p> : (
+      <h2 className="ui-card-title" id="mb-temp-h">모임에서 보이는 나 <small className="ui-meta">정모, 톡방, 러너 프로필에서</small></h2>
+      {data === null ? <p className="mb-detail" role="status">불러오는 중</p> : data === "error" ? <p className="mb-detail" role="alert">연결 끊김, 새로 고침</p> : (
         <>
           <p className="mb-temp-now"><TempPill value={data.temp} big label /></p>
-          <button type="button" className="mb-why" aria-expanded={open} aria-controls="mb-why-list" onClick={() => setOpen((value) => !value)}>왜 바뀌었나 {data.lines.length ? `· ${data.lines.length}줄` : ""}</button>
+          <button type="button" className="mb-why" aria-expanded={open} aria-controls="mb-why-list" onClick={() => setOpen((value) => !value)}>왜 바뀌었나 {data.lines.length ? `, ${data.lines.length}줄` : ""}</button>
           {open && (
-            data.lines.length === 0 ? <p className="mb-detail" id="mb-why-list">변화 없음 · 처음 36.5°</p> : (
+            data.lines.length === 0 ? <p className="mb-detail" id="mb-why-list">변화 없음, 처음 36.5°</p> : (
               <ul className="mb-whyl" id="mb-why-list" aria-label="러닝 온도 바뀐 기록">
                 {data.lines.map((line) => (
                   <li key={line.id}>
-                    <span>{Number(line.dayKey.slice(5, 7))}월 {Number(line.dayKey.slice(8, 10))}일 · {line.label}{line.note ? ` · ${line.note}` : ""}</span>
+                    <span>{Number(line.dayKey.slice(5, 7))}월 {Number(line.dayKey.slice(8, 10))}일, {line.label}{line.note ? `, ${line.note}` : ""}</span>
                     {line.appealable && <button type="button" className="mb-why-ap" onClick={() => setAppeal(line)}>이의 신청</button>}
                     <b className="num" data-dir={line.delta > 0 ? "up" : "down"}>{line.delta > 0 ? "+" : "−"}{Math.abs(line.delta).toFixed(1)}°</b>
                   </li>
@@ -50,7 +50,7 @@ export function MemberTemp() {
               </ul>
             )
           )}
-          <p className="mb-detail">하루 최대 +0.6° · 이의 신청 1번</p>
+          <p className="mb-detail">하루 최대 +0.6°, 이의 신청 1번</p>
         </>
       )}
       <TempAppeal db={db} line={appeal ? { ledgerId: appeal.id, label: appeal.label, date: appeal.dayKey, applied: appeal.delta } : null} onClose={() => setAppeal(null)} onDone={reload} />

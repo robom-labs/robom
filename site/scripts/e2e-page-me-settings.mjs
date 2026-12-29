@@ -215,7 +215,7 @@ try {
 
   // ── 대개편 9: 회원(가짜 로그인) — 예시 러너 값 0 · 마일 · 확인 중 뼈대 · 오류 ──
   // 예시 러너(피리)의 글·숫자. 회원 화면 HTML(숨은 칸 포함)에 하나라도 있으면 실패.
-  const EXAMPLE = /피리|Lv\.\s?23|2,416|352번|352개|119개|1곳 연결됨|1994년|162cm|52kg|38\.2°|안중근|화목토일|기록 · 대회|갤럭시 S24|망원한강공원|밤 10시 ~ 아침 7시|데일리 쿠션화|카카오 계정 메일/;
+  const EXAMPLE = /피리|Lv\.\s?23|2,416|352번|352개|119개|1곳 연결됨|1994년|162cm|52kg|38\.2°|안중근|화목토일|기록, 대회|갤럭시 S24|망원한강공원|밤 10시 ~ 아침 7시|데일리 쿠션화|카카오 계정 메일/;
   const NEW_MEMBER = { signedIn: true, provider: "google", nickname: "새벽러너", regionLabel: "서울 마포구", state: { termsOk: true, profileOk: true, quizOk: true, planOk: true, appSeen: true } };
   const today = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
   const plus = (n) => new Date(Date.parse(today) + n * 86_400_000).toISOString().slice(0, 10);

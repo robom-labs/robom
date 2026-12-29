@@ -25,14 +25,14 @@ export default function DictPage() {
     <AppShell active="dict">
       <PageHeader title="러닝 사전" />
       <DictKinds>
-        <p className="dict-lead">러닝 용어 {TERMS.length}개를 쉬운 말로 풀었어요. 초보 먼저 {BEGINNER_TERMS.length}개 · 가입 없이 무료</p>
+        <p className="dict-lead">러닝 용어 {TERMS.length}개를 쉬운 말로 풀었어요. 초보 먼저 {BEGINNER_TERMS.length}개, 가입 없이 무료</p>
         <DictBrowser items={items} todayId={todayId} />
       </DictKinds>
       <p className="dict-foot">뜻풀이는 로봄이 쉬운 말로 새로 썼어요. 몸이 아프면 쉬고 병원에 가고, 쓰러지거나 숨쉬기 힘들면 바로 119에 전화해요.</p>
       <JsonLd graph={[
         {
           "@type": "DefinedTermSet", "@id": DICT_SET_ID, name: "로봄 러닝 사전", inLanguage: "ko-KR", url: `${SITE_ORIGIN}${DICT_PATH}`,
-          description: `러닝 용어 ${TERMS.length}개(훈련·기록·장비·대회·몸)를 쉬운 한국어로 풀이한 사전`,
+          description: `러닝 용어 ${TERMS.length}개(훈련, 기록, 장비, 대회, 몸)를 쉬운 한국어로 풀이한 사전`,
           hasDefinedTerm: TERMS.map((term) => ({ "@type": "DefinedTerm", name: term.word, url: `${SITE_ORIGIN}${DICT_PATH}${term.id}/` })),
         },
         breadcrumbList([{ name: "러닝 사전", path: DICT_PATH }]),

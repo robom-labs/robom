@@ -75,7 +75,7 @@ export function PlaceDetail({ place, line, indoor, panel, meta, others = [], km,
         {(place.course || place.indoorSeason || place.sharedRoad) && (
           <dl className="pl-facts">
             {place.course && <div><dt>코스</dt><dd>{place.course}</dd></div>}
-            {place.indoorSeason && <div><dt>종류</dt><dd>{place.kind} · 실내 {formatFullDay(place.indoorSeason.from)}~{formatFullDay(place.indoorSeason.to)}</dd></div>}
+            {place.indoorSeason && <div><dt>종류</dt><dd>{place.kind}, 실내 {formatFullDay(place.indoorSeason.from)}~{formatFullDay(place.indoorSeason.to)}</dd></div>}
             {place.sharedRoad && <div><dt>조심</dt><dd className="pl-warn">차와 같이 쓰는 길</dd></div>}
           </dl>
         )}

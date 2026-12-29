@@ -46,31 +46,32 @@ test("레벨 한 곳: 머리줄 딱지 = 숫자만, 큰 자리 = Lv12 · 회원 
   assert.equal(levelTabText(12, false), "Lv12");
   const { level } = memberLevel();
   assert.match(read("components/me/MeMember.tsx"), /memberLevel\(\)/, "내 정보도 같은 셈");
-  assert.match(read("components/shell/ProfileButton.tsx"), /memberLevel\(\)/, "머리줄도 같은 셈");
   assert.equal(level, 1, "웹엔 기록이 아직 없어 Lv1");
 });
 
-test("폰 머리줄: 로고 · 동네 칩 · 프로필 3덩어리, 찾기 버튼 · 종 · ▦ · 전체 없음", () => {
-  const shell = read("components/shell/AppShell.tsx");
+test("위 메뉴: 로고 · 여섯 칸 · 찾기 · 로그인, 휴대폰은 로고와 찾기와 로그인만(새 화면과 같음)", () => {
+  const bars = read("components/shell/SiteBars.tsx");
   const css = read("styles/shell.css");
-  assert.match(shell, /<ProfileButton /, "프로필 동그라미");
-  assert.match(shell, /<RegionPill \/>/, "동네 칩 = 지금 RegionPill 그대로");
-  assert.doesNotMatch(shell, /sh-tab-more|overlay="more"/, '아래 "전체" 칸 없음');
-  const phone = css.slice(css.indexOf("/* ── <768:"));
-  for (const hidden of [".sh-find", ".sh-top .nb", ".sh-pm"]) assert.match(phone, new RegExp(`${hidden.replace(/\./g, "\\.")}[^{]*\\{[^}]*display: none`), `폰에서 ${hidden} 숨김`);
-  assert.match(css, /@media \(min-width: 768px\) \{[^}]*\.sh-me \{ display: none; \}/, "태블릿·PC는 프로필 동그라미 없이 지금 그대로");
-  // 누르는 칸 48: 동네 칩 · 프로필 모두 48 높이(보이는 알약 · 동그라미는 40)
-  assert.match(phone, /\.sh-me \{[^}]*width: var\(--btn-md\); height: var\(--btn-md\)/);
-  assert.match(phone, /\.sh-wx \{[^}]*height: var\(--btn-md\)/);
-  // 앱 안 숨김 규칙(#225) 그대로
+  const frame = read("ui-pc/js/pc257_frame.js");
+  const menu = [...bars.slice(0, bars.indexOf("const PHONE_MENU")).matchAll(/label: "([^"]+)", href/g)].map((match) => match[1]);
+  assert.deepEqual(menu, ["오늘", "훈련", "헬스", "대회 코스", "모임", "기록"]);
+  let at = -1;
+  for (const name of menu) { const next = frame.indexOf(`'${name}'`, at + 1); assert.ok(next > at, `새 화면 위 메뉴와 같은 차례: ${name}`); at = next; }
+  assert.match(bars, /<ProfileButton /, "로그인 · 내 사진");
+  assert.match(bars, /\{tools && <RegionPill \/>\}[\s\S]*\{tools && <NotifyBell \/>\}/, "동네 · 알림은 옛 기능 화면(비상용)에만");
+  assert.doesNotMatch(bars, /앱 받기|sh-tab-more|overlay="more"/, "옛 머리줄 칸 없음");
+  const phone = css.slice(css.indexOf("@media (max-width: 767px) {\n  .sh {"));
+  assert.match(phone, /\.sh-nav, \.sh-top \.sh-wx \{ display: none; \}/);
+  // 누르는 칸은 44 이상
+  assert.match(css, /\.sh-ib \{[^}]*width: var\(--tap\); height: var\(--tap\)/);
+  assert.match(css, /\.sh-me \{[^}]*width: var\(--btn-md\); height: var\(--btn-md\)/);
   assert.match(css, /^html\[data-robom-app\] \.sh-tabs \{ display: none; \}$/m);
-  assert.match(css, /^html\[data-robom-app\] \.sh-side \{ display: none; \}$/m);
 });
 
-test("손님 프로필 = 사람 그림 + 로그인, 남의 레벨 · 닉네임 0", () => {
+test("손님 = 로그인 단추, 남의 레벨 · 닉네임 0", () => {
   const src = read("components/shell/ProfileButton.tsx");
   const guest = src.slice(src.indexOf('if (view.status !== "member")'), src.indexOf("const name"));
-  assert.match(guest, /href="\/login\/" aria-label="로그인"/);
+  assert.match(guest, /<A className="sh-login" href="\/login\/">로그인<\/A>/);
   assert.doesNotMatch(guest, /LevelFrame|nickname|Lv/);
 });
 
@@ -86,10 +87,4 @@ test('"나" 화면(폰) 순서 5묶음: 사진 → 이번 달 → 내 것 → �
   assert.match(hub, /href=\{raceHref\}/, "내 대회 링크");
   assert.match(hub, /"\/races\/\?mine=1"/, "내 대회 = ☆내 대회 거르기 켠 대회 화면(19-R1)");
   assert.match(read("components/me/MeScreen.tsx"), /<MeHub \/>/);
-});
-
-test("PcSide: 1280×800 · 1440×760 에서 계정 줄이 메뉴를 가리지 않게 촘촘 문턱 · 계정 한 줄", () => {
-  const css = read("styles/shell.css");
-  assert.match(css, /@media \(min-width: 1280px\) \{[^}]*\.sh-sfoot \{ display: flex;/, "앱 받기 · 계정을 한 줄로");
-  assert.match(css, /@media \(min-width: 1280px\) and \(max-height: 820px\) \{[\s\S]*?\.sh-cap \{[^}]*display: none/, "낮은 화면은 묶음 제목 대신 줄");
 });

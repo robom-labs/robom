@@ -2,7 +2,7 @@
 // 1) 손님 · 폰과 PC: 날짜 · 동네 알약 · 큰 기온 · 하늘 · 체감 · 값 셋 · 옷걸이 줄 · 시간 칸, 시간 칸 누르면 그 시각, 옷차림 판, 동네 판.
 // 2) 밤 10시 반(가짜 시계): 달리기 좋은 때는 내일 낮, 누르면 내일 날짜.
 // 3) 미세먼지: 자료가 없으면 칸 없음(비로), 있으면 「먼지」(가짜 값 없음).
-// 4) 덜컥 밀림: 날씨가 늦게 와도 폰 CLS 0.1 이하. 5) 로봄 앱 웹 화면: 왼쪽 메뉴 · 아래 탭 없이. 6) 폰 길이 2,400px 이하.
+// 4) 덜컥 밀림: 날씨가 늦게 와도 폰 CLS 0.1 이하. 5) 로봄 앱 웹 화면: 위 메뉴 · 아래 탭 없이. 6) 폰 길이 2,400px 이하.
 // 모든 단계에서 위치 요청 0번 · 회원에게 예시 러너 값 0. BROWSER=webkit 로 웹킷. E2E_TODAY_PORT 로 포트(기본 5000).
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
@@ -205,7 +205,7 @@ if (browserType === chromium) {
     await page.waitForTimeout(1500);
     const { all, shell, log } = await page.evaluate(() => ({ all: window.__cls, shell: window.__clsShell, log: window.__clsLog }));
     const mine = all - shell;
-    console.log(`  ${label} 폰 CLS ${all.toFixed(3)} (오늘 화면 ${mine.toFixed(3)} · 공용 틀 ${shell.toFixed(3)})`);
+    console.log(`  ${label} 폰 CLS ${all.toFixed(3)} (오늘 화면 ${mine.toFixed(3)}, 공용 틀 ${shell.toFixed(3)})`);
     // 밀림 하나하나(0.001 이상): 시각 · 값 · 틀 몫인지 · 움직인 요소(위치 y · 높이 h 전→후)
     const shifts = log.filter((entry) => entry.value >= 0.001).map((entry) => `    ${entry.at}ms ${entry.value.toFixed(3)}${entry.shell ? " [틀]" : ""} ${entry.sources.join(" | ")}`);
     if (shifts.length) console.log(shifts.join("\n"));
@@ -217,7 +217,7 @@ if (browserType === chromium) {
   }
 }
 
-// 8) 로봄 앱 웹 화면: 태블릿 폭에서도 왼쪽 메뉴 줄·보내기 버튼 없음(앱이 자기 아래 탭을 가짐). 같은 폭 보통 브라우저는 그대로.
+// 8) 로봄 앱 웹 화면: 태블릿 폭에서도 위 메뉴·보내기 버튼 없음(앱이 자기 아래 탭을 가짐). 같은 폭 보통 브라우저는 그대로.
 {
   const TABLET_UA = "Mozilla/5.0 (Linux; Android 14; SM-X710N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
   for (const app of [true, false]) {
@@ -226,9 +226,9 @@ if (browserType === chromium) {
     await scoreShown(page);
     const label = app ? "앱 800" : "브라우저 800";
     assert.equal(await page.evaluate(() => document.documentElement.dataset.robomApp ?? null), app ? "1" : null, `${label}: html data-robom-app`);
-    assert.equal(await page.locator(".sh-side").isVisible(), !app, `${label}: 왼쪽 메뉴 줄`);
+    assert.equal(await page.locator(".sh-nav").isVisible(), !app, `${label}: 위 메뉴`);
     const left = await page.locator(".sh-main").evaluate((node) => Math.round(node.getBoundingClientRect().left));
-    if (app) assert.equal(left, 0, `${label}: 본문이 왼쪽 끝까지`); else assert.ok(left > 0, `${label}: 레일 옆 본문`);
+    assert.equal(left, 0, `${label}: 본문이 왼쪽 끝부터(옆 메뉴 없음)`);
     if (app) {
       assert.equal(await page.getByText("휴대폰으로 보내기").filter({ visible: true }).count(), 0, `${label}: 휴대폰으로 보내기 없음`);
       assert.equal(await page.locator('[data-overlay="phone"]').filter({ visible: true }).count(), 0, `${label}: QR·앱 받기 버튼 없음`);

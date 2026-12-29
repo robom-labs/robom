@@ -1,9 +1,6 @@
 "use client";
-// 폰 머리줄 오른쪽 끝 프로필 동그라미(⑲ 62-2 · 62-14 ③). 회원 = 내 정보의 LevelFrame 작은 꼴(40px · 누르는 칸 48px)
-// + 오른쪽 아래 레벨 숫자 딱지("12") + 안 읽은 알림이 있으면 코랄 점 → "나"(/me/). 손님 = 사람 동그라미 → 로그인.
-// 태블릿·PC(768 이상)에서는 숨긴다(왼쪽 아래 계정 줄 · 윗줄 종 그대로).
+// 위 메뉴 오른쪽 끝(378, 새 화면과 같음): 손님 = 「로그인」 알약, 회원 = 내 사진 → 내 정보와 설정. 안 읽은 알림이 있으면 점.
 import { useMemberView } from "@/components/auth/member";
-import { memberLevel } from "@/components/me/level";
 import { MyPhoto } from "./MyPhoto";
 import { A } from "@/components/ui/A";
 import { useNotifyDb, useUnreadCount } from "./NotifyBell";
@@ -13,18 +10,12 @@ export function ProfileButton({ current }: { current?: boolean }) {
   const db = useNotifyDb();
   const [unread] = useUnreadCount(db);
   if (view.status !== "member") {
-    // 손님(확인 중 포함): 남의 레벨·닉네임 예시 0. 글자 없는 사람 그림 + 접근성 이름 "로그인".
-    return (
-      <A className="sh-me" href="/login/" aria-label="로그인" data-guest>
-        <span className="sh-me-ava"><MyPhoto guest size={40} /></span>
-      </A>
-    );
+    return <A className="sh-login" href="/login/">로그인</A>; // 확인 중에도 이 모양(남의 이름이나 사진 예시 0)
   }
   const name = view.data.nickname?.trim() || "러너";
-  const { level } = memberLevel();
-  const label = `나 · ${name} · Lv${level}${unread > 0 ? ` · 새 알림 ${unread}개` : ""}`;
+  const label = `${name}, 내 정보와 설정${unread > 0 ? `, 새 알림 ${unread}개` : ""}`;
   return (
-    <A className="sh-me" href="/me/" aria-label={label} aria-current={current ? "page" : undefined} data-member>
+    <A className="sh-me" href="/settings/" aria-label={label} aria-current={current ? "page" : undefined} data-member>
       <span className="sh-me-ava">
         <MyPhoto size={40} />
         {unread > 0 && <i className="sh-me-dot" aria-hidden="true" />}

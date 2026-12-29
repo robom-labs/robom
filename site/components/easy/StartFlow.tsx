@@ -198,7 +198,7 @@ function Today({ state, onStart, onRepick }: { state: EasyState; onStart: () => 
           ))}
         </ul>
       </div>
-      {progress.finished && <p className="ez-fin"><IconCheck size={18} />{program.name} 끝 · 다시 고르기</p>}
+      {progress.finished && <p className="ez-fin"><IconCheck size={18} />{program.name} 끝, 다시 고르기</p>}
       <div className="ez-today-btns">
         {!rest && <Button variant="secondary" size="md" onClick={() => update({ log: [...state.log, { day: today, kind: "rest" }] })}>오늘은 쉬기</Button>}
         {!rest && <Button variant="secondary" size="md" onClick={() => update({ later: today })}>다른 날로</Button>}
@@ -277,7 +277,7 @@ export function StartFlow() {
     <div className="ez-grid">
       <Today state={state} onStart={() => setView({ at: "run" })} onRepick={() => setView({ at: "pick" })} />
       <RunningPassport days={daysOf(state.log)} />
-      <p className="ez-more"><A href="/plan/">내 플랜</A><A href="/tools/">러닝 도구</A></p>
+      <p className="ez-more"><A href="/train/">훈련</A><A href="/tools/">러닝 도구</A></p>
     </div>
   );
 }

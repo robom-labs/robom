@@ -12,8 +12,8 @@ import "./help.css";
 
 /** ㉒ §65-3: open 단계 검색 설명에는 프리미엄 · 결제 · 환불 말이 없다. */
 export const HELP_DESCRIPTION = PREMIUM_VISIBLE
-  ? "로봄 고객센터 · 계정 · 홈 화면에 두기 · 워치 연결 · 플랜 · 프리미엄 결제·환불 · 대회·장소 · 모임 안전 자주 묻는 질문 · 메일 문의 평일 2일 안 답변."
-  : "로봄 고객센터 · 계정 · 홈 화면에 두기 · 워치 연결 · 플랜 · 대회·장소 · 모임 안전 자주 묻는 질문 · 메일 문의 평일 2일 안 답변.";
+  ? "로봄 고객센터, 계정, 홈 화면에 두기, 워치 연결, 플랜, 프리미엄 결제, 환불, 대회와 코스, 모임 안전 자주 묻는 질문, 메일 문의 평일 2일 안 답변."
+  : "로봄 고객센터, 계정, 홈 화면에 두기, 워치 연결, 플랜, 대회와 코스, 모임 안전 자주 묻는 질문, 메일 문의 평일 2일 안 답변.";
 
 /** path: 이 화면이 열린 주소(빵 부스러기 끝). /help/ 와 예전 주소 /support/ 가 같은 화면을 쓴다. */
 export function HelpScreen({ path = "/help/" }: { path?: "/help/" | "/support/" }) {
@@ -21,7 +21,7 @@ export function HelpScreen({ path = "/help/" }: { path?: "/help/" | "/support/" 
     <AppShell active="help">
       <PageHeader
         title="고객센터"
-        meta={<>{SUPPORT_EMAIL} · 평일 2일 안 답변</>}
+        meta={<>{SUPPORT_EMAIL}, 평일 2일 안 답변</>}
         action={<ContactButton />}
       />
       <HelpCenter />
@@ -39,17 +39,17 @@ export function HelpScreen({ path = "/help/" }: { path?: "/help/" | "/support/" 
         {PREMIUM_VISIBLE && <Card className="col-5 col-md-12 hp-refund" as="section" id="refund" aria-labelledby="hp-refund">
           <div className="hp-card-head">
             <span className="hp-ic hp-ic--green" aria-hidden="true"><IconRefund size={22} /></span>
-            <div><CardTitle id="hp-refund" as="h2">환불 안내</CardTitle><p className="ui-meta">{REFUND_PROMISE} · 월·연·평생</p></div>
+            <div><CardTitle id="hp-refund" as="h2">환불 안내</CardTitle><p className="ui-meta">{REFUND_PROMISE}, 월, 연, 평생</p></div>
           </div>
           <ol className="hp-steps">
-            <li><b>결제 후 7일 안</b><span>요청하면 전액 환불 · 3영업일 안 처리</span></li>
+            <li><b>결제 후 7일 안</b><span>요청하면 전액 환불, 3영업일 안 처리</span></li>
             <li><b>메일 또는 Google Play</b><span>Google이 거절해도 7일 안이면 로봄이 환불</span></li>
-            <li data-off><b>7일 뒤</b><span>환불 없음 · 다음 결제만 멈춤</span></li>
+            <li data-off><b>7일 뒤</b><span>환불 없음, 다음 결제만 멈춤</span></li>
           </ol>
           <ul className="hp-points">
             <li><IconCheck size={17} />환불되면 프리미엄 자동 꺼짐</li>
             <li><IconCheck size={17} />평생 환불은 창립 번호 반납</li>
-            <li><IconCheck size={17} />기록·레벨·배지 그대로</li>
+            <li><IconCheck size={17} />기록, 레벨, 배지 그대로</li>
           </ul>
           <A className="hp-tlink" href="/refund/">환불 안내 보기<IconChevronRight size={15} /></A>
         </Card>}

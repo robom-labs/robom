@@ -40,7 +40,7 @@ export function LoginSheet({ open, onClose }: { open: boolean; onClose: () => vo
       title="로그인하고 저장해요"
       description={why ? `${why} 로그인이 필요해요.` : "내 것으로 남기려면 로그인이 필요해요."}
       footer={available
-        ? <a className={buttonClass({ variant: "primary", size: "lg" })} href={`/login/?next=${encodeURIComponent(next)}`}>로그인·가입하기</a>
+        ? <a className={buttonClass({ variant: "primary", size: "lg" })} href={`/login/?next=${encodeURIComponent(next)}`}>로그인, 가입하기</a>
         : <button type="button" className={buttonClass({ variant: "secondary", size: "lg" })} onClick={onClose}>닫기</button>}
     >
       <p className="mb-login-sheet">{available ? `${PROVIDER_NAMES}로 3초면 가입돼요. 로그인한 뒤 이 화면으로 돌아와요.` : "로그인을 준비하고 있어요. 지금은 둘러보기만 할 수 있어요."}</p>

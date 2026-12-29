@@ -11,7 +11,7 @@ import "./collections.css";
 export function Landing({ active, crumbs, title, answer, path, rows, graph = [], children }: { active: NavKey; crumbs: readonly { label: string; href: string }[]; title: string; answer: ReactNode; path: string; rows: readonly ChipRow[]; graph?: object[]; children: ReactNode }) {
   const trail: Crumb[] = [...crumbs.map((c) => ({ label: c.label, href: c.href })), { label: title }];
   return (
-    <AppShell active={active}>
+    <AppShell active={active} tools={false}>
       <PageHeader breadcrumb={trail} title={title} />
       <p className="cx-intro cx-answer">{answer}</p>
       {children}

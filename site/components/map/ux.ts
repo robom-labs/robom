@@ -75,7 +75,7 @@ export function attachMapUX(host: HTMLElement, engine: MapEngine, options: MapUX
   const stack = doc.createElement("div");
   stack.className = "mapux-zoom";
   stack.setAttribute("role", "group");
-  stack.setAttribute("aria-label", "지도 확대·축소");
+  stack.setAttribute("aria-label", "지도 확대, 축소");
   const button = (cls: string, label: string, html: string, run: () => void) => {
     const node = doc.createElement("button");
     node.type = "button";

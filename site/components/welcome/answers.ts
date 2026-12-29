@@ -18,7 +18,7 @@ export const QUESTION_USES = ["플랜 고를 때 써요", "플랜 강도에 써�
 
 /** ② 실력 아래 한 줄. "최근 기록"은 아직 기록 칸이 없어서 "기록 기준"이라고 약속하지 않는다. */
 const LEVEL_NOTE: Record<LevelKey, string> = {
-  none: "걷기·달리기부터 시작해요",
+  none: "걷기, 달리기부터 시작해요",
   "10min": "이지런부터 시작해요",
   "30min": "이지런에 템포런를 더해요",
   recent: "훈련에서 기록을 넣으면 거기에 맞춰요",
@@ -61,6 +61,6 @@ export function quizReason(answers: QuizAnswers, focus?: number): string | null 
   const days = (focus === undefined || focus === 2) && answers.days.length < MIN_RUN_DAYS;
   // 받침에 맞춰 "을/를": 마지막이 실력(받침 있음)이면 "을", 목표면 "를".
   const particle = pick.at(-1)?.endsWith("실력") ? "을" : "를";
-  const parts = [pick.length ? `${pick.join(" · ")}${particle} 골라 주세요` : "", days ? `4번 요일을 ${MIN_RUN_DAYS}일 이상 골라 주세요` : ""].filter(Boolean);
-  return parts.length ? parts.join(" · ") : null;
+  const parts = [pick.length ? `${pick.join(", ")}${particle} 골라 주세요` : "", days ? `4번 요일을 ${MIN_RUN_DAYS}일 이상 골라 주세요` : ""].filter(Boolean);
+  return parts.length ? parts.join(", ") : null;
 }

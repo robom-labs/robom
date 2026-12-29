@@ -38,7 +38,7 @@ export default function RacesPage() {
     itemListElement: dated.map((race, index) => ({ "@type": "ListItem", position: index + 1, name: race.name, url: `${SITE_ORIGIN}/races/${race.id}/` })),
   };
   return (
-    <AppShell active="races">
+    <AppShell active="races" tools>
       {/* 목록 줄 + 공식 사이트에서 확인한 날(자료의 checked 칸 · 대회마다 "확인한 날" 표시, 대개편 5 1단계). */}
       <RacesBrowser rows={RACES.map((race) => ({ ...toRow(race), checked: race.checked }))} />
       <RaceIndex />

@@ -20,7 +20,7 @@ export function WarmupTool() {
   const current = timer.started && !timer.finished ? timer.view.index : -1;
   return (
     <ToolCard
-      title="뛰기 전 · 뒤 5분"
+      title="뛰기 전과 뒤 5분"
       share={shareUrl}
       inputs={<Choice label="언제" options={[{ value: "before", label: "뛰기 전" }, { value: "after", label: "뛴 뒤" }]} value={when} onChange={(w) => { timer.reset(); set({ w }); }} />}
       result={

@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!move) return {};
   return pageMeta({
     title: `${move.name} 하는 법, 러닝 동작 사전`,
-    description: `${move.name}: ${groupName(move.group)} 동작 · 쓰는 근육 ${move.muscles.map(muscleName).join(", ")} · 기준 ${doseText(move)}. 흔한 실수는 ${move.mistake}.`,
+    description: `${move.name}: ${groupName(move.group)} 동작, 쓰는 근육 ${move.muscles.map(muscleName).join(", ")}, 기준 ${doseText(move)}. 흔한 실수는 ${move.mistake}.`,
     path: movePath(move.id),
   });
 }

@@ -50,7 +50,7 @@ async function zoomChanged(page, before, scope = ".pl-map", dir = 1) {
 const COURSE_ID = "ilsan-lake";
 const courseData = JSON.parse(await readFile(new URL("../data/places-courses.json", import.meta.url), "utf8")).courses[COURSE_ID];
 const coursePlace = JSON.parse(await readFile(new URL("../data/places.json", import.meta.url), "utf8")).places.find((place) => place.id === COURSE_ID);
-const courseLabel = `코스 ${courseData.km.toFixed(1)}km · 한 바퀴`;
+const courseLabel = `코스 ${courseData.km.toFixed(1)}km, 한 바퀴`;
 /** 코스 선이 있는 장소 근처(배율 16)를 열고 목록에서 그 장소를 고른다. */
 async function pickCoursePlace(page) {
   await open(page, `/places/?c=${coursePlace.lat},${coursePlace.lng}&z=16`);
@@ -235,7 +235,7 @@ try {
     await page.locator(".pl-map .kmap-start").first().waitFor({ state: "attached" }); // 확대가 끝나야(15배율~) 붙음
     assert.equal(await page.locator(".pl-map .kmap-start").count(), 1, "15배율~: 출발");
     assert.equal(await page.locator(".pl-map .kmap-km").count(), 0, "16배율: 1km 표시는 아직");
-    assert.equal(await page.locator(".pl-map .kmap-credit-extra").innerText().then((text) => text.replace(/\s*·\s*$/, "")), "코스 © OpenStreetMap 기여자", "지도 출처 줄에 OSM");
+    assert.equal(await page.locator(".pl-map .kmap-credit-extra").innerText().then((text) => text.replace(/\s*[·,]\s*$/, "")), "코스 © OpenStreetMap 기여자", "지도 출처 줄에 OSM");
     assert.ok((await page.locator(".pl-map .kmap-credit").evaluate((node) => parseFloat(getComputedStyle(node).fontSize))) >= 12, "출처 글 12px 이상");
     assert.equal(await page.locator(".pl-panel .pl-course").innerText(), courseLabel, "고른 장소 칸 코스 줄");
     assert.equal(await page.locator(".pl-panel .pl-course-src").innerText(), "출발한 곳으로 돌아옴 · 선 © OpenStreetMap 기여자", "고른 장소 칸 코스 출처 줄");
@@ -247,9 +247,12 @@ try {
       return { panel: hit(credit, rect(".pl-panel")), scale: hit(credit, rect(".pl-map .mapux-scale")) };
     });
     assert.deepEqual(overlap, { panel: false, scale: false }, "출처 줄 겹침 없음");
-    const z = await zoomOf(page);
-    await page.locator('.pl-map .mapux-btn[aria-label="확대"]').click();
-    await zoomChanged(page, z);
+    // 고르면 코스 전체가 보이는 배율(화면 크기마다 다름)로 맞춰진다. 17 이 될 때까지 [확대] → 그제야 1km 표시.
+    for (let z = await zoomOf(page), n = 0; z < 17 && n < 4; n += 1) {
+      assert.equal(await page.locator(".pl-map .kmap-km").count(), 0, `${z}배율: 1km 표시는 아직`);
+      await page.locator('.pl-map .mapux-btn[aria-label="확대"]').click();
+      z = await zoomChanged(page, z);
+    }
     await page.waitForFunction(() => document.querySelectorAll(".pl-map .kmap-km").length > 0);
     assert.equal(await page.locator(".pl-map .kmap-km").count(), Math.floor(courseData.km), "17배율~: 1km 표시");
     await page.screenshot({ path: resolve(outputDir, "places-course-drawn-1440.png") });
@@ -304,7 +307,7 @@ try {
   await withPage(1440, 900, async (page) => {
     await page.addInitScript(() => localStorage.setItem("robom:display:v1", JSON.stringify({ unit: "mile" })));
     await pickCoursePlace(page);
-    const mile = `코스 ${(courseData.km / 1.609344).toFixed(1)}mi · 한 바퀴`;
+    const mile = `코스 ${(courseData.km / 1.609344).toFixed(1)}mi, 한 바퀴`;
     await page.waitForFunction((text) => document.querySelector(".pl-panel .pl-course")?.textContent === text, mile, { timeout: 8000 });
     assert.match(await page.locator(".pl-card", { hasText: coursePlace.name }).first().locator(".pl-card-len").innerText(), /\d\.\dmi\b/, "카드 코스 줄도 마일");
     assert.doesNotMatch(await page.locator(".pl-card", { hasText: coursePlace.name }).first().locator(".pl-card-len").innerText(), /km/, "카드에 km 남지 않음");

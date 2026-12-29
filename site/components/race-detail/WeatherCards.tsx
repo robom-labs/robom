@@ -67,7 +67,7 @@ export function WeatherCards({ cards, start }: { cards: WxCard[]; start: number 
                 data-wet={card.wet || undefined}
                 aria-expanded={on}
                 aria-controls={`${id}-h`}
-                aria-label={`${card.year}년 ${SKY_NAME[kind]} · 출발 ${deg(card.temp)}${card.wet ? ` · 비 ${mm(card.rain)}` : card.wind != null ? ` · 바람 ${Math.round(card.wind)}m/s` : ""} · 시간별 ${on ? "닫기" : "보기"}`}
+                aria-label={`${card.year}년 ${SKY_NAME[kind]}, 출발 ${deg(card.temp)}${card.wet ? `, 비 ${mm(card.rain)}` : card.wind != null ? `, 바람 ${Math.round(card.wind)}m/s` : ""}, 시간별 ${on ? "닫기" : "보기"}`}
                 onClick={() => setOpen(on ? null : card.year)}
               >
                 <SkyArt kind={kind} />

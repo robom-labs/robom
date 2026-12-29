@@ -179,8 +179,7 @@ try {
     await withPage(width, height, { signedIn: false, enabled: true }, async (page) => {
       await open(page, "/board/", ".bd-row");
       assert.equal((await page.locator(".bd-meetsw a").allInnerTexts()).join(" · "), "정모 · 게시판", `${width}: 손님 모임 칸(닫힌 피드는 없음)`);
-      if (width >= 1280) await page.locator('.sh-subs a[href="/board/"][aria-current="page"]').waitFor({ timeout: 10_000 }); // 켜짐 = PC 메뉴 모임 맨 위 게시판(마운트 뒤)
-      if (width >= 1280) assert.equal(await page.locator(".sh-subs a").first().innerText(), "게시판", `${width}: 모임 묶음 맨 위`);
+      if (width >= 1280) await page.locator('.sh-nav a[href="/meet/"][aria-current="page"]').waitFor({ timeout: 10_000 }); // 게시판은 위 메뉴 모임 안
       assert.equal(await page.locator(".bd-row").first().locator(".bd-cat").innerText(), "공지", `${width}: 공지 맨 위`);
       assert.ok(await page.locator(".bd-row .bd-best").count() >= 1, `${width}: 베스트 딱지`);
       assert.equal(await page.locator(".bd-list > .bd-row:not(.bd-row--pin)").count(), 20, `${width}: 20줄`);
@@ -324,7 +323,7 @@ try {
   await withPage(320, 640, { signedIn: false, enabled: true }, async (page) => {
     await open(page, "/board/", ".bd-row");
     const clipped = await page.evaluate(() => [...document.querySelectorAll(".sh-tabs .sh-tab-lb")].filter((el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > window.innerWidth).map((el) => el.textContent));
-    assert.ok((await page.locator(".sh-tabs .sh-tab-lb").allInnerTexts()).includes("대회"), "320: 폰 아래 탭 이름 대회");
+    assert.ok((await page.locator(".sh-tabs .sh-tab-lb").allInnerTexts()).includes("대회 코스"), "320: 폰 아래 탭 이름");
     assert.deepEqual(clipped, [], "320: 아래 탭 글자 잘림 0");
     assert.equal(await noOverflow(page), true, "320: 게시판 가로 넘침");
   });

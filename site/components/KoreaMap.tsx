@@ -125,7 +125,7 @@ export function KoreaMap({
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [creditOpen, setCreditOpen] = useState(false);
   const creditId = useId();
-  const extraCredit = credits?.length ? [...new Set(credits)].join(" · ") : "";
+  const extraCredit = credits?.length ? [...new Set(credits)].join(", ") : "";
 
   useEffect(() => {
     const node = svgRef.current;
@@ -725,12 +725,12 @@ export function KoreaMap({
           {extraCredit && <span className="kmap-credit-extra">{extraCredit}</span>}
           <span className="kmap-credit-full" id={creditId} hidden={!creditOpen}>{KOREA_MAP_CREDIT}</span>
           <span className="kmap-credit-row">
-            {!creditOpen && <span>경계 통계청 SGIS · CC BY 4.0</span>}
+            {!creditOpen && <span>경계 통계청 SGIS, CC BY 4.0</span>}
             <button type="button" className="kmap-credit-btn" aria-expanded={creditOpen} aria-controls={creditId} onClick={() => setCreditOpen((open) => !open)}>{creditOpen ? "접기" : "ⓘ 출처"}</button>
           </span>
         </figcaption>
       ) : (
-        <figcaption className="kmap-credit">{extraCredit && <span className="kmap-credit-extra">{extraCredit} · </span>}{KOREA_MAP_CREDIT}</figcaption>
+        <figcaption className="kmap-credit">{extraCredit && <span className="kmap-credit-extra">{extraCredit}, </span>}{KOREA_MAP_CREDIT}</figcaption>
       )}
     </figure>
   );

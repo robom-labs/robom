@@ -129,7 +129,7 @@ try {
     await page.waitForFunction(() => document.querySelector('.rcx-tab[data-slug="10k"] .rcx-tab-mine') && !document.querySelector('.rcx-tab[data-slug="half"] .rcx-tab-mine'));
     assert.equal(await page.evaluate(() => window.localStorage.getItem("robom:my-race-distance:v1")), "ahn-jung-geun-peace-marathon|10K", "고른 종목 기억");
     assert.match((await section.locator(".rcx-sum").textContent()).replace(/\s+/g, " "), /반환 4\.\dkm/, "한 줄 요약에 반환점");
-    assert.match((await section.locator(".rcx-src").textContent()).replace(/\s+/g, " "), /공식 코스 그림을 따라 그린 선 · 2027 대회 기준 · 12\/7 확인 · © OpenStreetMap 기여자/, "출처 줄");
+    assert.match((await section.locator(".rcx-src").textContent()).replace(/\s+/g, " "), /공식 코스 그림을 따라 그린 선, 2027 대회 기준, 12\/7 확인, © OpenStreetMap 기여자/, "출처 줄");
 
     // 당긴 뒤 코스 전체 보기 → 처음 배율로
     const z0 = await settled(page, ".rcx-map");
@@ -214,12 +214,12 @@ try {
     assert.match(page.url(), /[?&]course=5k(&|$)/);
     await sparse.locator(".rcx-wait").waitFor();
     await page.waitForFunction(() => document.querySelector('.rd-course .rcx-tab[data-slug="half"]')?.getAttribute("aria-pressed") === "false"); // 고른 종목은 하나: 하프는 눌림이 풀린 뒤 잼(WebKit)
-    assert.match(await sparse.locator(".rcx-wait").innerText(), /공식 코스 발표 전 · 출발·도착 장소[\s\S]*뚝섬[\s\S]*공식 코스도 보기[\s\S]*코스 공개 알림/);
+    assert.match(await sparse.locator(".rcx-wait").innerText(), /공식 코스 발표 전, 출발, 도착 장소[\s\S]*뚝섬[\s\S]*공식 코스도 보기/);
     await ready(page, ".rcx-wait .rcx-map");
     assert.match(await page.locator(mapOf(".rcx-wait .rcx-map")).getAttribute("data-line"), /^5K:venue$/, "장소 핀 지도");
     // 선이 없는 종목: 장소를 알면 종목 거리 반지름 점선 원(5K → 1.5km) + 칩, 지도 아래 출처 글 없음(ⓘ 안).
     assert.equal(await page.locator(mapOf(".rcx-wait .rcx-map")).getAttribute("data-ring"), "dash", "5K: 반지름 원");
-    if (engine === "drawn") assert.match(await sparse.locator(".rcx-map .kmap-ring-chip").textContent(), /5K · 반지름 1\.5km/, "반지름 칩");
+    if (engine === "drawn") assert.match(await sparse.locator(".rcx-map .kmap-ring-chip").textContent(), /5K, 반지름 1\.5km/, "반지름 칩");
     assert.equal(await sparse.locator(".rcx-src").isVisible(), false, "출처는 ⓘ 안(처음엔 접힘)");
     await sparse.locator('.rcx-map .idot-btn').click();
     assert.equal(await sparse.locator(".rcx-src").isVisible(), true, "ⓘ 누르면 출처");
@@ -232,13 +232,13 @@ try {
     await sparse.locator(".rcx-big").click();
     await page.locator(".rcx-dialog").waitFor();
     await ready(page, ".rcx-dialog");
-    assert.match(await page.locator(".rcx-dialog-title b").innerText(), /5K 출발·도착 장소/);
+    assert.match(await page.locator(".rcx-dialog-title b").innerText(), /5K 출발, 도착 장소/);
     await page.keyboard.press("Escape");
     await page.locator(".rcx-dialog").waitFor({ state: "detached" });
     // 종목이 없는 대회도 같은 틀
     await open(page, NO_EVENTS);
     await page.locator(".rd-course .rcx-wait").scrollIntoViewIfNeeded();
-    assert.match(await page.locator(".rd-course .rcx-wait").innerText(), /공식 코스 발표 전 · 출발·도착 장소/);
+    assert.match(await page.locator(".rd-course .rcx-wait").innerText(), /공식 코스 발표 전, 출발, 도착 장소/);
     assert.equal(await page.locator(".rd-course .rcx-map").count(), 1, "종목 없어도 지도 상자");
     // 장소 미정: 대회장 이름을 지도 위 핀에 달지 않고 점 원 + "?" + "장소 미정", "핀: ○○ 중심" 글 없음.
     await open(page, UNKNOWN_VENUE);
@@ -292,6 +292,11 @@ try {
     const fit = page.locator(".pl-panel .pl-course-fit");
     await fit.waitFor();
     await page.waitForTimeout(600);
+    // 고르자마자 코스 전체로 맞춰졌을 수 있어, 사람처럼 한 번 크게 본 뒤에 [코스 전체 보기]를 누른다.
+    const picked = await placeZoom();
+    await page.locator('.pl-map .mapux-btn[aria-label="확대"]').click();
+    await page.waitForFunction((z) => Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom") ?? document.querySelector(".pl-map .wmap")?.getAttribute("data-zoom")) > z + 0.3, picked, { timeout: 8000 });
+    await page.waitForTimeout(400);
     const z0 = await placeZoom();
     await fit.click();
     await page.waitForFunction((z) => { const now = Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom") ?? document.querySelector(".pl-map .wmap")?.getAttribute("data-zoom")); return now < z - 0.5; }, z0, { timeout: 6000 }).catch(async (error) => { // 맥에서 드물게 걸림(12/22, 원인 못 찾음): 그때 상태를 남긴다

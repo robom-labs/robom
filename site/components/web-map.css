@@ -1,26 +1,26 @@
 /* WebMap: 그린 지도(KoreaMap) 또는 네이버 지도를 담는 상자. 높이는 부르는 쪽이 정한다. */
-.wmap { position: relative; width: 100%; height: 100%; min-height: 240px; overflow: hidden; background: #dcebf7; isolation: isolate; }
+.wmap { position: relative; width: 100%; height: 100%; min-height: 240px; overflow: hidden; background: var(--c-info-tint); isolation: isolate; }
 /* 네이버 지도가 이 상자에 position: relative 를 직접 넣으므로 크기를 따로 준다(안 주면 높이 0). */
 .wmap-canvas { position: absolute !important; inset: 0; width: 100%; height: 100%; }
 .wmap-canvas[hidden] { display: none; }
-.wmap-canvas:focus-visible { outline: 3px solid #f35f46; outline-offset: -3px; }
+.wmap-canvas:focus-visible { outline: 3px solid var(--c-accent); outline-offset: -3px; }
 /* 네이버 지도 위 마커(HTML 아이콘). 크기 0 상자(.wmap-o)의 가운데가 그 자리이고 핀·이름표는 그 둘레에 놓는다.
    그린 지도의 핀과 같은 색 규칙: 종류 색 점 · 숫자 묶음 · 고른 핀 산호색. */
 .wmap-o { position: relative; width: 0; height: 0; cursor: pointer; }
 .wmap-o > * { position: absolute; }
-.wmap-marker { box-sizing: border-box; display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%; background: #1d3047; box-shadow: 0 1px 4px rgba(29, 48, 71, .35); }
-.wmap-o:hover .wmap-marker { background: #d93d22 !important; }
-.wmap-marker--on { border-width: 3px; background: #f35f46; box-shadow: 0 0 0 4px rgba(243, 95, 70, .25), 0 2px 8px rgba(29, 48, 71, .35); }
+.wmap-marker { box-sizing: border-box; display: grid; place-items: center; border: 2px solid var(--c-surface); border-radius: 50%; background: var(--c-inverse); box-shadow: 0 1px 4px rgba(29, 48, 71, .35); }
+.wmap-o:hover .wmap-marker { background: var(--c-accent-strong) !important; }
+.wmap-marker--on { border-width: 3px; background: var(--c-accent); box-shadow: 0 0 0 4px rgba(243, 95, 70, .25), 0 2px 8px rgba(29, 48, 71, .35); }
 .wmap-marker svg { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .wmap-name, .wmap-o > em { left: 0; transform: translateX(-50%); }
 .wmap-dots { display: flex; gap: 3px; }
-.wmap-dots i { display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(29, 48, 71, .3); }
+.wmap-dots i { display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--c-surface); border-radius: 50%; box-shadow: 0 1px 3px rgba(29, 48, 71, .3); }
 .wmap-dots i svg { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.wmap-dots .toilet { background: #5c6b80; }
-.wmap-dots .water { background: #2c5bd6; }
-.wmap-dots .light { background: #a06b00; }
+.wmap-dots .toilet { background: var(--c-inverse); }
+.wmap-dots .water { background: var(--c-info); }
+.wmap-dots .light { background: var(--c-warn); }
 /* 네이버 지도 위 선 출처(코스 © OpenStreetMap 기여자): 오른쪽 아래 띠(네이버 로고·저작권은 왼쪽 아래). 고른 장소 칸(오른쪽)이 열리면 그 왼쪽으로. */
-.wmap-credit { position: absolute; right: calc(var(--mx-right, 0px) + 8px); bottom: 6px; z-index: 2; margin: 0; padding: 2px 8px; border-radius: 8px; background: rgba(255, 255, 255, .88); color: #4b5a6e; font: 600 12px/1.35 var(--font); white-space: nowrap; pointer-events: none; }
+.wmap-credit { position: absolute; right: calc(var(--mx-right, 0px) + 8px); bottom: 6px; z-index: 2; margin: 0; padding: 2px 8px; border-radius: 8px; background: var(--c-veil); color: var(--c-text-2); font: 600 12px/1.35 var(--font); white-space: nowrap; pointer-events: none; }
 /* 출처 띠가 있으면 축척 막대를 그 위로. */
 .wmap:has(> .wmap-credit) .mapux-scale--right { bottom: max(calc(var(--mx-bottom, 0px) + 10px), 34px); }
 
@@ -28,8 +28,8 @@
 .wmap-o--bold .wmap-marker { border-width: 3px; box-shadow: 0 3px 10px rgba(29, 48, 71, .38); }
 .wmap-o--bold .wmap-marker svg { stroke-width: 2.6; }
 .wmap-o--bold .wmap-marker--on { border-width: 4px; box-shadow: 0 0 0 8px rgba(243, 95, 70, .28), 0 4px 12px rgba(29, 48, 71, .4); }
-.wmap-o--bold .wmap-name { font-size: 13.5px; font-weight: 800; padding: 3px 8px; border-radius: 8px; background: #fff; color: #1d3047; box-shadow: 0 2px 6px rgba(29, 48, 71, .22); }
+.wmap-o--bold .wmap-name { font-size: 13.5px; font-weight: 800; padding: 3px 8px; border-radius: 8px; background: var(--c-surface); color: var(--c-text); box-shadow: 0 2px 6px rgba(29, 48, 71, .22); }
 /* 내 위치: 파란 점 + 연한 원 */
 .wmap-me { position: relative; width: 0; height: 0; pointer-events: none; }
 .wmap-me::before { content: ""; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: rgba(44, 91, 214, .18); }
-.wmap-me i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; background: #2c5bd6; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(29, 48, 71, .4); }
+.wmap-me i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; background: var(--c-info); border: 3px solid var(--c-surface); box-shadow: 0 1px 4px rgba(29, 48, 71, .4); }

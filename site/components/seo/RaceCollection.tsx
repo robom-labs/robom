@@ -24,7 +24,7 @@ export function RaceLinkList({ races, show = "date" }: { races: readonly Race[];
           <A href={`/races/${race.id}/`}>{race.name}</A>
           <span>
             {show === "date" && race.date ? formatFullDay(race.date) : race.prevDate ? `지난 대회 ${formatFullDay(race.prevDate)}` : "날짜 발표 전"}
-            {" · "}{placeText(race)}
+            {", "}{placeText(race)}
           </span>
         </li>
       ))}

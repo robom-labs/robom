@@ -10,9 +10,9 @@ export function TimerBox({ timer, phases, count }: { timer: ReturnType<typeof us
   return (
     <>
       <div className="te-timer" data-type={started && !finished ? view.phase?.type : undefined} aria-live="polite">
-        <span className="te-timer-l">{finished ? "끝" : started ? view.phase?.name : `준비 · ${phases[0]?.name ?? ""}`}</span>
+        <span className="te-timer-l">{finished ? "끝" : started ? view.phase?.name : `준비, ${phases[0]?.name ?? ""}`}</span>
         <span className="te-timer-n">{dur(started ? view.left : phases[0]?.sec ?? 0)}</span>
-        <span className="te-timer-s tl-num">{count(view.phase)} · 남은 {dur(view.total - view.elapsed)}</span>
+        <span className="te-timer-s tl-num">{count(view.phase)}, 남은 {dur(view.total - view.elapsed)}</span>
       </div>
       <div className="te-btns">
         {!on && !finished && <Button variant="primary" size="lg" onClick={() => void timer.start()}>{started ? "이어서" : "시작"}</Button>}

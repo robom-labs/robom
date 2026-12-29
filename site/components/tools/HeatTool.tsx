@@ -25,7 +25,7 @@ export function HeatTool({ embed, initial }: HeatToolProps) {
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   return (
     <ToolCard
-      title="더위·추위 페이스"
+      title="더위, 추위 페이스"
       embed={embed}
       share={shareUrl}
       caution="더운 날은 페이스보다 몸 느낌이 먼저예요. 어지럽거나 오한이 나면 바로 멈추고 그늘에서 쉬세요. 말이 어눌해지면 119."
@@ -35,13 +35,13 @@ export function HeatTool({ embed, initial }: HeatToolProps) {
         <NumberField label="습도" hint="모르면 비워 두기" unit="%" value={values.h} onChange={(h) => set({ h })} error={humError} />
       </>}
       result={result ? (
-        result.band.key === "stop" ? <Big label={result.band.label} value="쉬어 가요" sub="31°C 넘는 날은 빠른 훈련을 미루고, 그늘·이른 아침에 짧게만" />
+        result.band.key === "stop" ? <Big label={result.band.label} value="쉬어 가요" sub="31°C 넘는 날은 빠른 훈련을 미루고, 그늘, 이른 아침에 짧게만" />
           : result.band.high === 0 ? <Big label={result.band.label} value={paceText(pace).value} unit={paceText(pace).unit} sub="평소 페이스 그대로 괜찮아요" />
             : <Big
-              label={`${result.band.label} · 이만큼 늦춰요`}
+              label={`${result.band.label}, 이만큼 늦춰요`}
               value={paceText(result.fast).unit === paceText(result.slow).unit && paceText(result.fast).unit.includes("/") ? `${paceText(result.fast).value}~${paceText(result.slow).value}` : `${paceText(result.slow).value}~${paceText(result.fast).value}`}
               unit={paceText(result.fast).unit}
-              sub={`평소보다 ${pct(result.band.low)}~${pct(result.band.high)} 느리게 · 어림 범위`}
+              sub={`평소보다 ${pct(result.band.low)}~${pct(result.band.high)} 느리게, 어림 범위`}
             />
       ) : <Waiting />}
       extra={result && result.band.key === "cold" && <p className="tl-note">추운 날은 몸이 풀릴 때까지 천천히 시작하세요. 옷차림은 <A className="tl-inline" href="/guide/what-to-wear/">기온별 러닝 복장</A>에서 볼 수 있어요.</p>}

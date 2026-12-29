@@ -22,7 +22,7 @@ export type PanelRace = RaceRow & { badge: Badge; km: number | null; checked?: s
 function CheckedLine({ checked, today }: { checked?: string; today: string }) {
   const info = checkedInfo(checked, today);
   if (!info) return null;
-  return <p className="rp-checked" data-stale={info.stale || undefined}>공식 사이트 확인 <b>{info.text}</b>{info.stale ? " · 바뀌었을 수 있어요" : ""}</p>;
+  return <p className="rp-checked" data-stale={info.stale || undefined}>공식 사이트 확인 <b>{info.text}</b>{info.stale ? ", 바뀌었을 수 있어요" : ""}</p>;
 }
 
 const WEEK = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];

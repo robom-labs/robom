@@ -25,8 +25,8 @@ const KOREA_SIDO = koreaMap.sido as { name: string; d: string }[];
 /** "네이버 지도에서 사진·리뷰 보기" — 그냥 링크(새 창). */
 export function NaverPhotosLink({ place, className = "ui-btn ui-btn--secondary ui-btn--block pl-naver" }: { place: Pick<Place, "name">; className?: string }) {
   return (
-    <a className={className} href={naverPhotosUrl(place)} target="_blank" rel="noopener" aria-label={`${place.name} 네이버 지도에서 사진·리뷰 보기`}>
-      네이버 지도에서 사진·리뷰 보기<IconExternal size={15} />
+    <a className={className} href={naverPhotosUrl(place)} target="_blank" rel="noopener" aria-label={`${place.name} 네이버 지도에서 사진, 리뷰 보기`}>
+      네이버 지도에서 사진, 리뷰 보기<IconExternal size={15} />
     </a>
   );
 }

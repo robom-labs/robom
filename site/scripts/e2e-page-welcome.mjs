@@ -144,7 +144,7 @@ try {
     const loc = await page.locator(".wc-loc").innerText();
     assert.match(loc, /누를 때만/, `${width}: 위치는 누를 때만`);
     assert.match(loc, /좌표는 이 기기에서만/, `${width}: 좌표는 이 기기에서만`);
-    assert.match(loc, /서버엔 시·군·구만/, `${width}: 서버엔 시·군·구만`);
+    assert.match(loc, /서버엔 시, 군, 구만/, `${width}: 서버엔 시·군·구만`);
     assert.doesNotMatch(loc, /시·군·구 이름만 이 브라우저에|서버로 보내거나 저장하지 않/, `${width}: 방침과 다른 옛 말 없음`);
     assert.doesNotMatch(loc, /쪽을 열 때 한 번/, `${width}: loc.auto 글은 켜는 날까지 없음`);
     assert.doesNotMatch(loc, /사용 안 함/, `${width}: 틀린 위치 문구 없음`);
@@ -249,7 +249,7 @@ try {
     assert.equal((await visiblePrimaries(page)).length, 1, `${width}: 보이는 주 버튼 하나`);
     // 아무것도 안 골랐을 때: 꺼진 이유
     const needSel = phone ? "#wc-qneed" : "#wc-need";
-    assert.match(await page.locator(needSel).innerText(), phone ? /1번 목표/ : /1번 목표 · 2번 실력을 골라 주세요/, `${width}: 꺼진 이유 한 줄`);
+    assert.match(await page.locator(needSel).innerText(), phone ? /1번 목표/ : /1번 목표, 2번 실력을 골라 주세요/, `${width}: 꺼진 이유 한 줄`);
     // 목표는 1~3개(§15-3): 넷째는 눌리지 않는다.
     for (const goal of ["health", "record", "race"]) await page.locator(`.wc-goal[data-g="${goal}"]`).click();
     assert.equal(await page.locator('.wc-goal[aria-pressed="true"]').count(), 3, `${width}: 목표 3개까지`);
@@ -269,7 +269,7 @@ try {
     await page.locator(".wc-level").first().click();
     if (phone) {
       await page.locator(".wc-qnext").click();
-      assert.match(await page.locator(".wc-qcount").innerText(), /질문\s*3·4\s*\/\s*4/);
+      assert.match(await page.locator(".wc-qcount").innerText(), /질문\s*3, 4\s*\/\s*4/);
       assert.deepEqual(await visiblePrimaries(page), ["다음"], `${width}: 마지막 화면은 "다음" 하나`);
     }
     // ③ 주 몇 번: 처음 3번(월·수·금) → 4번을 누르면 요일이 4개로 채워짐

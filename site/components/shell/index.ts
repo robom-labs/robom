@@ -1,5 +1,5 @@
 export { AppShell, LegalFooter } from "./AppShell";
-export { PublicLayout, PublicNav, PublicFooter, type PublicNavKey } from "./PublicLayout";
+export { PublicLayout } from "./PublicLayout";
 export { PreviewBanner } from "./PreviewBanner";
 export { OverlayButton, AppLink, NoticeButton } from "./OverlayButton";
 export { RegionPill } from "./RegionPill";

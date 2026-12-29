@@ -25,7 +25,7 @@ export default function PlacesPage() {
   // 철 따라 실내인 곳은 굽는 날 기준(매일 다시 굽기, 시·도 쪽과 같음).
   const data = placesBrowserData(placesOn(todayInKorea()));
   return (
-    <AppShell active="places" bleed>
+    <AppShell active="places" bleed tools>
       <div className="r3-seg-wrap"><RaceSeg on="places" /></div>
       <PlacesV3 cards={data.cards}>
         <PlacesBrowser cards={data.cards} lengths={data.lengths} courseCredit={data.courseCredit} />

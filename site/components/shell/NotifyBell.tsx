@@ -132,14 +132,14 @@ export function NotifyBell({ variant = "bell" }: { variant?: "bell" | "row" }) {
   return (
     <div className={variant === "row" ? "nb nb--row" : "nb"} ref={rootRef}>
       {variant === "row" ? (
-        <button ref={bellRef} type="button" className="nb-row" aria-label={dot ? `알림 · 새 알림 ${unread}개` : "알림"} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={toggle}>
+        <button ref={bellRef} type="button" className="nb-row" aria-label={dot ? `알림, 새 알림 ${unread}개` : "알림"} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={toggle}>
           <span className="nb-row-ic"><UtilIcon name="bell" size={22} /></span>
           <b>알림</b>
           {dot && <span className="nb-row-n num" aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
           <UtilIcon name="chev" size={20} />
         </button>
       ) : (
-        <button ref={bellRef} type="button" className="sh-bell" aria-label={dot ? `알림 · 새 알림 ${unread}개` : "알림"} title="알림" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={toggle}>
+        <button ref={bellRef} type="button" className="sh-bell" aria-label={dot ? `알림, 새 알림 ${unread}개` : "알림"} title="알림" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={toggle}>
           <UtilIcon name="bell" size={19} />
           {dot && <i className="nb-dot" aria-hidden="true" />}
         </button>
@@ -159,7 +159,7 @@ export function NotifyBell({ variant = "bell" }: { variant?: "bell" | "row" }) {
             </div>
           )}
           {state === "loading" && !items && <p className="nb-empty" role="status">불러오는 중</p>}
-          {state === "error" && <p className="nb-empty" role="alert">연결 끊김 · <button type="button" className="nb-retry" onClick={() => void load()}>다시</button></p>}
+          {state === "error" && <p className="nb-empty" role="alert">연결 끊김, <button type="button" className="nb-retry" onClick={() => void load()}>다시</button></p>}
           {items && items.length === 0 && <p className="nb-empty"><span className="nb-eic"><UtilIcon name="bell" size={22} /></span>새 알림 없음</p>}
           {items && items.length > 0 && shown.length === 0 && <p className="nb-empty">이 칸 알림 없음</p>}
           {shown.length > 0 && (

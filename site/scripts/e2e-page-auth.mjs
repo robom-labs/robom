@@ -106,7 +106,7 @@ try {
     assert.equal((await page.locator("body").innerText()).includes("must-not-render"), false);
     await go(page, "/today/");
     await page.waitForSelector(".sh-preview");
-    assert.match(await page.locator(".sh-preview").innerText(), /예시 러너의 화면 · 앱에서 달리면 내 기록으로/);
+    assert.match(await page.locator(".sh-preview").innerText(), /예시 러너의 화면, 앱에서 달리면 내 기록으로/);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await ctx.close();
   }
@@ -133,7 +133,7 @@ try {
     const { ctx, page } = await context({ width: 390, height: 844, mock: { signedIn: false }, userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36 KAKAOTALK 10.8.0" });
     await go(page, "/login/");
     await page.waitForSelector(".au-inapp");
-    assert.match(await page.locator(".au-inapp").innerText(), /Chrome·Safari에서 열기/);
+    assert.match(await page.locator(".au-inapp").innerText(), /Chrome이나 Safari에서 열어 주세요/);
     await ctx.close();
   }
   {
@@ -147,7 +147,7 @@ try {
     // data-state 가 먼저 바뀌고 글은 다음 그림에서 바뀔 수 있다(CI에서 한 번 기본 카드 글을 읽음) → 글이 바뀔 때까지 기다린다.
     await page.waitForFunction(() => /이미 가입한 계정이 있어요/.test(document.querySelector(".au-card")?.innerText ?? ""));
     assert.match(await page.locator(".au-card").innerText(), /이미 가입한 계정이 있어요/);
-    assert.match(await page.locator(".au-card").innerText(), /지난 로그인 · 카카오/);
+    assert.match(await page.locator(".au-card").innerText(), /지난번에는 카카오로 로그인했어요/);
     assert.match(await page.locator(".au-card").innerText(), /카카오로 계속하기/);
     await shot(page, "login-other-provider");
     await ctx.close();

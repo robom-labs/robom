@@ -1,14 +1,14 @@
 /* 러닝 도구 부품(대개편 11b). 토큰만 쓴다(check-tokens 0): 글자 --fs-* · 색 --c-* · 여백 --sp-* · 누르는 칸 --tap 이상.
    카드 하나 = 왼쪽 입력 · 오른쪽 결과(PC), 폰·태블릿은 위아래. 결과 칸은 자리를 미리 잡아 값이 바뀌어도 밀리지 않는다. */
-.tl-tool { display: grid; gap: var(--sp-5); padding: var(--sp-5); }
+.ds-card.tl-tool { display: grid; gap: var(--sp-5); padding: var(--sp-5); }
 .tl-in { display: grid; gap: var(--sp-4); align-content: start; min-width: 0; }
 .tl-out { display: grid; gap: var(--sp-4); align-content: start; min-width: 0; }
 @media (min-width: 1024px) {
-  .tl-tool:not(.tl-tool--embed) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--sp-6); padding: var(--sp-6); }
+  .ds-card.tl-tool:not(.tl-tool--embed) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--sp-6); padding: var(--sp-6); }
   .tl-tool:not(.tl-tool--embed) .tl-out { padding-left: var(--sp-6); border-left: 1px solid var(--c-line); }
 }
 @media (max-width: 599px) {
-  .tl-tool { padding: var(--sp-4); gap: var(--sp-4); }
+  .ds-card.tl-tool { padding: var(--sp-4); gap: var(--sp-4); }
 }
 
 /* 입력 칸 */

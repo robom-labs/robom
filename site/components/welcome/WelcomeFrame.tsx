@@ -16,7 +16,7 @@ function Progress() {
   const { step } = useWelcome();
   const current = stepIndex(step);
   return (
-    <ol className="wc-progress" aria-label={`가입 ${current + 1}/${WELCOME_STEPS.length} 단계 · ${STEP_LABELS[step]}`}>
+    <ol className="wc-progress" aria-label={`가입 ${current + 1}/${WELCOME_STEPS.length} 단계, ${STEP_LABELS[step]}`}>
       {WELCOME_STEPS.map((item, index) => (
         <li key={item} data-s={index < current ? "done" : index === current ? "now" : "next"} aria-current={index === current ? "step" : undefined}>
           <span className="wc-bar" aria-hidden="true" />
@@ -38,8 +38,8 @@ export function PreviewCard() {
   const level = LEVELS.find((item) => item.key === answers.level);
   const done = step === "app";
   const rows = [
-    { k: "목표", v: goals.length ? goals.map((item) => item.title).join(" · ") : null, icon: "M5 21V4m0 0h11l-2 4 2 4H5" },
-    { k: "지금 실력", v: level ? `${level.title} · ${level.sub}` : null, icon: "M13 4.5a1.5 1.5 0 1 0 0-.01M9 20l2-5 3 2v4m-6-9 3-3 3 2 3 1" },
+    { k: "목표", v: goals.length ? goals.map((item) => item.title).join(", ") : null, icon: "M5 21V4m0 0h11l-2 4 2 4H5" },
+    { k: "지금 실력", v: level ? `${level.title}, ${level.sub}` : null, icon: "M13 4.5a1.5 1.5 0 1 0 0-.01M9 20l2-5 3 2v4m-6-9 3-3 3 2 3 1" },
     { k: "달리는 날", v: answers.days.length >= 2 && stepIndex(step) >= 2 ? `${units.weekdays.filter((name) => answers.days.includes(WEEKDAYS.indexOf(name as (typeof WEEKDAYS)[number]))).join("·")} · 주 ${answers.days.length}회` : null, icon: "M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4" },
   ];
   return (
@@ -68,7 +68,7 @@ export function PreviewCard() {
           {done ? <><b>같은 계정</b><span>Google Play</span></> : <><span className="wc-sk" style={{ width: 150 }} /><span className="wc-sk" style={{ width: 100 }} /></>}
         </div>
       </div>
-      {goals.length > 0 && <p className="wc-coach"><span aria-hidden="true">봄</span>{goals.map((item) => item.use).join(" · ")}</p>}
+      {goals.length > 0 && <p className="wc-coach"><span aria-hidden="true">봄</span>{goals.map((item) => item.use).join(", ")}</p>}
     </aside>
   );
 }
@@ -110,7 +110,7 @@ export function WelcomeFrame({ children, side, wide = false }: { children: React
           <div className="wc-hold">
             <span className="wc-hold-ic" aria-hidden="true"><IconLock size={22} /></span>
             <h1>로그인 준비 중</h1>
-            <p>약관 · 프로필 · 질문 4개 · 휴대폰 · 1분</p>
+            <p>약관, 프로필, 질문 4개, 휴대폰, 1분</p>
             <div className="wc-hold-go">
               <Button variant="primary" href="/today/">미리 보기 둘러보기</Button>
               <Button variant="secondary" href="/races/">대회 보기</Button>

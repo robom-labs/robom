@@ -79,7 +79,7 @@ test("㉒ open: /premium/ · /refund/ = noindex + 곧바로 넘김 · 로봄 러
   }
 });
 
-test("프리미엄: 사전 체험 문구·값 3장(한 달 → 1년 → 평생)·무료 › 프리미엄·결제 없음 한 줄·코랄 하나", { skip: !premiumVisible && "open 빌드(프리미엄 가림)" }, async () => {
+test("프리미엄: 사전 체험 문구·값 3장(한 달 → 1년 → 평생)·무료 › 프리미엄과 결제 없음 한 줄·코랄 하나", { skip: !premiumVisible && "open 빌드(프리미엄 가림)" }, async () => {
   const html = await page("/premium/");
   for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "지금은 결제 없음", "결제 방법은 정식 오픈 때 먼저 안내", "오픈하면 알림 받기", "무료 › 프리미엄", "창립 러너 평생", "첫 1,000명", "그 뒤 129,000원", "전액 환불", "자주 묻는 질문"]) assert.ok(html.includes(text), `premium: ${text}`);
   // v2 11a 1차(MASTER_PLAN_V2 3-15): 값 카드 3장이 왼쪽 → 오른쪽 한 달 → 1년 → 평생 순서.
@@ -118,24 +118,23 @@ test("고객센터: 찾기·분류·문의하기(메일 주소), 코랄 하나 �
   // §56 H3: 찾기 칸 아래 "많이 찾는 말" 칩 줄은 왼쪽 분류와 겹쳐 뺌. 칩은 찾기 결과 0개일 때만(FAQ_KEYWORDS).
   assert.ok(!html.includes('aria-label="많이 찾는 말"'), "위쪽 많이 찾는 말 칩 줄 없음");
   const faqSrc = await readFile(new URL("../app/help/faq.ts", import.meta.url), "utf8");
-  for (const word of ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"]) assert.ok(new RegExp(`FAQ_KEYWORDS[^\\n]*"${word}"`).test(faqSrc), `결과 0개일 때 칩 ${word}`);
+  for (const word of ["환불", "워치", "해지", "훈련", "톡방", "탈퇴"]) assert.ok(new RegExp(`FAQ_KEYWORDS[^\\n]*"${word}"`).test(faqSrc), `결과 0개일 때 칩 ${word}`);
   // §47·§56: 앱은 이미 나와 있음 — "새 로봄 앱"·"준비 중 · 아직 Google Play에 없음" 말 없음.
   assert.doesNotMatch(faqSrc, /새 로봄 앱|아직 Google Play에 없음/, "고객센터 낡은 앱 말");
-  for (const cat of ["많이 찾는", "전체", "계정·로그인", "기록·기기 연결", "훈련·플랜", ...(premiumVisible ? ["프리미엄·결제", "환불"] : []), "대회·장소", "모임·신고"]) assert.ok(html.includes(`<span>${cat}</span>`), `분류 ${cat}`);
-  // ㉒ §65-3: open 단계에는 "프리미엄·결제" · "환불" 두 묶음 · 문의 종류 · 환불 카드가 없다.
+  for (const cat of ["많이 찾는", "전체", "계정과 로그인", "기록과 기기 연결", "훈련", ...(premiumVisible ? ["프리미엄과 결제", "환불"] : []), "대회와 코스", "모임과 신고"]) assert.ok(html.includes(`<span>${cat}</span>`), `분류 ${cat}`);
+  // ㉒ §65-3: open 단계에는 "프리미엄과 결제" · "환불" 두 묶음 · 문의 종류 · 환불 카드가 없다.
   if (!premiumVisible) {
-    for (const cat of ["프리미엄·결제", "환불"]) assert.ok(!html.includes(`<span>${cat}</span>`) && !html.includes(`<option>${cat}</option>`), `open: 분류 · 문의 종류 ${cat} 없음`);
+    for (const cat of ["프리미엄과 결제", "환불"]) assert.ok(!html.includes(`<span>${cat}</span>`) && !html.includes(`<option>${cat}</option>`), `open: 분류 · 문의 종류 ${cat} 없음`);
     assert.deepEqual(findForbidden(visibleParts(html)), [], "open: 고객센터 보이는 곳에 프리미엄 글 · 값 없음");
     assert.ok(!html.includes('href="/refund/"') && !html.includes('href="/premium/"'), "open: /refund/ · /premium/ 링크 없음");
   }
   assert.ok(html.includes("hello.robom@gmail.com"));
   assert.ok(html.includes("답을 못 찾았나요?"));
-  // 모임 안전(§15-5) 질문이 모임·신고 분류에 있다.
+  // 모임 안전(§15-5) 질문이 모임과 신고 분류에 있다.
   const faq = await readFile(new URL("../app/help/faq.ts", import.meta.url), "utf8");
-  for (const text of ["1:1 대화가 있나요?", "만 19세 이상", "3명 모이면 열림", "자동 가림", "경고 → 1일 → 3일 → 7일 → 30일 → 영구"]) assert.ok(faq.includes(text), `모임 안전: ${text}`);
+  for (const text of ["1:1 대화가 있나요?", "만 19세 이상", "3명이 모이면 열려요", "세 명이 신고하면 글이 먼저 가려지고", "경고부터 1일, 3일, 7일, 30일, 영구 순서"]) assert.ok(faq.includes(text), `모임 안전: ${text}`);
   // §15-20: 톡방 무료 3 · 프리미엄 30, 크루방 운영 무료 1 · 프리미엄 5, 대회 알림 프리미엄 30.
-  assert.ok(faq.includes("들어가는 톡방: 무료 3개 · 프리미엄 30개 · 운영하는 크루방: 무료 1개 · 프리미엄 5개."), "톡방·크루방 한도");
-  assert.ok(faq.includes("무료 3개 · 프리미엄 30개 · 웹은"), "대회 알림 한도");
+  assert.ok(faq.includes("들어가는 톡방: 무료 3개, 프리미엄 30개, 운영하는 크루방: 무료 1개, 프리미엄 5개."), "톡방·크루방 한도");
   assert.doesNotMatch(faq, /프리미엄 10개|프리미엄 2개|무제한/);
   assert.equal(primaries(html), 1, "코랄 문의하기 하나");
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `help: ${word}`);
@@ -157,7 +156,7 @@ test("환불·계정 지우기: 약관·처리방침과 같은 숫자(7일 전�
   assert.equal(remove.includes("프리미엄 정기 결제는 Google Play › 정기 결제에서 따로 해지"), premiumVisible, "account/delete 프리미엄 해지 줄");
   // 새 로봄 앱(Play 계정 삭제 신고)과 같은 말: 앱 경로 · 가입 방법은 운영에서 켜진 것만(웹 카카오·Google, 앱 이메일 · 네이버 꺼짐) · 계정 없는 앱 안내 없음 · 심박 없음.
   const removeMain = remove.slice(remove.indexOf("<main"), remove.indexOf("</main>"));
-  for (const text of ["앱 › 내 계정 › 계정 지우기", "카카오·Google · 앱은 이메일도"]) assert.ok(removeMain.includes(text), `account/delete: ${text}`);
+  for (const text of ["앱 › 내 계정 › 계정 지우기", "카카오, Google, 앱은 이메일도"]) assert.ok(removeMain.includes(text), `account/delete: ${text}`);
   for (const old of ["설정 › 계정 › 탈퇴", "지울 계정이 없", "대회 달력 앱", "계정 없음", "네이버", "심박"]) assert.ok(!removeMain.includes(old), `account/delete 옛 말: ${old}`);
 });
 
@@ -175,7 +174,7 @@ test("없는 주소: 찾기, 뒤로, 오늘로 가기(코랄), 대회", async ()
   assert.equal(response.status, 404);
   const html = visibleHtml(await response.text());
   assert.ok(html.includes("길을 잘못 들었어요"));
-  assert.ok(html.includes("대회·장소·훈련 찾기"), "찾기");
+  assert.ok(html.includes("대회, 코스, 훈련 찾기"), "찾기");
   assert.ok(html.includes(">뒤로<"), "뒤로");
   assert.match(html, /<a href="\/today\/" class="ui-btn ui-btn--primary ui-btn--lg"/);
   assert.match(html, /href="\/races\/"/);

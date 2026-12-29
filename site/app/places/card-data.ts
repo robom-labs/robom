@@ -48,6 +48,6 @@ export function placesBrowserData(places: readonly Place[]) {
   return {
     cards: Object.fromEntries(places.map((place) => [place.id, placeCardData(place)])) as Record<string, PlaceCardData>,
     lengths: LENGTH_FILTERS.map(({ id, label }) => ({ id, label })),
-    courseCredit: `${COURSE_CREDIT}(ODbL) · ${DURUNUBI_CREDIT}`,
+    courseCredit: `${COURSE_CREDIT}(ODbL), ${DURUNUBI_CREDIT}`,
   };
 }

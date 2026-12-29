@@ -87,7 +87,7 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
       <div className="lgi-card au-card" data-state="unconfigured">
         <Chip tone="coral"><IconLock size={13} />로그인 준비 중</Chip>
         <Title id="lgi-title">로봄 시작하기</Title>
-        <p className="au-sub">{where === "home" ? `${PROVIDER_NAMES}로 3초 가입` : "지금은 가입 없이 둘러보기"}</p>
+        <p className="au-sub">{where === "home" ? `${PROVIDER_NAMES}로 3초 가입` : "지금은 로그인을 열 수 없어요"}</p>
         <div className="au-sso">
           {PROVIDERS.map((item) => (
             <button key={item.key} type="button" className="au-btn" data-p={item.key} aria-disabled="true" disabled>
@@ -97,13 +97,6 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
             </button>
           ))}
         </div>
-        {where === "login" && <>
-        <p className="lgi-or"><span>지금 볼 수 있는 곳</span></p>
-        <div className="lgi-go">
-          <Button variant="primary" size="lg" href="/today/">미리 보기 둘러보기<IconArrowRight size={18} /></Button>
-          <Button size="lg" href="/races/">대회 보기</Button>
-        </div>
-        </>}
         <p className="lgi-legal"><A href="/terms/">이용약관</A><A href="/privacy/">개인정보 처리방침</A></p>
       </div>
     );
@@ -113,7 +106,7 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
     return (
       <div className="lgi-card au-card" data-state="other-provider">
         <Title id="lgi-title">이미 가입한 계정이 있어요</Title>
-        <p className="au-sub">이 브라우저의 지난 로그인 · {otherParam.name} · 기록 그대로</p>
+        <p className="au-sub">지난번에는 {otherParam.name}로 로그인했어요. 기록은 그대로 있어요.</p>
         <div className="au-sso">
           <button type="button" className="au-btn" data-p={otherParam.key} data-busy={connecting === otherParam.key || undefined} onClick={() => leave.ask(() => void continueWith(otherParam))} disabled={Boolean(connecting)}>
             <span className="au-btn-mark"><ProviderMark provider={otherParam.key} /></span>
@@ -123,7 +116,7 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
         </div>
         <p className="au-alt"><A href="/welcome/terms/">이 계정으로 새로 시작</A></p>
         {leave.sheet}
-        <p className="au-foot">다른 로그인 방법 연결 · 설정 › 계정</p>
+        <p className="au-foot">다른 로그인 방법은 설정에서 연결해요.</p>
       </div>
     );
   }
@@ -132,18 +125,17 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
   return (
     <div className="lgi-card au-card" data-state={connecting ? "connecting" : error ?? "ready"}>
       <Title id="lgi-title">로봄 시작하기</Title>
-      <p className="au-pill"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.2" /></svg>휴대폰 앱과 같은 계정</p>
 
-      {error === "cancelled" && <Notice tone="info" title={`${pendingInfo ? `${pendingInfo.name} ` : ""}로그인 취소`}>다른 방법도 가능</Notice>}
+      {error === "cancelled" && <Notice tone="info" title={`${pendingInfo ? `${pendingInfo.name} ` : ""}로그인 취소`}>다른 방법으로도 로그인할 수 있어요.</Notice>}
       {error === "error" && (
         <Notice tone="error" title={`${pendingInfo ? `${pendingInfo.name} ` : ""}연결 실패`} action={pendingInfo ? <button type="button" className="au-retry" onClick={() => void start(pendingInfo)}>다시 시도</button> : undefined}>
-          잠시 뒤 다시 · <a href={mailto("로봄 로그인 문의")}>문의하기</a>
+          잠시 뒤 다시 해 주세요. <a href={mailto("로봄 로그인 문의")}>문의하기</a>
         </Notice>
       )}
-      {error === "other-browser" && <Notice tone="error" title="처음 연 브라우저에서 다시 시도">다른 앱·브라우저로 넘어가면 이어 가기 불가</Notice>}
+      {error === "other-browser" && <Notice tone="error" title="처음 연 브라우저에서 다시 시도">다른 앱이나 브라우저로 넘어가면 이어지지 않아요.</Notice>}
       {error === "full" && <Notice tone="error" title="저장 공간이 부족해요">기록은 그대로 있어요. 다른 브라우저로 로그인하세요.</Notice>}
-      {error === "storage" && <Notice tone="error" title="이 브라우저는 로그인 저장 불가">비공개 창 · 사이트 저장 꺼짐 · 보통 창에서 열기</Notice>}
-      {error === "deleted" && <Notice tone="error" title="탈퇴 요청한 계정">보통 15분 안 삭제 · 되살리기 없음 · <a href={mailto("로봄 계정 탈퇴 문의")}>문의하기</a></Notice>}
+      {error === "storage" && <Notice tone="error" title="이 브라우저는 로그인 저장 불가">비공개 창 대신 보통 창에서 열어 주세요.</Notice>}
+      {error === "deleted" && <Notice tone="error" title="탈퇴 요청한 계정">보통 15분 안에 지워지고 되살릴 수 없어요. <a href={mailto("로봄 계정 탈퇴 문의")}>문의하기</a></Notice>}
 
       <div className="au-sso" aria-busy={Boolean(connecting)}>
         {PROVIDERS.map((item) => {
@@ -155,7 +147,7 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
                 <span>{busy ? <><span className="au-spin" aria-hidden="true" />{item.name} 연결 중</> : item.label}</span>
                 <span className="au-btn-end">{lastProvider === item.key && !busy && <small className="au-recent">최근 사용</small>}</span>
               </button>
-              {item.key === "google" && inApp && <p className="au-inapp"><IconInfo size={14} />앱 안 브라우저는 Google 로그인 불가 · Chrome·Safari에서 열기</p>}
+              {item.key === "google" && inApp && <p className="au-inapp"><IconInfo size={14} />Google은 Chrome이나 Safari에서 열어 주세요.</p>}
             </div>
           );
         })}
@@ -163,7 +155,7 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
       {connecting && (
         <p className="au-wait" role="status">{providerInfo(connecting)?.name} 창이 안 보이면 <button type="button" onClick={() => { const info = providerInfo(connecting); setConnecting(null); if (info) void start(info); }}>다시 열기</button><span aria-hidden="true">|</span><button type="button" onClick={() => setConnecting(null)}>취소</button></p>
       )}
-      <p className="au-foot">처음이면 가입 · 있으면 로그인 · 비밀번호 없음</p>
+      <p className="au-foot">처음이면 바로 가입돼요. 비밀번호는 없어요.</p>
       <p className="lgi-legal"><A href="/terms/">이용약관</A><A href="/privacy/">개인정보 처리방침</A></p>
     </div>
   );

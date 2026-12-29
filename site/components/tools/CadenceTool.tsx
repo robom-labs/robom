@@ -20,13 +20,13 @@ export function CadenceTool({ embed, initial }: CadenceToolProps) {
   const stride = ok ? strideOf(pace!, cadence!) : 0;
   return (
     <ToolCard
-      title="케이던스·보폭"
+      title="케이던스, 보폭"
       embed={embed}
       share={shareUrl}
-      caution="'180이 정답'은 아니에요. 키·빠르기마다 달라요. 올린다면 한 번에 말고 조금씩."
+      caution="'180이 정답'은 아니에요. 키, 빠르기마다 달라요. 올린다면 한 번에 말고 조금씩."
       inputs={<>
         <PaceField label="페이스" secPerKm={pace} onChange={(sec) => set({ p: sec ? clockText(sec) : "" })} />
-        <NumberField label="케이던스" hint="1분 걸음 수 · 워치 숫자" unit="걸음/분" value={values.c} onChange={(c) => set({ c })} error={error} />
+        <NumberField label="케이던스" hint="1분 걸음 수, 워치 숫자" unit="걸음/분" value={values.c} onChange={(c) => set({ c })} error={error} />
       </>}
       result={ok ? <Big label="보폭" value={stride.toFixed(2)} unit="m" sub={`한 걸음에 약 ${Math.round(stride * 100)}cm`} /> : <Waiting />}
       extra={ok && <>
@@ -35,10 +35,10 @@ export function CadenceTool({ embed, initial }: CadenceToolProps) {
           head={["케이던스", "보폭"]}
           rows={[0, 5, 10].map((up) => {
             const c = Math.round(cadence! * (1 + up / 100));
-            return { key: String(up), cells: [up ? `+${up}% · ${c}걸음` : `지금 · ${c}걸음`, `${strideOf(pace!, c).toFixed(2)}m`], mark: up === 0 };
+            return { key: String(up), cells: [up ? `+${up}%, ${c}걸음` : `지금, ${c}걸음`, `${strideOf(pace!, c).toFixed(2)}m`], mark: up === 0 };
           })}
         />
-        <p className="tl-note">케이던스를 5~10% 올리면 무릎·엉덩이에 오는 힘이 줄었다는 연구가 있어요.</p>
+        <p className="tl-note">케이던스를 5~10% 올리면 무릎, 엉덩이에 오는 힘이 줄었다는 연구가 있어요.</p>
       </>}
     />
   );

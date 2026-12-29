@@ -73,7 +73,7 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
       const rainMax = Math.max(0, ...weather.years.flatMap((year) => year.h.map((cell) => cell[2] ?? 0)));
       if (rainMax > 0) assert.ok(wx.includes(`최대 <b class="num">${rainMax < 1 ? "1mm 미만" : `${Math.round(rainMax)}mm`}</b>`), `${race.id}: 비 최대`);
       assert.ok(wx.includes(`${weather.stnName} 관측소`), `${race.id}: 관측소`);
-      assert.match(wx, /기상청 자료 · 공공누리 제1유형/, `${race.id}: 출처`);
+      assert.match(wx, /기상청 자료, 공공누리 제1유형/, `${race.id}: 출처`);
       if (weather.basis === "prevDate") assert.match(wx, /지난 대회 [^<]* 기준/, `${race.id}: 지난 대회 날 기준`);
       assert.equal(wx.includes("관측소가 멀어 실제와 다를 수 있음"), weather.far, `${race.id}: 먼 관측소 안내`);
     } else {
@@ -103,21 +103,21 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     assert.equal(count(course, 'class="rcx-tab"'), race.distances.length > 1 || lines.length > 1 ? new Set([...race.distances.map((d) => d.label), ...lines.map((l) => l.distanceLabel)]).size : 0, `${race.id}: 종목마다 버튼`);
     assert.equal(count(course, "rcx-tab-wait"), race.distances.length > 1 ? race.distances.filter((d) => !lines.some((l) => l.distanceLabel === d.label)).length : 0, `${race.id}: 선 없는 종목은 "장소만"`);
     if (!lines.length) {
-      assert.match(course, /공식 코스 발표 전 · 출발·도착 장소/, race.id);
+      assert.match(course, /공식 코스 발표 전, 출발, 도착 장소/, race.id);
       assert.match(course, /class="rcx-why"/, `${race.id}: 선이 없는 까닭`);
       assert.match(course, /장소 보기/, race.id);
       assert.match(course, /공식 코스도 보기/, race.id);
-      assert.match(course, /코스 공개 알림/, race.id);
-      assert.doesNotMatch(course, /aria-label="구간 · 누르면 지도 이동"/, `${race.id}: 선 없으면 구간 목록 없음`);
+      assert.doesNotMatch(course, /코스 공개 알림/, `${race.id}: 울리지 않는 알림 단추 없음`);
+      assert.doesNotMatch(course, /aria-label="구간, 누르면 지도 이동"/, `${race.id}: 선 없으면 구간 목록 없음`);
     } else {
       const longest = [...lines].sort((a, b) => b.distanceKm - a.distanceKm)[0];
       assert.ok(course.includes(`>${longest.summary}<`), `${race.id}: 가장 긴 코스 요약`);
       const label = { official_gpx: "주최 측 GPX", traced_official_image: "공식 코스 그림을 따라 그린 선", traced_prev_edition: "지난 대회 코스를 따라 그린 선" }[longest.source];
       const [, checkedMonth, checkedDay] = longest.checked.split("-").map(Number);
-      assert.match(course, new RegExp(`${label} ·[\\s\\S]*${longest.edition} 대회 기준 ·[\\s\\S]*${checkedMonth}/${checkedDay} 확인`), `${race.id}: 출처 줄`);
+      assert.match(course, new RegExp(`${label},[\\s\\S]*${longest.edition} 대회 기준,[\\s\\S]*${checkedMonth}/${checkedDay} 확인`), `${race.id}: 출처 줄`);
       if (longest.source !== "official_gpx") assert.match(course, /© OpenStreetMap 기여자/, `${race.id}: OSM 출처`);
       assert.match(course, /코스 전체 보기/, race.id);
-      assert.match(course, /aria-label="구간 · 누르면 지도 이동"/, `${race.id}: 구간 목록`);
+      assert.match(course, /aria-label="구간, 누르면 지도 이동"/, `${race.id}: 구간 목록`);
       assert.doesNotMatch(course, /오르막 그래프/, `${race.id}: 높이 자료 없으면 그래프 없음`);
     }
     // 제한 시간은 주최 측 자료가 없으니 "공개 전".
@@ -169,7 +169,7 @@ test("대회 상세: 자료가 많은 대회(예시 A)는 핵심 6칸·참가비
 test("대회 상세: 자료가 적은 지방 대회(예시 B)도 같은 틀, 빈 칸은 공개 전·다른 정보", async () => {
   const geumsan = visibleHtml(await (await render("/races/geumsan-ginseng-wellbeing-marathon/")).text());
   assert.match(geumsan, /금산인삼엑스포주차장/);
-  assert.match(geumsan, /날짜 예정|대회 날 · 예정/);
+  assert.match(geumsan, /날짜 예정|대회 날, 예정/);
   assert.match(sectionOf(geumsan, "rd-fee-t"), /공개 전/, "참가비 공개 전");
   assert.match(sectionOf(geumsan, "rd-wx-t"), /예정 날짜 3월 13일\(토\) 기준/);
   // 장소만 있고 정원·제한 시간·코스가 비면 핵심 칸은 "공개 전"으로 남는다(4칸 미만이면 6칸 그대로).
@@ -184,7 +184,7 @@ test("대회 상세: 자료가 적은 지방 대회(예시 B)도 같은 틀, 빈
   assert.match(html, /날짜 발표 전/);
   assert.match(sectionOf(html, "rd-wx-t"), /지난 대회 \d{4}년 \d+월 \d+일\(.\) 기준/);
   assert.doesNotMatch(html, /class="rd-dday"/, "날짜가 없으면 D-day 없음");
-  assert.match(html, /날짜 나오면 알림/, "주 버튼: 날짜 나오면 알림");
+  assert.match(html, /rd-cta--hero"[^>]*>공식 사이트 보기/, "주 버튼: 공식 사이트 보기");
 });
 
 /** 정적 HTML 이 그린 날(빌드 날과 자료 기준일 중 늦은 날, lib/render-day.ts). 대회 쪽의 data-render-day 에서 읽는다. */
@@ -226,8 +226,8 @@ test("대회 상세: 주 버튼은 상태를 따른다(접수 전·접수 중)",
   const soon = races.find((race) => race.date && race.regOpen && daysUntil(race.regOpen, day) > 1);
   assert.ok(soon, "접수 전 대회");
   const html = visibleHtml(await (await render(`/races/${soon.id}/`)).text());
-  assert.match(html, /rd-cta--hero"[^>]*>(?:<svg[\s\S]*?<\/svg>)?접수 열리면 알림/, `${soon.id}: 접수 전`);
-  assert.match(sectionOf(html, "rd-join-t"), /접수 열리기 전날/, `${soon.id}: 알림 내용`);
+  assert.match(html, /rd-cta--hero"[^>]*>공식 사이트 보기/, `${soon.id}: 접수 전`);
+  assert.doesNotMatch(html, /이 대회 알림|미리 보기/, `${soon.id}: 울리지 않는 알림 상자 없음`);
 });
 
 test("대회 상세: 지난 대회 · 대략 위치 장소는 작은 칩, 공식 장소는 칩 없음", async () => {

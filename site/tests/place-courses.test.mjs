@@ -109,7 +109,7 @@ test("코스 선 출처 쪽: OSM · ODbL · 몇 곳인지", async () => {
   assert.match(html, new RegExp(`코스 선 <span[^>]*>${entries.length}곳</span>`));
   const durunubi = entries.filter(([, course]) => course.durunubi).length;
   if (durunubi) {
-    assert.match(html, /© 두루누비·한국관광공사/, "두루누비 출처");
+    assert.match(html, /© 두루누비, 한국관광공사/, "두루누비 출처");
     assert.ok(html.includes(`href="${data.durunubi.url}"`), "두루누비 링크");
   }
 });

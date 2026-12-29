@@ -54,7 +54,7 @@ test("가입 답 → 플랜 엔진 입력: 실력 → 등급·기준 기록, 요
 
 test('"다음"이 꺼진 이유: 빠진 것만, 폰은 지금 화면 것만', () => {
   const empty = { goals: [], level: null, days: [1, 3, 5] };
-  assert.equal(answers.quizReason(empty), "1번 목표 · 2번 실력을 골라 주세요");
+  assert.equal(answers.quizReason(empty), "1번 목표, 2번 실력을 골라 주세요");
   assert.equal(answers.quizReason({ ...empty, goals: ["finish"] }), "2번 실력을 골라 주세요");
   assert.equal(answers.quizReason({ goals: ["finish"], level: "none", days: [1] }), "4번 요일을 2일 이상 골라 주세요");
   assert.equal(answers.quizReason({ goals: ["finish"], level: "none", days: [1, 3] }), null);
@@ -93,11 +93,11 @@ test("가입 화면 글: 질문 4개 · 위치 문구는 실제 동작대로 · 
   const terms = read("components/welcome/TermsStep.tsx");
   assert.doesNotMatch(terms, /웹은 사용 안 함/);
   assert.match(terms, /누를 때만/);
-  assert.match(terms, /좌표는 이 기기에서만 · 서버엔 시·군·구만/);
+  assert.match(terms, /좌표는 이 기기에서만, 서버엔 시, 군, 구만/);
   assert.doesNotMatch(terms, /시·군·구 이름만 이 브라우저에|서버로 보내거나 저장하지 않아요/, "방침과 다른 옛 말 없음");
   assert.doesNotMatch(terms, /쪽을 열 때 한 번|이미 허락했다면/, "loc.auto 글은 켜는 날까지 없음(공지 30일 뒤)");
   const profile = read("components/welcome/ProfileStep.tsx");
-  assert.match(profile, /좌표는 이 기기에서만 쓰고, 서버엔 시·군·구만 가요/, "프로필 위치 안내 = 약관 화면과 같은 뜻");
+  assert.match(profile, /좌표는 이 기기에서만 쓰고, 서버엔 시, 군, 구만 가요/, "프로필 위치 안내 = 약관 화면과 같은 뜻");
   assert.doesNotMatch(profile, /시·군·구 이름만 이 브라우저에|쪽을 열 때 한 번/, "프로필: 옛 말 · loc.auto 글 없음");
   assert.match(read("components/welcome/QuizStep.tsx"), /네 가지만 알려 주세요/);
   assert.doesNotMatch(read("components/welcome/WelcomeFrame.tsx"), /앱 준비 중|질문 3개/);

@@ -49,7 +49,7 @@ export function PaceTool({ embed, initial }: PaceToolProps) {
           label={mode === "time" ? "평균 페이스" : "완주 기록"}
           value={main.value}
           unit={main.unit}
-          sub={mode === "time" ? `${name(values.d)} ${clockText(result.time)} · ${paceText(result.pace, "speed").text}` : `${name(values.d)} · 페이스 ${paceText(result.pace, "per").text}`}
+          sub={mode === "time" ? `${name(values.d)} ${clockText(result.time)}, ${paceText(result.pace, "speed").text}` : `${name(values.d)}, 페이스 ${paceText(result.pace, "per").text}`}
         />
       ) : <Waiting />}
       extra={result && <>

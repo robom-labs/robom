@@ -54,7 +54,7 @@ export function cutoffCheck(km: number, pace: number, limitSec: number, gates: r
   if (!num(km, 1, 100)) return fail("거리는 1~100km");
   if (!num(pace, ...LIMIT.pace)) return fail("페이스는 2:00~15:00");
   if (!num(limitSec, 60, LIMIT.sec[1])) return fail("제한시간을 넣어 주세요");
-  if (gates.some((gate) => !num(gate.km, 0.1, km) || !num(gate.sec, 60, limitSec))) return fail("관문 거리 · 시간을 다시 확인해 주세요");
+  if (gates.some((gate) => !num(gate.km, 0.1, km) || !num(gate.sec, 60, limitSec))) return fail("관문 거리, 시간을 다시 확인해 주세요");
   const rows = gates.map((gate) => ({ km: gate.km, at: gate.km * pace, margin: gate.sec - gate.km * pace, pass: gate.km * pace <= gate.sec }));
   const finishSec = km * pace;
   const needPace = Math.min(limitSec / km, ...gates.map((gate) => gate.sec / gate.km));

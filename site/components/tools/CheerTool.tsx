@@ -19,7 +19,7 @@ export function CheerTool() {
       share={shareUrl}
       inputs={<>
         <ClockField label="출발 시각" value={values.at} onChange={(at) => set({ at })} error={start === null ? "출발 시각을 넣어 주세요" : undefined} />
-        <NumberField label="거리" hint="하프 21.0975 · 풀 42.195" unit="km" decimal value={values.km} onChange={(km) => set({ km })} />
+        <NumberField label="거리" hint="하프 21.0975, 풀 42.195" unit="km" decimal value={values.km} onChange={(km) => set({ km })} />
         <TimeField label="예상 기록" sec={values.t === "" ? null : Number(values.t)} onChange={(sec) => set({ t: sec == null ? "" : String(sec) })} />
       </>}
       result={made.ok ? (

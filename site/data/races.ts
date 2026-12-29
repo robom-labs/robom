@@ -100,7 +100,7 @@ export function registrationState(race: Pick<Race, "regOpen" | "regClose" | "dat
 /** 주최 측 확인 필요 표시 글. */
 export const ORGANIZER_CHECK_NOTE = "주최 측 확인 필요";
 
-export const regText = (state: RegState) => (state.detail ? `${state.label} · ${state.detail}` : state.label);
+export const regText = (state: RegState) => (state.detail ? `${state.label}, ${state.detail}` : state.label);
 
 /** 오늘 이후 대회를 가까운 날 순으로. */
 export function upcomingRaces<T extends Pick<Race, "date">>(list: readonly T[], todayIso: string) {

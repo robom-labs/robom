@@ -15,7 +15,7 @@ import { useGuestDistancePick, useMyRaceDistance } from "@/lib/race-prefs";
 import { A } from "@/components/ui";
 import { InfoDot } from "@/components/InfoDot";
 import { CourseMap, useCourseGeometry, type CourseMapAction, type CourseMapCommand, type CourseRing } from "./CourseMap";
-import { CourseAlertButton, type LiveRace } from "./live";
+import type { LiveRace } from "./live";
 import "./course-explorer.css";
 
 const svgIcon = (d: string, size = 16) => (
@@ -52,7 +52,7 @@ export type VenueSpot = {
 /** 공식이 아닌 좌표에 붙이는 작은 칩(이름표만 짧게). 확인된 공식 장소는 칩 없음. 풀이("지난 대회 장소 기준")는 지도 ⓘ 안에(④-1). */
 const BASIS_CHIP: Partial<Record<VenueBasis, string>> = { "last-year": "지난 대회", approx: "대략 위치" };
 const BASIS_NOTE: Partial<Record<VenueBasis, string>> = { "last-year": "지난 대회 장소 기준" };
-export const VENUE_HEADLINE = "공식 코스 발표 전 · 출발·도착 장소";
+export const VENUE_HEADLINE = "공식 코스 발표 전, 출발, 도착 장소";
 const DEFAULT_REASON = "주최 측 코스 발표 전";
 
 /** 장소 핀 하나를 코스 지도에 넘길 모양(선 길이 0). 종목·자리가 같으면 같은 것을 돌려준다. */
@@ -73,13 +73,13 @@ function venueView(raceId: string, label: string, spot: VenueSpot) {
   // 종목 자기 좌표가 있으면 그 종목은 공식 안내에서 온 것으로 본다.
   const basis = exact && !own?.lat && spot.basis ? spot.basis : null;
   if (exact) {
-    credit.push("출발·도착 장소 핀");
+    credit.push("출발, 도착 장소 핀");
     if (basis && BASIS_NOTE[basis]) credit.push(BASIS_NOTE[basis]);
     if (spot.checked) { const [, m, d] = spot.checked.split("-").map(Number); credit.push(`${m}/${d} 확인`); }
     credit.push("© OpenStreetMap 기여자");
     const km = labelKm(label);
     const radiusKm = km ? radiusKmFor(km) : null;
-    ring = radiusKm ? { radiusKm, tone: "dash", chip: `${label} · 반지름 ${kmText(radiusKm)}km` } : null;
+    ring = radiusKm ? { radiusKm, tone: "dash", chip: `${label}, 반지름 ${kmText(radiusKm)}km` } : null;
   } else ring = { radiusKm: spot.areaKm, tone: "dot", chip: "장소 미정" };
   return {
     course: venueCourse(raceId, label, lat, lng),
@@ -217,7 +217,7 @@ function summaryParts(course: RaceCourse, turnKm: number | null) {
 function Segments({ course, total, hoverKm, onPick, vertical }: { course: RaceCourse; total: number; hoverKm: number | null; onPick: (km: number) => void; vertical?: boolean }) {
   const marks = segmentKms(course.distanceKm);
   return (
-    <ol className={`rcx-seg${vertical ? " rcx-seg--col" : ""}`} aria-label="구간 · 누르면 지도 이동">
+    <ol className={`rcx-seg${vertical ? " rcx-seg--col" : ""}`} aria-label="구간, 누르면 지도 이동">
       {marks.map((km, index) => {
         const at = index === marks.length - 1 ? total : km;
         const name = index === 0 ? "출발" : index === marks.length - 1 ? "도착" : null;
@@ -253,7 +253,7 @@ function Elevation({ course, hoverKm, setHoverKm }: { course: RaceCourse; hoverK
   const at = hoverKm != null ? { x: X(Math.min(km, hoverKm)), y: Y(elevationAt(elevation, hoverKm)) } : null;
   return (
     <figure className="rd-elev rcx-elev">
-      <figcaption><b>오르막 그래프</b><small>오르막 다 합쳐 +{totalClimb(elevation)}m</small><InfoDot label="높이 자료"><span>위성 지형 자료 · 다리·터널 오차</span></InfoDot></figcaption>
+      <figcaption><b>오르막 그래프</b><small>오르막 다 합쳐 +{totalClimb(elevation)}m</small><InfoDot label="높이 자료"><span>위성 지형 자료, 다리, 터널 오차</span></InfoDot></figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`오르막 그래프: 가장 낮은 곳 ${Math.round(low)}m, 가장 높은 곳 ${Math.round(Math.max(...heights))}m`} onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setHoverKm(null)}>
         <path d={`${line} L${X(km)} ${H - 22} L${X(0)} ${H - 22} Z`} className="rd-elev-fill" />
         <path d={line} className="rd-elev-line" />
@@ -269,7 +269,7 @@ function Elevation({ course, hoverKm, setHoverKm }: { course: RaceCourse; hoverK
 function courseCreditNode(course: RaceCourse, officialUrl: string) {
   return (
     <span className="rcx-src">
-      <span>{courseCredit(course).join(" · ")}</span>
+      <span>{courseCredit(course).join(", ")}</span>
       <A className="rcx-src-link" href={officialUrl}>공식 코스도{svgIcon(IC_EXT, 13)}</A>
     </span>
   );
@@ -279,7 +279,7 @@ function courseCreditNode(course: RaceCourse, officialUrl: string) {
 function venueCreditNode(spot: ReturnType<typeof venueView>) {
   return (
     <span className="rcx-src">
-      {spot.credit.length > 0 && <span>{spot.credit.join(" · ")}</span>}
+      {spot.credit.length > 0 && <span>{spot.credit.join(", ")}</span>}
       <span className="rcx-why">{spot.reason}</span>
       <A className="rcx-src-link" href={spot.url}>공식 페이지{svgIcon(IC_EXT, 13)}</A>
     </span>
@@ -312,7 +312,7 @@ function CourseBody({ course, raceName, officialUrl, hoverKm, setHoverKm, comman
 const noHover = () => {};
 
 /** 코스 선이 없는 종목: 코스와 같은 틀(요약 줄 · 같은 크기 지도 + 단추 · 출처 줄 · 아래 줄)에 장소 핀만. */
-function VenueBody({ spot, label, raceName, live, command, send, onBig, bigOpener }: {
+function VenueBody({ spot, label, raceName, command, send, onBig, bigOpener }: {
   spot: ReturnType<typeof venueView>; label: string; raceName: string; live: LiveRace;
   command: CourseMapCommand | null; send: (cmd: CourseMapAction) => void; onBig: () => void; bigOpener: React.RefObject<HTMLButtonElement | null>;
 }) {
@@ -320,7 +320,7 @@ function VenueBody({ spot, label, raceName, live, command, send, onBig, bigOpene
     <div className="rcx-wait" data-venue="">
       <p className="rcx-sum"><b>{VENUE_HEADLINE}</b>{spot.name && <span>{spot.name}</span>}{spot.basisChip && <em className="rcx-basis" data-basis="">{spot.basisChip}</em>}</p>
       <div className="rcx-map">
-        <CourseMap course={spot.course} venue={{ label: spot.pin, ring: spot.ring }} label={`${raceName} ${label} ${spot.exact ? "출발·도착 장소" : "장소 미정"} 지도`} wheel="cooperative" hoverKm={null} onHoverKm={noHover} command={command} credit={venueCreditNode(spot)} />
+        <CourseMap course={spot.course} venue={{ label: spot.pin, ring: spot.ring }} label={`${raceName} ${label} ${spot.exact ? "출발, 도착 장소" : "장소 미정"} 지도`} wheel="cooperative" hoverKm={null} onHoverKm={noHover} command={command} credit={venueCreditNode(spot)} />
         <div className="rcx-mapbtns">
           <button type="button" className="rcx-mbtn rcx-fit" onClick={() => send({ kind: "fit" })}>{svgIcon(IC_PIN, 15)}장소 보기</button>
           <button ref={bigOpener} type="button" className="rcx-mbtn rcx-big" aria-haspopup="dialog" onClick={onBig}>{svgIcon(IC_BIG, 15)}크게 보기</button>
@@ -328,7 +328,6 @@ function VenueBody({ spot, label, raceName, live, command, send, onBig, bigOpene
       </div>
       <div className="rd-course-actions">
         <A className="ui-btn ui-btn--secondary" href={spot.url}>{svgIcon(IC_MAP, 17)}공식 코스도 보기{svgIcon(IC_EXT, 15)}</A>
-        <CourseAlertButton race={live} />
       </div>
     </div>
   );
@@ -364,13 +363,13 @@ function BigCourse({ course, venue, credit, raceName, tabs, hoverKm, setHoverKm,
   return createPortal(
     <div className="rcx-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={boxRef} onKeyDown={onKey}>
       <div className="rcx-dialog-head">
-        <div className="rcx-dialog-title"><small>{raceName}</small><b id={titleId}>{venue ? `${course.distanceLabel === "코스" ? "" : `${course.distanceLabel} `}${venue.exact ? "출발·도착 장소" : "장소 미정"}` : `${tabText(course.distanceLabel, course)} 코스`}</b></div>
+        <div className="rcx-dialog-title"><small>{raceName}</small><b id={titleId}>{venue ? `${course.distanceLabel === "코스" ? "" : `${course.distanceLabel} `}${venue.exact ? "출발, 도착 장소" : "장소 미정"}` : `${tabText(course.distanceLabel, course)} 코스`}</b></div>
         {tabs}
         <span className="rcx-dialog-sp" />
         <button ref={closeRef} type="button" className="rcx-close" onClick={onClose}>{svgIcon(IC_CLOSE, 16)}닫기<kbd>Esc</kbd></button>
       </div>
       <div className="rcx-dialog-map">
-        <CourseMap course={course} venue={venue ? { label: venue.pin, ring: venue.ring } : undefined} label={`${raceName} ${course.distanceLabel} ${venue ? "출발·도착 장소" : "코스"} 큰 지도`} wheel="direct" hoverKm={venue ? null : hoverKm} onHoverKm={venue ? noHover : setHoverKm} command={command} credit={credit} />
+        <CourseMap course={course} venue={venue ? { label: venue.pin, ring: venue.ring } : undefined} label={`${raceName} ${course.distanceLabel} ${venue ? "출발, 도착 장소" : "코스"} 큰 지도`} wheel="direct" hoverKm={venue ? null : hoverKm} onHoverKm={venue ? noHover : setHoverKm} command={command} credit={credit} />
         <div className="rcx-mapbtns">
           <button type="button" className="rcx-mbtn rcx-fit" onClick={() => send({ kind: "fit" })}>{venue ? <>{svgIcon(IC_PIN, 15)}장소 보기</> : <>{svgIcon(IC_FIT, 15)}코스 전체 보기</>}</button>
         </div>

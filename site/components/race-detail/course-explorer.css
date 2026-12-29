@@ -4,35 +4,35 @@
 /* 휴대폰: 종목 버튼은 가로로 밀기(§15-23) */
 @media (max-width: 767px) { .rcx-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
 .rcx-tabs::-webkit-scrollbar { display: none; }
-.rcx-tab { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px; border: 0; border-radius: 12px; background: #fbf6f2; color: var(--navy); font: inherit; font-size: 14.5px; letter-spacing: -.02em; white-space: nowrap; cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.rcx-tab { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px; border: 0; border-radius: 12px; background: var(--c-sunken); color: var(--navy); font: inherit; font-size: 14.5px; letter-spacing: -.02em; white-space: nowrap; cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--line-2); }
 .rcx-tab b { font-weight: 900; }
 .rcx-tab:hover { background: var(--coral-tint); }
-.rcx-tab[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: none; }
+.rcx-tab[aria-pressed="true"] { background: var(--c-inverse); color: var(--c-on-inverse); box-shadow: none; }
 .rcx-tab i { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-style: normal; font-size: 12px; font-weight: 900; }
-.rcx-tab-mine { background: #ffe3da; color: #b8321a; }
-.rcx-tab[aria-pressed="true"] .rcx-tab-mine { background: rgba(255, 255, 255, .16); color: #ffd9ce; }
+.rcx-tab-mine { background: var(--c-accent-tint); color: var(--c-accent-ink); }
+.rcx-tab[aria-pressed="true"] .rcx-tab-mine { background: color-mix(in srgb, var(--c-on-inverse) 14%, transparent); color: inherit; }
 /* 코스 선이 없는 종목도 같은 버튼(흐리게 하지 않음) — 작은 "장소만" 표시만 다르다. */
-.rcx-tab-wait { background: #eef1f5; color: var(--sub); }
-.rcx-tab[aria-pressed="true"] .rcx-tab-wait { background: rgba(255, 255, 255, .16); color: #dbe3ee; }
+.rcx-tab-wait { background: var(--c-sunken); color: var(--sub); }
+.rcx-tab[aria-pressed="true"] .rcx-tab-wait { background: color-mix(in srgb, var(--c-on-inverse) 14%, transparent); color: inherit; }
 /* 이름 글자(b)의 색은 상태마다 직접 준다(물려받기에 맡기지 않음): WebKit(사파리)이 눌림이 풀린 단추의 b 에
    흰 글자를 그대로 남겨 밝은 바탕에 안 보이던 것(Guardrails webkit axe 대비 1.07 — 글자 #fff · 바탕 #fbf6f2) */
 .rcx-tab b { color: var(--navy); }
-.rcx-tab[aria-pressed="true"] b { color: #fff; }
+.rcx-tab[aria-pressed="true"] b { color: inherit; }
 
-.rcx-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin: 0; color: #44546a; font-size: 14.5px; font-weight: 700; line-height: 1.5; }
+.rcx-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin: 0; color: var(--c-text-2); font-size: 14.5px; font-weight: 700; line-height: 1.5; }
 .rcx-sum b { margin-right: 10px; color: var(--navy); font-weight: 900; }
 .rcx-sum span { white-space: nowrap; }
-.rcx-sum span + span::before { content: "·"; margin: 0 6px; color: #9aa7b8; }
+.rcx-sum span + span::before { content: "·"; margin: 0 6px; color: var(--c-text-2); }
 
-.rcx-map { position: relative; border-radius: 18px; overflow: hidden; background: #f6f3ef; }
+.rcx-map { position: relative; border-radius: 18px; overflow: hidden; background: var(--c-sunken); }
 .rcx-map > .rcm { height: 360px; }
 .rcm { position: relative; height: 100%; }
 .rcm > .kmap { width: 100%; height: 100%; }
 .rcx-mapbtns { position: absolute; left: 12px; top: 12px; z-index: 6; display: flex; gap: 6px; }
-.rcx-mbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: var(--navy); font: inherit; font-size: 13px; font-weight: 900; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 2px rgba(29, 48, 71, .1), 0 4px 12px rgba(29, 48, 71, .16); }
+.rcx-mbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--c-surface); color: var(--navy); font: inherit; font-size: 13px; font-weight: 900; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 2px rgba(29, 48, 71, .1), 0 4px 12px rgba(29, 48, 71, .16); }
 .rcx-mbtn:hover { background: var(--coral-tint); }
-.rdm-here { background: var(--navy); color: #fff; box-shadow: 0 0 0 2px #fff; }
-.rdm-turn { background: var(--navy); color: #fff; }
+.rdm-here { background: var(--c-inverse); color: var(--c-on-inverse); box-shadow: 0 0 0 2px var(--c-surface); }
+.rdm-turn { background: var(--c-inverse); color: var(--c-on-inverse); }
 
 /* 출처·까닭은 지도 오른쪽 아래 ⓘ 안(components/InfoDot). */
 .rcx-src { display: grid; gap: 4px; }
@@ -45,13 +45,13 @@
 .rcx-seg li { flex: 1 0 auto; }
 /* 넓은 화면: 긴 코스(구간 10개 넘게)도 옆으로 숨기지 않고 여러 줄로 다 보이게 */
 @media (min-width: 768px) { .rcx-seg { flex-wrap: wrap; overflow-x: visible; } }
-.rcx-seg button { display: flex; align-items: baseline; justify-content: center; gap: 2px; width: 100%; min-width: 64px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: #fbf6f2; color: var(--navy); font: inherit; white-space: nowrap; cursor: pointer; }
+.rcx-seg button { display: flex; align-items: baseline; justify-content: center; gap: 2px; width: 100%; min-width: 64px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--c-sunken); color: var(--navy); font: inherit; white-space: nowrap; cursor: pointer; }
 .rcx-seg button:hover { background: var(--coral-tint); }
 .rcx-seg .num { font-size: 19px; }
 .rcx-seg em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--sub); }
 .rcx-seg small { margin-left: 4px; font-size: 12px; font-weight: 900; color: var(--sub); }
-.rcx-seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
-.rcx-seg button[aria-pressed="true"] em, .rcx-seg button[aria-pressed="true"] small { color: #c3cfe0; }
+.rcx-seg button[aria-pressed="true"] { background: var(--c-inverse); color: var(--c-on-inverse); }
+.rcx-seg button[aria-pressed="true"] em, .rcx-seg button[aria-pressed="true"] small { color: inherit; }
 .rcx-elev svg { touch-action: pan-y; cursor: crosshair; }
 .rcx-elev-ln { stroke: var(--navy); stroke-width: 1.5; }
 .rcx-elev-dot { fill: #fff; stroke: var(--navy); stroke-width: 3.5; }
@@ -60,7 +60,7 @@
 /* 장소 핀 보기: 선이 없는 까닭 한 줄(출처 줄 아래, 구간 목록 자리 위) */
 /* 장소 이름은 길 수 있어 줄을 바꾼다(휴대폰 360). */
 .rcx-wait .rcx-sum span, .rcx-dialog-venue span { white-space: normal; overflow-wrap: anywhere; }
-.rcx-why { color: #44546a; }
+.rcx-why { color: var(--c-text-2); }
 /* 네이버 지도 위 원의 칩·"?"(그린 지도는 korea-map.css .kmap-ring-*). */
 .rdm-ring-chip { background: var(--c-info); color: var(--c-surface); }
 .rdm-ring-chip--dot { background: var(--c-surface); color: var(--navy); box-shadow: 0 0 0 1.5px var(--sub), var(--elev-1); }
@@ -69,16 +69,16 @@
 .rcx-dialog-venue { min-height: 44px; align-items: center; }
 
 /* 크게 보기: 화면 가득 */
-.rcx-dialog { position: fixed; inset: 0; z-index: 400; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; background: #fff; }
+.rcx-dialog { position: fixed; inset: 0; z-index: 400; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; background: var(--c-surface); }
 .rcx-dialog-head { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 16px 10px 20px; border-bottom: 1px solid var(--line); }
 .rcx-dialog-title { display: grid; min-width: 0; }
 .rcx-dialog-title small { color: var(--sub); font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rcx-dialog-title b { font-size: 17px; font-weight: 900; letter-spacing: -.03em; white-space: nowrap; }
 .rcx-dialog-head .rcx-tabs { flex: 0 1 auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .rcx-dialog-sp { flex: 1; }
-.rcx-close { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px 0 14px; border: 0; border-radius: 12px; background: var(--navy); color: #fff; font: inherit; font-size: 14px; font-weight: 900; white-space: nowrap; cursor: pointer; }
+.rcx-close { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px 0 14px; border: 0; border-radius: 12px; background: var(--c-inverse); color: var(--c-on-inverse); font: inherit; font-size: 14px; font-weight: 900; white-space: nowrap; cursor: pointer; }
 .rcx-close kbd { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; background: rgba(255, 255, 255, .16); color: #dbe3ee; font: 700 12px/1 var(--font); }
-.rcx-dialog-map { position: relative; min-height: 0; background: #f6f3ef; }
+.rcx-dialog-map { position: relative; min-height: 0; background: var(--c-sunken); }
 .rcx-dialog-map > .rcm { position: absolute; inset: 0; height: auto; }
 .rcx-dialog-foot { min-width: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 

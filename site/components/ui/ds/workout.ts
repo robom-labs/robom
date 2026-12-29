@@ -12,7 +12,7 @@ export type WorkoutMeta = {
 };
 
 export const WORKOUTS: Record<WorkoutKind, WorkoutMeta> = {
-  rest: { kind: "rest", label: "회복·휴식", band: 2 },
+  rest: { kind: "rest", label: "회복, 휴식", band: 2 },
   easy: { kind: "easy", label: "이지런", band: 4 },
   lsd: { kind: "lsd", label: "롱런", band: 6 },
   strength: { kind: "strength", label: "근력", band: 6 },

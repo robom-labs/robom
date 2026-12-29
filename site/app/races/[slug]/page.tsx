@@ -9,7 +9,7 @@ import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
 import { MyRaceForecast } from "@/components/insights/RaceForecast";
 import { paceDistances } from "@/components/race-detail/pace";
 import { NearKm } from "@/components/race-detail/units";
-import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RaceHeroDate, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
+import { CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RaceHeroDate, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
 import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
 import { AppShell } from "@/components/shell";
 import { MovedLink } from "@/components/tools/MovedLink";
@@ -156,9 +156,9 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
       <section className="rd-hero" aria-labelledby="page-title" data-render-day={RACES_TODAY}>
         <div className="rd-hero-main">
           <p className="rd-hero-state"><RaceBadge race={live} /></p>
-          <p className="rd-hero-org">{placeOf(race)} · <span data-empty={race.organizer ? undefined : ""} title={race.organizer || undefined}>{organizer}</span></p>
+          <p className="rd-hero-org">{placeOf(race)}, <span data-empty={race.organizer ? undefined : ""} title={race.organizer || undefined}>{organizer}</span></p>
           <h1 id="page-title">{race.name}</h1>
-          {race.organizerCheck && <p className="rd-hero-warn"><IconInfo size={15} /><span><b>{ORGANIZER_CHECK_NOTE}</b> · 날짜·종목은 공식 사이트에서 한 번 더 확인해 주세요</span></p>}
+          {race.organizerCheck && <p className="rd-hero-warn"><IconInfo size={15} /><span><b>{ORGANIZER_CHECK_NOTE}</b>, 날짜, 종목은 공식 사이트에서 한 번 더 확인해 주세요</span></p>}
           <div className="rd-hero-facts">
             <RaceHeroDate race={live} year={race.year} prevDate={race.prevDate} start={race.startTime ? startText(race.startTime) : null} />
             <p><IconPin size={18} /><b>{race.venue ?? "장소 공개 전"}</b>{race.venue && <span>{placeOf(race)}</span>}</p>
@@ -185,11 +185,11 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
           <div className="rd-o-course"><CourseSection race={race} live={live} courses={courses} pinLat={spot.lat} pinLng={spot.lng} exact={spot.exact} /></div>
           <div className="rd-o-wx"><WeatherSection race={race} /></div>
           {/* v2 5 대회 2차: 준비 칸은 한 줄로 접는다(접수 · 날짜 · 코스 · 날씨만 펼침 · 폰 3,000px 이하). */}
-          <div className="rd-o-fee"><Fold name="fee" label="참가비 · 제한 시간" icon={<IconTicket />} hint={feeHint(race)}><FeeSection race={race} /></Fold></div>
+          <div className="rd-o-fee"><Fold name="fee" label="참가비, 제한 시간" icon={<IconTicket />} hint={feeHint(race)}><FeeSection race={race} /></Fold></div>
           <div className="rd-o-pace">
-            <Fold name="pace" label="목표 · 구간 페이스" icon={<IconClock size={17} />}>
+            <Fold name="pace" label="목표, 구간 페이스" icon={<IconClock size={17} />}>
               <section className="ui-card rd-card" aria-labelledby="rd-pace-t">
-                <SectionTitle id="rd-pace-t" action={<span className="rd-head-meta">고른 페이스</span>}>목표 · 구간 페이스</SectionTitle>
+                <SectionTitle id="rd-pace-t" action={<span className="rd-head-meta">고른 페이스</span>}>목표, 구간 페이스</SectionTitle>
                 <PaceCalculator distances={paceDistances(race.distances)} />
               </section>
             </Fold>
@@ -199,10 +199,9 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
         <aside className="rd-side" aria-label="접수와 가는 길">
           <div className="rd-o-join">
             <section className="ui-card rd-card rd-join" aria-labelledby="rd-join-t">
-              <SectionTitle id="rd-join-t">접수 · 알림</SectionTitle>
+              <SectionTitle id="rd-join-t">접수</SectionTitle>
               <MyRaceForecast raceId={race.id} />
               <RegTimeline race={live} />
-              <AlertBox race={live} hasCourse={Boolean(course)} />
               {/* 모든 대회에 같은 줄: 접수 페이지가 따로 있으면 그곳, 없으면 공식 사이트(접수 안내 공개 전). */}
               {race.registrationUrl
                 ? <A className="rd-join-link" href={race.registrationUrl}><b>접수 페이지</b><span title={readableHost(race.registrationUrl)}>{readableHost(race.registrationUrl)}</span><IconExternal size={15} /></A>
@@ -211,7 +210,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
             </section>
           </div>
           <div className="rd-o-together"><TogetherSection raceId={race.id} /></div>
-          <div className="rd-o-way"><Fold name="way" label="가는 길 · 짐 보관" icon={<IconPin size={17} />}><WaySection race={race} /></Fold></div>
+          <div className="rd-o-way"><Fold name="way" label="가는 길, 짐 보관" icon={<IconPin size={17} />}><WaySection race={race} /></Fold></div>
           <div className="rd-o-phone"><PhoneSection /></div>
           <div className="rd-o-similar">
             <Fold name="similar" label="비슷한 대회" icon={<IconFlag size={17} />}>
@@ -236,7 +235,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
 function heroOrganizer(raw?: string | null): string {
   if (!raw) return "주최 공개 전";
   const text = raw.trim();
-  const lead = /^(주최·주관|주최|주관·운영|주관)\s+/.exec(text);
+  const lead = /^(주최, 주관|주최|주관, 운영|주관)\s+/.exec(text);
   const role = lead ? lead[1] : "주최";
   let body = lead ? text.slice(lead[0].length) : text;
   body = /\(주최\)/.test(body) ? body.split("(주최)")[0] : body.split(/\s*[,/]\s*(?:주관|운영|후원)\s|\s*\(\s*주관[\s:)]/)[0];
@@ -263,7 +262,7 @@ function NearSection({ race }: { race: Race }) {
         <ul className="rd-near">
           {near.items.map(({ place, km }) => (
             <li key={place.id}>
-              <A href={placePath(place)}><b>{place.name}</b><small>{place.kind} · {place.city}{km !== null && from ? <> · {from} <NearKm km={km} /></> : ""}</small></A>
+              <A href={placePath(place)}><b>{place.name}</b><small>{place.kind}, {place.city}{km !== null && from ? <>, {from} <NearKm km={km} /></> : ""}</small></A>
             </li>
           ))}
         </ul>

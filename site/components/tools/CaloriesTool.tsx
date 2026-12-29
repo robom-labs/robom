@@ -24,13 +24,13 @@ export function CaloriesTool({ embed, initial }: CaloriesToolProps) {
       title="칼로리"
       embed={embed}
       share={shareUrl}
-      caution="시계·앱마다 칼로리가 크게 달라요. 어림값으로만 보세요. 몸무게를 바꾸고 싶다면 먹는 것을 줄이기보다 꾸준함이 먼저예요."
+      caution="시계, 앱마다 칼로리가 크게 달라요. 어림값으로만 보세요. 몸무게를 바꾸고 싶다면 먹는 것을 줄이기보다 꾸준함이 먼저예요."
       inputs={<>
         <NumberField label="몸무게" hint="이 브라우저에만 저장" unit="kg" decimal value={values.kg} onChange={(next) => set({ kg: next })} error={kgError} />
         <DistanceField label="달린 거리" value={values.d} onChange={(d) => set({ d })} />
         <TimeField label="달린 시간" sec={sec} onChange={(next) => set({ t: next ? clockText(next) : "" })} />
       </>}
-      result={kcal ? <Big label="쓴 에너지" value={Math.round(kcal.total).toLocaleString("ko-KR")} unit="kcal" sub={`쉬고 있을 때 몫을 빼면 약 ${Math.round(kcal.net).toLocaleString("ko-KR")}kcal · 쉬운 어림(몸무게 × 거리) ${Math.round(kcal.rough).toLocaleString("ko-KR")}kcal`} /> : <Waiting />}
+      result={kcal ? <Big label="쓴 에너지" value={Math.round(kcal.total).toLocaleString("ko-KR")} unit="kcal" sub={`쉬고 있을 때 몫을 빼면 약 ${Math.round(kcal.net).toLocaleString("ko-KR")}kcal, 쉬운 어림(몸무게 × 거리) ${Math.round(kcal.rough).toLocaleString("ko-KR")}kcal`} /> : <Waiting />}
     />
   );
 }

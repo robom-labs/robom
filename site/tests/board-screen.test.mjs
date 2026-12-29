@@ -74,11 +74,9 @@ test("메뉴 자리: 모임 묶음 맨 위 게시판(gate) · 틀 · 나 메뉴�
   assert.match(nav, /item\("meet", "모임", "\/meet\/", \{ also: \["chat", "board"\], subs: \[\.\.\.BOARD_SUBS, \{ key: "meet"/, "게시판이 모임 묶음 맨 위");
   assert.match(nav, /item\("races", "대회", "\/races\/", \{ also: \["places"\] \}\)/, "폰 · PC 모두 이름은 대회(시안 2판), 코스는 대회 안");
   assert.doesNotMatch(src("lib/live/board-site.ts"), /^import /m, "board-site 는 아무것도 부르지 않음");
-  const shell = src("components/shell/AppShell.tsx");
-  assert.match(shell, /<SubLinks item=\{item\} active=\{active\} \/>/);
-  assert.match(src("components/shell/SubLinks.tsx"), /<GatedLink key=\{sub\.key\} gate=\{sub\.gate\}/, "PC · 태블릿 메뉴 칸이 gate 를 따름");
-  assert.match(shell, /<span className="sh-tab-lb">\{phoneTabLabel\(entry\)\}<\/span>/, "폰 아래 탭 = tabLabel ?? label");
-  assert.match(src("components/shell/phone-tabs.ts"), /export const phoneTabLabel = \(entry: Pick<NavItem, "label" \| "tabLabel">\) => entry\.tabLabel \?\? entry\.label;/);
+  const bars = src("components/shell/SiteBars.tsx");
+  assert.match(bars, /key: "meet", label: "모임", href: "\/meet\/", on: \["meet", "chat", "board"\]/, "게시판도 모임 칸");
+  assert.doesNotMatch(bars, /게시판/, "위 메뉴와 아래 탭에는 게시판 칸이 따로 없음");
   const gate = src("components/shell/board-gate.tsx");
   assert.match(gate, /useSyncExternalStore\(subscribeBoardMenu, boardMenuSnapshot, boardMenuServerSnapshot\)/, "첫 그림은 서버 값(숨김)");
   assert.match(gate, /import\("@\/lib\/live\/board"\)/, "서버 창구는 나중에 불러옴(틀 가볍게)");

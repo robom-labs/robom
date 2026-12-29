@@ -159,7 +159,7 @@ test("지금 약관(2026-12-v1)은 그대로 남음: 제7장 · 제11조(무료 
   for (const id of ["t6"]) assert.equal(TERMS_22.sections.find((s) => s.id === id), TERMS_V1.sections.find((s) => s.id === id));
 });
 
-test("접힘 이름: 시행일 전 '지금 약관' · 시행일부터 '이전 약관'(한국 날짜)", () => {
+test("접힘 이름: 시행일 전 '지금 약관', 시행일부터 '이전 약관'(한국 날짜)", () => {
   assert.equal(prevFoldWord("2026-12-26", "2026-12-27"), "지금 약관");
   assert.equal(prevFoldWord("2026-12-27", "2026-12-27"), "이전 약관");
   assert.equal(prevFoldWord("2027-01-03", "2026-12-27"), "이전 약관");

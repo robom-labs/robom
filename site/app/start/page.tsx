@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function StartPage() {
   return (
-    <AppShell active="train" mainClassName="ez-main">
+    <AppShell active="train" tools={false} mainClassName="ez-main">
       <StartFlow />
       <BreadcrumbLd items={[{ name: "처음 달리기", path: "/start/" }]} />
     </AppShell>

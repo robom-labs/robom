@@ -44,7 +44,7 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
   const reg = race.regOpen || race.regClose;
   return [
     {
-      key: "date", icon: <IconCalendar size={18} />, label: race.status === "tentative" ? "대회 날 · 예정" : "대회 날",
+      key: "date", icon: <IconCalendar size={18} />, label: race.status === "tentative" ? "대회 날, 예정" : "대회 날",
       value: race.date ? formatDay(race.date) : race.prevDate ? "날짜 미정" : <Tbd />,
       sub: race.date ? (race.startTime ? `${startText(race.startTime)} 출발` : "출발 시각 공개 전") : race.prevDate ? `지난 대회 ${formatFullDay(race.prevDate)}` : undefined,
       empty: !race.date && !race.prevDate,
@@ -63,7 +63,7 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
       value: course ? course.summary : <Tbd>코스 공개 전</Tbd>,
       // "○○ 기준" 줄은 바로 아래 코스 칸 머리에 한 번만(같은 기준 줄 두 번 X). 여기는 몇 년 코스인지만 짧게 — 아랫줄이 늘 있어야
       // 코스 요약(dd)의 꼴이 next 와 같다(아랫줄을 빼면 긴 요약이 줄 수·외톨이 낱말 검사에 걸림, fitcheck run 48918605202).
-      sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m · ` : ""}${course.edition} 대회 코스` : undefined,
+      sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m, ` : ""}${course.edition} 대회 코스` : undefined,
       empty: !course,
     },
   ];
@@ -87,7 +87,7 @@ export function KeyFacts({ race, course, asOf }: { race: Race; course: RaceCours
       {checked && (
         <p className="rd-checked" data-stale={checked.stale || undefined}>
           <IconCheck size={15} />
-          <span>공식 사이트 확인 <b>{checked.text}</b>{checked.stale ? ` · ${checked.ago}일 지남 · 바뀌었을 수 있음` : " · 신청 전 공식 사이트에서 한 번 더"}</span>
+          <span>공식 사이트 확인 <b>{checked.text}</b>{checked.stale ? `, ${checked.ago}일 지남, 바뀌었을 수 있음` : ", 신청 전 공식 사이트에서 한 번 더"}</span>
         </p>
       )}
     </section>
@@ -140,7 +140,7 @@ export function WeatherSection({ race }: { race: Race }) {
   if (!weather) {
     return (
       <section className="ui-card rd-card rd-wx" data-empty="" aria-labelledby="rd-wx-t">
-        <SectionTitle id="rd-wx-t" action={<InfoDot label="날씨 출처"><A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A></InfoDot>}>지난 5년 같은 날 날씨</SectionTitle>
+        <SectionTitle id="rd-wx-t" action={<InfoDot label="날씨 출처"><A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text}, {RACE_WEATHER_CREDIT.licence}</A></InfoDot>}>지난 5년 같은 날 날씨</SectionTitle>
         <div className="rd-wx-empty">
           <span className="rd-wx-empty-ic" aria-hidden="true"><IconCalendar size={22} /></span>
           <p><b>대회 날짜 발표 전</b><small>날짜 나오면 그날 앞뒤 5년 날씨 표시</small></p>
@@ -173,13 +173,13 @@ export function WeatherSection({ race }: { race: Race }) {
     <section className="ui-card rd-card rd-wx" aria-labelledby="rd-wx-t">
       <SectionTitle id="rd-wx-t" action={(
         // 기준·관측소·가정·출처·요약 숫자는 ⓘ 하나에(v2 규칙 8: 날씨 그림 아래 풀이 글 0). 법적 출처(기상청 · 공공누리)는 지우지 않는다.
-        <InfoDot label="날씨 기준 · 출처">
-          <span>{basis} · 출발 {startText(weather.start)}{weather.startAssumed ? "(출발 시각 미정 → 가정)" : ""}</span>
-          <span>{years.at(-1)?.year}~{years[0]?.year}년 같은 날 · {weather.station.name} 관측소 {Math.round(weather.station.km)}km</span>
-          <span>출발 때 평균 <b className="num">{deg(summary.tempStart)}</b> · 최저 {deg(summary.tempMin)} · 최고 {deg(summary.tempMax)}</span>
-          <span>비 온 해 <b className="num">{summary.rainYears}</b>/{summary.years}{summary.rainMax > 0 && <> · 최대 <b className="num">{mmText(summary.rainMax)}</b></>}</span>
+        <InfoDot label="날씨 기준, 출처">
+          <span>{basis}, 출발 {startText(weather.start)}{weather.startAssumed ? "(출발 시각 미정 → 가정)" : ""}</span>
+          <span>{years.at(-1)?.year}~{years[0]?.year}년 같은 날, {weather.station.name} 관측소 {Math.round(weather.station.km)}km</span>
+          <span>출발 때 평균 <b className="num">{deg(summary.tempStart)}</b>, 최저 {deg(summary.tempMin)}, 최고 {deg(summary.tempMax)}</span>
+          <span>비 온 해 <b className="num">{summary.rainYears}</b>/{summary.years}{summary.rainMax > 0 && <>, 최대 <b className="num">{mmText(summary.rainMax)}</b></>}</span>
           {weather.station.far && <span className="rd-wx-far">관측소가 멀어 실제와 다를 수 있음</span>}
-          <A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A>
+          <A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text}, {RACE_WEATHER_CREDIT.licence}</A>
         </InfoDot>
       )}>지난 5년 같은 날 날씨</SectionTitle>
       {/* 한 줄 결론(그림 위): 하늘 · 출발 기온 · 옷차림. */}
@@ -194,12 +194,12 @@ export function weatherLine(cards: readonly Pick<WxCard, "sky" | "wet">[], tempS
   const n = cards.length;
   const wet = cards.filter((card) => card.wet).length;
   const clear = cards.filter((card) => !card.wet && (card.sky === "맑음" || card.sky === "구름")).length;
-  const sky = wet === 0 ? (clear * 2 > n ? "대체로 맑음" : `${n}년 모두 비 없음`) : wet * 2 > n ? `비 잦음 · ${n}번 중 ${wet}번` : `${n}번 중 ${wet}번 비`;
+  const sky = wet === 0 ? (clear * 2 > n ? "대체로 맑음" : `${n}년 모두 비 없음`) : wet * 2 > n ? `비 잦음, ${n}번 중 ${wet}번` : `${n}번 중 ${wet}번 비`;
   if (tempStart == null) return sky;
   const t = Math.round(tempStart);
   const feel = t <= 0 ? "추움" : t <= 8 ? "쌀쌀" : t <= 16 ? "선선" : t <= 23 ? "포근" : "더움";
   const wear = t <= 4 ? "긴팔 + 장갑" : t <= 10 ? "긴팔" : t <= 17 ? "반팔 + 얇은 겉옷" : "반팔";
-  return `${sky} · 출발 ${t}° 안팎 · ${feel} · ${wear}`;
+  return `${sky}, 출발 ${t}° 안팎, ${feel}, ${wear}`;
 }
 
 // ── L3 종목별 참가비·제한 시간 ──
@@ -207,7 +207,7 @@ export function FeeSection({ race }: { race: Race }) {
   return (
     <section className="ui-card ui-card--flush rd-card rd-fee" aria-labelledby="rd-fee-t">
       <div className="rd-card-pad">
-        <SectionTitle id="rd-fee-t" action={<span className="rd-head-meta">공식 요강 기준</span>}>종목별 참가비 · 제한 시간</SectionTitle>
+        <SectionTitle id="rd-fee-t" action={<span className="rd-head-meta">공식 요강 기준</span>}>참가비와 제한 시간</SectionTitle>
         <p className="rd-fee-chips">
           <span>출발 {race.startTime ? <b className="num">{race.startTime}</b> : <Tbd />}</span>
           <span>정원 {race.capacity ? <b>{race.capacity.toLocaleString("ko-KR")}명</b> : <Tbd />}</span>
@@ -215,7 +215,7 @@ export function FeeSection({ race }: { race: Race }) {
       </div>
       <div className="ui-table-wrap">
         <table className="ui-table rd-fee-table">
-          <caption className="sr-only">종목별 거리·참가비·제한 시간</caption>
+          <caption className="sr-only">종목별 거리, 참가비, 제한 시간</caption>
           <thead><tr><th scope="col">종목</th><th scope="col" className="r">거리</th><th scope="col" className="r">참가비</th><th scope="col" className="r">제한 시간</th></tr></thead>
           <tbody>
             {race.distances.length ? race.distances.map((item) => {
@@ -243,7 +243,7 @@ export function FeeSection({ race }: { race: Race }) {
           </tbody>
         </table>
       </div>
-      <A className="rd-fee-goods" href={race.officialUrl}><b>참가비에 든 것 · 기념품</b><span>공식 안내에서 보기</span><IconExternal size={15} /></A>
+      <A className="rd-fee-goods" href={race.officialUrl}><b>참가비에 든 것, 기념품</b><span>공식 안내에서 보기</span><IconExternal size={15} /></A>
     </section>
   );
 }
@@ -256,7 +256,7 @@ export function ReviewSection() {
       <div className="rd-review-empty">
         <span className="rd-review-ic" aria-hidden="true"><IconStar size={24} /></span>
         <b>아직 후기 없음</b>
-        <small>그날 기록 있으면 &apos;완주 확인&apos; · 후기 5개부터 평균 별점</small>
+        <small>그날 기록 있으면 &apos;완주 확인&apos;, 후기 5개부터 평균 별점</small>
       </div>
     </section>
   );
@@ -281,7 +281,7 @@ export function WaySection({ race }: { race: Race }) {
           ? <A className="rd-way-btn" data-map="naver" href={naverSearch(query)}><IconMap size={17} />네이버 지도로 길찾기<IconExternal size={14} /></A>
           : <A className="rd-way-btn" data-map="naver" data-area="" href={naverSearch(placeOf(race))}><IconMap size={17} />네이버 지도로 지역 보기<IconExternal size={14} /></A>}
       </div>
-      <A className="rd-way-more" href={race.officialUrl}><b>주차 · 짐 보관</b><span>공식 안내에서 보기</span><IconExternal size={14} /></A>
+      <A className="rd-way-more" href={race.officialUrl}><b>주차, 짐 보관</b><span>공식 안내에서 보기</span><IconExternal size={14} /></A>
     </section>
   );
 }
@@ -291,7 +291,7 @@ export function PhoneSection() {
   return (
     <section className="ui-card rd-card rd-phone" aria-labelledby="rd-phone-t">
       <span className="rd-phone-ic" aria-hidden="true"><IconPhone size={20} /></span>
-      <p><b id="rd-phone-t">휴대폰으로 보내기</b><small>목표 페이스 · 구간 알림</small></p>
+      <p><b id="rd-phone-t">휴대폰으로 보내기</b><small>목표 페이스, 구간 알림</small></p>
       <OverlayButton overlay="phone" className="ui-btn ui-btn--secondary ui-btn--sm">QR 열기</OverlayButton>
     </section>
   );
@@ -315,8 +315,8 @@ export function SourcesSection({ race }: { race: Race }) {
         <ul>
           {sources.map((source) => <li key={source.host}><A href={source.url}>{source.host}</A><small>{formatDay(source.checked)} 확인</small></li>)}
         </ul>
-        {race.organizerCheck && <p className="rd-note"><IconInfo size={16} /><span><b>{ORGANIZER_CHECK_NOTE}</b> · 공식 요강 재확인 전 · 날짜·종목은 주최 측 확인</span></p>}
-        {race.needsCheck && !race.organizerCheck && <p className="rd-note"><IconInfo size={16} /><span>공식 사이트 미확인 칸 있음 · 신청 전 공식 사이트 확인</span></p>}
+        {race.organizerCheck && <p className="rd-note"><IconInfo size={16} /><span><b>{ORGANIZER_CHECK_NOTE}</b>, 공식 요강 재확인 전, 날짜, 종목은 주최 측 확인</span></p>}
+        {race.needsCheck && !race.organizerCheck && <p className="rd-note"><IconInfo size={16} /><span>공식 사이트 미확인 칸 있음, 신청 전 공식 사이트 확인</span></p>}
       </div>
       <p className="rd-fix"><span>공식 안내와 다른 정보</span><A className="ui-btn ui-btn--quiet ui-btn--sm" href={mail}>자료 정정 요청</A></p>
     </section>

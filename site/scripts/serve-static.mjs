@@ -12,7 +12,7 @@ const TYPES = {
 };
 
 /** 새 화면으로 넘기는 스크립트(lib/new-ui newUiScript). 옛 화면 시험은 옛 화면을 봐야 하므로 뺀다. 넘김 자체는 e2e-page-new-ui 가 newUi: true 로 본다. */
-export const NEW_UI_HOP = /<script>try\{\(function\(\)\{(?:if\(!\(matchMedia\([\s\S]{0,160}?\)return;)?var l=location,p=l\.pathname,r=[\s\S]*?<\/script>/;
+export const NEW_UI_HOP = /<script>try\{\(function\(\)\{var f=function\(l\)\{var w=![\s\S]*?<\/script>/g;
 
 export function startStaticServer({ port = 4193, newUi = false, root = resolve(fileURLToPath(new URL("..", import.meta.url)), "dist", "static") } = {}) {
   const server = createServer(async (request, response) => {

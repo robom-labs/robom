@@ -52,13 +52,13 @@ export function WalkTapTool() {
       title="내 걷기 빠르기"
       share={shareUrl}
       inputs={<>
-        <button type="button" className="te-tap" onClick={tap} aria-label="발 디딜 때 두드리기">두드리기 <span className="tl-num">{count ? ` · ${count}` : ""}</span></button>
+        <button type="button" className="te-tap" onClick={tap} aria-label="발 디딜 때 두드리기">두드리기 <span className="tl-num">{count ? `, ${count}` : ""}</span></button>
         <NumberField label="걷기 케이던스" hint="100~150" unit="걸음/분" value={values.bpm} onChange={setBpm} error={beat.ok ? undefined : beat.error} />
         <div className="te-btns"><Button variant="secondary" size="md" onClick={toggle} aria-pressed={playing}>{playing ? "소리 끄기" : "소리 켜기"}</Button>{spm && <Button variant="text" size="md" onClick={() => setBpm(String(Math.min(150, Math.max(100, spm))))}>잰 빠르기로</Button>}</div>
       </>}
       result={tapError ? <ErrorLine>{tapError}</ErrorLine>
         : spm ? <Big label="분당 걸음" value={spm} unit="걸음" sub={<span className="te-tag" data-tone="good">{WALK_SPEED_NAME[walkBand(spm)]}</span>} />
-        : <Big label="분당 걸음" value="—" sub={<span className="te-tag">편하게 · 100 빠르게 · 130 아주 빠르게</span>} />}
+        : <Big label="분당 걸음" value="—" sub={<span className="te-tag">편하게, 100 빠르게, 130 아주 빠르게</span>} />}
     />
   );
 }

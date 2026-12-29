@@ -93,7 +93,7 @@ test("낱말 쪽 제목·설명: 183개 모두 서로 다르고, 설명은 30~16
 test("모음 쪽 설명에 든 예시 낱말은 모두 사전에 있다", async () => {
   const source = await readFile(new URL("../components/dict/meta.ts", import.meta.url), "utf8");
   const description = source.match(/description: "(페이스[^"]+)"/)[1];
-  for (const word of description.split("…")[0].split("·")) assert.ok(TERMS.some((term) => term.word === word), `사전에 없음: ${word}`);
+  for (const word of description.split("…")[0].split(", ")) assert.ok(TERMS.some((term) => term.word === word), `사전에 없음: ${word}`);
 });
 
 test("아픈 낱말 알림 글: 통증 = '아프면 쉬고 병원' · 응급 = '바로 119' (+ 병원), 알림 줄 대상은 care 낱말 모두", async () => {

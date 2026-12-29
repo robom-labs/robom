@@ -96,7 +96,7 @@ export default async function PlaceDetailPage({ params }: Params) {
       <div className="cx-place">
         <div className="cx-place-main">
           <Card flush className="pl-r-map cx-place-map">
-            <PlaceMap pin={pin} line={course ? { id: place.id, path: course.path, credit: course.credit } : null} sido={sido.name} label={`${place.name} 지도${course ? " · 코스 선" : ""}`} />
+            <PlaceMap pin={pin} line={course ? { id: place.id, path: course.path, credit: course.credit } : null} sido={sido.name} label={`${place.name} 지도${course ? ", 코스 선" : ""}`} />
           </Card>
           <p className="pl-note pl-r-credit">{KOREA_MAP_CREDIT}</p>
           <PlaceKey place={place} />
@@ -118,7 +118,7 @@ export default async function PlaceDetailPage({ params }: Params) {
               {races.map(({ race, km, basis }) => (
                 <li key={race.id}>
                   <A href={`/races/${race.id}/`}>{race.name}</A>
-                  <span>{formatFullDay(race.date!)} · {race.sido}{race.city ? ` ${race.city}` : ""} · {basis === "venue" ? "출발 장소까지" : `${race.city} 가운데까지`} <KmAbout km={km} /></span>
+                  <span>{formatFullDay(race.date!)}, {race.sido}{race.city ? ` ${race.city}` : ""}, {basis === "venue" ? "출발 장소까지" : `${race.city} 가운데까지`} <KmAbout km={km} /></span>
                 </li>
               ))}
             </ul>
@@ -134,7 +134,7 @@ export default async function PlaceDetailPage({ params }: Params) {
             {near.map(({ item, km }) => (
               <li key={item.id}>
                 <A href={placePath(item)}>{item.name}</A>
-                <span>{kindName(item.kind)} · {placeArea(item)} · 여기서 <KmAbout km={km} /></span>
+                <span>{kindName(item.kind)}, {placeArea(item)}, 여기서 <KmAbout km={km} /></span>
               </li>
             ))}
           </ul>
