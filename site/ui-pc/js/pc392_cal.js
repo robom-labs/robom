@@ -18,5 +18,7 @@ const grid=o=>`<div class="c7_b ${o.sum?'sm':''} ${o.c||''}" data-n="${(o.w||wee
 const head=(y,m,go,o={})=>`<div class="c7_v"><button class="x_ib" data-do="${go}|-1" aria-label="지난달" ${o.a===0?'disabled':''}>${ic('back',22)}</button><h2 class="x_d">${y}년 ${m}월</h2><button class="x_ib" data-do="${go}|1" aria-label="다음 달" ${o.b===0?'disabled':''}>${ic('right',22)}</button>${o.now==null?'':`<button class="x_ob c7_td" data-do="${go}|0" ${o.now?'disabled':''}>오늘</button>`}</div>`;
 /** 뛴 날의 동그라미. 많이 뛸수록 크다(3km 34px, 30km부터 가장 큼). p면 아직 안 뛴 계획: 테두리만 */
 const dot=(km,p)=>`<span class="c7_o1"><i class="${p?'pl':''}" style="--d:${(.52+.48*Math.min(1,Math.sqrt(Math.max(0,km-2)/28))).toFixed(3)}"><b class="x_n">${km>=10?Math.round(km):Math.round(km*10)/10}</b></i></span>`;
+/** PB(개인 최고 기록): 뛴 적이 있는 거리만 한 줄씩. 가장 긴 러닝은 PB 가 아니라서 아래에 따로(말씀 394) */
+P.pb=()=>{const L=P.fn.rec.best(),dy=k=>`${k.slice(0,4)===T.slice(0,4)?'':k.slice(0,4)+'년 '}${A.md(k)}`,b=L.filter(x=>!x.l),l=L.find(x=>x.l);return(b.length?`<section class="pb"><h2 class="x_d">PB</h2>${b.map(x=>`<button data-do="rb_o|${x.id}" aria-label="PB ${x.n} ${x.v}, ${dy(x.day)}"><b>${x.n}</b><b class="x_n">${x.v}</b><i>${dy(x.day)}</i></button>`).join('')}</section>`:'')+(l?`<button class="pf_c" data-do="rb_o|${l.id}"><span>${l.n}</span><b class="x_n">${l.v}</b><i>${dy(l.day)}</i></button>`:'')};
 P.cal={dot,HOL:D,weeks,grid,head,cls,num};
 })();
