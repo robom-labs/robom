@@ -15,10 +15,10 @@ import { REST_STORAGE_KEY } from "@/lib/records/rest";
 import { readSettings, readSettingsRaw, saveSettings, subscribeSettings, TRAIN_WEEK_EVENT, TRAIN_WEEK_KEY } from "@/lib/train-week/settings";
 
 export const DOCS_SYNC_KEY = "robom:days-sync:docs:v1";
-/** 바꾸면 1초 안에 보내고, 화면을 보고 있는 동안은 1분마다 바뀐 것만 받아요. */
+/** 바꾸면 1초 안에 보내고, 화면을 보고 있는 동안은 10초마다 바뀐 것만 받아요(말씀 396). 회원이 많아지면 바뀌었다는 신호로 바꿔요. */
 const WAIT_MS = 800;
 const FOCUS_MS = 1500;
-const POLL_MS = 60_000;
+const POLL_MS = 10_000;
 
 const read = (key: string) => { try { return window.localStorage.getItem(key); } catch { return null; } };
 const PARTS = [PLAN_STORAGE_KEY, ME_STORAGE_KEY, TRAIN_WEEK_KEY, LOG_STORAGE_KEY] as const;
