@@ -76,7 +76,9 @@
 .rc_zl{display:flex;align-items:center;gap:10px;margin-top:2px}#pc .rc_mc .rc_tg{font-size:15px}#pc .rc_mc .rc_tg.open{background:#1b1230;color:#fff}#pc .rc_mc .rc_tg.soon{box-shadow:inset 0 0 0 2px #1b1230;color:#1b1230}#pc .rc_mc :is(.rc_tg.tbd,.rc_tg.end){color:#4a4458}
 .r1_v{align-items:center}
 /* 달이 11개 이상이면 숫자가 칸 밖으로 나간다: 태블릿처럼 두 줄로 */
-@media(min-width:1200px) and (max-width:1699px){#pc .x_row.m11>button{flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 2px}}
+@media(min-width:1200px){#pc .x_row.m11>button{flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 2px}}
 /* 말씀 350, 351 */
 #pc .rc_wy{margin-bottom:9px}#pc .rc_tg{height:1.9em}
 #pc[data-s=race]:has([data-pn="race.big"]:empty){--x_h:calc(var(--x_top) + var(--x_tl) + 12px)}#pc[data-s=race] [data-pn="race.big"]:empty{height:12px}
+/* 지난 대회 값과 제한 시간(382) */
+#pc .r1_lm{margin-left:.7em;font-size:var(--x_t6);font-weight:600;white-space:nowrap}#pc .r1_oy{margin:10px 0 0;font-size:var(--x_t6)}

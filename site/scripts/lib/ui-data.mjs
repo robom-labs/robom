@@ -15,7 +15,20 @@ const day = (value) => (value ? value.slice(0, 10) : undefined);
 const hour = (iso) => { const at = typeof iso === "string" ? iso.slice(11, 16) : ""; return /^\d\d:\d\d$/.test(at) && at !== "00:00" && at !== "23:59" ? at : ""; };
 
 /** 대회 전부. 접수 상태는 화면이 오늘 날짜로 다시 계산한다(lib/race-reg.ts 와 같은 규칙). */
-export function uiRaces(races, venues, locateAt) {
+/** 올해 값이 비었을 때 보일 지난 대회 값(h)과 제한 시간(m). 화면은 늘 해를 함께 적는다(말씀 382). */
+function lastBits(race, last) {
+  const { l, m } = last[race.id] ?? {};
+  const h = l && { ...(l.y ? { y: l.y } : {}), ...(!race.venue && l.v ? { v: l.v.replace(/ ?· ?/g, ", ") } : {}), ...(!race.startTime && l.t ? { t: l.t } : {}), ...(!race.distances.length && l.k ? { k: l.k } : {}) };
+  return { ...(h && (h.v || h.t || h.k) ? { h } : {}), ...(m ? { m: [m.y === race.year ? 0 : m.y, ...m.i.map(([label, sec]) => [label, Math.round(sec / 60)])] } : {}) };
+}
+
+/** 올해 날짜를 모르는 대회: nd 1 = 지난 대회가 열린 달에 묶는다(d 는 그 달의 마지막 날, 화면에는 「날짜 미정」과 지난 대회 날만), nd 2 = 달도 모름. */
+function undated(race) {
+  const month = race.prevDate?.slice(5, 7);
+  return month ? { d: new Date(Date.UTC(race.year, +month, 0)).toISOString().slice(0, 10), nd: 1 } : { d: `${race.year}-12-31`, nd: 2 };
+}
+
+export function uiRaces(races, venues, locateAt, last = {}) {
   const names = new Map();
   return races.map((race) => {
     let n = raceName(race.name);
@@ -27,12 +40,12 @@ export function uiRaces(races, venues, locateAt) {
     const at = exact ? [spot.lat, spot.lng] : locateAt(race.sido, race.city);
     return {
       i: race.id, n, s: sidoOf(race.sido, race.city), c: race.city ?? "", k: race.distances.map((item) => item.label),
-      ...(race.date ? { d: race.date } : {}), ...(race.prevDate ? { pd: race.prevDate } : {}), ...(race.startTime ? { t: race.startTime } : {}),
+      ...(race.date ? { d: race.date } : undated(race)), ...(race.prevDate ? { pd: race.prevDate } : {}), ...(race.startTime ? { t: race.startTime } : {}),
       ...(race.venue ? { v: race.venue.replace(/ ?· ?/g, ", ") } : {}), ...(day(race.regOpen) ? { o: day(race.regOpen) } : {}), ...(day(race.regClose) ? { e: day(race.regClose) } : {}),
       // 그날 안에서도 열고 닫히는 시각(하루의 처음과 끝은 날짜로 충분해 적지 않는다).
       ...(hour(race.regOpen) ? { oh: hour(race.regOpen) } : {}), ...(hour(race.regClose) ? { eh: hour(race.regClose) } : {}),
       ...(race.fee ? { f: race.fee } : {}), u: race.registrationUrl ?? race.officialUrl, ...(race.registrationUrl && race.officialUrl !== race.registrationUrl ? { w: race.officialUrl } : {}),
-      ...(race.status === "tentative" ? { tt: 1 } : {}), p: at.map((v) => +v.toFixed(5)), ...(exact ? { px: 1 } : {}),
+      ...(race.status === "tentative" ? { tt: 1 } : {}), ...lastBits(race, last), p: at.map((v) => +v.toFixed(5)), ...(exact ? { px: 1 } : {}),
     };
   });
 }
@@ -118,5 +131,5 @@ export async function writeUiData(site, outDir) {
     for (const { p } of list) for (const [lat, lng] of p) { box[0] = Math.min(box[0], lat); box[1] = Math.min(box[1], lng); box[2] = Math.max(box[2], lat); box[3] = Math.max(box[3], lng); }
     cx[region] = [put(`cx-${region}`, list), list.length, box.map((v) => +v.toFixed(3))];
   }
-  return { races: put("races", uiRaces(json("races.json").races, json("race-venues.json"), at)), credits: put("credits", credits), cx };
+  return { races: put("races", uiRaces(json("races.json").races, json("race-venues.json"), at, json("race-last.json"))), credits: put("credits", credits), cx };
 }

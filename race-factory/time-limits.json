@@ -1,5 +1,5 @@
 {
- "about": "대회 제한 시간. 공식 쪽에서 본 값만. edition은 그 값이 적힌 요강의 해이고 꼭 있어야 한다(해가 다른 쪽에 적혀 있으면 그 주소를 editionSource에). 대회 해와 다르면 화면에 「2026년 기준」처럼 해를 꼭 보여 준다. basis(gun 총성부터, own 내 출발부터)는 공식 글에 그렇게 적힌 것만 넣고 그 말을 basisNote에 남긴다. 「출발시간 기준」처럼 어느 쪽인지 모르는 말이면 비운다. gates의 at은 시각, sec은 출발부터 걸린 초. gateMeans가 leave면 그 시각까지 그 지점을 떠나야 한다. 아직 사이트가 읽지 않는다.",
+ "about": "대회 제한 시간. 공식 쪽에서 본 값만. edition은 그 값이 적힌 요강의 해이고 꼭 있어야 한다(해가 다른 쪽에 적혀 있으면 그 주소를 editionSource에). 대회 해와 다르면 화면에 「2026년 기준」처럼 해를 꼭 보여 준다. basis(gun 총성부터, own 내 출발부터)는 공식 글에 그렇게 적힌 것만 넣고 그 말을 basisNote에 남긴다. 「출발시간 기준」처럼 어느 쪽인지 모르는 말이면 비운다. gates의 at은 시각, sec은 출발부터 걸린 초. gateMeans가 leave면 그 시각까지 그 지점을 떠나야 한다. 사이트는 site/scripts/build-race-last.mjs 로 읽는다.",
  "limits": {
   "ansan-marathon": {
    "edition": 2026,

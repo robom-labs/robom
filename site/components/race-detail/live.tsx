@@ -92,7 +92,7 @@ export function RaceHeroDate({ race, year, prevDate, start }: { race: Pick<LiveR
     return <p data-next="tba"><IconCalendar size={18} /><b>다음 대회 날짜 발표 전</b><span>지난 대회 {formatFullDay(race.date)}</span></p>;
   }
   if (race.date) {
-    return <p><IconCalendar size={18} /><b>{formatFullDay(race.date)}</b>{race.status === "tentative" && <span className="rd-hero-tent">예정</span>}<span>{start ? `${start} 출발` : "출발 시각 공개 전"}</span></p>;
+    return <p><IconCalendar size={18} /><b>{formatFullDay(race.date)}</b>{race.status === "tentative" && <span className="rd-hero-tent">예정</span>}<span>{start ? `${start} 출발` : ""}</span></p>;
   }
   return <p><IconCalendar size={18} /><b>{year}년 날짜 발표 전</b>{prevDate && <span>지난 대회 {formatFullDay(prevDate)}</span>}</p>;
 }
@@ -110,15 +110,17 @@ export function EndedNotice({ race }: { race: LiveRace }) {
 
 const ymdText = (iso: string) => `${formatDay(iso)}`;
 
-/** 접수 일정: 접수 시작 → 마감 → 대회 날, 그 사이 오늘 자리. 모르는 날은 "공개 전". */
+/** 접수 일정: 접수 시작 → 마감 → 대회 날, 그 사이 오늘 자리. 아는 날만 보인다(하나도 모르면 아무것도 안 그린다, 말씀 382). */
 export function RegTimeline({ race }: { race: LiveRace }) {
   const today = useToday();
   type Step = { key: string; label: string; date: string | null; sub?: string };
-  const steps: Step[] = [
+  const all: Step[] = [
     { key: "open", label: "접수 시작", date: race.regOpen?.slice(0, 10) ?? null, sub: race.regOpen ? closeText(race.regOpen) : undefined },
     { key: "close", label: "접수 마감", date: race.regClose?.slice(0, 10) ?? null, sub: race.regClose ? closeText(race.regClose) : undefined },
     { key: "race", label: "대회 날", date: race.date },
   ];
+  const steps = all.filter((step) => step.date);
+  if (!steps.length) return null;
   // 오늘 자리: 날짜를 아는 단계 가운데 오늘보다 뒤인 첫 단계 앞.
   const nextIndex = steps.findIndex((step) => step.date && daysUntil(step.date, today) >= 0);
   const todayAt = nextIndex === -1 ? (steps.some((step) => step.date) ? steps.length : -1) : nextIndex;
@@ -130,9 +132,9 @@ export function RegTimeline({ race }: { race: LiveRace }) {
         item === "today" ? (
           <li key="today" className="rd-step-today"><b>오늘</b><span>{ymdText(today)}</span></li>
         ) : (
-          <li key={item.key} data-known={Boolean(item.date) || undefined} data-past={(item.date && daysUntil(item.date, today) < 0) || undefined}>
+          <li key={item.key} data-known data-past={(item.date && daysUntil(item.date, today) < 0) || undefined}>
             <b>{item.label}</b>
-            {item.date ? <span>{item.key === "race" ? formatDay(item.date) : item.sub}</span> : <span className="rd-tbd">공개 전</span>}
+            <span>{item.key === "race" ? formatDay(item.date!) : item.sub}</span>
           </li>
         ),
       )}

@@ -26,7 +26,7 @@
   };
   const kc = (v) => v >= 10 ? String(Math.round(v)) : String(+v.toFixed(1)), hyp = Math.hypot;
   const dt = (x) => {
-    if (x.nd) return x.nd > 1 ? "날짜 미정" : +x.d.slice(5, 7) + "<small>월</small> 미정";
+    if (x.nd) return x.nd > 1 || x.pd ? "날짜 미정" : +x.d.slice(5, 7) + "<small>월</small> 미정";
     const d = pd(x.d);
     return `${d.getMonth() + 1}<small>월</small> ${d.getDate()}<small>일</small>`;
   }, nmr = (x) => x.n.replace(/["“”]/g, "").replace(/^(20\d\d년?|제\s*\d+\s*회)\s*/g, "").replace(/^(20\d\d년?|제\s*\d+\s*회)\s*/g, "").replace(/제\s*\d+\s*회\s*/, "").replace(/ ?\((?!토|일)[^)]*\)/, "").trim(), my = (x) => S.races.includes(x.n);

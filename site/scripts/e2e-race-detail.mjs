@@ -38,7 +38,7 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
   const dated = races.find((race) => race.date && race.fee) ?? races.find((race) => race.date);
   const rich = races.find((race) => race.id === "ahn-jung-geun-peace-marathon") ?? dated;
   const sparse = races.find((race) => !race.date && race.prevDate && !race.venue && !race.regOpen && !race.regClose && !race.capacity) ?? races.find((race) => !race.date);
-  // 날짜를 하나도 모르는 대회(지난 날씨 대신 "대회 날짜 발표 전" 칸).
+  // 날짜를 하나도 모르는 대회(지난 날씨 칸이 없다).
   const undated = races.find((race) => !race.date && !race.prevDate) ?? sparse;
   // 한글 도메인 접수 주소가 있는 대회(12/10 "xn--…"가 줄을 넘던 것).
   const idn = races.find(isIdn);
@@ -60,7 +60,7 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     assert.equal(await page.locator("h1").innerText(), race.name, `${name}: 대회 이름`);
     assert.match(await page.locator(".ui-crumb").innerText(), /대회/, `${name}: 돌아가는 길`);
 
-    // 공식 사이트에서 확인한 날: 핵심 6칸 아래 한 줄, 자료의 checked 와 같은 날(대개편 5).
+    // 공식 사이트에서 확인한 날: 핵심 칸 아래 한 줄, 자료의 checked 와 같은 날(대개편 5).
     if (race.checked) {
       const [, month, day] = race.checked.slice(0, 10).split("-").map(Number);
       assert.equal(await page.locator(".rd-checked").count(), 1, `${name}: 확인한 날 한 줄`);
@@ -118,8 +118,8 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     await pace.locator('input[type="number"]').nth(0).fill("1");
     assert.ok((await pace.locator("tbody tr").count()) >= 1, `${name}: 구간 표`);
 
-    // 지난 5년 같은 날 날씨: 기상청 자료가 있으면 표(해마다 한 줄), 없으면 같은 칸에 "대회 날짜 발표 전". 후기는 첫 후기.
-    assert.equal(await page.locator(".rd-wx").count(), 1, `${name}: 날씨 칸은 늘 하나`);
+    // 지난 5년 같은 날 날씨: 기상청 자료가 있으면 카드, 날짜를 하나도 모르면 칸이 없다.
+    assert.equal(await page.locator(".rd-wx").count(), race.date || race.prevDate ? 1 : 0, `${name}: 날씨 칸`);
     if (hasWeather(race.id)) {
       // v2 5 대회 2차: 해마다 날씨 그림 카드(표 없음). 시간별 숫자는 카드를 눌렀을 때만.
       const cards = page.locator(".rd-wxc-card");
@@ -129,12 +129,8 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
       assert.ok((await page.locator(".rd-wxc-hours li").count()) >= 4, `${name}: 카드를 누르면 시간별 숫자`);
       await cards.first().click();
     }
-    else assert.match(await page.locator(".rd-wx").innerText(), /대회 날짜 발표 전/, `${name}: 날씨 자료 없으면 안내`);
-    // v2 5 대회 2차: 후기는 접힌 줄(Fold "review") 안 — 접힌 채로도 HTML 에 있고(검색 · 자바스크립트 없이), 열면 보인다.
-    const reviewFold = page.locator('.rd-fold[data-fold="review"]');
-    assert.match(await reviewFold.locator(".rd-reviews").evaluate((node) => node.textContent ?? ""), /아직 후기 없음/, `${name}: 후기 0(접힌 채 HTML)`);
-    await page.locator('.rd-fold[data-fold="review"] > summary').click();
-    assert.match(await page.locator(".rd-reviews").innerText(), /아직 후기 없음/, `${name}: 후기 0`);
+    // 말씀 382: 모르는 것은 적지 않는다.
+    assert.doesNotMatch(await page.locator("main").innerText(), /공개 전|아직 후기 없음/, `${name}: 빈칸 문구 없음`);
     assert.equal(await page.locator(".rd-phone").isVisible(), !phone, `${name}: 휴대폰으로 보내기는 넓은 화면에서만`);
 
     assert.equal(await noOverflow(page), true, `${name}: 가로 스크롤`);

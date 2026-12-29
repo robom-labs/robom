@@ -2,7 +2,7 @@
 // 틀: 빵부스러기 → 머리 카드(상태·날짜·장소·종목·D-day·공식 사이트·주 버튼) → 왼쪽(핵심 6칸·코스·날씨·참가비·페이스·후기) + 오른쪽(접수·알림·가는 길·휴대폰·비슷한 대회).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { IconClock, IconExternal, IconFlag, IconInfo, IconMeet, IconPin, IconRoute, IconStar } from "@/components/icons";
+import { IconClock, IconExternal, IconFlag, IconInfo, IconMeet, IconPin, IconRoute } from "@/components/icons";
 import { Fold } from "@/components/race-detail/Fold";
 import { StartForecast } from "@/components/race-detail/forecast";
 import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
@@ -10,7 +10,8 @@ import { MyRaceForecast } from "@/components/insights/RaceForecast";
 import { paceDistances } from "@/components/race-detail/pace";
 import { NearKm } from "@/components/race-detail/units";
 import { CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RaceHeroDate, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
-import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
+import { CourseSection, feeRows, FeeSection, KeyFacts, PhoneSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
+import { editionText, lastOf, limitsOf } from "@/lib/race-last";
 import { AppShell } from "@/components/shell";
 import { MovedLink } from "@/components/tools/MovedLink";
 import { movedToolScript } from "@/components/tools/MovedToolPage";
@@ -142,8 +143,12 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
   const course = courseOf(race.id);
   const courses = coursesOf(race.id);
   const live: LiveRace = { id: race.id, name: race.name, date: race.date, regOpen: race.regOpen, regClose: race.regClose, status: race.status, officialUrl: race.officialUrl, registrationUrl: race.registrationUrl };
-  // 위쪽 한 줄에는 주최만 짧게(셋 넘으면 "외 N곳"). 모르면 모든 대회에 같은 "주최 공개 전". 전체 글은 title 에 남긴다.
+  // 위쪽 한 줄에는 주최만 짧게(셋 넘으면 "외 N곳"). 모르면 적지 않는다. 전체 글은 title 에 남긴다.
   const organizer = heroOrganizer(race.organizer);
+  // 올해 장소와 종목이 아직이면 지난 대회 것에 해를 적어 보여 준다(말씀 382).
+  const last = lastOf(race.id);
+  const venue = race.venue ?? last?.v ?? null;
+  const kinds = race.distances.length ? race.distances : feeRows(race).rows.filter((row) => row.label !== "전체");
 
   return (
     <AppShell active="races">
@@ -156,17 +161,17 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
       <section className="rd-hero" aria-labelledby="page-title" data-render-day={RACES_TODAY}>
         <div className="rd-hero-main">
           <p className="rd-hero-state"><RaceBadge race={live} /></p>
-          <p className="rd-hero-org">{placeOf(race)}, <span data-empty={race.organizer ? undefined : ""} title={race.organizer || undefined}>{organizer}</span></p>
+          <p className="rd-hero-org">{placeOf(race)}{organizer && <>, <span title={race.organizer || undefined}>{organizer}</span></>}</p>
           <h1 id="page-title">{race.name}</h1>
           {race.organizerCheck && <p className="rd-hero-warn"><IconInfo size={15} /><span><b>{ORGANIZER_CHECK_NOTE}</b>, 날짜, 종목은 공식 사이트에서 한 번 더 확인해 주세요</span></p>}
           <div className="rd-hero-facts">
             <RaceHeroDate race={live} year={race.year} prevDate={race.prevDate} start={race.startTime ? startText(race.startTime) : null} />
-            <p><IconPin size={18} /><b>{race.venue ?? "장소 공개 전"}</b>{race.venue && <span>{placeOf(race)}</span>}</p>
+            <p><IconPin size={18} /><b>{venue ?? placeOf(race)}</b>{venue && <span>{race.venue ? placeOf(race) : `${editionText(last?.y)} 장소`}</span>}</p>
           </div>
           <StartForecast race={{ date: race.date, startTime: race.startTime, lat: spot.lat, lng: spot.lng, sido: race.sido, city: race.city }} className="rd-hero-fc" />
           <p className="rd-hero-dists">
-            {race.distances.map((item) => <DistanceChip key={item.label} label={item.label} group={item.group} />)}
-            {!race.distances.length && <span>종목 공개 전</span>}
+            {kinds.map((item) => <DistanceChip key={item.label} label={item.label} group={item.group} />)}
+            {!race.distances.length && kinds.length > 0 && <span>{editionText(last?.k ? last.y : limitsOf(race.id)?.y)} 종목</span>}
             <span className="rd-hero-kind">{race.kind === "trail" ? "트레일" : "도로"}</span>
           </p>
         </div>
@@ -183,9 +188,9 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
         <div className="rd-main">
           <div className="rd-o-facts"><KeyFacts race={race} course={course} asOf={race.checked} /></div>
           <div className="rd-o-course"><CourseSection race={race} live={live} courses={courses} pinLat={spot.lat} pinLng={spot.lng} exact={spot.exact} /></div>
-          <div className="rd-o-wx"><WeatherSection race={race} /></div>
+          {(race.date || race.prevDate) && <div className="rd-o-wx"><WeatherSection race={race} /></div>}
           {/* v2 5 대회 2차: 준비 칸은 한 줄로 접는다(접수 · 날짜 · 코스 · 날씨만 펼침 · 폰 3,000px 이하). */}
-          <div className="rd-o-fee"><Fold name="fee" label="참가비, 제한 시간" icon={<IconTicket />} hint={feeHint(race)}><FeeSection race={race} /></Fold></div>
+          {feeRows(race).rows.length > 0 && <div className="rd-o-fee"><Fold name="fee" label={race.fee ? "참가비, 제한 시간" : limitsOf(race.id) ? "종목, 제한 시간" : "종목"} icon={<IconTicket />} hint={feeHint(race)}><FeeSection race={race} /></Fold></div>}
           <div className="rd-o-pace">
             <Fold name="pace" label="목표, 구간 페이스" icon={<IconClock size={17} />}>
               <section className="ui-card rd-card" aria-labelledby="rd-pace-t">
@@ -194,7 +199,6 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
               </section>
             </Fold>
           </div>
-          <div className="rd-o-review"><Fold name="review" label="로봄 러너 후기" icon={<IconStar size={17} />} hint="0"><ReviewSection /></Fold></div>
         </div>
         <aside className="rd-side" aria-label="접수와 가는 길">
           <div className="rd-o-join">
@@ -205,7 +209,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
               {/* 모든 대회에 같은 줄: 접수 페이지가 따로 있으면 그곳, 없으면 공식 사이트(접수 안내 공개 전). */}
               {race.registrationUrl
                 ? <A className="rd-join-link" href={race.registrationUrl}><b>접수 페이지</b><span title={readableHost(race.registrationUrl)}>{readableHost(race.registrationUrl)}</span><IconExternal size={15} /></A>
-                : <A className="rd-join-link" data-empty="" href={race.officialUrl}><b>접수 공개 전</b><span>공식 사이트 확인</span><IconExternal size={15} /></A>}
+                : <A className="rd-join-link" data-empty="" href={race.officialUrl}><b>공식 사이트</b><span>접수 소식 보기</span><IconExternal size={15} /></A>}
               <A className="ui-btn ui-btn--secondary ui-btn--block rd-plan-link" href={raceProgramHref({ id: race.id, groups: race.distances.map((item) => item.group) })}>이 대회로 프로그램 짜기</A>
             </section>
           </div>
@@ -233,7 +237,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
 
 /** 위쪽 안내 줄의 주최 — 주관·운영·후원 부분은 빼고, 주최가 셋 넘으면 앞의 둘과 "외 N곳". */
 function heroOrganizer(raw?: string | null): string {
-  if (!raw) return "주최 공개 전";
+  if (!raw) return "";
   const text = raw.trim();
   const lead = /^(주최, 주관|주최|주관, 운영|주관)\s+/.exec(text);
   const role = lead ? lead[1] : "주최";
@@ -242,7 +246,7 @@ function heroOrganizer(raw?: string | null): string {
   body = body.replace(/\s*등$/, "").trim();
   if (!body) return text;
   const names = body.split(/\s*,\s*|(?<!\d)·(?!\d)/).filter(Boolean);
-  return `${role} ${names.length > 2 ? `${names.slice(0, 2).join("·")} 외 ${names.length - 2}곳` : names.join("·")}`;
+  return `${role} ${names.length > 2 ? `${names.slice(0, 2).join(", ")} 외 ${names.length - 2}곳` : names.join(", ")}`;
 }
 
 /**

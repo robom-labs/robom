@@ -1,6 +1,6 @@
 /* 고객센터 쪽(.hp-). */
 .hp-search { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding: 10px 14px 10px 10px; }
-.hp-search-box { flex: 1 1 320px; max-width: 540px; }
+.hp-search-box { flex: 1 1 320px; }
 .hp-search-box .ui-input { min-height: 50px; padding-right: 44px; border-radius: 14px; background: var(--c-sunken); box-shadow: none; font-size: 15.5px; }
 .hp-search-box .ui-input::-webkit-search-cancel-button { display: none; }
 .hp-clear { position: absolute; right: 6px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--sub); }

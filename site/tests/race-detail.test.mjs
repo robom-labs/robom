@@ -1,5 +1,5 @@
 // 대회 상세(/races/<id>/) 전용 렌더 검사: LAYOUT_MAP 7 · REVISION §4·§13–14 · R1 §7–8.
-// 207개 대회 모두 같은 틀로 그려지고, 없는 자료는 "공개 전"·다른 정보로 바뀌며, 지어낸 숫자(날씨·후기·별점)가 없는지 본다.
+// 207개 대회 모두 같은 틀로 그려지고, 올해 값이 없으면 지난 대회 값에 해를 적거나 칸을 빼서 빈칸이 없으며(말씀 382), 지어낸 숫자(날씨·후기·별점)가 없는지 본다.
 // 먼저 `npm run build` 가 돌아 있어야 한다(`npm test` 가 함께 돌린다).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -34,6 +34,7 @@ const daysUntil = (iso, today) => (Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) -
 const { asOf, races } = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
 const raceWeather = JSON.parse(await readFile(new URL("../data/race-weather.json", import.meta.url), "utf8"));
 const raceCourses = JSON.parse(await readFile(new URL("../data/race-courses.json", import.meta.url), "utf8"));
+const raceLast = JSON.parse(await readFile(new URL("../data/race-last.json", import.meta.url), "utf8"));
 const byId = new Map(races.map((race) => [race.id, race]));
 const amp = (url) => url.replaceAll("&", "&amp;");
 
@@ -58,8 +59,17 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     assert.equal(count(visible, "rd-cta--hero"), 1, `${race.id}: 머리 주 버튼`);
     assert.equal(count(visible, "rd-cta--dock"), 1, `${race.id}: 휴대폰 주 버튼`);
     assert.equal(count(visible, "ui-btn--primary"), 2, `${race.id}: 산호색은 주 버튼(머리·아래 같은 것)뿐`);
-    for (const id of ["rd-course-t", "rd-wx-t", "rd-fee-t", "rd-pace-t", "rd-reviews-t", "rd-join-t", "rd-way-t", "rd-phone-t", "rd-similar-t"]) assert.match(visible, new RegExp(`id="${id}"`), `${race.id}: ${id}`);
-    // 지난 5년 같은 날 날씨: 숫자는 기상청 관측 자료(data/race-weather.json) 그대로. 자료가 없으면(날짜를 하나도 모름) 같은 칸에 "대회 날짜 발표 전"(지어낸 숫자 없음).
+    for (const id of ["rd-course-t", "rd-pace-t", "rd-join-t", "rd-way-t", "rd-phone-t", "rd-similar-t"]) assert.match(visible, new RegExp(`id="${id}"`), `${race.id}: ${id}`);
+    // 빈칸 문구가 하나도 없다: 모르는 것은 적지 않는다.
+    const words = visible.slice(visible.indexOf("<main"), visible.indexOf("</main>")).replace(/<[^>]+>/g, "|");
+    assert.doesNotMatch(words, /공개 전|\|미정\||시각 미정|장소 미정/, `${race.id}: 빈칸 문구 없음`);
+    assert.doesNotMatch(visible, /rd-tbd|rd-reviews|data-empty="true"/, `${race.id}: 빈 칸과 빈 후기 칸 없음`);
+    const last = raceLast[race.id]?.l, limits = raceLast[race.id]?.m;
+    const hasFee = race.distances.length > 0 || Boolean(race.fee) || Boolean(last?.k) || Boolean(limits);
+    assert.equal(visible.includes('id="rd-fee-t"'), hasFee, `${race.id}: 종목과 참가비 칸은 값이 있을 때만`);
+    // 지난 대회 값은 늘 해와 함께.
+    if (last?.v && !race.venue) assert.match(visible, last.y ? new RegExp(`${last.y}년 대회 장소`) : /지난 대회 장소/, `${race.id}: 지난 대회 장소에 해`);
+    // 지난 5년 같은 날 날씨: 숫자는 기상청 관측 자료(data/race-weather.json) 그대로. 날짜를 하나도 모르면 칸을 뺀다.
     const weather = raceWeather.races[race.id];
     if (weather) {
       const wx = sectionOf(visible, "rd-wx-t");
@@ -78,23 +88,17 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
       assert.equal(wx.includes("관측소가 멀어 실제와 다를 수 있음"), weather.far, `${race.id}: 먼 관측소 안내`);
     } else {
       assert.ok(!race.date && !race.prevDate, `${race.id}: 날짜를 아는 대회는 날씨 자료가 있어야 함`);
-      const wx = sectionOf(visible, "rd-wx-t");
-      assert.match(wx, /대회 날짜 발표 전/, `${race.id}: 날씨 칸 안내`);
-      assert.doesNotMatch(wx, /rd-wxc-card|°/, `${race.id}: 지어낸 날씨 숫자 없음`);
+      assert.doesNotMatch(visible, /id="rd-wx-t"|rd-wxc-card/, `${race.id}: 지어낸 날씨 없음`);
     }
-    // 모든 대회에 같은 줄: 핵심 6칸 · 주최 · 접수 페이지 · 길찾기 단추.
-    assert.equal(count(visible, '<dl class="rd-facts">'), 1, `${race.id}: 핵심 6칸 틀`);
+    // 모든 대회에 같은 줄: 핵심 칸 · 주최 · 접수 페이지 · 길찾기 단추.
+    assert.equal(count(visible, '<dl class="rd-facts" data-n="'), 1, `${race.id}: 핵심 칸 틀`);
+    assert.equal(count(visible.match(/<dl class="rd-facts"[\s\S]*?<\/dl>/)[0], "<dt>"), Number(visible.match(/<dl class="rd-facts" data-n="(\d)"/)[1]), `${race.id}: 칸 수`);
     assert.ok(visible.includes('class="rd-hero-org"'), `${race.id}: 주최 줄`);
-    if (!race.organizer) assert.match(visible, /주최 공개 전/, `${race.id}: 주최 모름`);
     assert.equal(count(visible, 'class="rd-join-link"'), 1, `${race.id}: 접수 페이지 줄`);
     assert.equal(count(visible, 'class="rd-way-btn"'), 1, `${race.id}: 길찾기 단추`);
-    // 후기 0개: 첫 후기, 별점 숫자 없음.
-    const reviews = sectionOf(visible, "rd-reviews-t");
-    assert.match(reviews, /아직 후기 없음/, race.id);
-    assert.doesNotMatch(reviews.replace(/<svg[\s\S]*?<\/svg>/g, ""), /★|\d\.\d/, `${race.id}: 지어낸 별점 없음`);
     assert.doesNotMatch(JSON.stringify(jsonLd(html)), /aggregateRating|"review"/, `${race.id}: 구조화 데이터에 평점 없음`);
     // 코스(§15-23): 선이 있든 없든 같은 틀 — 종목마다 버튼, 같은 지도 상자(.rcx-map)·크게 보기, 출처 줄.
-    // 선이 없는 종목(가장 긴 코스가 없으면 첫 종목)은 "공식 코스 발표 전 · 출발·도착 장소" + 이유 + 공식 코스도 + 코스 알림(선은 지어내지 않음).
+    // 선이 없는 종목(가장 긴 코스가 없으면 첫 종목)은 지난 대회 코스를 글로, 없으면 출발·도착 장소 + 공식 코스도(선은 지어내지 않음).
     const course = sectionOf(visible, "rd-course-t");
     const lines = raceCourses[race.id] ?? [];
     assert.equal(count(course, 'class="rcx-map"'), 1, `${race.id}: 지도 상자 하나`);
@@ -103,8 +107,8 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     assert.equal(count(course, 'class="rcx-tab"'), race.distances.length > 1 || lines.length > 1 ? new Set([...race.distances.map((d) => d.label), ...lines.map((l) => l.distanceLabel)]).size : 0, `${race.id}: 종목마다 버튼`);
     assert.equal(count(course, "rcx-tab-wait"), race.distances.length > 1 ? race.distances.filter((d) => !lines.some((l) => l.distanceLabel === d.label)).length : 0, `${race.id}: 선 없는 종목은 "장소만"`);
     if (!lines.length) {
-      assert.match(course, /공식 코스 발표 전, 출발, 도착 장소/, race.id);
-      assert.match(course, /class="rcx-why"/, `${race.id}: 선이 없는 까닭`);
+      assert.match(course, last?.o ? (last.y ? new RegExp(`${last.y}년 대회 코스`) : /지난 대회 코스/) : /출발, 도착 장소|열리는 곳/, race.id);
+      if (last?.o) assert.ok(course.includes(last.o), `${race.id}: 지난 대회 코스 글`);
       assert.match(course, /장소 보기/, race.id);
       assert.match(course, /공식 코스도 보기/, race.id);
       assert.doesNotMatch(course, /코스 공개 알림/, `${race.id}: 울리지 않는 알림 단추 없음`);
@@ -120,13 +124,15 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
       assert.match(course, /aria-label="구간, 누르면 지도 이동"/, `${race.id}: 구간 목록`);
       assert.doesNotMatch(course, /오르막 그래프/, `${race.id}: 높이 자료 없으면 그래프 없음`);
     }
-    // 제한 시간은 주최 측 자료가 없으니 "공개 전".
-    assert.match(sectionOf(visible, "rd-fee-t"), /제한 시간[\s\S]*공개 전/, race.id);
+    // 제한 시간은 공식 요강에서 읽은 것만(없으면 열을 그리지 않는다).
+    if (limits && !race.distances.length) assert.match(sectionOf(visible, "rd-fee-t"), /제한 시간/, race.id);
+    if (!limits) assert.doesNotMatch(visible, /<th[^>]*>제한 시간</, `${race.id}: 모르는 제한 시간 열 없음`);
     // 가는 길: 장소가 있을 때만 네이버 지도 길찾기(장소 이름으로 찾기). 지도는 네이버만(§15) — 카카오맵 없음.
     assert.doesNotMatch(visible, /kakao|카카오맵/, `${race.id}: 카카오맵 없음`);
     const way = sectionOf(visible, "rd-way-t");
-    if (race.venue) {
-      const query = encodeURIComponent(`${race.city ?? race.sido} ${race.venue}`);
+    const venue = race.venue ?? last?.v;
+    if (venue) {
+      const query = encodeURIComponent(`${race.city ?? race.sido} ${venue}`);
       assert.ok(way.includes(`href="https://map.naver.com/p/search/${query}"`), `${race.id}: 네이버 지도`);
       assert.match(way, /네이버 지도로 길찾기/, race.id);
     } else {
@@ -134,7 +140,7 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
       assert.ok(way.includes(`href="https://map.naver.com/p/search/${encodeURIComponent([race.sido, race.city].filter(Boolean).join(" "))}"`), `${race.id}: 장소 없으면 지역 지도`);
       assert.match(way, /네이버 지도로 지역 보기/, race.id);
       assert.doesNotMatch(way, /네이버 지도로 길찾기/, `${race.id}: 장소 없으면 길찾기 없음`);
-      assert.match(way, /장소 공개 전/, race.id);
+      assert.match(way, /열리는 곳/, race.id);
     }
     // §15-2 명사형: 화면 글(main)에 "~해 드려요·~할 수 있어요·~입니다" 문장이 없다.
     const main = visible.slice(visible.indexOf("<main"), visible.indexOf("</main>"));
@@ -147,14 +153,14 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
   }
 });
 
-test("대회 상세: 자료가 많은 대회(예시 A)는 핵심 6칸·참가비·접수 일정이 채워진다", async () => {
+test("대회 상세: 자료가 많은 대회(예시 A)는 핵심 칸·참가비·접수 일정이 채워진다", async () => {
   const race = byId.get("ahn-jung-geun-peace-marathon");
   const visible = visibleHtml(await (await render(`/races/${race.id}/`)).text());
   assert.match(visible, /<h1 id="page-title">제15회 안중근 평화 마라톤 대회<\/h1>/);
   assert.match(visible, /2027년 3월 7일\(일\)/);
   assert.match(visible, /오전 8시 출발/);
   assert.match(visible, /여의도한강공원 물빛광장/);
-  assert.equal(count(visible.match(/<dl class="rd-facts">[\s\S]*?<\/dl>/)?.[0] ?? "", "<dt>"), 6, "핵심 6칸");
+  assert.ok(count(visible.match(/<dl class="rd-facts"[\s\S]*?<\/dl>/)?.[0] ?? "", "<dt>") >= 4, "핵심 칸");
   assert.match(visible, /class="rd-dday"/);
   // 자료 기준일(12/5) 렌더: 마감 2/28 이 남았으니 접수 중 → "공식 사이트에서 접수"가 접수 페이지로.
   assert.match(visible, new RegExp(`<a href="${race.registrationUrl}"[^>]*class="[^"]*rd-cta--hero"[^>]*>공식 사이트에서 접수`));
@@ -166,21 +172,17 @@ test("대회 상세: 자료가 많은 대회(예시 A)는 핵심 6칸·참가비
   assert.match(visible, /class="rd-similar"/);
 });
 
-test("대회 상세: 자료가 적은 지방 대회(예시 B)도 같은 틀, 빈 칸은 공개 전·다른 정보", async () => {
+test("대회 상세: 자료가 적은 지방 대회(예시 B)도 같은 틀, 빈칸 없음", async () => {
   const geumsan = visibleHtml(await (await render("/races/geumsan-ginseng-wellbeing-marathon/")).text());
   assert.match(geumsan, /금산인삼엑스포주차장/);
   assert.match(geumsan, /날짜 예정|대회 날, 예정/);
-  assert.match(sectionOf(geumsan, "rd-fee-t"), /공개 전/, "참가비 공개 전");
   assert.match(sectionOf(geumsan, "rd-wx-t"), /예정 날짜 3월 13일\(토\) 기준/);
-  // 장소만 있고 정원·제한 시간·코스가 비면 핵심 칸은 "공개 전"으로 남는다(4칸 미만이면 6칸 그대로).
-  assert.match(geumsan, /주최 측 공개 전/);
 
-  // 날짜도 장소도 아직 없는 대회: 핵심 6칸은 다른 대회와 같은 틀(빈 칸은 "공개 전" 칩), 날씨는 지난 대회 날 기준.
+  // 날짜도 장소도 아직 없는 대회: 값이 있는 칸만, 날씨는 지난 대회 날 기준.
   const sparse = races.find((race) => !race.date && race.prevDate && !race.venue && !race.regOpen && !race.regClose && !race.capacity);
   assert.ok(sparse, "날짜·장소 없는 대회");
   const html = visibleHtml(await (await render(`/races/${sparse.id}/`)).text());
   assert.doesNotMatch(html, /rd-facts-sparse/, "한 문장으로 바꾸지 않음");
-  assert.equal(count(html, 'data-empty="true"') >= 3, true, "빈 칸은 같은 자리에 공개 전");
   assert.match(html, /날짜 발표 전/);
   assert.match(sectionOf(html, "rd-wx-t"), /지난 대회 \d{4}년 \d+월 \d+일\(.\) 기준/);
   assert.doesNotMatch(html, /class="rd-dday"/, "날짜가 없으면 D-day 없음");

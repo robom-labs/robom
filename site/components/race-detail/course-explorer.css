@@ -19,10 +19,9 @@
 .rcx-tab b { color: var(--navy); }
 .rcx-tab[aria-pressed="true"] b { color: inherit; }
 
-.rcx-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin: 0; color: var(--c-text-2); font-size: 14.5px; font-weight: 700; line-height: 1.5; }
-.rcx-sum b { margin-right: 10px; color: var(--navy); font-weight: 900; }
+.rcx-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0; color: var(--c-text-2); font-size: 14.5px; font-weight: 700; line-height: 1.5; }
+.rcx-sum b { color: var(--navy); font-weight: 900; }
 .rcx-sum span { white-space: nowrap; }
-.rcx-sum span + span::before { content: "·"; margin: 0 6px; color: var(--c-text-2); }
 
 .rcx-map { position: relative; border-radius: 18px; overflow: hidden; background: var(--c-sunken); }
 .rcx-map > .rcm { height: 360px; }
@@ -64,7 +63,6 @@
 /* 네이버 지도 위 원의 칩·"?"(그린 지도는 korea-map.css .kmap-ring-*). */
 .rdm-ring-chip { background: var(--c-info); color: var(--c-surface); }
 .rdm-ring-chip--dot { background: var(--c-surface); color: var(--navy); box-shadow: 0 0 0 1.5px var(--sub), var(--elev-1); }
-.rdm-q { width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: var(--fs-subtitle); box-shadow: 0 0 0 2px var(--sub); }
 .rdm-venue { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rcx-dialog-venue { min-height: 44px; align-items: center; }
 
@@ -105,4 +103,4 @@
 .rcx-thumb-ring { fill: none; stroke: var(--dc, var(--d-etc)); stroke-width: 1.8; stroke-dasharray: 2 3; }
 .rcx-tab[aria-pressed="true"] .rcx-thumb { padding: 2px; border-radius: var(--rad-sm); background: var(--c-surface); }
 /* v2 5 대회 2차: 공식이 아닌 장소 좌표 칩(지난 대회 기준 · 대략 위치). */
-.rcx-basis { align-self: center; margin-left: 8px; padding: 2px 8px; border-radius: var(--rad-pill); background: var(--c-warn-tint); color: var(--c-warn); font-size: var(--fs-tag); font-style: normal; font-weight: var(--fw-bold); line-height: 1.4; white-space: nowrap; }
+.rcx-basis { align-self: center; padding: 2px 8px; border-radius: var(--rad-pill); background: var(--c-warn-tint); color: var(--c-warn); font-size: var(--fs-tag); font-style: normal; font-weight: var(--fw-bold); line-height: 1.4; white-space: nowrap; }

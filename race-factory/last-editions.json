@@ -1,0 +1,3441 @@
+{
+ "about": "올해 값이 아직 없는 칸에 보여 줄 지난 대회 값. edition은 그 값이 나온 대회의 해(모르면 null). 공식 쪽과 races-2027.json 의 verify 에 적힌 것만 넣고, 짐작한 값은 넣지 않는다. course는 공식 쪽에 글이나 순서로 적힌 길을 짧게 옮긴 말. 올해 값이 races-2027.json 에 들어오면 화면은 그 값을 먼저 쓴다. 사이트로는 node site/scripts/build-race-last.mjs.",
+ "last": {
+  "518-marathon": {
+   "edition": 2026,
+   "venue": "국립5·18민주묘지 광장",
+   "start": "08:00",
+   "distances": [
+    "10K",
+    "5.18K"
+   ],
+   "capacity": 1500,
+   "source": "https://518run.com/",
+   "checked": "2026-12-29"
+  },
+  "andong-marathon": {
+   "edition": 2026,
+   "venue": "안동시민운동장",
+   "start": "08:00",
+   "source": "https://www.admarathon.kr/andong/text/info",
+   "checked": "2026-12-29"
+  },
+  "ansan-marathon": {
+   "edition": 2026,
+   "venue": "대부바다향기테마파크",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 6000,
+   "source": "https://ansanrun.com/",
+   "checked": "2026-12-29"
+  },
+  "ansan-sports-council-cup-run-marathon": {
+   "edition": 2026,
+   "venue": "안산호수공원 중앙무대",
+   "source": "http://aaaf.koreashout.com/bbs/board.php?bo_table=cp_list&wr_id=60",
+   "checked": "2026-12-29"
+  },
+  "anseong-national-marathon": {
+   "edition": 2026,
+   "venue": "안성맞춤랜드",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 5205,
+   "course": "5K 안성맞춤랜드 출발, 북평1교를 지나 절가리길 지하차도에서 반환",
+   "source": "https://asrun.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "anyangcheon-half-marathon": {
+   "edition": 2026,
+   "venue": "신정교 하부 영롱이 억새구장",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://aychalf.kr",
+   "checked": "2026-12-29"
+  },
+  "anyangcheon-maple-marathon": {
+   "edition": 2026,
+   "venue": "신정교 하부 영롱이 억새구장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://maplerun.kr",
+   "checked": "2026-12-29"
+  },
+  "anyangcheon-moonlight-night-run": {
+   "edition": 2026,
+   "venue": "신정교 하부 영롱이 억새구장",
+   "start": "18:30",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://moonnightrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "asan-ginkgo-road-marathon": {
+   "edition": 2026,
+   "venue": "현충사 은행나무길 광장",
+   "start": "09:00",
+   "source": "https://asanmarathon.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "asan-sinjeongho-trail-run": {
+   "edition": 2027,
+   "course": "100K 신정호 충무공 동상 앞 출발, 갱티고개와 봉곡사 숲길, 각흘고개를 지나 넓티고개에서 반환",
+   "source": "https://astrail.kr/",
+   "checked": "2026-12-29"
+  },
+  "asan-yisunsin-baegui-junggun-marathon": {
+   "edition": 2026,
+   "venue": "현충사 앞 은행나무길 제2주차장",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=04",
+   "checked": "2026-12-29"
+  },
+  "asan-yisunsin-trail-run": {
+   "edition": null,
+   "venue": "신정호 충무공 동상 앞",
+   "source": "http://isunshintrail.com/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "asia-open-marathon": {
+   "edition": 2026,
+   "venue": "광화문광장",
+   "start": "07:30",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "capacity": 14500,
+   "source": "https://asiarun.kr/",
+   "checked": "2026-12-29"
+  },
+  "autumn-u-running-festa-hanam": {
+   "edition": 2026,
+   "venue": "하남미사 경정공원",
+   "start": "08:30",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://urfesta.com/",
+   "checked": "2026-12-29"
+  },
+  "bamseom-marathon": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "course": "10K 평화광장 출발, 하늘공원과 난지천공원을 지나 노을공원길에서 반환",
+   "source": "https://bamseom.com/info/",
+   "checked": "2026-12-29"
+  },
+  "beautiful-jeju-international-marathon": {
+   "edition": 2026,
+   "venue": "구좌생활체육관 운동장",
+   "start": "08:10",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "source": "https://marathon.jejusori.net/",
+   "checked": "2026-12-29"
+  },
+  "boeun-songnisan-maltijae-naked-marathon": {
+   "edition": 2026,
+   "venue": "속리산 말티고개",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=06",
+   "checked": "2026-12-29"
+  },
+  "bonghwa-songi-marathon": {
+   "edition": 2026,
+   "venue": "봉화공설운동장",
+   "start": "10:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://bonghwarun.kr/home/main.ubs",
+   "checked": "2026-12-29"
+  },
+  "boryeong-mud-imhae-marathon": {
+   "edition": 2026,
+   "venue": "대천해수욕장",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "source": "https://brrun.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "boseong-green-tea-marathon": {
+   "edition": null,
+   "venue": "보성공설운동장",
+   "distances": [
+    "풀",
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.boseong.go.kr/tour/festivity/marathon",
+   "checked": "2026-12-29"
+  },
+  "buan-beach-marathon": {
+   "edition": 2027,
+   "course": "하프 변산해수욕장 출발, 부안댐과 새만금방조제에서 두 번 반환",
+   "source": "http://www.buanmarathon.kr/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "bucket-run": {
+   "edition": 2026,
+   "venue": "잠실 한강공원 모래사장",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.bucketrun.co.kr/sub_competition/application.php",
+   "checked": "2026-12-29"
+  },
+  "bulpae-marathon": {
+   "edition": 2026,
+   "venue": "여의도한강공원 물빛무대 앞 광장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://bulpaerun.com/",
+   "checked": "2026-12-29"
+  },
+  "busan-50k-trail": {
+   "edition": 2026,
+   "venue": "신라대학교 대운동장",
+   "distances": [
+    "50K",
+    "37K",
+    "24K",
+    "12K"
+   ],
+   "source": "https://www.busan-50k.com/40",
+   "checked": "2026-12-29"
+  },
+  "busan-bada-marathon": {
+   "edition": 2026,
+   "venue": "벡스코",
+   "distances": [
+    "15K",
+    "10K",
+    "5K"
+   ],
+   "course": "벡스코에서 모여 광안대교를 달리는 길",
+   "source": "https://marathon.busan.com/info1",
+   "checked": "2026-12-29"
+  },
+  "busan-bridge-marathon": {
+   "edition": 2026,
+   "distances": [
+    "풀",
+    "10K"
+   ],
+   "capacity": 12000,
+   "source": "https://busanmarathon.com/",
+   "checked": "2026-12-29"
+  },
+  "busan-gadeokdo-trail-run": {
+   "edition": 2026,
+   "venue": "가덕도 천가교",
+   "distances": [
+    "17K",
+    "10K"
+   ],
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=324",
+   "checked": "2026-12-29"
+  },
+  "busan-igidae-trail-run": {
+   "edition": 2026,
+   "venue": "이기대 수변공원 입구",
+   "distances": [
+    "11K"
+   ],
+   "course": "이기대에서 오륙도까지",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=318",
+   "checked": "2026-12-29"
+  },
+  "busan-korearun-thema-imdo-trail-run": {
+   "edition": 2026,
+   "venue": "스포원파크",
+   "start": "07:00",
+   "distances": [
+    "50K",
+    "25K"
+   ],
+   "capacity": 200,
+   "source": "https://korearun01.imweb.me/53",
+   "checked": "2026-12-29"
+  },
+  "busan-songdo-coastal-trail": {
+   "edition": 2026,
+   "venue": "남항대교 수변야외공연장",
+   "distances": [
+    "13K"
+   ],
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=321",
+   "checked": "2026-12-29"
+  },
+  "buyeo-gutdeurae-marathon": {
+   "edition": 2026,
+   "venue": "구드래나루터 선착장",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=11",
+   "checked": "2026-12-29"
+  },
+  "changwon-citizens-health-run": {
+   "edition": 2026,
+   "venue": "창원종합운동장 보조경기장",
+   "start": "07:50",
+   "distances": [
+    "6K"
+   ],
+   "capacity": 3000,
+   "course": "창원종합운동장 출발, 용지사거리와 충혼탑사거리를 지나 돌아오는 길",
+   "source": "https://www.cwrun.kr/ko/index.html",
+   "checked": "2026-12-29"
+  },
+  "changwon-gwangryeocheon-marathon": {
+   "edition": 2026,
+   "venue": "창원 내서읍 신감리",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "capacity": 1000,
+   "source": "https://www.cwaaf.kr/bbs/board.php?bo_table=rally&wr_id=3",
+   "checked": "2026-12-29"
+  },
+  "changwon-tongil-marathon": {
+   "edition": 2026,
+   "venue": "창원종합운동장 보조경기장",
+   "start": "09:30",
+   "distances": [
+    "5K"
+   ],
+   "capacity": 3000,
+   "source": "https://www.tongilmarathon.kr/ko/index.html",
+   "checked": "2026-12-29"
+  },
+  "changwon-yacheol-marathon": {
+   "edition": 2026,
+   "venue": "창원스포츠파크 보조경기장",
+   "start": "08:30",
+   "distances": [
+    "10K",
+    "3K"
+   ],
+   "capacity": 4000,
+   "source": "https://www.kcmarathon.co.kr/ko/index.html",
+   "checked": "2026-12-29"
+  },
+  "cheonan-hope-sharing-marathon": {
+   "edition": 2026,
+   "venue": "독립기념관 겨레의 큰마당",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://runwithus.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "cheonan-yugwansun-peace-marathon": {
+   "edition": null,
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://ryugwansun.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "cheongdo-bansi-marathon": {
+   "edition": 2026,
+   "venue": "청도공설운동장",
+   "start": "09:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5.9K"
+   ],
+   "source": "https://xn--hq1bo4en6bw9cp5mzkpmgi.kr/a/a2.php",
+   "checked": "2026-12-29"
+  },
+  "cheongju-musimcheon-today-sat": {
+   "edition": 2027,
+   "capacity": 4000,
+   "source": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=",
+   "checked": "2026-12-29"
+  },
+  "cheongju-musimcheon-today-sun": {
+   "edition": 2027,
+   "capacity": 4000,
+   "source": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=",
+   "checked": "2026-12-29"
+  },
+  "cheongsong-apple-trail-run": {
+   "edition": 2026,
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://csmarathon.co.kr/csmarathon/",
+   "checked": "2026-12-29"
+  },
+  "cheongwon-saengmyeongssal-daecheongho-marathon": {
+   "edition": 2026,
+   "venue": "문의면 체육공원",
+   "start": "08:00",
+   "distances": [
+    "풀",
+    "10K"
+   ],
+   "capacity": 6000,
+   "course": "풀 문의체육공원 출발, 청남대와 남일 고은4리에서 두 번 반환",
+   "source": "https://race.cjsports.or.kr/03/intro.php",
+   "checked": "2026-12-29"
+  },
+  "cheongyang-chilgap-marathon": {
+   "edition": 2026,
+   "venue": "청양목재문화자연사체험관",
+   "start": "09:30",
+   "distances": [
+    "하프",
+    "14K",
+    "7K"
+   ],
+   "course": "체험관 광장 출발, 칠갑호길과 저수지 제방길을 도는 7km 한 바퀴",
+   "source": "https://cymarathon.imweb.me/",
+   "checked": "2026-12-29"
+  },
+  "cheorwon-dmz-peace-marathon": {
+   "edition": 2026,
+   "venue": "철원 고석정",
+   "distances": [
+    "풀",
+    "하프",
+    "10K"
+   ],
+   "source": "https://dmzrun.kr/info1",
+   "checked": "2026-12-29"
+  },
+  "cheorwon-ttongbaram-altong-gubo": {
+   "edition": 2027,
+   "course": "승일공원 출발, 고석정을 지나 둔하수교 주차장에서 반환",
+   "source": "https://winterrun.co.kr/info1",
+   "checked": "2026-12-29"
+  },
+  "chuncheon-bomnae-marathon": {
+   "edition": 2026,
+   "venue": "춘천시청 호반광장",
+   "capacity": 5000,
+   "source": "https://ccpmarathon.kr/math/index.php",
+   "checked": "2026-12-29"
+  },
+  "chuncheon-hoban-marathon": {
+   "edition": 2026,
+   "venue": "춘천 송암스포츠타운 종합경기장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://kw-marathon.com/theme/krf/content/hoban/01_02.php",
+   "checked": "2026-12-29"
+  },
+  "chuncheon-marathon": {
+   "edition": 2026,
+   "venue": "춘천 공지천교",
+   "start": "09:00",
+   "distances": [
+    "풀",
+    "10K"
+   ],
+   "course": "풀 공지천교 출발, 의암호를 한 바퀴",
+   "source": "https://www.chuncheonmarathon.com/",
+   "checked": "2026-12-29"
+  },
+  "chuncheon-soyanggang-marathon": {
+   "edition": 2027,
+   "course": "10K 소양강댐 주차장 출발, 워나리교, 동면 솔밭, 신북사거리를 지나 돌아오는 길",
+   "source": "https://www.ccpmarathon.kr/spring/index.php",
+   "checked": "2026-12-29"
+  },
+  "chuncheon-yonhap-marathon": {
+   "edition": 2026,
+   "venue": "엘리시안 강촌",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.yonma.kr/",
+   "checked": "2026-12-29"
+  },
+  "chungju-angseong-binaegil-marathon": {
+   "edition": 2026,
+   "venue": "앙성온천광장",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=10",
+   "checked": "2026-12-29"
+  },
+  "chungju-marathon": {
+   "edition": 2026,
+   "venue": "충주종합운동장",
+   "start": "07:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://cjapplemarathon.com/index.asp",
+   "checked": "2026-12-29"
+  },
+  "city-forestival-run-and-fit": {
+   "edition": 2026,
+   "venue": "일산호수공원",
+   "distances": [
+    "10K"
+   ],
+   "source": "http://cityforestival.kr/",
+   "checked": "2026-12-29"
+  },
+  "citygas-trail-on-run-gangwon": {
+   "edition": 2026,
+   "venue": "경포 호수광장",
+   "start": "09:00",
+   "distances": [
+    "24K",
+    "12K"
+   ],
+   "source": "https://citygasonrun.com/",
+   "checked": "2026-12-29"
+  },
+  "cool-valley-trail-race": {
+   "edition": 2026,
+   "venue": "장수종합경기장",
+   "distances": [
+    "18K"
+   ],
+   "course": "장수종합경기장에서 방화동자연휴양림까지",
+   "source": "https://rocknrun.kr/coolvalleytrailrace_info",
+   "checked": "2026-12-29"
+  },
+  "culture-run-yeongjong": {
+   "edition": 2026,
+   "venue": "씨사이드파크 하늘구름광장",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "source": "https://culturerun.net/index.php",
+   "checked": "2026-12-29"
+  },
+  "cyber-territory-marathon": {
+   "edition": 2026,
+   "venue": "여의도 한강공원 물빛무대",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "capacity": 3000,
+   "source": "http://www.cyber-run.com",
+   "checked": "2026-12-29"
+  },
+  "daecheongho-cherry-blossom-marathon": {
+   "edition": 2026,
+   "venue": "동구 신상동 벚꽃한터",
+   "start": "08:30",
+   "source": "http://ehompy0669.ehompy.co.kr/page/page141",
+   "checked": "2026-12-29"
+  },
+  "daecheongho-marathon-daejeon": {
+   "edition": 2026,
+   "venue": "대청공원",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.dcmarathon.or.kr/",
+   "checked": "2026-12-29"
+  },
+  "daegu-bukgu-love-marathon": {
+   "edition": 2026,
+   "venue": "금호강 산격야영장",
+   "start": "08:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://maraton.dbsfa365.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "daegwallyeong-series-winter-haneul-ranch-trail": {
+   "edition": 2027,
+   "course": "하늘목장 출발, 선자령 표지석에서 반환",
+   "source": "https://daegwallyeongrun.com/ko/races/go-winter",
+   "checked": "2026-12-29"
+  },
+  "daehan-economy-marathon": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "source": "http://www.dnewsrun.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "daejeon-bbangbbang-run": {
+   "edition": 2026,
+   "venue": "대전 엑스포시민광장",
+   "start": "07:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "course": "엑스포시민광장 출발, 둔산대교와 신구교를 지나 봉산동에서 반환",
+   "source": "https://bbangrun.com/overview",
+   "checked": "2026-12-29"
+  },
+  "daejeon-green-umbrella-runway-marathon": {
+   "edition": 2026,
+   "venue": "대전엑스포시민광장",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=09",
+   "checked": "2026-12-29"
+  },
+  "daejeon-hanbat-ultra-marathon": {
+   "edition": 2026,
+   "venue": "대전 엑스포 시민광장",
+   "start": "16:00",
+   "distances": [
+    "100K",
+    "50K"
+   ],
+   "source": "http://dhultra.kr/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "daejeon-miracle-marathon": {
+   "edition": 2026,
+   "venue": "둔산대교",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "course": "둔산대교 출발, 갑천변",
+   "source": "https://todagmarathon.com/offline",
+   "checked": "2026-12-29"
+  },
+  "daejeon-seogu-mayor-cup-marathon": {
+   "edition": 2026,
+   "venue": "갑천 둔치",
+   "capacity": 3000,
+   "source": "https://jgmrun.com/",
+   "checked": "2026-12-29"
+  },
+  "daejeon-shinchaeho-marathon": {
+   "edition": 2026,
+   "venue": "뿌리공원 잔디광장",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.djmarathon.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "daejeon-worldrun-marathon-festival": {
+   "edition": 2026,
+   "venue": "대전엑스포시민광장",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=06",
+   "checked": "2026-12-29"
+  },
+  "dalseo-half-marathon": {
+   "edition": 2026,
+   "venue": "호림강나루공원",
+   "start": "08:00",
+   "source": "https://car.daegu.go.kr/board/notice/144",
+   "checked": "2026-12-29"
+  },
+  "damyang-metasequoia-marathon": {
+   "edition": 2026,
+   "venue": "담양추성경기장",
+   "start": "10:30",
+   "distances": [
+    "8K",
+    "5K"
+   ],
+   "source": "http://www.metarun.kr/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "dangjin-golden-fields-marathon": {
+   "edition": 2026,
+   "venue": "삽교호 생활체육공원",
+   "start": "08:00",
+   "capacity": 3000,
+   "source": "https://djm.kr/",
+   "checked": "2026-12-29"
+  },
+  "danyang-moonlight-race": {
+   "edition": 2026,
+   "venue": "단양생태체육공원",
+   "start": "19:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "source": "http://danyangmarathon.kr/",
+   "checked": "2026-12-29"
+  },
+  "dmz-peace-marathon-paju": {
+   "edition": 2026,
+   "venue": "임진각 평화누리 공연장",
+   "start": "09:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "source": "https://dmzmarathon.newstomato.com/info/outline.aspx",
+   "checked": "2026-12-29"
+  },
+  "dongdaemun-marathon": {
+   "edition": 2026,
+   "venue": "중랑천 제1수변공원",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 2500,
+   "source": "http://www.runddm.com/s1p1",
+   "checked": "2026-12-29"
+  },
+  "dongducheon-angel-day-marathon": {
+   "edition": 2026,
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://hope1004.org/bbs/board.php?bo_table=notice&wr_id=318&me_code=5010",
+   "checked": "2026-12-29"
+  },
+  "dongjak-mayor-cup-run": {
+   "edition": 2026,
+   "venue": "노들나루공원",
+   "source": "https://dongjaksportal.or.kr/%ED%9A%8C%EC%9B%90%EB%8B%A8%EC%B2%B4/%ED%96%89%EC%82%AC%EC%95%88%EB%82%B4/?mod=document&uid=609",
+   "checked": "2026-12-29"
+  },
+  "dynafit-taebaek-trail": {
+   "edition": 2026,
+   "distances": [
+    "50K",
+    "32K",
+    "24K",
+    "15K"
+   ],
+   "source": "https://taebaektrail.com/",
+   "checked": "2026-12-29"
+  },
+  "energy-hero-race": {
+   "edition": 2026,
+   "venue": "평화의공원 평화광장",
+   "start": "08:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "course": "월드컵 육교를 건너 난지천공원에서 반환",
+   "source": "https://www.herorace.kr/apply",
+   "checked": "2026-12-29"
+  },
+  "eumseong-bankimoon-marathon": {
+   "edition": 2026,
+   "start": "09:00",
+   "capacity": 8000,
+   "source": "https://bankimoonmarathon.kr/marathon/code/8044/",
+   "checked": "2026-12-29"
+  },
+  "eunpyeong-bulgwangcheon-cherry-marathon": {
+   "edition": 2026,
+   "venue": "불광천 특설무대",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://epmarathon.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "faab-hangang-bridge-run": {
+   "edition": 2026,
+   "venue": "구리한강시민공원",
+   "distances": [
+    "65K"
+   ],
+   "course": "한강 다리 22개를 건너는 길",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=333",
+   "checked": "2026-12-29"
+  },
+  "gamsung-run": {
+   "edition": 2026,
+   "venue": "신정교하부육상트랙구장",
+   "source": "https://time.spct.kr/m1.php?TargetYear=2026&EVENT_NO=2026102401&currentPage=1",
+   "checked": "2026-12-29"
+  },
+  "ganghwa-beach-marathon": {
+   "edition": 2026,
+   "venue": "강화함상공원",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.ganghwamarathon.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "gangnam-half-race": {
+   "edition": 2026,
+   "venue": "대치유수지체육공원",
+   "start": "08:20",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "source": "https://gangnam-marathon.com/",
+   "checked": "2026-12-29"
+  },
+  "gangnam-international-peace-marathon": {
+   "edition": 2026,
+   "venue": "삼성1동 주민센터 앞",
+   "start": "09:00",
+   "distances": [
+    "풀",
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://peacemarathon.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "gangseo-heojun-run": {
+   "edition": 2026,
+   "venue": "서울식물원",
+   "distances": [
+    "10K",
+    "5K",
+    "3K"
+   ],
+   "source": "https://xn--939aw8timh48hotq.com/",
+   "checked": "2026-12-29"
+  },
+  "gapyeong-jarasum-marathon": {
+   "edition": 2026,
+   "venue": "자라섬",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "source": "http://gprun.com/",
+   "checked": "2026-12-29"
+  },
+  "garden5-life-race": {
+   "edition": 2026,
+   "venue": "가든파이브 라이프",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://irunman.kr/",
+   "checked": "2026-12-29"
+  },
+  "geoje-aengsan-trail-race": {
+   "edition": 2026,
+   "venue": "거제 하청면",
+   "start": "09:00",
+   "distances": [
+    "28K",
+    "18K",
+    "17K",
+    "10K"
+   ],
+   "source": "http://www.xn--v69ax3ta679frncr7fk7d1bz7fc91d.com/bbs/content.php?co_id=about_race",
+   "checked": "2026-12-29"
+  },
+  "geoje-sanbangsan-imdorun": {
+   "edition": 2026,
+   "venue": "둔덕가족생활체육공원",
+   "start": "09:00",
+   "distances": [
+    "35K",
+    "25K",
+    "15K"
+   ],
+   "source": "https://imdorun.creatorlink.net/%EB%8C%80%ED%9A%8C-%EC%95%88%EB%82%B4",
+   "checked": "2026-12-29"
+  },
+  "geoje-seomkkot-marathon": {
+   "edition": 2025,
+   "venue": "거제스포츠파크",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.geoje.go.kr/board/view.geoje?boardId=BBS_0000028&menuCd=DOM_000008902003004000&contentsSid=12979&paging=ok&startPage=1&dataSid=306287093",
+   "checked": "2026-12-29"
+  },
+  "geumcheon-mayor-cup-run": {
+   "edition": 2026,
+   "venue": "안양천 다목적광장",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://www.gcrun.kr/s1p1",
+   "checked": "2026-12-29"
+  },
+  "geumsan-ginseng-festival-marathon": {
+   "edition": 2026,
+   "venue": "금산세계인삼엑스포주차장",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=09",
+   "checked": "2026-12-29"
+  },
+  "geumsan-gold-run-race": {
+   "edition": 2026,
+   "venue": "금산세계인삼엑스포 주차장",
+   "source": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=12",
+   "checked": "2026-12-29"
+  },
+  "geumsan-jeokbyeokgang-marathon": {
+   "edition": 2026,
+   "venue": "금산 인삼골 오토캠핑장",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 500,
+   "course": "인삼골 오토캠핑장 출발, 적벽강 강변",
+   "source": "https://jbr-marathon2026.lovable.app/",
+   "checked": "2026-12-29"
+  },
+  "gimcheon-national-marathon": {
+   "edition": 2026,
+   "venue": "김천종합스포츠타운",
+   "start": "09:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 5500,
+   "source": "http://gcmarathon.co.kr/home/introduce/outline/pageView.ubs",
+   "checked": "2026-12-29"
+  },
+  "gimhae-supgil-marathon": {
+   "edition": 2026,
+   "venue": "김해종합운동장",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.supgil.com/ko/index.html",
+   "checked": "2026-12-29"
+  },
+  "gimje-saemangeum-jipyeongseon-marathon": {
+   "edition": 2026,
+   "venue": "김제시민운동장",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.gimje.go.kr/town/board/view.gimje?menuCd=DOM_000002215004001000&boardId=BBS_0000027&contentsSid=1836&paging=ok&startPage=1&dataSid=334069",
+   "checked": "2026-12-29"
+  },
+  "gimpo-hangang-marathon": {
+   "edition": 2026,
+   "venue": "김포종합운동장",
+   "start": "08:00",
+   "distances": [
+    "풀",
+    "10K",
+    "5K"
+   ],
+   "source": "http://gimporun.com/",
+   "checked": "2026-12-29"
+  },
+  "give-run-busan": {
+   "edition": 2026,
+   "venue": "대저생태공원",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 4000,
+   "source": "https://giverun.kr/home/main.ubs",
+   "checked": "2026-12-29"
+  },
+  "give-run-gumi": {
+   "edition": 2026,
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 4000,
+   "source": "https://giverun.kr/shop/main.ubs",
+   "checked": "2026-12-29"
+  },
+  "go-daegwallyeong-international-trail-run": {
+   "edition": 2026,
+   "distances": [
+    "44K",
+    "20.18K",
+    "10K"
+   ],
+   "source": "https://daegwallyeongrun.com/ko/races/go-summer",
+   "checked": "2026-12-29"
+  },
+  "gochang-goindol-marathon": {
+   "edition": 2026,
+   "venue": "고창공설운동장",
+   "start": "10:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://www.gcrun.com/01/",
+   "checked": "2026-12-29"
+  },
+  "gofree-run": {
+   "edition": 2026,
+   "venue": "여의도공원 문화의마당",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "source": "http://gofree.seoul.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "goheung-aerospace-cup-marathon": {
+   "edition": 2026,
+   "venue": "박지성공설운동장",
+   "source": "http://www.run1080.com/new/?no=4081&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
+   "checked": "2026-12-29"
+  },
+  "gongju-baekje-marathon": {
+   "edition": 2026,
+   "venue": "공주시민운동장",
+   "start": "08:00",
+   "distances": [
+    "풀",
+    "32K",
+    "하프",
+    "10K"
+   ],
+   "source": "https://www.gongjumarathon.com/",
+   "checked": "2026-12-29"
+  },
+  "good-neighbors-race-seoul": {
+   "edition": 2026,
+   "venue": "여의도한강공원 물빛무대 앞 광장",
+   "start": "08:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://goodneighbors001.cafe24.com",
+   "checked": "2026-12-29"
+  },
+  "goodneighbors-race-gwangju": {
+   "edition": 2026,
+   "venue": "황룡친수공원",
+   "start": "08:00",
+   "distances": [
+    "5K"
+   ],
+   "source": "https://gnrace.kr/",
+   "checked": "2026-12-29"
+  },
+  "goyang-half-marathon": {
+   "edition": 2026,
+   "venue": "고양종합운동장",
+   "source": "https://www.goyangmarathon.com/44/?bmode=view&idx=170284743&t=board",
+   "checked": "2026-12-29"
+  },
+  "gukmin-haengbok-marathon": {
+   "edition": 2026,
+   "venue": "한강시민공원 뚝섬지구 수변광장",
+   "distances": [
+    "하프"
+   ],
+   "course": "하프 뚝섬 수변광장 출발, 잠실대교와 천호대교를 지나 강동대교 부근에서 반환",
+   "source": "http://www.irunman.kr/sub5_91.php",
+   "checked": "2026-12-29"
+  },
+  "gunpo-surisan-trail-run": {
+   "edition": 2026,
+   "venue": "반월호수공원",
+   "distances": [
+    "16K"
+   ],
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=323",
+   "checked": "2026-12-29"
+  },
+  "guri-walking-trail-run": {
+   "edition": 2026,
+   "venue": "구리시청 광장",
+   "distances": [
+    "9K",
+    "6.4K"
+   ],
+   "source": "https://www.thebike.co.kr/race/view.php?r_idx=330",
+   "checked": "2026-12-29"
+  },
+  "gwacheon-marathon": {
+   "edition": 2026,
+   "venue": "과천 관문체육공원",
+   "start": "08:00",
+   "capacity": 3000,
+   "source": "https://gcrun.co.kr/gcrun/text/info",
+   "checked": "2026-12-29"
+  },
+  "gwangjin-mayor-cup-athletics": {
+   "edition": 2026,
+   "venue": "중랑천 체육공원",
+   "start": "08:30",
+   "distances": [
+    "10K"
+   ],
+   "capacity": 600,
+   "source": "http://ksgaaf.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "gwangju-bitgoeul-ultra-marathon": {
+   "edition": 2026,
+   "venue": "광주광역시청 야외광장",
+   "start": "17:00",
+   "distances": [
+    "100K",
+    "50K"
+   ],
+   "source": "http://gj100k.org/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "gwangju-ilbo-31-marathon": {
+   "edition": 2026,
+   "venue": "화순파크골프장",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "source": "http://31marathon.kr/board/1020.asp?SFILENAME=9001&wno=59",
+   "checked": "2026-12-29"
+  },
+  "gwangju-namgu-mayor-cup-marathon": {
+   "edition": 2026,
+   "venue": "광주공원 앞 광주교 천변",
+   "source": "https://www.namgu.gwangju.kr/gallery.es?mid=a10605010000&bid=0001&act=view&list_no=7711",
+   "checked": "2026-12-29"
+  },
+  "gwangmyeong-mayor-cup-health-run": {
+   "edition": 2026,
+   "venue": "안양천 광명찬빛광장",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 700,
+   "source": "http://gmaf.kr/29",
+   "checked": "2026-12-29"
+  },
+  "gwangmyeong-peace-marathon": {
+   "edition": 2026,
+   "venue": "KTX광명역",
+   "start": "08:00",
+   "distances": [
+    "풀",
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 8000,
+   "source": "https://gmrun.kr/index.php",
+   "checked": "2026-12-29"
+  },
+  "gyeongbuk-newcity-marathon": {
+   "edition": 2026,
+   "venue": "경북도청 천년숲",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 3500,
+   "source": "https://1004.tbc.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "gyeonggi-marathon-kyeonggi-ilbo": {
+   "edition": 2026,
+   "venue": "수원종합운동장",
+   "start": "08:30",
+   "distances": [
+    "풀",
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.kgmarathon.co.kr/kgmarathon/",
+   "checked": "2026-12-29"
+  },
+  "gyeongju-athletics-president-cup-marathon": {
+   "edition": 2026,
+   "venue": "경주 서천둔치",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 700,
+   "source": "https://xn--289a04w1ifu9bvwfi4b78e.com/resv/competition.php",
+   "checked": "2026-12-29"
+  },
+  "gyeongju-international-marathon": {
+   "edition": 2026,
+   "venue": "경주시민운동장",
+   "start": "08:00",
+   "distances": [
+    "풀",
+    "하프",
+    "10K"
+   ],
+   "source": "https://www.gyeongjumarathon.com",
+   "checked": "2026-12-29"
+  },
+  "gyeongju-namsan-trail-run": {
+   "edition": 2026,
+   "venue": "서남산주차장",
+   "distances": [
+    "15K",
+    "10K"
+   ],
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=322",
+   "checked": "2026-12-29"
+  },
+  "gyeongnam-marathon": {
+   "edition": 2026,
+   "venue": "창원종합운동장 보조경기장",
+   "start": "08:30",
+   "distances": [
+    "10K",
+    "3K"
+   ],
+   "capacity": 4000,
+   "source": "https://www.knmarathon.co.kr/ko/index.html",
+   "checked": "2026-12-29"
+  },
+  "gyeongpo-marathon": {
+   "edition": 2026,
+   "venue": "경포해변 중앙광장",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "4.7K"
+   ],
+   "source": "https://www.xn--289av7rnxbd06bmrc.com/page/vision.php",
+   "checked": "2026-12-29"
+  },
+  "gyeongsan-samseonghyeon-marathon": {
+   "edition": 2025,
+   "venue": "경산시민운동장",
+   "start": "10:00",
+   "distances": [
+    "10K"
+   ],
+   "source": "https://sportsgs.or.kr/75/?bmode=view&idx=168735556&t=board",
+   "checked": "2026-12-29"
+  },
+  "haenam-ttangkkeut-marathon": {
+   "edition": 2026,
+   "venue": "대흥사 쉼터",
+   "source": "http://haenammarathon.co.kr/home/main.ubs",
+   "checked": "2026-12-29"
+  },
+  "hallasan-100-trail-run": {
+   "edition": 2026,
+   "venue": "돈내코 캠핑장",
+   "distances": [
+    "160K",
+    "100K",
+    "50K",
+    "36K",
+    "10K"
+   ],
+   "source": "https://ktra.kr/69",
+   "checked": "2026-12-29"
+  },
+  "han-river-seoul-half-marathon": {
+   "edition": 2026,
+   "venue": "여의도한강공원 물빛광장",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://seoulhalfrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "hanam-athletics-federation-cherry-marathon": {
+   "edition": 2026,
+   "venue": "당정뜰",
+   "start": "07:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 500,
+   "course": "당정뜰 4.3km 순환",
+   "source": "http://www.xn--q20bs0p1sfu9bvwfi4bzw1c.kr/s2p1",
+   "checked": "2026-12-29"
+  },
+  "hanam-mayor-cup-dangjeong-marathon": {
+   "edition": 2026,
+   "venue": "당정뜰",
+   "start": "07:30",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 1000,
+   "source": "https://runcop.com/event/hanam",
+   "checked": "2026-12-29"
+  },
+  "hanam-misa-lake-energy-run": {
+   "edition": 2026,
+   "venue": "미사경정공원",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://energyrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "hanbando-crossing-308k": {
+   "edition": 2026,
+   "venue": "창후리선착장",
+   "start": "17:00",
+   "distances": [
+    "308K"
+   ],
+   "course": "강화 창후리선착장에서 강릉 경포해변까지",
+   "source": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=4",
+   "checked": "2026-12-29"
+  },
+  "handon-run": {
+   "edition": 2026,
+   "venue": "하남 미사리조정경기장",
+   "distances": [
+    "10K",
+    "6K"
+   ],
+   "capacity": 3000,
+   "source": "https://handonrun.com/marathon/code/8047/",
+   "checked": "2026-12-29"
+  },
+  "hangang-cherry-blossom-marathon": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "course": "10K 평화광장 출발, 난지잔디광장을 지나 노을공원 근처에서 반환",
+   "source": "http://springrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "hankyung-seoul-marathon": {
+   "edition": 2026,
+   "venue": "여의도공원 문화의마당",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 7000,
+   "source": "http://www.hk-marathon.com/",
+   "checked": "2026-12-29"
+  },
+  "happy-store-marathon": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화의 광장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "course": "하프 평화광장 출발, 노을공원길과 사천교 아래에서 두 번 반환",
+   "source": "http://www.kksports.kr",
+   "checked": "2026-12-29"
+  },
+  "happy-trail-run-festival": {
+   "edition": 2026,
+   "venue": "청계산 수변공원",
+   "start": "08:30",
+   "distances": [
+    "20K",
+    "10K"
+   ],
+   "capacity": 500,
+   "source": "https://happytrailrun.com/",
+   "checked": "2026-12-29"
+  },
+  "happy700-pyeongchang-daegwallyeong-half-marathon": {
+   "edition": 2026,
+   "venue": "평창동계올림픽 기념관 운동장",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "source": "http://www.ifunrunkorea.co.kr/sub0102",
+   "checked": "2026-12-29"
+  },
+  "heart-run": {
+   "edition": 2026,
+   "venue": "올림픽공원 피크닉장",
+   "start": "10:20",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://heartrun.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "honam-marathon": {
+   "edition": 2026,
+   "venue": "승촌보 영산강문화관 뒤 광장",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "source": "http://www.xn--q20bn3kn1bd06bl9e.kr/board/1020.asp?SFILENAME=9001&wno=163",
+   "checked": "2026-12-29"
+  },
+  "hongcheon-love-marathon": {
+   "edition": 2026,
+   "venue": "홍천종합운동장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 3000,
+   "source": "http://www.hongcheonrun.net/",
+   "checked": "2026-12-29"
+  },
+  "hongseong-marathon": {
+   "edition": 2026,
+   "venue": "홍주종합경기장",
+   "start": "08:00",
+   "capacity": 6000,
+   "source": "https://amarunhs.com/",
+   "checked": "2026-12-29"
+  },
+  "hope-seoul-marathon": {
+   "edition": 2026,
+   "venue": "여의도공원 문화의마당",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "course": "하프 여의도공원 출발, 성산대교를 지나 마곡대교 너머에서 반환",
+   "source": "http://hoperun.kr/",
+   "checked": "2026-12-29"
+  },
+  "hug-run": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "start": "08:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://hugrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "hwang-young-jo-road-race": {
+   "edition": 2026,
+   "venue": "경인아라뱃길 아라타워",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://roadracing.co.kr/outline.php",
+   "checked": "2026-12-29"
+  },
+  "hwaseong-hyo-marathon": {
+   "edition": 2026,
+   "venue": "화성종합경기타운",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 10000,
+   "source": "https://hscity-marathon.com",
+   "checked": "2026-12-29"
+  },
+  "hwasun-goindol-marathon": {
+   "edition": 2026,
+   "venue": "화순공설운동장",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://xn--299a84k68cg1cr8pi6h5qsd0i.kr/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "i-love-knou-marathon": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "start": "07:50",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://runbs.co.kr",
+   "checked": "2026-12-29"
+  },
+  "iksan-give-run": {
+   "edition": 2026,
+   "venue": "익산시종합운동장",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "6.4K"
+   ],
+   "capacity": 1500,
+   "source": "https://iksangiverun.or.kr/",
+   "checked": "2026-12-29"
+  },
+  "iksan-trail-race": {
+   "edition": 2026,
+   "venue": "서동공원 마한박물관광장",
+   "start": "08:00",
+   "distances": [
+    "20K"
+   ],
+   "course": "용화산과 미륵산을 지나 미륵사지에서 반환",
+   "source": "http://www.culturecityiksan.or.kr/2024/inner.php?sMenu=F1000&mode=view&no=371",
+   "checked": "2026-12-29"
+  },
+  "im-bank-korea-open-marathon": {
+   "edition": 2026,
+   "venue": "여의도공원 문화의 마당",
+   "start": "07:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://www.imrun.kr",
+   "checked": "2026-12-29"
+  },
+  "incheon-athletics-federation-cup-marathon": {
+   "edition": 2026,
+   "venue": "정서진 아라타워",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://incheonafcup.co.kr/outline.php",
+   "checked": "2026-12-29"
+  },
+  "incheon-international-half-marathon": {
+   "edition": 2026,
+   "venue": "문학경기장",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "course": "하프 문학경기장 출발, 송도국제도시에서 반환",
+   "source": "http://www.incheonmarathon.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "incheon-marathon": {
+   "edition": 2026,
+   "venue": "아시아드주경기장",
+   "start": "08:00",
+   "distances": [
+    "풀",
+    "10K",
+    "5K"
+   ],
+   "course": "풀 영종도 출발, 아시아드주경기장 도착",
+   "source": "https://incheonmarathon.or.kr/",
+   "checked": "2026-12-29"
+  },
+  "incheon-mayor-cup-health-run": {
+   "edition": 2026,
+   "venue": "인천대공원 문화마당",
+   "start": "08:00",
+   "distances": [
+    "10K"
+   ],
+   "capacity": 700,
+   "source": "http://healthyrun.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "incheon-night-race": {
+   "edition": 2026,
+   "venue": "씨사이드파크 하늘구름광장",
+   "start": "16:00",
+   "distances": [
+    "하프",
+    "10K",
+    "8.15K",
+    "5K"
+   ],
+   "source": "http://icnr.kr/",
+   "checked": "2026-12-29"
+  },
+  "incheon-seogu-mayor-cup-short-marathon": {
+   "edition": 2026,
+   "venue": "청라호수공원",
+   "distances": [
+    "10K",
+    "4.3K"
+   ],
+   "capacity": 700,
+   "source": "https://www.sgicaaf.co.kr/bbs/board.php?bo_table=notice&wr_id=3",
+   "checked": "2026-12-29"
+  },
+  "incheon-songdo-international-marathon": {
+   "edition": 2026,
+   "venue": "인천대 송도캠퍼스",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://www.songdorun.net/",
+   "checked": "2026-12-29"
+  },
+  "jangsu-night-trail": {
+   "edition": 2026,
+   "venue": "장수종합경기장",
+   "start": "19:00",
+   "distances": [
+    "38K",
+    "14K"
+   ],
+   "source": "https://rocknrun.kr/jangsunighttrail-info",
+   "checked": "2026-12-29"
+  },
+  "jangsu-red-food-race": {
+   "edition": 2026,
+   "venue": "장수말역사체험관",
+   "start": "08:00",
+   "distances": [
+    "16K",
+    "10K",
+    "5K"
+   ],
+   "source": "https://rocknrun.kr/REDFOODRACE_INFO",
+   "checked": "2026-12-29"
+  },
+  "jangsu-trail-race-fall": {
+   "edition": null,
+   "venue": "장수종합경기장",
+   "source": "https://www.rocknrun.kr/jangsutrailrace_notice",
+   "checked": "2026-12-29"
+  },
+  "jayu-minju-marathon": {
+   "edition": 2026,
+   "venue": "서울시청 광장",
+   "start": "07:30",
+   "distances": [
+    "10K",
+    "6.10K"
+   ],
+   "source": "https://www.610run.kr/freerun/text/info",
+   "checked": "2026-12-29"
+  },
+  "jeju-gamgyul-marathon": {
+   "edition": 2026,
+   "venue": "제주시 조천운동장",
+   "distances": [
+    "풀",
+    "하프",
+    "10K"
+   ],
+   "source": "https://marathon.ihalla.com/",
+   "checked": "2026-12-29"
+  },
+  "jeju-international-ultra-marathon": {
+   "edition": 2026,
+   "venue": "제주 탑동공원",
+   "start": "06:00",
+   "distances": [
+    "200K",
+    "100K",
+    "50K"
+   ],
+   "course": "탑동공원 출발, 제주 해안도로 일주",
+   "source": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=10",
+   "checked": "2026-12-29"
+  },
+  "jeju-oreum-trail-running": {
+   "edition": 2026,
+   "distances": [
+    "30K",
+    "10K"
+   ],
+   "source": "https://www.jejuoreumtrailrunning.com/",
+   "checked": "2026-12-29"
+  },
+  "jeju-peace-island-international-marathon": {
+   "edition": 2026,
+   "venue": "제주대학교 대운동장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://jeju-marathon.com/kor/index.php?page_id=9",
+   "checked": "2026-12-29"
+  },
+  "jeju-windmill-run": {
+   "edition": 2026,
+   "venue": "한림수협 다목적어업인종합지원센터",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://jejuwindmillrun.com/",
+   "checked": "2026-12-29"
+  },
+  "jeongeup-blueberry-marathon": {
+   "edition": 2026,
+   "venue": "대흥무지개센터 광장",
+   "start": "08:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://dhrun.kr/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "jeongeup-community-freemarket-run": {
+   "edition": 2026,
+   "venue": "정읍천변 어린이전용축구장",
+   "start": "09:30",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://www.xn--ob0bs4k27c8xc9da633vynbkyur2ft5hckl.kr/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "jeongeup-donghak-marathon": {
+   "edition": 2027,
+   "capacity": 5000,
+   "source": "http://www.jdmarathon.com/",
+   "checked": "2026-12-29"
+  },
+  "jeongeup-hometown-donation-marathon": {
+   "edition": 2026,
+   "venue": "내장산 단풍생태공원",
+   "start": "10:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 700,
+   "source": "http://love.myrunup.kr/home/main.ubs",
+   "checked": "2026-12-29"
+  },
+  "jeongi-sarang-marathon": {
+   "edition": 2026,
+   "venue": "하남 미사경정공원",
+   "start": "10:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://www.e-powermarathon.com/",
+   "checked": "2026-12-29"
+  },
+  "jeongnamjin-jangheung-marathon": {
+   "edition": null,
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://www.jeongnamjin.net/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "jeongseojin-arabaetgil-marathon": {
+   "edition": 2026,
+   "venue": "경인아라뱃길여객터미널 아라타워",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://www.jeongseojin.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "jeongseon-donggang-marathon": {
+   "edition": 2026,
+   "venue": "정선생태체험학습장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 2000,
+   "source": "https://jsrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "jinan-gowon-forestival-run-heal": {
+   "edition": 2026,
+   "venue": "국립진안고원산림치유원",
+   "distances": [
+    "16K",
+    "6K"
+   ],
+   "source": "https://rocknrun.kr/Jinangowon_Forestival_Info",
+   "checked": "2026-12-29"
+  },
+  "jinhae-marathon": {
+   "edition": 2026,
+   "venue": "진해공설운동장",
+   "start": "09:00",
+   "distances": [
+    "11.11K",
+    "5K"
+   ],
+   "capacity": 3000,
+   "source": "https://www.jinhaemarathon.co.kr/ko/index.html",
+   "checked": "2026-12-29"
+  },
+  "jinju-gwangjesan-trail-run": {
+   "edition": 2026,
+   "venue": "명석면 홍지소류지",
+   "start": "09:10",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 1500,
+   "source": "https://trailrun.kr/ko/sub1_2.html",
+   "checked": "2026-12-29"
+  },
+  "jinju-namgang-marathon": {
+   "edition": 2026,
+   "venue": "공군교육사령부",
+   "start": "09:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 3000,
+   "source": "https://www.gnmarathon.co.kr/ko/index.html",
+   "checked": "2026-12-29"
+  },
+  "jirisan-spring-flower-race": {
+   "edition": 2026,
+   "venue": "구례 토지초등학교",
+   "start": "09:00",
+   "distances": [
+    "24K",
+    "13K"
+   ],
+   "course": "토지초등학교 출발, 임도 끝까지 올라가 반환",
+   "source": "https://jirisanrace.com/product/24K/28/",
+   "checked": "2026-12-29"
+  },
+  "jma-stars-flowers-war-geumsan": {
+   "edition": 2026,
+   "venue": "금산인삼엑스포주차장",
+   "distances": [
+    "20K"
+   ],
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=2",
+   "checked": "2026-12-29"
+  },
+  "jtbc-seoul-marathon": {
+   "edition": 2026,
+   "venue": "상암월드컵경기장",
+   "distances": [
+    "풀",
+    "10K"
+   ],
+   "capacity": 30000,
+   "source": "https://marathon.jtbc.com/",
+   "checked": "2026-12-29"
+  },
+  "jungnang-rose-marathon": {
+   "edition": 2026,
+   "venue": "중화체육공원",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://www.jnrun.co.kr",
+   "checked": "2026-12-29"
+  },
+  "just-run10-cheongju-spring": {
+   "edition": 2026,
+   "venue": "무심천 체육공원",
+   "start": "09:00",
+   "source": "https://runten.co.kr/competitions/694408b6-ce50-4532-940b-cfa1b4485e7b",
+   "checked": "2026-12-29"
+  },
+  "just-run10-daegu-spring": {
+   "edition": 2026,
+   "venue": "화랑교 밑 금호강",
+   "start": "08:00",
+   "source": "https://runten.co.kr/competitions/6b5ee82e-d28d-4a58-a51d-997087ddd8c3",
+   "checked": "2026-12-29"
+  },
+  "just-run10-daejeon-fall": {
+   "edition": 2026,
+   "venue": "엑스포다리 밑 갑천",
+   "source": "https://runten.co.kr/competitions/5c0b58a2-577e-4cc3-8bc5-4234820ea4ab",
+   "checked": "2026-12-29"
+  },
+  "just-run10-daejeon-spring": {
+   "edition": 2026,
+   "venue": "엑스포 시민광장",
+   "start": "08:00",
+   "source": "https://runten.co.kr/competitions/9a3136da-306a-463f-9fe9-01a6af5a9dc3",
+   "checked": "2026-12-29"
+  },
+  "just-run10-namyangju-spring": {
+   "edition": 2026,
+   "venue": "도농 체육공원",
+   "start": "08:20",
+   "source": "https://runten.co.kr/competitions/d452648b-848e-4198-83b4-464b9dce838f",
+   "checked": "2026-12-29"
+  },
+  "just-run10-seongnam-spring": {
+   "edition": 2026,
+   "venue": "탄천종합운동장 앞 잔디밭",
+   "start": "08:30",
+   "source": "https://runten.co.kr/competitions/1e3cbf6d-2e18-4550-84e9-1a4d88761303",
+   "checked": "2026-12-29"
+  },
+  "just-run10-yangsan-spring": {
+   "edition": 2026,
+   "venue": "양산 가산수변공원",
+   "start": "08:30",
+   "source": "https://runten.co.kr/competitions/c626ed83-0e41-4830-9ce0-5b33659cc63b",
+   "checked": "2026-12-29"
+  },
+  "kim-dae-jung-marathon": {
+   "edition": 2026,
+   "venue": "목포종합경기장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.djrun.kr:9015/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "kiwoom-run": {
+   "edition": 2026,
+   "venue": "여의도공원 문화의마당",
+   "start": "07:30",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "course": "10K 여의도공원 출발, 서울교와 여의서로, 서강대교를 지나 돌아오는 길",
+   "source": "http://kiwoomrun.com",
+   "checked": "2026-12-29"
+  },
+  "knn-environment-marathon": {
+   "edition": 2026,
+   "venue": "벡스코 제2전시장",
+   "start": "08:30",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 8000,
+   "source": "https://marathon.knn.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "korea-50k-dongducheon": {
+   "edition": null,
+   "start": "06:00",
+   "source": "https://www.korea50k.com/ddcnotice/?bmode=view&idx=170987199&t=board",
+   "checked": "2026-12-29"
+  },
+  "korea-k-health-marathon": {
+   "edition": 2026,
+   "venue": "송파구여성축구장",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 3500,
+   "source": "http://www.koreakrun.co.kr/s1p1",
+   "checked": "2026-12-29"
+  },
+  "kukje-busan-international-marathon": {
+   "edition": 2026,
+   "venue": "다대포해수욕장",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 10000,
+   "source": "https://kjmarathon.com/ko/",
+   "checked": "2026-12-29"
+  },
+  "kumf-12h-24h-championship": {
+   "edition": 2026,
+   "venue": "부산 금정체육공원",
+   "start": "10:00",
+   "source": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=8",
+   "checked": "2026-12-29"
+  },
+  "mapo-mayor-cup-marathon": {
+   "edition": 2026,
+   "venue": "평화의공원 평화광장",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=9",
+   "checked": "2026-12-29"
+  },
+  "mapo-seo-yun-bok-marathon": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "start": "07:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 7000,
+   "source": "https://sybrun.com/",
+   "checked": "2026-12-29"
+  },
+  "mbc-seomjingang-flower-marathon": {
+   "edition": 2026,
+   "venue": "광양 다압면 섬진강둔치",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://mbcrun.com/",
+   "checked": "2026-12-29"
+  },
+  "mbn-blue-race-geoje": {
+   "edition": 2026,
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "4K"
+   ],
+   "source": "https://marathon-mbngj.com/?page_id=664",
+   "checked": "2026-12-29"
+  },
+  "mbn-naju-marathon": {
+   "edition": 2026,
+   "venue": "영산강 강변도로",
+   "distances": [
+    "풀",
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://najumarathon.com/",
+   "checked": "2026-12-29"
+  },
+  "mbn-seoul-marathon": {
+   "edition": 2026,
+   "venue": "광화문광장 / 잠실종합운동장",
+   "start": "07:30",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "capacity": 30000,
+   "course": "하프 광화문에서 잠실까지",
+   "source": "https://www.mbn-seoulmarathon.com/",
+   "checked": "2026-12-29"
+  },
+  "mbn-sunset-marathon-yeongjong": {
+   "edition": 2026,
+   "venue": "씨사이드파크",
+   "distances": [
+    "하프",
+    "10K",
+    "3K"
+   ],
+   "capacity": 10000,
+   "source": "https://marathon-mbnyj.com/",
+   "checked": "2026-12-29"
+  },
+  "moak-trail-run": {
+   "edition": 2026,
+   "venue": "대한민국술테마박물관",
+   "start": "08:00",
+   "distances": [
+    "23K",
+    "10K"
+   ],
+   "source": "https://samsam3315.imweb.me/75",
+   "checked": "2026-12-29"
+  },
+  "mokpo-mbc-green-step-marathon": {
+   "edition": 2026,
+   "venue": "해남 솔라시도",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://www.greenstep.co.kr/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "mtn-31-marathon": {
+   "edition": 2026,
+   "start": "09:00",
+   "source": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=",
+   "checked": "2026-12-29"
+  },
+  "muan-haean-noeulgil-marathon": {
+   "edition": 2027,
+   "capacity": 5000,
+   "source": "http://www.run1080.com/new/?no=4067&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
+   "checked": "2026-12-29"
+  },
+  "mudeungsan-geo-marathon": {
+   "edition": 2026,
+   "venue": "금호화순스파리조트",
+   "start": "07:00",
+   "distances": [
+    "30K",
+    "하프",
+    "10K",
+    "5.18K"
+   ],
+   "source": "https://georun.kr/ko/",
+   "checked": "2026-12-29"
+  },
+  "muju-bandibul-peace-marathon": {
+   "edition": 2026,
+   "venue": "무주 등나무운동장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 3000,
+   "source": "https://mujumarathon.com/",
+   "checked": "2026-12-29"
+  },
+  "mungyeong-legend-trail": {
+   "edition": 2026,
+   "venue": "문경새재",
+   "distances": [
+    "50K",
+    "34K",
+    "21K"
+   ],
+   "source": "https://legendtrail.kr/",
+   "checked": "2026-12-29"
+  },
+  "mungyeong-omija-half-marathon": {
+   "edition": 2026,
+   "venue": "문경시민운동장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "source": "https://mgmarathon.kr/",
+   "checked": "2026-12-29"
+  },
+  "mungyeong-omija-run": {
+   "edition": 2026,
+   "venue": "문경종합온천 뒤 주차장",
+   "start": "17:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "course": "문경종합온천 출발, 온천공원 사거리와 고요교를 지나 돌아오는 길",
+   "source": "https://omijarun.com/",
+   "checked": "2026-12-29"
+  },
+  "mungyeong-saejae-trail-run": {
+   "edition": 2026,
+   "venue": "문경새재도립공원 제1주차장",
+   "distances": [
+    "13K"
+   ],
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=330",
+   "checked": "2026-12-29"
+  },
+  "naepo-marathon": {
+   "edition": 2026,
+   "venue": "내포신도시",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "course": "충남도서관 사거리 출발, 교육청사거리와 홍북터널을 지나 돌아오는 길",
+   "source": "http://www.nprace.co.kr/page/page141",
+   "checked": "2026-12-29"
+  },
+  "naju-geumseongsan-forest-marathon": {
+   "edition": 2026,
+   "venue": "동신대 운동장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "11K",
+    "6K"
+   ],
+   "capacity": 700,
+   "course": "동신대 운동장 출발, 금성산 숲길",
+   "source": "https://geumsungsan.kr/sub0102",
+   "checked": "2026-12-29"
+  },
+  "naju-yeongsangang-marathon": {
+   "edition": 2026,
+   "venue": "나주종합스포츠파크",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://najurun.kr/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "nakdonggang-200k-ultra-marathon": {
+   "edition": 2026,
+   "venue": "을숙도 물문화회관 광장",
+   "start": "21:00",
+   "distances": [
+    "200K",
+    "100K"
+   ],
+   "source": "http://ndru200.co.kr/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "namhae-darangnon-marathon": {
+   "edition": 2026,
+   "venue": "회룡농촌 체험마을",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 700,
+   "source": "https://2026darangrun.org/",
+   "checked": "2026-12-29"
+  },
+  "namhae-trail-race": {
+   "edition": 2026,
+   "venue": "남해공설운동장",
+   "start": "07:00",
+   "distances": [
+    "41K",
+    "30K",
+    "12K"
+   ],
+   "source": "https://rocknrun.kr/2026NTR_INFO",
+   "checked": "2026-12-29"
+  },
+  "namhansanseong-mtr-trail-run": {
+   "edition": 2026,
+   "venue": "산성로타리",
+   "distances": [
+    "20K",
+    "10K"
+   ],
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=332",
+   "checked": "2026-12-29"
+  },
+  "neoritjae-marathon": {
+   "edition": 2026,
+   "venue": "화순 셀레브 입구",
+   "start": "08:00",
+   "distances": [
+    "24K",
+    "16K",
+    "8K"
+   ],
+   "course": "너릿재 옛길 왕복",
+   "source": "http://marathonworld.kr/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  },
+  "newsis-sea-marathon": {
+   "edition": 2026,
+   "venue": "영종도 씨사이드파크",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "source": "https://marathon.newsis.com/",
+   "checked": "2026-12-29"
+  },
+  "nowon-mayor-cup-marathon": {
+   "edition": 2026,
+   "venue": "창동교 나눔의 광장",
+   "start": "08:30",
+   "source": "http://nowonsportal.or.kr/bbs/board.php?bo_table=sub3_2&year=2026&month=7&wr_id=58&sc_no=",
+   "checked": "2026-12-29"
+  },
+  "oulim-marathon-with-visually-impaired": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.sbsa.or.kr/",
+   "checked": "2026-12-29"
+  },
+  "paju-bookcity-marathon": {
+   "edition": 2026,
+   "venue": "출판도시",
+   "distances": [
+    "10K",
+    "5K",
+    "3K"
+   ],
+   "source": "https://runbookcity.com/",
+   "checked": "2026-12-29"
+  },
+  "peace-forest-marathon": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "start": "08:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://peace-run.kr/",
+   "checked": "2026-12-29"
+  },
+  "peace-ultra-marathon-paju": {
+   "edition": 2025,
+   "venue": "파주 운정호수공원",
+   "start": "17:00",
+   "source": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=13",
+   "checked": "2026-12-29"
+  },
+  "pink-run-seoul": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "course": "10K 평화광장 출발, 하늘공원을 지나 노을공원에서 반환",
+   "source": "https://www.pinkrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "pohang-battery-marathon": {
+   "edition": 2026,
+   "venue": "포항운하관 주차장",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://energyrun.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "pohang-homi-peninsula-trail": {
+   "edition": 2026,
+   "venue": "도구해수욕장 주차장",
+   "distances": [
+    "15K",
+    "10K"
+   ],
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=325",
+   "checked": "2026-12-29"
+  },
+  "pohang-marathon-championship": {
+   "edition": 2026,
+   "venue": "영일대해상누각",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 7000,
+   "source": "https://pohangmarathon.com/",
+   "checked": "2026-12-29"
+  },
+  "pohang-steel-marathon": {
+   "edition": 2027,
+   "capacity": 10000,
+   "source": "http://phsteelrun.com/home/community/boardRead.ubs?fboardcd=notice&fboardnum=107&sfpage=1",
+   "checked": "2026-12-29"
+  },
+  "purme-run": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "3K"
+   ],
+   "capacity": 3000,
+   "course": "10K 평화광장 출발, 하늘공원과 노을공원을 지나 돌아오는 길",
+   "source": "http://purmerun.com/",
+   "checked": "2026-12-29"
+  },
+  "rok-army-trail-run": {
+   "edition": 2026,
+   "venue": "한국외대 글로벌캠퍼스 노천극장",
+   "start": "09:00",
+   "source": "https://rokatrail.com/",
+   "checked": "2026-12-29"
+  },
+  "run-sense": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://www.runsense.co.kr",
+   "checked": "2026-12-29"
+  },
+  "run-seoul-run": {
+   "edition": 2026,
+   "venue": "서울광장",
+   "start": "07:30",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "source": "https://runseoulrun.com/",
+   "checked": "2026-12-29"
+  },
+  "run-your-way-seoul-10k": {
+   "edition": 2026,
+   "venue": "여의도공원 문화의마당",
+   "distances": [
+    "10K"
+   ],
+   "source": "https://www.nbkorea.com/launchingCalendar/detail.action?listStatus=H&launchingIdx=3117",
+   "checked": "2026-12-29"
+  },
+  "sacheon-noeul-marathon": {
+   "edition": 2026,
+   "venue": "선진거북선공원",
+   "start": "16:40",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "capacity": 5000,
+   "course": "하프 선진거북선공원 출발, 종포마을을 지나 무지갯빛 해안도로를 달리는 길",
+   "source": "https://sunset.or.kr/ko/index.html",
+   "checked": "2026-12-29"
+  },
+  "saehan-media-marathon": {
+   "edition": 2026,
+   "venue": "평화의공원 평화광장",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://sh-run.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "samcheok-hwangyoungjo-marathon": {
+   "edition": 2026,
+   "venue": "삼척엑스포광장",
+   "distances": [
+    "풀",
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=04",
+   "checked": "2026-12-29"
+  },
+  "sand-run-yeongdeok": {
+   "edition": 2026,
+   "venue": "영덕 대진해수욕장",
+   "start": "10:00",
+   "distances": [
+    "8K",
+    "4K"
+   ],
+   "capacity": 2000,
+   "course": "대진해수욕장 모래사장",
+   "source": "https://sandrun.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "sandeulsori-marathon": {
+   "edition": 2026,
+   "venue": "월드컵공원 평화광장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://recyclerun.kr/",
+   "checked": "2026-12-29"
+  },
+  "sangju-gotgam-marathon": {
+   "edition": 2026,
+   "venue": "상주시민운동장",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=11",
+   "checked": "2026-12-29"
+  },
+  "sasang-eco-marathon": {
+   "edition": 2026,
+   "venue": "삼락생태공원",
+   "start": "10:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "course": "삼락생태공원 중앙광장 출발, 인라인연습장과 낙동전 삼거리에서 두 번 반환",
+   "source": "https://ssecorun.co.kr/marathon/guide.php",
+   "checked": "2026-12-29"
+  },
+  "save-race": {
+   "edition": 2026,
+   "venue": "여의도공원 문화의마당",
+   "start": "08:00",
+   "distances": [
+    "10K"
+   ],
+   "capacity": 7000,
+   "source": "http://www.saverace.co.kr",
+   "checked": "2026-12-29"
+  },
+  "sejong-boksakkot-marathon": {
+   "edition": 2026,
+   "venue": "세종시민운동장",
+   "source": "https://sejongrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "sejong-hangeul-run": {
+   "edition": 2026,
+   "venue": "세종중앙공원 도시축제마당",
+   "capacity": 13000,
+   "course": "10.9K 세종중앙공원 출발, 이응다리와 금강변길, 세종수목원을 지나 돌아오는 길",
+   "source": "https://hangeulrun.com/",
+   "checked": "2026-12-29"
+  },
+  "sejong-national-marathon": {
+   "edition": 2026,
+   "venue": "세종특별자치시민운동장",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 3000,
+   "source": "https://sjrun.com/sub/intro/introduce.asp",
+   "checked": "2026-12-29"
+  },
+  "seocheon-hansan-mosi-marathon": {
+   "edition": 2026,
+   "venue": "한산모시체육관",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 2000,
+   "source": "https://mosirun.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "seodaemun-independence-democracy-marathon": {
+   "edition": 2027,
+   "course": "10K 서대문형무소역사관 출발, 통일로와 홍제천을 지나 홍남교 인근에서 반환",
+   "source": "https://sdmrun.com/about",
+   "checked": "2026-12-29"
+  },
+  "seongbuk-love-marathon": {
+   "edition": 2026,
+   "venue": "중랑천 체육광장",
+   "start": "08:30",
+   "source": "https://sportssb.or.kr/organization/event.php?boardid=event&mode=view&idx=21",
+   "checked": "2026-12-29"
+  },
+  "seongbuk-mayor-cup-athletics": {
+   "edition": 2026,
+   "venue": "중랑천 체육공원",
+   "start": "08:30",
+   "capacity": 700,
+   "source": "https://sportssb.or.kr/organization/event.php?boardid=event&mode=view&idx=47",
+   "checked": "2026-12-29"
+  },
+  "seongdong-federation-cup-marathon": {
+   "edition": 2026,
+   "venue": "살곶이축구장",
+   "start": "08:30",
+   "source": "https://sdsportal.or.kr/bulletinboard/event.php",
+   "checked": "2026-12-29"
+  },
+  "seongnam-trail-race": {
+   "edition": null,
+   "venue": "동서울대학교",
+   "source": "https://ktra.kr/46",
+   "checked": "2026-12-29"
+  },
+  "seongnam-ymca-marathon": {
+   "edition": 2026,
+   "venue": "오리공원 탄천변",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "course": "10K 정자오작보도교와 구미동 남단 보도교에서 두 번 반환하는 탄천 길",
+   "source": "https://runpass.kr/races/seongnam-ymca/2026",
+   "checked": "2026-12-29"
+  },
+  "seosan-cosmos-golden-field-marathon": {
+   "edition": 2026,
+   "venue": "서산스포츠테마파크",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=10",
+   "checked": "2026-12-29"
+  },
+  "seoul-100k": {
+   "edition": 2026,
+   "venue": "광화문광장 육조마당",
+   "start": "05:00",
+   "distances": [
+    "100K",
+    "50K",
+    "20K"
+   ],
+   "source": "https://seoul100k.com/",
+   "checked": "2026-12-29"
+  },
+  "seoul-bbang-run": {
+   "edition": 2026,
+   "venue": "뚝섬한강공원 수변무대",
+   "start": "08:30",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "course": "10K 뚝섬 수변무대 출발, 올림픽대교를 지나 광진정보도서관 인근에서 반환",
+   "source": "http://seoul.bbangrun.com",
+   "checked": "2026-12-29"
+  },
+  "seoul-donghaeng-marathon": {
+   "edition": 2026,
+   "venue": "목동종합운동장",
+   "start": "07:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "course": "하프 목동종합운동장 출발, 안양천을 따라 광명 배수펌프장에서 반환",
+   "source": "https://seoulrun.com/",
+   "checked": "2026-12-29"
+  },
+  "seoul-gyeonggi-athletics-union-half-marathon": {
+   "edition": 2026,
+   "venue": "광명 안양천 어린이 물놀이장",
+   "start": "09:00",
+   "source": "http://sgrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "seoul-half-marathon": {
+   "edition": 2026,
+   "venue": "광화문광장",
+   "start": "07:30",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "source": "https://www.seoulhalfmarathon.com/",
+   "checked": "2026-12-29"
+  },
+  "seoul-hangang-ultra-marathon": {
+   "edition": 2026,
+   "venue": "장안1수변공원",
+   "start": "17:00",
+   "distances": [
+    "100K",
+    "50K"
+   ],
+   "source": "https://seoulhangang.kr/html/outline.html",
+   "checked": "2026-12-29"
+  },
+  "seoul-life-marathon": {
+   "edition": 2026,
+   "venue": "평화의공원 평화광장",
+   "start": "07:50",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://seoul.lifemarathon.co.kr",
+   "checked": "2026-12-29"
+  },
+  "seoul-love-marathon": {
+   "edition": 2026,
+   "venue": "성북구 석관동",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 3000,
+   "source": "http://seoulloverun.com",
+   "checked": "2026-12-29"
+  },
+  "seoul-peace-marathon": {
+   "edition": 2026,
+   "venue": "신정교하부육상트랙구장",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://seoultongilrun.org/20",
+   "checked": "2026-12-29"
+  },
+  "seoul-race": {
+   "edition": 2026,
+   "venue": "서울시청광장",
+   "start": "07:30",
+   "distances": [
+    "하프",
+    "11K"
+   ],
+   "source": "https://www.seoul-race.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "seoul-run-yeouido": {
+   "edition": 2026,
+   "venue": "여의도공원 문화의마당",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://seoulrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "seoul-shinmun-half-marathon": {
+   "edition": 2026,
+   "venue": "평화의공원 평화광장",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://run.seoul.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "seoul-silver-grass-marathon": {
+   "edition": 2026,
+   "venue": "영롱이 억새구장",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "source": "http://ssrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "seoul-spring-flower-race": {
+   "edition": 2026,
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://time.spct.kr/m1.php?TargetYear=2026&EVENT_NO=2026040502&currentPage=1",
+   "checked": "2026-12-29"
+  },
+  "seoul-stroller-run": {
+   "edition": 2026,
+   "venue": "광화문광장",
+   "course": "광화문광장 출발, 숭례문과 충정로, 공덕역을 지나 여의도공원 도착",
+   "source": "http://seoulstrollerrun.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "siheung-national-half-marathon": {
+   "edition": 2026,
+   "venue": "한국공학대학교 제2캠퍼스",
+   "start": "09:00",
+   "capacity": 5000,
+   "source": "https://www.shmarathon.kr/shmarathon/text/info",
+   "checked": "2026-12-29"
+  },
+  "sme-spirit-marathon": {
+   "edition": 2026,
+   "venue": "구일역 안양천 축구장",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "course": "하프 안양천 축구장 출발, 한강과 광명 하안교에서 두 번 반환",
+   "source": "http://kasmirun.kr/",
+   "checked": "2026-12-29"
+  },
+  "smile-run-festival": {
+   "edition": 2026,
+   "venue": "평화의공원 평화광장",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.smilerun.co.kr/sub_competition/application.php",
+   "checked": "2026-12-29"
+  },
+  "snow-trail-run-taebaek": {
+   "edition": 2027,
+   "course": "태백고원체육관 출발, 연화산과 대조봉의 운탄고도 눈길",
+   "source": "https://snowtrail.kr/",
+   "checked": "2026-12-29"
+  },
+  "songpa-mayor-cup-marathon": {
+   "edition": 2026,
+   "venue": "올림픽공원 송파구여성축구장",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 3500,
+   "source": "http://www.songparunsportal.com/s1p1",
+   "checked": "2026-12-29"
+  },
+  "sonkeechung-peace-marathon": {
+   "edition": 2026,
+   "venue": "임진각 평화누리공원",
+   "distances": [
+    "풀",
+    "하프",
+    "10K",
+    "6K"
+   ],
+   "source": "https://sonkeechungrun.com/",
+   "checked": "2026-12-29"
+  },
+  "suncheon-namseungryong-marathon": {
+   "edition": 2026,
+   "venue": "팔마종합운동장",
+   "distances": [
+    "풀",
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.suncheon.go.kr/kr/news/0006/0001/?mode=view&seq=72356",
+   "checked": "2026-12-29"
+  },
+  "suncheonman-ultra-marathon": {
+   "edition": 2026,
+   "venue": "순천 동천 천변공원",
+   "start": "17:00",
+   "distances": [
+    "102K",
+    "48K"
+   ],
+   "course": "순천만, 낙안민속마을, 선암사 입구, 상사댐을 지나 돌아오는 길",
+   "source": "http://scultra100.net/pages/about2.php",
+   "checked": "2026-12-29"
+  },
+  "sunsa-marathon": {
+   "edition": 2026,
+   "venue": "암사동 유적 앞 특설무대",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 2800,
+   "source": "http://www.gomarathon.co.kr/s1p1",
+   "checked": "2026-12-29"
+  },
+  "superblue-marathon": {
+   "edition": 2026,
+   "venue": "평화의 공원 평화광장",
+   "start": "08:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 7000,
+   "source": "http://www.superbluemarathon.kr/",
+   "checked": "2026-12-29"
+  },
+  "suwon-trail-race": {
+   "edition": 2026,
+   "venue": "광교공원",
+   "distances": [
+    "35K",
+    "25K",
+    "15K"
+   ],
+   "source": "https://runsuwon.com/",
+   "checked": "2026-12-29"
+  },
+  "taean-national-oullim-marathon": {
+   "edition": 2026,
+   "venue": "꽃지해수욕장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://충남전국어울림마라톤.kr/ko/sub1_1.html",
+   "checked": "2026-12-29"
+  },
+  "taejongdae-summer-marathon": {
+   "edition": 2026,
+   "venue": "태종대공원 순환도로",
+   "start": "06:00",
+   "distances": [
+    "21K",
+    "14K",
+    "7K"
+   ],
+   "course": "태종대공원 순환도로",
+   "source": "http://www.bsama.co.kr/run/1001.asp?T=3&wma=2",
+   "checked": "2026-12-29"
+  },
+  "the-race-busan": {
+   "edition": 2026,
+   "venue": "부산 북항친수공원",
+   "start": "08:00",
+   "distances": [
+    "10K"
+   ],
+   "capacity": 5000,
+   "source": "https://busan.therace.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "the-race-daegu": {
+   "edition": 2026,
+   "venue": "대구스타디움 동편광장",
+   "start": "08:00",
+   "distances": [
+    "10K"
+   ],
+   "capacity": 5000,
+   "source": "https://daegu.therace.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "the-race-daejeon-10k": {
+   "edition": 2026,
+   "venue": "유등체육공원",
+   "start": "08:00",
+   "distances": [
+    "10K"
+   ],
+   "capacity": 5000,
+   "source": "https://daejeon.therace.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "the-race-gwangju-10k": {
+   "edition": 2026,
+   "venue": "광주월드컵경기장",
+   "start": "08:00",
+   "distances": [
+    "10K"
+   ],
+   "capacity": 5000,
+   "source": "https://gwangju.therace.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "the-race-seoul-21k": {
+   "edition": 2026,
+   "venue": "광화문광장",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "source": "https://www.theraceseoul21k.com/",
+   "checked": "2026-12-29"
+  },
+  "tnf100-korea": {
+   "edition": 2026,
+   "venue": "강릉 경포호수광장",
+   "distances": [
+    "100K",
+    "50K",
+    "22K",
+    "10K"
+   ],
+   "source": "https://image.thenorthfacekorea.co.kr/tnf100",
+   "checked": "2026-12-29"
+  },
+  "transjeju-by-utmb": {
+   "edition": 2026,
+   "venue": "제주월드컵경기장",
+   "distances": [
+    "148K",
+    "100K",
+    "60K",
+    "20K"
+   ],
+   "source": "https://transjeju.utmb.world/",
+   "checked": "2026-12-29"
+  },
+  "uijeongbu-mulgil-marathon": {
+   "edition": 2026,
+   "venue": "동막교 인라인광장",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://ujb.my-race.kr/index.html",
+   "checked": "2026-12-29"
+  },
+  "ulju-trail-nine-peaks": {
+   "edition": 2026,
+   "venue": "영남알프스",
+   "source": "https://www.utnp.kr/NOTICE/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175270328&t=board",
+   "checked": "2026-12-29"
+  },
+  "ulsan-human-rights-marathon": {
+   "edition": 2026,
+   "venue": "태화강 둔치",
+   "start": "09:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "course": "태화강 둔치 출발, 태화강전망대와 구영교를 지나 선바위교에서 반환",
+   "source": "https://www.humanrun.org/about",
+   "checked": "2026-12-29"
+  },
+  "ulsan-marathon": {
+   "edition": 2026,
+   "venue": "울산종합운동장",
+   "start": "08:30",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 10000,
+   "course": "울산종합운동장 출발, 아산로",
+   "source": "http://run.uaf.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "ulsan-yeompo-daewang-trail": {
+   "edition": 2026,
+   "venue": "명덕호수공원",
+   "distances": [
+    "16K"
+   ],
+   "course": "명덕호수공원 출발, 일산해수욕장 도착",
+   "source": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=326",
+   "checked": "2026-12-29"
+  },
+  "vrun-seoul": {
+   "edition": 2026,
+   "venue": "신정교하부육상트랙구장",
+   "source": "https://time.spct.kr/m1.php?TargetYear=2026&EVENT_NO=2026090503&currentPage=1",
+   "checked": "2026-12-29"
+  },
+  "wanju-trail-run": {
+   "edition": 2026,
+   "venue": "고산자연휴양림",
+   "distances": [
+    "34K",
+    "20K",
+    "7K"
+   ],
+   "source": "https://samsam3315.imweb.me/59",
+   "checked": "2026-12-29"
+  },
+  "womens-marathon-seoul": {
+   "edition": 2026,
+   "venue": "상암월드컵공원 평화의 광장",
+   "start": "07:30",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 7000,
+   "source": "https://www.womenmarathon.co.kr/dorun/",
+   "checked": "2026-12-29"
+  },
+  "wonju-chiak-marathon": {
+   "edition": 2026,
+   "venue": "원주종합운동장",
+   "source": "https://wonju.raceplan.co.kr/info1",
+   "checked": "2026-12-29"
+  },
+  "wonju-mountain-race": {
+   "edition": 2026,
+   "venue": "원주 피노키오숲",
+   "start": "08:30",
+   "distances": [
+    "35K",
+    "15K"
+   ],
+   "capacity": 800,
+   "source": "https://www.mountain-race.com/",
+   "checked": "2026-12-29"
+  },
+  "yangcheon-marathon": {
+   "edition": 2027,
+   "course": "하프 해마루축구장 출발, 염창교와 한강합수부를 지나 강서체육센터 앞에서 반환",
+   "source": "https://ycrun.com/",
+   "checked": "2026-12-29"
+  },
+  "yangju-cheonilhong-autumn-festa-marathon": {
+   "edition": 2026,
+   "venue": "양주나리농원",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "capacity": 3000,
+   "source": "http://yangjurun.kr/",
+   "checked": "2026-12-29"
+  },
+  "yangpyeong-leebongju-marathon": {
+   "edition": 2026,
+   "venue": "양평 강상체육공원",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "4K"
+   ],
+   "capacity": 4000,
+   "source": "https://www.hangangmarathon.net/",
+   "checked": "2026-12-29"
+  },
+  "yangsan-national-half-marathon": {
+   "edition": 2026,
+   "venue": "양산종합운동장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://ysmarathon.kr/info1",
+   "checked": "2026-12-29"
+  },
+  "yangyang-riverside-marathon": {
+   "edition": 2026,
+   "venue": "양양군 웰컴센터",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://yrun.co.kr/info1",
+   "checked": "2026-12-29"
+  },
+  "yeoju-sejong-daewang-marathon": {
+   "edition": 2026,
+   "venue": "여주 현암지구공원",
+   "source": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=10",
+   "checked": "2026-12-29"
+  },
+  "yeomyeong-international-marathon": {
+   "edition": 2026,
+   "venue": "뚝섬한강공원 수변광장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.dawnmarathon.com/dorun/",
+   "checked": "2026-12-29"
+  },
+  "yeongcheon-dam-marathon": {
+   "edition": 2026,
+   "venue": "영천댐공원",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://runyc.kr/",
+   "checked": "2026-12-29"
+  },
+  "yeongnam-ilbo-innovation-city-marathon": {
+   "edition": 2026,
+   "venue": "신서중앙공원",
+   "start": "09:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "http://inno.ynmarathon.kr/home/introduce/outline/pageView.ubs",
+   "checked": "2026-12-29"
+  },
+  "yeonsu-mayor-cup-songdo-walk-run": {
+   "edition": 2026,
+   "venue": "송도 달빛공원",
+   "start": "08:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "http://walknrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "yeosu-1019-peace-marathon": {
+   "edition": 2026,
+   "venue": "여수 진남경기장",
+   "start": "09:00",
+   "distances": [
+    "10.19K",
+    "5K"
+   ],
+   "source": "http://ys1019.kr/",
+   "checked": "2026-12-29"
+  },
+  "yeosu-baekri-seomseom-trail-run": {
+   "edition": 2026,
+   "distances": [
+    "40K",
+    "27K",
+    "16K"
+   ],
+   "source": "https://speedtrailrun.kr/",
+   "checked": "2026-12-29"
+  },
+  "yeosu-eleven-bridge-marathon": {
+   "edition": 2026,
+   "venue": "조발전망대 광장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K"
+   ],
+   "source": "http://11bridge.com/",
+   "checked": "2026-12-29"
+  },
+  "yeosu-jindallae-trail-race": {
+   "edition": 2026,
+   "venue": "흥국사 산림공원 특설무대",
+   "distances": [
+    "12K"
+   ],
+   "source": "https://rocknrun.kr/YEOSUTRAILRACE_info",
+   "checked": "2026-12-29"
+  },
+  "yeosu-mayor-cup-trail-race": {
+   "edition": 2026,
+   "venue": "청심국제해양청소년수련원",
+   "distances": [
+    "14K"
+   ],
+   "source": "https://speedagency.kr/game_join.html?game_code=102",
+   "checked": "2026-12-29"
+  },
+  "yeouido-cherry-blossom-marathon": {
+   "edition": 2026,
+   "distances": [
+    "하프",
+    "10K",
+    "5K"
+   ],
+   "source": "https://time.spct.kr/m1.php?TargetYear=2026&EVENT_NO=2026030801&currentPage=1",
+   "checked": "2026-12-29"
+  },
+  "yesan-yunbonggil-marathon": {
+   "edition": 2026,
+   "venue": "예산종합운동장",
+   "start": "09:00",
+   "distances": [
+    "하프",
+    "10K",
+    "5.7K"
+   ],
+   "capacity": 5000,
+   "source": "https://yesanmarathon.co.kr/ko/sub1_2.html",
+   "checked": "2026-12-29"
+  },
+  "yongin-marathon": {
+   "edition": 2026,
+   "venue": "용인특례시청",
+   "start": "08:30",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 5000,
+   "source": "https://yonginmarathon.net/",
+   "checked": "2026-12-29"
+  },
+  "youth-run": {
+   "edition": 2026,
+   "venue": "상암 평화광장",
+   "start": "08:00",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "source": "https://www.youthrun.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "ytn-seoul-tour-marathon": {
+   "edition": 2026,
+   "venue": "서울광장",
+   "start": "07:30",
+   "distances": [
+    "하프",
+    "11K"
+   ],
+   "source": "https://run.ytn.co.kr/",
+   "checked": "2026-12-29"
+  },
+  "yuseong-gukhwa-marathon": {
+   "edition": 2026,
+   "venue": "유림공원 다목적 잔디광장",
+   "start": "09:50",
+   "distances": [
+    "10K",
+    "5K"
+   ],
+   "capacity": 1300,
+   "source": "http://ysrun.co.kr/run/9000.asp?T=1",
+   "checked": "2026-12-29"
+  }
+ }
+}

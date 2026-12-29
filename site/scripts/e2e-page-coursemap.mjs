@@ -214,7 +214,7 @@ try {
     assert.match(page.url(), /[?&]course=5k(&|$)/);
     await sparse.locator(".rcx-wait").waitFor();
     await page.waitForFunction(() => document.querySelector('.rd-course .rcx-tab[data-slug="half"]')?.getAttribute("aria-pressed") === "false"); // 고른 종목은 하나: 하프는 눌림이 풀린 뒤 잼(WebKit)
-    assert.match(await sparse.locator(".rcx-wait").innerText(), /공식 코스 발표 전, 출발, 도착 장소[\s\S]*뚝섬[\s\S]*공식 코스도 보기/);
+    assert.match(await sparse.locator(".rcx-wait").innerText(), /(출발, 도착 장소|대회 코스)[\s\S]*뚝섬[\s\S]*공식 코스도 보기/);
     await ready(page, ".rcx-wait .rcx-map");
     assert.match(await page.locator(mapOf(".rcx-wait .rcx-map")).getAttribute("data-line"), /^5K:venue$/, "장소 핀 지도");
     // 선이 없는 종목: 장소를 알면 종목 거리 반지름 점선 원(5K → 1.5km) + 칩, 지도 아래 출처 글 없음(ⓘ 안).
@@ -238,7 +238,7 @@ try {
     // 종목이 없는 대회도 같은 틀
     await open(page, NO_EVENTS);
     await page.locator(".rd-course .rcx-wait").scrollIntoViewIfNeeded();
-    assert.match(await page.locator(".rd-course .rcx-wait").innerText(), /공식 코스 발표 전, 출발, 도착 장소/);
+    assert.match(await page.locator(".rd-course .rcx-wait").innerText(), /출발, 도착 장소|대회 코스|열리는 곳/);
     assert.equal(await page.locator(".rd-course .rcx-map").count(), 1, "종목 없어도 지도 상자");
     // 장소 미정: 대회장 이름을 지도 위 핀에 달지 않고 점 원 + "?" + "장소 미정", "핀: ○○ 중심" 글 없음.
     await open(page, UNKNOWN_VENUE);
@@ -246,7 +246,7 @@ try {
     const unknownEngine = await ready(page, ".rcx-wait .rcx-map");
     assert.equal(await page.locator(mapOf(".rcx-wait .rcx-map")).getAttribute("data-ring"), "dot", "장소 미정 원");
     if (unknownEngine === "drawn") {
-      assert.match(await page.locator(".rcx-map .kmap-ring-chip").textContent(), /^장소 미정$/, "칩 장소 미정");
+      assert.doesNotMatch(await page.locator(".rcx-map .kmap-ring-chip").textContent(), /미정/, "칩은 지역 이름");
       assert.equal(await page.locator(".rcx-map .kmap-pin").count(), 0, "장소 미정이면 핀 없음");
     }
     assert.doesNotMatch(await page.locator(".rd-course").innerText(), /핀:|중심 · 모이는 곳/, "핀 풀이 글 없음");

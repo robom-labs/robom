@@ -4,7 +4,7 @@
 // 끌기, ⌘/Ctrl+휠·손가락 모으기(협조 모드, components/map/ux), +/−, 명령(코스 전체 보기·km 지점으로),
 // 선 위에 마우스 → 그 km 를 표시(onHoverKm), 밖에서 받은 km(구간 목록·높이 그래프)는 점으로 표시, 17배율부터 1km 눈금.
 // 코스 선이 없는 종목은 venue 를 주면 같은 지도·단추에 출발·도착 장소 핀 하나 + 원(ring)만 놓는다(선·km 없음):
-// 장소를 알면 핀 + 종목 거리 반지름 점선 원(칩 "10K · 반지름 2.5km"), 모르면 핀 없이 시·군·구 둘레 점 원 + "?" + 칩 "장소 미정".
+// 장소를 알면 핀 + 종목 거리 반지름 점선 원(칩 "10K · 반지름 2.5km"), 모르면 핀 없이 시·군·구 둘레 점 원 + 칩에 지역 이름.
 // 지도 범위는 선이 있으면 선 전체, 원이 있으면 원 전체(v2 ⑨ "핀만 있으면 종목 거리 반지름"). 출처는 지도 오른쪽 아래 ⓘ 하나.
 // 열쇠는 빌드 환경 변수(NEXT_PUBLIC_NAVER_MAP_KEY_ID)로만 받는다.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -189,7 +189,6 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
               const top = new maps.LatLng(at[0] + r.radiusKm / 111.32, at[1]);
               overlays.push(new maps.Marker({ map, position: top, title: r.chip, icon: icon(tag(`rdm-ring-chip${dot ? " rdm-ring-chip--dot" : ""}`, r.chip)), zIndex: 30, clickable: false }));
             }
-            if (dot) overlays.push(new maps.Marker({ map, position: center, title: "장소 미정", icon: icon(tag("rdm-q", "?")), zIndex: 30, clickable: false }));
           }
           if (v.label) overlays.push(new maps.Marker({ map, position: center, title: v.label, icon: icon(tag("rdm-start rdm-venue", v.label)), zIndex: 40, clickable: false }));
           state.fit();

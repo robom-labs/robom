@@ -1,6 +1,6 @@
-// 대회 상세의 칸들(서버에서 그린다). 자료가 진짜로 있는 것만 보여 주고, 없는 칸은 "공개 전"이나 다른 정보로 바꾼다(R1 §7·§8).
+// 대회 상세의 칸들(서버에서 그린다). 자료가 진짜로 있는 것만 보여 주고, 올해 값이 없으면 지난 대회 값에 해를 적고, 그것도 없는 칸은 빼서 빈칸을 두지 않는다(말씀 382).
 import type { ReactNode } from "react";
-import { IconCalendar, IconCheck, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute, IconStar } from "@/components/icons";
+import { IconCalendar, IconCheck, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { InfoDot } from "@/components/InfoDot";
 import { A, DistanceChip, SectionTitle } from "@/components/ui";
@@ -10,7 +10,8 @@ import { checkedInfo } from "@/app/races/race-status";
 import { formatDay, formatFullDay } from "@/lib/dates";
 import { getRaceWeather, RACE_WEATHER_CREDIT } from "@/lib/weather/race-weather";
 import { SUPPORT_EMAIL } from "@/lib/site";
-import { kmOf } from "./pace";
+import { editionText, lastOf, limitFor, limitsOf, limitText } from "@/lib/race-last";
+import { groupOf, kmOf } from "./pace";
 import type { LiveRace } from "./live";
 import { RaceCourseExplorer, type VenueSpot } from "./RaceCourseExplorer";
 import { RaceKm } from "./units";
@@ -26,59 +27,68 @@ export function startText(time: string) {
 
 export const placeOf = (race: Race) => [race.sido, race.city].filter(Boolean).join(" ");
 
-/** 회색 "공개 전" 칩(지어낸 숫자 대신). */
-export function Tbd({ children = "공개 전" }: { children?: ReactNode }) {
-  return <span className="rd-tbd">{children}</span>;
-}
-
 /** 마감 시각이 있으면 "23:59 마감". 0시는 뺀다. */
 function closeTime(iso: string) {
   const time = iso.slice(11, 16);
   return time && time !== "00:00" ? `${time} 마감` : undefined;
 }
 
-// ── 핵심 6칸 ──
-type Fact = { key: string; icon: ReactNode; label: string; value: ReactNode; sub?: ReactNode; empty: boolean };
+// ── 핵심 칸 ──
+type Fact = { key: string; icon: ReactNode; label: string; value: ReactNode; sub?: ReactNode };
 
-export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
-  const reg = race.regOpen || race.regClose;
-  return [
-    {
-      key: "date", icon: <IconCalendar size={18} />, label: race.status === "tentative" ? "대회 날, 예정" : "대회 날",
-      value: race.date ? formatDay(race.date) : race.prevDate ? "날짜 미정" : <Tbd />,
-      sub: race.date ? (race.startTime ? `${startText(race.startTime)} 출발` : "출발 시각 공개 전") : race.prevDate ? `지난 대회 ${formatFullDay(race.prevDate)}` : undefined,
-      empty: !race.date && !race.prevDate,
-    },
-    { key: "venue", icon: <IconPin size={18} />, label: "장소", value: race.venue ?? <Tbd>장소 공개 전</Tbd>, sub: placeOf(race), empty: !race.venue },
-    {
-      key: "reg", icon: <IconList size={18} />, label: "접수",
-      value: reg ? (race.regOpen && race.regClose ? <><span className="rd-nw">{formatDay(race.regOpen)} ~</span> <span className="rd-nw">{formatDay(race.regClose)}</span></> : race.regOpen ? `${formatDay(race.regOpen)}부터` : `${formatDay(race.regClose!)}까지`) : <Tbd />,
-      sub: reg ? (race.regOpen && race.regClose ? closeTime(race.regClose) : race.regOpen ? "마감일 공개 전" : "시작일 공개 전") : undefined,
-      empty: !reg,
-    },
-    { key: "cap", icon: <IconMe size={18} />, label: "정원", value: race.capacity ? `${race.capacity.toLocaleString("ko-KR")}명` : <Tbd>주최 측 공개 전</Tbd>, empty: !race.capacity },
-    { key: "cutoff", icon: <IconClock size={18} />, label: "제한 시간", value: <Tbd>주최 측 공개 전</Tbd>, empty: true },
-    {
-      key: "course", icon: <IconRoute size={18} />, label: "코스",
-      value: course ? course.summary : <Tbd>코스 공개 전</Tbd>,
-      // "○○ 기준" 줄은 바로 아래 코스 칸 머리에 한 번만(같은 기준 줄 두 번 X). 여기는 몇 년 코스인지만 짧게 — 아랫줄이 늘 있어야
-      // 코스 요약(dd)의 꼴이 next 와 같다(아랫줄을 빼면 긴 요약이 줄 수·외톨이 낱말 검사에 걸림, fitcheck run 48918605202).
-      sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m, ` : ""}${course.edition} 대회 코스` : undefined,
-      empty: !course,
-    },
-  ];
+/** 제한 시간 칸: 가장 긴 종목을 크게, 나머지는 아랫줄. 올해 요강이 아니면 해를 적는다. */
+function limitFact(race: Race) {
+  const limits = limitsOf(race.id);
+  if (!limits) return null;
+  const [first, ...rest] = [...limits.i].sort((a, b) => b[1] - a[1]);
+  const sub = [...rest.map(([label, sec]) => `${label} ${limitText(sec)}`), ...(limits.y === race.year ? [] : [editionText(limits.y)])];
+  return { value: `${first[0]} ${limitText(first[1])}`, sub: sub.length ? sub.join(", ") : undefined };
 }
 
-/** 핵심 6칸. 모든 대회에 같은 6칸이 같은 차례로 나온다(빈 칸은 회색 "공개 전" 칩 · 칸이 사라지거나 한 문장으로 바뀌지 않는다).
+/** 값이 있는 칸만. 올해 값이 아직 없으면 지난 대회 값에 해를 적어 보여 준다(지어낸 값 없음 · 빈 칸 없음, 말씀 382). */
+export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
+  const reg = race.regOpen || race.regClose;
+  const last = lastOf(race.id);
+  const year = editionText(last?.y);
+  const venue = race.venue ?? last?.v;
+  const capacity = race.capacity ?? last?.c;
+  const start = race.startTime ?? null;
+  const limit = limitFact(race);
+  const facts: (Fact | null | false | undefined | "" | 0)[] = [
+    {
+      key: "date", icon: <IconCalendar size={18} />, label: race.status === "tentative" ? "대회 날, 예정" : race.date ? "대회 날" : "지난 대회",
+      value: race.date ? formatDay(race.date) : race.prevDate ? formatFullDay(race.prevDate) : `${race.year}년`,
+      sub: race.date ? (start ? `${startText(start)} 출발` : last?.t ? `${year} ${startText(last.t)} 출발` : undefined) : last?.t ? `${startText(last.t)} 출발` : undefined,
+    },
+    venue && { key: "venue", icon: <IconPin size={18} />, label: "장소", value: venue, sub: race.venue ? placeOf(race) : `${placeOf(race)}, ${year}` },
+    !venue && { key: "venue", icon: <IconPin size={18} />, label: "열리는 곳", value: placeOf(race) },
+    reg && {
+      key: "reg", icon: <IconList size={18} />, label: "접수",
+      value: race.regOpen && race.regClose ? <><span className="rd-nw">{formatDay(race.regOpen)} ~</span> <span className="rd-nw">{formatDay(race.regClose)}</span></> : race.regOpen ? `${formatDay(race.regOpen)}부터` : `${formatDay(race.regClose!)}까지`,
+      sub: race.regOpen && race.regClose ? closeTime(race.regClose) : undefined,
+    },
+    capacity && { key: "cap", icon: <IconMe size={18} />, label: "정원", value: `${capacity.toLocaleString("ko-KR")}명`, sub: race.capacity ? undefined : year },
+    limit && { key: "cutoff", icon: <IconClock size={18} />, label: "제한 시간", ...limit },
+    (course || last?.o) && {
+      key: "course", icon: <IconRoute size={18} />, label: "코스",
+      value: course ? course.summary : last!.o,
+      // "○○ 기준" 줄은 바로 아래 코스 칸 머리에 한 번만(같은 기준 줄 두 번 X). 여기는 몇 년 코스인지만 짧게.
+      sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m, ` : ""}${course.edition} 대회 코스` : year,
+    },
+  ];
+  return facts.filter((fact): fact is Fact => Boolean(fact));
+}
+
+/** 핵심 칸. 값이 있는 칸만 같은 차례로(칸 수에 맞춰 줄이 고르게 나뉜다: data-n).
  *  아래 한 줄: 공식 사이트에서 확인한 날(자료의 checked · 대개편 5 1단계). 30일 넘으면 "바뀌었을 수 있음". */
 export function KeyFacts({ race, course, asOf }: { race: Race; course: RaceCourse | null; asOf?: string }) {
   const facts = keyFacts(race, course);
   const checked = checkedInfo(asOf, RACES_TODAY);
   return (
     <section className="ui-card rd-facts-card" aria-label="핵심 정보">
-      <dl className="rd-facts">
+      <dl className="rd-facts" data-n={facts.length}>
         {facts.map((fact) => (
-          <div key={fact.key} data-empty={fact.empty || undefined}>
+          <div key={fact.key}>
             <dt><span className="rd-facts-ic" aria-hidden="true">{fact.icon}</span>{fact.label}</dt>
             <dd>{fact.value}{fact.sub && <small>{fact.sub}</small>}</dd>
           </div>
@@ -104,17 +114,19 @@ const AREA_SIDO_KM = 20;
 export function CourseSection({ race, live, courses, pinLat, pinLng, exact }: { race: Race; live: LiveRace; courses: readonly RaceCourse[]; pinLat: number; pinLng: number; exact: boolean }) {
   const longest = courses[0] ?? null;
   const known = venueOf(race.id);
-  const rough = { name: race.venue, lat: pinLat, lng: pinLng, exact: false, placeLabel: exact ? placeOf(race) : race.sido, areaKm: exact ? AREA_CITY_KM : AREA_SIDO_KM, checked: null };
+  const last = lastOf(race.id);
+  const rough = { name: race.venue ?? last?.v ?? null, lat: pinLat, lng: pinLng, exact: false, placeLabel: exact ? placeOf(race) : race.sido, areaKm: exact ? AREA_CITY_KM : AREA_SIDO_KM, checked: null };
   const venue: VenueSpot = {
     ...(known?.name != null && known.lat != null && known.lng != null ? { name: known.name, lat: known.lat, lng: known.lng, exact: true, placeLabel: placeOf(race), areaKm: AREA_CITY_KM, checked: known.checked } : rough),
     url: known?.url ?? race.officialUrl,
     reason: known?.reason ?? null,
+    lastCourse: longest ? null : last?.o ? { text: last.o, edition: editionText(last.y) } : null,
     events: known?.events ?? {},
     basis: known?.basis ?? null,
   };
   return (
     <section className="ui-card rd-card rd-course" aria-labelledby="rd-course-t">
-      <SectionTitle id="rd-course-t" action={longest ? <span className="rd-head-meta">{longest.edition} 대회 기준</span> : <Tbd>코스 공개 전</Tbd>}>코스</SectionTitle>
+      <SectionTitle id="rd-course-t" action={longest ? <span className="rd-head-meta">{longest.edition} 대회 기준</span> : undefined}>코스</SectionTitle>
       <RaceCourseExplorer
         raceId={race.id}
         raceName={race.name}
@@ -174,7 +186,7 @@ export function WeatherSection({ race }: { race: Race }) {
       <SectionTitle id="rd-wx-t" action={(
         // 기준·관측소·가정·출처·요약 숫자는 ⓘ 하나에(v2 규칙 8: 날씨 그림 아래 풀이 글 0). 법적 출처(기상청 · 공공누리)는 지우지 않는다.
         <InfoDot label="날씨 기준, 출처">
-          <span>{basis}, 출발 {startText(weather.start)}{weather.startAssumed ? "(출발 시각 미정 → 가정)" : ""}</span>
+          <span>{basis}, {weather.startAssumed ? `${startText(weather.start)} 출발로 계산` : `출발 ${startText(weather.start)}`}</span>
           <span>{years.at(-1)?.year}~{years[0]?.year}년 같은 날, {weather.station.name} 관측소 {Math.round(weather.station.km)}km</span>
           <span>출발 때 평균 <b className="num">{deg(summary.tempStart)}</b>, 최저 {deg(summary.tempMin)}, 최고 {deg(summary.tempMax)}</span>
           <span>비 온 해 <b className="num">{summary.rainYears}</b>/{summary.years}{summary.rainMax > 0 && <>, 최대 <b className="num">{mmText(summary.rainMax)}</b></>}</span>
@@ -202,44 +214,51 @@ export function weatherLine(cards: readonly Pick<WxCard, "sky" | "wet">[], tempS
   return `${sky}, 출발 ${t}° 안팎, ${feel}, ${wear}`;
 }
 
-// ── L3 종목별 참가비·제한 시간 ──
+// ── L3 종목별 참가비·제한 시간 ── 값이 하나도 없는 열은 그리지 않는다. 종목을 아직 모르면 지난 대회 종목에 해를 적어 보여 준다.
+/** 이 칸에 보일 종목 줄. 비면 칸을 통째로 뺀다. */
+export function feeRows(race: Race) {
+  const last = lastOf(race.id);
+  const kinds = race.distances.length ? race.distances : (last?.k ?? limitsOf(race.id)?.i.map(([label]) => label) ?? []).map((label) => ({ label, group: groupOf(label, race.kind) }));
+  const rows = kinds.map((item) => ({ ...item, km: kmOf(item.label, item.group), fee: race.fee?.[item.label] ?? null, limit: limitFor(race.id, item.label) }));
+  // 종목은 모르고 참가비 하나만 나온 대회(예: "전체")
+  if (!race.distances.length && race.fee) rows.push(...Object.entries(race.fee).filter(([label]) => !rows.some((row) => row.label === label)).map(([label, fee]) => ({ label, group: "etc" as const, km: null, fee, limit: null })));
+  return { rows, old: !race.distances.length && !race.fee && rows.length ? editionText(last?.k ? last.y : limitsOf(race.id)?.y) : null };
+}
+
 export function FeeSection({ race }: { race: Race }) {
+  const { rows, old } = feeRows(race);
+  const last = lastOf(race.id);
+  const hasFee = rows.some((row) => row.fee != null), hasLimit = rows.some((row) => row.limit != null), hasKm = rows.some((row) => row.km != null);
+  const own = Boolean(old) || last?.y === race.year;
+  const start = race.startTime ?? (own ? last?.t : null), capacity = race.capacity ?? (own ? last?.c : null);
+  const title = hasFee && hasLimit ? "참가비와 제한 시간" : hasFee ? "참가비" : hasLimit ? "종목과 제한 시간" : "종목";
+  const limitYear = limitsOf(race.id)?.y;
+  const dash = <span aria-label="공식 안내에 없음">–</span>;
   return (
     <section className="ui-card ui-card--flush rd-card rd-fee" aria-labelledby="rd-fee-t">
       <div className="rd-card-pad">
-        <SectionTitle id="rd-fee-t" action={<span className="rd-head-meta">공식 요강 기준</span>}>참가비와 제한 시간</SectionTitle>
-        <p className="rd-fee-chips">
-          <span>출발 {race.startTime ? <b className="num">{race.startTime}</b> : <Tbd />}</span>
-          <span>정원 {race.capacity ? <b>{race.capacity.toLocaleString("ko-KR")}명</b> : <Tbd />}</span>
-        </p>
+        <SectionTitle id="rd-fee-t" action={<span className="rd-head-meta">{old ?? "공식 요강 기준"}</span>}>{title}</SectionTitle>
+        {(start || capacity) && (
+          <p className="rd-fee-chips">
+            {start && <span>출발 <b className="num">{start}</b></span>}
+            {capacity && <span>정원 <b>{capacity.toLocaleString("ko-KR")}명</b></span>}
+            {hasLimit && !old && limitYear !== race.year && <span>제한 시간은 {editionText(limitYear)}</span>}
+          </p>
+        )}
       </div>
       <div className="ui-table-wrap">
         <table className="ui-table rd-fee-table">
-          <caption className="sr-only">종목별 거리, 참가비, 제한 시간</caption>
-          <thead><tr><th scope="col">종목</th><th scope="col" className="r">거리</th><th scope="col" className="r">참가비</th><th scope="col" className="r">제한 시간</th></tr></thead>
+          <caption className="sr-only">종목별 {[hasKm && "거리", hasFee && "참가비", hasLimit && "제한 시간"].filter(Boolean).join(", ")}</caption>
+          <thead><tr><th scope="col">종목</th>{hasKm && <th scope="col" className="r">거리</th>}{hasFee && <th scope="col" className="r">참가비</th>}{hasLimit && <th scope="col" className="r">제한 시간</th>}</tr></thead>
           <tbody>
-            {race.distances.length ? race.distances.map((item) => {
-              const km = kmOf(item.label, item.group);
-              const fee = race.fee?.[item.label];
-              return (
-                <tr key={item.label}>
-                  <td><DistanceChip label={item.label} group={item.group} /></td>
-                  <td className="r">{km ? <RaceKm km={km} /> : <Tbd />}</td>
-                  <td className="r">{fee != null ? <b className="num">{fee.toLocaleString("ko-KR")}<small>원</small></b> : <Tbd />}</td>
-                  <td className="r"><Tbd /></td>
-                </tr>
-              );
-            }) : race.fee ? Object.entries(race.fee).map(([label, won]) => (
-              // 종목은 모르고 참가비 하나만 나온 대회(예: "전체"): 그 값을 같은 줄 모양으로.
-              <tr key={label}>
-                <td><Tbd>종목 공개 전</Tbd></td>
-                <td className="r"><Tbd /></td>
-                <td className="r"><b className="num">{won.toLocaleString("ko-KR")}<small>원</small></b>{label !== "전체" && <small> {label}</small>}</td>
-                <td className="r"><Tbd /></td>
+            {rows.map((row) => (
+              <tr key={row.label}>
+                <td>{row.label === "전체" ? "전체 종목" : <DistanceChip label={row.label} group={row.group} />}</td>
+                {hasKm && <td className="r">{row.km ? <RaceKm km={row.km} /> : dash}</td>}
+                {hasFee && <td className="r">{row.fee != null ? <b className="num">{row.fee.toLocaleString("ko-KR")}<small>원</small></b> : dash}</td>}
+                {hasLimit && <td className="r">{row.limit != null ? <b className="rd-nw">{limitText(row.limit)}</b> : dash}</td>}
               </tr>
-            )) : (
-              <tr><td colSpan={4}><Tbd>종목 공개 전</Tbd></td></tr>
-            )}
+            ))}
           </tbody>
         </table>
       </div>
@@ -248,32 +267,20 @@ export function FeeSection({ race }: { race: Race }) {
   );
 }
 
-// ── L5 로봄 러너 후기: 로봄으로 그 대회를 달린 사람만. 지금은 0개 ──
-export function ReviewSection() {
-  return (
-    <section className="ui-card rd-card rd-reviews" aria-labelledby="rd-reviews-t">
-      <SectionTitle id="rd-reviews-t" action={<span className="rd-head-meta">로봄으로 달린 러너만</span>}>로봄 러너 후기</SectionTitle>
-      <div className="rd-review-empty">
-        <span className="rd-review-ic" aria-hidden="true"><IconStar size={24} /></span>
-        <b>아직 후기 없음</b>
-        <small>그날 기록 있으면 &apos;완주 확인&apos;, 후기 5개부터 평균 별점</small>
-      </div>
-    </section>
-  );
-}
-
 // ── R2 가는 길 ──
 const naverSearch = (query: string) => `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
 
 export function WaySection({ race }: { race: Race }) {
-  const query = race.venue ? `${race.city ?? race.sido} ${race.venue}` : null;
+  const last = lastOf(race.id);
+  const venue = race.venue ?? last?.v ?? null;
+  const query = venue ? `${race.city ?? race.sido} ${venue}` : null;
   return (
     <section className="ui-card rd-card rd-way" aria-labelledby="rd-way-t">
       <SectionTitle id="rd-way-t">가는 길</SectionTitle>
       <div className="rd-way-row">
         <span className="rd-way-ic" aria-hidden="true"><IconPin size={18} /></span>
         {/* 종목마다 모이는 곳이 다르면(" / " 로 이어 둔 값) 한 곳에 한 줄씩: 좁은 칸에서 낱말이 엉뚱하게 꺾이지 않게(fitcheck lines) */}
-        <p><small>모이는 곳</small>{(race.venue ?? "장소 공개 전").split(" / ").map((stop, i) => <b key={i}>{stop}</b>)}<span>{placeOf(race)}</span></p>
+        <p><small>{race.venue ? "모이는 곳" : venue ? `${editionText(last?.y)} 장소` : "열리는 곳"}</small>{(venue ?? placeOf(race)).split(" / ").map((stop, i) => <b key={i}>{stop}</b>)}{venue && <span>{placeOf(race)}</span>}</p>
       </div>
       {/* 모든 대회에 같은 단추: 장소가 나왔으면 그 장소, 아직이면 시·군·구(장소 발표 전). */}
       <div className="rd-way-links">

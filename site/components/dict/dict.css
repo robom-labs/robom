@@ -1,5 +1,5 @@
 /* 러닝 사전(/dict/ · /dict/<id>/, 대개편 14). 토큰만 쓴다(styles/tokens.css). 폭 기준: 폰 ~599 · 태블릿 600~1023 · PC 1024~ */
-.dict-lead { margin: calc(-1 * var(--sp-3)) 0 var(--sp-5); color: var(--c-text-2); font-size: var(--fs-body); line-height: var(--lh-body); text-wrap: pretty; }
+.dict-lead { margin: var(--sp-4) 0 var(--sp-5); color: var(--c-text-2); font-size: var(--fs-body); line-height: var(--lh-body); text-wrap: pretty; }
 .dict { display: grid; gap: var(--sp-5); max-width: 960px; }
 .dict-h2 { margin: 0 0 var(--sp-3); color: var(--c-text); font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
 .dict-hint { margin: var(--sp-3) 0; color: var(--c-text-2); font-size: var(--fs-body); line-height: var(--lh-body); text-wrap: pretty; }

@@ -162,7 +162,7 @@ async function rload() {
   try {
     const r = await fetch(UID.races);
     if (!r.ok) throw new Error(String(r.status));
-    const L = (await r.json()).map((x) => ({ id: x.i, n: REAL.qt(x.n), s: x.s, c: x.c, v: x.v || "", k: x.k, d: x.d, t: x.t || "", o: x.o, e: x.e, oh: x.oh, eh: x.eh, f: x.f || {}, url: x.u, off: x.w, tt: x.tt, at: x.p, px: x.px }));
+    const L = (await r.json()).map((x) => ({ id: x.i, n: REAL.qt(x.n), s: x.s, c: x.c, v: x.v || "", k: x.k, d: x.d, t: x.t || "", o: x.o, e: x.e, oh: x.oh, eh: x.eh, f: x.f || {}, url: x.u, u: x.u, off: x.w, tt: x.tt, at: x.p, px: x.px, h: x.h, m: x.m, ...(x.nd ? { nd: x.nd, pd: x.pd } : {}) }));
     if (!L.length) throw new Error("empty");
     // 이미 있던 것(내 대회)은 제자리에서 새것으로: 열어 둔 대회 화면은 번호로 찾는다. 직접 적은 것은 목록에 없으니 그대로.
     let moved = 0;

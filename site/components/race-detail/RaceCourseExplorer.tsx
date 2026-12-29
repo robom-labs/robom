@@ -44,6 +44,8 @@ export type VenueSpot = {
   url: string;
   /** 대회 전체 이유(종목이 없을 때 등). */
   reason: string | null;
+  /** 올해 코스가 아직일 때 지난 대회 코스 설명(공식 글). */
+  lastCourse?: { text: string; edition: string } | null;
   /** 종목마다 이유·출발 장소. */
   events: Readonly<Record<string, VenueNote>>;
   /** 좌표 근거(race-venues.json basis). 없으면 공식으로 본다. */
@@ -52,8 +54,7 @@ export type VenueSpot = {
 /** 공식이 아닌 좌표에 붙이는 작은 칩(이름표만 짧게). 확인된 공식 장소는 칩 없음. 풀이("지난 대회 장소 기준")는 지도 ⓘ 안에(④-1). */
 const BASIS_CHIP: Partial<Record<VenueBasis, string>> = { "last-year": "지난 대회", approx: "대략 위치" };
 const BASIS_NOTE: Partial<Record<VenueBasis, string>> = { "last-year": "지난 대회 장소 기준" };
-export const VENUE_HEADLINE = "공식 코스 발표 전, 출발, 도착 장소";
-const DEFAULT_REASON = "주최 측 코스 발표 전";
+export const VENUE_HEADLINE = "출발, 도착 장소";
 
 /** 장소 핀 하나를 코스 지도에 넘길 모양(선 길이 0). 종목·자리가 같으면 같은 것을 돌려준다. */
 function venueCourse(raceId: string, label: string, lat: number, lng: number): RaceCourse {
@@ -80,16 +81,17 @@ function venueView(raceId: string, label: string, spot: VenueSpot) {
     const km = labelKm(label);
     const radiusKm = km ? radiusKmFor(km) : null;
     ring = radiusKm ? { radiusKm, tone: "dash", chip: `${label}, 반지름 ${kmText(radiusKm)}km` } : null;
-  } else ring = { radiusKm: spot.areaKm, tone: "dot", chip: "장소 미정" };
+  } else ring = { radiusKm: spot.areaKm, tone: "dot", chip: spot.placeLabel };
   return {
     course: venueCourse(raceId, label, lat, lng),
     // 핀 글자는 짧게(괄호 설명은 요약 줄에만). 장소 미정이면 핀 글자 없음(null).
     pin: exact ? (name ? name.replace(/\s*\(.*\)\s*$/, "") || name : "출발·도착") : null,
     ring,
     exact,
-    name,
+    name: name ?? (exact ? null : spot.placeLabel),
+    last: spot.lastCourse ?? null,
     basisChip: basis ? BASIS_CHIP[basis] ?? null : null,
-    reason: own?.reason ?? spot.reason ?? DEFAULT_REASON,
+    reason: own?.reason ?? spot.reason ?? null,
     url: own?.url ?? spot.url,
     credit,
   };
@@ -205,12 +207,12 @@ export function RaceCourseExplorer({ raceId, raceName, officialUrl, distances, c
   );
 }
 
-/** 한 줄 요약: "월드컵대교를 지나 되돌아오는 한강 왕복 · 반환 4.9km · 급수대 위치 공개 전". */
+/** 한 줄 요약: "월드컵대교를 지나 되돌아오는 한강 왕복 · 반환 4.9km · 급수 3곳". 모르는 것은 적지 않는다. */
 function summaryParts(course: RaceCourse, turnKm: number | null) {
   const parts: string[] = [];
   if (turnKm != null) parts.push(`반환 ${kmText(turnKm)}km`);
   if (course.elevation && course.elevation.length > 1) parts.push(`오르막 +${totalClimb(course.elevation)}m`);
-  parts.push(course.water?.length ? `급수 ${course.water.length}곳` : "급수대 위치 공개 전");
+  if (course.water?.length) parts.push(`급수 ${course.water.length}곳`);
   return parts;
 }
 
@@ -280,7 +282,7 @@ function venueCreditNode(spot: ReturnType<typeof venueView>) {
   return (
     <span className="rcx-src">
       {spot.credit.length > 0 && <span>{spot.credit.join(", ")}</span>}
-      <span className="rcx-why">{spot.reason}</span>
+      {spot.reason && <span className="rcx-why">{spot.reason}</span>}
       <A className="rcx-src-link" href={spot.url}>공식 페이지{svgIcon(IC_EXT, 13)}</A>
     </span>
   );
@@ -318,7 +320,7 @@ function VenueBody({ spot, label, raceName, command, send, onBig, bigOpener }: {
 }) {
   return (
     <div className="rcx-wait" data-venue="">
-      <p className="rcx-sum"><b>{VENUE_HEADLINE}</b>{spot.name && <span>{spot.name}</span>}{spot.basisChip && <em className="rcx-basis" data-basis="">{spot.basisChip}</em>}</p>
+      <p className="rcx-sum"><b>{spot.last ? `${spot.last.edition} 코스` : spot.exact ? VENUE_HEADLINE : "열리는 곳"}</b>{spot.last && <span>{spot.last.text}</span>}{spot.name && <span>{spot.name}</span>}{spot.basisChip && <em className="rcx-basis" data-basis="">{spot.basisChip}</em>}</p>
       <div className="rcx-map">
         <CourseMap course={spot.course} venue={{ label: spot.pin, ring: spot.ring }} label={`${raceName} ${label} ${spot.exact ? "출발, 도착 장소" : "장소 미정"} 지도`} wheel="cooperative" hoverKm={null} onHoverKm={noHover} command={command} credit={venueCreditNode(spot)} />
         <div className="rcx-mapbtns">

@@ -44,7 +44,7 @@ const rc={
  add(x,k){S.rk8=S.rk8||{};if(!rc.in(x))S.races.push(x.n);if(k)S.rk8[x.n]=k;rc.pl()},rm(x){S.races=S.races.filter(n=>n!==x.n);if(S.rk8)delete S.rk8[x.n];rc.pl()},
  pl(){try{const p=T9.on9();if(p&&p.lv){PG5.blk(p,T9.wkN(p));T9.fill9(p);p.rsg=S.races.join('|')}}catch(e){}save();try{T9.redo()}catch(e){}},
  al:x=>(S.rn||[]).includes(x.n),setAl(x){const L=S.rn=S.rn||[],j=L.indexOf(x.n);j<0?L.push(x.n):L.splice(j,1);save()},
- pos(x){if(x.pc_)return x.pc_;const v=crs.atP(rc.i(x));if(v)return x.pc_=v;try{const b=MX9.bb('g:'+rc.plc(x));if(b&&isFinite(b[0]))return x.pc_={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2}}catch(e){}const b=crs.rb({전남광주:'광주'}[x.s]||x.s||'서울');return x.pc_={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2}},
+ pos(x){if(x.pc_)return x.pc_;const v=crs.atP(rc.i(x));if(v)return x.pc_=v;if(x.at&&typeof M9!=='undefined'){const q=M9.pj(x.at[0],x.at[1]);return x.pc_={x:q[0],y:q[1]}}try{const b=MX9.bb('g:'+rc.plc(x));if(b&&isFinite(b[0]))return x.pc_={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2}}catch(e){}const b=crs.rb({전남광주:'광주'}[x.s]||x.s||'서울');return x.pc_={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2}},
  way:i=>{const r=(CS8.J()||{r:{}}).r[RACES[i].n];return r&&r.c||[]},km:k=>{const v=/풀|full/i.test(k)?42.195:/하프|half/i.test(k)?21.1:parseFloat(String(k).replace(/[^\d.]/g,''))||0;return v}
 };
 const mt={
@@ -201,11 +201,13 @@ const KD4=['풀코스','하프','10km','5km'],kdIn=(x,k)=>{const L=rc.k(x);retur
 const stT=x=>{const[k,t]=rst(x);if(k==='open'&&x.e)return'접수 '+(diff(x.e)<1?'오늘':api.md(x.e))+'까지';return k==='open'?'접수 중':k==='end'?'접수 마감':k==='soon'&&x.o?api.md(x.o)+'부터 접수':x.own?t:'접수일 미정'};
 // nd:2 = 달도 모름(달을 적지 않고 달마다의 목록에도 안 넣는다. 이름으로 찾기와 지도에만). nd = 날짜 미정(d에는 그 달의 마지막 날만 있다. 달만 쓴다), u = 공식 주소(자료에 하나도 없으면 아직 안 들어온 것이라 막지 않는다)
 const hasU=()=>RACES.some(x=>x.u);
+// 제한 시간: 분을 「5시간 30분」으로. m의 첫 값은 해(올해 요강이면 0)
+const lim_=(x,n)=>{const z=(x.m||[]).slice(1).find(q=>q[0].replace(/^트레일/,'')===String(n).replace(/^트레일/,''));return z?[z[1]>=60&&Math.floor(z[1]/60)+'시간',z[1]%60&&z[1]%60+'분'].filter(Boolean).join(' '):''};
 const race={
  ready:()=>crs.load(),
  // 지난 대회는 뺀다. q = {month:'2027-03', region:'서울', kind:'10km', text, status:'open'|'soon'|'end'|'tbd', mine:1}
  list(q={}){const t=(q.text||'').replace(/\s/g,'');return RACES.map((x,i)=>[x,i]).filter(([x])=>x.d>=TODAY&&(!q.month||YM_(x.d)===q.month&&x.nd!==2)&&(!q.day||x.d===q.day&&!x.nd)&&(!q.region||x.s===q.region||q.region==='광주'&&x.s==='전남광주')&&(!q.kind||kdIn(x,q.kind))&&(!q.status||rst(x)[0]===q.status)&&(!q.mine||rIn(x))&&(!t||(x.n+rc.plc(x)).replace(/\s/g,'').includes(t))).sort((a,b)=>YM_(a[0].d)===YM_(b[0].d)&&!!a[0].nd!==!!b[0].nd?(a[0].nd?1:-1):a[0].d<b[0].d?-1:a[0].d>b[0].d?1:a[1]-b[1]).map(z=>z[1])},
- info(i){const x=RACES[+i];if(!x)return null;const k=rst(x)[0],t=stT(x),K=rc.k(x);return{id:+i,name:rc.n(x),full:x.n,day:x.d,nd:!!x.nd,when:x.nd&&x.nd!==2?+x.d.slice(5,7)+'월 중':'',dday:x.nd?null:diff(x.d),time:x.nd?'':x.t||'',url:x.u||'',apply:k==='open'&&(!!x.u||!hasU()),place:rc.plc(x),venue:rc.v(x),status:k,statusText:t,kinds:K.map((n,j)=>({n,raw:x.k[j],km:rc.km(n),fee:rc.fee(x,x.k[j])||null})),opens:x.o||'',closes:x.e||'',left:x.e?diff(x.e):null,mine:rIn(x),myKind:rc.rk(x)||'',alarm:rc.al(x),at:(p=>p?crs.ll(p.x,p.y):null)(crs.ok?rc.pos(x):null)}},
+ info(i){const x=RACES[+i];if(!x)return null;const k=rst(x)[0],t=stT(x),K=rc.k(x);return{id:+i,name:rc.n(x),full:x.n,day:x.d,nd:!!x.nd,exact:!x.at||!!x.px||!!crs.atP(rc.i(x)),when:x.pd?'지난 대회 '+(+x.pd.slice(0,4))+'년 '+(+x.pd.slice(5,7))+'월 '+(+x.pd.slice(8))+'일':x.nd&&x.nd!==2?+x.d.slice(5,7)+'월 중':'',dday:x.nd?null:diff(x.d),time:x.nd?'':x.t||'',url:x.u||'',apply:k==='open'&&(!!x.u||!hasU()),place:rc.plc(x),venue:rc.v(x),status:k,statusText:t,kinds:K.map((n,j)=>({n,raw:x.k[j],km:rc.km(n),fee:rc.fee(x,x.k[j])||null,limit:lim_(x,x.k[j])})),old:x.h?{y:x.h.y?x.h.y+'년 대회':'지난 대회',venue:x.v?'':x.h.v||'',kinds:!K.length&&x.h.k?x.h.k.map(n=>({n:rc.k({k:[n]})[0]||n,raw:n,limit:lim_(x,n)})):[]}:null,limitY:x.m&&x.m[0]?x.m[0]+'년 대회':'',opens:x.o||'',closes:x.e||'',left:x.e?diff(x.e):null,mine:rIn(x),myKind:rc.rk(x)||'',alarm:rc.al(x),at:(p=>p?crs.ll(p.x,p.y):null)(crs.ok?rc.pos(x):null)}},
  months(q={}){const a=TODAY.slice(0,7),L=race.list({...q,month:null}).map(i=>YM_(RACES[i].d));return Array.from({length:12},(_,j)=>{const d=new Date(+a.slice(0,4),+a.slice(5)-1+j,1),m=iso(d).slice(0,7);return{month:m,y:+m.slice(0,4),m:+m.slice(5),n:L.filter(x=>x===m).length}})},
  regions:()=>[...new Set(RACES.filter(x=>x.d>=TODAY).map(x=>x.s==='전남광주'?'광주':x.s))].filter(Boolean),kinds:()=>{const C={};RACES.forEach(x=>x.d>=TODAY&&rc.k(x).forEach(k=>C[k]=(C[k]||0)+1));return Object.entries(C).sort((a,b)=>b[1]-a[1]).map(z=>z[0])},
  // 달력: 일요일부터 여섯 주. 날마다 그날 대회
@@ -213,7 +215,7 @@ const race={
  // 같은 곳의 대회는 핀 하나. 지도에서 가까우면(px) 묶는다
  pins(L,k=1,px=46){const o=[];for(const i of L){const p=rc.pos(RACES[i]);if(!p)continue;const g=o.find(z=>H_(z.x-p.x,z.y-p.y)*k<px);if(g)g.ids.push(i);else o.push({x:p.x,y:p.y,ids:[i]})}return o.map(z=>({...z,label:z.ids.length>1?z.ids.length+'개':race.md(z.ids[0])}))},
  // 짧은 날짜: 1월 9일, 날짜 미정이면 4월 미정
- md:i=>{const x=RACES[+i];return x.nd===2?'날짜 미정':x.nd?+x.d.slice(5,7)+'월 미정':api.md(x.d)},
+ md:i=>{const x=RACES[+i];return x.nd===2||x.pd?'날짜 미정':x.nd?+x.d.slice(5,7)+'월 미정':api.md(x.d)},
  first:(q={})=>{const L=race.list({...q,status:'open'}),c=i=>RACES[i].e||'9';return L.length?L.sort((a,b)=>c(a)<c(b)?-1:1)[0]:race.list(q)[0]??null},
  // 권할 대회 몇 개: 접수 중인 것만 내 시도, 이웃 시도, 전국 차례. 같은 묶음은 접수가 먼저 끝나는 것부터(끝나는 날을 모르면 그 뒤에 대회 날 차례).
  // 내 대회에 넣은 것은 뺀다. 접수 중이 하나도 없으면 접수가 먼저 시작하는 것부터
@@ -224,7 +226,7 @@ const race={
  // 공식 코스: [{name:'하프', km, path:[[x,y]…]}]. 자리는 지도 셈 값
  courses:i=>(rc.way(i)||[]).filter(c=>c.p&&c.p.length>5).map(c=>{const o=[];for(let j=0;j<c.p.length;j+=2)o.push(M9.pj(c.p[j]/1e5,c.p[j+1]/1e5));return{name:kch({k:[c.n]})[0],km:c.km,path:o}}),
  // 대회장의 지도 자리. 자료가 오기 전이면 null
- point:i=>{if(!crs.ok)return null;try{const p=rc.pos(RACES[+i]);return p?{x:p.x,y:p.y}:null}catch(e){return null}},nearPlaces:i=>lst(I({race:+i})).map(crs.i),venueNav:i=>{const x=RACES[+i],p=rc.pos(x);return p?Pl.navTo(...crs.ll(p.x,p.y),rc.v(x)||rc.n(x)):''}
+ point:i=>{if(!crs.ok)return null;try{const p=rc.pos(RACES[+i]);return p?{x:p.x,y:p.y}:null}catch(e){return null}},nearPlaces:i=>lst(I({race:+i})).map(crs.i),venueNav:i=>{const x=RACES[+i],p=rc.pos(x);if(x.at&&!x.px&&!crs.atP(rc.i(x)))return'https://map.naver.com/p/search/'+encodeURIComponent([rc.plc(x),(rc.v(x)||x.h&&x.h.v||'').split(' / ')[0]].filter(Boolean).join(' '));return p?Pl.navTo(...crs.ll(p.x,p.y),rc.v(x)||rc.n(x)):''}
 };
 /* ══ 6. 사람, 차단, 신고 ══ */
 const why={place:['공사 중','통제 중','침수','길 없음'],talk:['욕설, 비하','성적인 말','광고, 도배','개인정보 노출','사기, 판매','기타'],feed:['광고','욕설, 괴롭힘','연락처, 개인정보','거짓 정보','그 밖의 문제'],meet:['욕설, 비하','성적인 말','광고, 도배','개인정보 노출','사기, 판매','기타']};
