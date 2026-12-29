@@ -62,12 +62,33 @@ window.TN12 = (() => {
     const p = pbx(x, d).replace(/<[^>]+>/g, ""), q = p && !wide() ? q5(x) : "";
     return q ? `<i class="q5">${q}</i> ${p}` : p;
   };
+  // 고른 훈련이 어떤 훈련인지 괄호로(437), 어떻게 뛰는지 한 줄로(438). 짜임과 페이스는 훈련 하나를 연 화면과 같은 셈
+  const W35 = window.W35 = { e: "말할 수 있게 편하게", l: "천천히 길게", t: "조금 숨찬 속도로 쭉", f: "빠르게와 천천히 반복", h: "오르막을 빠르게 반복", r: "대회 페이스로" };
+  const M35 = { t: "숨차게", f: "빠르게", h: "오르막", r: "대회처럼" }, u35 = (v) => String(v).trim().replace(/(\d)(시간|분|초|회|km|m)/g, "$1<small>$2</small>");
+  const p35 = window.P35 = (x, d, two) => {
+    if (wide() || !x || x.k !== "run" || !W35[x.lg ? "l" : x.g]) return "";
+    let L = [], pc2 = "";
+    const g = x.lg ? "l" : x.g, box = document.createElement("i");
+    try {
+      box.innerHTML = window.TR5 && TR5.cols(x) || "";
+      L = [...box.querySelectorAll(".pk5c>span")].map((e) => [e.querySelector("b").textContent, e.classList.contains("h"), e.textContent.slice(e.querySelector("b").textContent.length)]);
+      pc2 = pbx(x, d).replace(/<[^>]+>/g, "").replace(" ~ ", "~").trim();
+    } catch {
+      L = [];
+    }
+    if (!/\d/.test(pc2)) pc2 = "";
+    const c = (t, v, h) => `<span class="${h ? "h" : ""}"><i>${t}</i><b>${u35(v)}</b></span>`, one = (t, v) => c(t, v, 1) + (pc2 && !two ? c("페이스", pc2, 1) : "");
+    if (!L.some((q) => q[1])) L = "el".includes(g) && x.m ? [[T9.hm9(x.m), 2]] : [];
+    if (!L.length) return "";
+    return `<span class="p35 ${two ? "p35b" : ""}" data-n="${L.length}">${L.map(([v, h, t]) => !h ? c(t || "조깅", v) : h === 2 ? c("시간", v, 1) + (pc2 ? c("페이스", pc2, 1) : "") : two && pc2 ? `<span class="h"><i class="n">${pc2}</i><b>${u35(v.replace(/^오르막 /, ""))}</b></span>` : one(M35[g] || t, v.replace(/^오르막 /, ""))).join("")}</span>`;
+  };
   const row = (pr, k) => {
     const D = day(pr, k), x = D.R.find((z) => !z.done) || D.R[0] || D.S[0], d7 = x && x.k === "run" && !x.done ? D.R.filter((z) => z.done) : [], nv = pr.p.nv, past = k < TODAY, td = k === TODAY, dn = x && D.L.every((z) => z.done), dw = T9.dw(k), run = D.R.length, R7 = d7.length ? D.R.filter((z) => !z.done) : D.R, tot = nv ? R7.reduce((t, z) => t + mnr(z), 0) : R7.reduce((t, z) => t + kvr(z), 0) + (D.rc && !D.R.some((z) => z.race) ? Math.round(G.rkm(k) || 0) : 0);
     const can = x && x.k === "run" && !past && !x.done && !x.race && x.jm == null && !D.rc, g = !x ? "" : x.k !== "run" ? "s" : x.lg ? "l" : x.src === "p9" && x.g ? x.g : nv ? x.g || "e" : fg7(x), own = x && x.k === "run" && x.src !== "p9" && x.done, jm = x && x.jm != null && JM[x.jm];
     const w1 = nv && x && x.k === "run" && x.g === "w" && x.jm == null, n = w1 ? K.stg(pr.p.run) : D.rc ? esc(D.rc.n) : !x ? off(pr, k) ? "쉬는 중" : "휴식" : x.k !== "run" ? T9.nm9(x) : jm ? "정모" : own ? T9.nm9(x) : nv || !GN[g] ? TERM9(x) : GN[g], sub = d7.length ? ic("check", 14) + d7.map((z) => `${esc(z.src === "p9" && GN[z.lg ? "l" : z.g] || T9.nm9(z))} ${nv ? mnr(z) + "분" : kvr(z) + "km"}`).join(", ") : own && !"elt".includes(g) ? "" : D.rc ? "" : jm ? `${/* @__PURE__ */ ((z) => z)(jt12(jm.t))}, ${jm.p}` : w1 ? "" : x && x.k === "run" ? nv && x.g !== "w" ? x.done && x.pb8 || "" : x.done && x.pb8 != null ? x.pb8 : nv || x.g === "w" ? K.stg(pr.p.run) : p5s(x, pr.p.dist) : "", ex = (R7.length > 1 ? `<i>+${R7.length - 1}</i>` : "") + (run && D.S.length ? "<i>+헬스</i>" : "");
+    const t35 = td && !nv && !past && x && x.k === "run" && !x.done && x.jm == null && !D.rc && !d7.length && !(run > 1) ? p35(x, pr.p.dist) : "";
     const gz = (z) => nv ? z.g || "e" : z.lg ? "l" : z.src === "p9" && z.g ? z.g : fg7(z), dd = !wide() && run > 1 && !D.rc ? `<span class="dd7">${D.R.slice(0, 2).map((z, j) => `<span class="dl7" data-g="${gz(z)}">${D.R.some((q) => q.done) ? "" : ""}<b class="nm nofit">${z.jm != null && JM[z.jm] ? "정모" : esc(nv || z.src !== "p9" && z.done ? T9.nm9(z) : GN[gz(z)] || T9.nm9(z))}</b>${z.done && !dn ? ic("check", 14) : ""}${!j && D.S.length ? "<u>+헬스</u>" : j && run > 2 ? `<u>+${run - 2}</u>` : ""}<em>${nv ? mnr(z) : kvr(z)}<small>${nv ? "분" : "km"}</small></em></span>`).join("")}</span>` : "";
-    return `<li data-k="${k}" ${x ? `data-u="${x.u}"` : ""} ${can ? 'data-dg="1"' : ""} class="pk5i r12 ${td ? "td" : ""} ${past ? "ps" : ""} ${dn ? "dn" : ""} ${x || D.rc ? "" : "rs"} ${d7.length ? "b7r" : ""}" data-g="${D.rc ? "c" : g}"><button class="pk5h" ${a("d12", k)}><span class="pkd"><b>${td ? "오늘" : WD[dw]}</b><small>${+k.slice(8)}</small></span>${dd || `<span class="n12"><b class="nm nofit"><span>${n}</span>${ex}</b>${sub ? `<small>${sub}</small>` : ""}</span>`}${dd ? "" : tot ? `<span class="k12">${tot}<small>${nv ? "분" : "km"}</small></span>` : x && x.k !== "run" ? `<span class="k12">${x.m}<small>분</small></span>` : ""}<span class="e12">${dn && x ? ic("check", 20) : can ? '<i class="hdl" aria-hidden="true"></i>' : ""}</span></button></li>`;
+    return `<li data-k="${k}" ${x ? `data-u="${x.u}"` : ""} ${can ? 'data-dg="1"' : ""} class="pk5i r12 ${td ? "td" : ""} ${past ? "ps" : ""} ${dn ? "dn" : ""} ${x || D.rc ? "" : "rs"} ${d7.length ? "b7r" : ""} ${t35 ? "t35" : ""}" data-g="${D.rc ? "c" : g}"><button class="pk5h" ${a("d12", k)}><span class="pkd"><b>${td ? "오늘" : WD[dw]}</b><small>${+k.slice(8)}</small></span>${dd || `<span class="n12"><b class="nm nofit"><span>${n}</span>${ex}</b>${t35 ? `<small class="d35">(${W35[g]})</small>` : sub ? `<small>${sub}</small>` : ""}</span>`}${dd ? "" : tot ? `<span class="k12">${tot}<small>${nv ? "분" : "km"}</small></span>` : x && x.k !== "run" ? `<span class="k12">${x.m}<small>분</small></span>` : ""}<span class="e12">${dn && x ? ic("check", 20) : can ? '<i class="hdl" aria-hidden="true"></i>' : ""}</span>${t35}</button></li>`;
   };
   const jt12 = (t) => {
     const m = /(오전|오후|아침|저녁|밤|낮)\s*\d+시(?:\s*\d+분)?/.exec(t || "");
@@ -705,7 +726,7 @@ window.TN12 = (() => {
   const DB = () => {
     const pr = on(), k = DK, D = day(pr, k), nv = pr.p.nv, x = mn12(D), g = !x ? "x" : x.lg ? "l" : x.g, v = x ? nv ? x.m : kvr(x) : 0, ev = D.R.filter((z) => z !== x), x9 = x && x.done, T = nv ? [["w", "달리기와 걷기", ""], ["x", "휴식", ""]] : [..."eltfhr"].map((q) => [q, GN[q], GS[q]]).concat([["x", "휴식", ""], ["c", "대회 추가", ""]]);
     return `${wide() ? "" : wd7(pr, k)}<div class="dv12 ${x ? "" : "no"}"><button class="ib" aria-label="줄이기" ${x ? a("dn12", -1) : "disabled"}>${ic("minus", 24)}</button><span><b>${x ? v : 0}</b><small>${nv ? "분" : "km"}</small></span><button class="ib" aria-label="늘리기" ${x ? a("dn12", 1) : "disabled"}>${ic("plus", 24)}</button></div>
-<div class="dt12 ${nv ? "n2" : ""}">${T.map(([q, n, s]) => `<button class="${g === q ? "on" : ""}" data-g="${q}" aria-pressed="${g === q}" ${q === "c" ? a("dc12") : a("dk12", q)}><b>${n}</b>${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>
+<div class="dt12 ${nv ? "n2" : ""}">${T.map(([q, n, s]) => `<button class="${g === q ? "on" : ""}" data-g="${q}" aria-pressed="${g === q}" ${q === "c" ? a("dc12") : a("dk12", q)}><b>${n}</b>${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>${x && !x9 && !ev.length && !D.S.length ? p35(x, pr.p.dist, 1) : ""}
 <ul class="dx12">${ev.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${nv ? mnr(z) + "분" : kvr(z) + "km"}</span></li>` : `<li><b>${T9.nm9(z)}</b>${z.ev ? `<button class="ib" aria-label="줄이기" ${a("de12", -1)}>${ic("minus", 20)}</button>` : `<button class="ib" aria-label="줄이기" ${a("do12", z.u, -1)}>${ic("minus", 20)}</button>`}<span>${nv ? z.m + "분" : kvr(z) + "km"}</span>${z.ev ? `<button class="ib" aria-label="늘리기" ${a("de12", 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="러닝 빼기" ${a("de12", 0)}>${ic("x", 20)}</button>` : `<button class="ib" aria-label="늘리기" ${a("do12", z.u, 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button>`}</li>`).join("")}${D.S.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${z.m}분</span></li>` : `<li><b><button ${a("dv12", z.u)}>${T9.nm9(z)}</button></b><button class="ib" aria-label="헬스 줄이기" ${a("dz12", z.u, -5)}>${ic("minus", 20)}</button><span>${z.m}분</span><button class="ib" aria-label="헬스 늘리기" ${a("dz12", z.u, 5)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button></li>`).join("")}</ul>
 <div class="ea12"><button ${x ? a("dv12", x.u) : "disabled"}>훈련 보기</button>${nv || !wide() ? "" : `<button ${x && !ev.length ? a("de12", 5) : "disabled"}>러닝 추가</button>`}<button ${D.S.length ? "disabled" : a("ds12")}>헬스 추가</button></div>${`<button class="btn" ${a("close")}>${wide() ? "닫기" : ok7(k)}</button>`}`;
   };
