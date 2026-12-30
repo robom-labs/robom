@@ -8,7 +8,7 @@ export const LINE_CREDIT: Readonly<Record<CourseOrigin, string>> = { osm: COURSE
 export function courseSourceText(course: { origin: CourseOrigin; routeName?: string; loop: boolean }) {
   const how = course.loop ? "출발한 곳으로 돌아옴" : "끝에서 되돌아와 왕복";
   return course.origin === "durunubi"
-    ? `${how}, 선 ${course.routeName ? `두루누비 ${course.routeName}` : "두루누비"} · 한국관광공사`
+    ? `${how}, 선 ${course.routeName ? `두루누비 ${course.routeName}` : "두루누비"}, 한국관광공사`
     : `${how}, 선 © OpenStreetMap 기여자`;
 }
 

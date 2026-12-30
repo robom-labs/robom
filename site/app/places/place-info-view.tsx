@@ -15,9 +15,9 @@ function mergeEmpty(facts: readonly PlaceFact[]) {
 }
 
 /** 긴 안내 원문(자료 값 그대로)을 화면에서만 읽기 좋게 나눈다: "[공원] … [물놀이터] …" 는 [ 앞에서, 전화번호 뒤에 바로 붙은 다음 곳 이름
- *  ("…2613빛가람전망대 …") 은 번호 뒤에서, "· ※ 안내" 는 ※ 앞에서 줄을 바꾼다. 나눌 데가 없으면 한 덩이. */
+ *  ("…2613빛가람전망대 …") 은 번호 뒤에서, "· ※ 안내" 는 ※ 앞에서 줄을 바꾼다. 44자가 넘는 긴 글은 " · " 에서도 바꾼다(474). 나눌 데가 없으면 한 덩이. */
 export function factParts(value: string): string[] {
-  return value
+  return (value.length > 44 ? value.replace(/\s+·\s+/g, "\n") : value)
     .replace(/(\d{3,4}-\d{4})(?=[가-힣A-Za-z])/g, "$1\n")
     .replace(/\s+(?=\[)/g, "\n")
     .replace(/\s+·\s+(?=※)/g, "\n")

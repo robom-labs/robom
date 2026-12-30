@@ -1,7 +1,7 @@
 // 러닝 사전 화면(대개편 14 1단계) e2e. 먼저 `npm run build && node scripts/prerender-static.mjs`.
 // 1) 구운 쪽 세기: dist/static/dict/<id>/index.html 이 낱말 183개 모두 + 모음 쪽(하이드레이션 스크립트 포함).
 // 2) 모음 쪽(손님·폰 390): 메뉴 칸 · 준비 뒤 검색 · 초성 검색 · 검색 0개(버튼 하나) · 지우기 · ?q= · 탭 6칸 · #주소 조각 · 오늘의 용어.
-// 3) 준비 중: 자바스크립트가 아직 안 왔을 때 목록은 보이고 검색 칸은 "준비 중"(aria-busy).
+// 3) 준비 중: 자바스크립트가 아직 안 왔을 때 목록은 보이고 검색 칸은 "불러오는 중"(aria-busy).
 // 4) 낱말 쪽: 제목·설명·DefinedTerm · 응급 = 119 줄(전화 링크) · 통증 = 병원 줄 · 아픈 말 아니면 없음 · 이어 보기 주소 200 · 밑줄 팝업.
 // 5) 글자 16·누르는 곳 44(폰) · 회원(가짜 로그인)도 같은 화면 · 콘솔 오류 0. PC 1440 에서 위 메뉴 여섯 칸.
 // BROWSER=webkit 로 웹킷. E2E_DICT_PORT 로 포트(14번 묶음 범위 5160~5179, 기본 5161).
@@ -164,12 +164,12 @@ async function fontAtLeast(page, selector, px, where) {
   await context.close();
 }
 
-// ── 3) 준비 중(자바스크립트 전): 목록은 보이고 검색 칸은 준비 중 ──
+// ── 3) 준비 중(자바스크립트 전): 목록은 보이고 검색 칸은 불러오는 중 ──
 {
   const { context, page } = await open({ noScript: true });
   await go(page, `${baseUrl}/dict/`, { waitUntil: "load" });
   assert.equal(await page.locator('.dict-search-input[aria-busy="true"]').count(), 1, "검색 칸 aria-busy");
-  assert.match(await page.locator(".dict-search-hint").innerText(), /준비 중/);
+  assert.match(await page.locator(".dict-search-hint").innerText(), /불러오는 중/);
   assert.equal(await visibleRows(page).count(), beginnerCount, "목록은 서버에서 그려 바로 보임");
   await context.close();
 }
