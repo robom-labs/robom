@@ -85,7 +85,7 @@
       "sources": [
         {
           "url": "https://www.jinma.co.kr/ko/index.html",
-          "checked": "2026-12-28",
+          "checked": "2026-12-30",
           "fields": [
             "name",
             "date",
@@ -99,7 +99,7 @@
         },
         {
           "url": "https://www.jinma.co.kr/ko/sub1_2.html",
-          "checked": "2026-12-28",
+          "checked": "2026-12-30",
           "fields": [
             "date",
             "start_time",
@@ -578,7 +578,7 @@
         },
         {
           "url": "https://marathon.iusm.co.kr/info/overview",
-          "checked": "2026-12-27",
+          "checked": "2026-12-30",
           "fields": [
             "date",
             "start_time",

@@ -319,7 +319,7 @@
         },
         {
           "url": "http://buan.myrunup.kr/home/introduce/outline/pageView.ubs",
-          "checked": "2026-12-28",
+          "checked": "2026-12-30",
           "fields": [
             "date",
             "start_time",
@@ -332,14 +332,22 @@
         },
         {
           "url": "http://buan.myrunup.kr/",
-          "checked": "2026-12-28",
+          "checked": "2026-12-30",
           "fields": [
             "capacity"
+          ]
+        },
+        {
+          "url": "http://buan.myrunup.kr/home/entry/participate/agree.ubs",
+          "checked": "2026-12-30",
+          "fields": [
+            "registration",
+            "fee"
           ]
         }
       ],
       "status": "확정",
-      "verify": "2027 대회의 새 공식 홈페이지(12/27). 하프 09:00, 10K 09:10, 5K 09:20 출발. 종목별 선착순이라 일찍 마감될 수 있음. 전체 선착순 4,000명(종목별 정원은 추후 공지) · 12/28: 참가신청 동의 쪽에는 개인·일반단체 접수가 2027.01.31 18:00까지로 적혀 있어 요강(2/28 18:00)과 다름. 마감은 요강대로 둠",
+      "verify": "2027 대회의 새 공식 홈페이지(12/27). 하프 09:00, 10K 09:10, 5K 09:20 출발. 종목별 선착순이라 일찍 마감될 수 있음. 전체 선착순 4,000명(종목별 정원은 추후 공지) · 12/28: 참가신청 동의 쪽에는 개인·일반단체 접수가 2027.01.31 18:00까지로 적혀 있어 요강(2/28 18:00)과 다름. 마감은 요강대로 둠 · 12/30: 참가신청 동의 쪽도 이제 접수 2026.12.30 00:10~2027.02.28 18:00으로 요강과 같음",
       "prev_edition": {
         "date": "2026-04-19",
         "url": "http://www.buanmarathon.kr/run/9000.asp?T=1"
@@ -981,7 +989,7 @@
       "sources": [
         {
           "url": "https://2027banbanrun.gangjinsports.co.kr/",
-          "checked": "2026-12-28",
+          "checked": "2026-12-30",
           "fields": [
             "name",
             "date",

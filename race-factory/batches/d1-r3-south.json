@@ -90,7 +90,7 @@
       "name": "제6회 전국무등산무돌길완주대회",
       "year": 2027,
       "date": "2027-05-08",
-      "start_time": null,
+      "start_time": "08:00",
       "sido": "광주",
       "city": "북구",
       "venue": "광주역 광장",
@@ -103,7 +103,7 @@
         "트레일13K"
       ],
       "registration": {
-        "open": "2027-01-03T00:00:00+09:00",
+        "open": "2027-01-03T09:30:00+09:00",
         "close": "2027-03-09T18:00:00+09:00"
       },
       "fee": null,
@@ -114,8 +114,11 @@
       "sources": [
         {
           "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47",
-          "checked": "2026-12-28",
+          "checked": "2026-12-30",
           "fields": [
+            "start_time",
+            "date",
+            "registration",
             "organizer",
             "city",
             "prev_edition"
@@ -123,7 +126,7 @@
         },
         {
           "url": "http://www.mudolgil518.or.kr/board.php?id=55&acode=1771&mode=v",
-          "checked": "2026-12-28",
+          "checked": "2026-12-30",
           "fields": [
             "name",
             "year"
@@ -136,10 +139,17 @@
             "name",
             "year"
           ]
+        },
+        {
+          "url": "http://www.mudolgil518.or.kr/mdapply.php?id=49",
+          "checked": "2026-12-30",
+          "fields": [
+            "registration"
+          ]
         }
       ],
       "status": "확정",
-      "verify": "제6회 요강이 올라옴(12/27). 완주 51.8km와 구간 4개(13·23·33·43km), 5.18사적지 걷기 5.18km는 뺌. 출발 시각과 참가비는 안 적힘, 접수 시작 시각 미표기",
+      "verify": "제6회 요강이 올라옴(12/27). 완주 51.8km와 구간 4개(13·23·33·43km), 5.18사적지 걷기 5.18km는 뺌. 출발 시각과 참가비는 안 적힘, 접수 시작 시각 미표기 · 12/30: 요강(안)에 완주/하프 1차 출발 08:00(5.18사적지 걷기 08:05). 신청 쪽에 신청기간 27.01.03 09:30~27.03.09 23:59, 정원 2,374명. 요강(안)의 마감은 3/9 18:00이라 마감은 요강대로 두고, 정원은 걷기 포함 여부를 몰라 비워 둠",
       "prev_edition": {
         "date": "2026-06-13",
         "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47"

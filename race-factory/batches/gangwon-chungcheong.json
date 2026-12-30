@@ -201,7 +201,7 @@
       "sources": [
         {
           "url": "https://xn--11k-9o7l940cuub9v9gd5a.com/page/vision.php",
-          "checked": "2026-12-10",
+          "checked": "2026-12-30",
           "fields": [
             "prev_edition",
             "distances"
@@ -209,7 +209,7 @@
         },
         {
           "url": "https://www.xn--11k-9o7l940cuub9v9gd5a.com/",
-          "checked": "2026-12-27",
+          "checked": "2026-12-30",
           "fields": [
             "organizer",
             "date",
@@ -566,7 +566,7 @@
       "sources": [
         {
           "url": "https://yssmarathon.com/",
-          "checked": "2026-12-28",
+          "checked": "2026-12-30",
           "fields": [
             "name",
             "date",
@@ -580,7 +580,7 @@
         },
         {
           "url": "https://yssmarathon.com/course/",
-          "checked": "2026-12-28",
+          "checked": "2026-12-30",
           "fields": [
             "course_url",
             "course_notes",
@@ -1032,6 +1032,13 @@
             "distances",
             "organizer"
           ]
+        },
+        {
+          "url": "https://snowtrail.kr/",
+          "checked": "2026-12-30",
+          "fields": [
+            "registration"
+          ]
         }
       ],
       "status": "확정",
@@ -1157,7 +1164,7 @@
       "sources": [
         {
           "url": "https://daegwallyeongrun.com/ko/races/go-winter",
-          "checked": "2026-12-27",
+          "checked": "2026-12-30",
           "fields": [
             "name",
             "date",
@@ -1173,7 +1180,7 @@
         },
         {
           "url": "https://daegwallyeongrun.com/",
-          "checked": "2026-12-10",
+          "checked": "2026-12-30",
           "fields": [
             "date",
             "registration_url"
