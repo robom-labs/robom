@@ -1,0 +1,17 @@
+/* 달력에서 누른 날 옆에 뜨는 창(477) */
+#pc .tn_fp{position:absolute;z-index:30;width:452px;max-width:100%;padding:12px 20px 18px;border-radius:26px;background:var(--x_win);color:var(--ink);box-shadow:0 0 0 1.5px var(--x_edge),0 18px 50px rgba(0,0,0,.28);--tn_n:46px;--tn_face:132px;--tn_li:42px;cursor:default}
+#pc .tn_fp.new{animation:tn_fp .16s ease-out}@keyframes tn_fp{0%{opacity:0;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){#pc .tn_fp.new{animation:none}}
+#pc:is(.dg,.pk,.tn_sel) .tn_fp{display:none}
+.tn_fh{display:flex;align-items:center;gap:10px;height:48px}#pc .tn_fh>b{font-size:20px;font-weight:800;white-space:nowrap}#pc .tn_fh .x_ib{width:44px;height:44px;margin:0 -12px 0 auto}
+#pc .tn_fc{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+#pc .tn_fp .tn_km{height:64px;margin:0 0 6px;align-items:center;justify-content:space-between;gap:12px}#pc .tn_fp .tn_km>.x_d{font-size:28px;line-height:1.15;min-width:0;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#pc .tn_fp .tn_km p{display:flex;align-items:center;gap:10px;margin:0;flex:none}#pc .tn_fp .tn_km p .x_n{margin:0;min-width:104px;text-align:center;line-height:1;white-space:nowrap}#pc .tn_fp .tn_km p .x_n small{font-size:.42em}#pc .tn_fp .tn_km .x_cta{flex:none;height:48px;padding:0 20px;font-size:17px}
+#pc .tn_fp .tn_f{height:auto;min-height:var(--tn_face);align-content:center;margin-bottom:12px}
+#pc .c7_c:focus-visible{outline-offset:-3px}
+@media(min-width:1700px) and (min-height:940px){#pc .tn_fp{width:540px;padding:16px 26px 24px;--tn_n:58px;--tn_face:160px;--tn_li:50px}#pc .tn_fh>b{font-size:24px}#pc .tn_fp .tn_km{height:76px}#pc .tn_fp .tn_km>.x_d{font-size:34px}#pc .tn_fp .tn_km p .x_n{min-width:128px}}
+/* 알림은 창의 단추를 가리지 않게 위로 */
+#pc:has(.tn_fp) [data-say]{bottom:auto;top:calc(var(--x_top) + 12px);transform:translate(-50%,-12px)}#pc:has(.tn_fp) [data-say].on{transform:translate(-50%,0)}
+/* 훈련을 넣고 빼도 줄 높이가 그대로 */
+#pc[data-s=train]{--c7_y:112px}
+@media(min-width:1700px) and (min-height:940px){#pc[data-s=train]{--c7_y:130px}}
+@media(min-width:2200px) and (min-height:940px){#pc[data-s=train]{--c7_y:150px}}
