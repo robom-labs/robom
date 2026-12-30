@@ -6,7 +6,7 @@ import { PROVIDER_NAMES } from "@/lib/auth/providers";
 import "@/components/auth/auth.css";
 import { PublicLayout } from "@/components/shell";
 import { PLACES } from "@/data/places";
-import { RACES } from "@/data/races";
+import { RACES, RACES_TODAY } from "@/data/races";
 import { pageMeta } from "@/lib/seo";
 import "./login.css";
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMeta({
 
 /** 진짜 수만: 다가오는 대회와 전국 코스. */
 const FACTS = [
-  { value: RACES.length, unit: "개", label: "마라톤 대회" },
+  { value: RACES.filter((race) => !race.date || race.date >= RACES_TODAY).length, unit: "개", label: "마라톤 대회" },
   { value: PLACES.length, unit: "곳", label: "러닝 코스" },
 ];
 

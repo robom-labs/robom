@@ -28,3 +28,8 @@
 @media(max-width:999px){#pc[data-s=wear]{--wr_h:480px;--wr_1:71px;--wr_g:177px;--wr_t:64px;--wr_4:auto;--wr_p:110px;--wr_ph:183px}.wr_4{gap:0 12px;padding:18px 0 22px}#pc .wr_4>button{display:block;height:auto;padding:8px;margin:0}.wr_c{padding:12px 4px 4px;gap:5px}#pc .wr_c .x_n{font-size:52px;margin-bottom:4px}.wr_m p{gap:12px;font-size:14.5px}.wr_m .uv{display:none}.wr_10{grid-template-columns:repeat(5,minmax(0,1fr))}#pc .wr_10 button:nth-child(6){border-left:0}#pc .wr_10 button:nth-child(n+6){border-top:1px solid var(--x_line)}.wr_o{grid-template-columns:280px minmax(0,1fr);gap:24px}.wr_b{height:504px}.wr_f{gap:10px}}
 @media(max-height:760px){.wr_b{height:540px}.wr_mx .wr_b{height:500px}}
 #pc .wr_h em{height:max(28px,1.5em);line-height:1.2;bottom:max(4px,calc(22px - .75em))}#pc .wr_h [aria-pressed=true] em{border-radius:99px}
+/* 474 긴 제목 */
+.wr_t{container-type:inline-size}
+#pc .wr_t h1{flex:none;font-size:min(var(--wr_t),calc((100cqw - 24px - var(--sb,0px))/var(--e,8)))}
+#pc .wr_t b:not(.x_n){min-width:0;white-space:normal;word-break:keep-all;text-wrap:balance;line-height:1.18}
+#pc .wr_t b:empty{display:none}

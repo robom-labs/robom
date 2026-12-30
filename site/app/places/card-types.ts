@@ -39,7 +39,7 @@ export function lengthText(km: number, unit: "km" | "mile" = "km") {
 
 /** 카드의 코스 줄: "코스 2.3km · 왕복 4.6km" / "한 바퀴 2.4km" / "트랙 한 바퀴 400m" / "실내 · 바깥 코스 없음". (data/place-summary.ts placeLengthText 와 같은 글, 단위만 설정대로) */
 export function lengthLine(len: CourseLen, kind: PlaceKind, unit: "km" | "mile" = "km") {
-  if (!len) return kind === "실내" ? "실내, 바깥 코스 없음" : "코스 선 준비 중";
+  if (!len) return kind === "실내" ? "실내, 바깥 코스 없음" : "코스 선 없음";
   if (len.loop) return `${kind === "운동장" ? "트랙 " : ""}한 바퀴 ${lengthText(len.km, unit)}`;
   return `코스 ${lengthText(len.km, unit)}, 왕복 ${lengthText(len.km * 2, unit)}`;
 }

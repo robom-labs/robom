@@ -51,7 +51,8 @@ Object.assign(O,{
 });
 /* ══ 정모 만들기 ══ */
 const K=()=>pc_.st.make;let mm=null;
-const pm=(k,g,v,a,b)=>`<div class="mk_n"><button class="x_pm" data-do="mk_s|${k}|-1|${g}" aria-label="${a} 줄이기">${ic('minus',22)}</button><b class="x_n">${v}</b><button class="x_pm" data-do="mk_s|${k}|1|${g}" aria-label="${a} 늘리기">${ic('plus',22)}</button></div>`;
+/* 474: 더 못 줄이거나 늘리는 끝에서는 단추를 쉬게(베낀 것에 한 번 눌러 보고 그대로면 끝) */const end_=(k,n,g)=>{try{const m=K().m,z=JSON.parse(JSON.stringify(m)),b=JSON.stringify(z);M().draftStep(z,k,n,g);return JSON.stringify(z)===b}catch(e){return false}};
+const pm=(k,g,v,a,b)=>`<div class="mk_n"><button class="x_pm" data-do="mk_s|${k}|-1|${g}" aria-label="${a} 줄이기" ${end_(k,-1,g)?'disabled':''}>${ic('minus',22)}</button><b class="x_n">${v}</b><button class="x_pm" data-do="mk_s|${k}|1|${g}" aria-label="${a} 늘리기" ${end_(k,1,g)?'disabled':''}>${ic('plus',22)}</button></div>`;
 pc_.look('make',{m:'meet',tab:'gather',foot:0,d:'thin',tool:'make.tool',html:()=>'<section class="mk_g"><div class="mk_l"><div data-pn="make.form"></div><div class="mk_f" data-pn="make.foot"></div></div><div data-pn="make.map" class="mk_M"></div></section>'});
 pc_.skin.screens.push('make');
 const at0=s=>{const P=pc_.fn.place;if(!s.m){s.m=M().draft()}};

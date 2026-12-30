@@ -351,6 +351,7 @@ const meNew = (f) => (...q) => {
   let h = f(...q);
   if (logRow()) h = h.replace(/<div class="p s6">/, (s) => `<div class="p sgp">${logRow()}</div>${s}`);
   if (!BX.app) h = h.replace(/<button data-a="go\|conn">[\s\S]*?<\/button>/, "");
+  h = h.replace(/<button (data-a=(?:"go\|set9\|[^"]*bell[^"]*"|'go\|set9\|[^']*bell[^']*'))>[\s\S]*?<\/button>/, (t) => (BX.app ? t.replace(/data-a=("[^"]*"|'[^']*')/, 'data-a="bnoti"').replace(/<small>[^<]*<\/small>/, "<small></small>") : ""));
   if (!BX.who.id) h = h.replace(/<button data-a="pv\|로그아웃">[\s\S]*?<\/button>/, "");
   return h.replace(/data-a="st\|ask"/, 'data-a="pv|물어보기"');
 };

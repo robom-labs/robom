@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { noDot } from "../lib/no-dot.ts";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `race-detail-${process.pid}-${Date.now()}`);
@@ -115,7 +116,7 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
       assert.doesNotMatch(course, /aria-label="구간, 누르면 지도 이동"/, `${race.id}: 선 없으면 구간 목록 없음`);
     } else {
       const longest = [...lines].sort((a, b) => b.distanceKm - a.distanceKm)[0];
-      assert.ok(course.includes(`>${longest.summary}<`), `${race.id}: 가장 긴 코스 요약`);
+      assert.ok(course.includes(`>${noDot(longest.summary)}<`), `${race.id}: 가장 긴 코스 요약`);
       const label = { official_gpx: "주최 측 GPX", traced_official_image: "공식 코스 그림을 따라 그린 선", traced_prev_edition: "지난 대회 코스를 따라 그린 선" }[longest.source];
       const [, checkedMonth, checkedDay] = longest.checked.split("-").map(Number);
       assert.match(course, new RegExp(`${label},[\\s\\S]*${longest.edition} 대회 기준,[\\s\\S]*${checkedMonth}/${checkedDay} 확인`), `${race.id}: 출처 줄`);

@@ -263,7 +263,7 @@
     const d = R.rdone;
     R.rdone = (...z) => {
       const h = d(...z);
-      return wd() || !(Run.nl || Run.o && Run.o.nl9) || Run.km >= 0.05 ? h : kc(h.replace(/>0\.00(<\/span><b[^>]*> ?)km/, (m, b) => ">" + Math.max(1, Math.round(Run.e / 60)) + b + "분"));
+      return wd() || !(Run.nl || Run.o && Run.o.nl9) || Run.km >= 0.05 ? h : kc(h.replace(/>0\.00(<\/span><b[^>]*> ?)km/, (m, b) => ">" + (Run.e < 60 ? Math.floor(Run.e) + b + "초" : Math.round(Run.e / 60) + b + "분")));
     };
   }
   let bad = 0;

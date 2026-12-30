@@ -245,6 +245,12 @@ await visit(390, 844, "", "", async ({ page }) => {
   await until(page, "typeof BX !== 'undefined' && !!BX.on", "한가한 때가 없는 기기의 뒤 묶음");
 });
 
+// 6-3b) 휴대폰 내 프로필: 사이트는 휴대폰에 알림을 못 보내므로 「알림」 칸이 없다(누르면 멈추던 「알림 종류」도). 대회 찾기의 「곧 열리는 대회」에는 날짜가 정해진 것만
+await visit(390, 844, "#me", "", async ({ page }) => {
+  await until(page, "LATE.fin === 1 && document.querySelectorAll('#view .s6 button').length > 3", "내 프로필의 칸");
+  assert.equal(await page.evaluate("[...document.querySelectorAll('#view .s6 button')].filter((b) => /bell/.test(b.dataset.a)).length"), 0, "사이트에는 알림 칸이 없음");
+});
+
 // 6-4) 휴대폰 훈련: 목표는 지금 기록에 닿으면 멈추고(「없음」이 되지 않음), 하루 창에서 날을 오가며 넣고 「이대로 추가」로 끝낸다. 30분 넘게 떠났다 오면 오늘부터
 await visit(390, 844, "#train", "", async ({ page }) => {
   await until(page, "LATE.fin === 1 && REAL.up && !!document.querySelector('#view .lv12')", "첫 수준");

@@ -1444,7 +1444,7 @@ const M9 = (() => {
       if (!M9.bs || !M9.dd || !M9.cl) return;
       if (!v) {
         const p = me(), D = (c) => Math.hypot(c.cx - p.x, c.cy - p.y);
-        r.innerHTML = `<h2 class="d mxnh">${isR() ? "곧 열리는 대회" : "가까운 코스"}</h2>` + (isR() ? RL().slice().sort((x, y) => x.d < y.d ? -1 : 1).slice(0, 8).map(rq9) : M9.cl.slice().sort((x, y) => D(x) - D(y)).slice(0, 8).map((c) => row(kg(c), c.n, `${c.s9} ${c.c}, ${rkm9(c)}km`, a("mxgo", "i:" + COURSES.indexOf(c))))).join("");
+        r.innerHTML = `<h2 class="d mxnh">${isR() ? "곧 열리는 대회" : "가까운 코스"}</h2>` + (isR() ? RL().filter((x) => !x.nd).sort((x, y) => x.d < y.d ? -1 : 1).slice(0, 8).map(rq9) : M9.cl.slice().sort((x, y) => D(x) - D(y)).slice(0, 8).map((c) => row(kg(c), c.n, `${c.s9} ${c.c}, ${rkm9(c)}km`, a("mxgo", "i:" + COURSES.indexOf(c))))).join("");
         return;
       }
       const o = [];

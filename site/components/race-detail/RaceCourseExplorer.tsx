@@ -6,6 +6,7 @@
 // 지도: 끌기·⌘/Ctrl+휠·손가락 모으기·+/−, "코스 전체 보기", "크게 보기"(화면 가득, 휠 바로 확대, Esc로 닫기, 초점 가둠).
 // 지도 아래: 구간 목록(누르면 그 지점으로), 높이 그래프(있을 때만, 손을 올리면 지도에 같은 점). 풀이·출처 글은 지도 아래에 두지 않고
 // 지도 오른쪽 아래 ⓘ 하나에(v2 규칙 8). 선이 없는 종목: 장소를 알면 핀 + 종목 거리 반지름 원, 모르면 핀 이름 없이 "?" 원 + "장소 미정".
+import { noDot } from "@/lib/no-dot";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { RaceCourse, VenueBasis, VenueNote } from "@/data/race-detail-courses";
@@ -85,7 +86,7 @@ function venueView(raceId: string, label: string, spot: VenueSpot) {
   return {
     course: venueCourse(raceId, label, lat, lng),
     // 핀 글자는 짧게(괄호 설명은 요약 줄에만). 장소 미정이면 핀 글자 없음(null).
-    pin: exact ? (name ? name.replace(/\s*\(.*\)\s*$/, "") || name : "출발·도착") : null,
+    pin: exact ? (name ? name.replace(/\s*\(.*\)\s*$/, "") || name : "출발, 도착") : null,
     ring,
     exact,
     name: name ?? (exact ? null : spot.placeLabel),
@@ -296,7 +297,7 @@ function CourseBody({ course, raceName, officialUrl, hoverKm, setHoverKm, comman
   const pick = (km: number) => { setHoverKm(Math.round(km * 10) / 10); send({ kind: "focus", km }); };
   return (
     <>
-      <p className="rcx-sum"><b>{course.summary}</b>{summaryParts(course, geo.turn?.km ?? null).map((part) => <span key={part}>{part}</span>)}</p>
+      <p className="rcx-sum"><b>{noDot(course.summary)}</b>{summaryParts(course, geo.turn?.km ?? null).map((part) => <span key={part}>{part}</span>)}</p>
       <div className="rcx-map">
         <CourseMap course={course} label={`${raceName} ${course.distanceLabel} 코스 지도`} wheel="cooperative" hoverKm={hoverKm} onHoverKm={setHoverKm} command={command} credit={courseCreditNode(course, officialUrl)} />
         <div className="rcx-mapbtns">
@@ -320,7 +321,7 @@ function VenueBody({ spot, label, raceName, command, send, onBig, bigOpener }: {
 }) {
   return (
     <div className="rcx-wait" data-venue="">
-      <p className="rcx-sum"><b>{spot.last ? `${spot.last.edition} 코스` : spot.exact ? VENUE_HEADLINE : "열리는 곳"}</b>{spot.last && <span>{spot.last.text}</span>}{spot.name && <span>{spot.name}</span>}{spot.basisChip && <em className="rcx-basis" data-basis="">{spot.basisChip}</em>}</p>
+      <p className="rcx-sum"><b>{spot.last ? `${spot.last.edition} 코스` : spot.exact ? VENUE_HEADLINE : "열리는 곳"}</b>{spot.last && <span>{spot.last.text}</span>}{spot.name && <span>{noDot(spot.name)}</span>}{spot.basisChip && <em className="rcx-basis" data-basis="">{spot.basisChip}</em>}</p>
       <div className="rcx-map">
         <CourseMap course={spot.course} venue={{ label: spot.pin, ring: spot.ring }} label={`${raceName} ${label} ${spot.exact ? "출발, 도착 장소" : "장소 미정"} 지도`} wheel="cooperative" hoverKm={null} onHoverKm={noHover} command={command} credit={venueCreditNode(spot)} />
         <div className="rcx-mapbtns">
@@ -378,7 +379,7 @@ function BigCourse({ course, venue, credit, raceName, tabs, hoverKm, setHoverKm,
       </div>
       <div className="rcx-dialog-foot">
         {venue ? (
-          <p className="rcx-sum rcx-dialog-venue"><b>{VENUE_HEADLINE}</b>{venue.name && <span>{venue.name}</span>}{venue.basisChip && <em className="rcx-basis" data-basis="">{venue.basisChip}</em>}</p>
+          <p className="rcx-sum rcx-dialog-venue"><b>{VENUE_HEADLINE}</b>{venue.name && <span>{noDot(venue.name)}</span>}{venue.basisChip && <em className="rcx-basis" data-basis="">{venue.basisChip}</em>}</p>
         ) : (
           <Segments course={course} total={geo.total} hoverKm={hoverKm} onPick={(km) => { setHoverKm(Math.round(km * 10) / 10); send({ kind: "focus", km }); }} />
         )}
