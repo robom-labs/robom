@@ -332,7 +332,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         for (const q2 of JP) if (ok(q2[0])) add(q2[0], "", q2[1], q2[2], 0);
         for (const q2 of (J || {}).st || []) if (ok(q2[0])) add(q2[0], "", q2[1], q2[2], 0);
         const X = Object.keys(((M9.bs || {}).j || {}).x || {});
-        for (const d of M9.dd || []) if (ok(d[0])) {
+        for (const d of M9.bs && M9.dd || []) if (ok(d[0])) {
           const b = M9.bs, [a_, g] = MP10.ll(b.ox + d[2] * b.k, b.oy + d[3] * b.k);
           add(d[0], X[d[1]], a_, g, 0);
         }

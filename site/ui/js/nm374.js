@@ -96,6 +96,31 @@
     /** 나누기: 똑같이 또는 롱런을 길게 */
     even: (k) => { const V = week(k).filter((q) => q >= TODAY && main(q) && !fast(main(q))).map((q) => val(main(q))); return V.length > 1 && Math.max(...V) - Math.min(...V) <= 1; },
     shape: (k, ev) => { hold(k); const K = week(k), J = K.filter((q) => q >= TODAY && !race(q) && main(q) && !fast(main(q))); if (J.length < 2) return false; const w = J.reduce((t, q) => t + val(main(q)), 0), l = J.find((q) => kind(main(q)) === "l") || J[J.length - 1]; SH = null; if (!ev && kind(main(l)) !== "l") turn(main(l), "l"); share(w, J.map((q) => ev ? 1 : q === l ? 2 : 1), 1).forEach((v, i) => set(main(J[i]), v)); return end(); },
+    /** 뛰는 날 수(480). 한 주 거리는 그대로 두고 고른 날 수로 다시 나눈다. n이 없으면 지금 몇 일이고 몇 일까지 되는지 */
+    runs: (k, n, w0) => {
+      if (nv()) return null;
+      const K = week(k), R = K.filter((q) => race(q) || L_(q).some((x) => x.k === "run" && !x.sk)), E = K.filter((q) => can(q) && !main(q)), J = K.filter((q) => can(q) && main(q)), lock = R.length - J.length;
+      if (n == null) return { on: R.length, min: Math.max(1, lock), max: R.length + E.length };
+      n = +n; if (n < Math.max(1, lock) || n > R.length + E.length || n === R.length && !w0) return false;
+      hold(k); const w = w0 || sum(K), ev = J.length > 1 && N.even(k); SH = null;
+      if (n > R.length) { // 뛰는 날끼리 가장 멀리, 같으면 주말부터
+        let B = null; const at = R.map((q) => K.indexOf(q)), F = E.map((q) => K.indexOf(q)), m = n - R.length, f = (i, S_) => { if (S_.length === m) { const A_ = [...at, ...S_].sort((x, y) => x - y), g = A_.map((v, j) => (A_[j + 1] ?? A_[0] + 7) - v), v = [Math.min(...g), -g.filter((q) => q < 2).length, S_.includes(6) ? 1 : 0]; if (!B || v.some((q, j) => q !== B.v[j]) && v.find((q, j) => q !== B.v[j]) > B.v[v.findIndex((q, j) => q !== B.v[j])]) B = { v, S_ }; return; } for (let q = i; q < F.length; q++) f(q + 1, [...S_, F[q]]); };
+        f(0, []); B.S_.forEach((i) => make(K[i], "e", 1));
+      } else { // 줄일 때: 롱런과 빠른 날은 두고 이지런부터 빼되, 남는 날끼리 가장 멀리
+        const c = R.length - n, rk = (q) => "ewhrtfl".indexOf(kind(main(q))), at = R.map((q) => K.indexOf(q)), F = J.map((q) => K.indexOf(q)); let B = null;
+        const f = (i, S_) => { if (S_.length === c) { const A_ = at.filter((v) => !S_.includes(v)).sort((x, y) => x - y), g = A_.map((v, j) => (A_[j + 1] ?? A_[0] + 7) - v), v = [-S_.reduce((t, q) => t + (rk(K[q]) > 0 ? rk(K[q]) : 0), 0), Math.min(...g), -g.filter((q) => q < 2).length, -S_.reduce((t, q) => t + val(main(K[q])), 0)], j = B ? v.findIndex((q, z) => q !== B.v[z]) : 0; if (!B || j >= 0 && v[j] > B.v[j]) B = { v, S_ }; return; } for (let q = i; q < F.length; q++) f(q + 1, [...S_, F[q]]); };
+        f(0, []); B.S_.forEach((i) => drop(K[i], open));
+      }
+      const L = K.filter((q) => can(q) && main(q)), fs = L.filter((q) => fast(main(q))), es = L.filter((q) => !fast(main(q))), left = w - (sum(K) - L.reduce((t, q) => t + val(main(q)), 0));
+      if (!L.length || left < L.length) return end();
+      let l = es.find((q) => kind(main(q)) === "l"); if (!l && !ev && es.length > 1) { l = es.includes(K[6]) ? K[6] : es[es.length - 1]; turn(main(l), "l"); }
+      const fk = es.length ? Math.min(fs.reduce((t, q) => t + Math.min(10, val(main(q))), 0), Math.floor(left / 2)) : left;
+      if (fs.length) share(fk, fs.map((q) => val(main(q))), 1).forEach((v, i) => set(main(fs[i]), v));
+      if (es.length) share(left - fk, es.map((q) => ev ? 1 : q === l ? 2 : 1), 1).forEach((v, i) => set(main(es[i]), v));
+      return end();
+    },
+    /** 빈 주에 한 주 거리부터 적은 때: 뛰는 날은 앞 주와 같게, 앞 주가 없으면 거리에 맞춰 */
+    start: (k, v) => { const p = week(D(k, -7)).filter((q) => main(q) || L_(q).some((x) => x.k === "run")).length, r = N.runs(k); return !!r && !r.on && v >= 3 && N.runs(k, Math.max(1, Math.min(r.max, v, p > 2 ? p : v <= 20 ? 3 : v <= 40 ? 4 : v <= 60 ? 5 : 6)), Math.round(v)); },
     /** 넣기, 지우기 */
     put: (k, g, v, gym) => { if (race(k) || L_(k).some((x) => x.done && x.k === "run")) return false; hold(k); SH = null; if (g) { drop(k, open); make(k, g, v || NEW(k, g)); } (gym || []).forEach((y) => { const n = { ...JSON.parse(JSON.stringify(y)), u: Plan.mk("str", y.id, y.m).u, hd: 1 }; ["done", "did", "pid", "wk", "lost", "sk", "tu", "t"].forEach((q) => delete n[q]); (Plan.d[k] = L_(k)).push(n); }); return end(); },
     wipe: (K) => { let r = false; K.forEach((k) => { hold(k); r = drop(k, (x) => !x.done && !x.race && x.jm == null) || r; }); SH = null; return r && end(); },
@@ -133,6 +158,7 @@
   const rt = (n, c, f) => { const o = A[n]; if (o) A[n] = (...q) => { const z = c(...q); return z ? f(z, ...q) : o(...q); }; };
   rt("dn12", dk_, (k, n) => { N.day(k, val(main(k)) + +n * (nv() ? 5 : 1)); show(); });
   rt("dk12", dk_, (k, g) => { N.turn(k, g); show(); });
+  A.dy7 = (n) => { const p = pr_(), k = p && T9.ks7(p, T9.W9.i)[0]; if (!k || WB5() || nv()) return; const s = T9.snap(); if (N.runs(k, +n)) { show(); say(`${n}일로 나눴어요`, s); } };
   rt("eq7", () => wk_(), (k, v) => { N.shape(k, +v); show(); });
   rt("ed7", (d) => !nv() && wk_(d), (k, d, g) => { N.turn(k, g === "h" ? "f" : g); show(); });
   const mo_ = () => { const m = (TS.cm || TS.cd || TODAY).slice(0, 7); return !WB5() && days(m).some((k) => k >= TODAY && on(k)) && m; };

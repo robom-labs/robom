@@ -37,7 +37,9 @@ Object.assign(TR,{
  recSave:first=>{const p=old.rec(first);return plan(p.say,()=>{const r=p.run();if(r!==false)N.repace();return r})},
  /* 한 주와 한 달 */
  weekKm:(k,n)=>plan(()=>`${TR.weekName(k)} ${to(sum(k))} 변경했어요`,()=>N.week_(k,sum(k)+ +n)),
- weekKmSet:(k,v)=>plan(()=>`${TR.weekName(k)} ${to(sum(k))} 변경했어요`,()=>N.week_(k,+v)),
+ weekKmSet:(k,v)=>plan(()=>`${TR.weekName(k)} ${to(sum(k))} 변경했어요`,()=>TR.isBlank(k)?N.start(k,+v):N.week_(k,+v)),
+ /* 뛰는 날 수(480) */
+ runs:(k,n)=>{if(nv())return null;const r=N.runs(k),past=N.week(k)[6]<T();if(n==null)return r&&{on:r.on,list:[2,3,4,5,6,7].map(v=>({v,n:v+'일',on:v===r.on,ok:!past&&v>=r.min&&v<=r.max}))};return plan(()=>`${TR.weekName(k)} ${N.runs(k).on}일로 나눴어요`,()=>r.on?N.runs(k,+n):N.runs(k,+n,5*+n))},
  monthKm:(y,m,n)=>plan(()=>`${m}월 ${to(N.sum(mdays(y,m)))} 변경했어요`,()=>{const K=mdays(y,m);return N.month(K,N.sum(K)+ +n*10)}),
  monthKmSet:(y,m,v)=>plan(()=>`${m}월 ${to(N.sum(mdays(y,m)))} 변경했어요`,()=>N.month(mdays(y,m),+v)),
  weekFill:k=>{const o=old.fill(k);return plan(`${TR.weekName(k)} 훈련을 짰어요`,()=>N.like(k)||o.run())},
@@ -53,5 +55,5 @@ Object.assign(TR,{
   ch.sort((a,b)=>a[0]<b[0]?-1:1);return plan(()=>`빠른 날 ${n?n+'일':'없음'}: `+ch.map(([d,g])=>`${X.wn(d)} ${NAME[g]}`).join(', '),()=>N.turns(ch))},
  long:(k,v)=>{if(nv())return null;const o=N.long(k),L=PG5.LK;if(v==null)return{on:o?o.lk:'',list:L.map(([a,n])=>({v:a,n,on:!!o&&a===o.lk,ok:!!o}))};return plan(()=>`${TR.weekName(k)} 롱런 ${(L.find(x=>x[0]===v)||[])[1]}`,()=>N.longTo(k,v))}
 });
-for(const n of ['dayKm','dayKmSet','dayKind','add','addMany','move','moveMany','moveOne','paste','wipe','weekKm','weekKmSet','monthKm','monthKmSet','weekFill','monthFill','weekShape','rest','fast','long','remove','copyWeek']){const f=TR[n];TR[n]=(...a)=>{const p=f(...a);if(p&&p.run){const r=p.run;p.run=()=>X.calm(r)}return p}}
+for(const n of ['dayKm','dayKmSet','dayKind','add','addMany','move','moveMany','moveOne','paste','wipe','weekKm','weekKmSet','monthKm','monthKmSet','weekFill','monthFill','weekShape','rest','fast','runs','long','remove','copyWeek']){const f=TR[n];TR[n]=(...a)=>{const p=f(...a);if(p&&p.run){const r=p.run;p.run=()=>X.calm(r)}return p}}
 })();

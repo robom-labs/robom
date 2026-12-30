@@ -788,6 +788,7 @@ const T9 = (() => {
     S.wu9 || delete S.wu9;
     Plan.save();
     redo();
+    if (T9.r12) T9.r12();
   };
   const redo = () => {
     Plan.save();

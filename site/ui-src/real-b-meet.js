@@ -876,8 +876,9 @@ if (NEW9) {
     const km_ = (v) => (v < 1 ? Math.max(10, Math.round(v * 100) * 10) + "m" : v.toFixed(1) + "km"), clean = (n) => n.replace(/ \([^)]*\)$/, "").replace(/ 구간$/, "");
     const dn = () => (s.d === 0 ? "오늘" : s.d === 1 ? "내일" : WD[day(s.d).getDay()] + "요일"), wh = () => `${dn()} ${s.t / 60 | 0}시${s.t % 60 ? " 반" : ""}`, pace = () => `${Math.floor(s.pc / 60)}'${String(s.pc % 60).padStart(2, "0")}"`;
     const far = (p, q) => Math.hypot((p[0] - q[0]) * 111.2, (p[1] - q[1]) * 88.3), sub = () => { const h = here(), k = h ? far(h, NJ.at) : 9e3; return !s.ok ? "가까운 모일 곳이 없어요" : k < 300 ? `내 위치에서 ${km_(k)}` : gu(); };
-    /** 위치를 끈 사람에게는 거리 대신 시와 구. */
-    const gu = () => { const b = M9.bs, X = Object.keys(b?.j?.x || {}); let m = "", w = 9; for (const d of M9.dd || []) { const q = MP10.ll(b.ox + d[2] * b.k, b.oy + d[3] * b.k), k = far(q, NJ.at); if (k < w) { w = k; m = X[d[1]] || ""; } } return m; };
+    /** 위치를 끈 사람에게는 거리 대신 시와 구. 지도 자료가 늦게 오면 온 뒤에 적는다. */
+    let gw = 0;
+    const gu = () => { const b = M9.bs; if (!b || !M9.dd) { if (!gw) { gw = 1; Promise.all([M9.load(), M9.dongs()]).then(() => told()).catch(() => { gw = 0; }); } return ""; } const X = Object.keys(b.j.x || {}); let m = "", w = 9; for (const d of M9.dd) { const q = MP10.ll(b.ox + d[2] * b.k, b.oy + d[3] * b.k), k = far(q, NJ.at); if (k < w) { w = k; m = X[d[1]] || ""; } } return m; };
     const pm = (k, n, no) => `<span class="q8b">${[[-1, "minus", "줄이기"], [1, "plus", "늘리기"]].map(([v, i, l]) => `<button data-hold aria-label="${n} ${l}" data-m="${k}|${v}" ${no(v) ? "disabled" : ""} ${a("q8", k, v)}>${ic(i, 22)}</button>`).join("")}</span>`;
     const end = { t: (v) => (v < 0 ? s.t <= lo() : s.t >= T1[1]), km: (v) => (v < 0 ? s.km <= 1 : s.km >= 50), pc: (v) => (v < 0 ? s.pc <= 210 : s.pc >= 720) };
     /** 긴 이름은 글자를 줄이고, 그래도 길면 두 줄로. 칸 높이는 그대로다. */

@@ -647,7 +647,7 @@ function twoday() {
     }, dr = run((x) => dusty(x)), lt = run((x) => x.lt);
     if (td10()) {
       const h0 = L[0].h, h1 = L.at(-1).h + 1, X = (h) => (h - h0) / (h1 - h0) * 100, big = G2.reduce((p, q) => !p || q[1] - q[0] > p[1] - p[0] ? q : p, null), h2 = (s, e) => `${s === SK.n0 ? "지금" : s % 24}~${e % 24 || 24}시`, pk = L.reduce((p, q) => wet(q) > wet(p) ? q : p), all = (z) => z[1] - z[0] >= L.length;
-      const tk = [...d ? [] : [[h0, "지금"]], ...(d ? [[0, "0시"], [6, "6시"], [12, "12시"], [18, "18시"], [24, "24시"]] : [[6, "6시"], [12, "12시"], [18, "18시"], [21, "21시"], [24, "24시"]]).map(([k, n]) => [d * 24 + k, n, k]).filter(([k, , q]) => k >= h0 && k <= h1 && (d ? q !== 21 : k - h0 > 1.4))];
+      const tk = [...d ? [] : [[h0, "지금"]], ...(d ? [[0, "0시"], [6, "6시"], [12, "12시"], [18, "18시"], [24, "24시"]] : [[6, "6시"], [12, "12시"], [18, "18시"], [21, "21시"], [24, "24시"]]).map(([k, n]) => [d * 24 + k, n, k]).filter(([k, , q]) => k >= h0 && k <= h1 && (d ? q !== 21 : k - h0 > 1.4 && (q !== 21 || h1 - h0 < 20)))];
       const pos = (z, lo, hi) => {
         const m = X((z[0] + z[1]) / 2);
         return m < lo ? `left:${Math.max(3, X(z[0]))}%;transform:none` : m > hi ? `right:${Math.max(3, 100 - X(z[1]))}%;left:auto;transform:none` : `left:${m}%`;
