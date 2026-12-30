@@ -154,7 +154,7 @@ function DictBrowserInner({ items, todayId }: { items: DictListItem[]; todayId: 
           )}
         </label>
         <p className="dict-search-hint" id={hintId} aria-live="polite">
-          {ready ? `낱말 ${items.length}개, 첫소리(ㅍㅇㅅ)로도 찾아요` : "검색 준비 중이에요…"}
+          {ready ? `낱말 ${items.length}개, 첫소리(ㅍㅇㅅ)로도 찾아요` : "낱말 불러오는 중"}
         </p>
       </form>
 

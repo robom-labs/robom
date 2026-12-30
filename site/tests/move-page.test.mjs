@@ -35,7 +35,7 @@ test("목적 이름표: lib/blocks/types MovePurpose 8개 키와 같고, 자료�
 test("기준 글 · 근육 이름 · 묶음 이름", () => {
   const squat = M.moveById("squat");
   assert.match(M.doseText(squat), /^\d+회( × \d)?/);
-  assert.equal(M.doseText({ dose: { unit: "sec", value: 30, sets: 2, perSide: true } }), "30초 × 2 · 양쪽");
+  assert.equal(M.doseText({ dose: { unit: "sec", value: 30, sets: 2, perSide: true } }), "30초 × 2, 양쪽");
   for (const move of M.MOVE_LIST) {
     for (const key of move.muscles) assert.notEqual(M.muscleName(key), key, `${move.id} 근육 이름 ${key}`);
     assert.ok(M.GROUP_SHORT[move.group] && M.GEAR_NAME[move.gear], move.id);

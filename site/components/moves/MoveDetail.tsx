@@ -1,5 +1,6 @@
 // 동작 자세히(/dict/moves/<id>/, ⑱-17): 묶음 · 도구 · 기준 · 자세 그림(코드로 그린 것, 있으면) · 그림 칸(art, 있으면) · 쓰는 근육 · 하는 법 3줄 · 흔한 실수 · 더 쉽게/더 어렵게.
 // 서버에서만 그려요(훅 없음). 자료의 기록 칸(note · sources)은 화면에 내지 않아요. 그림 칸이 비면 그 자리를 아예 만들지 않아요.
+import { noDot } from "@/lib/no-dot";
 import { MoveFigureCuts } from "@/components/moves/MoveFigure";
 import { A } from "@/components/ui/A";
 import { altOf, artOf, doseText, GEAR_NAME, GROUP_SHORT, movePath, muscleName, type MoveEntry } from "@/lib/moves";
@@ -45,15 +46,15 @@ export function MoveDetail({ move }: { move: MoveEntry }) {
       </section>
       <section className="mv-sec" aria-labelledby="mv-h-how">
         <h2 className="mv-h" id="mv-h-how">하는 법</h2>
-        <ol className="mv-how">{move.how.map((step) => <li key={step}>{step}</li>)}</ol>
+        <ol className="mv-how">{move.how.map((step) => <li key={step}>{noDot(step)}</li>)}</ol>
       </section>
       <section className="mv-sec" aria-labelledby="mv-h-mistake">
         <h2 className="mv-h" id="mv-h-mistake">흔한 실수</h2>
-        <p className="mv-mistake"><span className="mv-x" aria-hidden="true">×</span><span>{move.mistake}</span></p>
+        <p className="mv-mistake"><span className="mv-x" aria-hidden="true">×</span><span>{noDot(move.mistake)}</span></p>
       </section>
       {(easier || harder) && (
         <section className="mv-sec" aria-labelledby="mv-h-alt">
-          <h2 className="mv-h" id="mv-h-alt">더 쉽게 · 더 어렵게</h2>
+          <h2 className="mv-h" id="mv-h-alt">더 쉽게, 더 어렵게</h2>
           <ul className="mv-alts">
             <AltRow kind="easier" alt={easier} />
             <AltRow kind="harder" alt={harder} />

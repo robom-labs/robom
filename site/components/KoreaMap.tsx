@@ -4,6 +4,7 @@
 // 네이버 지도처럼 움직인다(MASTER_PLAN §15-19): 휠 확대(커서 자리 중심) · 끌어서 이동 · 두 번 눌러 확대 · 손가락 모으기 · +/− · 키보드,
 // 배율 6~19, 배율마다 보이는 것(components/map/lod.ts) — 시·도 동그라미 → 묶음 → 핀 → 이름표 → 코스 선 굵게·1km·편의 시설.
 // 핀과 글자는 px 크기로 그린 뒤 배율만큼 줄여(scale) 어느 배율에서도 같은 눈 크기(글자 12~14px)로 또렷하게 보인다.
+import { noDot } from "@/lib/no-dot";
 import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import map from "@/data/korea-map.json";
 import { AMENITIES, AMENITY_COLOR, AMENITY_GLYPH, type AmenityId } from "./map/glyphs";
@@ -61,7 +62,7 @@ export function sidoBubblePoint(name: string) {
   return { lat: point.lat + dLat, lng: point.lng + dLng };
 }
 
-export const KOREA_MAP_CREDIT: string = map.credit;
+export const KOREA_MAP_CREDIT: string = noDot(map.credit);
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
 const isCount = (pin: MapPin) => Boolean(pin.count);

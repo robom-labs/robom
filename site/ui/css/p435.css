@@ -46,3 +46,9 @@
 /* 말씀 426, 451: 마감이 가까운 대회의 글자 */
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .rcl .rcs.hot{color:var(--oncta,#fff)}
 #app#app#app:not(.wide) .st451{padding:0 20px;margin:26px 0 12px}
+/* 말씀 474: 칸이 홀수면 마지막 칸을 넓게 */
+#app#app#app:not(.wide) .s6>button:last-child:nth-child(odd){grid-column:1/-1}
+#app#app#app:not(.wide) section:has(>.mxf){padding-bottom:0}
+#app#app#app:not(.wide) .c9t button small{font-size:13px}
+#app#app#app:not(.wide) .tbf .av>b{color:var(--ink)!important}
+#app#app#app:not(.wide)[data-th=band][data-tab=today] .tbf .av>b{color:#1c1046!important}

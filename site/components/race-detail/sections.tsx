@@ -1,4 +1,5 @@
 // 대회 상세의 칸들(서버에서 그린다). 자료가 진짜로 있는 것만 보여 주고, 올해 값이 없으면 지난 대회 값에 해를 적고, 그것도 없는 칸은 빼서 빈칸을 두지 않는다(말씀 382).
+import { noDot } from "@/lib/no-dot";
 import { Fragment, type ReactNode } from "react";
 import { IconCalendar, IconCheck, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
@@ -71,7 +72,7 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
     limit && { key: "cutoff", icon: <IconClock size={18} />, label: "제한 시간", ...limit },
     (course || last?.o) && {
       key: "course", icon: <IconRoute size={18} />, label: "코스",
-      value: course ? course.summary : last!.o,
+      value: noDot(course ? course.summary : last!.o ?? ""),
       // "○○ 기준" 줄은 바로 아래 코스 칸 머리에 한 번만(같은 기준 줄 두 번 X). 여기는 몇 년 코스인지만 짧게.
       sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m, ` : ""}${course.edition} 대회 코스` : year,
     },

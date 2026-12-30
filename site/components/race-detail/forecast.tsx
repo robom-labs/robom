@@ -64,7 +64,7 @@ function useStartForecast(race: Where): { on: boolean; hour: number; forecast: F
 export function StartForecast({ race, className }: { race: Where; className?: string }) {
   const { on, hour, forecast } = useStartForecast(race);
   if (!on) return null;
-  const value = forecast.state === "ready" ? forecast.text : forecast.state === "later" ? "대회 3일 전부터" : forecast.state === "none" ? "준비 중" : "불러오는 중";
+  const value = forecast.state === "ready" ? forecast.text : forecast.state === "later" ? "대회 3일 전부터" : forecast.state === "none" ? "예보 없음" : "불러오는 중";
   return (
     <p className={className} data-state={forecast.state}>
       <IconRain size={16} />

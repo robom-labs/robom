@@ -1,5 +1,6 @@
 // 대회 상세(LAYOUT_MAP 7 · REVISION §4·§13–14 · R1 §7–8): 공식 사이트로 확인한 사실만 보여 주고, 없는 칸은 "공개 전"이나 다른 정보로 바꾼다.
 // 틀: 빵부스러기 → 머리 카드(상태·날짜·장소·종목·D-day·공식 사이트·주 버튼) → 왼쪽(핵심 6칸·코스·날씨·참가비·페이스·후기) + 오른쪽(접수·알림·가는 길·휴대폰·비슷한 대회).
+import { noDot } from "@/lib/no-dot";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { IconClock, IconExternal, IconFlag, IconInfo, IconMeet, IconPin, IconRoute } from "@/components/icons";
@@ -161,7 +162,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
       <section className="rd-hero" aria-labelledby="page-title" data-render-day={RACES_TODAY}>
         <div className="rd-hero-main">
           <p className="rd-hero-state"><RaceBadge race={live} /></p>
-          <p className="rd-hero-org">{placeOf(race)}{organizer && <>, <span title={race.organizer || undefined}>{organizer}</span></>}</p>
+          <p className="rd-hero-org">{placeOf(race)}{organizer && <>, <span title={race.organizer ? noDot(race.organizer) : undefined}>{organizer}</span></>}</p>
           <h1 id="page-title">{race.name}</h1>
           {race.organizerCheck && <p className="rd-hero-warn"><IconInfo size={15} /><span><b>{ORGANIZER_CHECK_NOTE}</b>, 날짜, 종목은 공식 사이트에서 한 번 더 확인해 주세요</span></p>}
           <div className="rd-hero-facts">
@@ -239,8 +240,8 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
 function heroOrganizer(raw?: string | null): string {
   if (!raw) return "";
   const text = raw.trim();
-  const lead = /^(주최, 주관|주최|주관, 운영|주관)\s+/.exec(text);
-  const role = lead ? lead[1] : "주최";
+  const lead = /^(주최[,·]\s*주관|주최|주관[,·]\s*운영|주관)\s+/.exec(text);
+  const role = lead ? noDot(lead[1]) : "주최";
   let body = lead ? text.slice(lead[0].length) : text;
   body = /\(주최\)/.test(body) ? body.split("(주최)")[0] : body.split(/\s*[,/]\s*(?:주관|운영|후원)\s|\s*\(\s*주관[\s:)]/)[0];
   body = body.replace(/\s*등$/, "").trim();
@@ -271,7 +272,7 @@ function NearSection({ race }: { race: Race }) {
           ))}
         </ul>
       ) : (
-        <p className="ui-meta rd-similar-empty">{from ? `${NEAR_PLACE_KM}km 안 러닝 코스 아직 없음` : `${race.sido} 러닝 코스 준비 중`} <A href={sido ? `/places/${sido.slug}/` : "/places/"}>{race.sido} 러닝 코스 보기</A></p>
+        <p className="ui-meta rd-similar-empty">{from ? `${NEAR_PLACE_KM}km 안 러닝 코스 아직 없음` : `${race.sido} 가까운 러닝 코스 없음`} <A href={sido ? `/places/${sido.slug}/` : "/places/"}>{race.sido} 러닝 코스 보기</A></p>
       )}
       <p className="rd-near-k">이 대회가 든 모아 보기</p>
       <div className="rd-near-tags">

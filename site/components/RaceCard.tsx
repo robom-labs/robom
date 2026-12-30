@@ -1,5 +1,6 @@
 "use client";
 // 대회 카드(첫 화면·대회 목록·비슷한 대회에서 함께 쓴다). 날짜가 아직 없는 대회는 "미정"과 지난 대회 달을 보여 준다.
+import { noDot } from "@/lib/no-dot";
 import { registrationState, regText, type RaceRow } from "@/data/races";
 import { weekday } from "@/lib/dates";
 import { useIsClient, useKoreaNow } from "@/lib/use-today";
@@ -23,7 +24,7 @@ export function RaceCard({ race, today }: { race: RaceRow; today: string }) {
       )}
       <span className="rcard-main">
         <b>{race.name}</b>
-        <small><IconPin size={14} />{race.sido}{race.city ? ` ${race.city}` : ""}{race.venue ? ` · ${race.venue}` : ""}</small>
+        <small><IconPin size={14} />{race.sido}{race.city ? ` ${race.city}` : ""}{race.venue ? `, ${noDot(race.venue)}` : ""}</small>
       </span>
       <span className="rcard-foot">
         <span className="rcard-dists">
