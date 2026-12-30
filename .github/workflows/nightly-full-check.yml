@@ -20,12 +20,16 @@ jobs:
     with:
       ref: main
       mode: full
+    secrets:
+      ROBOM_MEDIA_READ_KEY: ${{ secrets.ROBOM_MEDIA_READ_KEY }}
 
   next:
     uses: ./.github/workflows/guardrails.yml
     with:
       ref: next
       mode: full
+    secrets:
+      ROBOM_MEDIA_READ_KEY: ${{ secrets.ROBOM_MEDIA_READ_KEY }}
 
   report:
     needs: [main, next]

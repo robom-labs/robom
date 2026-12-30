@@ -34,6 +34,10 @@ on:
       mode:
         type: string
         default: full
+    secrets:
+      ROBOM_MEDIA_READ_KEY:
+        description: 그림과 소리 저장소를 읽기만 하는 열쇠
+        required: false
 
 permissions:
   contents: read
@@ -134,6 +138,8 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci
       - name: 새 화면의 그림과 소리(정해 둔 커밋만. 비었으면 건너뜀)
+        # 그림을 따로 두기 전의 가지(next)에는 이 동작이 없고, 그림이 그 가지 안에 있음
+        if: hashFiles('.github/actions/ui-media/action.yml') != ''
         uses: ./.github/actions/ui-media
         with:
           key: ${{ secrets.ROBOM_MEDIA_READ_KEY }}
@@ -174,6 +180,8 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci
       - name: 새 화면의 그림과 소리(정해 둔 커밋만. 비었으면 건너뜀)
+        # 그림을 따로 두기 전의 가지(next)에는 이 동작이 없고, 그림이 그 가지 안에 있음
+        if: hashFiles('.github/actions/ui-media/action.yml') != ''
         uses: ./.github/actions/ui-media
         with:
           key: ${{ secrets.ROBOM_MEDIA_READ_KEY }}
