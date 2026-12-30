@@ -22,3 +22,4 @@
 @media(max-width:799px){#pc .mk_n .x_pm{width:40px;height:40px}#pc .mk_n .x_n{font-size:26px}#pc .mk_n .x_n small{font-size:14px}}
 /* 고른 단추는 마우스를 올려도 고른 색 그대로 */
 #pc#pc :is(.tn_pd,.tn_wb,.tn_rs,.gy_ms,.mk_d) button[aria-pressed=true]:hover{background:var(--x_sel);color:var(--x_onsel)}
+@media(min-width:1000px) and (max-width:1110px){#pc .tn_wb{gap:12px}#pc .tn_wb>div{gap:4px}#pc .tn_wb span button{padding:0 6px;min-width:0}#pc .tn_wb .x_ob{padding:0 11px}}
