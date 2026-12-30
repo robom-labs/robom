@@ -187,7 +187,7 @@ Plan.save = ((f) => function () {
 
 /** 글을 쓰거나 창을 열거나 달리는 중에는 다시 그리기를 미룬다(자료는 바로 바뀌어 있다). */
 let SO = 0;
-const busy = () => $("#layer").innerHTML || document.activeElement?.matches("input,textarea") || ["live", "player", "qnext", "qdone", "rdone", "pdone", "newp", "mkjm", "pinm", "post", "wts"].includes(cur()?.n);
+const busy = () => $("#layer").innerHTML || document.activeElement?.matches("input,textarea") || ["live", "player", "qnext", "qdone", "rdone", "pdone", "newp", "mkjm", "mkq", "pinm", "post", "wts"].includes(cur()?.n);
 const soon = BX.soon = () => {
   clearTimeout(SO);
   if (!cur()) return;

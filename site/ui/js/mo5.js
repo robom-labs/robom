@@ -177,7 +177,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
           const me = MX9.me();
           D = v2;
           cv.style.cssText = `left:${(W2 - w) / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px`;
-          M9.draw(cv, v2, { P: RC5.pal(), me: me && !S.gps8 ? [me.x, me.y, me.g] : null, box: [[w / 2 - 26, h / 2 - 66, w / 2 + 26, h / 2 + 4]] });
+          M9.draw(cv, v2, { P: RC5.pal(), me: me && !S.gps8 ? [me.x, me.y, me.g] : null, box: [[w / 2 - 26, h / 2 - 66, w / 2 + 26, h / 2 + 4]], ...(cv.closest(".q8k") && A.q8mk ? { mk: { paint: (g) => A.q8mk(g, v2) } } : {}) });
           put();
           if (k && M9.need(v2)) setTimeout(() => f(k - 1), 150);
         };
@@ -344,13 +344,13 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         R2.sort((p, q2) => p[4] - q2[4]);
         L.innerHTML = R2.slice(0, 7).map((q2) => `<button ${a("pmg", q2[0], q2[2], q2[3])}>${ic("pin", 18)}<b>${esc(q2[0])}</b><small>${esc(q2[1] || "")}</small></button>`).join("") || "<p>찾는 곳이 없어요</p>";
       };
-      A.pmg = (n, la, lo) => {
+      A.pmg = (n, la, lo, kz) => {
         L.innerHTML = "";
         qi.value = "";
         qi.blur();
         $(".mo5p2").classList.remove("op");
         const [X, Y] = M9.pj(+la, +lo);
-        to(X, Y, Math.max(z, 15.6), 0);
+        to(X, Y, typeof kz === "function" ? kz(z) : Math.max(z, 15.6), 0);
         NJ.p = n;
         nm_.value = n;
         fz();

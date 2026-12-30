@@ -863,6 +863,166 @@ if (NEW9) {
   const { row: li9, ls } = MO5, raw = BX.raw, pins = () => (S.pn7 ||= []);
   REAL.jwc = () => (JX ? jwe(JX) : "");
   ccs = (x) => (x.got ? x.c : Array.from({ length: x.cn || 0 }, () => ["me", "", []]));
+  // ── 지도에서 찍고 언제, 얼마나(말씀 478): 로그인 전과 정모가 하나도 없을 때의 첫 화면. 둘째 화면은 R.mkq. ──
+  const Q = (() => {
+    const s = { d: null, t: 420, km: 5, pc: 390, ok: 0 }, T1 = [300, 1350];
+    let all = null, pend = null, K = null, was = null, snap = 0;
+    const get = () => pend ??= fetch(window.__UI.data.spots).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((L) => { all = L.map(([id, n, y, x]) => [safe(n), y, x, id]); if (tab === "meet" && cur().n === "meet") redo(); }).catch(() => { pend = null; all ||= []; });
+    const near = (n = 1, at = NJ.at) => nearSpots(all || [], at, n), here = () => { const m = !S.gps8 && window.MX9?.me?.(); return m ? MP10.ll(m.x, m.y) : null; };
+    const hm = (t) => `${String(t / 60 | 0).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`, late = (d, t) => d === 0 && soonMin({ day: iso(T0), t: hm(t) }) < 60, day = (d) => dadd(T0, d);
+    const lo = () => { let t = T1[0]; while (late(s.d, t) && t < T1[1]) t += 30; return t; }; // 오늘은 한 시간 뒤부터
+    const days = () => { const o = late(0, T1[1]) ? 1 : 0; return [0, 1, 2, 3, 4, 5, 6].map((d) => d + o); };
+    const fix = () => { if (!days().includes(s.d)) s.d = [1, 2, 3, 4, 5, 6].find((d) => [0, 6].includes(day(d).getDay())) ?? 1; s.t = Math.max(lo(), Math.min(T1[1], s.t)); };
+    const km_ = (v) => (v < 1 ? Math.max(10, Math.round(v * 100) * 10) + "m" : v.toFixed(1) + "km"), clean = (n) => n.replace(/ \([^)]*\)$/, "").replace(/ 구간$/, "");
+    const dn = () => (s.d === 0 ? "오늘" : s.d === 1 ? "내일" : WD[day(s.d).getDay()] + "요일"), wh = () => `${dn()} ${s.t / 60 | 0}시${s.t % 60 ? " 반" : ""}`, pace = () => `${Math.floor(s.pc / 60)}'${String(s.pc % 60).padStart(2, "0")}"`;
+    const far = (p, q) => Math.hypot((p[0] - q[0]) * 111.2, (p[1] - q[1]) * 88.3), sub = () => { const h = here(), k = h ? far(h, NJ.at) : 9e3; return !s.ok ? "가까운 모일 곳이 없어요" : k < 300 ? `내 위치에서 ${km_(k)}` : gu(); };
+    /** 위치를 끈 사람에게는 거리 대신 시와 구. */
+    const gu = () => { const b = M9.bs, X = Object.keys(b?.j?.x || {}); let m = "", w = 9; for (const d of M9.dd || []) { const q = MP10.ll(b.ox + d[2] * b.k, b.oy + d[3] * b.k), k = far(q, NJ.at); if (k < w) { w = k; m = X[d[1]] || ""; } } return m; };
+    const pm = (k, n, no) => `<span class="q8b">${[[-1, "minus", "줄이기"], [1, "plus", "늘리기"]].map(([v, i, l]) => `<button data-hold aria-label="${n} ${l}" data-m="${k}|${v}" ${no(v) ? "disabled" : ""} ${a("q8", k, v)}>${ic(i, 22)}</button>`).join("")}</span>`;
+    const end = { t: (v) => (v < 0 ? s.t <= lo() : s.t >= T1[1]), km: (v) => (v < 0 ? s.km <= 1 : s.km >= 50), pc: (v) => (v < 0 ? s.pc <= 210 : s.pc >= 720) };
+    /** 긴 이름은 글자를 줄이고, 그래도 길면 두 줄로. 칸 높이는 그대로다. */
+    const fitN = (e) => {
+      const st = (k, v) => e.style.setProperty(k, v, "important"), big = e.tagName === "H2", low = big ? 23 : 15;
+      for (const k of ["font-size", "line-height", "white-space"]) e.style.removeProperty(k);
+      let z = parseFloat(getComputedStyle(e).fontSize);
+      while (z > low && e.scrollWidth > e.clientWidth) st("font-size", --z + "px");
+      if (big && e.scrollWidth > e.clientWidth) { st("font-size", "19px"); st("line-height", "20px"); st("white-space", "normal"); }
+    };
+    /** 이름과 거리만 그 자리에서 바꾼다. 핀이 멎을 때마다 부른다. */
+    const told = () => {
+      for (const e of document.querySelectorAll("[data-q8n]")) { e.textContent = clean(NJ.p); fitN(e); }
+      const u = $("#q8u"), g = $("#q8g");
+      if (u) u.textContent = sub();
+      if (g) g.disabled = !s.ok;
+    };
+    /** 지도가 멎은 자리. 아무 곳이나 되기 전에는 가장 가까운 로봄 장소로 붙는다: 보이는 자리와 정해지는 자리가 늘 같다. */
+    const moved = () => {
+      if (snap) return;
+      const n = near()[0];
+      if (live.pinAnywhere) { s.ok = 1; if (!NJ.p || NJ.p === "고른 자리") NJ.p = n && n[4] < 3 ? `${clean(n[0])}에서 ${km_(n[4])}` : "지도에서 고른 곳"; }
+      else {
+        s.ok = n && n[4] < 20 ? 1 : 0;
+        if (s.ok) { if (n[4] > 0.008) { snap = 1; A.pmg(n[0], n[1], n[2], (z) => (z > 15 - Math.log2(n[4] / 0.62) ? wide([n[1], n[2]]) : z)); snap = 0; } NJ.p = n[0]; }
+      }
+      told();
+    };
+    /** 근처 장소 넷이 한눈에 들어오는 배율. */
+    const wide = (at) => { const n = near(4, at)[3]; return Math.max(11.4, Math.min(15.4, 15 - Math.log2((n ? n[4] : 2) / 0.62))); };
+    /** 고를 수 있는 장소의 점과 이름. 이름은 겹치면 빼고, 고른 곳은 핀이 대신한다. */
+    A.q8mk = (g, v) => {
+      if (live?.pinAnywhere || !all || cur().n !== "meet") return;
+      const k = 2 ** (v.z - 15), P = [], box = [[v.w / 2 - 34, v.h / 2 - 72, v.w / 2 + 34, v.h / 2 + 8]];
+      for (const q of all) {
+        const [X, Y] = M9.pj(q[1], q[2]), x = v.w / 2 + (X - v.x) * k, y = v.h / 2 + (Y - v.y) * k;
+        if (x > -20 && y > -20 && x < v.w + 20 && y < v.h + 20 && q[0] !== NJ.p) P.push([x, y, clean(q[0])]);
+      }
+      g.save();
+      g.lineJoin = "round";
+      for (const [x, y] of P) { g.beginPath(); g.arc(x, y, 9, 0, 7); g.fillStyle = "#ff4a34"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke(); box.push([x - 12, y - 12, x + 12, y + 12]); }
+      g.font = '700 14px "Noto Sans KR",sans-serif';
+      g.textAlign = "center";
+      g.textBaseline = "top";
+      for (const [x, y, n] of P.sort((p, q) => Math.hypot(p[0] - v.w / 2, p[1] - v.h / 2) - Math.hypot(q[0] - v.w / 2, q[1] - v.h / 2))) {
+        const w = g.measureText(n).width / 2 + 3, b = [x - w, y + 13, x + w, y + 31];
+        if (box.some((c) => c[0] < b[2] && c[2] > b[0] && c[1] < b[3] && c[3] > b[1])) continue;
+        box.push(b);
+        g.lineWidth = 4; g.strokeStyle = S.th === "neon" ? "#05060f" : "#fff"; g.strokeText(n, x, y + 14); g.fillStyle = S.th === "neon" ? "#fff" : "#1b1230"; g.fillText(n, x, y + 14);
+      }
+      g.restore();
+    };
+    A.q8h = () => { if (live.pinAnywhere) return A.pmh(); const n = near(1, here() || HERE)[0]; if (n) A.pmg(n[0], n[1], n[2], () => wide([n[1], n[2]])); };
+    const key = () => [S.th, S.fs, view().clientWidth, view().clientHeight].join();
+    /** 지도 하나를 두 화면이 같이 쓴다. 다시 그려도 떼었다 붙이기만 한다. */
+    const map = (v, two) => {
+      const box = $("#q8m");
+      if (!box) return;
+      const own = was && K && K.k === key();
+      if (!own) {
+        K = document.createElement("div");
+        K.className = "q8k";
+        K.k = key();
+        K.innerHTML = `<div id="pm" role="application" tabindex="0" aria-label="지도, 밀어서 모일 곳 고르기" style="width:${box.clientWidth}px;height:${Math.max(300, box.clientHeight)}px"><canvas id="pmv"></canvas></div>${/<span id="pmp"[^]*?<\/svg><\/span>/.exec(BX.raw.pinm())[0]}<input id="pmn" hidden><input id="pms" hidden><div class="mo5p2"><div class="k5tt"><input id="pmq" class="mo5i" aria-label="장소 찾기" placeholder="역, 동네, 공원 이름" autocomplete="off"><button class="q8r" aria-label="장소 찾기" ${a("pmf")}>${ic("search", 24)}</button></div><div id="pml"></div></div><button class="q8r me" aria-label="내 위치로" ${a("q8h")}>${ic("locate", 24)}</button>`;
+      }
+      box.append(K);
+      if (!own) {
+        if (!s.set && all?.length) { const n = near(1, here() || HERE)[0]; if (n && n[4] < 60) Object.assign(NJ, { p: n[0], at: [n[1], n[2]] }); s.set = 1; }
+        const n = $("#pmn", K) || K.querySelector("#pmn");
+        let val = NJ.p;
+        Object.defineProperty(n, "value", { get: () => val, set: (x) => { val = x; moved(); } });
+        BX.raw["Mn.pinm"](v);
+        K.cy = parseFloat(K.querySelector("#pmp").style.top) || box.clientHeight / 2;
+        moved();
+        M9.dongs().then(told, () => {});
+        K.two = -1;
+      }
+      if (K.two !== !!two && s.ok) { K.two = !!two; const at = NJ.at.slice(); A.pmg(NJ.p, at[0], at[1], (z) => (two ? Math.max(z, 15.6) : live.pinAnywhere ? z : wide(at))); }
+      const y = Math.round(two ? box.clientHeight / 2 - 2 : box.clientHeight / 2 + 14);
+      box.style.setProperty("--py", y + "px");
+      K.querySelector("#pm").style.setProperty("top", y - K.cy + "px", "important");
+      K.classList.toggle("two", !!two);
+      K.querySelector("#pm").tabIndex = two ? -1 : 0;
+      told();
+    };
+    const fit = () => { const e = $("#q8w"); if (!e) return; e.style.removeProperty("font-size"); for (let z = parseFloat(getComputedStyle(e).fontSize); z > 24 && e.scrollWidth > e.clientWidth; z -= 1) e.style.setProperty("font-size", z + "px", "important"); };
+    const sync = () => {
+      const T = { t: wh(), km: `${s.km}<small>km</small>`, pc: pace() };
+      for (const e of view().querySelectorAll("[data-q8v]")) if (e.innerHTML !== T[e.dataset.q8v]) e.innerHTML = T[e.dataset.q8v];
+      for (const e of view().querySelectorAll("[data-m]")) { const [k, v] = e.dataset.m.split("|"); e.disabled = end[k](+v); }
+      for (const e of view().querySelectorAll("[data-q8d]")) { const on = +e.dataset.q8d === s.d; e.classList.toggle("on", on); e.setAttribute("aria-pressed", on); }
+      fit();
+    };
+    A.q8 = (k, v) => { if (k === "d") s.d = +v; else if (!end[k](+v)) s[k] += v * { t: 30, km: 1, pc: 10 }[k]; fix(); sync(); };
+    A.q8n = () => { if (!s.ok) return; fix(); go("mkq", {}, { full: 1, up: 1 }); };
+    const ready = async () => { await get(); if (!SP.length) await spots(); };
+    A.q8go = () => {
+      fix();
+      const t = hm(s.t), n = near()[0];
+      if (G.k !== "ok") {
+        REAL.nw = [n?.[3] || "", iso(day(s.d)), ...t.split(":"), String(s.km), String(s.pc)];
+        if (n) try { history.replaceState({ r: 1 }, "", `#new=${n[3]}.${iso(day(s.d))}.${t.replace(":", "")}.${s.km}.${s.pc}`); } catch { /* 주소만 그대로 */ }
+        return BX.goLogin();
+      }
+      if (G.why) return toast(G.why);
+      single("q8", async () => {
+        await ready();
+        const m = live.pinAnywhere ? null : spotAt(SP, NJ.at, NJ.p);
+        Object.assign(NJ, { sp: "", d: s.d, t, G: [{ km: s.km, pc: s.pc }], gi: 0, mx: meetCap(10), n: "", ed: null }, m ? { p: m[0], at: [m[1], m[2]] } : {});
+        MT.wk5 = null;
+        if (m || live.pinAnywhere) A.njgo(); else askSpot();
+      });
+    };
+    /** 로그인하고 돌아온 사람: 고른 그대로 둘째 화면을 연다. 지난 날이나 이상한 값은 고칠 수 있는 값으로. */
+    const back_ = async () => {
+      const w = REAL.nw;
+      if (!w || !["ok", "guest"].includes(G.k)) return;
+      REAL.nw = null;
+      await get();
+      const d = Math.round((pd(w[1]) - T0) / 864e5), t = +w[2] * 60 + +w[3], z = (all || []).find((q) => q[3] === w[0]);
+      Object.assign(s, { d: d >= 0 && d < 8 ? d : null, t: t >= T1[0] && t <= T1[1] && t % 30 === 0 ? t : 420, km: Math.max(1, Math.min(50, +w[4] || 5)), pc: Math.max(210, Math.min(720, Math.round(+w[5] / 10) * 10 || 390)) });
+      if (z) { Object.assign(NJ, { p: z[0], at: [z[1], z[2]] }); s.set = s.ok = 1; K = null; }
+      fix();
+      if (tab !== "meet" || cur().n !== "meet") return;
+      if (z && !G.why) go("mkq", {}, { full: 1, up: 1 }); else redo();
+    };
+    REAL.deep = ((f) => () => { f(); back_(); })(REAL.deep);
+    const note = () => { was = !!K?.isConnected; };
+    R.mkq = () => {
+      note();
+      fix();
+      return MO5.pg("one g8 g82", MO5.hd("새 정모"), `<div class="q8m" id="q8m"><button class="q8t" aria-label="지도에서 다시 고르기" ${a("back")}><b data-q8n>${clean(NJ.p)}</b></button></div><div class="q8p"><div class="q8a"><b id="q8w" data-q8v="t">${wh()}</b>${pm("t", "시각", end.t)}</div><div class="q8d" role="group" aria-label="날짜">${days().map((d) => `<button data-q8d="${d}" class="${d === s.d ? "on" : ""}" aria-pressed="${d === s.d}" ${a("q8", "d", d)}>${WD[day(d).getDay()]}<b>${day(d).getDate()}</b></button>`).join("")}</div><div class="q8l"><span>거리</span><b data-q8v="km">${s.km}<small>km</small></b>${pm("km", "거리", end.km)}</div><div class="q8l"><span>페이스</span><b data-q8v="pc">${pace()}</b>${pm("pc", "페이스", end.pc)}</div><button data-one class="k5go" ${a("q8go")}>정모 만들기</button></div>`);
+    };
+    Mn.mkq = (v) => { map(v, 1); fit(); };
+    return {
+      ok: () => { if (!all) get(); return !all || !!all.length; },
+      on: () => cur().n === "meet" && MT.t !== "talk" && !!$("#q8m"),
+      page: () => {
+        note();
+        const talk = MT.t === "talk", un = TKR.reduce((n, x) => n + x.u, 0);
+        return MO5.pg("rt g8 g81", `<div class="k5t mo5b"><div class="seg f1" role="tablist">${[["jm", "정모"], ["talk", "톡"]].map(([k, n]) => `<button role="tab" aria-selected="${talk === (k === "talk")}" class="${talk === (k === "talk") ? "on" : ""}" ${a("mt", k)}>${n}${k === "talk" && un && G.k === "ok" ? ` <small>${un > 99 ? "99+" : un}</small>` : ""}</button>`).join("")}</div></div>`, talk ? e0("톡", "로그인", a("mlogin")) : `<div class="q8m" id="q8m"></div><div class="q8p"><h2 data-q8n>${all ? clean(NJ.p || "") : ""}</h2><p id="q8u"></p><button id="q8g" data-one class="k5go" ${a("q8n")} ${s.ok ? "" : "disabled"}>여기서 모이기</button></div>`);
+      },
+      mount: (v) => { if (all && $("#q8m")) map(v, 0); },
+    };
+  })();
   /** 화면을 그리기 앞에: 찾기 목록, 차례, 고정. */
   const ready9 = () => {
     window.MT7D = { tk: ALL.filter((r) => !r.joined).map((r) => findRow(r, safe, Date.now())), nk: ["러너"] };
@@ -870,6 +1030,7 @@ if (NEW9) {
   };
   R.meet = (p) => {
     if (p.t) { MT.t = p.t; delete p.t; }
+    if (live?.meetOn && Q.ok() && (G.k === "guest" ? !G.n : G.k === "ok" && MT.t !== "talk" && MT.t !== "feed" && !JM.some((x) => !x.off))) return Q.page();
     if (G.k !== "ok") return MO5.pg("rt", '<div class="k5t"><h1 class="h2 p">모임</h1></div>', gate());
     const T = TABS();
     if (!T.some(([k]) => k === MT.t)) MT.t = T[0][0];
@@ -886,7 +1047,7 @@ if (NEW9) {
     const er = { jm: G.mErr, talk: G.rErr, feed: G.fErr }[MT.t];
     return h.replace('<div class="mo5v">', () => `<div class="mo5v">${band_()}${er ? box(`<b>${safe(er)}</b><br>${more_(a("mload"))}>다시</button>`, "padding:28px 24px") : ""}`);
   };
-  Mn.meet = (...q) => { if (G.k === "ok") raw["Mn.meet"](...q); fresh(); };
+  Mn.meet = (...q) => { if ($("#q8m")) Q.mount(q[0]); else if (G.k === "ok") raw["Mn.meet"](...q); fresh(); };
   R.jm = ({ i }) => {
     const x = JM[i];
     if (G.k !== "ok" || !x) return page9("정모", G.k === "ok" ? box("<b>없는 정모예요</b>") : gate());
