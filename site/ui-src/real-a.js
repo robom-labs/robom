@@ -246,8 +246,6 @@ Object.assign(REAL, {
   open(h, first) {
     const to = /^(room|meetup)=([\w-]{1,80})$/.exec(h); // 폰 알림을 눌러 온 것: 톡방이나 정모. 받은 뒤 real-b-meet.js 가 연다.
     if (to) { REAL.to = to.slice(1); h = "meet"; }
-    const nw = /^new=([\w-]{1,80})\.(\d{4}-\d\d-\d\d)\.([0-2]\d)([0-5]\d)\.(\d{1,2})\.(\d{3})$/.exec(h); // 로그인 앞에서 짜 본 정모: 돌아오면 그대로 잇는다(real-b-meet.js)
-    if (nw) { REAL.nw = nw.slice(1); h = "meet"; }
     if (h === "start") { let n = 0; const f = () => (LATE.on ? A.hub() : ++n < 75 && setTimeout(f, 200)); setTimeout(f, 60); } // 읽는 쪽의 가운데 단추: 오늘 위에 시작 화면
     const t = { train: "train", race: "find", course: "find", meet: "meet" }[h] || "today";
     if (t === "find") { if (LATE.on) FT.t = h, FT.sel = null; else REAL.want = h; }

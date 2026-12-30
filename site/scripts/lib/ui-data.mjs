@@ -1,5 +1,5 @@
 // 새 화면(public/m/)이 나눠 받는 자료: 대회 하나, 코스 지역마다 하나, 출처 하나. 모두 site/data 의 진짜 자료에서 굽는다(scripts/build-ui.mjs 가 부른다).
-// 화면에는 window.__UI.data 로 파일 이름만 실린다 — { spots: 주소, races: 주소, credits: 주소, cx: { 지역: [주소, 곳 수, [남, 서, 북, 동]] } }.
+// 화면에는 window.__UI.data 로 파일 이름만 실린다 — { races: 주소, credits: 주소, cx: { 지역: [주소, 곳 수, [남, 서, 북, 동]] } }.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -131,7 +131,5 @@ export async function writeUiData(site, outDir) {
     for (const { p } of list) for (const [lat, lng] of p) { box[0] = Math.min(box[0], lat); box[1] = Math.min(box[1], lng); box[2] = Math.max(box[2], lat); box[3] = Math.max(box[3], lng); }
     cx[region] = [put(`cx-${region}`, list), list.length, box.map((v) => +v.toFixed(3))];
   }
-  // 정모를 짜 볼 때의 모일 곳(로그인 전에도 보임): 서버의 정모 장소와 같은 목록(places.json).
-  const spots = json("places.json").places.map((place) => [place.id, place.name.replace(/ ?· ?/g, ", "), +place.lat.toFixed(5), +place.lng.toFixed(5)]);
-  return { spots: put("spots", spots), races: put("races", uiRaces(json("races.json").races, json("race-venues.json"), at, json("race-last.json"))), credits: put("credits", credits), cx };
+  return { races: put("races", uiRaces(json("races.json").races, json("race-venues.json"), at, json("race-last.json"))), credits: put("credits", credits), cx };
 }
