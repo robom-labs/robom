@@ -87,7 +87,7 @@
     "sources": [
       {
         "url": "https://yhitf.co.kr/",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "date",
@@ -236,7 +236,7 @@
       },
       {
         "url": "https://42195race.com/new_sub01/page01.php",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "date",
@@ -291,7 +291,7 @@
     "sources": [
       {
         "url": "https://yssmarathon.com/",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "date",
@@ -305,7 +305,7 @@
       },
       {
         "url": "https://yssmarathon.com/course/",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "course_url",
           "course_notes",
@@ -428,7 +428,7 @@
     "sources": [
       {
         "url": "https://www.jinma.co.kr/ko/index.html",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "date",
@@ -442,7 +442,7 @@
       },
       {
         "url": "https://www.jinma.co.kr/ko/sub1_2.html",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "start_time",
@@ -644,7 +644,7 @@
     "sources": [
       {
         "url": "https://2027banbanrun.gangjinsports.co.kr/",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "date",
@@ -903,7 +903,7 @@
     "sources": [
       {
         "url": "http://jcaaf.com/",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "registration"
@@ -911,7 +911,7 @@
       },
       {
         "url": "http://jcaaf.com/theme/jcaaf/html/company/01.php",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "start_time",
@@ -925,7 +925,7 @@
       },
       {
         "url": "http://jcaaf.com/theme/jcaaf/html/participation/01.php",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "start_time",
@@ -936,7 +936,7 @@
       },
       {
         "url": "http://jcaaf.com/bbs/board.php?bo_table=notice&wr_id=109",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "prev_edition"
         ]
@@ -1196,7 +1196,7 @@
     "sources": [
       {
         "url": "https://polarbearrun.kr/",
-        "checked": "2026-12-27",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "date",
@@ -1210,7 +1210,7 @@
       },
       {
         "url": "https://polarbearrun.kr/info/course.asp",
-        "checked": "2026-12-10",
+        "checked": "2026-12-30",
         "fields": [
           "course_url",
           "course_notes"
@@ -1413,6 +1413,13 @@
           "distances",
           "organizer"
         ]
+      },
+      {
+        "url": "https://snowtrail.kr/",
+        "checked": "2026-12-30",
+        "fields": [
+          "registration"
+        ]
       }
     ],
     "status": "확정",
@@ -1454,7 +1461,7 @@
     "sources": [
       {
         "url": "https://daegwallyeongrun.com/ko/races/go-winter",
-        "checked": "2026-12-27",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "date",
@@ -1470,7 +1477,7 @@
       },
       {
         "url": "https://daegwallyeongrun.com/",
-        "checked": "2026-12-10",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "registration_url"
@@ -2808,21 +2815,21 @@
       "10K": 45000,
       "5K": 35000
     },
-    "capacity": null,
-    "organizer": null,
+    "capacity": 5000,
+    "organizer": "주최 정읍시체육회, 주관 정읍시육상연맹",
     "official_url": "http://jp.myrunup.kr/",
-    "registration_url": null,
+    "registration_url": "http://jp.myrunup.kr/home/entry/participate/agree.ubs",
     "sources": [
       {
         "url": "http://www.jdmarathon.com/",
-        "checked": "2026-12-05",
+        "checked": "2026-12-30",
         "fields": [
           "prev_edition"
         ]
       },
       {
         "url": "http://jp.myrunup.kr/",
-        "checked": "2026-12-27",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "start_time",
@@ -2831,10 +2838,30 @@
           "fee",
           "registration"
         ]
+      },
+      {
+        "url": "http://jp.myrunup.kr/home/introduce/outline/pageView.ubs",
+        "checked": "2026-12-30",
+        "fields": [
+          "organizer",
+          "capacity",
+          "date",
+          "registration",
+          "fee"
+        ]
+      },
+      {
+        "url": "http://jp.myrunup.kr/home/entry/participate/agree.ubs",
+        "checked": "2026-12-30",
+        "fields": [
+          "registration_url",
+          "registration",
+          "fee"
+        ]
       }
     ],
     "status": "확정",
-    "verify": "제133주년 대회의 새 공식 홈페이지(12/27). 접수 2026.11.17~2027.1.20 24:00(여는 시각 미표기)",
+    "verify": "제133주년 대회의 새 공식 홈페이지(12/27). 접수 2026.11.17~2027.1.20 24:00(여는 시각 미표기) · 12/30: 요강 쪽에 주최·주관, 종목별 모집인원(풀 1,300·30km 1,200·10km 1,500·5km 1,000, 모두 5,000명), 접수 쪽 주소가 있어 채움",
     "prev_edition": {
       "date": "2026-03-22",
       "url": "http://www.jdmarathon.com/"
@@ -2941,7 +2968,7 @@
     "sources": [
       {
         "url": "https://sdmrun.com/about",
-        "checked": "2026-12-27",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "date",
@@ -3055,7 +3082,7 @@
           "distances",
           "organizer"
         ],
-        "checked": "2026-12-28"
+        "checked": "2026-12-30"
       },
       {
         "url": "http://kw-marathon.com/theme/krf/content/samil/01_01.php",
@@ -3063,11 +3090,18 @@
           "name",
           "organizer"
         ],
-        "checked": "2026-12-28"
+        "checked": "2026-12-30"
+      },
+      {
+        "url": "http://kw-marathon.com/bbs/wr_terms.php?cname=3.1%EC%A0%88%EB%A7%88%EB%9D%BC%ED%86%A4%EB%8C%80%ED%9A%8C",
+        "checked": "2026-12-30",
+        "fields": [
+          "registration"
+        ]
       }
     ],
     "status": "확정",
-    "verify": "2027 요강이 올라옴(12/27). 춘천은 5K·10K, 접수 1/2(토)~2/19(금) 14:00, 시작 시각 미표기. 참가비는 추후 안내 · 12/28: 요강에 대회 시각 오후 1시. 접수 쪽에는 접수 기간이 2027.01.01 00:00~2027.02.26 14:00으로 적혀 있어 요강(1/2~2/19 14:00)과 다름. 요강대로 둠",
+    "verify": "2027 요강이 올라옴(12/27). 춘천은 5K·10K, 접수 1/2(토)~2/19(금) 14:00, 시작 시각 미표기. 참가비는 추후 안내 · 12/28: 요강에 대회 시각 오후 1시. 접수 쪽에는 접수 기간이 2027.01.01 00:00~2027.02.26 14:00으로 적혀 있어 요강(1/2~2/19 14:00)과 다름. 요강대로 둠 · 12/30: 접수 쪽 표기가 2027.01.01 00:00~02.19 14:00으로 바뀜(마감은 요강과 같고, 시작만 요강 1/2와 다름). 요강대로 둠",
     "prev_edition": {
       "date": "2026-03-01",
       "url": "http://kw-marathon.com/theme/krf/content/samil/01_02.php"
@@ -3446,7 +3480,7 @@
     "sources": [
       {
         "url": "https://bskrun.co.kr/outline.php",
-        "checked": "2026-12-27",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "date",
@@ -4012,7 +4046,7 @@
     "sources": [
       {
         "url": "https://sjmelon.kr/",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "date",
@@ -4023,14 +4057,14 @@
       },
       {
         "url": "https://sjmelon.kr/bbs/board.php?bo_table=sub4_1&wr_id=33",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "prev_edition"
         ]
       },
       {
         "url": "https://sjmelon.kr/sub1_1.php",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "start_time",
@@ -4043,7 +4077,7 @@
       },
       {
         "url": "https://sjmelon.kr/bbs/board.php?bo_table=sub4_1&wr_id=55",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "registration",
           "distances"
@@ -4636,7 +4670,7 @@
       },
       {
         "url": "https://marathon.iusm.co.kr/info/overview",
-        "checked": "2026-12-27",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "start_time",
@@ -4811,7 +4845,7 @@
     "sources": [
       {
         "url": "http://marathon.jejumbc.com/index.php",
-        "checked": "2026-12-27",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "venue",
@@ -4821,7 +4855,7 @@
       },
       {
         "url": "http://marathon.jejumbc.com/01_info/info_01.php",
-        "checked": "2026-12-27",
+        "checked": "2026-12-30",
         "fields": [
           "organizer"
         ]
@@ -5218,11 +5252,11 @@
           "organizer",
           "prev_edition"
         ],
-        "checked": "2026-12-10"
+        "checked": "2026-12-30"
       },
       {
         "url": "https://korearun01.imweb.me/114",
-        "checked": "2026-12-27",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "distances",
@@ -5835,7 +5869,7 @@
     "sources": [
       {
         "url": "https://cndu.kr/page/cndu/guideline.php",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "start_time",
@@ -5849,7 +5883,7 @@
       },
       {
         "url": "https://cndu.kr/",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "capacity"
         ]
@@ -6047,7 +6081,7 @@
       },
       {
         "url": "http://buan.myrunup.kr/home/introduce/outline/pageView.ubs",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "start_time",
@@ -6060,14 +6094,22 @@
       },
       {
         "url": "http://buan.myrunup.kr/",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "capacity"
+        ]
+      },
+      {
+        "url": "http://buan.myrunup.kr/home/entry/participate/agree.ubs",
+        "checked": "2026-12-30",
+        "fields": [
+          "registration",
+          "fee"
         ]
       }
     ],
     "status": "확정",
-    "verify": "2027 대회의 새 공식 홈페이지(12/27). 하프 09:00, 10K 09:10, 5K 09:20 출발. 종목별 선착순이라 일찍 마감될 수 있음. 전체 선착순 4,000명(종목별 정원은 추후 공지) · 12/28: 참가신청 동의 쪽에는 개인·일반단체 접수가 2027.01.31 18:00까지로 적혀 있어 요강(2/28 18:00)과 다름. 마감은 요강대로 둠",
+    "verify": "2027 대회의 새 공식 홈페이지(12/27). 하프 09:00, 10K 09:10, 5K 09:20 출발. 종목별 선착순이라 일찍 마감될 수 있음. 전체 선착순 4,000명(종목별 정원은 추후 공지) · 12/28: 참가신청 동의 쪽에는 개인·일반단체 접수가 2027.01.31 18:00까지로 적혀 있어 요강(2/28 18:00)과 다름. 마감은 요강대로 둠 · 12/30: 참가신청 동의 쪽도 이제 접수 2026.12.30 00:10~2027.02.28 18:00으로 요강과 같음",
     "prev_edition": {
       "date": "2026-04-19",
       "url": "http://www.buanmarathon.kr/run/9000.asp?T=1"
@@ -6464,7 +6506,7 @@
     "sources": [
       {
         "url": "https://ktra.kr/83",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "official_url",
           "date",
@@ -6475,7 +6517,7 @@
       },
       {
         "url": "https://ktra.kr/46",
-        "checked": "2026-12-10",
+        "checked": "2026-12-30",
         "fields": [
           "organizer",
           "prev_edition"
@@ -6864,7 +6906,7 @@
     "sources": [
       {
         "url": "https://cprun222k.com/guide/",
-        "checked": "2026-12-27",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "date",
@@ -7037,7 +7079,7 @@
     "sources": [
       {
         "url": "https://xn--11k-9o7l940cuub9v9gd5a.com/page/vision.php",
-        "checked": "2026-12-10",
+        "checked": "2026-12-30",
         "fields": [
           "prev_edition",
           "distances"
@@ -7045,7 +7087,7 @@
       },
       {
         "url": "https://www.xn--11k-9o7l940cuub9v9gd5a.com/",
-        "checked": "2026-12-27",
+        "checked": "2026-12-30",
         "fields": [
           "organizer",
           "date",
@@ -7349,7 +7391,7 @@
     "sources": [
       {
         "url": "https://dtrail.co.kr/daedeok",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "date",
           "start_time",
@@ -7372,7 +7414,7 @@
       }
     ],
     "status": "예정",
-    "verify": "공식 페이지에 '2027. 5. 8.(토) (예정)'. 접수 1/1 오픈·4/17 마감(시각 미표기), 얼리버드 1/15까지, 정원 1,000명. 출발 50K 05:30·28K 07:30·10K 09:00·키즈&패밀리 3K 10:30. 참가비는 2026 기준 '예정 금액'(50K 16만·28K 12만·10K 6만·3K 3만)이라 비워 둠. 접수는 회원 로그인 필요. 최종 코스는 2027년 1월 확정",
+    "verify": "공식 페이지에 '2027. 5. 8.(토) (예정)'. 접수 1/1 오픈·4/17 마감(시각 미표기), 얼리버드 1/15까지, 정원 1,000명. 출발 50K 05:30·28K 07:30·10K 09:00·키즈&패밀리 3K 10:30. 참가비는 2026 기준 '예정 금액'(50K 16만·28K 12만·10K 6만·3K 3만)이라 비워 둠. 접수는 회원 로그인 필요. 최종 코스는 2027년 1월 확정 · 12/30: 공식 쪽 종목이 65K·50K·20K·10K·키즈 3K로 바뀜(2026.12.27 최종 GPX 기준). 참가비 65K 19만·50K 16만·20K 12만, 출발 65K 06:00·50K 07:00·20K 12:30, 정원 65K 200·50K 300·20K 400, 얼리버드 1/1~1/31. 사이트 코스 선이 옛 종목(50K·28K·10K·3K)에 묶여 있어 종목·참가비·출발 시각 바꾸기는 사람이 봄",
     "prev_edition": null
   },
   {
@@ -7380,7 +7422,7 @@
     "name": "제6회 전국무등산무돌길완주대회",
     "year": 2027,
     "date": "2027-05-08",
-    "start_time": null,
+    "start_time": "08:00",
     "sido": "광주",
     "city": "북구",
     "venue": "광주역 광장",
@@ -7393,7 +7435,7 @@
       "트레일13K"
     ],
     "registration": {
-      "open": "2027-01-03T00:00:00+09:00",
+      "open": "2027-01-03T09:30:00+09:00",
       "close": "2027-03-09T18:00:00+09:00"
     },
     "fee": null,
@@ -7404,8 +7446,11 @@
     "sources": [
       {
         "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
+          "start_time",
+          "date",
+          "registration",
           "organizer",
           "city",
           "prev_edition"
@@ -7413,7 +7458,7 @@
       },
       {
         "url": "http://www.mudolgil518.or.kr/board.php?id=55&acode=1771&mode=v",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "name",
           "year"
@@ -7426,10 +7471,17 @@
           "name",
           "year"
         ]
+      },
+      {
+        "url": "http://www.mudolgil518.or.kr/mdapply.php?id=49",
+        "checked": "2026-12-30",
+        "fields": [
+          "registration"
+        ]
       }
     ],
     "status": "확정",
-    "verify": "제6회 요강이 올라옴(12/27). 완주 51.8km와 구간 4개(13·23·33·43km), 5.18사적지 걷기 5.18km는 뺌. 출발 시각과 참가비는 안 적힘, 접수 시작 시각 미표기",
+    "verify": "제6회 요강이 올라옴(12/27). 완주 51.8km와 구간 4개(13·23·33·43km), 5.18사적지 걷기 5.18km는 뺌. 출발 시각과 참가비는 안 적힘, 접수 시작 시각 미표기 · 12/30: 요강(안)에 완주/하프 1차 출발 08:00(5.18사적지 걷기 08:05). 신청 쪽에 신청기간 27.01.03 09:30~27.03.09 23:59, 정원 2,374명. 요강(안)의 마감은 3/9 18:00이라 마감은 요강대로 두고, 정원은 걷기 포함 여부를 몰라 비워 둠",
     "prev_edition": {
       "date": "2026-06-13",
       "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47"
@@ -8311,7 +8363,7 @@
           "organizer",
           "registration"
         ],
-        "checked": "2026-12-28"
+        "checked": "2026-12-30"
       },
       {
         "url": "http://www.runmp.kr/s3p1",
@@ -8320,18 +8372,18 @@
           "start_time",
           "registration"
         ],
-        "checked": "2026-12-28"
+        "checked": "2026-12-30"
       },
       {
         "url": "http://www.runmp.kr/s4ranking",
         "fields": [
           "prev_edition"
         ],
-        "checked": "2026-12-28"
+        "checked": "2026-12-30"
       },
       {
         "url": "http://www.runmp.kr/",
-        "checked": "2026-12-28",
+        "checked": "2026-12-30",
         "fields": [
           "registration.open"
         ]

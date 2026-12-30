@@ -652,21 +652,21 @@
         "10K": 45000,
         "5K": 35000
       },
-      "capacity": null,
-      "organizer": null,
+      "capacity": 5000,
+      "organizer": "주최 정읍시체육회, 주관 정읍시육상연맹",
       "official_url": "http://jp.myrunup.kr/",
-      "registration_url": null,
+      "registration_url": "http://jp.myrunup.kr/home/entry/participate/agree.ubs",
       "sources": [
         {
           "url": "http://www.jdmarathon.com/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-30",
           "fields": [
             "prev_edition"
           ]
         },
         {
           "url": "http://jp.myrunup.kr/",
-          "checked": "2026-12-27",
+          "checked": "2026-12-30",
           "fields": [
             "date",
             "start_time",
@@ -675,10 +675,30 @@
             "fee",
             "registration"
           ]
+        },
+        {
+          "url": "http://jp.myrunup.kr/home/introduce/outline/pageView.ubs",
+          "checked": "2026-12-30",
+          "fields": [
+            "organizer",
+            "capacity",
+            "date",
+            "registration",
+            "fee"
+          ]
+        },
+        {
+          "url": "http://jp.myrunup.kr/home/entry/participate/agree.ubs",
+          "checked": "2026-12-30",
+          "fields": [
+            "registration_url",
+            "registration",
+            "fee"
+          ]
         }
       ],
       "status": "확정",
-      "verify": "제133주년 대회의 새 공식 홈페이지(12/27). 접수 2026.11.17~2027.1.20 24:00(여는 시각 미표기)",
+      "verify": "제133주년 대회의 새 공식 홈페이지(12/27). 접수 2026.11.17~2027.1.20 24:00(여는 시각 미표기) · 12/30: 요강 쪽에 주최·주관, 종목별 모집인원(풀 1,300·30km 1,200·10km 1,500·5km 1,000, 모두 5,000명), 접수 쪽 주소가 있어 채움",
       "prev_edition": {
         "date": "2026-03-22",
         "url": "http://www.jdmarathon.com/"

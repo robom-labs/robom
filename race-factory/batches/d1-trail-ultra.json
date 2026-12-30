@@ -1442,7 +1442,7 @@
       "sources": [
         {
           "url": "https://cndu.kr/page/cndu/guideline.php",
-          "checked": "2026-12-28",
+          "checked": "2026-12-30",
           "fields": [
             "date",
             "start_time",
@@ -1456,7 +1456,7 @@
         },
         {
           "url": "https://cndu.kr/",
-          "checked": "2026-12-28",
+          "checked": "2026-12-30",
           "fields": [
             "capacity"
           ]
