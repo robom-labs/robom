@@ -2913,6 +2913,7 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
       q = q.replace(/<u>(km|분)<\/u>/, "").replace("<u>/ ", "<u>/");
       const k = T9.kn(s0, 7 * w++);
       return pr && T9.kn(k, 6) >= T9.w0(pr) ? `<button class="m7w" aria-label="${md_(k)} 주로 가기" ${a("m7o", k)}>${((i2) => {
+        if (!wide() && own7(pr, i2)) return String(NM7.sum(NM7.week(T9.ks7(pr, i2)[0])));
         if (T9.kn(k, 6) >= TODAY && !pl(pr, i2)) return '<b class="pl">+</b>';
         if (!wide() && pr.p.nv && i2 >= 0 && T9.kn(k, 6) >= TODAY) return String(wt(pr, i2));
         if (!wide() && T9.kn(k, 6) < TODAY) return String(Math.round([0, 1, 2, 3, 4, 5, 6].reduce((t2, n2) => t2 + dn1(T9.kn(k, n2)), 0)));
@@ -2960,9 +2961,11 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     }
     return z;
   };
+  /* 손으로(PC에서, 또는 날마다) 짠 주: 엔진의 표(pl)에는 없어도 빈 주가 아니다 */
+  const own7 = (pr, i) => { try { const K = i >= 0 && window.NM7 && NM7.week(T9.ks7(pr, i)[0]); return !!K && NM7.on(K[0]) && NM7.sum(K) > 0; } catch { return false; } };
   const emp = (pr, m) => {
     if (!pr || !pr.pl) return [];
-    return G.mweeks(pr, m).filter((i) => !pr.pl[i]);
+    return G.mweeks(pr, m).filter((i) => !pr.pl[i] && !own7(pr, i));
   }, fl7 = (pr, m, j) => {
     G.ext(pr, m);
     const L = emp(pr, m).filter((i) => j == null || i === j);

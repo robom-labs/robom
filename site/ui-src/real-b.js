@@ -425,6 +425,7 @@ A.goit = ((f) => (u) => {
 /** 한가할 때. 느린 폰은 날씨 그림이 화면마다 틈을 다 써서 한가한 때가 끝내 안 온다: 3초가 지나면 그냥 한다. */
 const idle = (f, ms) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, ms));
 // 회원이면 한가할 때 모임을 받아 둔다: 안 읽은 톡 수, 참가한 정모의 취소.
+BX.onWho.push(() => { document.documentElement.toggleAttribute("data-in", BX.who.status === "member"); });
 BX.onWho.push(() => { if (BX.who.status === "member") idle(() => BX.meet().catch(none), 1500); });
 REAL.days.push(() => { pull(); recs(); roll(); });
 name();

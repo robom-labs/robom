@@ -7,6 +7,7 @@ const old={fill:TR.weekFill,mfill:TR.monthFill,blank:TR.isBlank,kind:TR.dayKind,
 const kmOf=(g,min)=>{if(nv())return min;const x=Plan.mk('run',P9.LID[g],min,'p9');x.g=g;return Math.max(1,Math.round(PG5.kv(x)))};
 const cur=k=>N.val(N.main(k)),to=v=>nv()?`${v}분으로`:`${v}km로`;
 const free=k=>N.free(k)&&!X.off(k),swap=(a,b)=>N.has(b)?'맞바꾸기':'이동';
+const thin=(k,v)=>{const r=nv()?null:N.runs(k);return!!r&&r.on===2&&v>20&&r.max>2&&!(S.dn7||{})[N.week(k)[0]]};
 Object.assign(TR,{
  isBlank:k=>old.blank(k)&&!N.on(k),
  dayKm:(k,n)=>plan(()=>`${TR.where(k)} ${to(cur(k))} 변경했어요`,()=>N.day(k,cur(k)+ +n*(nv()?5:1))),
@@ -37,9 +38,10 @@ Object.assign(TR,{
  recSave:first=>{const p=old.rec(first);return plan(p.say,()=>{const r=p.run();if(r!==false)N.repace();return r})},
  /* 한 주와 한 달 */
  weekKm:(k,n)=>plan(()=>`${TR.weekName(k)} ${to(sum(k))} 변경했어요`,()=>N.week_(k,sum(k)+ +n)),
- weekKmSet:(k,v)=>plan(()=>`${TR.weekName(k)} ${to(sum(k))} 변경했어요`,()=>TR.isBlank(k)?N.start(k,+v):N.week_(k,+v)),
+ /* 사람이 고르지 않은 이틀짜리 주에 20km 넘게 적으면 사흘로 나눈다(직접 이틀을 골랐으면 그대로) */
+  weekKmSet:(k,v)=>plan(()=>`${TR.weekName(k)} ${to(sum(k))} 변경했어요`,()=>TR.isBlank(k)?N.start(k,+v):thin(k,+v)?N.week_(k,+v)&&(N.runs(k,3),true):N.week_(k,+v)),
  /* 뛰는 날 수(480) */
- runs:(k,n)=>{if(nv())return null;const r=N.runs(k),past=N.week(k)[6]<T();if(n==null)return r&&{on:r.on,list:[2,3,4,5,6,7].map(v=>({v,n:v+'일',on:v===r.on,ok:!past&&v>=r.min&&v<=r.max}))};return plan(()=>`${TR.weekName(k)} ${N.runs(k).on}일로 나눴어요`,()=>r.on?N.runs(k,+n):N.runs(k,+n,5*+n))},
+ runs:(k,n)=>{if(nv())return null;const r=N.runs(k),past=N.week(k)[6]<T();if(n==null)return r&&{on:r.on,list:[2,3,4,5,6,7].map(v=>({v,n:v+'일',on:v===r.on,ok:!past&&v>=r.min&&v<=r.max}))};return plan(()=>`${TR.weekName(k)} ${N.runs(k).on}일로 나눴어요`,()=>{(S.dn7=S.dn7||{})[N.week(k)[0]]=1;return r.on?N.runs(k,+n):N.runs(k,+n,5*+n)})},
  monthKm:(y,m,n)=>plan(()=>`${m}월 ${to(N.sum(mdays(y,m)))} 변경했어요`,()=>{const K=mdays(y,m);return N.month(K,N.sum(K)+ +n*10)}),
  monthKmSet:(y,m,v)=>plan(()=>`${m}월 ${to(N.sum(mdays(y,m)))} 변경했어요`,()=>N.month(mdays(y,m),+v)),
  weekFill:k=>{const o=old.fill(k);return plan(`${TR.weekName(k)} 훈련을 짰어요`,()=>N.like(k)||o.run())},

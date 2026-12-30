@@ -319,6 +319,7 @@
       const e = HT.find((n) => n > Z.CT.e);
       e && Z.CT.e && add("e" + e, d);
     }
+    if (run && !(Z.tot > 0) && !Z.G.f0 && BX.f0) return "f0"; // 아직 한 번도 안 뛴 사람은 「첫 러닝」부터
     return C.length ? C.sort((a2, b) => a2[1] - b[1])[0][0] : !run ? W ? "w" + W : "h12" : o.u === "분" && !Z.G.f30 ? "f30" : T ? "t" + T : m ? "m" + m : "t10000";
   };
   const lft = (id, Z) => id[0] === "w" && (BX[id][2] - Z.n > 1 || Z.wok || !(rem(id, Z) > 0)) ? BX[id][2] - Z.n + "회" : (id[0] === "w" && Z.wu === "회" ? "헬스 " : "") + v5(rem(id, Z), u5(id, Z));
@@ -634,7 +635,7 @@ ${G ? `<button class="k5go m5go" ${a("bp5", id)}>${A.rc207 ? "사진 만들기" 
       let h = f(p);
       if (!h.includes('data-a="go|rec"')) return h;
       const Z = calc(), n = near(Z), x = BX[n], o = mo5(Z), t = `<b class="n">${o.u === "km" ? k1(o.km) : Math.round(o.v)}</b>${o.u}`;
-      return h.replace(/<button data-a="go\|rec"><small>이번 달<\/small>[\s\S]*?<\/button>/, `<button class="m5e" ${a("ml5")}><small>${+YM.slice(5)}월</small><span>${t}</span><em>${x[1] === "o" ? ((c) => c && c !== o.g ? `처음 정한 ${o.g}${o.u}` : document.querySelector("#app.wide") ? "월간 목표" : `${+YM.slice(5)}월 목표 ${o.g}${o.u}`)(PR5() && Math.round(WK7.mt(PR5(), YM))) : x[1] === "w" ? x[2] > 1 ? `주간 목표 ${x[2]}회` : "주간 목표" : x[1] === "h" ? "헬스 12회" : n === "f30" ? "연속 30분 달리기" : nmf(n, 0) + " 배지"}까지 ${lft(n, Z)}</em>${medal(n, left(n, Z)[0])}</button>`).replace(/data-a="go\|rec"/g, a("ml5")).replace(/<div class="p qk9">/, `<div class="m5hm"><button class="m5r1" aria-label="대표 배지 고르기" ${a("bt3")}>${top3().map((k) => img(k)).join("") || ic("plus", 20)}</button><button class="m5r2" ${a("go", "bdgs")}>배지 ${cntg()}${ic("right", 16)}</button></div>$&`);
+      return h.replace(/<button data-a="go\|rec"><small>이번 달<\/small>[\s\S]*?<\/button>/, `<button class="m5e" ${a("ml5")}><small>${+YM.slice(5)}월</small><span>${t}</span><em>${x[1] === "o" ? ((c) => c && c !== o.g ? `처음 정한 ${o.g}${o.u}` : document.querySelector("#app.wide") ? "월간 목표" : `${+YM.slice(5)}월 목표 ${o.g}${o.u}`)(PR5() && Math.round(WK7.mt(PR5(), YM))) : x[1] === "w" ? x[2] > 1 ? `주간 목표 ${x[2]}회` : "주간 목표" : x[1] === "h" ? "헬스 12회" : n === "f30" ? "연속 30분 달리기" : nmf(n, 0) + " 배지"}까지 ${lft(n, Z)}</em>${medal(n, left(n, Z)[0])}</button>`).replace(/data-a="go\|rec"/g, a("ml5")).replace(/<div class="p qk9">/, `<div class="m5hm"><button class="m5r1" ${top3().length ? "" : `style="visibility:hidden"`} aria-label="대표 배지 고르기" ${a("bt3")}>${top3().map((k) => img(k)).join("") || ic("plus", 20)}</button><button class="m5r2" ${a("go", "bdgs")}>배지 ${cntg()}${ic("right", 16)}</button></div>$&`);
     };
   }
   A.ml5 = () => {

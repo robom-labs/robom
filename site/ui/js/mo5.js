@@ -50,7 +50,7 @@
     return wd() || MT.joined[x.i] || n > 2 ? `정원 ${x.mx}명` : n < 1 ? "마감" : n + "자리 남음";
   }, three = (x) => {
     const g = x.G && x.G.length > 1;
-    return `<div class="pk5c${!MT.joined[x.i] && x.mx - ppl(x) < 3 ? " lo" : ""}"><span class="h"><b>${x.km}km</b>${g ? "나눠 달리기" : "거리"}</span><span><b>${g ? x.G.length + "개 조" : pq(x.pc)}</b>${g ? "조별 페이스" : "페이스"}</span><span><b>${ppl(x)}명</b>${lf7(x)}</span></div>`;
+    return `<div class="pk5c${!MT.joined[x.i] && x.mx - ppl(x) < 3 ? " lo" : ""}"><span class="h"><b>${x.km}km</b>${g ? "나눠 달리기" : "거리"}</span><span><b>${g ? "그룹 " + x.G.length + "개" : pq(x.pc)}</b>${g ? "페이스마다" : "페이스"}</span><span><b>${ppl(x)}명</b>${lf7(x)}</span></div>`;
   }, acts = (x) => {
     const i = x.i, me = MT.joined[i], rm = `<button class="k5go" ${a("go", "room", JSON.stringify({ id: x.room || "mw" }), "full")}>톡방</button>`;
     const no = '<i class="k5go gh" style="visibility:hidden"></i>';

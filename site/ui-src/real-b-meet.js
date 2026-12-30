@@ -242,6 +242,7 @@ const tips = (e, id) => {
 const line = (x) => {
   const e = $$(".wtr1 [data-w]").find((z) => z.dataset.w === "rm|" + x.id), s = e && $$(".wt2 small", e);
   if (s?.length > 1) { s[0].textContent = x.l; s[1].textContent = x.t.replace(/^오[전후] /, ""); }
+  BX.pcRooms?.(); // PC 톡방 목록도 새 말로
 };
 
 // ── 피드 ──
@@ -1227,6 +1228,7 @@ export async function start(_, l) {
       }
       fill(id);
       draw(id, 1);
+      if (r.ok) BX.pcRooms?.();
       if (!r.ok) bad(r, () => BX.pc.say(id, t));
       else if (r.data.warning) toast(safe(r.data.warning));
       else if (r.data.masked) toast("연락처는 가려서 보냈어요");

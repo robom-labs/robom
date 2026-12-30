@@ -9,6 +9,8 @@ const st2 = (x) => x.sn ? "snow" : stof(x);
 IC.bolt = "M13 3L5 13.500h5.500L9.500 21 19 10h-6z";
 IC.shirt = "M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-7 2-8 0z";
 const ST2 = { bolt: "번개 예보예요", good: "러닝하기 좋아요", rain: "비 오는 중", snow: "눈 오는 중", wet: "길이 젖어 있어요", ice: "길이 얼 수 있어요", dust: "미세먼지 나쁨", rest: "한밤이에요" }, dst = dsy;
+/** 비도 먼지도 없지만 아주 춥거나 더운 때. 체감 영하 15도 아래, 33도 위(기상청 한파, 폭염 특보의 값). */
+const hot9 = (x) => { const f = Math.round(chill(x.t, x.w)); return f <= -15 || x.t <= -12 ? "매우 추워요" : x.t >= 33 || f >= 33 ? "매우 더워요" : ""; };
 const ngood = () => {
   const z = W.filter((x) => x.h >= SK.n0), i = z.findIndex((x) => st2(x) === "good");
   if (i < 0) return null;
@@ -475,8 +477,8 @@ const skval = () => {
   return { x, lo, hi, f: Math.round(chill(x.t, x.w)), k: (x.t - lo) / Math.max(1, hi - lo) };
 };
 const thead = (x) => {
-  const st = st2(x), ok = st === "good";
-  return `<span class="f1 thd${st === "dust" ? " du7" : ""}"><b class="d">${x.h === SK.n0 ? "지금" : dayw(x.h) + hh24(x.h)}</b><span class="${ok ? "ok" : "no"}">${ok ? ic("check", 17) : st === "bolt" ? gi("bolt", 17) : ""}${st === "dust" ? dst(x) : ST2[st]}</span></span>`;
+  const st = st2(x), hc = st === "good" ? hot9(x) : "", ok = st === "good" && !hc;
+  return `<span class="f1 thd${st === "dust" ? " du7" : ""}"><b class="d">${x.h === SK.n0 ? "지금" : dayw(x.h) + hh24(x.h)}</b><span class="${ok ? "ok" : "no"}">${ok ? ic("check", 17) : st === "bolt" ? gi("bolt", 17) : ""}${hc || (st === "dust" ? dst(x) : ST2[st])}</span></span>`;
 }, thw = (x) => x.h === SK.n0 ? thead(x) : thead(x).replace(/<b class="d">[^<]*/, `<b class="d">${x.h < 24 ? "오늘" : "내일"} ${hh24(x.h)}`);
 const ppk = (p) => p ? (0.16 + p * 82e-4).toFixed(3) : 0.05, rtxt = (x) => wet(x) ? `${rlv(x)[0]} <b>${amt(x)}</b>` : x.pp >= 30 ? "가능성 있음" : "비 없음";
 function skv() {

@@ -10,3 +10,6 @@
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .dy7>button{text-align:center;justify-content:center}
 @media(max-width:359px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .ac-r.rk b.nofit{font-size:18px}}
 @media(max-width:419px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .ac-r.rk b.nofit{font-size:20px}}
+
+/* 이미 로그인한 사람에게는 「로그인한 뒤에 볼 수 있어요」 안내를 안 보임 */
+html[data-in] .nnt{display:none}

@@ -273,7 +273,9 @@ window.TN12 = (() => {
     if (wide() || TS.t !== "prog" || !/class="k5[^"]*wk5[^"]*(w7w|w7e)/.test(h)) return h;
     const pr = on();
     if (!pr || !pr.lv) return h;
-    return pr.df || pr.nr && !pr.p.nv ? FIRST(pr) : PAGE(pr);
+    // 계획을 안 짰어도 이번 주부터 넣어 둔 훈련이 있으면 그것을 보여 준다(PC에서 짠 것, 「계획에 추가」로 넣은 것)
+    const own = () => { const k0 = iso(dadd(pd(TODAY), -pd(TODAY).getDay())); return Object.keys(Plan.d).some((k) => k >= k0 && Plan.d[k].some((x) => (x.k === "run" || x.k === "str") && !x.off && (x.src === "own" || x.src === "p9" && x.kx || x.me))); };
+    return (pr.df || pr.nr && !pr.p.nv) && !own() ? FIRST(pr) : PAGE(pr);
   };
   const hold = (i, w) => {
     for (let n = 0; n < 60; n++) {
