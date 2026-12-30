@@ -1970,7 +1970,7 @@ const N90 = (() => {
     const M2 = S.tm9, g = M2 === "map" ? '<svg viewBox="0 0 310 110" aria-hidden="true"><path d="M20 84C70 40 96 98 144 62S226 12 290 30" stroke="var(--ntk)"/><path d="M20 84C70 40 96 98 144 62" stroke="var(--zg)"/><circle cx="144" cy="62" r="9" fill="#fff" stroke="#0008" stroke-width="2"/></svg>' : M2 === "lap" ? `<table>${[["2km", 368], ["3km", 371], ["4km", 374]].map(([k, x]) => `<tr><td>${k}</td><td>${ps(x)}</td></tr>`).join("")}</table>` : M2 === "say" ? "<strong>어깨에 힘 빼고</strong>" : "";
     return `<div class="zn9 c9-${col()} m-trk p-rn z-eg">${g ? `<div class="q76g">${g}</div>` : h + "<small>달린 시간</small>"}<b>${v}</b><span>${s}</span>${i}</div>`;
   };
-  return { pv7, kt: (L) => {
+  return { pv7, nm47: () => PG()[0]?.[1] || "타이머", kt: (L) => {
     KT.o = Run.o;
     KT.L = L && L.length ? L : [[0, 0]];
   }, ktl: () => KT.L.slice(-400), modes, colors, al: () => X.n7, pin: () => X.n7 && X.n7.o === Run.o ? X.n7.A.pct() : null, sim: () => {

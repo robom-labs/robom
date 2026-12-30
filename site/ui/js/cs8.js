@@ -2078,7 +2078,7 @@ ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m<
     if (!nar() || !RACES[p.i]) return h;
     if (FT.t === "course") FT.t = "race";
     if (!J) return h;
-    const i = +p.i, d = rcD(i), n = nearR(i).length, g = d && d.c.length && d.c[0].y, o = (g ? row("대회 코스", g + "년 코스", ic("right", 20), a("rcs8", i)) : "") + (n ? row("대회장 근처 코스", "5km 이내", em(n, "곳").replace("r5v", "r5v c8v"), a("nr8", i)) : "");
+    const i = +p.i, d = rcD(i), n = nearR(i).length, g = d && d.c.length && d.c[0].y, o = (g ? RC5.li47("대회 코스", g + "년 코스", a("rcs8", i)) : "") + (n ? RC5.li47("대회장 근처 코스", `5km 이내 ${n}곳`, a("nr8", i)) : "");
     return o ? h.replace("</ul>", o + "</ul>") : h;
   };
   const keep8 = (v) => {

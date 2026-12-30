@@ -863,6 +863,99 @@ if (NEW9) {
   const { row: li9, ls } = MO5, raw = BX.raw, pins = () => (S.pn7 ||= []);
   REAL.jwc = () => (JX ? jwe(JX) : "");
   ccs = (x) => (x.got ? x.c : Array.from({ length: x.cn || 0 }, () => ["me", "", []]));
+  // ── 정모 짜 보기(말씀 476): 로그인 전과 정모가 하나도 없을 때, 그 자리에서 고르고 바로 만든다. ──
+  const Q = (() => {
+    const s = { id: "", d: null, t: "07:00", km: 5, pc: 390 }, TM = ["06:00", "07:00", "19:30", "20:00"];
+    let all = null, pend = null;
+    const get = () => pend ??= fetch(window.__UI.data.spots).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((L) => { all = L.map(([id, n, y, x]) => [safe(n), y, x, id]); if (tab === "meet" && cur().n === "meet") redo(); }).catch(() => { pend = null; all ||= []; });
+    /** 가까운 곳 셋(같은 이름은 하나만). 돌아온 사람이 골랐던 곳은 멀어도 남긴다. */
+    const three = () => {
+      const seen = new Set(), L = nearSpots(all || [], HERE, 9).filter((z) => !seen.has(z[0]) && seen.add(z[0])).slice(0, 3);
+      if (s.id && !L.some((z) => z[3] === s.id)) { const z = (all || []).find((q) => q[3] === s.id); if (z) L.splice(2, 1, nearSpots([z], HERE, 1)[0]); else s.id = ""; }
+      if (!s.id && L[0]) s.id = L[0][3];
+      return L;
+    };
+    const late = (d, t) => d === 0 && soonMin({ day: iso(dadd(T0, d)), t }) < 60, day = (d) => dadd(T0, d);
+    const days = () => { const o = TM.every((t) => late(0, t)) ? 1 : 0; return [0, 1, 2, 3, 4, 5, 6].map((d) => d + o); }; // 오늘 고를 시각이 없으면 내일부터 7일
+    const fix = () => {
+      if (s.d == null || !days().includes(s.d)) s.d = [1, 2, 3, 4, 5, 6].find((d) => [0, 6].includes(day(d).getDay())) ?? 1;
+      if (late(s.d, s.t)) { const t = TM.find((z) => !late(s.d, z)); if (t) s.t = t; else s.d = 1; }
+    };
+    const km_ = (v) => (v < 1 ? Math.max(10, Math.round(v * 100) * 10) + "m" : v.toFixed(1) + "km"), tt = (t) => { const [h, m] = t.split(":").map(Number); return `${h}시${m ? ` ${m}분` : ""}`; };
+    const big = (t) => tt(t).replace(/(시|분)/g, '<span class="un">$1</span>').replace("</span> ", '</span><span class="mi"></span>'), pace = () => `${Math.floor(s.pc / 60)}'${String(s.pc % 60).padStart(2, "0")}"`;
+    const dn = () => (s.d === 0 ? "오늘" : s.d === 1 ? "내일" : WD[day(s.d).getDay()] + "요일"), at = () => three().find((z) => z[3] === s.id);
+    const b = (k, v, on, t, x = "") => `<button class="${on ? "on" : ""}" aria-pressed="${on}" data-q="${k}|${v}" ${x || a("q47", k, v)}>${t}</button>`;
+    const pm = (k, n, v) => `<div><button data-hold aria-label="${n} 줄이기" ${a("q47", k, -1)}>${ic("minus", 20)}</button><b data-qv="${k}">${v}</b><button data-hold aria-label="${n} 늘리기" ${a("q47", k, 1)}>${ic("plus", 20)}</button></div>`;
+    const kmt = () => `${s.km}<small>km</small>`;
+    const form = (guest) => {
+      const L = three(), p = at();
+      fix();
+      return `<div class="q47"><div class="q47h"><h2>${esc(place())}에서 모이기</h2><div class="j7c dy q47c"><span class="t"><small data-qv="d">${dn()}</small><b data-qv="t">${big(s.t)}</b></span><span class="m"><b><span data-qv="p">${p ? p[0] : ""}</span></b><small data-qv="k">${p ? "여기서 " + km_(p[4]) : ""}</small><i><em data-qv="km">${kmt()}</em><em><span data-qv="pc">${pace()}</span> <small>페이스</small></em><em class="s">1/10명</em></i></span></div></div>
+<div class="q47p" role="group" aria-label="모일 곳">${L.map((z) => b("p", z[3], z[3] === s.id, `<b>${z[0].replace(/ 구간$/, "").replace("~", "~<wbr>")}</b><small>${km_(z[4])}</small>`)).join("")}</div>
+<div class="q47d" role="group" aria-label="날짜">${days().map((d) => b("d", d, d === s.d, `${WD[day(d).getDay()]}<b>${day(d).getDate()}</b>`)).join("")}</div>
+<div class="q47t" role="group" aria-label="시간">${TM.map((t) => b("t", t, t === s.t, tt(t), late(s.d, t) ? "disabled" : "")).join("")}</div>
+<div class="q47s">${pm("km", "거리", kmt())}${pm("pc", "페이스", pace())}</div><button data-one class="k5go" ${a("q47go")}>${guest ? "로그인하고 올리기" : "정모 만들기"}</button></div>`;
+    };
+    /** 고른 것만 그 자리에서 바꾼다(다른 것은 안 움직인다). */
+    const sync = () => {
+      const v = view(), p = at(), T = { d: dn(), t: big(s.t), p: p?.[0] || "", k: p ? "여기서 " + km_(p[4]) : "", km: kmt(), pc: pace() };
+      for (const e of v.querySelectorAll("[data-qv]")) if (e.innerHTML !== T[e.dataset.qv]) e.innerHTML = T[e.dataset.qv];
+      for (const e of v.querySelectorAll("[data-q]")) {
+        const [k, x] = e.dataset.q.split("|"), on = String({ p: s.id, d: s.d, t: s.t }[k]) === x;
+        e.classList.toggle("on", on);
+        e.setAttribute("aria-pressed", on);
+        if (k === "t") { const no = late(s.d, x); e.disabled = no; if (!no) e.dataset.a = `q47|t|${x}`; }
+      }
+    };
+    A.q47 = (k, v) => {
+      if (k === "km") s.km = Math.max(1, Math.min(50, s.km + +v));
+      else if (k === "pc") s.pc = Math.max(210, Math.min(720, s.pc + v * 10));
+      else if (k === "p") s.id = v;
+      else if (k === "d") { s.d = +v; fix(); }
+      else s.t = v;
+      sync();
+    };
+    /** 고른 것을 「새 정모」에 옮긴다. 모일 곳은 서버 목록의 같은 자리로. */
+    const put = () => {
+      const p = (all || []).find((z) => z[3] === s.id), m = p && spotAt(SP, [p[1], p[2]], p[0]), q = m || p;
+      Object.assign(NJ, { p: q?.[0] || "", at: q ? [q[1], q[2]] : PLC.mid.slice(), sp: "", d: s.d, t: s.t, G: [{ km: s.km, pc: s.pc }], gi: 0, mx: meetCap(10), n: "", ed: null });
+      MT.wk5 = null;
+      return !!m;
+    };
+    const ready = async () => { await get(); if (!SP.length) await spots(); };
+    A.q47go = () => {
+      fix();
+      if (G.k !== "ok") {
+        REAL.nw = [s.id, iso(day(s.d)), ...s.t.split(":"), String(s.km), String(s.pc)];
+        if (s.id) try { history.replaceState({ r: 1 }, "", `#new=${s.id}.${iso(day(s.d))}.${s.t.replace(":", "")}.${s.km}.${s.pc}`); } catch { /* 주소만 그대로 */ }
+        return BX.goLogin();
+      }
+      if (G.why) return toast(G.why);
+      single("q47", async () => { await ready(); if (put()) A.njgo(); else go("mkjm", {}, { full: 1, up: 1 }); }); // 서버 목록에 없는 곳이면 「새 정모」에서 모일 곳만 다시
+    };
+    /** 로그인하고 돌아온 사람: 고른 그대로 「새 정모」를 연다. 지난 날이나 이상한 값은 고칠 수 있는 값으로. */
+    const back_ = async () => {
+      const w = REAL.nw;
+      if (!w || !["ok", "guest"].includes(G.k)) return;
+      REAL.nw = null;
+      await get();
+      const d = Math.round((pd(w[1]) - T0) / 864e5);
+      Object.assign(s, { id: (all || []).some((z) => z[3] === w[0]) ? w[0] : "", d: d >= 0 && d < 8 ? d : null, t: TM.includes(`${w[2]}:${w[3]}`) ? `${w[2]}:${w[3]}` : "07:00", km: Math.max(1, Math.min(50, +w[4] || 5)), pc: Math.max(210, Math.min(720, Math.round(+w[5] / 10) * 10 || 390)) });
+      three();
+      fix();
+      if (G.k === "guest") return void (tab === "meet" && cur().n === "meet" && redo());
+      if (G.why || tab !== "meet" || cur().n !== "meet") return;
+      await ready();
+      put();
+      go("mkjm", {}, { full: 1, up: 1 });
+    };
+    REAL.deep = ((f) => () => { f(); back_(); })(REAL.deep);
+    window.Q47 = () => { if (!all) get(); return all?.length ? form(false) : all ? e0("첫 정모", "정모 만들기", a("mkjm")) : '<div class="q47"></div>'; };
+    return {
+      ok: () => { if (!all) get(); return !all || !!all.length; },
+      page: () => MO5.pg("rt m7 jm g47", `<div class="k5t mo5b"><div class="seg f1" role="tablist"><button class="tb" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button>${[["jm", "정모"], ["talk", "톡"]].map(([k, n]) => `<button role="tab" aria-selected="${(MT.t === "talk") === (k === "talk")}" class="${(MT.t === "talk") === (k === "talk") ? "on" : ""}" ${a("mt", k)}>${n}</button>`).join("")}</div></div>`, MT.t === "talk" ? e0("톡", "로그인", a("mlogin")) : all ? form(true) : '<div class="q47"></div>'),
+    };
+  })();
   /** 화면을 그리기 앞에: 찾기 목록, 차례, 고정. */
   const ready9 = () => {
     window.MT7D = { tk: ALL.filter((r) => !r.joined).map((r) => findRow(r, safe, Date.now())), nk: ["러너"] };
@@ -870,6 +963,7 @@ if (NEW9) {
   };
   R.meet = (p) => {
     if (p.t) { MT.t = p.t; delete p.t; }
+    if (G.k === "guest" && live.meetOn && !G.n && Q.ok()) return Q.page();
     if (G.k !== "ok") return MO5.pg("rt", '<div class="k5t"><h1 class="h2 p">모임</h1></div>', gate());
     const T = TABS();
     if (!T.some(([k]) => k === MT.t)) MT.t = T[0][0];

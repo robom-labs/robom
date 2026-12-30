@@ -193,8 +193,15 @@ window.GO222 = (() => {
   };
   function cF(q) {
     const f = mem().f, V = f.k === "d" ? [[3, "3km"], [5, "5km"], [10, "10km"], [21.1, "하프"], [42.2, "풀"]] : [[20, "20분"], [30, "30분"], [60, "1시간"], [90, "1시간 30분"], [120, "2시간"]], c = f.k === "d" ? f.d : f.t;
-    return `<div class="s2f">${[["n", "제한 없음"], ["d", "거리"], ["t", "시간"]].map(([k, n]) => `<button class="${f.k === k ? "on" : ""}" aria-pressed="${f.k === k}" ${a("s2f", k)}>${n}</button>`).join("")}</div><div class="s2v ${f.k === "n" ? "no" : ""} ${f.k === "d" ? "" : "t"}" ${f.k === "n" ? 'aria-hidden="true"' : ""}>${V.map(([v, n]) => `<button class="${v === c ? "on" : ""}" aria-pressed="${v === c}" ${f.k === "n" ? 'disabled tabindex="-1"' : a("s2q", v)}>${n}</button>`).join("")}</div>`;
+    return `<div class="s2f">${[["n", "제한 없음"], ["d", "거리"], ["t", "시간"]].map(([k, n]) => `<button class="${f.k === k ? "on" : ""}" aria-pressed="${f.k === k}" ${a("s2f", k)}>${n}</button>`).join("")}</div><div class="s2v ${f.k === "n" ? "no" : ""} ${f.k === "d" ? "" : "t"}" ${f.k === "n" ? 'aria-hidden="true"' : ""}>${V.map(([v, n]) => `<button class="${v === c ? "on" : ""}" aria-pressed="${v === c}" ${f.k === "n" ? 'disabled tabindex="-1"' : a("s2q", v)}>${n}</button>`).join("")}</div><div class="s47k"><button ${a("gv9")}><span>코치</span><b data-s2k="c">${C90.tnm()}</b></button><button ${a("n9pick")}><span>러닝 화면</span><b data-s2k="m">${N90.nm47()}</b></button></div>`;
   }
+  // 창에서 코치나 러닝 화면을 바꾸면 줄의 글자도 바로(말씀 476)
+  document.addEventListener("click", () => setTimeout(() => {
+    for (const e of document.querySelectorAll("#hubx [data-s2k]")) {
+      const t = e.dataset.s2k === "c" ? C90.tnm() : N90.nm47();
+      if (e.textContent !== t) e.textContent = t;
+    }
+  }, 0));
   function cO(q) {
     const c = LS.find((z) => z[0] === (H.lc || "e")), x = q.x;
     return `<div class="s2t" role="tablist">${LS.map((z) => `<button role="tab" aria-selected="${z === c}" class="${z === c ? "on" : ""}" ${a("s2c", z[0])}>${z[1]}</button>`).join("")}</div><div class="s2l">${V9.sort(c[2]).map((r) => {
