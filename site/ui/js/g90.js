@@ -182,7 +182,7 @@ const G9 = (() => {
   function rows(q) {
     const L = [], { x, r, pair } = q;
     if (q.rs && (!q.rs.pr || q.rs.pr.mine)) L.push(`<div class="p9-r p9-ln">${ic("repeat", 20)}<b>${q.rs.n}일 만이에요. 편하게 짧게부터</b></div>`);
-    r.forEach((y) => L.push(row(icn(y, 38), `${nm9(y)} ${mins(y)}`, !wide9() && y.src === "p9" && y.k === "run" ? y.g === "w" ? "" : Math.round(PG5.kv(y)) + "km" : !wide9() && jm(y) ? `${jt(JM[y.jm].t)}, ${JM[y.jm].p}` : ((z) => wide9() ? z : z === "직접 추가" ? "" : z.replace(/[「」]/g, ""))(sub(y)), a("gsw9", y.u), y === pair && wide9() ? (H.ch || !wide9() ? "" : pill("이것만", null, "gsw9", y.u)) + pill(wide9() ? "이것도" : H.ch ? "추가됨" : ic("plus", 16) + "추가", H.ch, "gch9") : "")));
+    r.forEach((y) => L.push(row(icn(y, 38), `${nm9(y)} ${mins(y)}`, !wide9() && y.src === "p9" && y.k === "run" ? y.g === "w" ? "" : PG5.r1(PG5.kv(y)) + "km" : !wide9() && jm(y) ? `${jt(JM[y.jm].t)}, ${JM[y.jm].p}` : ((z) => wide9() ? z : z === "직접 추가" ? "" : z.replace(/[「」]/g, ""))(sub(y)), a("gsw9", y.u), y === pair && wide9() ? (H.ch || !wide9() ? "" : pill("이것만", null, "gsw9", y.u)) + pill(wide9() ? "이것도" : H.ch ? "추가됨" : ic("plus", 16) + "추가", H.ch, "gch9") : "")));
     if (!wide9()) return L.filter((z) => !z.includes("p9-ln")).slice(0, H.more ? 9 : 2).join("") + (r.length > 2 && !H.more ? `<button class="p9-mo" ${a("gmo9")}>${NUM[r.length - 2] || r.length - 2 + "개"} 더 ${ic("down", 16)}</button>` : "");
     miss().forEach(({ k, x: y }) => L.push(row(icn(y, 38), `${K7[dw(k)]}요일 미완료`, `${nm9(y)} ${mins(y)}`, a("gms9", y.u))));
     if (x.ps) {

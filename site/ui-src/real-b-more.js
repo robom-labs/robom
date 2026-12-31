@@ -12,7 +12,7 @@ const secOf = (x) => x[5].r.sec;
 /** 위치 약관 동의(이 기기에 한 번)를 받고 시작한다. 앱 안이면 앱의 달리기로 넘긴다(117부터는 달리기 차례만: hand). */
 export function go(f, o, Q) {
   const run = o ? 1 : (Q || lft()).some((x) => x.k === "run");
-  if (BX.app) return BX.own() && !(run && BX.app.tablet) ? f() : native(o, Q);
+  if (BX.app && !BX.app.tablet) return BX.own() ? f() : native(o, Q); // 태블릿 앱은 달리기 화면이 없다: 브라우저와 같은 길
   if (!run || Run.ind || !X.gpsOn || X.terms.has()) return f(); // 거리를 안 재는 동안에는 위치를 묻지 않는다
   sheet(`<div class="p"><h2 class="h2">달린 거리를 재려면 위치가 필요해요</h2><p class="mut b">위치는 이 기기에서만 써요</p><p class="s14" style="margin-top:10px"><a href="/terms/location/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">위치기반서비스 이용약관</a></p><button class="btn go" style="margin-top:16px" ${a("bterm", 1)}>내 위치 쓰기</button><button class="btn gh" style="margin-top:10px" ${a("bterm", 0)}>실내로 달리기</button></div>`);
   A.bterm = (y) => {
@@ -44,12 +44,18 @@ const coach9 = () => {
 const wcq = (k, fast) => ({ u: "", k: k === "w" ? "warm" : "cool", n: WK[k], m: WC[k + "m"], km: 0, segs: [], mv: wseq(k, WC[k + "m"], fast, WC[k + "s"]).map((x) => ({ k: x.k, ...MV(x.k), reps: 0, sec: x.s })), rd: 1 });
 /** 앱의 달리는 화면에 뜨는 이름 = 시작 화면에 보이던 이름. 갈래의 대표 훈련은 속이름(「1km 반복」)이 아니라 갈래 이름(「인터벌」)이다. */
 const named = (o, x) => (x && !x.fg && !x.pre && window.GO222 && GO222.nm({ ...x, k: "run" })) || (x?.n && x.n !== x.id && x.n !== o.n ? x.n : window.GO222?.row(o.n)) || o.n;
+/** 쉬는 조깅을 거리로 적은 훈련(「200m 빠르게, 200m 조깅」)의 그 거리. 앱은 구간 이름 앞의 거리를 읽어 그만큼 달리면 넘어간다. */
+const jogFar = (id) => {
+  const r = window.GO222?.LS.flatMap((c) => c[2]).find((q) => q[0] === id);
+  return (/(?:^|, )(\d+(?:\.\d+)?k?m) 조깅$/.exec(r?.[2] || "") || [])[1] || "";
+};
 const runq = (o) => {
   const G = o.g && o.g.length > 1 ? o.g : null, L = LIB.find((x) => x.n === o.n), m = G ? G[2] || o.m || Math.round((G[1] * pc("e")[0]) / 60) : o.n === FREE_ && o.g ? 0 : o.m || (o.n === FREE_ ? 0 : L?.m || 40); // 제한 없음은 끝나는 때가 없다
   // 새 계획의 훈련(g 가 있음)은 계획이 짠 구간 그대로, 나머지는 훈련 목록의 구간.
   const x9 = o.x || (o.u && Plan.find(o.u)?.[2]), q9 = !G && x9?.g && T9.sg9(x9);
   const S0 = q9 ? P9.flat(q9).map((s) => ({ c: { h: "f", r: "t", z: "f", run: "e", rest: "x", walk: "k" }[s.n] || s.n, m: s.m, n: s.t })) : o.n === FREE_ ? (m ? [{ c: "e", m, n: "편하게" }] : []) : segs(o.n, m);
-  return { u: o.u || "", k: "run", id: o.n, n: named(o, x9), m, km: (G && G[1]) || L?.km || 0, segs: fitSegs(S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: s.n }))), mv: [], rd: 1 };
+  const far = jogFar(o.n);
+  return { u: o.u || "", k: "run", id: o.n, n: named(o, x9), m, km: (G && G[1]) || L?.km || 0, segs: fitSegs(S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: far && s.c === "x" && /^(천천히|조깅)$/.test(s.n) ? `${far} 조깅` : s.n }))), mv: [], rd: 1 };
 };
 const strq = (x) => {
   const s = SET(x.id), q = s.q || [];
@@ -68,7 +74,7 @@ function native(o, Q) {
 }
 /** 앱 117부터: 줄은 화면이 이끌고 달리기 차례에만 앱을 부른다. 저장하지 않고 나오면 앱이 아무 말도 안 하므로, 넘길 때 줄을 비우고 다음 차례는 S.apn 에 적어 둔다(달리는 동안 화면이 새로 열려도 잇는다). */
 function hand(o) {
-  if (!BX.own()) return false;
+  if (!BX.own() || BX.app.tablet) return false;
   const x = o.u && Plan.find(o.u)?.[2], it = runq({ ...o, ...(x?.fg && !o.g ? { g: x.fg } : {}) }), on = QU.on ? 1 : 0;
   keep();
   S.apn = { u: it.u, on, c: (on ? QU.c : WC.c) ? 1 : 0, cm: WC.cm, log: on ? QU.log : [], t: Date.now() };
@@ -138,12 +144,15 @@ export function done(m0) {
     const s = [...SENT, ...(S.apq || [])].find((q) => q.k === x.k && q.u === (x.u || "")), f = x.u && Plan.find(x.u), id = f ? f[2].id : s ? s.id || s.n : x.k === "run" ? FREE_ : "";
     if (!id) return;
     const m = Math.max(1, Math.round(x.sec / 60)), z = dlogAt(day, x.k, id, m, x.u);
-    if (ok) { z.fl = fl; Plan.save(); } // 기록을 적으면 계획을 다시 읽는다. 먼저 적어 둔다
+    const km = Math.min(300, Math.max(0, Number(x.km) || 0)), dk = x.k === "run" && km >= 0.01;
+    if (dk) z.dk = +km.toFixed(2); // 잰 거리. 없으면 화면이 분으로 어림한다(웹의 달리기와 같게)
+    if (ok) z.fl = fl;
+    if (ok || dk) Plan.save(); // 기록을 적으면 계획을 다시 읽는다. 먼저 적어 둔다
     us.push([i, z.u, x.k]);
     n++;
     if (x.k === "str") { const mv = SET(id).mv.length, rd = z.rd || SRD(id); LEFT.push(() => strec(z.u, x.sec, mv, rd, day)); return; }
     ran = [i, z.u];
-    const km = Math.min(300, Math.max(0, Number(x.km) || 0)), path = Array.isArray(x.path) ? x.path.filter((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]) : [], sp = Array.isArray(x.splits) ? x.splits.map((v) => (typeof v === "number" ? v : v?.sec)).filter(Number.isFinite) : [];
+    const path = Array.isArray(x.path) ? x.path.filter((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]) : [], sp = Array.isArray(x.splits) ? x.splits.map((v) => (typeof v === "number" ? v : v?.sec)).filter(Number.isFinite) : [];
     LEFT.push(() => {
       const old = B.log.read().find((r) => r.date === day && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05);
       return old ? B.log.patch(old.id, { blockId: z.u }) : X.saveRun({ date: day, km, sec: x.sec, path, splits: sp, blockId: z.u, feel: fl });

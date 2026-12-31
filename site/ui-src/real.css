@@ -43,3 +43,19 @@ a.li{color:inherit;text-decoration:none}
 #app:is(.a94,.a94t):not(.wide){height:calc(100% - var(--a94))}
 /* PC 첫 화면: 시간 줄 아래의 동네 고르기와 알림 줄(양옆 여백은 틀이 이미 갖고 있다) */
 .H9>.npl,.H9>.nnt{padding:12px 0 0}.H9>.npl>b{margin-right:12px;font-size:17px}
+/* 길게 눌러도 단추와 메뉴 글자가 골라지지 않게. 글 입력칸, 톡 글, 설명 글은 그대로 고를 수 있다 */
+#app :is(button,[role=button],[role=tab],[role=slider],summary):not(:has(input,textarea,[contenteditable])),:is(#bar,#tb,#rail,#toast,#lv,.pl9,.qn25,.top,.k5t,.c5h,.r5t,.rd7t,.s2h,.n8-ct){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#app :is(input,textarea,[contenteditable]){-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
+/* 넓은 화면(태블릿 앱): 틀을 시계 자리만큼 내린다. 안의 창, 알림, 메뉴는 다 이 틀에 붙어 있다. 브라우저에서는 0 */
+#app#app.wide{top:env(safe-area-inset-top);height:calc(100% - env(safe-area-inset-top));box-shadow:0 calc(0px - env(safe-area-inset-top)) 0 var(--bg)}
+/* 시계 자리까지 배경 그림을 잇고(포스터의 노을, 네온과 트랙의 사진) 뜨는 창의 어둠도 같이 덮는다. 틀 밖으로는 그 자리만 보이게 자른다 */
+#app#app.wide{overflow:visible;clip-path:inset(calc(0px - env(safe-area-inset-top)) 0 0 0)}
+#app#app.wide #wm:has(>.p98){overflow:visible}
+#app#app.wide #wm>.p98{top:calc(0px - env(safe-area-inset-top));height:auto;bottom:0}
+#app#app.wide #wm>.p98>:not(.s98){margin-top:env(safe-area-inset-top)}
+#app#app.wide #layer>.dim{top:calc(0px - env(safe-area-inset-top))}
+#app#app.wide .ph98{margin-top:env(safe-area-inset-top)}
+#app#app.wide .q8g{top:env(safe-area-inset-top)}
+#app#app.wide #fo8 :is(.f8t,.f8q){margin-top:env(safe-area-inset-top)}
+/* 자유 러닝처럼 갈래가 없는 달리기도 완료 표시가 그 동그라미에 붙게(기준 자리가 없어 화면 구석으로 날아갔다) */
+.n98 .p98 :is(.c7 button,.x98t).dn .o98{position:relative}

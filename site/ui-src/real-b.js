@@ -338,7 +338,7 @@ BX.own = () => BX.app?.build >= 117;
 BX.post = REAL.post;
 /** 동작 화면이 떠 있는 동안 휴대폰이 꺼지지 않게 앱에 알린다. */
 const lit = () => {
-  const on = cur()?.n === "player";
+  const on = ["player", "live"].includes(cur()?.n); // 태블릿은 달리기도 화면이 진행한다
   if (!BX.own() || BX.lit === on) return;
   BX.lit = on;
   BX.post({ t: "awake", on });

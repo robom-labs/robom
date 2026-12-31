@@ -101,7 +101,7 @@ const pastKm=(k,x)=>{if(k>=X.today||x.k!=='run'||x.done||x.race||X.nv())return x
 const TR=F.train={
  unit:()=>X.nv()?'분':'km',
  isFirst:()=>X.first(),isResting:()=>X.resting(),isBlank:k=>X.blank(k),
- day:k=>{const L=X.day(k).map(x=>pastKm(k,x)),r=X.race(k),runs=L.filter(x=>x.k==='run'),gyms=L.filter(x=>x.k==='gym'),ok=x=>x.done&&(x.k==='gym'||X.linked),main=runs.find(y=>X.main(k,y.u))||runs[0]||null,min=runs.reduce((t,x)=>t+x.min,0),km=runs.reduce((t,x)=>t+x.km,0)+(r&&!runs.some(x=>x.race)?r.km:0),off=X.off(k);
+ day:k=>{const L=X.day(k).map(x=>pastKm(k,x)),r=X.race(k),runs=L.filter(x=>x.k==='run'),gyms=L.filter(x=>x.k==='gym'),ok=x=>x.done&&(x.k==='gym'||X.linked),main=runs.find(y=>X.main(k,y.u))||runs[0]||null,min=runs.reduce((t,x)=>t+x.min,0),km=+(runs.reduce((t,x)=>t+x.km,0)+(r&&!runs.some(x=>x.race)?r.km:0)).toFixed(1),off=X.off(k);
   return{k,past:k<X.today,today:k===X.today,name:`${X.md(k)} ${wdn(k)}`,L,runs,gyms,race:r,main,first:runs.find(x=>!ok(x))||runs[0]||gyms[0]||null,km,min,value:X.nv()?min:km,done:L.length>0&&L.every(ok),off,can:k>=X.today&&!r&&!off&&!(main&&ok(main)),isDone:ok}},
  week:k=>{const w=X.week(k),D=w.days.map(TR.day);return{d0:w.d0,days:D,km:w.km,ran:X.linked?w.done:0,value:X.nv()?D.reduce((t,d)=>t+d.min,0):w.km,unit:TR.unit(),name:TR.weekName(k),now:w.now,past:w.days[6]<X.today,blank:X.blank(k),count:D.reduce((n,d)=>n+d.L.length,0)}},
  month:(y,m)=>{const M=X.month(y,m);return{y,m,mk:M.mk,km:M.km,ran:X.linked?M.done:0,weeks:M.weeks.map(W=>({d0:W[0],days:W,km:X.week(W[0]).km})),blank:M.weeks.some(w=>w[6]>=X.today&&w.some(k=>k.slice(0,7)===M.mk)&&X.blank(w[0]))}},

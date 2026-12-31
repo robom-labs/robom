@@ -100,10 +100,10 @@ test("위쪽 탭을 여러 번 오가도 뒤로 가기는 처음 탭 하나만 �
 });
 
 /** 앱 117: 화면이 줄을 이끌고 달리기 차례만 앱에 넘긴다. */
-const relay = (build = 117, qu = {}, left = []) => {
+const relay = (build = 117, qu = {}, left = [], tablet = false) => {
   const w = { post: [], step: [], n: "today", S: {}, QU: { on: 0, log: [], c: 0, ...qu } }, x = { u: "p1", k: "run", id: "이지런", n: "이지런", done: 1, did: 30 };
   const env = {
-    BX: { own: () => build >= 117, app: { build }, post: (m) => w.post.push(m) }, S: w.S, QU: w.QU, WC: { c: 1, cm: 10 }, PL: {}, Run: {}, Snd: { stop: () => { w.quiet = 1; } }, COURSES: [], TODAY: "2026-12-28",
+    BX: { own: () => build >= 117, app: { build, tablet }, post: (m) => w.post.push(m) }, S: w.S, QU: w.QU, WC: { c: 1, cm: 10 }, PL: {}, Run: {}, Snd: { stop: () => { w.quiet = 1; } }, COURSES: [], TODAY: "2026-12-28",
     Plan: { find: (u) => (u === "p1" ? ["2026-12-28", 0, x] : null) }, runq: (o) => ({ u: o.u || "", k: "run", id: o.n, n: o.n, m: 30, segs: [] }), voice: () => ({}), keep() {}, wcback() {}, save() {}, paint: () => { w.painted = 1; }, $: () => 0,
     cur: () => ({ n: w.n }), closeSheet() {}, toff() {}, qstep: (o) => w.step.push(o),
   };
@@ -134,4 +134,38 @@ test("오래된 결과, 다른 날, 다른 달리기, 동작을 하는 중에는
   assert.equal(f(end(), "2026-12-27"), 0);
   assert.equal(f(end({ u: "p2" })), 0);
   assert.equal(f(end(), "2026-12-28", "player"), 0);
+});
+
+test("태블릿 앱에는 start 를 보내지 않는다(달리기 화면이 없어 눌러도 아무 일이 없다)", () => {
+  const go = (app, own = true) => { let ran = 0, sent = 0; new Function("BX", "X", "Run", "lft", "native", "sheet", "A", "closeSheet", "f", `${part("export function go(f, o, Q)", "// ── 앱의 달리기 ──")}\ngo(f, { n: "이지런" });`)({ app, own: () => own }, { gpsOn: false, terms: { has: () => true } }, {}, () => [], () => sent++, () => {}, {}, () => {}, () => ran++); return [ran, sent]; };
+  assert.deepEqual(go({ build: 116, tablet: true }, false), [1, 0]);
+  assert.deepEqual(go({ build: 117, tablet: true }), [1, 0]);
+  assert.deepEqual(go({ build: 116 }, false), [0, 1], "휴대폰 옛 앱은 그대로 앱이 달린다");
+  const w = relay(117, {}, [], true);
+  assert.equal(w.hand({ n: "이지런", u: "p1" }), false);
+  assert.equal(w.post.length, 0);
+  assert.match(read("../ui/js/w90.js"), /window\.ReactNativeWebView \? "" : `<button class="n8-p"/, "앱 안에서는 「폰에서 열기」를 숨긴다");
+});
+test("쉬는 조깅을 거리로 적은 훈련만 구간 이름에 거리를 붙인다", () => {
+  const LS = [["", "", [["200m 반복", "200m 인터벌", "200m 빠르게, 200m 조깅"], ["400m 반복", "", "400m 빠르게, 90초 조깅"], ["1km 반복", "", "1km 빠르게, 2분 조깅"], ["야소 800", "", "800m와 같은 시간 조깅"], ["이지런", "", "대화하며 편하게"]]]];
+  const f = new Function("window", `${part("const jogFar =", "const runq =")}\nreturn jogFar;`)({ GO222: { LS } });
+  assert.deepEqual(["200m 반복", "400m 반복", "1km 반복", "야소 800", "이지런", "없는 훈련"].map(f), ["200m", "", "", "", "", ""]);
+});
+test("앱이 잰 거리를 계획에도 적는다. 1km 아래는 소수 한 자리로 보인다", () => {
+  const w = world(plan("2026-12-28"));
+  w.done(msg({}, { sec: 240, km: 0.42 }));
+  assert.equal(w.d["2026-12-28"][0].dk, 0.42);
+  const w2 = world(plan("2026-12-28"));
+  w2.done(msg({}, { km: 0 }));
+  assert.equal("dk" in w2.d["2026-12-28"][0], false, "못 쟀으면 0km 라고 적지 않는다");
+  assert.match(read("../ui-pc/js/pc241_api.js"), /km:run\?RN\(\)\.r1\(RN\(\)\.kv\(x\)\):0/, "PC 묶음도 같은 셈");
+  const r1 = new Function(`${/const r1 = .*;/.exec(read("../ui/js/pg5.js"))[0]}\nreturn r1;`)();
+  assert.deepEqual([0, 0.04, 0.42, 0.84, 0.95, 0.99, 1.4, 5.04].map(r1), [0, 0, 0.4, 0.8, 1, 1, 1, 5]);
+});
+test("태블릿 앱은 틀을 시계 자리만큼 내린다. 브라우저에서는 0이라 그대로", () => {
+  const css = read("../ui-src/real.css");
+  assert.match(css, /#app#app\.wide\{top:env\(safe-area-inset-top\);height:calc\(100% - env\(safe-area-inset-top\)\)/);
+  assert.match(css, /#wm>\.p98\{top:calc\(0px - env\(safe-area-inset-top\)\)/, "배경 그림도 맨 위까지");
+  assert.match(read("../ui/js/wide.js"), /PCK = \(\) => window\.KIND === "pc" \|\| ON && /, "좁게 나눈 태블릿은 휴대폰처럼 시작한다");
+  assert.equal(/[^.\w]innerHeight/.test(read("../ui/js/w90.js")), false, "높이는 WIDE.iH() 로 잰다");
 });

@@ -11,7 +11,7 @@
   const gn = (p) => p.nv ? stg(p.run) : p.fn ? NM[p.dist] + " 완주" : NM[p.dist] + " " + clk(p.goal);
   let TL = null;
   const SG = [1.5, 1, 2, 3, 5, 10, 15, 20, 30], SGN = { 1.5: [1, 2], 1: [1, 1], 2: [2, 1], 3: [3, 1], 5: [5, 1], 10: [10, 2], 15: [15, 2], 20: [20, 2] }, stg = (r) => r >= 30 ? "쉬지 않고" : `달리기 ${SGN[r || 1.5][0]}분, 걷기 ${SGN[r || 1.5][1]}분`;
-  const pk = (k, x) => x.k !== "run" || x.sk ? 0 : !wide() && ((T9.on9() || {}).p || {}).nv ? kv(x) : x.fd ? x.done ? kv(x) : 0 : x.done ? Math.max(!wide() && !((T9.on9() || {}).p || {}).nv ? kv(x) : 0, x.pkm != null ? x.pkm : x.src === "p9" || x.pid ? kv({ ...x, did: void 0, dk: void 0, done: 0 }) : x.pl ? kv({ ...x, did: void 0, dk: void 0 }) : 0) : kv(x), ps = (ks) => Math.round(ks.reduce((t, k) => t + (Plan.d[k] || []).reduce((q, x) => q + Math.round(pk(k, x)), 0) + Math.round(S.races.length ? G.rkm(k) : 0), 0));
+  const pk = (k, x) => x.k !== "run" || x.sk ? 0 : !wide() && ((T9.on9() || {}).p || {}).nv ? kv(x) : x.fd ? x.done ? kv(x) : 0 : x.done ? Math.max(!wide() && !((T9.on9() || {}).p || {}).nv ? kv(x) : 0, x.pkm != null ? x.pkm : x.src === "p9" || x.pid ? kv({ ...x, did: void 0, dk: void 0, done: 0 }) : x.pl ? kv({ ...x, did: void 0, dk: void 0 }) : 0) : kv(x), ps = (ks) => G.r1(ks.reduce((t, k) => t + (Plan.d[k] || []).reduce((q, x) => q + G.r1(pk(k, x)), 0) + Math.round(S.races.length ? G.rkm(k) : 0), 0));
   const lost7 = (pr) => {
     const b = !wide() && pr && brk7(pr, !!pr.p.nv);
     if (!b) return [];

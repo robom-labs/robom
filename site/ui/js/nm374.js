@@ -10,8 +10,8 @@
   const open = (x) => x.k === "run" && !x.done && !x.race && !x.sk && x.jm == null;
   const main = (k) => L_(k).find(open), val = (x, k) => !x ? 0 : nv() ? x.m : (x.kx && x.kq === x.m ? x.kx : 0) || Math.max(1, Math.round(PG5.kv(x))); // 날이 지나도, PC와 휴대폰에서도 같은 km(말씀 491)
   const on = (k) => { const a = sun(k); return !!(S.nm7 && S.nm7[a]) || week(k).some((q) => L_(q).some((x) => x.dx)); };
-  const sumDay = (k) => L_(k).filter((x) => x.k === "run" && !x.sk && !x.race).reduce((t, x) => t + (nv() ? x.done ? x.did || x.m : x.m : x.done ? Math.round(PG5.kv(x)) : val(x, k)), 0) + (nv() ? 0 : Math.round(PG5.rkm(k) || 0));
-  const sum = (K) => K.reduce((t, k) => t + sumDay(k), 0);
+  const sumDay = (k) => L_(k).filter((x) => x.k === "run" && !x.sk && !x.race).reduce((t, x) => t + (nv() ? x.done ? x.did || x.m : x.m : x.done ? PG5.r1(PG5.kv(x)) : val(x, k)), 0) + (nv() ? 0 : Math.round(PG5.rkm(k) || 0));
+  const sum = (K) => PG5.r1(K.reduce((t, k) => t + sumDay(k), 0));
   /* 분과 횟수: 설명(「10분 3회, 약 1시간 30분」)에만 쓴다. 거리는 kx가 정한다 */
   const prm = () => { const p = pr_(); return p && p.p && p.p.dist ? p.p : { dist: 10, goal: 3600, now: 3600 }; };
   const fit = (x) => {
