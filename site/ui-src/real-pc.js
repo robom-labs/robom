@@ -17,10 +17,27 @@
     on: () => BX.who.status === "member",
     need: (f) => { if (BX.who.status === "member") { f?.(); return true; } BX.goLogin(); return false; },
     start: async () => { BX.goLogin(); return false; },
-    out: () => { A.pv("로그아웃"); return true; },
+    out: () => { on.st_lo(); return true; },
     leave: async () => { location.href = "/account/delete/"; return true; },
   });
   on.login = () => BX.goLogin();
+  // 로그아웃: 묻는 창은 PC 창으로(휴대폰 창은 이 화면 뒤에 숨는다). 정말 나간 뒤에만 나갔다고 한다. 못 보낸 것이 있으면 한 번 더 묻는다.
+  const askOut = (n) => pc_.win({
+    id: "lo", w: 440, title: n ? `보내지 못한 것 ${n}개` : "로그아웃할까요?",
+    body: () => `<p class="st_x">${n ? "지금 로그아웃하면 이 기기에서 지워져요" : RB.saveState === "local" ? "이 기기에 있는 계획과 기록이 지워져요" : "이 기기에서는 지워지고, 다시 로그인하면 돌아와요"}</p>`,
+    foot: () => `<button class="x_ob b" data-do="shut">취소</button><button class="x_ob b st_d" data-do="st_lx|${n ? "force" : "ask"}">로그아웃</button>`,
+  });
+  on.st_lo = () => askOut(0);
+  on.st_lx = async (how) => {
+    if (on.st_lx.w) return;
+    on.st_lx.w = 1;
+    try {
+      const n = how === "force" ? 0 : await RB.b.auth.flush().catch(() => 1);
+      pc_.shut("lo");
+      if (n > 0) return askOut(n);
+      await A.pv2("로그아웃", 1);
+    } catch { pc_.say("지금은 로그아웃할 수 없어요"); } finally { on.st_lx.w = 0; }
+  };
   BX.onWho.push(all);
   // 대회 자료가 화면보다 늦게 오면 그 화면을 다시 그린다(안 그러면 「대회 없음」이나 빈 목록으로 남는다)
   pc_.raceState = () => (typeof RB.raceState === "function" ? RB.raceState() : "wait");
