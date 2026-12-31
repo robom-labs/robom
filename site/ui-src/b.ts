@@ -3,6 +3,7 @@ import { currentSession, forgetThisBrowser, signOut } from "@/lib/auth/session";
 import { readDays, subscribeDays, undoDays, writeDays } from "@/lib/blocks/store";
 import { needsLogin, saveState, subscribeServerSave } from "@/lib/live/server-save";
 import { kindOf, patchRun, readLog, removeRun, subscribeLog } from "@/lib/records/quick";
+import { readMe, saveMe, subscribeMe } from "@/lib/me-values";
 import { firstOf, markDone, newPlanFrom, programHead, readHead, readUi, sigOf, withHead, writeUi, type DoneFacts, type PlanEnv, type UiDays, type UiItem } from "./b-plan";
 import type * as Program from "./b-program";
 import { QR_HOME, openToday, packToday, qrId } from "./b-qr";
@@ -190,6 +191,7 @@ offer({
   b: {
     plan: { load: loadPlan, from: newPlanFrom, save: savePlan, end: endProgram, bring: bringProgram, on: onPlan, ready: loadProgram, has: () => !!read(PLAN_KEY), undoSync, canUndoSync },
     log: { read: () => readLog(), on: subscribeLog, patch: patchRun, remove: removeRun, kind: kindOf },
+    me: { read: readMe, save: saveMe, on: subscribeMe },
     auth: { who: whoAmI, sync: startSync, out: () => signOut("local"), forget: forgetThisBrowser, needsLogin, onSave: subscribeServerSave,
       flush: async () => (saveState() === "local" ? 0 : (await runner()).flushAccount()), syncNow: async () => { if (saveState() !== "local") await (await runner()).syncNow(); } },
     inbox: appInbox,

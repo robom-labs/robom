@@ -5565,7 +5565,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     d.querySelectorAll(".top").forEach((e) => e.remove());
     return d;
   };
-  const NM = { run: "달리는 화면", bell: "알림", view: "화면", wear: "옷과 마네킹", mine: "내 정보", app: "앱 정보" };
+  const NM = { run: "러닝 화면", bell: "알림", view: "화면", wear: "옷차림과 모델", mine: "내 정보", app: "앱 정보" };
   WM.me = () => {
     const k = NM[N.sk9] ? N.sk9 : "mine", L = T(lend(() => R.me({}))), B = T(lend(() => R.set9({ k })));
     L.querySelectorAll('button[data-a^="go|set9|"]').forEach((b) => {

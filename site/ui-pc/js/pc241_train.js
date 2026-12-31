@@ -73,7 +73,9 @@ Object.assign(X,{
  pace:g=>{const p=on();if(!p||g==='w'||g==='h')return'';const nb=p.p.nv,v=nb?P9.v0(P9.DM[10],3600):P9.v0(P9.DM[p.p.dist],/[el]/.test(g)?p.p.r||p.p.goal:p.p.goal);const b=P9.band(v,g,nb?10:p.p.dist);return`${X.pf(Math.min(...b))}~${X.pf(Math.max(...b))}`},
  stage:()=>{const p=on();return p?WK7.stg(p.p.run):''},
  // 기록 창과 처음의 「지금 수준」
- rcOpen:()=>X.calm(()=>{if(X.first()){const h=TN12.RC;try{R.train({t:'prog'})}catch(e){}if(!TN12.RC)A.rc12();if(!h&&TN12.RC)Object.assign(TN12.RC,{nv:0,d:10,t:3600})}else A.rc12()}),
+ /* 훈련을 아직 안 만든 PC: 휴대폰에서 적은 내 기록(계정에서 받은 것) */
+ me9:()=>{const m=S.me9;return X.first()&&m&&m.now&&PG5.NM[m.dist]?m:null},
+ rcOpen:()=>X.calm(()=>{if(X.first()){const h=TN12.RC;try{R.train({t:'prog'})}catch(e){}if(!TN12.RC)A.rc12();const m=X.me9();if(!h&&TN12.RC)Object.assign(TN12.RC,{nv:0,d:m?m.dist:10,t:m?m.now:3600})}else A.rc12()}),
  rc:()=>{const r=TN12.RC;if(!r)return null;const nb=r.nv,m=r.m&&!nb,v=nb?P9.v0(P9.DM[10],3600):P9.v0(P9.DM[r.d],r.t),g=!nb&&r.g?P9.v0(P9.DM[r.d],r.g):v,val=m?r.g||r.t:r.t,L=(PG5.RGL||{})[r.d];return{nv:!!nb,m:!!m,lo:nb?(r.run||1.5)===1.5:!!L&&r.t<=L[0],hi:nb?r.run>=30:!!L&&r.t>=L[1],d:r.d,g:r.g,none:m&&!r.g,v:PG5.clk(val),p:X.pf(val/(P9.DM[r.d]/1000)),stg:WK7.stg(r.run),mn:r.mn||20,P:[['e','이지런',v],['l','롱런',v],['t','템포런',g],['f','인터벌',g],['r','레이스페이스',g]].map(([k,n,z])=>{const b=P9.band(z,k,nb?10:r.d);return{g:k,n,p:`${X.pf(Math.min(...b))}~${X.pf(Math.max(...b))}`}})}},
  offNv:(k,g)=>{const W=X.week(k).days.filter(d=>d>=X.today),D=W.filter(d=>!X.jmOn(d)),had=W.filter(d=>X.p9Run(d));X.rcOpen();if(!TN12.RC)return false;X.rcDo('d','10');if(!X.rcOk()||X.nv())return false;D.forEach(d=>{const y=X.p9Run(d),want=d===k||had.includes(d);if(want&&!y)X.dyKind(d,'e');else if(!want&&y)X.dyKind(d,'x')});/* 정모 날에 없던 훈련이 새로 얹히면 뺀다 */W.forEach(d=>{const y=X.jmOn(d)&&!had.includes(d)&&X.p9Run(d);if(y)X.dyKind(d,'x')});X.dyKind(k,g);return true},
  rcDo:(n,...a)=>X.calm(()=>{A[{m:'rcm12',d:'rcd12',t:'rct12',s:'rcs12',g:'rcg12'}[n]](...a)}),
@@ -107,7 +109,7 @@ const TR=F.train={
  month:(y,m)=>{const M=X.month(y,m);return{y,m,mk:M.mk,km:M.km,ran:X.linked?M.done:0,weeks:M.weeks.map(W=>({d0:W[0],days:W,km:X.week(W[0]).km})),blank:M.weeks.some(w=>w[6]>=X.today&&w.some(k=>k.slice(0,7)===M.mk)&&X.blank(w[0]))}},
  weekName:k=>{const w=X.week(k),n=Math.round((Date.parse(w.d0)-Date.parse(X.week(X.today).d0))/6048e5),a=w.days[0],b=w.days[6],m=z=>+z.slice(5,7);return n===0?'이번 주':n===1?'다음 주':n===-1?'지난주':`${m(a)}월 ${X.dd(a)}일~${m(a)===m(b)?'':m(b)+'월 '}${X.dd(b)}일`},
  where:(k,near)=>near&&X.week(k).d0===X.week(near).d0?wdn(k):X.md(k),
- record:()=>{const g=X.goal();return X.nv()?{nv:true,n:'입문'}:g?{nv:false,n:g.n,time:g.s.split(' ').pop(),aim:g.aim}:null},
+ record:()=>{const g=X.goal();return X.nv()?{nv:true,n:'입문'}:g?{nv:false,n:g.n,time:g.s.split(' ').pop(),aim:g.aim}:(m=>m?{nv:false,n:PG5.NM[m.dist],time:PG5.clk(m.now),aim:false}:null)(X.me9())},
  kinds:k=>{const x=TR.day(k).main,g=x?x.g:'x';return['e','l','t','f','h','r','x'].map(a=>({g:a,n:NM_[a][0],how:NM_[a][1],on:a===g}))},
  list:()=>X.kinds().map(x=>({g:x.g,id:x.id,n:NM_[x.g][0],how:NM_[x.g][1],hard:'tfhr'.includes(x.g),pace:X.pace(x.g)})),
  parts:(k,u)=>{const x=X.day(k).find(x=>x.u===u);return x?X.segs(k,u).map(q=>({t:q.t,main:q.g===x.g,n:q.g===x.g?x.n:'조깅',rest:q.r||'',pace:q.g===x.g&&!'eh'.includes(x.g)?x.pace:q.g==='e'?X.pace('e'):''})):[]},

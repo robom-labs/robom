@@ -223,6 +223,34 @@ B.log.on(() => { pull(); recs(); soon(); });
 // 원본에 빠진 그림(실내 달리기).
 IC.run ??= I2.run[1];
 const name = () => { ME.n = safe(BX.who.nickname || S.nm).slice(0, 16) || "나"; };
+// 내 기록(거리와 시간)을 계정의 「지금 기록」과 잇는다: PC에서 바꾸면 휴대폰에도, 반대로도. 새로 보내는 길은 없고 이미 있는 맞추기(sync-run)를 탄다.
+// 이 기기에서 바뀐 것은 보내고, 다른 기기에서 바뀐 것은 받는다. 훈련 계획이 도는 기기는 그 계획의 기록을 그대로 둔다(훈련이 저절로 바뀌지 않게).
+const KM9 = { 5: 5, 10: 10, 21: 21.0975, 42: 42.195 };
+const mine9 = () => {
+  const pr = typeof T9 === "object" && T9.on9 && T9.on9(), p = pr && pr.lv ? pr.p : null, m = p ? (!p.nv && !p.fn && { dist: p.dist, now: p.r || p.goal }) : S.me9;
+  return m && m.now && KM9[m.dist] ? { km: KM9[m.dist], sec: Math.round(m.now) } : null;
+};
+const sig9 = (r) => (r ? `${Math.round(r.km)}:${r.sec}` : "");
+const link9 = BX.link9 = () => {
+  if (BX.gone || !RDY || BX.who.status !== "member") return;
+  const me = B.me.read(), far = me.race, here = mine9(), b = S.rc9 || {}, d = far && Math.round(far.km);
+  if (here && sig9(here) !== b.l) {
+    if (sig9(here) !== sig9(far) && !B.me.save({ ...me, race: here })) return;
+    S.rc9 = { l: sig9(here), r: sig9(here) };
+  } else if (far && sig9(far) !== b.r) {
+    if (KM9[d]) {
+      if (PR.dist !== d) PR.goal = 0;
+      S.me9 = { ...S.me9, dist: d, now: far.sec };
+      PR.dist = d;
+      PR.now = far.sec;
+    }
+    S.rc9 = { l: sig9(mine9()), r: sig9(far) };
+    soon();
+  } else return;
+  save();
+};
+B.me.on(() => link9());
+setInterval(() => { if (document.visibilityState === "visible") link9(); }, 2000);
 const login = BX.login = async () => {
   const w = BX.who = await B.auth.who();
   name();
@@ -230,6 +258,7 @@ const login = BX.login = async () => {
   const got = async () => {
     if (w.id && (await B.auth.sync(w.id)) === "on") await B.auth.syncNow().catch(none);
     RDY = 1;
+    link9();
     pull();
     recs();
     roll();
@@ -367,6 +396,8 @@ if (REAL.msgs) {
       BX.app = m;
       lit();
       hubbed();
+      if (BX.askn) { BX.askn = 0; toast(m.perm?.notif ? "알림을 켰어요" : "휴대폰 설정에서 로봄 알림을 켜 주세요"); }
+      if (["me", "set9"].includes(cur()?.n)) soon();
       if (first) signGo();
       else login().catch(none);
     } else if (m.t === "done") BX.more().then((x) => x.done(m)).catch(none);
