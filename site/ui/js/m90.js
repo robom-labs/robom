@@ -1638,6 +1638,19 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     PT["elb_" + s] = at_("farm_" + s, [g * 0.02, 0.05, 0]);
     PT["side_" + s] = at_("root", [g * 0.12, 0, 0.03]);
   }
+  // 핵심 포인트가 붙는 자리(PC 헬스). 방금 그린 모습에서 화면의 어디인지(0~1)와 앞뒤 거리
+  Object.assign(PT, { back: at_("spine1", [0, 0.1, 0.02]), eye: at_("head", [0, -0.1, 0.09]), gaze: at_("head", [0, -0.42, 0.09]), gazef: (b) => {
+    const d = mv(b.R.head, [0, -1, 0]), l = hypot(d[0], d[1]) || 1;
+    return ad(PT.eye(b), [d[0] / l * 0.32, d[1] / l * 0.32, 0]);
+  }, gazeu: (b) => ad(PT.gazef(b), [0, 0, 0.06]), neck: at_("head", [0, 0.02, -0.01]), chest: at_("spine2", [0, -0.12, 0.1]) });
+  PT.floor = (b) => [b.P.root[0], b.P.root[1], -0.05];
+  for (const s of "LR") PT["sh_" + s] = at_("uarm_" + s, [0, 0, 0]);
+  const seen = (n) => {
+    const f = PT[n];
+    if (!f || !draw.b) return null;
+    const v = V3(f(draw.b), draw.yaw).project(cam);
+    return [(v.x + 1) / 2, (1 - v.y) / 2, v.z];
+  };
   const PC = {};
   function paths(id) {
     if (PC[id]) return PC[id];
@@ -1955,6 +1968,9 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
       a.sz = F.D / 6.2 * (o.asz || 1);
       arrow(a, L[i] && L[i].q, hc ? K.rv : !lp && K.i === 1, hc ? null : cl(Kx * 1.02), L[i] ? al : 0, yaw, hc ? K.x : 0);
     });
+    draw.b = b;
+    draw.K = K;
+    draw.yaw = yaw;
     scene.background = o.clear ? null : bg();
     floor_.visible = !o.clear;
     rn.setClearColor(0, 0);
@@ -2122,6 +2138,7 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     if (clr(c)) g2.clearRect(0, 0, W, H);
     g2.drawImage(rn.domElement, 0, 0);
     fade(g2, c, W, H);
+    if (m.pts) m.pts(seen, draw.K);
     m.done = 0;
     const e = performance.now() - a;
     cost = cost * 0.94 + e * 0.06;

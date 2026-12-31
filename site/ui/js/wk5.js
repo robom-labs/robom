@@ -2912,6 +2912,8 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     h = h.replace(/<em>([\s\S]*?)<\/em>/g, (x, q) => {
       q = q.replace(/<u>(km|분)<\/u>/, "").replace("<u>/ ", "<u>/");
       const k = T9.kn(s0, 7 * w++);
+      // 휴대폰 월간의 한 주 합: 그 줄에 보이는 날을 모두 더한 값(말씀 491)
+      if (!wide() && ho7m == null && !(pr && pr.p.nv)) { const t = NM7.sum(NM7.week(k)) || ""; return pr && T9.kn(k, 6) >= T9.w0(pr) ? `<button class="m7w" aria-label="${md_(k)} 주로 가기" ${a("m7o", k)}>${t || "0"}</button>` : `<em>${t}</em>`; }
       return pr && T9.kn(k, 6) >= T9.w0(pr) ? `<button class="m7w" aria-label="${md_(k)} 주로 가기" ${a("m7o", k)}>${((i2) => {
         if (!wide() && own7(pr, i2)) return String(NM7.sum(NM7.week(T9.ks7(pr, i2)[0])));
         if (T9.kn(k, 6) >= TODAY && !pl(pr, i2)) return '<b class="pl">+</b>';
