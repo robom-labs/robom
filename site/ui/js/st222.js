@@ -428,8 +428,11 @@ window.GO222 = (() => {
     set1("f", fx());
     re_();
   };
+  // 갈래를 누르면 그 갈래의 첫 훈련을 고른다(위 이름과 시작 단추가 누른 것과 같게)
   A.s2c = (k) => {
     H.lc = k;
+    const L = V9.sort(LS.find((z) => z[0] === k)[2]), x = mem().o || {};
+    if (!L.some((z) => x.lk === z[0] || !x.lk && z[0] === "*" + x.g)) return A.s2l(L[0][0]);
     re_();
   };
   const ind = (id) => {

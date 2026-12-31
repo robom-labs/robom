@@ -1,0 +1,38 @@
+# 위성 자리표(AI 없음): 국제 위성 기구(IGS)의 앞으로 24시간 예측을 작은 파일로 줄여, 릴리스 gps-orbits 에 올려 둔다.
+# 로봄 앱이 달린 거리를 더 정확히 재는 데 쓴다. 개인 정보나 비밀 값은 없고, 저장소의 파일은 바꾸지 않는다.
+# 못 만들면 전에 올린 것이 그대로 남고, 앱은 폰이 주는 위치로 잰다.
+name: GPS orbits
+
+on:
+  schedule:
+    # IGS 는 UTC 3, 9, 15, 21시쯤 새로 낸다. 조금 뒤에 받는다.
+    - cron: "50 3,9,15,21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gps-orbits
+  cancel-in-progress: false
+
+jobs:
+  orbits:
+    if: github.repository == 'robom-labs/robom'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # 릴리스 gps-orbits 의 파일 하나만 바꾼다
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - name: 자리표 만들기
+        run: node site/scripts/build-orbits.mjs orbits.json
+      - name: 올리기
+        run: |
+          gh release view gps-orbits >/dev/null 2>&1 || gh release create gps-orbits --prerelease --latest=false --title "위성 자리표" --notes "로봄 앱이 달린 거리를 재는 데 쓰는 위성 자리표. 자료: International GNSS Service (IGS)."
+          gh release upload gps-orbits orbits.json --clobber

@@ -5,10 +5,11 @@ S.cd9 = { on: 0, v: 180, w: 120, s: "wood", ...S.cd9 };
 S.km9 = S.km9 || { v: 1, t: 1 };
 if (S.as9 === void 0) S.as9 = 1;
 S.hi9 = S.hi9 || 0;
-Object.assign(IC, { n9re: "M4 12a8 8 0 1 0 2.600-5.900M4 4.500V9h4.500", n9sp: "M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11", n9mu: "M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5", n9no: "M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", n9tm: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.500 2M9.500 2.500h5", n9st: "M7 7h10v10H7z", n9sk: "M6 6v12l8.500-6zM18 6v12", up3: "M12 19V5M6 11l6-6 6 6", w3trk: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4.500M9.500 2h5M12 2v3", w3lap: "M4 6h3M11 6h9M4 12h3M11 12h9M4 18h3M11 18h6", w3map: "M9 4L3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7zM9 4v13M15 7v13", w3say: "M5 4.500h14a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-7.500L7 20.500v-4H5A1.500 1.500 0 0 1 3.500 15V6A1.500 1.500 0 0 1 5 4.500zM8 9h8M8 12.500h5", n9me: "M12 3v3M12 18v3M3 12h3M18 12h3M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z" });
+Object.assign(IC, { w5sh: "M4 4.500h6.500v6.500H4zM13.500 4.500H20v6.500h-6.500zM4 13.500h6.500V20H4zM16.800 13.200a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7z", n9re: "M4 12a8 8 0 1 0 2.600-5.900M4 4.500V9h4.500", n9sp: "M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11", n9mu: "M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5", n9no: "M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", n9tm: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.500 2M9.500 2.500h5", n9st: "M7 7h10v10H7z", n9sk: "M6 6v12l8.500-6zM18 6v12", up3: "M12 19V5M6 11l6-6 6 6", w3trk: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4.500M9.500 2h5M12 2v3", w3lap: "M4 6h3M11 6h9M4 12h3M11 12h9M4 18h3M11 18h6", w3map: "M9 4L3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7zM9 4v13M15 7v13", w3say: "M5 4.500h14a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-7.500L7 20.500v-4H5A1.500 1.500 0 0 1 3.500 15V6A1.500 1.500 0 0 1 5 4.500zM8 9h8M8 12.500h5", n9me: "M12 3v3M12 18v3M3 12h3M18 12h3M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z" });
 const N90 = (() => {
   const M = [["trk", "타이머"], ["map", "지도"], ["col", "페이스"], ["ring", "구간"], ["four", "요약"], ["lap", "1km마다"], ["num", "큰 숫자"], ["say", "코치"]], PG = () => nw7() ? pg3() : M.filter(([k]) => k !== "say").filter(([k]) => k === "trk" || k === "num" ? k === (S.fp9 || "trk") : Run.ind ? k === "ring" && Run.sg.length > 1 : k !== "ring" || Run.sg && Run.sg.length > 1).sort((x, y) => nw7() ? (y[0] === "num") - (x[0] === "num") : 0), C = [["robom", "로봄"], ["midnight", "미드나잇"], ["neon", "네온"], ["peach", "피치"], ["dawn", "새벽"]], TT = { white: "robom", black: "midnight", poster: "dawn", ...Object.fromEntries(Object.keys(THT).map((k) => [k, THT[k].r])) };
-  const col = () => !nw7() && S.tc9 || TT[S.th] || "robom", lv = () => $("#lv"), el = (k) => lv() && lv().querySelector(`[data-k="${k}"]`);
+  const C5 = [["robom", "로봄"], ["midnight", "미드나잇"], ["neon", "네온"], ["pc5", "피치"], ["dawn", "새벽"]], F5 = [["trk", "운동장"], ["ring", "고리"], ["col", "색"], ["num", "숫자"], ["four", "네 칸"]], lk5 = () => F5.some((x) => x[0] === S.tf5) ? S.tf5 : "trk";
+  const col = () => nw7() ? C5.some((x) => x[0] === S.tc5) ? S.tc5 : S.th === "band" ? "robom" : TT[S.th] || "robom" : S.tc9 || TT[S.th] || "robom", lv = () => $("#lv"), el = (k) => lv() && lv().querySelector(`[data-k="${k}"]`);
   const ps = (s) => s > 900 ? "-" : N5.pf(s), zk = (s) => /걷기|걸어/.test(s.n || "") ? "w" : !document.querySelector("#app.wide") && (nm3(s) === "조깅" ? "eg" : { r: "rp", h: "hl", rest: "rs" }[s.k9] || (s.c === "x" ? "rs" : "")) || ({ e: document.querySelector("#app.wide") ? "g" : "eg", l: "b", t: "o", f: "r", x: "b", s: "p" }[s.c] || "g");
   const X = { draws: 0, mv: 0, re: 0, bm: null };
   const CK = { e: "e", l: "l", t: "t", f: "f", x: "rest", s: "r" }, vd = () => T9.vd9() || 0, kd9 = (s) => wlk(s) ? "walk" : s.k9 || CK[s.c] || "e", rst = (n) => n === "rest" || n === "walk", avg2 = (b) => (b[0] + b[1]) / 2;
@@ -405,6 +406,19 @@ const N90 = (() => {
     };
     return "M" + P(r + w / 2).join("L") + "L" + P(r - w / 2).reverse().join("L") + "z";
   };
+  const ln5 = (d, s) => d.free || d.PL.length < 2 ? [24, 61] : { r: [36, 67], hl: [36, 67], rp: [36, 67], o: [29, 64] }[zk(s)] || [13, 56];
+  function trk5(d, cls) {
+    const L = d.free ? [{ c: "e", m: 1 }] : d.PL, T = L.reduce((x, s) => x + s.m, 0), one = L.length === 1;
+    let b = 0, h = `<path d="${ov(71)}" fill="none" stroke="var(--ntk)" stroke-width="42"/>` + [61, 71, 81].map((q) => `<path d="${ov(q)}" fill="none" stroke="var(--ni)" stroke-width="1" opacity=".12"/>`).join(""), t = "";
+    L.forEach((s, j) => {
+      const a2 = b / T, z = (b += s.m) / T, g = one ? 0 : Math.min(4e-3, (z - a2) * 0.2), [w, q] = ln5(d, s), c = `var(--z${d.free ? d.z : zk(s)})`, P = pth(a2 + g, one ? 0.99999 : z - g, q), on = one || j === d.qi;
+      h += `<path d="${P}" fill="none" stroke="${c}" stroke-width="${w}"${j < d.qi && !one ? "" : ' opacity=".36"'}/>`;
+      if (on) t = `<path class="gw5" data-k="fil2" d="" fill="none" stroke="${c}" stroke-width="${w + 12}" opacity=".3"/><path data-k="fill" data-a0="${a2 + g}" data-r="${q}" d="" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+    });
+    h += t + `<path d="M165 143v47" stroke="var(--ni)" stroke-width="4" stroke-linecap="round"/><path d="M171 160l10.500 6-10.500 6z" fill="var(--ni)"/><g data-k="dot"><circle r="23" fill="var(--ni)" opacity=".22"/><circle r="12.500" fill="var(--nb0)" stroke="var(--nac)" stroke-width="6"/><circle r="6.500" fill="var(--ni)"/></g>`;
+    return `<div class="zt9 ${cls}"><svg viewBox="0 0 ${TW} ${TH}" aria-hidden="true">${h}</svg></div>`;
+  }
+  const br5 = (d) => `<div class="br5">${(d.free || d.PL.length < 2 ? [{ c: d.free ? "e" : d.PL[0].c, k9: d.PL[0].k9, n: d.PL[0].n, m: 1 }] : d.PL).map((x, j) => `<i style="flex:${x.m} 1 0;--c:var(--z${d.free ? d.z : zk(x)})" class="${j < d.qi ? "dn" : ""}">${j === (d.free || d.PL.length < 2 ? 0 : d.qi) ? '<u data-k="bf"></u>' : ""}</i>`).join("")}</div>`;
   function trk7(d, cls) {
     const L = d.free ? [{ c: "e", m: 1 }] : d.PL, T = L.reduce((x, s) => x + s.m, 0), one = L.length === 1, [w, r] = lane();
     let b = 0, h = `<path d="${ov(61)}" fill="none" stroke="var(--ntk)" stroke-width="58"/>`;
@@ -440,7 +454,7 @@ const N90 = (() => {
   const bar9 = (d) => `<div class="zbr9">${(d.free ? [{ c: "e", m: 1 }] : d.PL).map((s, j) => `<i style="flex:${s.m};background:var(--z${zk(s)})" class="${j < d.qi ? "dn" : j === d.qi ? "on" : ""}">${j === d.qi ? '<u data-k="bf"></u>' : ""}</i>`).join("")}</div>`;
   const sm = (k, id) => `<div class="zs9"><small data-k="${id}l"></small><b class="n" data-k="${id}v"></b>${nw7() ? `<em data-k="${id}g"></em>` : ""}</div>`;
   const ST = { trk: (d) => `${trk9(d)}<small class="zlb9" data-k="hl"></small><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, num: (d) => `<span class="zpl9 zbg"><i></i>${pl9(d)}</span><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><small class="zlb9" data-k="hl"></small>${bar9(d)}`, col: (d) => `${trk9(d, "zsm")}<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><span class="zok9" data-k="ok"></span><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, ring: (d) => `${nw7() ? `<span class="zpl9"><i></i>${pl9(d)}</span>` : ""}<div class="zrg9"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="91" fill="none" stroke="var(--ni)" stroke-width="13" opacity=".16"/><circle data-k="ring" cx="100" cy="100" r="91" fill="none" stroke="var(--z)" stroke-width="13" stroke-linecap="round" stroke-dasharray="571.8" transform="rotate(-90 100 100)"/></svg><div class="zrc9">${nw7() ? "" : `<span class="zpl9"><i></i>${pl9(d)}</span>`}<span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span><small class="zlb9" data-k="hl"></small></div></div>${nxb(d)}<div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, four: (d) => nw7() ? `<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><div class="zr9 z37">${sm(0, "a")}${sm(0, "b")}${sm(0, "c")}</div>` : `<div class="zf9t"><span class="zpl9"><i></i>${pl9(d)}</span><span class="zf9r"><small data-k="hl"></small><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span></div>${bar9(d)}${nxb(d)}<div class="zf9" data-k="f4">${["a", "b", "c", "d"].map((k) => sm(0, k)).join("")}</div>`, lap: (d) => `<div class="zlp7"><div class="t"><small data-k="lps">이번 1km</small><b class="n" data-k="lpv"></b><span><i data-k="lpb"></i></span><em class="n" data-k="lpd"></em></div><ol data-k="lpl"></ol></div>`, map: (d) => `<div class="zmp9" data-k="map"></div><div class="zmc9"><span><button aria-label="지도 확대" ${a("n9z", 1)}>${ic("plus", 26)}</button><button aria-label="지도 축소" ${a("n9z", -1)}>${ic("minus", 26)}</button></span><button data-k="me" aria-label="내 위치 따라가기" ${a("n9me")}>${ic("locate", 26)}</button></div><button class="zmw9" data-k="all" aria-label="달린 길 전체 보기" aria-pressed="false" ${a("n9all")}>${nw7() ? "전체" : '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M9 14.500c-1-2 .5-3 2-3s2.500-.2 2.500-1.500-1-1.500-1.800-1.500"/></svg>'}</button><div class="zr9 zm3"><div class="zs9"><small class="zzl" data-k="hl"></small><span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span>${nw7() ? '<em data-k="hg"></em>' : ""}</div>${sm(0, "a")}${sm(0, "b")}</div>` };
-  const night = () => X.nt ?? ((h) => h >= 18 || h < 7)(window.NOWH ?? 14), keyf = () => [S.tm9, phase(), Run.lock, col(), CO.off, Run.sp, S.cd9.on, cn(), Run.o.n, Run.cd, Run.gl, night(), now().l1, X.un ? 1 : 0].join(), phase = () => Run.cd > 0 ? "cd" : Run.p ? "ps" : Run.st ? "sl" : "rn";
+  const night = () => X.nt ?? ((h) => h >= 18 || h < 7)(window.NOWH ?? 14), keyf = () => [S.tm9, phase(), Run.lock, col(), CO.off, Run.sp, S.cd9.on, cn(), Run.o.n, Run.cd, Run.gl, night(), now().l1, X.un ? 1 : 0, lk5()].join(), phase = () => Run.cd > 0 ? "cd" : Run.p ? "ps" : Run.st ? "sl" : "rn";
   const hld = (k, cls, inner, lb, al) => `<div class="zhb9 ${cls}"><button data-h="${k}" aria-label="${al || lb}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg>${inner}</button><small>${lb}</small></div>`;
   function ctl(p) {
     if (Run.lock) return `<div class="zct9 lk"><button class="zul9" data-h="unlock" aria-label="길게 눌러 잠금 해제"><i></i><span>${ic("lock", 22)}길게 눌러 해제</span></button></div>`;
@@ -453,7 +467,7 @@ const N90 = (() => {
     Object.keys(N3).forEach((k) => L.some((x) => x[0] === k) || L.push([k, 1]));
     if (!L.some((x) => x[1] && x[0] !== "map")) L.find((x) => x[0] === "trk")[1] = 1;
     return S.sc3 = L;
-  }, pg3 = () => sc3().filter((x) => x[1] && !(x[0] === "map" && Run.ind)).map((x) => [x[0], N3[x[0]]]);
+  }, pg3 = () => sc3().filter((x) => x[1] && !(x[0] === "map" && Run.ind) && !(x[0] === "lap" && Run.ind && (Run.sg || []).length < 2)).map((x) => [x[0], N3[x[0]]]);
   const w3 = (t) => [...String(t)].reduce((x, c) => x + (/[가-힣]/.test(c) ? 0.92 : /[A-Z]/.test(c) ? 0.68 : / /.test(c) ? 0.25 : /[.,:'"]/.test(c) ? 0.3 : /m/.test(c) ? 0.9 : 0.6), 0).toFixed(2);
   const NM3 = { "자세 지키며 끝까지": "롱런 후반", "편하게 길게": "롱런", "아주 느리게 길게": "느린 롱런", "가로등 하나 빠르게": "빠르게", "하나 편하게": "조깅", "1시간 버틸 속도로": "역치런", "고르게 조금 빠르게": "스테디런", "걸으며 먹고 마시기": "걷고 보급", "마시고 먹기": "보급", "같은 시간 천천히": "조깅", "갈 수 있는 만큼": "전력", "조금 더 빠르게": "더 빠르게", "조금 덜 빠르게": "덜 빠르게", "오르막 힘 있게": "오르막", "고르게 내려오기": "내리막", "가볍게 내려가기": "내리막", "내려오기": "내리막", "고르게 오르기": "오르막", "오르기": "오르막", "힘껏 오르기": "오르막 질주", "걸어 오르기": "오르막 걷기", "걸어 내려오기": "내리막 걷기", "걸어 돌아오기": "걷기", "가볍게 걷기": "걷기", "경사 올리기": "경사 높게", "경사 내리기": "경사 낮게", "가볍고 빠르게": "질주", "마음껏 빠르게": "빠르게", "대회 페이스로": "레이스페이스", "풀코스 속도로": "풀코스 페이스", "하프 속도로": "하프 페이스", "길에서 숨차게": "템포런", "숨차게": "템포런", "차분하게 시작": "레이스 초반", "끝까지 힘내기": "막판 스퍼트", "편하게 달리기": "달리기", "편하게 뛰기": "달리기", "자세에 집중": "자세 달리기", "직선 빠르게": "직선 질주", "곡선 천천히": "곡선 조깅", "평지 빠르게": "평지 질주", "편하게": "이지런", "쉬기": "휴식", "힘껏": "전력", "오래": "롱런", "대회 페이스": "레이스페이스", "잦은 걸음": "잔걸음", "꾸준히": "스테디런", "편하게 1km": "1km 이지런", "1km 편하게": "1km 이지런", "4km 편하게": "4km 이지런" }, AD3 = { f: "빠르게", t: "템포런", r: "레이스", h: "오르막" };
   function nm3(s) {
@@ -518,7 +532,13 @@ const N90 = (() => {
     }, t = txt3(d);
     return `<div class="zst3 ${d.PL.length < 2 ? "one" : ""}">${b(d.PL[d.qi - 1], -1)}<div class="znw3"><b data-k="s3a" style="--w:${w3(t[0])}">${esc(t[0])}</b><small data-k="s3b" style="--w:${w3(t[1])}">${esc(t[1])}</small></div>${b(d.PL[d.qi + 1], 1)}</div>`;
   }
-  const c3 = (...L) => `<div class="nr3 n${L.length}">${L.map((i) => `<div><span><b class="n" data-k="${i}v"></b><i data-k="${i}u"></i></span><small data-k="${i}l"></small></div>`).join("")}</div>`, S3 = { trk: (d) => `<div class="tb3">${trk7(d, "")}<small data-k="hl"></small></div><div class="nb3"><button class="hr3" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n" data-k="u"></i></button>${c3("a", "b")}</div>`, lap: (d) => ST.lap(d), map: (d) => ST.map(d).replace(/<div class="zr9 zm3">[\s\S]*$/, `<div class="mc3">${c3("a", "b", "c")}</div>`), say: (d) => `<div class="ly3" aria-live="off"><p data-k="y0"></p><p class="on" data-k="y1"></p><p data-k="y2"></p><p data-k="y3"></p></div>${c3("a", "b")}` };
+  const c3 = (...L) => `<div class="nr3 n${L.length}">${L.map((i) => `<div><span><b class="n" data-k="${i}v"></b><i data-k="${i}u"></i></span><small data-k="${i}l"></small></div>`).join("")}</div>`, hr5 = `<button class="hr3" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n" data-k="u"></i></button>`, V5 = {
+    trk: (d) => `<div class="tb3">${trk5(d, "")}<small data-k="hl"></small></div><div class="nb3">${hr5}${c3("a", "b")}</div>`,
+    ring: (d) => `<div class="rg5"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="91" fill="none" stroke="var(--ni)" stroke-width="13" opacity=".15"/><circle data-k="ring" cx="100" cy="100" r="91" fill="none" stroke="var(--z)" stroke-width="13" stroke-linecap="round" stroke-dasharray="571.8" transform="rotate(-90 100 100)"/></svg><div><small data-k="hl"></small>${hr5}</div></div>${c3("a", "b")}`,
+    col: (d) => `<div class="tb3">${trk5(d, "")}<small data-k="hl"></small></div><div class="nb3">${hr5}${c3("a", "b")}</div>`,
+    num: (d) => `<div class="nb3"><small class="lb5" data-k="hl"></small>${hr5}</div>${br5(d)}`,
+    four: (d) => `${br5(d)}<div class="fr5" data-k="f5" data-n="${Run.ind || Run.nl ? d.free || d.PL.length < 2 ? 2 : 4 : 4}">${["a", "b", "c", "d"].slice(0, (Run.ind || Run.nl) && (d.free || d.PL.length < 2) ? 2 : 4).map((i) => `<div><small data-k="${i}l"></small><b class="n" data-k="${i}v"></b></div>`).join("")}</div>`
+  }, S3 = { trk: (d) => `${V5[lk5()](d)}<button class="pk5" aria-label="타이머 모양 바꾸기" ${a("n9v5")}>${ic("w5sh", 24)}</button>`, lap: (d) => ST.lap(d), map: (d) => ST.map(d).replace(/<div class="zr9 zm3">[\s\S]*$/, `<div class="mc3">${c3("a", "b", "c")}</div>`), say: (d) => `<div class="ly3" aria-live="off"><p data-k="y0"></p><p class="on" data-k="y1"></p><p data-k="y2"></p><p data-k="y3"></p></div>${c3("a", "b")}` };
   function head3() {
     const w = Run.nl ? "위치 꺼짐" : Run.ind ? "실내" : Run.gl ? "GPS 찾는 중" : "";
     return `<div class="ztp9 hd3"><button class="zib9" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><span class="znm9"><b class="${w3(Run.ln) > 5.4 ? "tw" : ""}">${esc(Run.ln)}</b>${w || Run.sp > 1 ? `<small>${w}${Run.sp > 1 ? " 20배" : ""}</small>` : '<i role="img" aria-label="GPS 잡힘"></i>'}</span><div class="dt3"><em data-k="nm" role="status"></em>${pg3().map((m) => `<button class="${m[0] === S.tm9 ? "on" : ""}" aria-label="${m[1]}" aria-pressed="${m[0] === S.tm9}" ${a("n9nx", m[0])}>${ic("w3" + m[0], 22)}</button>`).join("")}</div></div>`;
@@ -528,47 +548,67 @@ const N90 = (() => {
     const sd = `<div class="zhb9 s"><button aria-label="소리, ${CO.off ? "꺼짐" : "켜짐"}" ${a("n9snd")}>${ic(CO.off ? "n9mu" : "n9sp", 24)}</button><small>${CO.off ? "소리 꺼짐" : "소리"}</small></div>`;
     return `<div class="zct9">${p === "ps" ? `${hld("end", "s en", ic("n9st", 22, 1), "길게 눌러 종료", "종료, 길게 누르기")}<div class="zhb9 m"><button class="go" aria-label="러닝 재개" ${a("rres")}>${ic("play", 38, 1)}</button><small>러닝 재개</small></div>` : `${hld("lock", "s", ic("lock", 24), "잠금", "화면 잠금, 꾹 누르기")}${hld("pause", "m", ic("pause", 36), "길게 눌러 일시정지", "일시정지, 길게 누르기")}`}${sd}</div>`;
   }
+  const nx5 = (d) => {
+    const x = d.PL[d.qi + 1], k = x && dst(x);
+    return x ? ["다음 " + nm3(x), k ? k < 1 ? String(Math.round(k * 1e3)) : String(+k.toFixed(2)) : mmss(x.m * 60), k ? k < 1 ? "m" : "km" : ""] : ["다음", "끝"];
+  };
   function tk3(d, m, p, A7) {
     const nk = Run.ind, H = m === "trk" && !nk ? S.hr9 : "left", z = d.end && H === "left", sec2 = z && d.left === null ? String(Math.max(1, Math.ceil(d.lf - 1e-3))) : "";
     if (m === "trk") {
       const [l, h, u] = hv(H, d), t = sec2 || h;
       put("h", t);
       put("u", sec2 ? "초" : u || "");
-      att("h", "style", `--w:${Math.max(2.3, +w3n(t + (u && !sec2 ? "mm" : "")))}`);
+      att("h", "style", `--w:${((x) => lk5() === "ring" && x > 2.4 ? +(x * 1.13).toFixed(2) : x)(Math.max(2.3, +w3n(t + (u && !sec2 ? "mm" : ""))))}`);
       {
         const q2 = H === "pace" && p === "rn" && (A7 || last7(d));
         put("hl", p === "ps" ? "일시정지" : p === "sl" ? "서 있어요" : q2 || l);
         att("hl", "data-al", H === "pace" && A7 && p === "rn" ? "1" : "0");
       }
-      const q = pt(nk && d.free ? d.at = d.e % 60 / 60 : d.at, 61);
-      att("dot", "transform", `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);
-      const f = el("fill");
+      const f = el("fill"), rr = f ? +f.dataset.r : 61, mn = nk && d.free, sa = mn ? d.e % 60 / 60 : d.sat;
+      if (mn) d.at = sa;
       if (f) {
-        const a0 = +f.dataset.a0;
-        att("fill", "d", d.at - a0 > 15e-4 ? pth(a0, d.at, 61) : "");
+        const q = pt(d.at, rr), a0 = +f.dataset.a0, P = d.at - a0 > 15e-4 ? pth(a0, d.at, rr) : "";
+        att("dot", "transform", `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);
+        att("fill", "d", P);
+        att("fil2", "d", P);
       }
+      if (lk5() === "ring") att("ring", "stroke-dashoffset", (571.8 * (d.free ? 1 - Math.max(0.004, sa) : Math.min(0.999, sa))).toFixed(1));
+      att("bf", "style", `width:${(sa * 100).toFixed(1)}%`);
     }
     const o = lv();
     if (V.e10 !== z) {
       V.e10 = z;
       o.classList.toggle("zl10", z);
     }
-    const L = nk ? m === "trk" ? d.free || Run.nl && !d.tg ? ["", ""] : d.tg && !Run.nl ? ["sp", "al"] : ["el", "al"] : [d.free ? "el" : "left", "el"] : m === "map" ? ["left", "km", "pace"] : m === "say" ? ["left", "pace"] : H === "left" ? ["pace", "km"] : H === "pace" ? ["left", "km"] : ["left", "pace"];
+    const L = m === "trk" && lk5() === "num" ? [] : m === "trk" && lk5() === "four" ? nk || Run.nl ? d.free ? ["el", "ck"] : d.PL.length < 2 ? ["left", "el"] : ["left", "el", "al", "nx"] : [d.free ? "el" : "left", "km", "pace", "avg"] : nk ? m === "trk" ? d.free || d.PL.length < 2 && Run.nl ? ["", ""] : d.tg && !Run.nl ? ["sp", "al"] : ["el", "al"] : [d.free ? "el" : "left", "el"] : m === "map" ? ["left", "km", "pace"] : m === "say" ? ["left", "pace"] : H === "left" ? ["pace", "km"] : H === "pace" ? ["left", "km"] : ["left", "pace"];
+    let w4 = 1.95;
     L.forEach((k, j) => {
-      const i = "abc"[j];
+      const i = "abcd"[j];
       if (!k) {
         put(i + "v", "");
         put(i + "u", "");
         return put(i + "l", "");
       }
-      const [l, v, u] = hv(k, d), P = k === "pace";
+      let [l, v, u] = k === "nx" ? nx5(d) : k === "ck" ? ["지금 시각", new Date().toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit", hour12: false })] : hv(k, d);
+      const P = k === "pace";
+      if (k === "left" && sec2 && lk5() === "four") [v, u] = [sec2, "초"];
+      if (m === "trk" && lk5() === "four") {
+        const u2 = P || k === "avg" ? "/km" : u;
+        w4 = Math.max(w4, +w3n(v));
+        put(i + "v", v);
+        put(i + "l", P && (A7 || last7(d)) || (P && d.tg && !d.rest ? "목표 " + d.tg : l + (u2 ? " " + u2 : "")));
+        att(i + "l", "data-al", P && A7 ? "1" : "0");
+        return;
+      }
       put(i + "v", v);
       put(i + "u", P && /\d/.test(v) ? "/km" : u || "");
       put(i + "l", P ? A7 || last7(d) || (d.tg && !d.rest ? "목표 " + d.tg : "페이스") : l);
       att(i + "l", "data-al", P && A7 ? "1" : "0");
       att(i + "l", "style", `--w:${w3((el(i + "l") || { textContent: "" }).textContent)}`);
       att(i + "v", "data-pc", P ? "1" : "0");
+      att(i + "v", "data-w", String(v).length > 6 ? "1" : "0");
     });
+    if (m === "trk" && lk5() === "four") att("f5", "style", `--w:${w4}`);
     if (d.PL.length < 2) {
       const t = txt3(d);
       put("s3a", t[0]);
@@ -625,7 +665,7 @@ const N90 = (() => {
     X.re++;
     V = {};
     const p = phase(), d = now(), m = S.tm9;
-    o.className = `zn9 c9-${m === "num" && p !== "ps" && p !== "cd" ? col() + " zdk9" : col()} m-${m} p-${p} z-${d.z}${Run.lock ? " zlkd" : ""}${night() ? " znt9" : ""}`;
+    o.className = `zn9 c9-${m === "num" && p !== "ps" && p !== "cd" ? col() + " zdk9" : col()} m-${m}${nw7() ? m === "trk" ? ` v5 v5-${lk5()}${d.free || d.rest ? " es5" : ""}` : " v5p" : ""} p-${p} z-${d.z}${Run.lock ? " zlkd" : ""}${night() ? " znt9" : ""}`;
     if (p === "cd") {
       o.innerHTML = `<div class="ztp9"><button class="zib9" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><span class="znm9"><b>${esc(Run.ln)}</b></span></div><div class="zcd9 k${Run.cd}"><div class="zcr9"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94"/></svg><b class="n" data-k="cd">${Run.cd}</b></div></div><button class="zsk9" ${a("n9go")}>바로 시작</button>`;
       return;
@@ -1873,7 +1913,12 @@ const N90 = (() => {
       const on = !CO.off;
       return sheet(`<div class="p zq9 sn3"><button class="row cdr" role="switch" aria-checked="${on}" ${a("n9s3", "m")}><h2 class="f1">코치 소리</h2><span class="sw ${on ? "on" : ""}" aria-hidden="true"></span></button><div class="b3"><button ${a("n9s3", "r")}>${ic("n9re", 22)}다시 듣기</button><button class="${CO.off > 1 ? "on" : ""}" aria-pressed="${CO.off > 1}" ${a("n9s3", "t")}>${ic("n9tm", 22)}10분만 끄기</button></div><button class="row mt3" ${a("n9cad")}><b class="f1">메트로놈</b><span>${S.cd9.on ? cn() : "끔"}</span>${ic("right", 20)}</button></div>`);
     }
-    if (k === "mode" && nw7()) return sheet(`<div class="p zq9 od3"><h2>러닝 화면</h2>${sc3().map(([id, on], i) => `<div class="row"><button class="f1" role="switch" aria-checked="${!!on}" ${a("n9o3", "s", i)}>${th9(id)}<b>${N3[id]}</b><span class="sw ${on ? "on" : ""}" aria-hidden="true"></span></button><button class="up" ${i ? "" : 'aria-disabled="true"'} aria-label="${N3[id]} 위로" ${a("n9o3", "u", i)}>${ic("up3", 22)}</button></div>`).join("")}</div>`);
+    const pk5 = () => {
+      const c0 = col() === "peach" ? "pc5" : col();
+      return `<div class="vf500">${F5.map(([id, n]) => `<button class="${id === lk5() ? "on" : ""}" aria-pressed="${id === lk5()}" ${a("n9f5", id)}>${th5(id, c0)}<b>${n}</b></button>`).join("")}</div><div class="vc500">${C5.map(([id, n]) => `<button class="${id === c0 ? "on" : ""}" aria-pressed="${id === c0}" ${a("n9c5", id)}><i class="c9-${id}"><u></u></i><b>${n}</b></button>`).join("")}</div>`;
+    };
+    if (k === "v5") return sheet(`<div class="p zq9 v5s"><h2>타이머 모양</h2>${pk5()}</div>`);
+    if (k === "mode" && nw7()) return sheet(`<div class="p zq9 od3 v5s"><h2>타이머 모양</h2>${pk5()}<h2>러닝 화면</h2>${sc3().map(([id, on], i) => `<div class="row"><button class="f1" role="switch" aria-checked="${!!on}" ${a("n9o3", "s", i)}>${th9(id)}<b>${N3[id]}</b><span class="sw ${on ? "on" : ""}" aria-hidden="true"></span></button><button class="up" ${i ? "" : 'aria-disabled="true"'} aria-label="${N3[id]} 위로" ${a("n9o3", "u", i)}>${ic("up3", 22)}</button></div>`).join("")}</div>`);
     if (k === "cad") {
       const c = S.cd9;
       sheet(`<div class="p zq9">${nw7() ? `<button class="row cdr" role="switch" aria-checked="${!!c.on}" ${a("n9c", "on")}><h2 class="f1">메트로놈</h2><span class="sw ${c.on ? "on" : ""}" aria-hidden="true"></span></button>` : `<div class="row"><h2 class="f1">케이던스</h2>${sw(c.on, "n9c", "on")}</div>`}${lv() ? "" : `<div class="zg9 zg2">${[[0, "달리기"], [1, "걷기"]].map(([k2, n]) => `<button class="${!!X.cw === !!k2 ? "on" : ""}" ${a("n9c", "w", k2)}>${n}</button>`).join("")}</div>`}<div class="zcv9"><button class="ib" aria-label="느리게" ${a("n9c", "v", -1)}>${ic("minus", 26)}</button><b class="n">${cn()}</b><button class="ib" aria-label="빠르게" ${a("n9c", "v", 1)}>${ic("plus", 26)}</button></div><div class="zg9 g4">${(cv() === "w" ? cad.walk : cad.vals).map((v) => `<button class="${v === cn() ? "on" : ""}" ${a("n9c", "V", v)}><b class="n">${v}</b></button>`).join("")}</div><div class="zg9 g4">${cad.sounds.map(([s, n]) => `<button class="${s === c.s ? "on" : ""}" ${a("n9c", "s", s)}>${n}</button>`).join("")}</div></div>`);
@@ -1886,6 +1931,26 @@ const N90 = (() => {
       cad.sync();
     }
   };
+  const th5 = (id, c) => `<svg class="zi9 c9-${c}" viewBox="0 0 60 88" aria-hidden="true"><rect width="60" height="88" rx="10" fill="${id === "num" ? "#000" : id === "col" ? "#8f2a1c" : "var(--nb0)"}"/>${{
+    trk: '<rect x="9" y="13" width="42" height="24" rx="12" fill="none" stroke="var(--zg)" stroke-width="5"/><path d="M25 13h14a12 12 0 0 1 10 6" fill="none" stroke="var(--zr)" stroke-width="8"/><text x="29" y="66" font-size="27">4:36</text>',
+    ring: '<circle cx="30" cy="40" r="22" fill="none" stroke="var(--ni)" stroke-width="5" opacity=".2"/><path d="M30 18a22 22 0 1 1-22 22" fill="none" stroke="var(--zb)" stroke-width="5" stroke-linecap="round"/><text x="29" y="47" font-size="20">4:36</text>',
+    col: '<rect x="13" y="14" width="34" height="18" rx="9" fill="none" stroke="#fff" stroke-width="4" opacity=".55"/><text x="29" y="64" font-size="30" style="fill:#fff">4:36</text>',
+    num: '<text x="29" y="52" font-size="32" style="fill:#fff">4:36</text><path d="M9 68h16" stroke="var(--zg)" stroke-width="4"/><path d="M28 68h10" stroke="var(--zr)" stroke-width="4"/><path d="M41 68h10" stroke="var(--zb)" stroke-width="4"/>',
+    four: '<path d="M30 16v58M8 45h44" stroke="var(--ni)" stroke-width="1.500" opacity=".35"/><text x="17" y="36" font-size="14">4:36</text><text x="43" y="36" font-size="14">2.8</text><text x="17" y="66" font-size="14">5:32</text><text x="43" y="66" font-size="14">6:01</text>'
+  }[id]}</svg>`;
+  A.n9v5 = () => sheet9("v5");
+  const set5 = (k, v) => {
+    const y = document.querySelector(".od3") ? "mode" : "v5";
+    S[k] = v;
+    save9();
+    if (lv() && !(Run.cd > 0)) {
+      build();
+      lv().dataset.key = keyf();
+    }
+    sheet9(y);
+  };
+  A.n9f5 = (v) => set5("tf5", v);
+  A.n9c5 = (v) => set5("tc5", v);
   A.n9pick = () => sheet9("mode");
   A.n9cad = () => sheet9("cad");
   A.n9p = (id) => {

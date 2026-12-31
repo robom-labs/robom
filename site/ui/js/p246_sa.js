@@ -250,6 +250,7 @@
       const L = String(t).split(":").map(Number);
       return Math.max(1, Math.round(L.length > 2 ? L[0] * 60 + L[1] + L[2] / 60 : (L[0] || 0) + (L[1] || 0) / 60));
     }, kc = (h) => h.replace(/(예상 칼로리<\/span><div class="n"[^>]*>)0</, "$1-<");
+    const no9 = (h) => h.replace(/<div class="f1"><span[^>]*>(?:평균 페이스|예상 칼로리)<\/span><div class="n"[^>]*>[^<]*<\/div><\/div>/g, "");
     const f = R.rec;
     if (f) R.rec = (...z) => {
       const h = f(...z);
@@ -258,7 +259,8 @@
     const g = R.recd;
     if (g) R.recd = (q2, ...z) => {
       const h = g(q2, ...z), x = RC[(q2 || {}).i];
-      return wd() || !x || x[2] ? h : kc(h.replace(/(<span class="n" style="font-size:92px[^>]*>)0(<\/span><b[^>]*>)km/, (m, a2, b) => a2 + mn(x[3]) + b + "분"));
+      // 거리를 못 잰 기록: 비는 칸(페이스, 칼로리)은 뺀다
+      return wd() || !x || x[2] ? h : no9(h.replace(/(<span class="n" style="font-size:92px[^>]*>)0(<\/span><b[^>]*>)km/, (m, a2, b) => a2 + mn(x[3]) + b + "분"));
     };
     const d = R.rdone;
     R.rdone = (...z) => {

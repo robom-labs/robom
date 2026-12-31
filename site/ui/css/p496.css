@@ -1,0 +1,15 @@
+/* 말씀 496: 달리는 중 점검. 휴대폰만 */
+/* 구간 화면의 시간 글자를 또렷하게 */
+#app#app#app#app:not(.wide) .zlp7 li:not(.f) u{opacity:1}
+/* 지도 카드: 한 시간을 넘으면 세 칸을 고르게 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .mc3 .nr3.n3:has([data-w="1"]){grid-template-columns:1.12fr .94fr 1.06fr;gap:0 4px}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .mc3 .nr3.n3:has([data-w="1"]) b{font-size:min(29px,calc((100vw - 32px)*.078))}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .mc3 .nr3.n3:has([data-w="1"]) i{font-size:13px}
+/* 1분이 안 되는 달리기 */
+#app .s496b{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22vh 16px 0}
+#app .s496b b{font-size:104px;line-height:.9}
+#app .s496b small{line-height:22px;font-size:17px;font-weight:600;opacity:.8}
+/* 시간만 잰 기록의 인증 그림 */
+#app#app .fn7k.tm b{letter-spacing:-.02em}
+/* 기록 하나: 지도도 사진도 없으면 신발 그림 칸을 뺀다 */
+#app:not(.wide) #view div[style*="overflow:hidden"]:has(>div[style*="inset:16px 0"]){display:none}
