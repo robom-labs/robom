@@ -24,7 +24,7 @@
   BX.onWho.push(all);
   // 대회 자료가 화면보다 늦게 오면 그 화면을 다시 그린다(안 그러면 「대회 없음」이나 빈 목록으로 남는다)
   pc_.raceState = () => (typeof RB.raceState === "function" ? RB.raceState() : "wait");
-  on.r_ag = () => { A.ragain?.(); pc_.draw("race.big"); };
+  on.r_ag = () => { A.ragain?.(); pc_.draw(pc_.cur() === "myrace" ? "myrace" : "race"); };
   // 코스 목록: 답이 없거나 못 받으면 빈 칸으로 두지 않는다
   const csl = () => { if (pc_.cur() === "course") pc_.draw("course.list"); };
   fn.place.late = () => CS8.bad() || REAL.slow("course", csl);

@@ -146,3 +146,12 @@ test("태블릿과 PC도 말은 같다. 못 받은 것을 「없음」이나 빈
 test("정모를 못 받았을 때 정모가 없는 화면(여기서 모이기)을 열지 않는다", () => {
   assert.match(read("ui-src/real-b-meet.js"), /&& !G\.mErr && !JM\.some\(\(x\) => !x\.off\)\)\) return Q\.page\(\)/);
 });
+
+test("대회를 못 받으면 0개로 읽히는 줄을 두지 않는다", () => {
+  const r = read("ui-pc/js/pc257_race.js"), m = read("ui-pc/js/pc257_myrace.js");
+  assert.match(r, /const off=\(\)=>!R\(\)\.months\(\)\.some\(m=>m\.n\)&&!!pc_\.raceState&&pc_\.raceState\(\)!=='ok'/);
+  assert.match(r, /off\(\)\?'':mrow\(s\)/);
+  assert.match(r, /off\(\)\?'':stat\(s\)/);
+  assert.match(m, /i==null&&err\(\)\)return`[^`]*인터넷 연결 없음[^`]*data-do="r_ag">다시 시도/);
+  assert.match(read("ui/js/w90.js"), /strp8 = \(\) => \{\n\s*if \(!N\.ly\.r \|\| .{0,60}raceState\(\) === "err"\) return ""/);
+});

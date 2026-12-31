@@ -4649,7 +4649,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     return p.t === "r" ? rdt(p.i) : p.t === "c" ? cdt(p.i) : W90.jmd8 ? W90.jmd8(p.i) : "";
   };
   const WKS = () => Array.from({ length: 27 }, (_, i) => kn(wk0(), i * 7)), strp8 = () => {
-    if (!N.ly.r) return "";
+    if (!N.ly.r || window.RB && RB.raceState && RB.raceState() === "err") return "";
     const C = {};
     RL().filter((x) => RF.find((q) => q[0] === N.rf)[2](x)).forEach((x) => {
       const k = mon(x.d);
