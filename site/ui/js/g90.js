@@ -139,7 +139,7 @@ const G9 = (() => {
     const pr = T9.pr9(x.pid), lv = pr && pr.lv, k5 = x.k === "run" && x.g ? x.g === "h" ? "" : vd9() || lv ? pbx(x, lv ? pr.p.dist : void 0) : "" : "";
     return (k5 ? `<p class="gh5k"><b>${k5}</b>${x.g === "h" ? "" : "페이스"}</p>` : "") + (0 ? `<p class="gh5k gl9">${GD7[x.g === "w" && x.run >= 30 ? "e" : x.g] || GL7(x)}</p>` : "") + (!wide9() && lv && x.g === "l" && typeof x.i === "number" && x.i > 15 ? `<p class="gh5k g2r">${(x.i & 15) === 2 ? "마지막에" : "레이스페이스"} <b>${T9.pb("r", pr.p.dist)}</b></p>` : "") + ((z2) => z2 ? `<p class="gh5k g2r">아침 <b>${z2[0]}</b>km, 저녁 <b>${z2[1]}</b>km</p>` : "")(!wide9() && lv && !x.ps && PG5.sp5(pr, x));
   };
-  const kid = (x) => x.k === "str" ? `${x.at && x.at.id === x.id ? "이어서, " : ""}동작 ${(x.mv || SET(x.id).mv).length}개, ${x.rd || SET(x.id).rd}세트` : jm(x) ? `${JM[x.jm].p}, ${JM[x.jm].km}km` : x.fg ? "" : x.p0 && x.g === "w" ? P9.how(sg9(x), "w") : (r9(x) ? r9(x).key(x) : key9(x)).replace(/^(?=\d+[:']\d\d"? ?~)/, "페이스 ");
+  const kid = (x) => x.k === "str" ? `${x.at && x.at.id === x.id ? "이어서, " : ""}동작 ${(x.mv || SET(x.id).mv).length}개, ${x.rd || SRD(x.id)}세트` : jm(x) ? `${JM[x.jm].p}, ${JM[x.jm].km}km` : x.fg ? "" : x.p0 && x.g === "w" ? P9.how(sg9(x), "w") : (r9(x) ? r9(x).key(x) : key9(x)).replace(/^(?=\d+[:']\d\d"? ?~)/, "페이스 ");
   const crs9 = (x) => !!document.querySelector("#app.wide") && x.k === "run" && x.crs != null && !Run.ind && COURSES[x.crs] || null, crl = (x) => {
     const c = crs9(x);
     return c ? `<em class="cr9 p9-cr">${ic("pin", 14)}<span>${c.n}</span></em>` : "";
@@ -920,7 +920,7 @@ ${x.k === "str" ? fig(x) : x.g ? (TR5.cols(x) || "") + (k5 ? `<p class="gh5k"><b
     };
   }
   const sg25 = (x) => {
-    if (x.k === "str") return `동작 ${(x.mv || SET(x.id).mv).length}개, ${x.rd || SET(x.id).rd}세트`;
+    if (x.k === "str") return `동작 ${(x.mv || SET(x.id).mv).length}개, ${x.rd || SRD(x.id)}세트`;
     let L;
     try {
       L = x.g ? P9.flat(T9.sg9(x)).map((z) => ({ c: z.n, m: z.m, n: z.t })) : segs(x.id, x.m);

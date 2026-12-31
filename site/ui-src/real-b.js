@@ -333,13 +333,23 @@ qgo = ready(qgo);
 
 // ── 앱 다리 ──
 BX.app = null;
+/** 앱 117부터는 준비, 헬스, 마무리를 화면이 진행하고 앱은 달리기만 맡는다. */
+BX.own = () => BX.app?.build >= 117;
 BX.post = REAL.post;
+/** 동작 화면이 떠 있는 동안 휴대폰이 꺼지지 않게 앱에 알린다. */
+const lit = () => {
+  const on = cur()?.n === "player";
+  if (!BX.own() || BX.lit === on) return;
+  BX.lit = on;
+  BX.post({ t: "awake", on });
+};
 if (REAL.msgs) {
   B.inbox().catch(none);
   REAL.onmsg = (m) => {
     if (m.t === "init") {
       const first = !BX.app;
       BX.app = m;
+      lit();
       if (first) signGo();
       else login().catch(none);
     } else if (m.t === "done") BX.more().then((x) => x.done(m)).catch(none);
@@ -386,7 +396,8 @@ RB.qrToday = () => {
 // ── 시작 ──
 {
   const f = paint;
-  paint = (x) => { crsf(); f(x); };
+  paint = (x) => { crsf(); f(x); lit(); };
+  REAL.wide(() => { paint = ((g) => (x) => { g(x); lit(); })(paint); });
 }
 A.hub = ((f) => (...q) => { if (RB.saveState !== "local") B.auth.syncNow().catch(none); return f(...q); })(A.hub);
 B.auth.onSave(() => { const e = $(".wph1"); if (e && WIDE.X.phone) $("#layer").innerHTML && WIDE.X.phone(); });

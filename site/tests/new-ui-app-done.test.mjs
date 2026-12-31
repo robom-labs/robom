@@ -17,7 +17,7 @@ const world = (d = {}) => {
     Plan: { get d() { return w.d; }, find, mk: (k, id, m) => ({ u: `n${++w.n}`, k, id, n: id, m }), save: () => true },
     tfind: (k, id, day) => (w.d[day] || []).find((x) => !x.done && x.k === k && x.id === id), dsrt() {},
     dlog: (k, id, m, u) => { const f = u && find(u), x = f && !f[2].done ? f[2] : { u: `n${++w.n}`, k, id, n: id, m }; if (!f) (w.d["2026-12-28"] ||= []).push(x); x.done = 1; x.did = m; return x; },
-    toast: (t) => w.said.push(t), re() {}, save() {}, SET: () => ({ mv: [1, 2] }), SRD: () => 3,
+    toast: (t) => w.said.push(t), re() {}, save() {}, SET: () => ({ mv: [1, 2] }), SRD: () => 3, onward() {},
   };
   const code = `${part("const FULL =", "/** 앱이 준 것")}\n${part("const wrote =", "/** 휴대폰 화면에서 끝낸 근력도")}\nreturn { done };`;
   return Object.assign(w, new Function(...Object.keys(env), code)(...Object.values(env)));
@@ -58,8 +58,11 @@ test("앱이 받는 구간 수를 넘으면 남은 시간을 한 구간으로 �
   assert.equal(f({})(L.slice(0, 60)).length, 60);
 });
 test("앱에 보내는 말하는 간격은 앱이 아는 값만", () => {
-  const v = (t) => new Function("tv", "S", "C90", `${part("const TONE =", "const wcq =")}\nreturn voice();`)(() => t, { coach: "f4", ct: "cg" }, { te: () => ["숨", "자세"] });
+  const v = (t, build = 116, ct = "cg") => new Function("tv", "S", "C90", "BX", "W", `${part("const TONE =", "const wcq =")}\nreturn voice();`)(() => t, { coach: "f4", ct, cg: "f", races: ["가", "나"] }, { te: () => ["숨", "자세"] }, { own: () => build >= 117 }, [{ t: -3, w: 2, mm: 0, sn: null, pm: undefined, H: 7 }]);
   assert.deepEqual([0, 1, 2, 3].map((t) => v(t).talk), [0, 1, 1, 2]);
+  assert.deepEqual([0, 1, 2, 3].map((t) => v(t, 117).talk), [0, 1, 2, 3], "117부터는 화면 그대로");
+  assert.deepEqual(v(3).c9, { coach: "cg", sex: "f", topics: ["숨", "자세"], races: 2, w: { t: -3, w: 2, mm: 0 } }, "고른 코치 그대로");
+  assert.equal(v(3, 117, "kb").c9.coach, "dj");
   assert.deepEqual([v(3).tone, v(3).topics], ["친구", ["호흡", "자세"]]);
 });
 test("거리를 못 재는 실내에서는 시간으로 끝난다", () => {
@@ -68,6 +71,7 @@ test("거리를 못 재는 실내에서는 시간으로 끝난다", () => {
 });
 test("앱에서 파일을 못 넘기면 저장했다고 하지 않는다", () => {
   assert.match(read("../ui-src/real-a.js"), /if \(!REAL\.canSave\) throw/);
+  assert.match(read("../ui-src/real-a.js"), /REAL\.post\(\{ t: "save", name,/, "t 가 맨 앞");
   assert.match(read("../ui/js/fin207.js"), /if \(REAL\.save\) await REAL\.save\(b, n\);/);
 });
 
@@ -93,4 +97,41 @@ test("위쪽 탭을 여러 번 오가도 뒤로 가기는 처음 탭 하나만 �
   stack.push({ n: "rn9" });
   A.tt("run");
   assert.equal(NAV.L.length, 1, "안쪽 화면에서는 돌아갈 자리를 남긴다");
+});
+
+/** 앱 117: 화면이 줄을 이끌고 달리기 차례만 앱에 넘긴다. */
+const relay = (build = 117, qu = {}, left = []) => {
+  const w = { post: [], step: [], n: "today", S: {}, QU: { on: 0, log: [], c: 0, ...qu } }, x = { u: "p1", k: "run", id: "이지런", n: "이지런", done: 1, did: 30 };
+  const env = {
+    BX: { own: () => build >= 117, app: { build }, post: (m) => w.post.push(m) }, S: w.S, QU: w.QU, WC: { c: 1, cm: 10 }, PL: {}, Run: {}, Snd: { stop: () => { w.quiet = 1; } }, COURSES: [], TODAY: "2026-12-28",
+    Plan: { find: (u) => (u === "p1" ? ["2026-12-28", 0, x] : null) }, runq: (o) => ({ u: o.u || "", k: "run", id: o.n, n: o.n, m: 30, segs: [] }), voice: () => ({}), keep() {}, wcback() {}, save() {}, paint: () => { w.painted = 1; }, $: () => 0,
+    cur: () => ({ n: w.n }), closeSheet() {}, toff() {}, qstep: (o) => w.step.push(o),
+  };
+  return Object.assign(w, { x }, new Function(...Object.keys(env), `let SENT = [];\n${part("function hand(o)", "const FULL =")}\nreturn { hand, onward };`)(...Object.values(env)));
+};
+const end = (o = {}) => ({ startAt: Date.now() - 18e5, items: [{ u: "p1", k: "run", sec: 1800, km: 5, ...o }] });
+
+test("앱 117에는 달리기 하나만 보내고 줄은 비워 둔다(저장하지 않고 나와도 남는 것이 없다)", () => {
+  assert.equal(relay(116).hand({ n: "이지런", u: "p1" }), false, "옛 앱은 지금 그대로");
+  const w = relay(117, { on: 1, c: 1, log: [{ k: "str", u: "s1" }] });
+  assert.equal(w.hand({ n: "이지런", u: "p1" }), true);
+  assert.deepEqual([w.post.length, w.post[0].t, w.post[0].items.map((i) => i.k)], [1, "start", ["run"]]);
+  assert.deepEqual([w.QU.on, w.QU.log.length, w.quiet], [0, 0, 1]);
+  assert.deepEqual([w.S.apn.on, w.S.apn.c, w.S.apn.cm, w.S.apn.log.length], [1, 1, 10, 1]);
+});
+test("앱이 끝났다고 하면 다음 차례를 한 번만 잇는다", () => {
+  const w = relay(117, { on: 1, c: 1, log: [{ k: "str", u: "s1" }] });
+  w.hand({ n: "이지런", u: "p1" });
+  w.onward(end(), 0, w.x, "2026-12-28", true);
+  w.onward(end(), 0, w.x, "2026-12-28", true);
+  assert.equal(w.step.length, 1);
+  assert.deepEqual([w.QU.on, w.QU.c, w.QU.cm, w.QU.log.length, w.step[0].u, w.step[0].km, w.step[0].app], [1, 1, 10, 1, "p1", 5, 1]);
+});
+test("오래된 결과, 다른 날, 다른 달리기, 동작을 하는 중에는 적기만 하고 화면을 바꾸지 않는다", () => {
+  const f = (m, day = "2026-12-28", n = "today") => { const w = relay(); w.hand({ n: "이지런", u: "p1" }); w.n = n; w.onward(m, 0, w.x, day, true); return w.step.length; };
+  assert.equal(f(end()), 1);
+  assert.equal(f({ ...end(), startAt: Date.now() - 3 * 36e5 }), 0);
+  assert.equal(f(end(), "2026-12-27"), 0);
+  assert.equal(f(end({ u: "p2" })), 0);
+  assert.equal(f(end(), "2026-12-28", "player"), 0);
 });

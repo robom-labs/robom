@@ -9,10 +9,10 @@ const sum = (L, f) => L.reduce((s, x) => s + f(x), 0);
 const secOf = (x) => x[5].r.sec;
 
 // ── 시작하기 앞에 ──
-/** 위치 약관 동의(이 기기에 한 번)를 받고 시작한다. 앱 안이면 앱의 달리기로 넘긴다. */
+/** 위치 약관 동의(이 기기에 한 번)를 받고 시작한다. 앱 안이면 앱의 달리기로 넘긴다(117부터는 달리기 차례만: hand). */
 export function go(f, o, Q) {
-  if (BX.app) return native(o, Q);
   const run = o ? 1 : (Q || lft()).some((x) => x.k === "run");
+  if (BX.app) return BX.own() && !(run && BX.app.tablet) ? f() : native(o, Q);
   if (!run || Run.ind || !X.gpsOn || X.terms.has()) return f(); // 거리를 안 재는 동안에는 위치를 묻지 않는다
   sheet(`<div class="p"><h2 class="h2">달린 거리를 재려면 위치가 필요해요</h2><p class="mut b">위치는 이 기기에서만 써요</p><p class="s14" style="margin-top:10px"><a href="/terms/location/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">위치기반서비스 이용약관</a></p><button class="btn go" style="margin-top:16px" ${a("bterm", 1)}>내 위치 쓰기</button><button class="btn gh" style="margin-top:10px" ${a("bterm", 0)}>실내로 달리기</button></div>`);
   A.bterm = (y) => {
@@ -35,7 +35,12 @@ const fitSegs = (L) => {
 };
 /** 고른 코치를 앱의 말로. 말하는 간격은 화면이 넷(기록만, 5분, 1분, 계속), 앱이 셋(기록만, 1분, 쉬지 않고). */
 const TONE = { dj: "다정", kk: "전문", uq: "유쾌", cg: "친구", hr: "호랑이", gc: "호랑이", rnd: "번갈아" }, TOPIC = { 숨: "호흡", 신발: "상식", 회복: "상식", "사람과 책": "이야기" };
-const voice = () => ({ k: S.coach, talk: [0, 1, 1, 2][tv()] ?? 1, ...(TONE[S.ct] ? { tone: TONE[S.ct] } : {}), topics: [...new Set(((typeof C90 === "object" && C90.te?.()) || []).map((t) => TOPIC[t] || t))] });
+const voice = () => ({ k: S.coach, talk: BX.own() ? tv() : [0, 1, 1, 2][tv()] ?? 1, c9: coach9(), ...(TONE[S.ct] ? { tone: TONE[S.ct] } : {}), topics: [...new Set(((typeof C90 === "object" && C90.te?.()) || []).map((t) => TOPIC[t] || t))] });
+/** 고른 코치를 화면의 말 그대로(앱 117부터 같은 대본과 목소리를 쓴다). 옛 앱은 모르는 값이라 버린다. */
+const coach9 = () => {
+  const w = (typeof W === "object" && W?.[0]) || {};
+  return { coach: S.ct === "kb" ? "dj" : S.ct, sex: S.cg === "f" ? "f" : "m", topics: (typeof C90 === "object" && C90.te?.()) || [], races: (S.races || []).length, w: Object.fromEntries(["t", "w", "mm", "sn", "pm"].filter((k) => Number.isFinite(w[k])).map((k) => [k, w[k]])) };
+};
 const wcq = (k, fast) => ({ u: "", k: k === "w" ? "warm" : "cool", n: WK[k], m: WC[k + "m"], km: 0, segs: [], mv: wseq(k, WC[k + "m"], fast, WC[k + "s"]).map((x) => ({ k: x.k, ...MV(x.k), reps: 0, sec: x.s })), rd: 1 });
 /** 앱의 달리는 화면에 뜨는 이름 = 시작 화면에 보이던 이름. 갈래의 대표 훈련은 속이름(「1km 반복」)이 아니라 갈래 이름(「인터벌」)이다. */
 const named = (o, x) => (x && !x.fg && !x.pre && window.GO222 && GO222.nm({ ...x, k: "run" })) || (x?.n && x.n !== x.id && x.n !== o.n ? x.n : window.GO222?.row(o.n)) || o.n;
@@ -61,6 +66,37 @@ function native(o, Q) {
   save();
   BX.post({ t: "start", items: L, ind: !!Run.ind, crs: (o && COURSES[o.crs]?.i) || null, voice: voice() });
 }
+/** 앱 117부터: 줄은 화면이 이끌고 달리기 차례에만 앱을 부른다. 저장하지 않고 나오면 앱이 아무 말도 안 하므로, 넘길 때 줄을 비우고 다음 차례는 S.apn 에 적어 둔다(달리는 동안 화면이 새로 열려도 잇는다). */
+function hand(o) {
+  if (!BX.own()) return false;
+  const x = o.u && Plan.find(o.u)?.[2], it = runq({ ...o, ...(x?.fg && !o.g ? { g: x.fg } : {}) }), on = QU.on ? 1 : 0;
+  keep();
+  S.apn = { u: it.u, on, c: (on ? QU.c : WC.c) ? 1 : 0, cm: WC.cm, log: on ? QU.log : [], t: Date.now() };
+  Object.assign(QU, { on: 0, log: [], ask: null });
+  Snd.stop();
+  PL.run = false;
+  wcback();
+  SENT = [it];
+  S.apq = [{ k: "run", u: it.u, id: it.id, n: it.n }];
+  save();
+  BX.post({ t: "start", items: SENT, ind: !!Run.ind, crs: COURSES[o.crs ?? x?.crs]?.i || null, voice: voice() });
+  if ($(".pl9,.qn25")) paint("");
+  return true;
+}
+/** 앱의 달리기가 끝났다: 적어 둔 다음 차례(다음 훈련, 마무리운동)를 잇는다. 오래된 것이거나 다른 동작을 하는 중이면 적기만 한다. */
+const onward = (m0, i, z, day, kept) => {
+  const p = S.apn, x = m0.items[i];
+  if (!p || p.u !== (x.u || "")) return;
+  delete S.apn;
+  save();
+  if (day !== TODAY || Date.now() - (m0.startAt || p.t) - x.sec * 1000 > 36e5 || ["player", "qnext", "live"].includes(cur().n)) return;
+  const s = (S.apq || []).find((q) => q.k === "run" && q.u === p.u);
+  closeSheet();
+  Object.assign(QU, { on: p.on, log: p.log, c: p.c, cm: p.cm, ask: null, fr: 0 });
+  Run.lu = z.u;
+  qstep({ k: "run", u: z.u, id: z.id, n: s?.n || z.n, m: z.did, km: Math.max(0, Number(x.km) || 0), fl: z.fl, app: 1, cut: x.sec <= 120 && !p.on });
+  if (kept && ["player", "qnext", "qdone"].includes(cur().n)) toff(); // 저장은 앱의 끝 화면이 이미 알렸다. 동작 그림을 가리지 않게
+};
 const FULL = "저장하지 못했어요. 저장 공간을 봐 주세요";
 /** 앱이 준 것 가운데 저장 자리가 꽉 차서 못 적은 기록. [다시 저장]이나 다음 저장 때 다시 적는다(이 화면을 닫으면 없어진다). */
 let LEFT = [];
@@ -70,6 +106,7 @@ const wrote = () => {
   re();
   if (ok && !LEFT.length) toast("저장했어요");
   else toast(FULL, null, ["다시 저장", wrote]);
+  return ok && !LEFT.length;
 };
 /** 달린 날의 계획에 완료로. 오늘이면 화면과 같은 길(dlog). */
 const dlogAt = (day, k, id, m, u) => {
@@ -88,7 +125,7 @@ const dlogAt = (day, k, id, m, u) => {
 export function done(m0) {
   const L = Array.isArray(m0) ? m0 : Array.isArray(m0?.items) ? m0.items : [], key = Array.isArray(m0) || !m0?.id ? "" : String(m0.id), D = Array.isArray(m0) ? "" : m0?.date;
   const day = /^\d{4}-\d\d-\d\d$/.test(D || "") && D < TODAY && D >= iso(dadd(T0, -60)) ? D : TODAY, was = key && (S.apd || []).find((q) => q[0] === key), us = [];
-  let n = 0;
+  let n = 0, ran = null;
   L.slice(0, 20).forEach((x, i) => {
     if (!x || (x.k !== "run" && x.k !== "str") || !(x.sec >= 60 && x.sec <= 86400)) return;
     const fl = typeof x.feel === "number" ? x.feel : { easy: 0, right: 1, hard: 2 }[x.feel], ok = fl >= 0 && fl <= 2, w = was && (was[1].find((q) => q[0] === i && q[2] === x.k) || was[1].find((q) => q[2] === x.k));
@@ -101,10 +138,11 @@ export function done(m0) {
     const s = [...SENT, ...(S.apq || [])].find((q) => q.k === x.k && q.u === (x.u || "")), f = x.u && Plan.find(x.u), id = f ? f[2].id : s ? s.id || s.n : x.k === "run" ? FREE_ : "";
     if (!id) return;
     const m = Math.max(1, Math.round(x.sec / 60)), z = dlogAt(day, x.k, id, m, x.u);
-    if (ok) z.fl = fl;
+    if (ok) { z.fl = fl; Plan.save(); } // 기록을 적으면 계획을 다시 읽는다. 먼저 적어 둔다
     us.push([i, z.u, x.k]);
     n++;
     if (x.k === "str") { const mv = SET(id).mv.length, rd = z.rd || SRD(id); LEFT.push(() => strec(z.u, x.sec, mv, rd, day)); return; }
+    ran = [i, z.u];
     const km = Math.min(300, Math.max(0, Number(x.km) || 0)), path = Array.isArray(x.path) ? x.path.filter((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]) : [], sp = Array.isArray(x.splits) ? x.splits.map((v) => (typeof v === "number" ? v : v?.sec)).filter(Number.isFinite) : [];
     LEFT.push(() => {
       const old = B.log.read().find((r) => r.date === day && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05);
@@ -113,7 +151,8 @@ export function done(m0) {
   });
   if (!n) { if (was) re(); return; }
   if (key) { S.apd = [...(S.apd || []), [key, us]].slice(-40); save(); }
-  wrote();
+  const kept = wrote(), f = ran && !Array.isArray(m0) && Plan.find(ran[1]);
+  if (f) onward(m0, ran[0], f[2], day, kept);
 }
 /** 근력을 기록에. 적었거나 적을 것이 없으면 참, 못 적었으면 거짓. */
 const strec = (u, sec, moves, sets, day = TODAY) => {
@@ -371,7 +410,7 @@ const csv = () => {
   const q = (v) => (/[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v), L = [["날짜", "이름", "거리(km)", "시간(초)"], ...RC.map((x) => [ymd(x), x[1], x[2], secOf(x)])];
   if (!RC.length) return toast("아직 기록이 없어요");
   const file = new Blob(["\ufeff" + L.map((r) => r.map(q).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
-  if (REAL.save) return void REAL.save(file, "robom-record.csv").then(() => toast("저장했어요"), () => toast("앱에서는 아직 저장할 수 없어요"));
+  if (REAL.save) return void REAL.save(file, "robom-record.csv").then(() => toast("저장했어요"), (e) => toast(e?.message === "no-save" ? "앱에서는 아직 저장할 수 없어요" : "저장하지 못했어요"));
   const u = URL.createObjectURL(file);
   Object.assign(document.createElement("a"), { href: u, download: "robom-record.csv" }).click();
   setTimeout(() => URL.revokeObjectURL(u), 4000);
@@ -486,6 +525,7 @@ export function start(b, x) {
     Plan.save();
   })(pfeel);
   paint = ((f) => (x) => { keep(); f(x); })(paint);
+  REAL.hand = hand;
   document.addEventListener("visibilitychange", () => { if ($("#lv")) awake(1); });
   // 기록
   R.rec = phone ? ((f) => (p) => (RC.length ? f(p) : `${top_("기록")}${e0("첫 기록", "러닝 시작", a("hub"))}`))(BX.raw.rec) : recView;
