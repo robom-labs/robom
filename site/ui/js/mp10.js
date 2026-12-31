@@ -539,6 +539,21 @@
     }
     return L.map((q) => [hyp(q.u9[0] - p.x, q.u9[1] - p.y), q]).sort((a2, b) => a2[0] - b[0]).map((z) => z[1]);
   };
+  // 구를 고르면 그 구만(496: PC와 같은 자). 자료에 「수원시」처럼 구가 없거나 새 이름인 곳, 내 코스는 지도 자리로 구를 찾는다
+  const inGu = (c, sd, gu) => {
+    const np = (t) => (t || "").replace(/\s/g, "");
+    gu = np(gu);
+    if (c.gk9 === void 0) {
+      const X9 = inGu.k || (inGu.k = new Set(Object.keys(M9.bs.j.x).map(np)));
+      if (!c.my && X9.has(np(c.s9 + c.c))) c.gk9 = np(c.c);
+      else {
+        const u = M9.cu(c).u, m = 2 * Math.floor(u.length / 4), d = dg9(u[m], u[m + 1]) || dg9(u[0], u[1]);
+        c.gk9 = d && (c.my || d.s9 === c.s9) ? np(d.c) : "";
+        if (c.my && d) c.gs9 = d.s9;
+      }
+    }
+    return (c.my ? c.gs9 : c.s9) === sd && (c.gk9 ? c.gk9 === gu : !!c.c && gu.startsWith(np(c.c)));
+  };
   const list = () => {
     const p = ref || org();
     pre7();
@@ -546,7 +561,7 @@
     const k = [p ? [p.x | 0, p.y | 0] : "", F().k, F().d, at(), (M9.cl || []).length, S.cmy.length, Object.keys(S.cbad || {}), window.RG7 ? RG7.w() : ""].join();
     if (k === D12) return NL;
     D12 = k;
-    const rw = at() == null && window.RG7 && !mv5() ? RG7.w() : "me", rs = rw.startsWith("sd:") ? rw.slice(3) : rw.startsWith("g:") ? rw.slice(2).split(" ")[0] : "", L = src().filter((c) => okk(c) && okd(c) && (!rs || c.my || c.s9 === rs || c.rv && rsd(c).has(rs)));
+    const rw = at() == null && window.RG7 && !mv5() ? RG7.w() : "me", rs = rw.startsWith("sd:") ? rw.slice(3) : rw.startsWith("g:") ? rw.slice(2).split(" ")[0] : "", np = (t) => (t || "").replace(/\s/g, ""), rg = rw.startsWith("g:") ? np(rw.slice(2 + rs.length)) : "", inG = (c) => !rg || c.rv || inGu(c, rs, rg), L = src().filter((c) => okk(c) && okd(c) && (!rs || c.my || c.s9 === rs || c.rv && rsd(c).has(rs)) && inG(c));
     if (!p) return NL = L.map((c) => c.rv ? ent(c) : c);
     const u5 = M9.kmu(37.5), q = L.map((c) => {
       const b = c.B || M9.cu(c).b;
@@ -560,6 +575,7 @@
       }
       if (i < 200) z[0] = dkm(z[1], p);
     });
+    if (rg) for (let i = q.length; i--; ) if (q[i][1].rv || q[i][1].pl && np(rg9(q[i][1])[1]) !== rg) q.splice(i, 1);
     q.sort((x, y) => x[0] - y[0]);
     {
       const H = /* @__PURE__ */ new Map(), tk = (c) => (H.get(nm(c)) || []).some((o) => c.pl === 1 || o.pl === 1 || (o.lb || "") === (c.lb || ""));
@@ -610,7 +626,7 @@
   const far = (c) => {
     const p = org();
     return p ? dkm(c, p) : 0;
-  }, whr = (c) => !M9.bs ? "" : BPo() ? `여기서 ${ft(far(c))}` : at() == null && (place() === "서울" || window.RG7 && RG7.w() !== "me" && far(c) > 15) ? rg9(c).filter((v, i) => v && (i || v !== "서울")).join(" ") : at() == null ? `${place()}에서 ${ft(far(c))}` : `${at() != null ? big() ? "대회장" : "대회장에서" : "여기서"} ${ft(far(c))}`;
+  }, whr = (c) => !M9.bs ? "" : BPo() ? `여기서 ${ft(far(c))}` : at() == null && (place() === "서울" || window.RG7 && RG7.w() !== "me") ? rg9(c).filter((v, i) => v && (i || v !== "서울")).join(" ") : at() == null ? `${place()}에서 ${ft(far(c))}` : `${at() != null ? big() ? "대회장" : "대회장에서" : "여기서"} ${ft(far(c))}`;
   const NK = () => {
     const J = CS8.J();
     return J ? NK.s || (NK.s = new Set(J.nk || [])) : 0;
@@ -965,11 +981,15 @@
     if (i !== C.i) slide(i);
     go10(C.L[i]);
   };
+  const KL = () => [["", "#1b1230"], ...GP.map((g) => [g[0], g[3], g[1]])];
+  A.mp10kk = () => sheet(`<div class="p c8ks"><h2 class="h2">코스 종류</h2><ul class="rg7l">${KL().map(([k, c]) => `<li class="${(F().k || "") === k ? "on" : ""}"><button aria-pressed="${(F().k || "") === k}" style="--c:${c}" ${a("mp10k", k)}><i></i><b>${k || "전체"}</b>${(F().k || "") === k ? ic("check", 20) : ""}</button></li>`).join("")}</ul></div>`);
   A.mp10k = (k) => {
     k = k || "";
-    if (k === F().k) return;
+    if (document.querySelector(".sh .c8ks")) closeSheet();
+    if (k === (F().k || "")) return;
     F().k = k;
     save();
+    window.C8K && C8K();
     C = null;
     X().cnt();
     X().ask();
@@ -1424,9 +1444,11 @@
       for (const z of Z) {
         g.font = `${z.c === on2 ? 900 : 700} ${fs + (z.c === on2 ? 2.5 : 0)}px "Noto Sans KR",sans-serif`;
         g.lineJoin = "round";
-        g.lineWidth = 4.5;
-        g.strokeStyle = "#fff";
-        g.strokeText(z.t, z.x, z.y + 0.5);
+        for (const [w, s2] of S.th === "neon" ? [[6, "#fff"]] : [[11, "#ffffff8c"], [8, "#ffffffb0"], [4.5, "#fff"]]) { // 바탕 지명 위에서도 읽히게 둘레를 부드럽게 넓힌다(496)
+          g.lineWidth = w;
+          g.strokeStyle = s2;
+          g.strokeText(z.t, z.x, z.y + 0.5);
+        }
         g.fillStyle = col(z.c);
         g.fillText(z.t, z.x, z.y + 0.5);
       }
@@ -1515,5 +1537,5 @@
     M9.bs ? f(24) : M9.load().then(() => f(24));
   };
   const th = '<rect width="72" height="104" fill="#f8f8f7"/><path d="M-4 66C20 58 40 84 80 70v40H-4z" fill="#c3e2f8"/><rect x="44" y="6" width="22" height="18" rx="4" fill="#d5edcb"/><g fill="none" stroke-linecap="round"><path d="M-4 22H80M22-4v66M56-4v80M-4 46h84" stroke="#d2d6dd" stroke-width="5"/><path d="M-4 22H80M22-4v66M56-4v80M-4 46h84" stroke="#fff" stroke-width="3.500"/><path d="M-4 8L80 52" stroke="#e2b848" stroke-width="6"/><path d="M-4 8L80 52" stroke="#ffe08a" stroke-width="4.500"/></g>';
-  window.MP10 = { un9, b9, lst, lb: () => LB, bp: () => BPo(), sel: () => C && C.L[C.i], on, wcOf, nvu, nmAt, way: (c) => ({ u: nav7(c), t: whr(c), ic: NV7 }), live, th, PINK, ent, pls, all9, inf, ih, nvb, fv, fid, pg: pg9, pn: pn9, dg: dg9, pin: pin9, pho, phi, pt: pt9, dk: dkm, org, ll: ll9, rg: rg9, nav: nav7, C: () => C, fit, list, lap, whr, col, gi, marks, badge, drag, mv: mv5, wc: (c) => c.pl || c.rv ? wcOf(c).length : (M9.cu(c), RV && (c.a > 37.3 && c.a < 37.8 && c.g > 126.52 && c.g < 127.33 || c.s9 === "부산" || c.s9 === "제주" || c.c === "강릉시") ? wcOf(c).length : !c.rv && !!c.T8), far, fon, RV: () => RV, on10, RA: () => RA, get: (c) => c && c.st ? rvIn([c.st - 1]) : Promise.resolve(false) };
+  window.MP10 = { inGu, fk: () => F().k || "", kbtn: () => `<button class="c8kd ${F().k ? "on" : ""}" aria-label="코스 종류 ${F().k || "전체"}, 변경" style="--c:${KL().find((g) => g[0] === (F().k || ""))[1]}" ${a("mp10kk")}>${F().k ? "<i></i>" : ""}<span>${F().k || "종류"}</span>${ic("down", 15)}</button>`, un9, b9, lst, lb: () => LB, bp: () => BPo(), sel: () => C && C.L[C.i], on, wcOf, nvu, nmAt, way: (c) => ({ u: nav7(c), t: whr(c), ic: NV7 }), live, th, PINK, ent, pls, all9, inf, ih, nvb, fv, fid, pg: pg9, pn: pn9, dg: dg9, pin: pin9, pho, phi, pt: pt9, dk: dkm, org, ll: ll9, rg: rg9, nav: nav7, C: () => C, fit, list, lap, whr, col, gi, marks, badge, drag, mv: mv5, wc: (c) => c.pl || c.rv ? wcOf(c).length : (M9.cu(c), RV && (c.a > 37.3 && c.a < 37.8 && c.g > 126.52 && c.g < 127.33 || c.s9 === "부산" || c.s9 === "제주" || c.c === "강릉시") ? wcOf(c).length : !c.rv && !!c.T8), far, fon, RV: () => RV, on10, RA: () => RA, get: (c) => c && c.st ? rvIn([c.st - 1]) : Promise.resolve(false) };
 })();
