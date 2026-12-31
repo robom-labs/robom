@@ -83,7 +83,7 @@
 #app .sn3 .b3 button{height:56px;border-radius:16px;background:var(--sf);display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700}
 #app .sn3 .b3 .on{background:var(--btn);color:var(--onbtn)}
 #app .sn3 .mt3{width:100%;height:56px;gap:8px;font-size:16px}
-#app .od3 .row{height:72px;gap:8px}
+#app .od3 .row{height:72px;gap:8px;margin-bottom:0}
 #app .od3 .row .f1{display:flex;align-items:center;gap:16px;height:72px;text-align:left}
 #app .od3 .zi9{width:36px;height:52px;flex:none}
 #app .od3 b{flex:1;font-size:17px;font-weight:700}

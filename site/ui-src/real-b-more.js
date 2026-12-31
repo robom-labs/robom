@@ -25,19 +25,30 @@ export function go(f, o, Q) {
 
 // ── 앱의 달리기 ──
 let SENT = [];
-const wcq = (k, fast) => ({ u: "", k: k === "w" ? "warm" : "cool", n: WK[k], m: WC[k + "m"], km: 0, segs: [], mv: wseq(k, WC[k + "m"], fast, WC[k + "s"]).map((x) => ({ k: x.k, reps: 0, sec: x.s })), rd: 1 });
+const MV = (k) => ({ n: MOVES[k]?.n, side: MOVES[k]?.side ? 1 : 0 }); // 동작 이름과 좌우는 화면에 보이던 그대로
+/** 앱이 받는 구간 수를 넘으면 시작이 안 된다. 앞은 그대로 두고 남은 시간은 마지막 한 구간으로 묶는다. */
+const fitSegs = (L) => {
+  const lim = BX.app?.segs || 60;
+  if (L.length <= lim) return L;
+  const rest = L.slice(lim - 1), sec = sum(rest, (s) => s.sec);
+  return [...L.slice(0, lim - 1), { c: "e", sec, m: sec / 60, label: "편하게" }];
+};
+/** 고른 코치를 앱의 말로. 말하는 간격은 화면이 넷(기록만, 5분, 1분, 계속), 앱이 셋(기록만, 1분, 쉬지 않고). */
+const TONE = { dj: "다정", kk: "전문", uq: "유쾌", cg: "친구", hr: "호랑이", gc: "호랑이", rnd: "번갈아" }, TOPIC = { 숨: "호흡", 신발: "상식", 회복: "상식", "사람과 책": "이야기" };
+const voice = () => ({ k: S.coach, talk: [0, 1, 1, 2][tv()] ?? 1, ...(TONE[S.ct] ? { tone: TONE[S.ct] } : {}), topics: [...new Set(((typeof C90 === "object" && C90.te?.()) || []).map((t) => TOPIC[t] || t))] });
+const wcq = (k, fast) => ({ u: "", k: k === "w" ? "warm" : "cool", n: WK[k], m: WC[k + "m"], km: 0, segs: [], mv: wseq(k, WC[k + "m"], fast, WC[k + "s"]).map((x) => ({ k: x.k, ...MV(x.k), reps: 0, sec: x.s })), rd: 1 });
 /** 앱의 달리는 화면에 뜨는 이름 = 시작 화면에 보이던 이름. 갈래의 대표 훈련은 속이름(「1km 반복」)이 아니라 갈래 이름(「인터벌」)이다. */
-const named = (o, x) => (x?.n && x.n !== x.id && x.n !== o.n ? x.n : window.GO222?.row(o.n)) || o.n;
+const named = (o, x) => (x && !x.fg && !x.pre && window.GO222 && GO222.nm({ ...x, k: "run" })) || (x?.n && x.n !== x.id && x.n !== o.n ? x.n : window.GO222?.row(o.n)) || o.n;
 const runq = (o) => {
-  const G = o.g && o.g.length > 1 ? o.g : null, L = LIB.find((x) => x.n === o.n), m = G ? G[2] || Math.round((G[1] * pc("e")[0]) / 60) : o.n === FREE_ && o.g ? 0 : o.m || (o.n === FREE_ ? 0 : L?.m || 40); // 제한 없음은 끝나는 때가 없다
+  const G = o.g && o.g.length > 1 ? o.g : null, L = LIB.find((x) => x.n === o.n), m = G ? G[2] || o.m || Math.round((G[1] * pc("e")[0]) / 60) : o.n === FREE_ && o.g ? 0 : o.m || (o.n === FREE_ ? 0 : L?.m || 40); // 제한 없음은 끝나는 때가 없다
   // 새 계획의 훈련(g 가 있음)은 계획이 짠 구간 그대로, 나머지는 훈련 목록의 구간.
   const x9 = o.x || (o.u && Plan.find(o.u)?.[2]), q9 = !G && x9?.g && T9.sg9(x9);
   const S0 = q9 ? P9.flat(q9).map((s) => ({ c: { h: "f", r: "t", z: "f", run: "e", rest: "x", walk: "k" }[s.n] || s.n, m: s.m, n: s.t })) : o.n === FREE_ ? (m ? [{ c: "e", m, n: "편하게" }] : []) : segs(o.n, m);
-  return { u: o.u || "", k: "run", id: o.n, n: named(o, x9), m, km: (G && G[1]) || L?.km || 0, segs: S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: s.n })), mv: [], rd: 1 };
+  return { u: o.u || "", k: "run", id: o.n, n: named(o, x9), m, km: (G && G[1]) || L?.km || 0, segs: fitSegs(S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: s.n }))), mv: [], rd: 1 };
 };
 const strq = (x) => {
   const s = SET(x.id), q = s.q || [];
-  return { u: x.u, k: "str", n: x.n, id: x.id, m: x.m, km: 0, segs: [], mv: (x.mv || s.mv).filter((k) => MOVES[k]).map((k) => { const v = q.find((z) => z.k === k)?.v || sbase(k), h = MOVES[k].hold; return { k, reps: h ? 0 : v, sec: h ? v : 0 }; }), rd: x.rd || SRD(x.id) };
+  return { u: x.u, k: "str", n: x.n, id: x.id, m: x.m, km: 0, segs: [], mv: (x.mv || s.mv).filter((k) => MOVES[k]).map((k) => { const v = q.find((z) => z.k === k)?.v || sbase(k), h = MOVES[k].hold; return { k, ...MV(k), reps: h ? 0 : v, sec: h ? v : 0 }; }), rd: x.rd || SRD(x.id) };
 };
 function native(o, Q) {
   const L = o ? [runq(o)] : Q ? Q.map((x) => (x.k === "run" ? runq({ n: x.id, m: x.m || 60, u: x.u, x, ...(x.fg ? { g: x.fg } : {}) }) : strq(x))) : lft().map((x) => (x.k === "run" ? runq({ n: x.id, m: x.m, u: x.u }) : strq(x))), sm = o || Q ? null : qsm();
@@ -46,7 +57,9 @@ function native(o, Q) {
   if (won("w", sm)) L.unshift(wcq("w", L[0].k === "run" && L[0].n !== FREE_ && wfast(L[0].n)));
   if (won("c", sm)) L.push(wcq("c", 0));
   SENT = L;
-  BX.post({ t: "start", items: L, ind: !!Run.ind, crs: (o && COURSES[o.crs]?.i) || null, voice: { k: S.coach, talk: tv() } });
+  S.apq = L.filter((x) => x.k === "run" || x.k === "str").map(({ k, u, id, n }) => ({ k, u, id, n })); // 달리는 동안 화면이 새로 열려도 이름을 잃지 않게
+  save();
+  BX.post({ t: "start", items: L, ind: !!Run.ind, crs: (o && COURSES[o.crs]?.i) || null, voice: voice() });
 }
 const FULL = "저장하지 못했어요. 저장 공간을 봐 주세요";
 /** 앱이 준 것 가운데 저장 자리가 꽉 차서 못 적은 기록. [다시 저장]이나 다음 저장 때 다시 적는다(이 화면을 닫으면 없어진다). */
@@ -58,29 +71,53 @@ const wrote = () => {
   if (ok && !LEFT.length) toast("저장했어요");
   else toast(FULL, null, ["다시 저장", wrote]);
 };
-/** 앱에서 끝낸 것: 계획에 완료로, 기록에 저장. 같은 달리기가 앱 기록함으로 먼저 왔으면 두 번 적지 않는다. */
-export function done(L) {
+/** 달린 날의 계획에 완료로. 오늘이면 화면과 같은 길(dlog). */
+const dlogAt = (day, k, id, m, u) => {
+  if (day === TODAY) return dlog(k, id, m, u);
+  const f = u && Plan.find(u), mine = f && !f[2].done ? f : null, x = mine ? mine[2] : tfind(k, id, day) || Plan.mk(k, id, m), D = Plan.d;
+  if (mine && mine[0] !== day) D[mine[0]] = D[mine[0]].filter((y) => y !== x);
+  if (!(D[day] = D[day] || []).includes(x)) D[day].push(x);
+  x.done = 1;
+  x.did = m;
+  dsrt(day);
+  Plan.save();
+  return x;
+};
+/** 앱에서 끝낸 것: 달린 날의 계획에 완료로, 기록에 저장. 같은 달리기가 앱 기록함으로 먼저 왔으면 두 번 적지 않는다.
+ *  같은 id 가 다시 오면(느낌을 나중에 고른 때) 새로 적지 않고 느낌만 고친다. */
+export function done(m0) {
+  const L = Array.isArray(m0) ? m0 : Array.isArray(m0?.items) ? m0.items : [], key = Array.isArray(m0) || !m0?.id ? "" : String(m0.id), D = Array.isArray(m0) ? "" : m0?.date;
+  const day = /^\d{4}-\d\d-\d\d$/.test(D || "") && D < TODAY && D >= iso(dadd(T0, -60)) ? D : TODAY, was = key && (S.apd || []).find((q) => q[0] === key), us = [];
   let n = 0;
-  for (const x of L.slice(0, 20)) {
-    if (!x || (x.k !== "run" && x.k !== "str") || !(x.sec >= 60 && x.sec <= 86400)) continue;
-    const s = SENT.find((q) => q.k === x.k && q.u === (x.u || "")), f = x.u && Plan.find(x.u), id = f ? f[2].id : s ? s.id || s.n : x.k === "run" ? FREE_ : "";
-    if (!id) continue;
-    const m = Math.max(1, Math.round(x.sec / 60)), z = dlog(x.k, id, m, x.u), fl = typeof x.feel === "number" ? x.feel : { easy: 0, right: 1, hard: 2 }[x.feel];
-    if (fl >= 0 && fl <= 2) z.fl = fl;
+  L.slice(0, 20).forEach((x, i) => {
+    if (!x || (x.k !== "run" && x.k !== "str") || !(x.sec >= 60 && x.sec <= 86400)) return;
+    const fl = typeof x.feel === "number" ? x.feel : { easy: 0, right: 1, hard: 2 }[x.feel], ok = fl >= 0 && fl <= 2, w = was && (was[1].find((q) => q[0] === i && q[2] === x.k) || was[1].find((q) => q[2] === x.k));
+    if (was) {
+      const z = w && Plan.find(w[1]), r = w && B.log.read().find((q) => q.blockId === w[1]);
+      if (ok && z && z[2].fl !== fl) { z[2].fl = fl; Plan.save(); }
+      if (ok && r) X.feel(r.id, fl);
+      return;
+    }
+    const s = [...SENT, ...(S.apq || [])].find((q) => q.k === x.k && q.u === (x.u || "")), f = x.u && Plan.find(x.u), id = f ? f[2].id : s ? s.id || s.n : x.k === "run" ? FREE_ : "";
+    if (!id) return;
+    const m = Math.max(1, Math.round(x.sec / 60)), z = dlogAt(day, x.k, id, m, x.u);
+    if (ok) z.fl = fl;
+    us.push([i, z.u, x.k]);
     n++;
-    if (x.k === "str") { const mv = SET(id).mv.length, rd = z.rd || SRD(id); LEFT.push(() => strec(z.u, x.sec, mv, rd)); continue; }
-    const day = TODAY, km = Math.min(300, Math.max(0, Number(x.km) || 0)), path = Array.isArray(x.path) ? x.path.filter((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]) : [], sp = Array.isArray(x.splits) ? x.splits.map((v) => (typeof v === "number" ? v : v?.sec)).filter(Number.isFinite) : [];
+    if (x.k === "str") { const mv = SET(id).mv.length, rd = z.rd || SRD(id); LEFT.push(() => strec(z.u, x.sec, mv, rd, day)); return; }
+    const km = Math.min(300, Math.max(0, Number(x.km) || 0)), path = Array.isArray(x.path) ? x.path.filter((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]) : [], sp = Array.isArray(x.splits) ? x.splits.map((v) => (typeof v === "number" ? v : v?.sec)).filter(Number.isFinite) : [];
     LEFT.push(() => {
       const old = B.log.read().find((r) => r.date === day && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05);
       return old ? B.log.patch(old.id, { blockId: z.u }) : X.saveRun({ date: day, km, sec: x.sec, path, splits: sp, blockId: z.u, feel: fl });
     });
-  }
-  if (!n) return;
+  });
+  if (!n) { if (was) re(); return; }
+  if (key) { S.apd = [...(S.apd || []), [key, us]].slice(-40); save(); }
   wrote();
 }
 /** 근력을 기록에. 적었거나 적을 것이 없으면 참, 못 적었으면 거짓. */
-const strec = (u, sec, moves, sets) => {
-  return !(sec >= 60) || B.log.read().some((r) => r.blockId === u) || !!X.addRun({ date: TODAY, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, ...(u ? { blockId: u } : {}) });
+const strec = (u, sec, moves, sets, day = TODAY) => {
+  return !(sec >= 60) || B.log.read().some((r) => r.blockId === u) || !!X.addRun({ date: day, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, ...(u ? { blockId: u } : {}) });
 };
 /** 휴대폰 화면에서 끝낸 근력도 기록에. */
 const keep = () => {
@@ -110,7 +147,7 @@ const talk = (t) => {
 };
 const GPS = { ok: "", wait: "GPS 찾는 중", weak: "GPS 약함", denied: "위치 꺼짐", none: "GPS 없음" };
 const blind = () => Run.ind || !T.trk || T.trk.state === "denied" || T.trk.state === "none";
-const goal = () => (Run.o.g && Run.o.g[1]) || (!blind() && LIB.find((x) => x.n === Run.o.n)?.km) || 0;
+const goal = () => (!blind() && ((Run.o.g && Run.o.g[1]) || LIB.find((x) => x.n === Run.o.n)?.km)) || 0; // 거리를 못 재면 시간으로 끝난다
 /** 거리로 끝나는 달리기: 남은 거리에 맞춰 길이를 다시 잡는다. */
 const fit = () => {
   const G = goal();
@@ -333,7 +370,9 @@ const recdView = (f) => ({ i }) => {
 const csv = () => {
   const q = (v) => (/[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v), L = [["날짜", "이름", "거리(km)", "시간(초)"], ...RC.map((x) => [ymd(x), x[1], x[2], secOf(x)])];
   if (!RC.length) return toast("아직 기록이 없어요");
-  const u = URL.createObjectURL(new Blob(["\ufeff" + L.map((r) => r.map(q).join(",")).join("\n")], { type: "text/csv;charset=utf-8" }));
+  const file = new Blob(["\ufeff" + L.map((r) => r.map(q).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+  if (REAL.save) return void REAL.save(file, "robom-record.csv").then(() => toast("저장했어요"), () => toast("앱에서는 아직 저장할 수 없어요"));
+  const u = URL.createObjectURL(file);
   Object.assign(document.createElement("a"), { href: u, download: "robom-record.csv" }).click();
   setTimeout(() => URL.revokeObjectURL(u), 4000);
 };
@@ -455,7 +494,7 @@ export function start(b, x) {
   A.brm = (id) => { A.brm2 = () => { closeSheet(); B.log.remove(id); back(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("brm2")]]); };
   // 나
   R.me = phone ? meNew(BX.raw.me) : meView;
-  R.conn = () => `${top_("기기 연결")}<div class="p"><div class="li" style="min-height:78px"><span style="width:48px;height:48px;border-radius:16px;background:#2b2f38;color:#fff;display:grid;place-items:center;flex:none">${ic("heart", 26)}</span><span class="f1"><b>헬스 커넥트</b><br><span class="s14 mut">시계로 달린 기록</span></span><button class="btn sm gh" ${a("bhc", "connect")}>연결</button><button class="btn sm" ${a("bhc", "import")}>가져오기</button></div></div>`;
+  R.conn = () => `${top_("기기 연결")}<div class="p"><div class="li" style="min-height:78px"><span style="width:48px;height:48px;border-radius:16px;background:#2b2f38;color:#fff;display:grid;place-items:center;flex:none">${ic("heart", 26)}</span><span class="f1"><b>헬스 커넥트</b><br><span class="s14 mut">시계 기록</span></span><button class="btn sm gh" ${a("bhc", "connect")}>연결</button><button class="btn sm" ${a("bhc", "import")}>가져오기</button></div></div>`;
   A.bhc = async (k) => { const r = await X.health(k); toast(BX.safe(r.text).replace(/\s*·\s*/g, ", ")); };
   A.bnoti = () => BX.post({ t: "notif" });
   A.blog = () => { closeSheet(); BX.goLogin(); };

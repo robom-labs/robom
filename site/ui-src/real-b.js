@@ -342,7 +342,7 @@ if (REAL.msgs) {
       BX.app = m;
       if (first) signGo();
       else login().catch(none);
-    } else if (m.t === "done") BX.more().then((x) => x.done(Array.isArray(m.items) ? m.items : [])).catch(none);
+    } else if (m.t === "done") BX.more().then((x) => x.done(m)).catch(none);
     else if (m.t === "loc") BX.onLoc?.(m);
   };
   for (const m of REAL.msgs.splice(0)) REAL.onmsg(m);

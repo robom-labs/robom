@@ -523,7 +523,8 @@ window.FN7 = (() => {
     if (b7) b7.setAttribute("aria-busy", "true");
     try {
       const b = await png(svo()), d = await Promise.race([DL, new Promise((r) => setTimeout(r, 1500))]);
-      if (d) await d.save({ filename: n, data: b });
+      if (REAL.save) await REAL.save(b, n);
+      else if (d) await d.save({ filename: n, data: b });
       else {
         const u = URL.createObjectURL(b), l = document.createElement("a");
         l.href = u;

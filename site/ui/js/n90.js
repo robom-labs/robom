@@ -351,7 +351,7 @@ const N90 = (() => {
     return { PL, qi, se: e - b, tg: b9 ? N5.pr(b9[0], b9[1]) : "", fe: fel9(s, b9), e, i, s, nx, lf, rest, pa, st: !b9 || pa > 900 ? "" : Math.round(pa) < Math.round(b9[0]) ? "fa" : Math.round(pa) > Math.round(b9[1]) ? "sl" : "ok", k, free, G, km, l1, end, n: free ? "한 바퀴 1km" : l1 ? "마지막 1km" : G ? G[0] + (/달리기|롭게/.test(G[0]) ? "" : " 달리기") : nam(s), at: free ? km % 1 : tk ? Math.min(0.9999, km / tk) : at3(PL, qi, s.m ? (e - b) / (s.m * 60) : 0), sat: free ? km % 1 : tk ? Math.min(1, km / tk) : s.m ? 1 - lf / (s.m * 60) : 0, left, z: zk(s), avg: km > 0.05 ? e / km : 0, hr: "-" };
   }
   const one1 = () => Run.sg.length === 1, tkm = () => {
-    if (Run.nl) return 0;
+    if (Run.nl || Run.ind) return 0;
     const g = Run.o.g;
     return one1() ? g && g.length > 1 ? g[1] || 0 : X.tk || 0 : 0;
   }, dst = (s) => {
