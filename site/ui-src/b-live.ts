@@ -2,8 +2,9 @@
 // 좌표는 서버로 보내지 않아요: 동네 둘레 시·군·구 이름만 보내고 거리는 이 기기에서 셈해요(정모를 만들 때 고른 모이는 곳만 보내요).
 import {
   COMMUNITY_RULES, LIVE_RPC, LIVE_TABLE, appealSanction, blockUser, listMyBlocks, unblockUser, cancelMeetup, changeNickname, confirmMeetBirthday, getMeetEligibility, getMySanction, getNicknameStatus, joinMeetup, joinRoom, leaveMeetup, leaveRoom,
-  listMeetPlaces, listMeetupMembers, listMessages, listMyRooms, listRoomMembers, listStickers, listUnreadCounts, nicknameCheck, reportMessage, reportUser, sendChat, sendSticker, setBirthYearOnce, toMessage, touchRoom,
+  listMeetPlaces, listMeetupMembers, listMessages, listMyRooms, listRoomMembers, listStickers, listUnreadCounts, nicknameCheck, reportMessage, reportUser, createCrewRoom, sendChat, sendSticker, setBirthYearOnce, toMessage, touchRoom,
 } from "@/lib/live/api";
+import { talkFindRooms } from "@/lib/live/talk-v2";
 import { listFeedV2, reportFeed, FEED_REPORT_REASONS, type FeedPostV2 } from "@/lib/live/feed-v2";
 import { getRoomMin, listTime, ROOM_MIN_OLD } from "@/lib/live/chat-list";
 import { countMeetupsIn, listMeetupsNear, type FoundMeetup } from "@/lib/live/meet-find";
@@ -90,7 +91,7 @@ const toMeet = (meId: string) => (row: FoundMeetup): UiMeet => {
 };
 
 export type UiRoom = {
-  id: string; title: string; kind: string; count: number; joined: boolean; unread: number; last: string; who: string; when: string; at: number; meet: string | null; race: string | null; region: string | null; waiting: boolean; mode: string; sd: string; gu: string;
+  id: string; title: string; kind: string; count: number; joined: boolean; unread: number; last: string; who: string; when: string; at: number; meet: string | null; race: string | null; region: string | null; waiting: boolean; mode: string; sd: string; gu: string; day?: string;
 };
 /** 옛 앱의 방 셋. 웹에서는 쓰지 않는다(lib/live/api.ts listRooms 와 같게). */
 export const OLD_APP_ROOMS: ReadonlySet<string> = new Set(["daily", "races", "shoes"]);
@@ -184,6 +185,23 @@ export async function openLive(me: Me) {
       if (counts.ok) for (const count of counts.data) { const room = all.find((item) => item.id === count.roomId); if (room) room.mode = count.notifyMode; }
       return { ok: true, data: all };
     },
+    /** 전국의 방(들어가지 않은 방도). 지역과 대회는 표에서, 크루는 차단한 사람의 방을 빼 주는 함수에서. */
+    async roomsFar(): Promise<Out<UiRoom[]>> {
+      const [table, crews] = await Promise.all([
+        db.query<Row>(LIVE_TABLE.rooms, { select: "id,title,room_type,status,member_count,region_code,sido,race_id,race_date", filters: [{ col: "room_type", op: "in", value: ["dong", "race"] }, { col: "status", op: "neq", value: "closed" }], order: { col: "member_count", ascending: false }, limit: 1000 }),
+        talkFindRooms(db, { limit: 100 }),
+      ]);
+      if (table.error) return { ok: false, code: table.error.code ?? "", text: say(errorText(table.error)) };
+      const base = { joined: false, unread: 0, last: "", who: "", when: "", at: 0, meet: null, mode: "all" };
+      const far: UiRoom[] = (table.data ?? []).map((row) => { const region = row.region_code ? String(row.region_code) : null; const spot = spotOf(region);
+        return { ...base, id: String(row.id), title: String(row.title ?? ""), kind: String(row.room_type), count: Number(row.member_count) || 0, race: row.race_id ? String(row.race_id) : null, region, waiting: row.status !== "open", sd: spot.sd || String(row.sido ?? ""), gu: spot.gu, day: row.race_date ? String(row.race_date) : "" }; });
+      const today = todayInKorea();
+      return { ok: true, data: [...far.filter((room) => room.kind === "dong" || (room.day ?? "") >= today).sort((a, b) => (a.day ?? "").localeCompare(b.day ?? "")),
+        ...(crews.ok ? crews.data : []).map((room) => { const spot = spotOf(room.regionCode); return { ...base, id: room.roomId, title: room.title, kind: "crew", count: room.memberCount, race: null, region: room.regionCode, waiting: room.status !== "open", sd: spot.sd || room.sido || "", gu: spot.gu }; })] };
+    },
+    midOf: (code: string) => spotOf(code).mid,
+    /** 새 톡방. 지역이 없으면 전국. 몇 명부터 열리는지는 서버 스위치가 정한다. */
+    makeRoom: async (title: string, region: string | null) => out(await createCrewRoom(db, { title, regionCode: region, rulesAgreed: true }), (made) => ({ id: made.roomId, open: made.status === "open" })),
     roomMin: () => getRoomMin(db).catch(() => ROOM_MIN_OLD),
     enter: async (room: UiRoom) => out(room.kind === "dong" && room.region ? await joinDongRoom(db, room.region, true) : room.race ? await joinRaceRoom(db, room.race, true) : await joinRoom(db, room.id, true), (data) => data.roomId),
     exit: async (id: string) => out(await leaveRoom(db, id), () => true),

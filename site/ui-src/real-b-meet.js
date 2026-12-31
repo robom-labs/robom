@@ -1,5 +1,6 @@
 // 정모, 톡, 피드의 진짜 자료. 모임을 처음 열 때만 받는다. 서버 창구는 ui-src/b-live.ts, 여기서는 원본 화면(ui/js/meet.js, wide2.js)의 목록을 채우고 이름을 다시 정한다.
 // 서버에 없는 것(조마다 다른 거리, 이야기 동그라미)은 그리지 않는다. 투표, 사진, 장소, 답장, 정모 고치기, 자리 알림, 친구는 real-b-talk9.js 가 켜진 것만 그린다.
+import { AREAS, SIDO, areaHas, areaOf, joinRooms } from "./room-areas.js";
 import { meetSpot, findRow, talkRow, commentRow, othersCheer, freeKm, openAt, MEET_MIN, meetCap, nearSpots, spotAt } from "./meet-shape.js";
 import { talk9 } from "./real-b-talk9.js";
 import { closed, oldRoom } from "./real-b-closed.js";
@@ -109,11 +110,18 @@ const members = async (i) => {
 // ── 톡 ──
 let ALL = [];
 const RI = new Map();
+let FAR = null, FAR_T = 0;
+/** 전국의 방은 1분에 한 번만 새로 받는다. 못 받으면 받아 둔 것으로. */
+const far = async () => {
+  if (!L.roomsFar || Date.now() - FAR_T < 6e4) return;
+  const r = await L.roomsFar().catch(() => null);
+  if (r?.ok) { FAR = r.data; FAR_T = Date.now(); }
+};
 const rooms = async () => {
-  const r = await L.rooms();
+  const [r] = await Promise.all([L.rooms(), far()]);
   if (!r.ok) { G.rErr = r.text; return; }
   G.rErr = "";
-  ALL = r.data;
+  ALL = joinRooms(r.data, FAR, L.midOf);
   for (const m of ALL) { const j = m.meet != null ? JM[MI.get(m.meet)] : null; if (j && !j.room) j.room = m.id; }
   const open = new Set(OPEN.keys());
   TKR.splice(0, TKR.length, ...ALL.filter((x) => x.joined).sort((p, q) => q.at - p.at).map((m) => {
@@ -730,6 +738,7 @@ A.rin = (id) => {
   rules(safe(x.title), "동의하고 들어가기", () => single("in", async () => {
     const r = await L.enter(x);
     if (!r.ok) return bad(r);
+    FAR_T = 0;
     await rooms();
     ring();
     const to = r.data || id;
@@ -737,6 +746,27 @@ A.rin = (id) => {
     wide() ? WIDE.X.rm(to) : go("room", { id: to }, { full: 1 });
   }));
 };
+
+/** 톡방 찾기 한 곳: 지역(묶음마다 하나), 대회, 크루. 찾는 말이 있으면 전국에서. */
+const findRooms = ({ kind = "동네", sd = "", text = "" } = {}) => {
+  const q = text.replace(/\s/g, ""), k = { 동네: "dong", 대회: "race", 크루: "crew" }[kind], H = areaOf(RB.place.now()?.key) || areaOf(L?.me.region), D = (r) => (H && r.mid && L.midOf(H.code) ? Math.hypot(r.mid[0] - L.midOf(H.code)[0], (r.mid[1] - L.midOf(H.code)[1]) * 0.8) : 9);
+  const X = ALL.filter((r) => (r.kind === k || (k === "dong" && r.kind === "official")) && (q || !sd || r.sd === sd)).map((r) => ({ r, x: k === "dong" ? areaOf(r.region) : null }))
+    .filter(({ r, x }) => !q || r.title.replace(/\s/g, "").includes(q) || (x ? areaHas(x, q) : `${r.sd}${r.gu}`.includes(q)));
+  if (k === "dong") { const N = new Map(AREAS.map((x, i) => [x, i])); X.sort((a, b) => (b.x === H) - (a.x === H) || (b.r.count - a.r.count) || (sd && !q ? N.get(a.x) - N.get(b.x) : D(a.r) - D(b.r))); }
+  return X.map(({ r, x }) => ({ id: r.id, name: x ? x.name : safe(r.title), sub: x ? [q || !sd ? x.sd : "", x.sub].filter(Boolean).join(", ") : [r.day ? `${+r.day.slice(5, 7)}월 ${+r.day.slice(8)}일` : "", `${r.sd} ${r.gu}`.trim() || "전국"].filter(Boolean).join(", "), n: r.count, joined: r.joined, home: !!x && x === H }));
+};
+/** 새 톡방: 이름과 지역. 만들면 그 방의 번호를 준다. */
+const makeRoom = (name, code) => new Promise((done) => {
+  const t = name.trim();
+  if (t.length < 2 || t.length > 30) { toast("톡방 이름은 2자에서 30자"); return done(""); }
+  rules(safe(t), "동의하고 만들기", () => single("mk", async () => {
+    const r = await L.makeRoom(t, code || null);
+    if (!r.ok) { bad(r); return done(""); }
+    FAR_T = 0;
+    await rooms();
+    done(r.data.id);
+  }));
+});
 
 // ── 피드 ──
 const heart = (x, i) => `<div class="row" style="padding:4px 10px;gap:0"><button class="row" style="height:48px;padding:0 10px;gap:6px;${x.lkd ? "color:var(--act)" : ""}" aria-label="응원" aria-pressed="${!!x.lkd}" ${a("lk", i)}>${ic("heart", 26, x.lkd)}<b>${x.n0}</b></button><button class="row" style="height:48px;padding:0 10px;gap:6px" aria-label="댓글" ${a("cm", i)}>${ic("chat", 26)}<b>${x.cn}</b></button></div>`;
@@ -1027,7 +1057,7 @@ if (NEW9) {
   })();
   /** 화면을 그리기 앞에: 찾기 목록, 차례, 고정. */
   const ready9 = () => {
-    window.MT7D = { tk: ALL.filter((r) => !r.joined).map((r) => findRow(r, safe, Date.now())), nk: ["러너"] };
+    window.MT7D = { tk: ALL.filter((r) => !r.joined).map((r) => Object.assign(findRow(r, safe, Date.now()), { gs: r.names, ll: r.mid, sub: r.sub })), nk: ["러너"] };
     for (const x of TKR) { x.n9 = (MS[x.id] || []).length; x.pn = pins().includes(x.id); }
   };
   R.meet = (p) => {
@@ -1044,7 +1074,7 @@ if (NEW9) {
       if (G.next && FD.length) h = h.replace(/<\/div>(?=<\/section>)/, `<button class="k5go gh" ${a("fnext")}>더 보기</button></div>`);
     }
     // 갈래 단추는 그 갈래의 방이 있을 때만.
-    if (MT.t === "talk") for (const k of ["동네", "대회", "입문", "새벽", "저녁", "트레일"]) if (!MT7D.tk.some((r) => r[1] === k)) h = cutBtn(h, "t7k", k);
+    if (MT.t === "talk") for (const k of ["동네", "대회", "크루"]) if (!MT7D.tk.some((r) => r[1] === k)) h = cutBtn(h, "t7k", k);
     h = h.replace(/([>])([^<>,]+), \2</g, "$1$2<"); // 자리를 안 적은 정모: 같은 동네 이름이 두 번
     const er = { jm: G.mErr, talk: G.rErr, feed: G.fErr }[MT.t];
     return h.replace('<div class="mo5v">', () => `<div class="mo5v">${band_()}${er ? box(`<b>${safe(er)}</b><br>${more_(a("mload"))}>다시</button>`, "padding:28px 24px") : ""}`);
@@ -1114,7 +1144,19 @@ if (NEW9) {
     redo();
   };
   A.t7j = (id) => A.rin(id);
-  A.newt = () => { if (!can()) return; MT.tk7 = "fd"; MT.t = "talk"; cur().y5 = 0; redo(); };
+  /** 톡방 만들기(말씀 488): 이름과 지역만. */
+  A.newt = () => { if (!can()) return; const h = areaOf(RB.place.now()?.key) || areaOf(L.me.region); NW.n = ""; NW.sd = h?.sd || ""; NW.c = h?.code || ""; nwt(); };
+  const NW = {}, nwt = () => {
+    const y = $(".sh .nw_a")?.scrollTop || 0, on = !!$("#nwn");
+    sheet(`<div class="p mo5s"><h2 class="h2">톡방 만들기</h2><input id="nwn" class="nw_i" maxlength="30" aria-label="톡방 이름" placeholder="톡방 이름" autocomplete="off" value="${safe(NW.n)}"><div class="nw_s" role="group" aria-label="지역">${["", ...SIDO].map((s) => `<button aria-pressed="${NW.sd === s}" ${a("nws", s)}>${s || "전국"}</button>`).join("")}</div>${NW.sd ? `<div class="nw_a">${AREAS.filter((x) => x.sd === NW.sd).map((x) => `<button aria-pressed="${NW.c === x.code}" ${a("nwc", x.code)}>${x.name}</button>`).join("")}</div>` : ""}</div><div class="mo5w2"><button class="k5go" id="nwg" ${NW.n.trim().length < 2 ? "disabled" : ""} ${a("nwgo")}>만들기</button></div>`);
+    if (on) { const s = $(".sh"), d = $(".dim"); if (s) s.style.animation = "none"; if (d) d.style.animation = "none"; const b = $(".sh .nw_a"); if (b) b.scrollTop = y; }
+    if (!on || NW.top) { const b = $(".sh .nw_a"), e = b?.querySelector("[aria-pressed=true]"); if (e) b.scrollTop = e.offsetTop - b.offsetTop - 60; NW.top = 0; }
+    const i = $("#nwn");
+    if (i) i.oninput = () => { NW.n = i.value; const b = $("#nwg"); if (b) b.disabled = NW.n.trim().length < 2; };
+  };
+  A.nws = (s) => { NW.sd = s || ""; NW.top = 1; const h = areaOf(RB.place.now()?.key) || areaOf(L.me.region); NW.c = NW.sd ? (h?.sd === NW.sd ? h.code : AREAS.find((x) => x.sd === NW.sd).code) : ""; nwt(); };
+  A.nwc = (c) => { NW.c = c; nwt(); };
+  A.nwgo = async () => { const id = await makeRoom(NW.n, NW.c); if (!id) return; closeSheet(); MT.tk7 = "my"; MT.t = "talk"; go("room", { id }, { full: 1 }); };
   // 글을 길게 누르면: 복사, 신고, 방장은 가리기.
   const mid9 = () => (MS[cur().p.id] || [])[+window.MM7]?.mid;
   REAL.mm9 = (p) => (p.dataset.mm != null ? T9.menu() : "") + (p.dataset.mm != null && canHide(cur().p.id) ? `<li><button ${a("mo9h")}><span class="f1"><b>가리기</b></span></button></li>` : "");
@@ -1210,6 +1252,11 @@ export async function start(_, l) {
     spot: (at, name) => spotAt(SP, at, name), near: (at) => nearSpots(SP, at), spots, cap: meetCap,
     lead: canHide,
     row: (r) => findRow(r, safe, Date.now()),
+    sido: SIDO, areas: AREAS, areaOf,
+    /** 내 지역의 시도와 묶음. */
+    get home() { return areaOf(RB.place.now()?.key) || areaOf(L?.me.region) || null; },
+    rooms: (o) => findRooms(o),
+    make: makeRoom,
     /** 톡 보내기. 되면 true, 안 되면 까닭을 알리고 false(쓴 글은 화면이 되살린다). */
     async say(id, text) {
       const o = OPEN.get(id), t = text.trim();
@@ -1241,7 +1288,7 @@ export async function start(_, l) {
     join: (id) => new Promise((done) => {
       const x = ALL.find((z) => z.id === id);
       if (!x) return done("");
-      rules(safe(x.title), "동의하고 들어가기", () => single("in", async () => { const r = await L.enter(x); if (!r.ok) { bad(r); return done(""); } await rooms(); done(r.data || id); }));
+      rules(safe(x.title), "동의하고 들어가기", () => single("in", async () => { const r = await L.enter(x); if (!r.ok) { bad(r); return done(""); } FAR_T = 0; await rooms(); done(r.data || id); }));
     }),
     reportMessage: (mid, t) => single("rep", async () => { const r = await L.reportMessage(mid, t); if (!r.ok) return bad(r); toast("신고했어요"); }),
     reportUser: (k, t) => single("rep", async () => { const r = await L.reportUser(PP[k][2], t); if (!r.ok) return bad(r); toast("신고했어요"); }),
