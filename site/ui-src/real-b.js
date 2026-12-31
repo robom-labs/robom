@@ -303,7 +303,7 @@ const reload_ = async () => {
   await Promise.all([...new Set(performance.getEntriesByType("resource").map((x) => x.name).filter((u) => /\/m\/js\/c-/.test(u)))].map((u) => Promise.race([fetch(u, { cache: "reload" }).catch(() => 0), new Promise((r) => setTimeout(r, 6000))]))); // 사파리는 새로 연 뒤에도 기억한다
   location.reload();
 };
-const waitH = (get, slow = !get.bad && REAL.slow(get.k, waitDraw)) => `<div data-wait="b" style="min-height:60vh;text-align:center;padding:64px 24px">${get.bad || slow ? `<h2 class="d d24">${slow ? "인터넷 연결을 봐 주세요" : "불러오지 못했어요"}</h2><button class="btn" style="margin-top:18px" ${a("bxre")}>다시</button>` : `<b class="mut" role="status">불러오는 중</b>`}</div>`;
+const waitH = (get, slow = !get.bad && REAL.slow(get.k, waitDraw)) => (get.bad || slow ? `<div data-wait="b">${net0(a("bxre"))}</div>` : '<div data-wait="b" style="min-height:60vh;text-align:center;padding:64px 24px"><b class="mut" role="status">불러오는 중</b></div>');
 BX.more = fetchOnce("more", () => B.more().then(([m, x]) => { BX.on = m; m.start(B, x); return m; }));
 BX.meet = fetchOnce("meet", () => B.meet().then(async ([m, live]) => { await m.start(B, live); return m; }));
 const none = (e) => { if (e instanceof Error) BX.net(e); };

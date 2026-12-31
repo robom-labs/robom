@@ -144,7 +144,7 @@ const LATE = {
       LATE_GO();
       LATE.load().catch(() => { c.wait = 2; if (cur() === c) re(); });
     }
-    if (c.wait === 2 || REAL.slow("late", () => { if (cur().wait) re(); })) return `<div class="ra1 ra2"><b>인터넷 연결을 봐 주세요</b><button class="chip on" style="height:48px" ${a("lagain")}>${ic("repeat", 18)}다시</button></div>`;
+    if (c.wait === 2 || REAL.slow("late", () => { if (cur().wait) re(); })) return net0(a("lagain"));
     return '<div class="ra1 ra2"><b class="mut" role="status">불러오는 중</b></div>';
   },
 };

@@ -1,4 +1,4 @@
-window.NOI9 = () => navigator.onLine === false ? "인터넷 연결 안 됨" : "코스를 불러올 수 없어요";
+window.NOI9 = () => "인터넷 연결 없음"; // 지도 위 작은 카드의 말. 화면 하나를 다 쓰는 곳은 net0
 const CORE8 = /* @__PURE__ */ (() => {
   const T8 = (c) => {
     const { k, km, t9: t, n } = c;
@@ -1068,7 +1068,7 @@ const CORE8 = /* @__PURE__ */ (() => {
     return `<li class="ac-r"><button ${a(f, COURSES.indexOf(c))}><i class="c8i q12i" style="--c:${MP10.col(c)}">${MP10.fv(c) ? ic("heart", 22, 1) : ic(KIC[c.ty === "둘레길" ? "트레일" : c.ty], 22)}</i><span class="f1">${nb8(nm8(n))}<small class="ac-s">${bd ? `<u>${bd.r}</u> ` : ""}${o.s != null ? o.s : rv ? `<span>${esc(MP10.rg(c).filter(Boolean).join(" "))}</span>` : MP10.ih(c)}</small></span>${rv ? ic("right", 20) : ""}</button>${rv ? "" : MP10.nvb(c, "ac-n")}</li>`;
   };
   const empty = (t, b, act) => `<div class="c8e"><b>${t}</b><button class="k5go" ${act}>${b}</button></div>`;
-  const er8 = (f) => err ? empty(NOI9(), "다시 시도", a(f || "re8")) : '<div class="c8e"><b>코스 불러오는 중</b></div>';
+  const er8 = (f) => err ? net0(a(f || "re8")) : '<div class="c8e"><b>코스 불러오는 중</b></div>';
   const chip = (on, n, act, dis) => `<button class="${on ? "on" : ""}" aria-pressed="${!!on}" ${dis && !on ? "disabled" : ""} ${act}>${n}</button>`, grp = (t, h) => `<div class="c8g"><h2>${t}</h2><div class="c8q">${h}</div></div>`;
   const flt = () => {
     const s = Q(), K2 = kset(), C = cset(), W = X().WL(), g = GP8(), w = [["r5", "5km 이내"], ["r10", "10km 이내"], ...W.filter((z) => z[0] === "gu"), ...W.filter((z) => /^sd:/.test(z[0])).slice(0, 1), ...g ? [g] : [], ["all", "전국"]], o = w.some((z) => z[0] === s.w) || !s.w ? null : s.w.replace(/^(sd|g):/, "").split(" ").at(-1);
@@ -1289,7 +1289,7 @@ const CORE8 = /* @__PURE__ */ (() => {
       }
     }
     return o.sort((p, q) => p[0] - q[0]).slice(0, 4).map((z) => z[1]).sort((p, q) => MP10.far(p) - MP10.far(q));
-  }, hrt = (c, i) => c.my || c.rv ? "" : ((f) => `<button class="ib c8f ${f ? "on" : ""}" aria-label="저장" aria-pressed="${f}" ${a("fav8", i)}>${ic("heart", 24, f)}</button>`)(MP10.fv(c)), wai = (c) => `<section class="k5 st5 wk5 t5 rc5c c8p ac-p">${head("")}<div class="c8e"><b>${err || c.er9 ? NOI9() : "코스 불러오는 중"}</b>${err || c.er9 ? `<button class="k5go" ${a("re9")}>다시 시도</button>` : ""}</div></section>`, mapb = (act, lb) => `<div class="ac-map"><${act ? `button aria-label="${lb}" ${act}` : "div"} class="ac-cv"><canvas id="mxcv"></canvas></${act ? "button" : "div"}><div id="ac-pn"></div></div>`, fig = (c, t) => t ? `<figure class="c7ph ${t[1][1] === "KOGL Type 3" ? "k3" : ""}" id="c7ph"><img src="${t[0]}" alt="${esc(c.n)}" loading="lazy"><figcaption>${t[1][0] ? "사진 " + esc(t[1][0]) : ""}</figcaption></figure>` : "";
+  }, hrt = (c, i) => c.my || c.rv ? "" : ((f) => `<button class="ib c8f ${f ? "on" : ""}" aria-label="저장" aria-pressed="${f}" ${a("fav8", i)}>${ic("heart", 24, f)}</button>`)(MP10.fv(c)), wai = (c) => `<section class="k5 st5 wk5 t5 rc5c c8p ac-p">${head("")}${err || c.er9 ? net0(a("re9")) : '<div class="c8e"><b>코스 불러오는 중</b></div>'}</section>`, mapb = (act, lb) => `<div class="ac-map"><${act ? `button aria-label="${lb}" ${act}` : "div"} class="ac-cv"><canvas id="mxcv"></canvas></${act ? "button" : "div"}><div id="ac-pn"></div></div>`, fig = (c, t) => t ? `<figure class="c7ph ${t[1][1] === "KOGL Type 3" ? "k3" : ""}" id="c7ph"><img src="${t[0]}" alt="${esc(c.n)}" loading="lazy"><figcaption>${t[1][0] ? "사진 " + esc(t[1][0]) : ""}</figcaption></figure>` : "";
   let rn8 = 30;
   A.ac9m = () => {
     rn8 += 30;

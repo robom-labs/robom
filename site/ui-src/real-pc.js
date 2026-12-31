@@ -170,11 +170,10 @@
   on.pcyear = () => { const e = document.querySelector("#pc .pc_yr"), y = +e.value; y > 1900 && y <= +TODAY.slice(0, 4) ? M().year(y).then(all) : e.focus(); };
   const gate = () => {
     const g = M()?.G, k = g ? g.k : "load", b = (t, d, n) => `<div style="display:grid;place-content:center;justify-items:center;gap:16px;min-height:320px;text-align:center"><h2 class="x_d">${t}</h2>${d || ""}${n || ""}</div>`, go = (n) => `<button class="x_cta" data-do="pcin">${n}</button>`;
+    const off = () => b("인터넷 연결 없음", "", '<button class="x_cta" data-do="pcre">다시 시도</button>');
     if (k === "ok") return "";
     if (k === "load") {
-      const bad = !g && BX.meet.bad, re_ = '<button class="x_cta" data-do="pcre">다시</button>';
-      if (bad) return b("불러오지 못했어요", "", re_);
-      return REAL.slow("meet", all) ? b("인터넷 연결을 봐 주세요", "", re_) : b("불러오는 중").replace("<div", `<div data-wait="${g ? "m" : "b"}"`);
+      return (!g && BX.meet.bad) || REAL.slow("meet", all) ? off() : b("불러오는 중").replace("<div", `<div data-wait="${g ? "m" : "b"}"`);
     }
     if (k === "guest") return b("정모와 톡", "", go("로그인"));
     if (k === "signup") return b("가입을 마쳐 주세요", "", go("이어서 하기"));
@@ -182,6 +181,7 @@
     if (k === "birthday") return b("올해 생일이 지났나요", "<p>정모와 톡은 만 19세부터예요</p>", '<div style="display:flex;gap:10px"><button class="x_ob b" data-do="pcbirth|0">아직</button><button class="x_cta" data-do="pcbirth|1">지났어요</button></div>');
     if (k === "year") return b("태어난 해", "<p>한 번만 적어요. 나중에 못 바꿔요</p>", '<div style="display:flex;gap:10px"><input class="x_ip pc_yr" inputmode="numeric" maxlength="4" placeholder="1990" aria-label="태어난 해" style="width:120px"><button class="x_cta" data-do="pcyear">확인</button></div>');
     if (k === "none") return b("지금은 열 수 없어요");
+    if (off0(g.text)) return off();
     return b(esc(g.text || "불러오지 못했어요"), "", '<button class="x_cta" data-do="pcre">다시</button>');
   };
   /** 서버가 아직 못 하는 일의 버튼은 흐리게 두지 않고 뺀다. */
@@ -262,7 +262,7 @@
   wrap("talk", "head", (b) => (gate() ? "" : b()));
   // 고른 방의 글이 아직 없으면 받아 온다(나간 뒤 다음 방, 처음 들어왔을 때)
   const load1 = (id) => { if (id != null && M()?.G.k === "ok" && M().RI.has(id) && !M().OPEN.has(id)) setTimeout(() => sid() === id && now() === "talk" && M().enter(id)); };
-  wrap("talk", "msgs", (b, s) => gate() || load1(s.id) || (s.id == null ? b().replace('data-do="tk_nw">새 톡방', 'data-do="tk_fd">톡방 찾기') : M().OPEN.get(s.id)?.ok ? b() : M().OPEN.get(s.id)?.err ? `<div style="display:grid;place-content:center;gap:14px;height:100%"><b>${esc(M().OPEN.get(s.id).err)}</b><button class="x_ob" data-do="pcget">다시</button></div>` : ""));
+  wrap("talk", "msgs", (b, s) => gate() || load1(s.id) || (s.id == null ? b().replace('data-do="tk_nw">새 톡방', 'data-do="tk_fd">톡방 찾기') : M().OPEN.get(s.id)?.ok ? b() : M().OPEN.get(s.id)?.err ? `<div style="display:grid;place-content:center;gap:14px;height:100%"><b>${off0(M().OPEN.get(s.id).err) ? "인터넷 연결 없음" : esc(M().OPEN.get(s.id).err)}</b><button class="x_ob" data-do="pcget">${off0(M().OPEN.get(s.id).err) ? "다시 시도" : "다시"}</button></div>` : ""));
   wrap("talk", "form", (b) => (gate() ? "" : cut(b(), "tk_pl")));
   wrap("talk", "meet", (b) => (gate() ? "" : b()));
   /** 톡방 창이 부르는 것. tell 은 그 창에 알리는 함수: 한 일을 한 창에 알린다. */

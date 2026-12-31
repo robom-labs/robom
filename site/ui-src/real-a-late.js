@@ -204,7 +204,7 @@ RB.raceState = () => RCS.s;
 {
   // 날짜를 모르는 내 대회가 있으면 목록이 올 때까지 훈련을 열지 않는다: 열면 대회 주가 보통 주로 다시 나뉜다. 한 번 받으면 날짜가 저장되어 다시는 안 온다.
   const f = R.train, g = window.T9_wk;
-  R.train = (...q) => (rlost() ? `<div class="ra1 ra2">${RCS.s === "err" ? `<b>인터넷 연결을 봐 주세요</b><button class="chip on" style="height:48px" ${a("ragain")}>${ic("repeat", 18)}다시</button>` : '<b class="mut" role="status">불러오는 중</b>'}</div>` : f(...q));
+  R.train = (...q) => (rlost() ? `<div class="ra1 ra2">${RCS.s === "err" ? net0(a("ragain")) : '<b class="mut" role="status">불러오는 중</b>'}</div>` : f(...q));
   if (g) window.T9_wk = (...q) => (rlost() ? undefined : g(...q));
 }
 A.ragain = () => {
@@ -274,7 +274,7 @@ rgd = (x, g) => { const p = x.at, q = RCT[g]; return p ? Math.hypot((p[0] - q[0]
 /** 대회가 아직 없을 때 "없어요"라고 하지 않는다. */
 const rwait = (h) => {
   if (RCS.s === "ok") return h;
-  const e = RCS.s === "err" ? `<div class="col" style="align-items:center;gap:14px;padding:44px 0"><b class="mut">대회를 못 받았어요</b><button class="chip on" style="height:48px" ${a("ragain")}>${ic("repeat", 18)}다시</button></div>` : "";
+  const e = RCS.s === "err" ? net0(a("ragain")) : "";
   return h.replace(/(id="rl"[^>]*>)[\s\S]*?(?=<\/div><\/aside>|<\/div>$)/, (_, p) => p + e).replace(/<b>\d+개<\/b>/, "<b></b>").replace(/접수 중만 \d+/, "접수 중만");
 };
 

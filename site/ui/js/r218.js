@@ -120,7 +120,7 @@
   }, none = () => {
     const rs = window.RB && RB.raceState ? RB.raceState() : "ok";
     if (rs !== "ok" || !M9.bs && !wide()) {
-      if (rs === "err" || typeof REAL !== "undefined" && !M9.bs && !wide() && REAL.slow("race", () => tab === "find" && !M9.bs && re())) return `<li class="n218"><b>대회를 못 받았어요</b><button ${a("ragain")}>다시</button></li>`;
+      if (rs === "err" || typeof REAL !== "undefined" && !M9.bs && !wide() && REAL.slow("race", () => tab === "find" && !M9.bs && re())) return `<li>${net0(a("ragain"))}</li>`;
       return '<li class="n218"><b>대회 불러오는 중</b></li>';
     }
     const x = n1();

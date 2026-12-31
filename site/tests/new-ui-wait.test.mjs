@@ -119,9 +119,30 @@ test("대회: 8초 답이 없으면 못 받은 것으로, 늦게 오면 그 목�
   assert.equal(box.state(), "ok");
 });
 
-test("폰, 태블릿, PC 모두 못 받은 것을 「없음」이나 빈 칸으로 두지 않는다", () => {
-  assert.match(read("ui/js/r218.js"), /rs === "err"[\s\S]{0,200}대회를 못 받았어요/);
-  assert.match(read("ui/js/w90.js"), /raceState\(\) === "err" \? bad8\("대회를 못 받았어요", "다시", "ragain"\)/);
-  assert.match(read("ui/js/w90.js"), /nc8\(\) === 2 \? bad8\(NOI9\(\), "다시 시도", "re9"\)/);
-  assert.match(read("ui-pc/js/pc257_course.js"), /P\(\)\.late\(\)\?X\.empty\('인터넷 연결 확인'/);
+test("연결이 끊긴 화면은 어디서나 같은 말과 같은 단추 하나", () => {
+  const box = { $: () => null };
+  const ui = read("ui/js/ui.js");
+  vm.runInContext(`${cut(ui, "const net0 =", "\nconst R = {}")}\nthis.net0 = net0; this.off0 = off0;`, vm.createContext(box));
+  assert.match(box.net0('data-a="x"'), /<b>인터넷 연결 없음<\/b><button class="k5go" data-a="x">다시 시도<\/button>/);
+  assert.equal(box.off0("인터넷 연결을 확인해 주세요"), true);
+  assert.equal(box.off0("잠시 뒤에 다시 해 주세요"), false, "서버가 알려 준 까닭은 그 말 그대로");
+  assert.equal(box.off0(""), false);
+  for (const [f, n] of [["ui-src/real-a.js", 1], ["ui-src/real-a-late.js", 2], ["ui-src/real-b.js", 1], ["ui-src/real-b-meet.js", 7], ["ui/js/r218.js", 1], ["ui/js/cs8.js", 2], ["ui/js/p246_sa.js", 1]])
+    assert.ok(read(f).split("net0(a(").length > n, `${f} 이 net0 을 쓴다`);
+  for (const f of ["ui/js/r218.js", "ui/js/cs8.js", "ui/js/w90.js", "ui/js/p246_sa.js", "ui-src/real-a-late.js"])
+    assert.doesNotMatch(read(f), /대회를 (못 받았|불러오지 못했)어요|코스를 불러올 수 없어요/, f);
+});
+
+test("태블릿과 PC도 말은 같다. 못 받은 것을 「없음」이나 빈 칸으로 두지 않는다", () => {
+  const w = read("ui/js/w90.js");
+  assert.match(read("ui/js/cs8.js"), /NOI9 = \(\) => "인터넷 연결 없음"/);
+  assert.match(w, /raceState\(\) === "err" \? N\.ly\.c && nc8\(\) === 2 \? "" : bad8\(NOI9\(\), "다시 시도", "ragain"\)/);
+  assert.match(w, /nc8\(\) === 2 \? bad8\(NOI9\(\), "다시 시도", "n8re"\)/);
+  assert.match(read("ui-pc/js/pc257_course.js"), /P\(\)\.late\(\)\?X\.empty\('인터넷 연결 없음'/);
+  assert.match(read("ui-pc/js/pc257_race.js"), /인터넷 연결 없음<\/h1>.{0,90}다시 시도/);
+  assert.match(read("ui-src/real-pc.js"), /b\("인터넷 연결 없음", "", '<button class="x_cta" data-do="pcre">다시 시도/);
+});
+
+test("정모를 못 받았을 때 정모가 없는 화면(여기서 모이기)을 열지 않는다", () => {
+  assert.match(read("ui-src/real-b-meet.js"), /&& !G\.mErr && !JM\.some\(\(x\) => !x\.off\)\)\) return Q\.page\(\)/);
 });

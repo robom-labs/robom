@@ -228,7 +228,7 @@ const lines = (id) => {
     const t = m[4] ? `<button style="text-align:left;display:block;max-width:100%" ${a("msg", id, m[4])}>${b}</button>` : b;
     const day = nd ? `<b class="s13 mut" style="display:block;width:100%;text-align:center;margin:${i ? 14 : 0}px 0 12px">${md(pd(d))} ${WD[pd(d).getDay()]}요일</b>` : "";
     return `<div class="row" style="flex-wrap:wrap;gap:0">${day}${me ? `<div class="row" style="width:100%;justify-content:flex-end;align-items:flex-end;gap:6px;margin-top:${f && !nd ? 12 : 4}px">${tm}${t}</div>` : `<div class="row" style="width:100%;align-items:flex-start;gap:8px;margin-top:${f && !nd ? 12 : 4}px">${f ? `<button ${a("pp", m[0])} aria-label="${nm(m[0])}">${pv(m[0], 38)}</button>` : '<span style="width:38px;flex:none"></span>'}<div style="min-width:0">${f ? `<b class="s14" style="display:block;margin-bottom:4px">${nm(m[0])}</b>` : ""}<div class="row" style="align-items:flex-end;gap:6px">${t}${tm}</div></div></div>`}</div>`;
-  }).join("") || (o?.ok ? box(`<b class="mut">첫 인사를 남겨 보세요</b>`) : o?.err ? box(`<b>${o.err}</b><br>${more_(a("rget", id))}>다시</button>`) : "");
+  }).join("") || (o?.ok ? box(`<b class="mut">첫 인사를 남겨 보세요</b>`) : o?.err ? off0(o.err) ? net0(a("rget", id)) : box(`<b>${o.err}</b><br>${more_(a("rget", id))}>다시</button>`) : "");
 };
 A.rget = (id) => { const o = OPEN.get(id); if (o) { o.err = ""; draw(id); o.get(); } };
 const boxOf = (id) => (wide() && WIDE.WS.r2 === id ? $("#ms2") : seen()[0] === id ? $("#ms") : null);
@@ -384,13 +384,14 @@ const fresh = () => { if (live && Date.now() - G.at > 3e4 && !going) load().then
 const gate = () => {
   const T = (t, s, b = "") => box(`<span style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:30px;background:var(--sf);color:var(--ac)">${ic2("chat", 42)}</span><h2 class="d d24" style="margin:20px 0 6px">${t}</h2>${s ? `<p class="mut">${s}</p>` : ""}${b}`);
   const go_ = (n) => `${more_(a("mlogin"))}>${n}</button>`;
-  if (G.k === "load") return REAL.slow("meet", BX.waitDraw) ? T("인터넷 연결을 봐 주세요", "", `${more_(a("mload"))}>다시</button>`) : box(`<b class="mut" role="status" data-wait="m">불러오는 중</b>`);
+  if (G.k === "load") return REAL.slow("meet", BX.waitDraw) ? net0(a("mload")) : box(`<b class="mut" role="status" data-wait="m">불러오는 중</b>`);
   if (G.k === "guest") return live.meetOn ? e0(G.n ? `가까운 정모 ${G.n}개${G.few ? " 넘게" : ""}` : live.feedOn ? "정모, 톡, 피드" : "정모와 톡", "로그인", a("mlogin")) : T("모임", "", go_("로그인"));
   if (G.k === "signup") return T("가입을 마쳐 주세요", "조금만 더 하면 돼요", go_("이어서 하기"));
   if (G.k === "teen") return T("만 19세부터", "정모와 톡은 만 19세부터 함께해요");
   if (G.k === "birthday") return T("올해 생일이 지났나요", "정모와 톡은 만 19세부터예요", `<div class="row" style="justify-content:center;gap:8px;margin-top:18px"><button class="btn gh" ${a("mbirth", 0)}>아직</button><button class="btn" ${a("mbirth", 1)}>지났어요</button></div>`);
   if (G.k === "year") return T("태어난 해", "한 번만 적어요. 나중에 못 바꿔요", `<div class="row" style="justify-content:center;gap:8px;margin-top:18px"><input id="myr" inputmode="numeric" maxlength="4" aria-label="태어난 해" placeholder="1990" style="width:120px;height:52px;border-radius:18px;background:var(--sf);text-align:center"><button class="btn" ${a("myear")}>저장</button></div>`);
   if (G.k === "none") return T("지금은 열 수 없어요", "");
+  if (off0(G.text)) return net0(a("mload"));
   return T(G.text || "불러오지 못했어요", "", `${more_(a("mload"))}>다시</button>`);
 };
 A.mlogin = () => BX.goLogin();
@@ -437,13 +438,13 @@ const jwe = (x) => {
 };
 const jcard = (x) => `<div class="card" style="border-radius:var(--r);overflow:hidden;background:var(--sf);margin-bottom:14px;position:relative"><button style="display:block;width:100%;text-align:left" ${a("go", "jm", JSON.stringify({ i: x.i }))}>${pho(x.p) ? `<span style="display:block;height:150px;position:relative"><img src="${pho(x.p)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,20,.0) 30%,rgba(8,12,20,.7))"></span><span style="position:absolute;left:16px;bottom:10px;right:16px;color:#fff;display:flex;align-items:flex-end;gap:10px"><b class="s20 el f1" style="display:block">${jt(x.t)}, ${x.p}</b>${jwe(x)}</span></span>` : `<span class="row" style="gap:10px;padding:18px 16px 0"><b class="s20 el f1" style="display:block">${jt(x.t)}, ${x.p}</b>${jwe(x).replace("jwc", "jwc jwd")}</span>`}<span class="row" style="padding:14px 16px 0"><span class="f1" style="min-width:0"><b class="el" style="display:block;font-size:17px">${x.n}</b><span class="s14 mut el" style="display:block;margin-top:2px">${x.P.length > 1 ? `${x.P.length}개 조로 나눠 뛰어요` : x.P[0] ? `1km에 ${x.pc}` : x.P.length ? "걷다 뛰다" : "편하게"}</span></span><span class="nw b">${x.km === "자유" ? "거리 자유" : `<span class="n" style="font-size:28px">${x.km}</span>km`}</span></span></button><div class="row" style="padding:10px 12px 12px 16px;min-height:62px"><span class="s14 mut b f1">${live.meetOn ? `${x.go} / ${x.mx}명` : MT.joined[x.i] ? "" : "준비 중"}</span>${live.meetOn || MT.joined[x.i] ? jbtn(x) : A.jpl.btn(x.i, "btn sm")}</div></div>`;
 jmB = () => {
-  if (G.mErr) return box(`<b>${safe(G.mErr)}</b><br>${more_(a("mload"))}>다시</button>`);
+  if (G.mErr) return off0(G.mErr) ? net0(a("mload")) : box(`<b>${safe(G.mErr)}</b><br>${more_(a("mload"))}>다시</button>`);
   const N = near_().filter((x) => MT.d < 0 || x.d === MT.d);
   let last = -1;
   return `<div class="p" style="padding-top:4px">${N.map((x) => { const h = x.d !== last ? `<h2 class="d d20" style="margin:${last < 0 ? 2 : 22}px 0 10px">${dayN(x)}</h2>` : ""; last = x.d; return h + jcard(x); }).join("") || box(`<b class="s20">${MT.d < 0 ? "가까이에 아직 없어요" : "이날은 아직 없어요"}</b><br>${more_(a("mkjm"))}>정모 만들기</button>`, "padding:50px 0")}</div>`;
 };
 tkB = () => {
-  if (G.rErr) return box(`<b>${safe(G.rErr)}</b><br>${more_(a("mload"))}>다시</button>`);
+  if (G.rErr) return off0(G.rErr) ? net0(a("mload")) : box(`<b>${safe(G.rErr)}</b><br>${more_(a("mload"))}>다시</button>`);
   if (!TKR.length) { const N = near_().slice(0, 3); return `${box(`<b class="s20">아직 톡방이 없어요</b><br>${more_(a("newt"))}>새 톡방</button>`, "padding:40px 24px 30px")}${N.length ? `<div class="p"><h2 class="d d20" style="margin:0 0 10px">다가오는 정모</h2>${N.map(jcard).join("")}</div>` : ""}`; }
   return TKB();
 };
@@ -810,7 +811,7 @@ fpost = (x, i) => {
   const run = x.kd === "run", sub = [x.kd === "ask" ? "물어봐요" : /^(러닝일상|질문)$/.test(x.tp || "러닝일상") ? "" : safe(x.tp), x.ag].filter(Boolean).join(", ");
   return `<article style="margin-bottom:26px"><div class="row p" style="height:60px;gap:10px">${face(x.w, 40)}<span class="f1"><b>${nm(x.w)}</b><br><span class="s13 mut">${sub}</span></span><button class="ib" style="margin-right:-10px" aria-label="더 보기" ${a("fmore", i)}>${ic("more", 24)}</button></div>${run ? `<div style="margin:0 20px;padding:24px 22px;border-radius:min(24px,var(--r));background:#1b1240;color:#fff"><span class="nw"><span class="n" style="font-size:72px">${x.km}</span><b> km</b></span>${x.t ? `<br><span class="n" style="font-size:28px">${x.t}</span>` : ""}</div><p class="p" style="margin-top:12px;overflow-wrap:anywhere;white-space:pre-wrap">${esc(x.x)}</p>` : `<div style="margin:0 20px;padding:22px 20px;border-radius:min(24px,var(--r));background:${x.kd === "ask" ? "var(--rnb)" : "var(--sf)"}"><p style="font-size:21px;font-weight:700;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap">${esc(x.x)}</p></div>`}${heart(x, i)}</article>`;
 };
-fdB = () => (G.fErr ? box(`<b>${safe(G.fErr)}</b><br>${more_(a("mload"))}>다시</button>`) : FD.map(fpost).join("") + (FD.length ? (G.next ? `<div class="p"><button class="btn" style="width:100%;background:var(--sf);color:var(--ink)" ${a("fnext")}>더 보기</button></div>` : "") : box(`<b class="s20">아직 글이 없어요</b><br>${more_(a("post", "txt"))}>첫 글 쓰기</button>`)));
+fdB = () => (G.fErr ? off0(G.fErr) ? net0(a("mload")) : box(`<b>${safe(G.fErr)}</b><br>${more_(a("mload"))}>다시</button>`) : FD.map(fpost).join("") + (FD.length ? (G.next ? `<div class="p"><button class="btn" style="width:100%;background:var(--sf);color:var(--ink)" ${a("fnext")}>더 보기</button></div>` : "") : box(`<b class="s20">아직 글이 없어요</b><br>${more_(a("post", "txt"))}>첫 글 쓰기</button>`)));
 A.fnext = () => single("next", async () => { await feed(1); redo(); });
 A.lk = (i) => {
   const x = FD[i], on = !x.lkd;
@@ -1098,7 +1099,7 @@ if (NEW9) {
   };
   R.meet = (p) => {
     if (p.t) { MT.t = p.t; delete p.t; }
-    if (live?.meetOn && Q.ok() && (G.k === "guest" ? !G.n : G.k === "ok" && MT.t !== "talk" && MT.t !== "feed" && !JM.some((x) => !x.off))) return Q.page();
+    if (live?.meetOn && Q.ok() && (G.k === "guest" ? !G.n : G.k === "ok" && MT.t !== "talk" && MT.t !== "feed" && !G.mErr && !JM.some((x) => !x.off))) return Q.page(); // 못 받은 것은 없는 것이 아니다
     if (G.k !== "ok") return MO5.pg("rt", '<div class="k5t"><h1 class="h2 p">모임</h1></div>', gate());
     const T = TABS();
     if (!T.some(([k]) => k === MT.t)) MT.t = T[0][0];
@@ -1113,7 +1114,8 @@ if (NEW9) {
     if (MT.t === "talk") for (const k of ["동네", "대회", "크루"]) if (!MT7D.tk.some((r) => r[1] === k)) h = cutBtn(h, "t7k", k);
     h = h.replace(/([>])([^<>,]+), \2</g, "$1$2<"); // 자리를 안 적은 정모: 같은 동네 이름이 두 번
     const er = { jm: G.mErr, talk: G.rErr, feed: G.fErr }[MT.t];
-    return h.replace('<div class="mo5v">', () => `<div class="mo5v">${band_()}${er ? box(`<b>${safe(er)}</b><br>${more_(a("mload"))}>다시</button>`, "padding:28px 24px") : ""}`);
+    const has = { jm: JM.some((x) => !x.off), talk: TKR.length, feed: FD.length }[MT.t]; // 전에 받은 것이 있으면 그 위에
+    return h.replace('<div class="mo5v">', () => `<div class="mo5v">${band_()}${!er ? "" : off0(er) ? net0(a("mload"), has) : box(`<b>${safe(er)}</b><br>${more_(a("mload"))}>다시</button>`, "padding:28px 24px")}`);
   };
   Mn.meet = (...q) => { if ($("#q8m")) Q.mount(q[0]); else if (G.k === "ok") raw["Mn.meet"](...q); fresh(); };
   R.jm = ({ i }) => {
