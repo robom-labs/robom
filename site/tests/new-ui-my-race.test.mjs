@@ -11,7 +11,7 @@ const OTHER = { i: "seoul", n: "서울 대회", s: "서울", c: "", k: ["10K"], 
 
 /** 저장된 값으로 새로 연 화면. get: 목록 받기. */
 function open(saved, { ids = [], get = () => new Promise(() => {}) } = {}) {
-  const box = { console, JSON, Object, Array, Set, String, Error, a: () => "", ic: () => "", tab: "today", cur: () => ({ n: "today" }), re() {}, wre_() { box.drawn += 1; }, drawn: 0, blk: 0,
+  const box = { console, JSON, Object, Array, Set, String, Error, setTimeout, clearTimeout, a: () => "", ic: () => "", tab: "today", cur: () => ({ n: "today" }), re() {}, wre_() { box.drawn += 1; }, drawn: 0, blk: 0,
     S: { races: [], ...structuredClone(saved) }, RACES: [], A: { rfav() {}, apply() {}, r7s() {} }, R: { train: () => "주간" }, window: {}, UID: { races: "races.json" }, $: () => null,
     REAL: { qt: String, safe: String }, RB: { raceAlerts: { read: () => ids.slice(), write: (v) => { ids.splice(0, 1e9, ...v); } } }, fetch: get,
     T9: { on9: () => box.S.p9?.L[0], wkN: () => 0, fill9() {} }, PG5: { blk() { box.blk += 1; } } };

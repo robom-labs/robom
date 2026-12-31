@@ -1,4 +1,4 @@
-window.NOI9 = () => navigator.onLine === false ? "인터넷 연결 안 됨" : "코스를 불러올 수 없어요";
+window.NOI9 = () => "인터넷 연결 없음"; // 지도 위 작은 카드의 말. 화면 하나를 다 쓰는 곳은 net0
 const CORE8 = /* @__PURE__ */ (() => {
   const T8 = (c) => {
     const { k, km, t9: t, n } = c;
@@ -190,7 +190,24 @@ const CORE8 = /* @__PURE__ */ (() => {
       if (L.some((q) => q !== c && q.ty === c.ty && /[가-힣]/.test(q.n) && Math.hypot(q.cx - c.cx, q.cy - c.cy) < 0.6 * M9.kmu(37) && Math.abs(q.km - c.km) <= c.km * 0.3)) L.splice(i, 1);
     }
   };
-  M9.courses = () => ready || (ready = Promise.all([c0().then(async (L) => {
+  /** 답이 없으면 8초 뒤에 「다시 시도」. 받던 것은 그대로 두어 늦게라도 오면 열린다. */
+  let tm8 = 0;
+  const wide9 = () => !!(window.WIDE && WIDE.on) && tab === "find"; // 태블릿의 대회와 코스
+  const arm8 = () => {
+    clearTimeout(tm8);
+    tm8 = setTimeout(() => {
+      if (J || !ready || err) return;
+      err = 1;
+      if (E("r5b")) RQ.ui();
+      else if (cur().n === "crs" || E("mxfr") || wide9()) re();
+    }, 8e3);
+  }, again8 = () => {
+    err = 0;
+    if (!ready) return;
+    if (typeof REAL !== "undefined") REAL.kick();
+    arm8();
+  };
+  M9.courses = () => ready || (arm8(), ready = Promise.all([c0().then(async (L) => {
     await M9.load();
     await M9.dongs();
     return L;
@@ -219,10 +236,12 @@ const CORE8 = /* @__PURE__ */ (() => {
     }
     return L;
   }).catch((e) => {
+    const was = err;
     ready = null;
     err = 1;
     console.warn("코스", e);
     if (E("r5b")) RQ.ui();
+    else if (!was && wide9()) re(); // 다시 그리면 지도가 코스를 또 물어서, 못 받은 줄 처음 알 때만
     return [];
   }));
   const my8 = (o) => {
@@ -999,7 +1018,7 @@ const CORE8 = /* @__PURE__ */ (() => {
     return cx_.measureText(t).width;
   };
   A.re8 = () => {
-    err = 0;
+    again8();
     RQ.ui();
     setTimeout(() => M9.courses().then(() => {
       if (!J) return;
@@ -1049,7 +1068,7 @@ const CORE8 = /* @__PURE__ */ (() => {
     return `<li class="ac-r"><button ${a(f, COURSES.indexOf(c))}><i class="c8i q12i" style="--c:${MP10.col(c)}">${MP10.fv(c) ? ic("heart", 22, 1) : ic(KIC[c.ty === "둘레길" ? "트레일" : c.ty], 22)}</i><span class="f1">${nb8(nm8(n))}<small class="ac-s">${bd ? `<u>${bd.r}</u> ` : ""}${o.s != null ? o.s : rv ? `<span>${esc(MP10.rg(c).filter(Boolean).join(" "))}</span>` : MP10.ih(c)}</small></span>${rv ? ic("right", 20) : ""}</button>${rv ? "" : MP10.nvb(c, "ac-n")}</li>`;
   };
   const empty = (t, b, act) => `<div class="c8e"><b>${t}</b><button class="k5go" ${act}>${b}</button></div>`;
-  const er8 = (f) => err ? empty(NOI9(), "다시 시도", a(f || "re8")) : '<div class="c8e"><b>코스 불러오는 중</b></div>';
+  const er8 = (f) => err ? net0(a(f || "re8")) : '<div class="c8e"><b>코스 불러오는 중</b></div>';
   const chip = (on, n, act, dis) => `<button class="${on ? "on" : ""}" aria-pressed="${!!on}" ${dis && !on ? "disabled" : ""} ${act}>${n}</button>`, grp = (t, h) => `<div class="c8g"><h2>${t}</h2><div class="c8q">${h}</div></div>`;
   const flt = () => {
     const s = Q(), K2 = kset(), C = cset(), W = X().WL(), g = GP8(), w = [["r5", "5km 이내"], ["r10", "10km 이내"], ...W.filter((z) => z[0] === "gu"), ...W.filter((z) => /^sd:/.test(z[0])).slice(0, 1), ...g ? [g] : [], ["all", "전국"]], o = w.some((z) => z[0] === s.w) || !s.w ? null : s.w.replace(/^(sd|g):/, "").split(" ").at(-1);
@@ -1270,7 +1289,7 @@ const CORE8 = /* @__PURE__ */ (() => {
       }
     }
     return o.sort((p, q) => p[0] - q[0]).slice(0, 4).map((z) => z[1]).sort((p, q) => MP10.far(p) - MP10.far(q));
-  }, hrt = (c, i) => c.my || c.rv ? "" : ((f) => `<button class="ib c8f ${f ? "on" : ""}" aria-label="저장" aria-pressed="${f}" ${a("fav8", i)}>${ic("heart", 24, f)}</button>`)(MP10.fv(c)), wai = (c) => `<section class="k5 st5 wk5 t5 rc5c c8p ac-p">${head("")}<div class="c8e"><b>${err || c.er9 ? NOI9() : "코스 불러오는 중"}</b>${err || c.er9 ? `<button class="k5go" ${a("re9")}>다시 시도</button>` : ""}</div></section>`, mapb = (act, lb) => `<div class="ac-map"><${act ? `button aria-label="${lb}" ${act}` : "div"} class="ac-cv"><canvas id="mxcv"></canvas></${act ? "button" : "div"}><div id="ac-pn"></div></div>`, fig = (c, t) => t ? `<figure class="c7ph ${t[1][1] === "KOGL Type 3" ? "k3" : ""}" id="c7ph"><img src="${t[0]}" alt="${esc(c.n)}" loading="lazy"><figcaption>${t[1][0] ? "사진 " + esc(t[1][0]) : ""}</figcaption></figure>` : "";
+  }, hrt = (c, i) => c.my || c.rv ? "" : ((f) => `<button class="ib c8f ${f ? "on" : ""}" aria-label="저장" aria-pressed="${f}" ${a("fav8", i)}>${ic("heart", 24, f)}</button>`)(MP10.fv(c)), wai = (c) => `<section class="k5 st5 wk5 t5 rc5c c8p ac-p">${head("")}${err || c.er9 ? net0(a("re9")) : '<div class="c8e"><b>코스 불러오는 중</b></div>'}</section>`, mapb = (act, lb) => `<div class="ac-map"><${act ? `button aria-label="${lb}" ${act}` : "div"} class="ac-cv"><canvas id="mxcv"></canvas></${act ? "button" : "div"}><div id="ac-pn"></div></div>`, fig = (c, t) => t ? `<figure class="c7ph ${t[1][1] === "KOGL Type 3" ? "k3" : ""}" id="c7ph"><img src="${t[0]}" alt="${esc(c.n)}" loading="lazy"><figcaption>${t[1][0] ? "사진 " + esc(t[1][0]) : ""}</figcaption></figure>` : "";
   let rn8 = 30;
   A.ac9m = () => {
     rn8 += 30;
@@ -1286,7 +1305,7 @@ const CORE8 = /* @__PURE__ */ (() => {
   };
   R.crs = (p) => {
     const c = COURSES[p.i];
-    if (nar() && !c) return `<section class="k5 st5 wk5 t5 rc5c c8p ac-p">${head("")}<div class="c8e"><b>${J && p.no9 ? "코스 정보 없음" : "코스 불러오는 중"}</b></div></section>`;
+    if (nar() && !c) return `<section class="k5 st5 wk5 t5 rc5c c8p ac-p">${head("")}${J && p.no9 ? '<div class="c8e"><b>코스 정보 없음</b></div>' : er8("re9")}</section>`;
     if (!nar() || !c) return oC(p);
     if ((!J || c.st || (c.R || c).st) && !c.my) return wai(c);
     if (!c.my && !c.pl && !M9.cl.includes(c)) {
@@ -1317,7 +1336,7 @@ ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m<
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${H}L${P.join("L")}L${W} ${H}z"/></svg>`;
   };
   A.re9 = () => {
-    err = 0;
+    again8();
     {
       const c = COURSES[(cur().p || {}).i];
       if (c) c.er9 = 0;
@@ -1705,7 +1724,7 @@ ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m<
     e.oninput = dr;
     if (!J) dr();
     A.rs8 = () => {
-      err = 0;
+      again8();
       dr();
       setTimeout(() => M9.courses().then(dr), 500);
     };
@@ -2316,5 +2335,5 @@ ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m<
     };
   }
   window.COURSES = window.COURSES || COURSES;
-  window.CS8 = { up: up8, PL, atk, nearS, sub, best: best8, day: day8, J: () => J, has, plan8, one8, nearR, kp };
+  window.CS8 = { up: up8, PL, atk, nearS, sub, best: best8, day: day8, J: () => J, bad: () => err, again: again8, has, plan8, one8, nearR, kp };
 })();

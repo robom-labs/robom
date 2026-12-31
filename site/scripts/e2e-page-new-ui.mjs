@@ -18,7 +18,7 @@ const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_NEW_UI_PORT ?? 4196);
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const LATE = /\/m\/js\/(?:late|wide|real)-/;
-const WAIT = /불러오는 중/, LOST = /인터넷 연결을 봐 주세요/;
+const WAIT = /불러오는 중/, LOST = /인터넷 연결 없음/;
 
 const server = externalBase ? null : await startStaticServer({ port, newUi: true });
 const browser = await (process.env.BROWSER === "webkit" ? webkit : chromium).launch();

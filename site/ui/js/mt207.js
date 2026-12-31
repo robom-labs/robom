@@ -25,7 +25,7 @@
   };
   const f7 = (x, o) => ({ ...x, kd: "f7", o7: o });
   let er7 = 0, tm7 = 0;
-  const nt7 = (n) => window.MT7D || wd() ? "" : er7 ? `<div class="c8e m7w"><b>${navigator.onLine === false ? "인터넷 연결 안 됨" : n + " 불러올 수 없어요"}</b><button class="k5go" ${a("mt7r")}>다시 시도</button></div>` : `<div class="c8e m7w"><b>${n.slice(0, -1)} 불러오는 중</b></div>`, rp7 = () => {
+  const nt7 = (n) => window.MT7D || wd() ? "" : er7 ? net0(a("mt7r")) : `<div class="c8e m7w"><b>${n.slice(0, -1)} 불러오는 중</b></div>`, rp7 = () => {
     if (cur().n === "meet" && !wd()) re();
   }, bad7 = () => {
     if (window.MT7D || er7) return;

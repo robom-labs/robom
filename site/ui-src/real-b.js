@@ -277,26 +277,35 @@ BX.goLogin = () => {
 
 // ── 나중에 받는 조각 ──
 BX.net = REAL.net;
-/** 받는 중이면 「불러오는 중」, 못 받았거나 15초가 넘으면 「다시」. 누른 화면은 늘 바로 열린다. */
-const fetchOnce = (get) => {
+/** 받는 중이면 「불러오는 중」, 못 받았거나(bad) 8초가 넘으면(REAL.slow 의 k) 「다시」. 누른 화면은 늘 바로 열린다. */
+const fetchOnce = (k, get) => {
   let p = null, ok = null;
-  const f = () => ok ? Promise.resolve(ok) : (p ??= (f.arm(), get()).then((m) => (f.bad = 0, ok = m), (e) => { p = null; f.bad = f.lost = 1; toast(BX.net(e)); waitDraw(); throw e; }));
-  f.arm = () => { f.bad = 0; setTimeout(() => { if (p && !ok) { f.bad = 1; waitDraw(); } }, 15e3); };
+  const f = () => ok ? Promise.resolve(ok) : (p ??= get().then((m) => (f.bad = 0, ok = m), (e) => { p = null; f.bad = 1; toast(BX.net(e)); waitDraw(); throw e; }));
+  f.k = k;
   WAITS.push(f);
   return f;
 };
 const WAITS = [];
-const waitDraw = () => { if ($("[data-wait]")) re(); };
+const waitDraw = BX.waitDraw = () => { if (BX.pcTick) BX.pcTick(); else if ($("[data-wait]")) soon(); };
 /** 다시: 늦는 것은 더 기다리고, 끊긴 것은 같은 쪽에서 다시 못 받으므로(브라우저가 못 받은 모듈을 기억함) 사이트가 닿으면 새로 연다. 보던 화면은 주소 끝에 남는다. */
 A.bxre = async () => {
-  if (!WAITS.some((f) => f.lost)) { for (const f of WAITS) if (f.bad) f.arm(); return re(); }
-  if (!(await fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => r.ok, () => false))) return toast("인터넷 연결을 봐 주세요");
-  await Promise.all([...new Set(performance.getEntriesByType("resource").map((x) => x.name).filter((u) => /\/m\/js\/c-/.test(u)))].map((u) => fetch(u, { cache: "reload" }).catch(() => 0))); // 사파리는 새로 연 뒤에도 기억한다
+  if (!WAITS.some((f) => f.bad)) {
+    for (const f of WAITS) REAL.slow0(f.k);
+    waitDraw();
+    return BX.anew('[data-wait="b"]');
+  }
+  if (!(await REAL.ping())) return toast("인터넷 연결을 봐 주세요");
+  return reload_();
+};
+/** 답이 없는 채인 것: 사이트는 닿는데 6초를 더 줘도 그 자리가 그대로면 새로 연다. 그사이 훈련을 시작했거나 쓰는 중이면 두고. */
+BX.anew = async (at) => { if (await REAL.ping() && (await new Promise((r) => setTimeout(r, 6000)), $(at)) && !busy()) await reload_(); };
+const reload_ = async () => {
+  await Promise.all([...new Set(performance.getEntriesByType("resource").map((x) => x.name).filter((u) => /\/m\/js\/c-/.test(u)))].map((u) => Promise.race([fetch(u, { cache: "reload" }).catch(() => 0), new Promise((r) => setTimeout(r, 6000))]))); // 사파리는 새로 연 뒤에도 기억한다
   location.reload();
 };
-const waitH = (get) => `<div data-wait style="min-height:60vh;text-align:center;padding:64px 24px">${get.bad ? `<h2 class="d d24">불러오지 못했어요</h2><button class="btn" style="margin-top:18px" ${a("bxre")}>다시</button>` : `<b class="mut" role="status">불러오는 중</b>`}</div>`;
-BX.more = fetchOnce(() => B.more().then(([m, x]) => { BX.on = m; m.start(B, x); return m; }));
-BX.meet = fetchOnce(() => B.meet().then(async ([m, live]) => { await m.start(B, live); return m; }));
+const waitH = (get, slow = !get.bad && REAL.slow(get.k, waitDraw)) => (get.bad || slow ? `<div data-wait="b">${net0(a("bxre"))}</div>` : '<div data-wait="b" style="min-height:60vh;text-align:center;padding:64px 24px"><b class="mut" role="status">불러오는 중</b></div>');
+BX.more = fetchOnce("more", () => B.more().then(([m, x]) => { BX.on = m; m.start(B, x); return m; }));
+BX.meet = fetchOnce("meet", () => B.meet().then(async ([m, live]) => { await m.start(B, live); return m; }));
 const none = (e) => { if (e instanceof Error) BX.net(e); };
 /** 받기 전에는 빈 화면, 받으면 진짜로. 받는 조각이 이 이름들을 다시 정한다. */
 const later = (o, names, get, h) => {

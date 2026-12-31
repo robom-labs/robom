@@ -118,7 +118,11 @@
     if (!p) return null;
     return X().RI().filter((x) => x.u9[0] && x.d >= TODAY && X().okr(x, { ...s, mo: "all" })).map((x) => [X().kmd(...x.u9, p), x]).sort((q, r) => q[0] - r[0]).map((z) => z[1])[0];
   }, none = () => {
-    if (!M9.bs && !wide()) return '<li class="n218"><b>대회 불러오는 중</b></li>';
+    const rs = window.RB && RB.raceState ? RB.raceState() : "ok";
+    if (rs !== "ok" || !M9.bs && !wide()) {
+      if (rs === "err" || typeof REAL !== "undefined" && !M9.bs && !wide() && REAL.slow("race", () => tab === "find" && !M9.bs && re())) return `<li>${net0(a("ragain"))}</li>`;
+      return '<li class="n218"><b>대회 불러오는 중</b></li>';
+    }
     const x = n1();
     return `<li class="n218"><b>조건에 맞는 대회가 없어요</b>${x && RG7.w() === "all" ? "" : `<button ${a("e218", "")}>전국 대회 보기</button>`}</li>${x ? `<li class="r7mh n1">가장 가까운 대회</li>${RC5.rrow(x)}` : ""}`;
   };

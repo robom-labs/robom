@@ -296,7 +296,7 @@
     e && e.remove();
     e = document.createElement("div");
     e.className = "sa9n";
-    e.innerHTML = `<div class="c8e"><b>대회를 불러오지 못했어요</b><button class="k5go" ${a("sa9re")}>다시</button></div>`;
+    e.innerHTML = net0(a("sa9re"));
     m.append(e);
   };
   A.sa9re = () => {
