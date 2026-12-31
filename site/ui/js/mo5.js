@@ -50,7 +50,7 @@
     return wd() || MT.joined[x.i] || n > 2 ? `정원 ${x.mx}명` : n < 1 ? "마감" : n + "자리 남음";
   }, three = (x) => {
     const g = x.G && x.G.length > 1;
-    return `<div class="pk5c${!MT.joined[x.i] && x.mx - ppl(x) < 3 ? " lo" : ""}"><span class="h"><b>${x.km}km</b>${g ? "나눠 달리기" : "거리"}</span><span><b>${g ? x.G.length + "개 조" : pq(x.pc)}</b>${g ? "조별 페이스" : "페이스"}</span><span><b>${ppl(x)}명</b>${lf7(x)}</span></div>`;
+    return `<div class="pk5c${!MT.joined[x.i] && x.mx - ppl(x) < 3 ? " lo" : ""}"><span class="h"><b>${x.km}km</b>${g ? "나눠 달리기" : "거리"}</span><span><b>${g ? "그룹 " + x.G.length + "개" : pq(x.pc)}</b>${g ? "페이스마다" : "페이스"}</span><span><b>${ppl(x)}명</b>${lf7(x)}</span></div>`;
   }, acts = (x) => {
     const i = x.i, me = MT.joined[i], rm = `<button class="k5go" ${a("go", "room", JSON.stringify({ id: x.room || "mw" }), "full")}>톡방</button>`;
     const no = '<i class="k5go gh" style="visibility:hidden"></i>';
@@ -332,7 +332,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         for (const q2 of JP) if (ok(q2[0])) add(q2[0], "", q2[1], q2[2], 0);
         for (const q2 of (J || {}).st || []) if (ok(q2[0])) add(q2[0], "", q2[1], q2[2], 0);
         const X = Object.keys(((M9.bs || {}).j || {}).x || {});
-        for (const d of M9.dd || []) if (ok(d[0])) {
+        for (const d of M9.bs && M9.dd || []) if (ok(d[0])) {
           const b = M9.bs, [a_, g] = MP10.ll(b.ox + d[2] * b.k, b.oy + d[3] * b.k);
           add(d[0], X[d[1]], a_, g, 0);
         }
@@ -400,7 +400,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
   }
   const tk5 = () => {
     const un = TKR.reduce((s, x) => s + x.u, 0);
-    return `<div class="mo5h"><p>${un ? "안 읽은 메시지" : "톡방 " + TKR.length + "개"}</p><h1>${un ? big(un, "개") : "다 읽었어요"}</h1></div><ul class="t5l tk">${TKR.map((x) => row(esc(x.n), (x.mute ? "알림 꺼짐, " : "") + esc(x.l), a("go", "room", JSON.stringify({ id: x.id }), "full"), x.u ? x.u : x.t, x.u ? "un" : "rd")).join("")}</ul>`;
+    return `<div class="mo5h"><p>${un ? "안 읽은 메시지" : "톡방 " + TKR.length + "개"}</p><h1>${un ? big(un, "개") : "다 읽었어요"}</h1></div><ul class="t5l tk">${TKR.map((x) => row(esc(x.n), (x.mute ? "알림 꺼짐, " : "") + esc(x.s9 ?? x.l), a("go", "room", JSON.stringify({ id: x.id }), "full"), x.u ? x.u : x.t, x.u ? "un" : "rd")).join("")}</ul>`;
   };
   const vt5 = (id, mi, v) => {
     v = v || VT0;

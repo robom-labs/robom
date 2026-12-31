@@ -59,7 +59,7 @@
   const gds = () => {
     const o = RG7.org(), k = o.join();
     if (GC7.k !== k) GC7 = { k };
-    return (x) => GC7[x.sd + x.gu] ?? (GC7[x.sd + x.gu] = RG7.dis(o, ctr(`g:${x.sd} ${x.gu}`)));
+    return (x) => x.ll ? RG7.dis(o, x.ll) : GC7[x.sd + x.gu] ?? (GC7[x.sd + x.gu] = RG7.dis(o, ctr(`g:${x.sd} ${x.gu}`)));
   }, mygu = () => {
     const m = window.MX9 && M9.bs && MX9.me();
     return m && m.g || "";
@@ -97,7 +97,7 @@
   };
   const full = (x) => MO5.ppl(x) >= x.mx, un7 = (t) => t.replace(/(km|페이스)$/, "<small>$1</small>"), card = (x, o = {}) => {
     const [a1, b1] = tm(x.t), me = MT.joined[x.i], f = full(x) && !me;
-    return `<button class="j7c ${o.day ? "dy" : ""} ${x.d === 0 ? "d0" : x.d === 1 ? "d1" : ""} ${!me && !f && x.mx - MO5.ppl(x) < 3 ? "lo" : ""} ${o.my ? "my" : ""} ${f ? "fl" : ""}" ${a("go", "jm", JSON.stringify({ i: x.i }))}><span class="t"><small>${o.day ? `${x.d === 0 ? '<span class="nd7">오늘</span>' : x.d === 1 ? "내일" : !N5.ph() && dadd(T0, x.d).getMonth() === T0.getMonth() ? dadd(T0, x.d).getDate() + "일" : md(dadd(T0, x.d))}${a1 ? " " + a1 : ""}` : a1}</small><b>${b1.replace(/(시|분)/g, '<span class="un">$1</span>').replace("</span> ", '</span><span class="mi"></span>')}</b></span><span class="m"><b><span>${MO5.kd7(x.n)}</span></b><small>${esc(x.p)}<span class="fr">${o.gu ? `, ${o.gu === 2 ? x.sd + " " : ""}${x.gu}` : o.k && x.k7 != null && x.k7 < 900 ? `, 여기서 ${wd() ? x.k7 < 1 ? "1km 안" : Math.round(x.k7) + "km" : RG7.ft(x.k7)}` : ""}</span></small><i><em>${x.G && x.G.length > 1 ? x.G.length + "개 조" : un7(kmx(x.km) + "km")}</em><em>${x.G && x.G.length > 1 ? "조별" : un7(pc7(x.pc))}</em><em class="s ${me ? "d3j" : ""}">${me ? ic("check", 15) + "참가" : f ? wd() ? "정원 마감" : "마감" : !wd() && x.mx - MO5.ppl(x) < 3 ? ic("ppl", 14) + (x.mx - MO5.ppl(x)) + "자리 남음" : `${ic("ppl", 14)}${MO5.ppl(x)}/${x.mx}${wd() ? "" : "명"}`}</em></i></span></button>`;
+    return `<button class="j7c ${o.day ? "dy" : ""} ${x.d === 0 ? "d0" : x.d === 1 ? "d1" : ""} ${!me && !f && x.mx - MO5.ppl(x) < 3 ? "lo" : ""} ${o.my ? "my" : ""} ${f ? "fl" : ""}" ${a("go", "jm", JSON.stringify({ i: x.i }))}><span class="t"><small>${o.day ? `${x.d === 0 ? '<span class="nd7">오늘</span>' : x.d === 1 ? "내일" : !N5.ph() && dadd(T0, x.d).getMonth() === T0.getMonth() ? dadd(T0, x.d).getDate() + "일" : md(dadd(T0, x.d))}${a1 ? " " + a1 : ""}` : a1}</small><b>${b1.replace(/(시|분)/g, '<span class="un">$1</span>').replace("</span> ", '</span><span class="mi"></span>')}</b></span><span class="m"><b><span>${MO5.kd7(x.n)}</span></b><small>${esc(x.p)}<span class="fr">${o.gu ? `, ${o.gu === 2 ? x.sd + " " : ""}${x.gu}` : o.k && x.k7 != null && x.k7 < 900 ? `, 여기서 ${wd() ? x.k7 < 1 ? "1km 안" : Math.round(x.k7) + "km" : RG7.ft(x.k7)}` : ""}</span></small><i><em>${x.G && x.G.length > 1 ? "그룹 " + x.G.length + "개" : un7(kmx(x.km) + "km")}</em>${x.G && x.G.length > 1 ? "" : `<em>${un7(pc7(x.pc))}</em>`}<em class="s ${me ? "d3j" : ""}">${me ? ic("check", 15) + "참가" : f ? wd() ? "정원 마감" : "마감" : !wd() && x.mx - MO5.ppl(x) < 3 ? ic("ppl", 14) + (x.mx - MO5.ppl(x)) + "자리 남음" : `${ic("ppl", 14)}${MO5.ppl(x)}/${x.mx}${wd() ? "" : "명"}`}</em></i></span></button>`;
   };
   const own7 = () => window.MT7D && JM.forEach((x) => {
     if (!x.mine || x.ll && x.ll === x.at) return;
@@ -197,9 +197,9 @@
     };
     i.focus({ preventScroll: true });
   };
-  const KD = ["동네", "대회", "입문", "새벽", "저녁", "트레일"], KN = { "대회": "대회 준비" }, ago = (m) => m > 1e8 ? "" : m < 1 ? "방금" : m < 60 ? m + "분 전" : m < 1440 ? Math.floor(m / 60) + "시간 전" : m < 10080 ? Math.floor(m / 1440) + "일 전" : m < 43200 ? Math.floor(m / 10080) + "주 전" : "한 달 전";
-  const T7 = () => ((window.MT7D || {}).tk || []).map((r, i) => ({ id: r[7] || "t7" + i, n: r[0], kd: r[1], sd: r[2], gu: r[3], c: r[4], m: r[5] ?? 1e9, l: r[6] }));
-  const rr7 = (x) => `<button class="t7r ${x.u ? "un" : ""}" data-lp="${x.id}" ${a("go", "room", JSON.stringify({ id: x.id }), "full")}><span class="m"><b>${esc(x.n)}<small>${x.c}</small>${x.pn ? '<svg class="pn7" viewBox="0 0 24 24" aria-label="고정"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6"/></svg>' : ""}${x.mute ? `<i class="mt" aria-label="알림 꺼짐">${ic("bell", 15)}</i>` : ""}</b><small>${esc(x.l)}</small></span><span class="r"><small>${N5.ct(x.t)}</small>${x.u ? `<em>${x.u > 99 ? "99+" : x.u}</em>` : ""}</span></button>`;
+  const KD = ["동네", "대회", "크루"], KN = { "동네": "지역" }, ago = (m) => m > 1e8 ? "" : m < 1 ? "방금" : m < 60 ? m + "분 전" : m < 1440 ? Math.floor(m / 60) + "시간 전" : m < 10080 ? Math.floor(m / 1440) + "일 전" : m < 43200 ? Math.floor(m / 10080) + "주 전" : "한 달 전";
+  const T7 = () => ((window.MT7D || {}).tk || []).map((r, i) => ({ id: r[7] || "t7" + i, n: r[0], kd: r[1], sd: r[2], gu: r[3], c: r[4], m: r[5] ?? 1e9, l: r[6], gs: r.gs, ll: r.ll, sub: r.sub })), hit7 = (x) => RG7.hit(x.sd, x.gu) || !!x.gs?.some((g) => RG7.hit(x.sd, g));
+  const rr7 = (x) => `<button class="t7r ${x.u ? "un" : ""}" data-lp="${x.id}" ${a("go", "room", JSON.stringify({ id: x.id }), "full")}><span class="m"><b>${esc(x.n)}<small>${x.c}</small>${x.pn ? '<svg class="pn7" viewBox="0 0 24 24" aria-label="고정"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6"/></svg>' : ""}${x.mute ? `<i class="mt" aria-label="알림 꺼짐">${ic("bell", 15)}</i>` : ""}</b><small>${esc(x.s9 ?? x.l)}</small></span><span class="r"><small>${N5.ct(x.t)}</small>${x.u ? `<em>${x.u > 99 ? "99+" : x.u}</em>` : ""}</span></button>`;
   const my7 = () => {
     TKR.forEach((x) => {
       const n = (MS[x.id] || []).length;
@@ -211,19 +211,19 @@
   };
   const fd7r = (x) => {
     const inn = TKR.some((t) => t.id === x.id), fl = 0;
-    return `<button class="t7r" ${inn ? a("go", "room", JSON.stringify({ id: x.id }), "full") : a("t7o", x.id)}><span class="m"><b>${esc(x.n)}</b><small>${[`${x.sd} ${x.gu}`.trim(), KN[x.kd] || x.kd].filter(Boolean).join(", ")}</small></span><span class="r"><b class="${fl ? "fl" : ""}">${inn ? "참가 중" : fl ? "정원 마감" : `${x.c}<i>명</i>`}</b><small>${ago(x.m)}</small></span></button>`;
+    return `<button class="t7r" ${inn ? a("go", "room", JSON.stringify({ id: x.id }), "full") : a("t7o", x.id)}><span class="m"><b>${esc(x.n)}</b><small>${x.sub ?? [`${x.sd} ${x.gu}`.trim(), KN[x.kd] || x.kd].filter(Boolean).join(", ")}</small></span><span class="r"><b class="${fl ? "fl" : ""}">${inn ? "참가 중" : fl ? "정원 마감" : `${x.c}<i>명</i>`}</b><small>${ago(x.m)}</small></span></button>`;
   };
   const fnd = () => {
     const k = RG7.w(), q = MT.s7.replace(/\s/g, ""), me = typeof place === "function" ? place() : "", mg = "마포구", ms = S.sd || "서울";
     let L = T7();
-    if (q) L = L.filter((x) => x.n.replace(/\s/g, "").includes(q));
-    else L = L.filter((x) => k === "me" || RG7.hit(x.sd, x.gu));
+    if (q) L = L.filter((x) => x.n.replace(/\s/g, "").includes(q) || (x.gs || [x.gu || ""]).some((g) => `${x.sd}${g}`.includes(q)));
+    else L = L.filter((x) => k === "me" || hit7(x));
     if (MT.g7) L = L.filter((x) => x.kd === MT.g7);
     const qt = (x) => x.m > 20160 ? 1 : 0;
     if (!q && k === "me") {
-      const D9 = gds(), g = mygu(), w = (x) => 0 + (`${x.sd} ${x.gu}` === g ? -1e4 : 0);
-      L = RG7.near(L, D9).sort((p, r) => w(p) - w(r) || D9(p) - D9(r) || p.m - r.m);
-    } else L.sort((p, r) => p.m - r.m);
+      const D9 = gds(), g = mygu(), w = (x) => (x.gs || [x.gu]).some((n) => `${x.sd} ${n}` === g) ? -1e4 : 0;
+      L = L.sort((p, r) => w(p) - w(r) || D9(p) - D9(r) || p.m - r.m);
+    } else L.sort((p, r) => p.m - r.m || (r.c - p.c));
     const n = L.length;
     let nr = "";
     if (!q && n < 4 && k !== "all" && k !== "me") {
@@ -239,7 +239,7 @@
   };
   const tk7 = () => {
     const m = MT.tk7 === "my" && TKR.length ? "my" : "fd";
-    return `<div class="t7s">${pill(m === "my", "내 톡방", a("t7m", "my"))}${pill(m === "fd", "찾기", a("t7m", "fd"))}</div>${m === "my" ? my7() : `<label class="t7q">${ic("search", 20)}<input id="t7i" aria-label="톡방 이름 검색" placeholder="톡방 이름" maxlength="16" value="${esc(MT.s7)}"></label>${bar(RG7.btn("f7p on") + `<div class="t7g">${KD.map((k) => pill(MT.g7 === k, KN[k] || k, a("t7k", k))).join("")}</div>`)}<div class="t7l" id="t7f">${nt7("톡방을") || fnd()}</div>`}`;
+    return `<div class="t7s">${pill(m === "my", "내 톡방", a("t7m", "my"))}${pill(m === "fd", "찾기", a("t7m", "fd"))}</div>${m === "my" ? my7() : `<label class="t7q">${ic("search", 20)}<input id="t7i" aria-label="지역, 톡방 이름 검색" placeholder="지역, 톡방 이름" maxlength="16" value="${esc(MT.s7)}"></label>${bar(RG7.btn("f7p on") + `<div class="t7g">${KD.map((k) => pill(MT.g7 === k, KN[k] || k, a("t7k", k))).join("")}</div>`)}<div class="t7l" id="t7f">${nt7("톡방을") || fnd()}</div>`}`;
   };
   A.t7m = (k) => {
     MT.tk7 = k;
@@ -257,7 +257,7 @@
   };
   A.t7o = (id) => {
     const x = T7().find((z) => z.id === id), fl = 0, w = (S.t7w || []).includes(id);
-    sheet(`<div class="p mo5s"><h2 class="h2">${esc(x.n)}</h2><p class="t7p">${[`${x.sd} ${x.gu}`.trim(), KN[x.kd] || x.kd, x.c + "명"].filter(Boolean).join(", ")}</p>${x.l ? `<div class="t7v"><small>${ago(x.m)}</small><p>${esc(x.l)}</p></div>` : ""}${fl ? `<button class="k5go ${w ? "gh" : ""}" ${a("t7w", id)}>${w ? "자리 알림 취소" : "자리 알림"}</button>` : `<button class="k5go" ${a("t7j", id)}>참가</button>`}</div>`);
+    sheet(`<div class="p mo5s"><h2 class="h2">${esc(x.n)}</h2><p class="t7p">${[`${x.sd} ${x.gu}`.trim(), KN[x.kd] || x.kd, x.c + "명"].filter(Boolean).join(", ")}</p>${fl ? `<button class="k5go ${w ? "gh" : ""}" ${a("t7w", id)}>${w ? "자리 알림 취소" : "자리 알림"}</button>` : `<button class="k5go" ${a("t7j", id)}>참가</button>`}</div>`);
   };
   A.t7w = (id) => {
     const L = S.t7w = S.t7w || [], i = L.indexOf(id);

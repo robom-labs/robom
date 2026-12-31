@@ -74,7 +74,7 @@ const act=(t,f)=>{const x=src.pc_.api.tx(f);if(!x)return false;undoX=x;draw();ba
 /* 보내기: 큰 창의 서버 연결로. 안 되면 까닭을 알리고 쓴 글을 되돌린다 */
 const RL=()=>src.pc_.tkr,say_=t=>tell(t),post=s=>RL().say(id,s,say_).then(ok=>{if(!ok){const t=ta();if(t&&!t.value.trim()&&!hid){t.value=draft=s;grow()}}draw();end()});
 /* 어제보다 앞의 글은 칸에 날만 */
-const dt=t=>/^\d+\/\d+ /.test(t||'')?t.split(' ')[0]:t||'';
+const dt=t=>{if(/^\d+\/\d+ /.test(t||''))return t.split(' ')[0];const m=/^(\d+)시(?: (\d+)분)?$/.exec(t||'');return m?m[1].padStart(2,'0')+':'+(m[2]||'0').padStart(2,'0'):t||''};
 const send=()=>{const t=ta(),s=t.value.trim();if(!s||hid)return;t.value=draft='';if(navigator.onLine===false){sent.push(s);draw();return}post(s);rep=null;sel=null;news.clear();draw();to();back()},to=()=>{if(!low())end()};
 /* ── 가리기 */
 const hide=(on,from)=>{if(!biz()||!!hid===!!on)return;const t=ta();if(on){draft=t?t.value:draft;fake=''}hid=on?1:0;hidT=performance.now();root.dataset.hid=hid;$$('.k_dd,.k_dg,.k_fd,.k_pv').forEach(e=>e.remove());if(find){find=null;$$('.on[data-row]').forEach(x=>x.classList.remove('on'))}$$('.k_tmp').forEach(e=>e.remove());if(t){t.value=on?'':draft;grow();t.focus({preventScroll:true});if(!on)t.setSelectionRange(1e5,1e5)}title();if(on&&!from)ch.postMessage({t:'hide'})};

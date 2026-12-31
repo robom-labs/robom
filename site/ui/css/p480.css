@@ -1,0 +1,20 @@
+/* 말씀 480 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .dy7{display:grid;grid-template-columns:auto repeat(6,minmax(0,1fr));align-items:center;gap:0 2px;height:52px;margin:0 0 10px}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .dy7>b{font:700 17px/24px "Noto Sans KR",sans-serif;padding-right:12px;white-space:nowrap}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .dy7>button{height:48px;border-radius:14px;font:italic 700 24px/48px "Barlow Condensed","Noto Sans KR",sans-serif;color:var(--wi,inherit);background:none;padding:0}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .dy7>button.on{background:var(--_ink,var(--ink));color:var(--s4)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .dy7>button:disabled{opacity:.3}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .r5hh:has(.r5fa){margin-top:20px}
+@media(max-width:359px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .f7b>*{margin-left:0;margin-right:0}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .f7b{gap:6px}}
+@media(orientation:landscape) and (max-height:479px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #hubx{overflow-y:auto}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #hubx .s2b{flex:none;height:auto;overflow:visible}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #hubx .ydk0{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--s4)}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #hubx .ydk0>.s2x{flex:1;min-width:0;height:auto;margin:0;padding:0}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #hubx .ydk0>.s2go{flex:1.2;margin:0}}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .dy7>button{text-align:center;justify-content:center}
+@media(max-width:359px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .ac-r.rk b.nofit{font-size:18px}}
+@media(max-width:419px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app[data-fs=big]:not(.wide) .ac-r.rk b.nofit{font-size:20px}}
+
+/* 이미 로그인한 사람에게는 「로그인한 뒤에 볼 수 있어요」 안내를 안 보임 */
+html[data-in] .nnt{display:none}
+/* 톡방 만들기(말씀 488) */
+.nw_i{width:100%;height:52px;border-radius:16px;background:var(--sf);padding:0 16px;font-size:17px;font-weight:600;margin:4px 0 14px}
+.nw_s,.nw_a{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.nw_a{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;padding-top:12px;border-top:1px solid var(--x);max-height:200px;overflow:auto}
+.nw_s button,.nw_a button{height:44px;border-radius:14px;background:var(--sf);font-size:15px;font-weight:700;text-align:center;padding:0 2px;white-space:nowrap}#app#app .sh :is(.nw_s,.nw_a) button[aria-pressed=true],.sh :is(.nw_s,.nw_a) button[aria-pressed=true]{background:var(--btn)!important;color:var(--onbtn)!important}
+@media(max-width:370px){.nw_s button,.nw_a button{font-size:14px;letter-spacing:-.03em}}

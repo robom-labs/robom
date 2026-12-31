@@ -5,7 +5,7 @@
 export const meetSpot = (m, here) => ({ sd: m.sd || "", gu: m.gu || "", ll: m.at || m.mid || here });
 
 /** 찾기에 나올 톡방 한 줄: [이름, 갈래, 시도, 시군구, 인원, 마지막 말에서 몇 분, 마지막 말, 방 id]. 말이 없던 방의 시각은 null. */
-const KIND = { dong: "동네", race: "대회" };
+const KIND = { dong: "동네", race: "대회", crew: "크루" };
 export const findRow = (r, safe, now) => [safe(r.title) || "톡방", KIND[r.kind] || "", r.sd || "", r.gu || "", r.count, r.at ? Math.max(0, Math.floor((now - r.at) / 6e4)) : null, safe(r.last), r.id];
 
 /** 정모의 가장 적은 인원과 정원(약관 제14조). */

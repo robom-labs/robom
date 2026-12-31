@@ -237,11 +237,15 @@
     members: (id) => M().names(id),
     find: (q = {}) => {
       const t = (q.text || "").replace(/\s/g, ""), L = (M()?.all || []).filter((r) => !r.joined);
-      return L.map((r) => ({ r, f: M().row(r) })).filter(({ r, f }) => (!q.kind || f[1] === q.kind) && (!t || r.title.replace(/\s/g, "").includes(t))).map(({ r, f }) => ({ id: r.id, name: f[0] || r.title, kind: f[1] || "", region: [f[2], f[3]].filter(Boolean).join(" ") || "전국", n: r.count, full: r.count >= 100, last: r.last, joined: false }));
+      return L.map((r) => ({ r, f: M().row(r) })).filter(({ r, f }) => (!q.kind || f[1] === q.kind) && (!t || r.title.replace(/\s/g, "").includes(t))).map(({ r, f }) => ({ id: r.id, name: f[0] || r.title, kind: f[1] || "", region: [f[2], f[3]].filter(Boolean).join(" ") || "전국", n: r.count, full: false, last: r.last, joined: false }));
     },
+    kinds3: [["동네", "지역"], ["대회", "대회"], ["크루", "크루"]],
+    sido: () => M()?.sido || [], areas: () => M()?.areas || [],
+    home: () => M()?.home || null, rooms: (o) => (M() ? M().rooms(o) : []), make: (n, c) => M().make(n, c),
   });
   wrap("talk", "rooms", (b, s) => (gate() ? "" : b()));
   wrap("talk", "tool", (b) => (gate() ? "" : cut(b(), "tk_nw")));
+  wrap("talk", "find", (b) => (gate() ? "" : b()));
   wrap("talk", "head", (b) => (gate() ? "" : b()));
   // 고른 방의 글이 아직 없으면 받아 온다(나간 뒤 다음 방, 처음 들어왔을 때)
   const load1 = (id) => { if (id != null && M()?.G.k === "ok" && M().RI.has(id) && !M().OPEN.has(id)) setTimeout(() => sid() === id && now() === "talk" && M().enter(id)); };
