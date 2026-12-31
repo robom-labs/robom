@@ -880,3 +880,13 @@ body:has(.n98.wide .W7r .o7) .bub7{display:none!important}
 #app.n98.wide .g9 button:is([aria-label*="템포"],[aria-label*="레이스"]) u{background:var(--kt)!important}
 #app.n98.wide .g9 button:is([aria-label*="인터벌"],[aria-label*="힐"]) u{background:var(--kq)!important}
 .zl98 .st451{margin-top:24px}
+/* 태블릿의 테마 견본: 휴대폰과 같은 그림과 색(th8.css, th236.css 는 휴대폰에만 걸린다) */
+#app#app.wide .zb98 .th5{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#app#app.wide .zb98 .th5 .thm[data-th]{background:var(--t5b)!important}
+#app#app.wide .zb98 .th5 .thm i:first-of-type{background:var(--t5i)!important}
+#app#app.wide .zb98 .th5 .thm i:last-of-type{background:var(--t5a)!important}
+#app#app.wide .zb98 .th5 .thm[data-th=poster]{--t5b:url(../img/mt_near.webp) 100% 60%/230% auto no-repeat,linear-gradient(#33125c,#d04a72 80%);--t5i:#fff;--t5a:#ff86a8}
+#app#app.wide .zb98 .th5 .thm[data-th=neon]{--t5b:url(../img/th_neon.webp) 100% 0/210% auto no-repeat #070a18;--t5i:#eaf0ff;--t5a:#c6ff2b}
+#app#app.wide .zb98 .th5 .thm[data-th=track]{--t5b:url(../img/th_track.webp) 100% 0/210% auto no-repeat #f5e7cf;--t5i:#2b1710;--t5a:#173a63}
+#app#app.wide .zb98 .th5 .thm[data-th=band]{--t5b:linear-gradient(90deg,#8fc6ff 25%,#ff6a4d 25% 50%,#7fe0b0 50% 75%,#ffc93c 75%) 0 0/100% 50% no-repeat #fff;--t5i:#1c1046;--t5a:#5a2fe0}
+#app#app.wide .zb98 .th5 .on .thm{box-shadow:0 0 0 3px var(--ink)!important}

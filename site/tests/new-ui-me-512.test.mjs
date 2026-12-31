@@ -102,3 +102,9 @@ test("같은 것은 같은 말로: 옛 말이 남지 않는다", () => {
   const all = ["ui/js/o90.js", "ui/js/c90.js", "ui/js/w90.js", "ui/js/me.js", "ui-src/real-b-more.js"].map(read).join("\n");
   for (const w of ["얼마나 자주", "사진 고르기", "옷과 마네킹", "고치기</b>", '"몰라요", a("now9")']) assert.ok(!all.includes(w), w);
 });
+
+test("태블릿의 테마 견본은 휴대폰과 같은 그림이고, 색이 틀리게 나오는 미리 보기는 휴대폰에만 있다", () => {
+  const css = read("ui/css/w90.css");
+  for (const k of ["poster", "neon", "track", "band"]) assert.match(css, new RegExp(`\\.wide \\.zb98 \\.th5 \\.thm\\[data-th=${k}\\]\\{--t5b:`));
+  assert.match(read("ui/js/o90.js"), /querySelector\("#app\.wide"\) \? "" : row\("theme", "미리 보기"/);
+});
