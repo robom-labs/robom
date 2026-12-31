@@ -117,6 +117,14 @@ const far = async () => {
   const r = await L.roomsFar().catch(() => null);
   if (r?.ok) { FAR = r.data; FAR_T = Date.now(); }
 };
+/** 톡방 목록 한 줄의 둘째 글: 마지막 대화가 아니라 어떤 방인지(말씀 489). 정모는 언제 어디서, 지역은 든 곳, 대회와 크루는 날짜와 지역. */
+const about = (m, j) => {
+  if (CUT.has(m.id)) return "취소됨";
+  if (j) { const [h, n] = String(j.t || "").split(":"); return [`${+j.day.slice(5, 7)}월 ${+j.day.slice(8, 10)}일${h ? ` ${+h}시${+n ? ` ${+n}분` : ""}` : ""}`, j.p].filter(Boolean).join(", "); }
+  const x = m.kind === "dong" ? areaOf(m.region) : null, f = FAR?.find((r) => r.id === m.id), day = f?.day;
+  if (x) return [x.sd, x.sub].filter(Boolean).join(", ");
+  return [day ? `${+day.slice(5, 7)}월 ${+day.slice(8)}일` : "", `${m.sd || f?.sd || ""} ${m.gu || f?.gu || ""}`.trim()].filter(Boolean).join(", ") || (m.kind === "crew" ? "전국" : m.kind === "meetup" ? "정모" : m.kind === "race" ? "대회" : "");
+};
 const rooms = async () => {
   const [r] = await Promise.all([L.rooms(), far()]);
   if (!r.ok) { G.rErr = r.text; return; }
@@ -128,7 +136,7 @@ const rooms = async () => {
     const x = RI.get(m.id) || { id: m.id };
     RI.set(m.id, x);
     const j = m.meet != null ? JM[MI.get(m.meet)] : JM.find((z) => z.room === m.id);
-    return Object.assign(x, { n: safe(m.title) || "톡방", ph: j?.p || m.title, l: CUT.has(m.id) ? "취소됨" : m.last ? (m.who ? `${m.who}: ` : "") + m.last : "", t: m.when || "", u: open.has(m.id) && !document.hidden ? 0 : m.unread, c: m.count, mute: m.mode === "off", kd: m.kind, at9: m.at });
+    return Object.assign(x, { n: safe(m.title) || "톡방", ph: j?.p || m.title, l: CUT.has(m.id) ? "취소됨" : m.last ? (m.who ? `${m.who}: ` : "") + m.last : "", t: m.when || "", u: open.has(m.id) && !document.hidden ? 0 : m.unread, c: m.count, mute: m.mode === "off", kd: m.kind, at9: m.at, s9: about(m, j) });
   }));
   badge();
 };
@@ -249,7 +257,7 @@ const tips = (e, id) => {
 /** 넓은 화면의 왼쪽 목록 한 줄. */
 const line = (x) => {
   const e = $$(".wtr1 [data-w]").find((z) => z.dataset.w === "rm|" + x.id), s = e && $$(".wt2 small", e);
-  if (s?.length > 1) { s[0].textContent = x.l; s[1].textContent = x.t.replace(/^오[전후] /, ""); }
+  if (s?.length > 1) { s[0].textContent = x.s9 ?? x.l; s[1].textContent = x.t.replace(/^오[전후] /, ""); }
   BX.pcRooms?.(); // PC 톡방 목록도 새 말로
 };
 

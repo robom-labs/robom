@@ -73,3 +73,5 @@
 #pc .tk:not(.li):has(.tk_Q:not(:empty))>:is(.tk_C,.tk_M){display:none}#pc .tk:not(.li)>.tk_Q:not(:empty){display:flex;flex-direction:column;grid-column:2/-1;grid-row:1/-1;min-height:0;max-height:100%;background:var(--x_card);border-radius:var(--x_r1);padding:22px 22px 0;overflow:hidden}
 @media(max-width:999px){#pc .tk:not(.li) .tk_Q .tk_g4{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:759px){#pc .tk:not(.li):has(.tk_Q:not(:empty))>.tk_R{display:none}#pc .tk:not(.li)>.tk_Q:not(:empty){grid-column:1/-1}}
+/* 톡방 이름은 끝까지: 길면 두 줄(말씀 489) */
+#pc .tk_lr .tk_ln b.x_1{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:keep-all;line-height:1.3}

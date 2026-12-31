@@ -285,7 +285,7 @@ const hid_=m=>{while(m.length<7)m.push(null);m[7]=1};
 const talk={
  // 내보내진 방은 목록의 그 자리에 남는다. 목록에서 지우면(gone) 안 보이지만 찾기에서 누르면 까닭이 그대로 나온다
  order:()=>TKR.map((x,i)=>[x,i]).filter(([x])=>!(x.ex&&x.ex.gone)).sort(([a,i],[b,j])=>!!b.pn-!!a.pn||!!b.u-!!a.u||i-j).map(x=>x[0].id),
- room(id){const r=R_(id);if(!r)return null;if(r.no===undefined)r.no=id==='mw'?'오늘 저녁 8시, 주차장 앞':'';const j=mt.jm(r),e=r.ex;return{id,exit:e?{why:e.why,day:e.day,ask:!!e.ask,gone:!!e.gone,state:e.ask?'검토 중':'내보내짐'}:null,name:r.n,n:r.c,last:e?(e.ask?'검토 중':(e.why==='광고'||e.why==='연락처 요구'?e.why+'로':e.why+'으로')+' 내보내짐'):String(r.l||'').replace(/^\[이모티콘\] /,''),time:e?api.md(e.day):clock(r.t),unread:e?0:r.u||0,pinned:!!r.pn,muted:!!r.mute,notice:r.no,meet:j?j.i:null,kind:r.kd||''}},
+ room(id){const r=R_(id);if(!r)return null;if(r.no===undefined)r.no=id==='mw'?'오늘 저녁 8시, 주차장 앞':'';const j=mt.jm(r),e=r.ex;return{id,exit:e?{why:e.why,day:e.day,ask:!!e.ask,gone:!!e.gone,state:e.ask?'검토 중':'내보내짐'}:null,name:r.n,n:r.c,last:e?(e.ask?'검토 중':(e.why==='광고'||e.why==='연락처 요구'?e.why+'로':e.why+'으로')+' 내보내짐'):String(r.l||'').replace(/^\[이모티콘\] /,''),sub:e?'':String(r.s9||''),time:e?api.md(e.day):clock(r.t),unread:e?0:r.u||0,pinned:!!r.pn,muted:!!r.mute,notice:r.no,meet:j?j.i:null,kind:r.kd||''}},
  // 공지: 그 정모를 만든 사람만. 한 방에 하나, 다시 올리면 바뀐다. 휴대폰의 톡방 공지와 같은 칸(no)
  canNotice(id){const r=R_(id),j=r&&!r.ex&&mt.jm(r);return!!(j&&j.mine)},notice(id,text){if(text===undefined){const r=talk.room(id);return r?r.notice:''}const t=text.trim().slice(0,100);if(!t||!talk.canNotice(id))return false;return act(()=>{R_(id).no=t})},unnotice(id){if(!talk.canNotice(id))return false;return act(()=>{R_(id).no=''})},
  // 시험용: 다른 사람의 말이 온 것처럼. 톡방 창과 목록이 함께 바뀐다

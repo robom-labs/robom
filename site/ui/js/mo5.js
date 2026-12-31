@@ -400,7 +400,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
   }
   const tk5 = () => {
     const un = TKR.reduce((s, x) => s + x.u, 0);
-    return `<div class="mo5h"><p>${un ? "안 읽은 메시지" : "톡방 " + TKR.length + "개"}</p><h1>${un ? big(un, "개") : "다 읽었어요"}</h1></div><ul class="t5l tk">${TKR.map((x) => row(esc(x.n), (x.mute ? "알림 꺼짐, " : "") + esc(x.l), a("go", "room", JSON.stringify({ id: x.id }), "full"), x.u ? x.u : x.t, x.u ? "un" : "rd")).join("")}</ul>`;
+    return `<div class="mo5h"><p>${un ? "안 읽은 메시지" : "톡방 " + TKR.length + "개"}</p><h1>${un ? big(un, "개") : "다 읽었어요"}</h1></div><ul class="t5l tk">${TKR.map((x) => row(esc(x.n), (x.mute ? "알림 꺼짐, " : "") + esc(x.s9 ?? x.l), a("go", "room", JSON.stringify({ id: x.id }), "full"), x.u ? x.u : x.t, x.u ? "un" : "rd")).join("")}</ul>`;
   };
   const vt5 = (id, mi, v) => {
     v = v || VT0;

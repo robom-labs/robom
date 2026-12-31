@@ -199,7 +199,7 @@
   };
   const KD = ["동네", "대회", "크루"], KN = { "동네": "지역" }, ago = (m) => m > 1e8 ? "" : m < 1 ? "방금" : m < 60 ? m + "분 전" : m < 1440 ? Math.floor(m / 60) + "시간 전" : m < 10080 ? Math.floor(m / 1440) + "일 전" : m < 43200 ? Math.floor(m / 10080) + "주 전" : "한 달 전";
   const T7 = () => ((window.MT7D || {}).tk || []).map((r, i) => ({ id: r[7] || "t7" + i, n: r[0], kd: r[1], sd: r[2], gu: r[3], c: r[4], m: r[5] ?? 1e9, l: r[6], gs: r.gs, ll: r.ll, sub: r.sub })), hit7 = (x) => RG7.hit(x.sd, x.gu) || !!x.gs?.some((g) => RG7.hit(x.sd, g));
-  const rr7 = (x) => `<button class="t7r ${x.u ? "un" : ""}" data-lp="${x.id}" ${a("go", "room", JSON.stringify({ id: x.id }), "full")}><span class="m"><b>${esc(x.n)}<small>${x.c}</small>${x.pn ? '<svg class="pn7" viewBox="0 0 24 24" aria-label="고정"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6"/></svg>' : ""}${x.mute ? `<i class="mt" aria-label="알림 꺼짐">${ic("bell", 15)}</i>` : ""}</b><small>${esc(x.l)}</small></span><span class="r"><small>${N5.ct(x.t)}</small>${x.u ? `<em>${x.u > 99 ? "99+" : x.u}</em>` : ""}</span></button>`;
+  const rr7 = (x) => `<button class="t7r ${x.u ? "un" : ""}" data-lp="${x.id}" ${a("go", "room", JSON.stringify({ id: x.id }), "full")}><span class="m"><b>${esc(x.n)}<small>${x.c}</small>${x.pn ? '<svg class="pn7" viewBox="0 0 24 24" aria-label="고정"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6"/></svg>' : ""}${x.mute ? `<i class="mt" aria-label="알림 꺼짐">${ic("bell", 15)}</i>` : ""}</b><small>${esc(x.s9 ?? x.l)}</small></span><span class="r"><small>${N5.ct(x.t)}</small>${x.u ? `<em>${x.u > 99 ? "99+" : x.u}</em>` : ""}</span></button>`;
   const my7 = () => {
     TKR.forEach((x) => {
       const n = (MS[x.id] || []).length;
@@ -257,7 +257,7 @@
   };
   A.t7o = (id) => {
     const x = T7().find((z) => z.id === id), fl = 0, w = (S.t7w || []).includes(id);
-    sheet(`<div class="p mo5s"><h2 class="h2">${esc(x.n)}</h2><p class="t7p">${[`${x.sd} ${x.gu}`.trim(), KN[x.kd] || x.kd, x.c + "명"].filter(Boolean).join(", ")}</p>${x.l ? `<div class="t7v"><small>${ago(x.m)}</small><p>${esc(x.l)}</p></div>` : ""}${fl ? `<button class="k5go ${w ? "gh" : ""}" ${a("t7w", id)}>${w ? "자리 알림 취소" : "자리 알림"}</button>` : `<button class="k5go" ${a("t7j", id)}>참가</button>`}</div>`);
+    sheet(`<div class="p mo5s"><h2 class="h2">${esc(x.n)}</h2><p class="t7p">${[`${x.sd} ${x.gu}`.trim(), KN[x.kd] || x.kd, x.c + "명"].filter(Boolean).join(", ")}</p>${fl ? `<button class="k5go ${w ? "gh" : ""}" ${a("t7w", id)}>${w ? "자리 알림 취소" : "자리 알림"}</button>` : `<button class="k5go" ${a("t7j", id)}>참가</button>`}</div>`);
   };
   A.t7w = (id) => {
     const L = S.t7w = S.t7w || [], i = L.indexOf(id);
