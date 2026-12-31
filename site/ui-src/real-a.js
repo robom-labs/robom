@@ -110,6 +110,17 @@ REAL.post = (m) => { try { window.ReactNativeWebView?.postMessage(JSON.stringify
 if (/RobomApp\//.test(navigator.userAgent) && window.ReactNativeWebView) {
   document.documentElement.dataset.robomApp = "1";
   LINK = (url) => REAL.post({ t: "open", url });
+  // 파일 저장: 앱의 웹 창은 화면이 만든 파일을 못 내려받는다(저장된 척만 한다). 앱이 받을 수 있다고 알렸을 때만(init 의 save) 넘기고, 앱이 저장했다고 답해야(saved) 저장한 것이다. 답이 5초 없으면 못 한 것.
+  REAL.save = async (blob, name) => {
+    if (!REAL.canSave) throw new Error("no-save");
+    const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = no; r.readAsDataURL(blob); });
+    if (!data || data.length > 119e5) throw new Error("save");
+    await new Promise((ok, no) => {
+      const t = setTimeout(no, 5000, new Error("save"));
+      REAL.saved = (m) => { clearTimeout(t); m.ok === true ? ok() : no(new Error("save")); };
+      REAL.post({ t: "save", name, type: blob.type.split(";")[0], data }); // t 가 맨 앞이어야 앱이 긴 글을 받는다
+    });
+  };
   REAL.msgs = [];
   REAL.onmsg = (m) => { REAL.msgs.push(m); };
   window.ROBOM = {
@@ -122,10 +133,12 @@ if (/RobomApp\//.test(navigator.userAgent) && window.ReactNativeWebView) {
         A.back();
         return true;
       }
+      if (m.t === "saved") return REAL.saved?.(m);
       if (m.t === "init") {
         const px = (v) => (Number.isFinite(+v) ? Math.max(0, Math.min(120, +v)) : 0);
         if (m.safe) document.documentElement.style.setProperty("--sat", `${px(m.safe.t)}px`); // 위 여백: 앱이 준 값(웹뷰가 env 를 0 으로 주는 휴대폰이 있다). css 는 묶을 때 이 이름을 먼저 본다
         if (m.kind) REAL.kind(m.kind);
+        REAL.canSave = m.save === true;
       }
       REAL.onmsg(m);
     },
@@ -512,7 +525,7 @@ A.here = async () => {
   toast("위치를 찾고 있어요");
   const r = await RB.place.locate();
   if (r.ok) { closeSheet(); PLC.pick = 0; return toast(RB.place.now()?.name || "찾았어요"); }
-  toast({ denied: "브라우저 설정에서 위치를 허용해 주세요", far: "국내에서만 찾을 수 있어요" }[r.reason] || "위치를 못 찾았어요", null, r.reason === "far" ? null : ["이름으로 찾기", () => ($("#pq") ? $("#pq").focus() : A.place())]);
+  toast({ denied: `${REAL.msgs ? "휴대폰" : "브라우저"} 설정에서 위치를 허용해 주세요`, far: "국내에서만 찾을 수 있어요" }[r.reason] || "위치를 못 찾았어요", null, r.reason === "far" ? null : ["이름으로 찾기", () => ($("#pq") ? $("#pq").focus() : A.place())]);
 };
 
 // ── 나 ──

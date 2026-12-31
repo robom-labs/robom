@@ -199,7 +199,7 @@ A.goit = (u) => {
   Plan.save();
   qgo();
 };
-const _b0 = Run.begin.bind(Run), _bg = (o) => _b0(Run.lx ? Run.lx(o) : o);
+const _b0 = Run.begin.bind(Run), _bg = (o) => REAL.hand && REAL.hand(o) || _b0(Run.lx ? Run.lx(o) : o);
 Run.begin = (o) => {
   closeSheet();
   toff();
@@ -232,14 +232,20 @@ const qstep = (o) => {
 };
 const qcool = () => {
   const o = QU.log.at(-1);
-  if (QU.c && (!o.cut || o.k === "str")) return wplay("c", wseq("c", WC.cm, 0, WC.cs), { end: 1 });
+  if (QU.c && (!o.cut || o.k === "str")) return wplay("c", wseq("c", QU.cm || WC.cm, 0, WC.cs), { end: 1 });
   qend();
+};
+// 앱이 달리기 하나를 맡은 줄: 끝 화면(거리, 느낌)은 앱이 이미 보여 줬다.
+const qapp = () => {
+  const L = QU.log.filter((o) => o.k === "run" || o.c);
+  return L.length === 1 && !!L[0].app;
 };
 const qend = () => {
   const L0 = QU.log, L = L0.filter((o2) => o2.k === "run" || o2.c), o = L.at(-1) || L0.at(-1);
-  QU.on = 0;
+  QU.on = QU.cm = 0;
   wcback();
   if (!o) return;
+  if (qapp()) return $(".pl9,.qn25") ? paint("up") : void 0;
   QU.fd = 0;
   L.length > 1 ? qpush("qdone", { L: L.slice() }) : o.k === "run" ? qpush("rdone", {}) : qpush("pdone", { s: o.s, m: o.m, n: o.c, id: o.id });
 };
@@ -271,7 +277,7 @@ const wadn = () => {
   save();
 };
 const wend = () => {
-  const k = PL.wc, nx = WS.next, e0 = PL.sec;
+  const k = PL.wc, one = k === "c" && WS.next && qapp(), nx = one ? null : WS.next, e0 = PL.sec;
   wadn();
   PL.sec = e0;
   if (!nx) QU.re = { p: cur().p };
@@ -280,6 +286,10 @@ const wend = () => {
   WS.next = null;
   if (k === "w" && nx) return nx.q ? qrun(nx.q) : nx.str ? go("player", nx.str, { full: 1, up: 1 }) : _bg(nx);
   if (k === "c" && nx) return qend();
+  if (one) {
+    QU.on = QU.cm = 0;
+    wcback();
+  }
   qpush("pdone", { s: Math.round(PL.sec), m: Math.round(PL.sec / 60), n: PL.dm.size });
 };
 A.rend = () => {
@@ -392,5 +402,5 @@ R.qnext = () => {
 };
 R.qdone = ({ L }) => {
   const l = lft(), r = L.some((o) => o.k === "run");
-  return `<div class="top sub"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button></div><div class="qst qd9" style="height:28vh">${m3("stand", "", { live: 1 })}</div><div class="p"><h1 class="d d34" style="text-align:center">${l.length ? "여기까지 잘했어요" : "완료"}</h1><div style="margin-top:16px">${L.map((o) => `<div class="hln" style="margin-top:8px"><span class="hli">${dpic({ k: o.k, id: o.id, m: Math.max(o.k === "run" ? lib(o.id).a : 5, o.m) }, 52)}</span><span class="f1"><b class="el qdn7" data-g="${o.k !== "run" ? "s" : ((f) => f ? T9.g9(f[2]) : "")(o.u && Plan.find(o.u))}" style="display:block">${o.n}</b><span class="s14 mut">${qtx(o)}</span></span><span class="hok">${ic("check", 20)}</span></div>`).join("")}</div>${l.length ? `<p class="s14 b mut" style="margin-top:12px;text-align:center">${l[0].n}${l.length > 1 ? ` 말고도 ${l.length - 1}개` : ""}, 오늘 할 것에 남아 있어요</p>` : ""}${qask()}${feels()}</div><div style="height:100px"></div><div class="fix">${r ? `<button class="btn gh" ${a("torec")}>피드에 게시</button>` : ""}<button class="btn" ${a("rsv")}>저장</button></div>`;
+  return `<div class="top sub"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button></div><div class="qst qd9" style="height:28vh">${m3("stand", "", { live: 1 })}</div><div class="p"><h1 class="d d34" style="text-align:center">${l.length ? "여기까지 잘했어요" : "완료"}</h1><div style="margin-top:16px">${L.map((o) => `<div class="hln" style="margin-top:8px"><span class="hli">${dpic({ k: o.k, id: o.id, m: Math.max(o.k === "run" ? lib(o.id).a : 5, o.m) }, 52)}</span><span class="f1"><b class="el qdn7" data-g="${o.k !== "run" ? "s" : ((f) => f ? T9.g9(f[2]) : "")(o.u && Plan.find(o.u))}" style="display:block">${o.n}</b><span class="s14 mut">${qtx(o)}</span></span><span class="hok">${ic("check", 20)}</span></div>`).join("")}</div>${l.length ? `<p class="s14 b mut" style="margin-top:12px;text-align:center">${l[0].n}${l.length > 1 ? ` 말고도 ${l.length - 1}개` : ""}, 오늘 할 것에 남아 있어요</p>` : ""}${qask()}${L.at(-1).app && L.at(-1).fl != null ? "" : feels()}</div><div style="height:100px"></div><div class="fix">${r ? `<button class="btn gh" ${a("torec")}>피드에 게시</button>` : ""}<button class="btn" ${a("rsv")}>저장</button></div>`;
 };

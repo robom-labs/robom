@@ -127,7 +127,7 @@
     rail();
     if (op) $(".wtr")?.classList.add("op");
   };
-  const PCK = () => window.KIND ? window.KIND !== "phone" : ON;
+  const PCK = () => window.KIND === "pc" || ON && window.KIND !== "phone"; // 좁게 나눈 태블릿은 휴대폰 틀이라 휴대폰처럼 시작한다
   {
     const h = A.hub;
     A.hub = (...q) => PCK() ? X.phone() : h(...q);
@@ -649,7 +649,9 @@ ${r ? `<label class="wq">${ic("search", 18)}<input id="wq" placeholder="훈련 �
       r ? r.replaceWith(d) : e.append(d);
     };
   }
-  window.WIDE = { X, WM, WN, WS, wre, draw, rail, btn, day, app, kc, get on() {
+  window.WIDE = { X, WM, WN, WS, wre, draw, rail, btn, day, app, kc,
+    /** 쓸 수 있는 높이: 앱에서는 시계 자리만큼 틀이 내려와 있다(ui-src/real.css). */
+    iH: () => innerHeight - (parseFloat(getComputedStyle(app).top) || 0), get on() {
     return ON;
   }, set(v) {
     ON = v;

@@ -360,7 +360,7 @@
     if (o) return p.nv ? l.nv ? WK7.stg(p.run || 1.5) : "입문" : PG5.NM[p.dist] + " " + clk(p.goal);
     return l.nv ? p.nv ? WK7.stg(l.run || p.run || 1.5) : "입문" : PG5.NM[l.d] + " " + clk(l.sec);
   }, row = (z, v) => {
-    const x = v.L.find((x2) => x2.k === "run"), rc = v.c ? { n: v.c.r ? v.c.r.n : "대회", km: v.c.km } : null, xr = x && x.race, O = v.L.filter((y) => y !== x), fk = x && x.fg && +x.fg[1] || 0, nv = z.lv.nv, km = rc ? Math.round(rc.km) : fk || (x && !nv ? Math.round(kmo(z, x)) : 0), min = x ? x.done ? x.did || x.m : x.m : 0, t = v.k === TODAY, h = v.L.length ? v.L.some((y) => y.done) : 0;
+    const x = v.L.find((x2) => x2.k === "run"), rc = v.c ? { n: v.c.r ? v.c.r.n : "대회", km: v.c.km } : null, xr = x && x.race, O = v.L.filter((y) => y !== x), fk = x && x.fg && +x.fg[1] || 0, nv = z.lv.nv, km = rc ? Math.round(rc.km) : fk || (x && !nv ? PG5.r1(kmo(z, x)) : 0), min = x ? x.done ? x.did || x.m : x.m : 0, t = v.k === TODAY, h = v.L.length ? v.L.some((y) => y.done) : 0;
     let q = "";
     try {
       if (x && !xr && !x.fg) q = Q5(x) || "";
@@ -384,7 +384,7 @@
     if (L === v.L && v.c) return v.c.r.n;
     if (!L.length) return "휴식";
     return L.map((x) => {
-      const k = x.fg ? +x.fg[1] || 0 : x.k === "run" && !(L === v.now ? (plan() || { p: {} }).p.nv : z.lv.nv) ? L === v.now ? Math.round(PG5.kv(x)) : kmo(z, x) : 0;
+      const k = x.fg ? +x.fg[1] || 0 : x.k === "run" && !(L === v.now ? (plan() || { p: {} }).p.nv : z.lv.nv) ? L === v.now ? PG5.r1(PG5.kv(x)) : kmo(z, x) : 0;
       return `${fnm(x)} ${k ? k + "km" : x.m ? x.m + "분" : ""}`.trim();
     }).join(", ");
   };

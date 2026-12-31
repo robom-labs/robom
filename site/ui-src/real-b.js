@@ -333,19 +333,40 @@ qgo = ready(qgo);
 
 // ── 앱 다리 ──
 BX.app = null;
+/** 앱 117부터는 준비, 헬스, 마무리를 화면이 진행하고 앱은 달리기만 맡는다. */
+BX.own = () => BX.app?.build >= 117;
 BX.post = REAL.post;
+/** 동작 화면이 떠 있는 동안 휴대폰이 꺼지지 않게 앱에 알린다. */
+const lit = () => {
+  const on = ["player", "live"].includes(cur()?.n); // 태블릿은 달리기도 화면이 진행한다
+  if (!BX.own() || BX.lit === on) return;
+  BX.lit = on;
+  BX.post({ t: "awake", on });
+};
+/** 시작 화면(▶)이 떠 있는 동안 앱이 아래의 「이어 하기」 막대를 숨기게 알린다. */
+const hubbed = () => {
+  const on = !!$("#hubx");
+  if (!BX.own() || BX.hub === on) return;
+  BX.hub = on;
+  BX.post({ t: "hub", on });
+};
 if (REAL.msgs) {
   B.inbox().catch(none);
   REAL.onmsg = (m) => {
     if (m.t === "init") {
       const first = !BX.app;
       BX.app = m;
+      lit();
+      hubbed();
       if (first) signGo();
       else login().catch(none);
-    } else if (m.t === "done") BX.more().then((x) => x.done(Array.isArray(m.items) ? m.items : [])).catch(none);
+    } else if (m.t === "done") BX.more().then((x) => x.done(m)).catch(none);
     else if (m.t === "loc") BX.onLoc?.(m);
   };
   for (const m of REAL.msgs.splice(0)) REAL.onmsg(m);
+  // 시작 화면은 다시 그리기(paint)를 거치지 않고 열린다. 그 자리(#hub9, 창은 #layer)가 채워지고 비는 것을 본다.
+  const see = new MutationObserver(() => { look(); hubbed(); }), look = () => { for (const q of ["#app", "#layer", "#hub9"]) if ($(q)) see.observe($(q), { childList: true }); };
+  look();
 }
 
 // ── PC 의 QR 로 온 오늘 할 것 ──
@@ -386,7 +407,8 @@ RB.qrToday = () => {
 // ── 시작 ──
 {
   const f = paint;
-  paint = (x) => { crsf(); f(x); };
+  paint = (x) => { crsf(); f(x); lit(); };
+  REAL.wide(() => { paint = ((g) => (x) => { g(x); lit(); })(paint); });
 }
 A.hub = ((f) => (...q) => { if (RB.saveState !== "local") B.auth.syncNow().catch(none); return f(...q); })(A.hub);
 B.auth.onSave(() => { const e = $(".wph1"); if (e && WIDE.X.phone) $("#layer").innerHTML && WIDE.X.phone(); });

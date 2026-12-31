@@ -33,7 +33,7 @@ window.TN12 = (() => {
     const p = pr.p, no = pr.nr && !p.nv;
     return `<button class="pc8 c12" aria-label="지금 수준 바꾸기" ${a("rc12")}>${p.nv ? '<b class="c7a">입문</b>' : no || p.fn ? '<b class="c7a">내 기록</b>' : `<b class="c7a"><small>${p.r ? "목표" : "기록"}</small>${DN[p.dist] || ""}</b><b class="c7b">${clk(p.goal)}</b>`}</button>`;
   };
-  const kvr = (x) => x.k !== "run" ? 0 : x.jk && x.sw ? x.jk : Math.round(G.kv(x)), mnr = (x) => x.k === "run" ? x.done ? x.did || x.m : x.m : 0;
+  const kvr = (x) => x.k !== "run" ? 0 : x.jk && x.sw ? x.jk : G.r1(G.kv(x)), mnr = (x) => x.k === "run" ? x.done ? x.did || x.m : x.m : 0;
   const off = (pr, k) => !!(pr.off && k >= pr.off[0] && k < pr.off[1]);
   const day = (pr, k) => {
     const L = (Plan.d[k] || []).filter((x) => !x.sk), R2 = L.filter((x) => x.k === "run"), S1 = L.filter((x) => x.k !== "run"), rc = G.rcs().find((r) => r.d === k);
@@ -201,7 +201,7 @@ window.TN12 = (() => {
     const i = Z.i, ks = T9.ks7(pr, i);
     fill(pr, i);
     inh(pr);
-    const nv = pr.p.nv, past = ks[6] < TODAY, D = ks.map((k) => day(pr, k)), dn = D.reduce((t2, d) => t2 + d.R.filter((x) => x.done).reduce((q, x) => q + (nv ? mnr(x) : kvr(x)), 0), 0), t = nv ? D.reduce((t2, d) => t2 + d.R.reduce((q, x) => q + mnr(x), 0), 0) : K.wt(pr, i), n = wn(pr, i, ks);
+    const nv = pr.p.nv, past = ks[6] < TODAY, D = ks.map((k) => day(pr, k)), dn = G.r1(D.reduce((t2, d) => t2 + d.R.filter((x) => x.done).reduce((q, x) => q + (nv ? mnr(x) : kvr(x)), 0), 0)), t = nv ? D.reduce((t2, d) => t2 + d.R.reduce((q, x) => q + mnr(x), 0), 0) : K.wt(pr, i), n = wn(pr, i, ks);
     return `<section class="k5 st5 wk5 lv p12">${K.bk(1, pr.p)}<div class="k5t">${T9.tabs("prog").replace(/<button class="pc8"[\s\S]*?<\/button>/, chip(pr))}</div>
 <div class="h12"><button class="t12" ${a("tt", "cal")}>월간</button><span class="w12"><button class="ib" aria-label="앞 주" ${i ? a("wi9", i - 1) : "disabled"}>${ic("back", 20)}</button><b>${n}</b><button class="ib nx" aria-label="뒤 주" ${a("wi9", i + 1)}>${ic("back", 20)}</button></span>${past ? '<span class="t12 no"></span>' : `<button class="t12" ${a("ed12")}>수정</button>`}</div>
 <div class="b12 ${dn ? "dn7" : ""} ${pr.off && off(pr, TODAY) ? "of7" : ""}"><span class="v12">${dn ? `<b class="d">${dn}</b><i>/</i>` : ""}<button ${past || nv ? "disabled" : a("w7j")} aria-label="주간 거리"><b>${t}</b><small>${nv ? "분" : "km"}</small></button></span>${nv ? `<small class="y12d">하루 ${pr.p.mn || 20}분</small>` : ""}${past ? "" : `<span class="w7pm"><button class="ib" aria-label="줄이기" ${a("w7x", -1)}>${ic("minus", 24)}</button><button class="ib" aria-label="늘리기" ${a("w7x", 1)}>${ic("plus", 24)}</button></span>`}</div>
@@ -380,7 +380,7 @@ window.TN12 = (() => {
   };
   const kd12 = (pr, k) => {
     const D = day(pr, k);
-    return pr.p.nv ? D.R.reduce((t, z) => t + mnr(z), 0) : D.R.reduce((t, z) => t + kvr(z), 0);
+    return pr.p.nv ? D.R.reduce((t, z) => t + mnr(z), 0) : G.r1(D.R.reduce((t, z) => t + kvr(z), 0));
   };
   let TW7 = 0, AN7 = null;
   const evn = (i, w) => {

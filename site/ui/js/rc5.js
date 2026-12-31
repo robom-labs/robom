@@ -215,7 +215,10 @@
     }
     if (c === "myrace") {
       FT.m = 0;
-      NAV.put();
+      // 대회와 내 대회를 오간 만큼 뒤로 가기가 쌓이지 않게, 온 자리로 돌아갈 때는 그 자리를 뺀다.
+      const l = NAV.L.at(-1);
+      if (stack.length === 1 && l && l.tab === "find" && l.stack.length === 1 && l.stack[0].n === "find") NAV.L.pop();
+      else NAV.put();
       return tabgo("find", "find", { t: k });
     }
     if (k === FT.t) {
