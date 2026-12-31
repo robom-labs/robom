@@ -12,7 +12,7 @@ import {
   addFeedComment, cheerPost, createFeedPost, createMeetupAt, deleteFeedComment, deleteFeedPost, joinDongRoom, joinRaceRoom, listFeedComments, listRoomGroups, mergeOlder, olderCursor, pollWhileVisible, subscribeWhileVisible,
   type CreateMeetupV2Input, type FeedCursor, type RoomGroupLine,
 } from "@/lib/live/meet-v2";
-import { errorText } from "@/lib/live/errors";
+import { errorText, toLiveError } from "@/lib/live/errors";
 import { getLiveDb } from "@/lib/live/mode";
 import { NICKNAME_TEXT } from "@/lib/live/nickname";
 import { stickerFromServerId } from "@/lib/live/stickers";
@@ -191,7 +191,8 @@ export async function openLive(me: Me) {
         db.query<Row>(LIVE_TABLE.rooms, { select: "id,title,room_type,status,member_count,region_code,sido,race_id,race_date", filters: [{ col: "room_type", op: "in", value: ["dong", "race"] }, { col: "status", op: "neq", value: "closed" }], order: { col: "member_count", ascending: false }, limit: 1000 }),
         talkFindRooms(db, { limit: 100 }),
       ]);
-      if (table.error) return { ok: false, code: table.error.code ?? "", text: say(errorText(table.error)) };
+      const lost = toLiveError(table.error);
+      if (lost) return { ok: false, code: lost.code, text: say(lost.text) };
       const base = { joined: false, unread: 0, last: "", who: "", when: "", at: 0, meet: null, mode: "all" };
       const far: UiRoom[] = (table.data ?? []).map((row) => { const region = row.region_code ? String(row.region_code) : null; const spot = spotOf(region);
         return { ...base, id: String(row.id), title: String(row.title ?? ""), kind: String(row.room_type), count: Number(row.member_count) || 0, race: row.race_id ? String(row.race_id) : null, region, waiting: row.status !== "open", sd: spot.sd || String(row.sido ?? ""), gu: spot.gu, day: row.race_date ? String(row.race_date) : "" }; });
