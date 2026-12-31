@@ -91,8 +91,10 @@
     },
     /** 여러 날의 종류를 한꺼번에. 합은 그대로 */
     turns: (L) => { const K = week(L[0][0]); hold(K[0]); const w = sum(K); L.forEach(([k, g]) => { const x = main(k); if (!x) return; const v = val(x); turn(x, g); set(x, FAST.includes(g) && !nv() ? Math.min(v, 10) : v); }); total(K, w); SH = null; return end(); },
-    week_: (k, v) => { hold(k); const K = week(k); return sum(K) !== v && total(K, v) && end(); },
-    month: (K, v) => { K.forEach((k) => { if (k >= TODAY && main(k)) hold(k); }); return sum(K) !== v && total(K, v) && end(); },
+    week_: (k, v) => { hold(k); const K = week(k), up = v > sum(K); if (sum(K) === v || !total(K, v) || !end()) return false; if (up) N.spread(k); return true; },
+    /** 거리가 늘면 뛰는 날도 늘려 하루에 몰리지 않게(말씀 291, 489). 사람이 날 수를 고른 주(S.dn7)는 그대로 */
+    spread: (k) => { const K = week(k), v = sum(K), r = nv() || (S.dn7 || {})[K[0]] ? null : N.runs(k); if (!r || !r.on || v <= 20) return false; const n = Math.min(r.max, v <= 50 ? 3 : v <= 70 ? 4 : v <= 95 ? 5 : v <= 130 ? 6 : 7); return n > r.on && N.runs(k, n); },
+    month: (K, v) => { K.forEach((k) => { if (k >= TODAY && main(k)) hold(k); }); const up = v > sum(K); if (sum(K) === v || !total(K, v) || !end()) return false; if (up) K.forEach((k) => { const w = week(k); if (w[0] === k && w[0] >= TODAY && w.every((q) => K.includes(q))) N.spread(k); }); return true; },
     /** 나누기: 똑같이 또는 롱런을 길게 */
     even: (k) => { const V = week(k).filter((q) => q >= TODAY && main(q) && !fast(main(q))).map((q) => val(main(q))); return V.length > 1 && Math.max(...V) - Math.min(...V) <= 1; },
     shape: (k, ev) => { hold(k); const K = week(k), J = K.filter((q) => q >= TODAY && !race(q) && main(q) && !fast(main(q))); if (J.length < 2) return false; const w = J.reduce((t, q) => t + val(main(q)), 0), l = J.find((q) => kind(main(q)) === "l") || J[J.length - 1]; SH = null; if (!ev && kind(main(l)) !== "l") turn(main(l), "l"); share(w, J.map((q) => ev ? 1 : q === l ? 2 : 1), 1).forEach((v, i) => set(main(J[i]), v)); return end(); },
@@ -158,7 +160,7 @@
   const rt = (n, c, f) => { const o = A[n]; if (o) A[n] = (...q) => { const z = c(...q); return z ? f(z, ...q) : o(...q); }; };
   rt("dn12", dk_, (k, n) => { N.day(k, val(main(k)) + +n * (nv() ? 5 : 1)); show(); });
   rt("dk12", dk_, (k, g) => { N.turn(k, g); show(); });
-  A.dy7 = (n) => { const p = pr_(), k = p && T9.ks7(p, T9.W9.i)[0]; if (!k || WB5() || nv()) return; const s = T9.snap(); if (N.runs(k, +n)) { show(); say(`${n}일로 나눴어요`, s); } };
+  A.dy7 = (n) => { const p = pr_(), k = p && T9.ks7(p, T9.W9.i)[0]; if (!k || WB5() || nv()) return; const s = T9.snap(); if (N.runs(k, +n)) { (S.dn7 = S.dn7 || {})[week(k)[0]] = 1; show(); say(`${n}일로 나눴어요`, s); } };
   rt("eq7", () => wk_(), (k, v) => { N.shape(k, +v); show(); });
   rt("ed7", (d) => !nv() && wk_(d), (k, d, g) => { N.turn(k, g === "h" ? "f" : g); show(); });
   const mo_ = () => { const m = (TS.cm || TS.cd || TODAY).slice(0, 7); return !WB5() && days(m).some((k) => k >= TODAY && on(k)) && m; };
