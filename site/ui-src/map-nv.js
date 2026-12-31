@@ -51,7 +51,8 @@ export function naverUnder(M9, naver, online = () => navigator.onLine !== false)
     }
     const f = (cv.offsetWidth || v.w) / v.w;
     m.el.style.cssText = `left:${cv.offsetLeft}px;top:${cv.offsetTop}px;width:${q.w}px;height:${q.h}px;transform:scale(${(q.s * f).toFixed(5)})`;
-    if (!m.map) m.map = new maps.Map(m.el, { center: at, zoom: q.n, draggable: false, pinchZoom: false, scrollWheel: false, keyboardShortcuts: false, disableDoubleClickZoom: true, disableDoubleTapZoom: true, disableTwoFingerTapZoom: true, disableKineticPan: true, tileTransition: false, scaleControl: false, zoomControl: false, mapDataControl: false, mapTypeControl: false });
+    // 크기를 직접 알린다: 안 알리면 늘여 놓은 칸(transform)을 재서, 배율이 소수일 때 바탕과 코스가 어긋난다(496)
+    if (!m.map) m.map = new maps.Map(m.el, { center: at, zoom: q.n, ...maps.Size ? { size: new maps.Size(q.w, q.h) } : {}, draggable: false, pinchZoom: false, scrollWheel: false, keyboardShortcuts: false, disableDoubleClickZoom: true, disableDoubleTapZoom: true, disableTwoFingerTapZoom: true, disableKineticPan: true, tileTransition: false, scaleControl: false, zoomControl: false, mapDataControl: false, mapTypeControl: false });
     else {
       if (m.w !== q.w || m.h !== q.h) m.map.setSize?.(new maps.Size(q.w, q.h));
       if (m.n !== q.n) m.map.setZoom(q.n, false);
