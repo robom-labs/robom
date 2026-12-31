@@ -23,7 +23,9 @@ const TIME_ERROR = "시간을 분:초로 적어 주세요(예: 28:30 또는 1:02
 const LOG_KEY = "robom:log:v1";
 
 const kst = (ms) => new Date(ms + 9 * 3_600_000).toISOString().slice(0, 10);
-const NOW = Date.now();
+// 어제부터 닷새의 기록을 이번 달에서 찾는다. 달이 바뀐 지 닷새가 안 됐으면 브라우저의 오늘을 15일로 두고 본다.
+const REAL = Date.now(), DAY = Number(kst(REAL).slice(8));
+const NOW = DAY > 5 ? REAL : REAL + (15 - DAY) * 86_400_000;
 const TODAY = kst(NOW);
 
 /** 타이머 4.85km + 워치 5.03km(시작 1분 차이 · 거의 다 겹침 · 거리 3.7% 차이). */
@@ -133,6 +135,7 @@ try {
     await context.route(/oapi\.map\.naver\.com/, (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
     await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" }));
     await stubKmaWeather(context);
+    if (NOW !== REAL) await context.clock.setSystemTime(NOW);
     const page = await context.newPage();
     const errors = [];
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
