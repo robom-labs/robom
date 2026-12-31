@@ -362,7 +362,7 @@ const N90 = (() => {
   }, dfm = (v) => v < 0.995 ? ["남은 거리", String(Math.ceil(v * 100 - 1e-3) * 10), "m"] : ["남은 거리", v.toFixed(2), "km"];
   // 기록 화면의 네 칸. 위치 없이 달리면 거리와 페이스가 없어 시간 둘만
   const rk5 = () => Run.ind ? ["el", "al"] : ["km", "el", "avg", "now"], rec5 = (d) => rk5().forEach((k, i) => {
-    const I = k === "now" ? itv7(d) : null, c = I && (I.on || (I.mid ? I.last : null)), q = k === "now" && !c ? lap7(d) : null, [l, v, u] = c ? [c.n + " 페이스", c.p ? ps(c.p) : I.on ? ps(d.pa) : "-"] : q ? ["이번 1km", q.p ? ps(q.p) : "-"] : hv(k, d);
+    const I = k === "now" ? itv7(d) : null, c = I && (I.on || (I.mid ? I.last : null)), q = k === "now" && !c ? lap7(d) : null, [l, v, u] = c ? [c.n + " 페이스", c.p ? ps(c.p) : I.on ? ps(d.pa) : "-"] : q ? ["현재 1km", q.p ? ps(q.p) : "-"] : hv(k, d);
     put(`g${i}l`, l);
     put(`g${i}v`, v);
     put(`g${i}u`, u || (v.includes("'") ? "/km" : ""));
@@ -380,7 +380,7 @@ const N90 = (() => {
     const w = d.km - n, t = d.e - q.s;
     return { a: q.a, w, t, p: w > 0.04 ? t / w : q.a.at(-1) || (d.pa < 900 ? d.pa : 0) };
   };
-  const hv = (k, d) => k === "pace" ? ["페이스", ps(d.pa)] : k === "avg" ? ["평균 페이스", d.avg ? ps(d.avg) : "-"] : k === "hr" ? ["심박", String(d.hr)] : k === "sp" ? [nw7() ? "러닝머신" : "맞출 속도", ((t) => t.length > 1 ? (7200 / t.reduce((s, q) => s + q, 0)).toFixed(1) : "-")(N5.ps(d.tg)), "km/h"] : k === "al" ? ["전체 남은 시간", mmss(Math.max(0, Math.ceil(Run.T - d.e)))] : k === "lp" ? ["이번 1km", ((p) => p ? ps(p) : "-")(lap7(d).p)] : k === "up" ? [nw7() ? "누적 상승" : "고도", "-", "m"] : k === "km" ? ["거리", d.km.toFixed(2), "km"] : k === "el" || d.free ? ["달린 시간", mmss(Math.floor(d.e))] : d.left !== null ? dfm(d.left) : ["남은 시간", mmss(Math.ceil(d.lf - 1e-3))];
+  const hv = (k, d) => k === "pace" ? ["현재 페이스", ps(d.pa)] : k === "avg" ? ["평균 페이스", d.avg ? ps(d.avg) : "-"] : k === "hr" ? ["심박", String(d.hr)] : k === "sp" ? [nw7() ? "러닝머신" : "목표 속도", ((t) => t.length > 1 ? (7200 / t.reduce((s, q) => s + q, 0)).toFixed(1) : "-")(N5.ps(d.tg)), "km/h"] : k === "al" ? ["전체 남은 시간", mmss(Math.max(0, Math.ceil(Run.T - d.e)))] : k === "lp" ? ["현재 1km", ((p) => p ? ps(p) : "-")(lap7(d).p)] : k === "up" ? [nw7() ? "누적 상승" : "고도", "-", "m"] : k === "km" ? ["거리", d.km.toFixed(2), "km"] : k === "el" || d.free ? ["달린 시간", mmss(Math.floor(d.e))] : d.left !== null ? dfm(d.left) : ["남은 시간", mmss(Math.ceil(d.lf - 1e-3))];
   const TW = 330, TH = 191, RX = 66, CX0 = 101, CX1 = 229, CY = 95.5, SL = CX1 - CX0, PER = 2 * SL + 2 * Math.PI * RX;
   function pt(f, r) {
     let d = (f % 1 + 1) % 1 * PER;
@@ -461,7 +461,7 @@ const N90 = (() => {
   const pl9 = (d) => nw7() ? `<span class="nt7"><b style="font-size:${d.n.length > 13 ? 14 : d.n.length > 10 ? 16 : 18}px">${pn(d)}</b>${d.k ? `<small>${d.k}</small>` : ""}</span>` : `<b class="${d.n.length > 9 ? "lg" : ""}">${pn(d)}</b>${d.k ? `<b class="n">${d.k}</b>` : ""}`;
   const bar9 = (d) => `<div class="zbr9">${(d.free ? [{ c: "e", m: 1 }] : d.PL).map((s, j) => `<i style="flex:${s.m};background:var(--z${zk(s)})" class="${j < d.qi ? "dn" : j === d.qi ? "on" : ""}">${j === d.qi ? '<u data-k="bf"></u>' : ""}</i>`).join("")}</div>`;
   const sm = (k, id) => `<div class="zs9"><small data-k="${id}l"></small><b class="n" data-k="${id}v"></b>${nw7() ? `<em data-k="${id}g"></em>` : ""}</div>`;
-  const ST = { trk: (d) => `${trk9(d)}<small class="zlb9" data-k="hl"></small><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, num: (d) => `<span class="zpl9 zbg"><i></i>${pl9(d)}</span><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><small class="zlb9" data-k="hl"></small>${bar9(d)}`, col: (d) => `${trk9(d, "zsm")}<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><span class="zok9" data-k="ok"></span><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, ring: (d) => `${nw7() ? `<span class="zpl9"><i></i>${pl9(d)}</span>` : ""}<div class="zrg9"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="91" fill="none" stroke="var(--ni)" stroke-width="13" opacity=".16"/><circle data-k="ring" cx="100" cy="100" r="91" fill="none" stroke="var(--z)" stroke-width="13" stroke-linecap="round" stroke-dasharray="571.8" transform="rotate(-90 100 100)"/></svg><div class="zrc9">${nw7() ? "" : `<span class="zpl9"><i></i>${pl9(d)}</span>`}<span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span><small class="zlb9" data-k="hl"></small></div></div>${nxb(d)}<div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, four: (d) => nw7() ? `<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><div class="zr9 z37">${sm(0, "a")}${sm(0, "b")}${sm(0, "c")}</div>` : `<div class="zf9t"><span class="zpl9"><i></i>${pl9(d)}</span><span class="zf9r"><small data-k="hl"></small><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span></div>${bar9(d)}${nxb(d)}<div class="zf9" data-k="f4">${["a", "b", "c", "d"].map((k) => sm(0, k)).join("")}</div>`, lap: (d) => `<div class="zlp7 r502"><div class="g5 ${Run.ind ? "two" : ""}">${rk5(d).map((k, i) => `<div><small data-k="g${i}l"></small><span><b class="n" data-k="g${i}v"></b><i data-k="g${i}u"></i></span></div>`).join("")}</div><div class="t"><small data-k="lps">이번 1km</small><b class="n" data-k="lpv"></b><span><i data-k="lpb"></i></span><em class="n" data-k="lpd"></em></div><ol data-k="lpl"></ol></div>`, map: (d) => `<div class="zmp9" data-k="map"></div><div class="zmc9"><span><button aria-label="지도 확대" ${a("n9z", 1)}>${ic("plus", 26)}</button><button aria-label="지도 축소" ${a("n9z", -1)}>${ic("minus", 26)}</button></span><button data-k="me" aria-label="내 위치 따라가기" ${a("n9me")}>${ic("locate", 26)}</button></div><button class="zmw9" data-k="all" aria-label="달린 길 전체 보기" aria-pressed="false" ${a("n9all")}>${nw7() ? "전체" : '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M9 14.500c-1-2 .5-3 2-3s2.500-.2 2.500-1.500-1-1.500-1.800-1.500"/></svg>'}</button><div class="zr9 zm3"><div class="zs9"><small class="zzl" data-k="hl"></small><span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span>${nw7() ? '<em data-k="hg"></em>' : ""}</div>${sm(0, "a")}${sm(0, "b")}</div>` };
+  const ST = { trk: (d) => `${trk9(d)}<small class="zlb9" data-k="hl"></small><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, num: (d) => `<span class="zpl9 zbg"><i></i>${pl9(d)}</span><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><small class="zlb9" data-k="hl"></small>${bar9(d)}`, col: (d) => `${trk9(d, "zsm")}<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><span class="zok9" data-k="ok"></span><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, ring: (d) => `${nw7() ? `<span class="zpl9"><i></i>${pl9(d)}</span>` : ""}<div class="zrg9"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="91" fill="none" stroke="var(--ni)" stroke-width="13" opacity=".16"/><circle data-k="ring" cx="100" cy="100" r="91" fill="none" stroke="var(--z)" stroke-width="13" stroke-linecap="round" stroke-dasharray="571.8" transform="rotate(-90 100 100)"/></svg><div class="zrc9">${nw7() ? "" : `<span class="zpl9"><i></i>${pl9(d)}</span>`}<span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span><small class="zlb9" data-k="hl"></small></div></div>${nxb(d)}<div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, four: (d) => nw7() ? `<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><div class="zr9 z37">${sm(0, "a")}${sm(0, "b")}${sm(0, "c")}</div>` : `<div class="zf9t"><span class="zpl9"><i></i>${pl9(d)}</span><span class="zf9r"><small data-k="hl"></small><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span></div>${bar9(d)}${nxb(d)}<div class="zf9" data-k="f4">${["a", "b", "c", "d"].map((k) => sm(0, k)).join("")}</div>`, lap: (d) => `<div class="zlp7 r502"><div class="g5 ${Run.ind ? "two" : ""}">${rk5(d).map((k, i) => `<div><small data-k="g${i}l"></small><span><b class="n" data-k="g${i}v"></b><i data-k="g${i}u"></i></span></div>`).join("")}</div><div class="t"><small data-k="lps">현재 1km</small><b class="n" data-k="lpv"></b><span><i data-k="lpb"></i></span><em class="n" data-k="lpd"></em></div><ol data-k="lpl"></ol></div>`, map: (d) => `<div class="zmp9" data-k="map"></div><div class="zmc9"><span><button aria-label="지도 확대" ${a("n9z", 1)}>${ic("plus", 26)}</button><button aria-label="지도 축소" ${a("n9z", -1)}>${ic("minus", 26)}</button></span><button data-k="me" aria-label="내 위치 따라가기" ${a("n9me")}>${ic("locate", 26)}</button></div><button class="zmw9" data-k="all" aria-label="달린 길 전체 보기" aria-pressed="false" ${a("n9all")}>${nw7() ? "전체" : '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M9 14.500c-1-2 .5-3 2-3s2.500-.2 2.500-1.500-1-1.500-1.800-1.500"/></svg>'}</button><div class="zr9 zm3"><div class="zs9"><small class="zzl" data-k="hl"></small><span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span>${nw7() ? '<em data-k="hg"></em>' : ""}</div>${sm(0, "a")}${sm(0, "b")}</div>` };
   const night = () => X.nt ?? ((h) => h >= 18 || h < 7)(window.NOWH ?? 14), keyf = () => [S.tm9, phase(), Run.lock, col(), CO.off, Run.sp, S.cd9.on, cn(), Run.o.n, Run.cd, Run.gl, night(), now().l1, X.un ? 1 : 0, lk5()].join(), phase = () => Run.cd > 0 ? "cd" : Run.p ? "ps" : Run.st ? "sl" : "rn";
   const hld = (k, cls, inner, lb, al) => `<div class="zhb9 ${cls}"><button data-h="${k}" aria-label="${al || lb}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg>${inner}</button><small>${lb}</small></div>`;
   function ctl(p) {
@@ -532,7 +532,7 @@ const N90 = (() => {
       put("lpd", (I.on && c.km ? ((v) => v < 1 ? Math.ceil(v * 100 - 1e-3) * 10 + "m" : v.toFixed(2) + "km")(c.km * d.lf / (d.s.m * 60)) : mmss(Math.ceil(d.lf))));
       att("lpd", "data-t", "남음");
     } else {
-      put("lps", "이번 1km");
+      put("lps", "현재 1km");
       put("lpv", q.p ? ps(q.p) : "-");
       att("lpb", "style", `width:${(q.w * 100).toFixed(1)}%`);
       put("lpd", nw7() ? q.w.toFixed(2) + " / 1km" : q.w.toFixed(2) + "km");
@@ -551,10 +551,11 @@ const N90 = (() => {
       if (w6 && nm3(s) !== "이지런") return [(q ? "마무리 " : "준비 ") + nm3(s), ""];
       return [nm3(s), w6 ? N5.nth(q + 1, n, "단계") : d.k || (ez3(s) && !q ? "준비운동" : ez3(s) && q === n - 1 ? "마무리운동" : d.rest ? "" : N5.nth(q + 1, n, "단계"))];
     }
-    const T = tkm(), al = T ? `전체 ${+T.toFixed(2)}km` : d.free ? "" : `전체 ${Math.round(Run.T / 60)}분`;
-    if (Run.nl || Run.ind) return [`${Math.floor(d.e / 60) + 1}분째`, al];
-    const A2 = lap7(d).a;
-    return [d.l1 ? "마지막 1km" : `${Math.floor(d.km + 1e-6) + 1}km째`, A2.length ? `지난 1km ${ps(A2.at(-1))}` : al];
+    const T = tkm(), al = T ? `목표 ${+T.toFixed(2)}km` : d.free ? "" : `목표 ${Math.round(Run.T / 60)}분`;
+    if (Run.nl || Run.ind) return [al, ""];
+    if (S.tm9 === "lap") return ["", ""]; // 「기록」에는 같은 1km가 위에 있다
+    const Q2 = lap7(d), A2 = Q2.a, now = d.km - A2.length > 0.04 && Q2.p ? "  " + ps(Q2.p) : "";
+    return [(d.l1 ? "마지막 1km" : "현재 1km") + now, A2.length ? `지난 1km ${ps(A2.at(-1))}` : al];
   }
   function step3(d) {
     const b = (x, n) => {
@@ -633,7 +634,7 @@ const N90 = (() => {
       }
       put(i + "v", v);
       put(i + "u", P && /\d/.test(v) ? "/km" : u || "");
-      put(i + "l", P ? A7 || last7(d) || (d.tg && !d.rest ? "목표 " + d.tg : "페이스") : l);
+      put(i + "l", P ? A7 || last7(d) || (d.tg && !d.rest ? "목표 " + d.tg : "현재 페이스") : l);
       att(i + "l", "data-al", P && A7 ? "1" : "0");
       att(i + "l", "style", `--w:${w3((el(i + "l") || { textContent: "" }).textContent)}`);
       att(i + "v", "data-pc", P ? "1" : "0");
@@ -807,7 +808,7 @@ const N90 = (() => {
       const q = lap7(d), n = q.a.length;
       put("lpv", q.p ? ps(q.p) : "-");
       if (nw7()) {
-        put("lps", p === "rn" && (A7 || last7(d)) || "이번 1km");
+        put("lps", p === "rn" && (A7 || last7(d)) || "현재 1km");
         att("lps", "data-al", A7 && p === "rn" ? "1" : "0");
       }
       att("lpb", "style", `width:${(q.w * 100).toFixed(1)}%`);

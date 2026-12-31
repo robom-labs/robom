@@ -131,7 +131,7 @@ function seg5(n, m) {
   let M = null;
   if (n === "점점 빠른 5km") {
     const v = vk5(), p = p5(n, "e");
-    M = [0, 1, 2, 3, 4].map((i) => ({ c: i < 2 ? "l" : i < 4 ? "t" : "f", km: 1, m: (p - i * 5) / 60, p: p - i * 5, n: `${i + 1}km째`, r: 1, b: v ? [p - i * 5 - 10, p - i * 5 + 10] : null }));
+    M = [0, 1, 2, 3, 4].map((i) => ({ c: i < 2 ? "l" : i < 4 ? "t" : "f", km: 1, m: (p - i * 5) / 60, p: p - i * 5, n: `${i + 1}km 구간`, r: 1, b: v ? [p - i * 5 - 10, p - i * 5 + 10] : null }));
   } else if (q.mn) M = [S5(n, "t", Math.max(5, Math.min(window.TL259 ? TL259.mid(n, m, q.mx || 99) : q.mx || 99, m - w0 - c0)), q.mn, 1)];
   else if (q.one) {
     const o = q.one(), d = L5(o[2]);

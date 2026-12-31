@@ -26,6 +26,8 @@ export function go(f, o, Q) {
 // ── 앱의 달리기 ──
 let SENT = [];
 const MV = (k) => ({ n: MOVES[k]?.n, side: MOVES[k]?.side ? 1 : 0 }); // 동작 이름과 좌우는 화면에 보이던 그대로
+/** 「3km 구간」은 셋째 1km다. 앱 117까지는 「3km째」로 받아야 1km로 재고, 아니면 3km로 잰다. */
+const far9 = (n) => (BX.app?.build >= 118 ? n : String(n || "").replace(/^(\d+km) 구간$/, "$1째"));
 /** 앱이 받는 구간 수를 넘으면 시작이 안 된다. 앞은 그대로 두고 남은 시간은 마지막 한 구간으로 묶는다. */
 const fitSegs = (L) => {
   const lim = BX.app?.segs || 60;
@@ -55,7 +57,7 @@ const runq = (o) => {
   const x9 = o.x || (o.u && Plan.find(o.u)?.[2]), q9 = !G && x9?.g && T9.sg9(x9);
   const S0 = q9 ? P9.flat(q9).map((s) => ({ c: { h: "f", r: "t", z: "f", run: "e", rest: "x", walk: "k" }[s.n] || s.n, m: s.m, n: s.t })) : o.n === FREE_ ? (m ? [{ c: "e", m, n: "편하게" }] : []) : segs(o.n, m);
   const far = jogFar(o.n);
-  return { u: o.u || "", k: "run", id: o.n, n: named(o, x9), m, km: (G && G[1]) || L?.km || 0, segs: fitSegs(S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: far && s.c === "x" && /^(천천히|조깅)$/.test(s.n) ? `${far} 조깅` : s.n }))), mv: [], rd: 1 };
+  return { u: o.u || "", k: "run", id: o.n, n: named(o, x9), m, km: (G && G[1]) || L?.km || 0, segs: fitSegs(S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: far && s.c === "x" && /^(천천히|조깅)$/.test(s.n) ? `${far} 조깅` : far9(s.n) }))), mv: [], rd: 1 };
 };
 const strq = (x) => {
   const s = SET(x.id), q = s.q || [];
@@ -413,7 +415,7 @@ const recdView = (f) => ({ i }) => {
   // 달린 길은 모양만 그린다. 바깥 지도에 내 길의 자리를 보내지 않는다.
   if (r.line?.length > 1) h = h.replace(/(<div style="position:relative;height:270px[^>]*>)[\s\S]*?(<\/div>)?<div class="p"><h1/, `$1<div style="position:absolute;inset:26px 0">${rline(r.line, "var(--act)", 6)}</div></div><div class="p"><h1`);
   if (!x[2]) h = h.replace(/<div class="row" style="align-items:flex-end;gap:8px"><span class="n" style="font-size:92px">0<\/span><b[^>]*>km<\/b><\/div>/, "").replace(/<div class="f1"><span class="s14 mut b">1km 평균<\/span>[\s\S]*?<\/div><\/div>/, "");
-  return far ? h.replace('<div style="height:100px">', '<p class="p b mut" style="margin-top:18px">길과 1km마다는 휴대폰에서 보기</p><div style="height:100px">') : h;
+  return far ? h.replace('<div style="height:100px">', '<p class="p b mut" style="margin-top:18px">길과 구간 페이스는 휴대폰에서 보기</p><div style="height:100px">') : h;
 };
 const csv = () => {
   const q = (v) => (/[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v), L = [["날짜", "이름", "거리(km)", "시간(초)"], ...RC.map((x) => [ymd(x), x[1], x[2], secOf(x)])];
