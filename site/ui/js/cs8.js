@@ -1106,7 +1106,7 @@ const CORE8 = /* @__PURE__ */ (() => {
       e.innerHTML = "";
       return;
     }
-    const D = day8(), key = [s.s, tb8, !!J, err, AT, s.w, L.length, L[0] && L[0].n, n40, s.fx, s.lo, s.hi, S.cfav, S.cmy.length, S.cmy.map((z) => z.n), Object.keys(S.cbad), D && D.n + D.T, place(), S.gps8, S.th].join();
+    const D = day8(), key = [s.s, tb8, !!J, err, AT, s.w, L.length, L[0] && L[0].n, n40, s.fx, s.lo, s.hi, S.cfav, S.cmy.length, S.cmy.map((z) => z.n), Object.keys(S.cbad), D && D.n + D.T, place(), S.gps8, S.th, window.RG7 && RG7.w(), N12 && MP10.fk()].join();
     if (key === pk8) return;
     const nw = pk8 === "", st = e.querySelector(".r5s"), y = st && st.dataset.k === s.s + "." + tb8 ? st.scrollTop : 0;
     pk8 = key;
@@ -1118,7 +1118,7 @@ const CORE8 = /* @__PURE__ */ (() => {
       if (!J && tb8 < 2) b = er8();
       else if (tb8 === 0) {
         const p = me8(), K2 = kset(), C = cset(), B0 = !N12 && AT == null && p && (!L.length || L.some((c) => X().kmn9(c, p) <= 40)) ? best8() : { L: [] }, B = { ...B0, L: B0.L.filter((z) => okA(z.c, K2, C, s.lo, s.hi)) }, M = N12 ? L : L.filter((c) => !B.L.some((z) => z.c === c)).map((c) => [p ? X().kmn9(c, p) : 0, c]).sort((p2, q) => p2[0] - q[0]).map((z) => z[1]);
-        b = (B.L.length ? `<h2 class="td" style="color:${hue(B.D.q)}">오늘 ${B.D.n} ${kc(B.D.T)}km</h2><ul class="t5l">${B.L.map((z) => crow(z.c, { ...z, q: B.D.q })).join("")}</ul>` : "") + (M.length ? `${N12 ? "" : "<h2>가까운 순</h2>"}<ul class="t5l">${M.slice(0, n40).map((c) => crow(c)).join("")}</ul>${M.length > n40 ? `<button class="t5e" ${a("mor8")}>더 보기</button>` : ""}` : B.L.length ? "" : empty("코스가 없어요", "지역 바꾸기", a("pan5c", 2)));
+        b = (B.L.length ? `<h2 class="td" style="color:${hue(B.D.q)}">오늘 ${B.D.n} ${kc(B.D.T)}km</h2><ul class="t5l">${B.L.map((z) => crow(z.c, { ...z, q: B.D.q })).join("")}</ul>` : "") + (M.length ? `${N12 ? "" : "<h2>가까운 순</h2>"}<ul class="t5l">${M.slice(0, n40).map((c) => crow(c)).join("")}</ul>${M.length > n40 ? `<button class="t5e" ${a("mor8")}>더 보기</button>` : ""}` : B.L.length ? "" : empty("코스가 없어요", "지역 바꾸기", N12 ? a("rg7") : a("pan5c", 2)));
       } else if (tb8 === 1) {
         const F = S.cfav.map(gI8).filter(Boolean).filter((c) => !c.st).reverse();
         b = F.length ? `<ul class="t5l">${F.map((c) => crow(c)).join("")}</ul>` : empty("저장한 곳이 없어요", "주변 코스 보기", a("tb8", 0));
@@ -1127,9 +1127,10 @@ const CORE8 = /* @__PURE__ */ (() => {
         b = F.length ? `<button class="k5go gh c8mk" ${a("mk8")}>${ic("plus", 20)}코스 만들기</button><ul class="t5l">${F.map((c) => crow(c)).join("")}</ul><p class="c8o">이 휴대폰에만 저장</p>` : empty("만든 코스가 없어요", "코스 만들기", a("mk8"));
       }
       const T = tb8 === 0 ? N12 ? [window.RG7 && RG7.w() !== "me" ? "추천순" : "가까운 순", null] : [wn8(), L.length] : tb8 === 1 ? ["저장한 곳", S.cfav.filter(gI8).length] : ["내 코스", S.cmy.length];
-      h = `<div class="c8h"><h1>${T[0]}${T[1] != null && (J || tb8 === 2) ? `<b>${T[1].toLocaleString()}</b>` : ""}</h1>${tb8 === 0 && nar() && AT == null && window.BP294 && BP294() ? `<button class="ib r5c" aria-label="현재 위치로" ${a("mxme")}>${ic("locate", 24)}</button>` : ""}<button class="ib r5c" aria-label="지도 보기" ${a("pan5c", 0)}>${ic("map", 24)}</button></div>${AT != null ? "" : `<div class="c8b" role="tablist">${["주변", "저장", "내 코스"].map((n, i) => `<button role="tab" aria-selected="${tb8 === i}" class="${tb8 === i ? "on" : ""}" ${a("tb8", i)}>${n}</button>`).join("")}</div>`}<div class="r5s" data-k="1.${tb8}">${b}</div>`;
+      h = `<div class="c8h"><h1>${T[0]}${T[1] != null && (J || tb8 === 2) ? `<b>${T[1].toLocaleString()}</b>` : ""}</h1>${N12 && tb8 === 0 && window.RG7 ? `<span class="c8rg">${RG7.btn()}</span>` : ""}${tb8 === 0 && nar() && AT == null && window.BP294 && BP294() ? `<button class="ib r5c" aria-label="현재 위치로" ${a("mxme")}>${ic("locate", 24)}</button>` : ""}<button class="ib r5c" aria-label="지도 보기" ${a("pan5c", 0)}>${ic("map", 24)}</button></div>${AT != null ? "" : `<div class="c8b" role="tablist">${["주변", "저장", "내 코스"].map((n, i) => `<button role="tab" aria-selected="${tb8 === i}" class="${tb8 === i ? "on" : ""}" ${a("tb8", i)}>${n}</button>`).join("")}${N12 && J && tb8 === 0 ? MP10.kbtn() : ""}</div>`}<div class="r5s" data-k="1.${tb8}">${b}</div>`;
     }
     e.innerHTML = h;
+    rfit();
     const t = e.querySelector(".r5s");
     if (t) t.scrollTop = nw && s.s === 1 && ys.k === tb8 ? ys.y : y;
     if (t && s.s === 1) t.onscroll = () => {
@@ -1137,6 +1138,52 @@ const CORE8 = /* @__PURE__ */ (() => {
     };
   };
   let ys = { k: 0, y: 0 };
+  // 코스 줄의 설명과 이름을 한 줄에: 넘치는 줄만 한 단계, 그래도 넘치면 두 단계 줄인다(496)
+  const rfit = () => {
+    if (!nar() || S.fs === "big" || (document.getElementById("app") || {}).dataset.fs === "big") return;
+    for (const k of ["s1", "s2"]) {
+      const L = [...document.querySelectorAll("#app li.ac-r")].filter((r) => !r.dataset.f9 || k === "s2").map((r) => [r, r.querySelector(".ac-s"), r.querySelector("b.nofit")]).map(([r, s, n]) => [r, s && s.offsetHeight > 27, n && n.offsetHeight > 34]);
+      for (const [r, s, n] of L) {
+        r.dataset.f9 = 1;
+        if (s) r.classList.add("d" + k);
+        if (n) {
+          r.classList.add("n" + k);
+          r.querySelector("b.nofit").removeAttribute("style"); // 이름마다 따로 넣은 크기보다 먼저
+        }
+      }
+    }
+  };
+  {
+    let w = 0, q = 0;
+    const go = () => q || (q = requestAnimationFrame(() => {
+      q = 0;
+      rfit();
+    }));
+    new MutationObserver((M) => M.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1 && (n.matches("li.ac-r") || n.querySelector("li.ac-r")))) && go()).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+    addEventListener("resize", () => {
+      if (w === innerWidth) return;
+      w = innerWidth;
+      document.querySelectorAll("#app li.ac-r[data-f9]").forEach((r) => {
+        delete r.dataset.f9;
+        r.classList.remove("ds1", "ds2", "ns1", "ns2");
+      });
+      go();
+    });
+    document.fonts && document.fonts.ready.then(go);
+  }
+  { // 아래 막대의 「대회 코스」나 「코스」를 한 번 더 눌러도 같은 목록(496: 예전 목록이 나오던 것)
+    const o = RC5.kick;
+    RC5.kick = () => {
+      if (mode() !== "c") return o();
+      pk8 = "";
+      panel8();
+    };
+    window.C8K = () => { // 종류를 바꾸면 목록을 맨 위부터
+      const e = E("r5p") && E("r5p").querySelector('.r5s[data-k^="1."]');
+      if (e) e.scrollTop = 0;
+      ys = { k: 0, y: 0 };
+    };
+  }
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest('#r5p .r5s[data-k^="1."]');
     if (t && t.onscroll) ys = { k: tb8, y: t.scrollTop };
@@ -1223,7 +1270,7 @@ const CORE8 = /* @__PURE__ */ (() => {
       }
     }
     return o.sort((p, q) => p[0] - q[0]).slice(0, 4).map((z) => z[1]).sort((p, q) => MP10.far(p) - MP10.far(q));
-  }, hrt = (c, i) => c.my || c.rv ? "" : ((f) => `<button class="ib c8f ${f ? "on" : ""}" aria-label="저장" aria-pressed="${f}" ${a("fav8", i)}>${ic("heart", 24, f)}</button>`)(MP10.fv(c)), wai = (c) => `<section class="k5 st5 wk5 t5 rc5c c8p ac-p">${head("")}<div class="c8e"><b>${err || c.er9 ? NOI9() : "코스 불러오는 중"}</b>${err || c.er9 ? `<button class="k5go" ${a("re9")}>다시 시도</button>` : ""}</div></section>`, mapb = (act, lb) => `<div class="ac-map"><${act ? `button aria-label="${lb}" ${act}` : "div"} class="ac-cv"><canvas id="mxcv"></canvas></${act ? "button" : "div"}><div id="ac-pn"></div></div>`, fig = (c, t) => t ? `<figure class="c7ph ${t[1][1] === "KOGL Type 3" ? "k3" : ""}" id="c7ph"><img src="${t[0]}" alt="${esc(c.n)}" loading="lazy"><figcaption>${esc(t[1][0] || "")}</figcaption></figure>` : "";
+  }, hrt = (c, i) => c.my || c.rv ? "" : ((f) => `<button class="ib c8f ${f ? "on" : ""}" aria-label="저장" aria-pressed="${f}" ${a("fav8", i)}>${ic("heart", 24, f)}</button>`)(MP10.fv(c)), wai = (c) => `<section class="k5 st5 wk5 t5 rc5c c8p ac-p">${head("")}<div class="c8e"><b>${err || c.er9 ? NOI9() : "코스 불러오는 중"}</b>${err || c.er9 ? `<button class="k5go" ${a("re9")}>다시 시도</button>` : ""}</div></section>`, mapb = (act, lb) => `<div class="ac-map"><${act ? `button aria-label="${lb}" ${act}` : "div"} class="ac-cv"><canvas id="mxcv"></canvas></${act ? "button" : "div"}><div id="ac-pn"></div></div>`, fig = (c, t) => t ? `<figure class="c7ph ${t[1][1] === "KOGL Type 3" ? "k3" : ""}" id="c7ph"><img src="${t[0]}" alt="${esc(c.n)}" loading="lazy"><figcaption>${t[1][0] ? "사진 " + esc(t[1][0]) : ""}</figcaption></figure>` : "";
   let rn8 = 30;
   A.ac9m = () => {
     rn8 += 30;

@@ -63,3 +63,13 @@
 /* 474 이름 두 줄 */
 #pc .cs_n :is(b,b.x_1){white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}
 #pc .cs_n button{align-self:start}
+/* 496 줄에서 바로 길찾기, 저장한 곳 표시, 강의 다른 곳 */
+#pc .cs_nv{position:absolute;right:10px;bottom:10px;height:40px;padding:0 13px 0 10px;gap:5px;font-size:15px;white-space:nowrap;background:var(--bg)}#pc .cs_nv svg{width:17px;height:17px}
+#pc .cs_r:has(.cs_nv)>.x_ib{top:4px;margin-top:0}.cs_r:has(.x_ib) span:has(em){padding-right:0}.cs_r:has(.x_ib) span>:not(em){padding-right:40px}.cs_r:has(.cs_nv) em{padding-right:92px}
+@media(min-width:1000px) and (max-width:1279px){#pc .cs_nv{padding:0 13px}#pc .cs_nv svg{display:none}.cs_r:has(.cs_nv) em{padding-right:70px}}
+.cs_t{position:relative}.cs_hr{position:absolute;left:16px;top:16px;width:26px;height:26px;border-radius:50%;background:#fff;color:#d6175c;display:grid;place-items:center;text-decoration:none;box-shadow:0 1px 4px #0004}.cs_hr svg{fill:currentColor}
+.cs_dl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}.cs_dl dl{flex:1 1 auto}#pc .cs_ot{flex:none;gap:2px;padding:0 10px 0 14px;white-space:nowrap}#pc .cs_ot svg{width:18px;height:18px}
+.cs_st{display:block;height:calc(88px*var(--x_kb));font:700 20px/calc(88px*var(--x_kb)) "Noto Sans KR",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+/* 코스 하나는 창이 낮아도 굴리지 않고 다 보이게: 사진이 먼저 줄어든다 */
+@media(min-width:1000px){.cs_o>.cs_ph{flex:0 1 var(--cs_ph);height:auto;min-height:84px}.cs_o>.cs_b{flex:none}}
+@media(max-width:999px) and (max-height:1100px){.cs_b{gap:9px;padding-top:12px;padding-bottom:12px}.cs_n .cs_t{height:60px}}

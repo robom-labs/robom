@@ -1,0 +1,20 @@
+/* 502 기록 화면: 네 칸(거리, 달린 시간, 평균 페이스, 이번 1km)과 지난 구간 */
+#app#app#app#app:not(.wide) .zlp7.r502{gap:20px}
+#app#app#app#app:not(.wide) .zlp7.r502 .g5{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px}
+#app#app#app#app:not(.wide) .zlp7.r502 .g5>div{min-width:0;display:flex;flex-direction:column;gap:6px;container-type:inline-size}
+#app#app#app#app:not(.wide) .zlp7.r502 .g5 small{height:18px;font-size:15px;line-height:18px;font-weight:600;color:var(--nis);white-space:nowrap}
+#app#app#app#app:not(.wide) .zlp7.r502 .g5 span{height:44px;display:flex;align-items:baseline;line-height:44px;white-space:nowrap;color:var(--nh)}
+#app#app#app#app:not(.wide) .zlp7.r502 .g5 b{font-size:min(50px,33cqw);line-height:44px}
+#app#app#app#app:not(.wide) .zlp7.r502 .g5 b[data-l="7"],#app#app#app#app:not(.wide) .zlp7.r502 .g5 b[data-l="8"]{font-size:min(44px,27cqw)}
+#app#app#app#app:not(.wide) .zlp7.r502 .g5 i{font-style:normal;font-size:15px;font-weight:600;margin-left:4px;color:var(--ni);opacity:.86}
+#app#app#app#app:not(.wide) .zlp7.r502 .g5 i:empty{display:none}
+#app#app#app#app:not(.wide) .zlp7.r502 .t{row-gap:0}
+#app#app#app#app:not(.wide) .zlp7.r502 .t :is(small,b){display:none}
+#app#app#app#app:not(.wide) .zlp7.r502 .t em{font-size:22px}
+#app#app#app#app:not(.wide) .zlp7.r502 ol{min-height:134px}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zlp7.r502 ol.q5 li{display:grid;height:36px}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zlp7.r502 ol.q5 li.h{height:26px;border:0;opacity:1}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zlp7.r502 ol.q5 li.h :is(b,u){font-size:14px;line-height:20px;font-weight:600;font-style:normal;color:var(--nis);opacity:1}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zlp7.r502 ol.q5 b.w{font-size:17px;line-height:36px;font-weight:700}
+#app#app#app#app:not(.wide) .zlp7.r502 .t em[data-t="남음"]::after{content:"남음";font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-size:15px;font-style:normal;font-weight:600;margin-left:5px;opacity:.86}
+@container lv (max-height:640px){#app#app#app#app:not(.wide) .zlp7.r502{gap:14px}#app#app#app#app:not(.wide) .zlp7.r502 .g5{gap:12px}#app#app#app#app:not(.wide) .zlp7.r502 .g5 span{height:38px;line-height:38px}#app#app#app#app:not(.wide) .zlp7.r502 .g5 b{font-size:min(42px,30cqw);line-height:38px}#app#app#app#app:not(.wide) .zlp7.r502 ol{min-height:98px}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zlp7.r502 ol.q5 li.z5{display:none}}

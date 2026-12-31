@@ -360,6 +360,14 @@ const N90 = (() => {
     const m = /(\d+(?:\.\d+)?)\s*(km|m)(?![a-z])/i.exec(s.n || ""), v = m ? +m[1] / (m[2].toLowerCase() === "m" ? 1e3 : 1) : /풀코스/.test(s.n || "") ? 42.195 : /하프/.test(s.n || "") ? 21.0975 : 0, p = v ? s.m * 60 / v : 0;
     return p >= 140 && p <= 720 ? v : 0;
   }, dfm = (v) => v < 0.995 ? ["남은 거리", String(Math.ceil(v * 100 - 1e-3) * 10), "m"] : ["남은 거리", v.toFixed(2), "km"];
+  // 기록 화면의 네 칸. 위치 없이 달리면 거리와 페이스가 없어 시간 둘만
+  const rk5 = () => Run.ind ? ["el", "al"] : ["km", "el", "avg", "now"], rec5 = (d) => rk5().forEach((k, i) => {
+    const I = k === "now" ? itv7(d) : null, c = I && (I.on || (I.mid ? I.last : null)), q = k === "now" && !c ? lap7(d) : null, [l, v, u] = c ? [c.n + " 페이스", c.p ? ps(c.p) : I.on ? ps(d.pa) : "-"] : q ? ["이번 1km", q.p ? ps(q.p) : "-"] : hv(k, d);
+    put(`g${i}l`, l);
+    put(`g${i}v`, v);
+    put(`g${i}u`, u || (v.includes("'") ? "/km" : ""));
+    att(`g${i}v`, "data-l", v.length);
+  });
   const lap7 = (d) => {
     let q = X.L7;
     if (!q || q.o !== Run.o || q.a.length > Math.floor(d.km) || q.s > d.e) q = X.L7 = { o: Run.o, a: [], s: 0 };
@@ -453,7 +461,7 @@ const N90 = (() => {
   const pl9 = (d) => nw7() ? `<span class="nt7"><b style="font-size:${d.n.length > 13 ? 14 : d.n.length > 10 ? 16 : 18}px">${pn(d)}</b>${d.k ? `<small>${d.k}</small>` : ""}</span>` : `<b class="${d.n.length > 9 ? "lg" : ""}">${pn(d)}</b>${d.k ? `<b class="n">${d.k}</b>` : ""}`;
   const bar9 = (d) => `<div class="zbr9">${(d.free ? [{ c: "e", m: 1 }] : d.PL).map((s, j) => `<i style="flex:${s.m};background:var(--z${zk(s)})" class="${j < d.qi ? "dn" : j === d.qi ? "on" : ""}">${j === d.qi ? '<u data-k="bf"></u>' : ""}</i>`).join("")}</div>`;
   const sm = (k, id) => `<div class="zs9"><small data-k="${id}l"></small><b class="n" data-k="${id}v"></b>${nw7() ? `<em data-k="${id}g"></em>` : ""}</div>`;
-  const ST = { trk: (d) => `${trk9(d)}<small class="zlb9" data-k="hl"></small><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, num: (d) => `<span class="zpl9 zbg"><i></i>${pl9(d)}</span><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><small class="zlb9" data-k="hl"></small>${bar9(d)}`, col: (d) => `${trk9(d, "zsm")}<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><span class="zok9" data-k="ok"></span><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, ring: (d) => `${nw7() ? `<span class="zpl9"><i></i>${pl9(d)}</span>` : ""}<div class="zrg9"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="91" fill="none" stroke="var(--ni)" stroke-width="13" opacity=".16"/><circle data-k="ring" cx="100" cy="100" r="91" fill="none" stroke="var(--z)" stroke-width="13" stroke-linecap="round" stroke-dasharray="571.8" transform="rotate(-90 100 100)"/></svg><div class="zrc9">${nw7() ? "" : `<span class="zpl9"><i></i>${pl9(d)}</span>`}<span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span><small class="zlb9" data-k="hl"></small></div></div>${nxb(d)}<div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, four: (d) => nw7() ? `<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><div class="zr9 z37">${sm(0, "a")}${sm(0, "b")}${sm(0, "c")}</div>` : `<div class="zf9t"><span class="zpl9"><i></i>${pl9(d)}</span><span class="zf9r"><small data-k="hl"></small><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span></div>${bar9(d)}${nxb(d)}<div class="zf9" data-k="f4">${["a", "b", "c", "d"].map((k) => sm(0, k)).join("")}</div>`, lap: (d) => `<div class="zlp7"><div class="t"><small data-k="lps">이번 1km</small><b class="n" data-k="lpv"></b><span><i data-k="lpb"></i></span><em class="n" data-k="lpd"></em></div><ol data-k="lpl"></ol></div>`, map: (d) => `<div class="zmp9" data-k="map"></div><div class="zmc9"><span><button aria-label="지도 확대" ${a("n9z", 1)}>${ic("plus", 26)}</button><button aria-label="지도 축소" ${a("n9z", -1)}>${ic("minus", 26)}</button></span><button data-k="me" aria-label="내 위치 따라가기" ${a("n9me")}>${ic("locate", 26)}</button></div><button class="zmw9" data-k="all" aria-label="달린 길 전체 보기" aria-pressed="false" ${a("n9all")}>${nw7() ? "전체" : '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M9 14.500c-1-2 .5-3 2-3s2.500-.2 2.500-1.500-1-1.500-1.800-1.500"/></svg>'}</button><div class="zr9 zm3"><div class="zs9"><small class="zzl" data-k="hl"></small><span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span>${nw7() ? '<em data-k="hg"></em>' : ""}</div>${sm(0, "a")}${sm(0, "b")}</div>` };
+  const ST = { trk: (d) => `${trk9(d)}<small class="zlb9" data-k="hl"></small><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, num: (d) => `<span class="zpl9 zbg"><i></i>${pl9(d)}</span><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><small class="zlb9" data-k="hl"></small>${bar9(d)}`, col: (d) => `${trk9(d, "zsm")}<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><span class="zok9" data-k="ok"></span><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, ring: (d) => `${nw7() ? `<span class="zpl9"><i></i>${pl9(d)}</span>` : ""}<div class="zrg9"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="91" fill="none" stroke="var(--ni)" stroke-width="13" opacity=".16"/><circle data-k="ring" cx="100" cy="100" r="91" fill="none" stroke="var(--z)" stroke-width="13" stroke-linecap="round" stroke-dasharray="571.8" transform="rotate(-90 100 100)"/></svg><div class="zrc9">${nw7() ? "" : `<span class="zpl9"><i></i>${pl9(d)}</span>`}<span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span><small class="zlb9" data-k="hl"></small></div></div>${nxb(d)}<div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, four: (d) => nw7() ? `<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><div class="zr9 z37">${sm(0, "a")}${sm(0, "b")}${sm(0, "c")}</div>` : `<div class="zf9t"><span class="zpl9"><i></i>${pl9(d)}</span><span class="zf9r"><small data-k="hl"></small><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span></div>${bar9(d)}${nxb(d)}<div class="zf9" data-k="f4">${["a", "b", "c", "d"].map((k) => sm(0, k)).join("")}</div>`, lap: (d) => `<div class="zlp7 r502"><div class="g5 ${Run.ind ? "two" : ""}">${rk5(d).map((k, i) => `<div><small data-k="g${i}l"></small><span><b class="n" data-k="g${i}v"></b><i data-k="g${i}u"></i></span></div>`).join("")}</div><div class="t"><small data-k="lps">이번 1km</small><b class="n" data-k="lpv"></b><span><i data-k="lpb"></i></span><em class="n" data-k="lpd"></em></div><ol data-k="lpl"></ol></div>`, map: (d) => `<div class="zmp9" data-k="map"></div><div class="zmc9"><span><button aria-label="지도 확대" ${a("n9z", 1)}>${ic("plus", 26)}</button><button aria-label="지도 축소" ${a("n9z", -1)}>${ic("minus", 26)}</button></span><button data-k="me" aria-label="내 위치 따라가기" ${a("n9me")}>${ic("locate", 26)}</button></div><button class="zmw9" data-k="all" aria-label="달린 길 전체 보기" aria-pressed="false" ${a("n9all")}>${nw7() ? "전체" : '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M9 14.500c-1-2 .5-3 2-3s2.500-.2 2.500-1.500-1-1.500-1.800-1.500"/></svg>'}</button><div class="zr9 zm3"><div class="zs9"><small class="zzl" data-k="hl"></small><span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span>${nw7() ? '<em data-k="hg"></em>' : ""}</div>${sm(0, "a")}${sm(0, "b")}</div>` };
   const night = () => X.nt ?? ((h) => h >= 18 || h < 7)(window.NOWH ?? 14), keyf = () => [S.tm9, phase(), Run.lock, col(), CO.off, Run.sp, S.cd9.on, cn(), Run.o.n, Run.cd, Run.gl, night(), now().l1, X.un ? 1 : 0, lk5()].join(), phase = () => Run.cd > 0 ? "cd" : Run.p ? "ps" : Run.st ? "sl" : "rn";
   const hld = (k, cls, inner, lb, al) => `<div class="zhb9 ${cls}"><button data-h="${k}" aria-label="${al || lb}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg>${inner}</button><small>${lb}</small></div>`;
   function ctl(p) {
@@ -462,8 +470,10 @@ const N90 = (() => {
     return `<div class="zct9">${hld("lock", "s", ic("lock", 24), "잠금", "화면 잠금, 꾹 누르기")}${hld("pause", "m", ic("pause", 36), "길게 눌러 일시정지", "일시정지, 길게 누르기")}${cbt()}</div>`;
   }
   const cbt = () => `<div class="zhb9 s ${S.cd9.on ? "on" : ""}"><button aria-label="${nw7() ? "메트로놈" : "케이던스"} ${S.cd9.on ? cn() : "꺼짐"}" ${a("n9cad")}>${S.cd9.on ? `<b class="n">${cn()}</b>` : ic("n9no", 24)}</button><small>${nw7() ? "메트로놈" : S.cd9.on ? "케이던스" : "케이던스 꺼짐"}</small></div>`;
-  const N3 = { trk: "타이머", lap: "구간", map: "지도", say: "코치" }, sc3 = () => {
-    const L = Array.isArray(S.sc3) ? S.sc3.filter((x) => N3[x[0]]) : [];
+  const N3 = { trk: "타이머", map: "지도", lap: "기록", say: "코치" }, sc3 = () => {
+    let L = Array.isArray(S.sc3) ? S.sc3.filter((x) => N3[x[0]]) : [];
+    // 순서를 직접 바꾼 적이 없으면 새 순서로(타이머, 지도, 기록, 코치)
+    if (L.map((x) => x[0]).join() === "trk,lap,map,say") L = [L[0], L[2], L[1], L[3]];
     Object.keys(N3).forEach((k) => L.some((x) => x[0] === k) || L.push([k, 1]));
     if (!L.some((x) => x[1] && x[0] !== "map")) L.find((x) => x[0] === "trk")[1] = 1;
     return S.sc3 = L;
@@ -487,31 +497,52 @@ const N90 = (() => {
     if (L.length < 2 || !P.slice(L[0], L.at(-1)).some((z) => !H(z))) return null;
     const o1 = new Set(L.map((j) => nm3(P[j]))).size === 1, R2 = L.map((j, i) => {
       const z = P[j], D = Run.sg.slice(0, d.i).filter((q, x) => (q.q3 === void 0 ? x : q.q3) === j), t = D.reduce((s, q) => s + q.m * 60, 0), km = dst(z), b = bnd9(z);
-      return { j, n: o1 ? i + 1 + "회" : nm3(z), t, dn: t > 0 && j < d.qi, p: km ? z.m * 60 / km : b ? avg2(b) : mid9(z), km };
+      return { j, n: o1 ? i + 1 + "회" : nm3(z), t, dn: t > 0 && j < d.qi, p: kp5(j), km };
     }), on = R2.find((r) => r.j === d.qi), dn = R2.filter((r) => r.dn);
     return { R: R2, on, dn, last: dn.at(-1), mid: !on && dn.length && d.qi < L.at(-1) };
   };
+  const row5 = (e, L, last) => {
+    e.className = "q5";
+    e.innerHTML = L.length ? `<li class="h"><i></i><b>${Run.ind ? "" : "페이스"}</b><u>${last}</u></li>` + L.map((r, i) => `<li class="${r.f ? "f" : ""} ${L.length > 2 && !i ? "z5" : ""}"><i>${esc(r.n)}</i><b class="${r.w ? "w" : "n"}">${r.w || r.p}</b><u class="n">${r.t || ""}</u></li>`).join("") : "";
+  };
+  // 회마다 정말 간 거리(km)와 시간(초). 훈련 표의 페이스는 계획이라, 뛴 기록에는 이것만 써요
+  const k5 = (d) => {
+    const L = Run.k5 && !(d.e < 3 && Run.k5.e > d.e) ? Run.k5 : Run.k5 = { q: d.qi, e: d.e, km: d.km, r: {} }, de = d.e - L.e, dk = d.km - L.km;
+    if (de > 0 && dk >= 0 && !Run.ind) {
+      if (L.q === d.qi || de < 4) {
+        const z = L.r[d.qi] || (L.r[d.qi] = [0, 0]);
+        z[0] += dk;
+        z[1] += de;
+      } else L.r[L.q] = L.r[d.qi] = [0, 0, 1];
+    }
+    L.q = d.qi;
+    L.e = d.e;
+    L.km = d.km;
+  }, kp5 = (j) => {
+    const z = Run.k5 && Run.k5.r[j];
+    return z && !z[2] && z[0] > 0.05 ? z[1] / z[0] : 0;
+  };
+  const P5 = (d, j) => (d.PL[j].m || 0) * 60;
   const lpi7 = (d, T7) => {
     const q = lap7(d), n = q.a.length, I = T7, c = I.on || (I.mid ? I.last : null), e = el("lpl");
     if (c) {
       put("lps", c.n + " 페이스");
-      put("lpv", ps(I.on ? d.pa : c.p));
+      put("lpv", ps(c.p || d.pa));
       att("lpb", "style", `width:${(Math.min(1, d.sat) * 100).toFixed(1)}%`);
-      put("lpd", I.on && c.km ? ((v) => v < 1 ? Math.ceil(v * 100 - 1e-3) * 10 + "m" : v.toFixed(2) + "km")(c.km * d.lf / (d.s.m * 60)) : mmss(Math.ceil(d.lf)));
+      put("lpd", (I.on && c.km ? ((v) => v < 1 ? Math.ceil(v * 100 - 1e-3) * 10 + "m" : v.toFixed(2) + "km")(c.km * d.lf / (d.s.m * 60)) : mmss(Math.ceil(d.lf))));
+      att("lpd", "data-t", "남음");
     } else {
       put("lps", "이번 1km");
       put("lpv", q.p ? ps(q.p) : "-");
       att("lpb", "style", `width:${(q.w * 100).toFixed(1)}%`);
-      put("lpd", q.w.toFixed(2) + "km");
+      put("lpd", nw7() ? q.w.toFixed(2) + " / 1km" : q.w.toFixed(2) + "km");
+      if (nw7()) att("lpd", "data-t", "");
     }
-    const g = I.dn.length, ky = "i" + g + "." + n + "." + I.dn.map((r) => Math.round(r.t)).join();
+    const g = I.dn.length, ky = "i" + g + "." + n + "." + d.qi + "." + I.dn.map((r) => Math.round(r.t)).join();
     if (e && V.lpn !== ky) {
       V.lpn = ky;
-      const s0 = Math.max(0, Math.min(g, I.R.length) - 3), sl = [0, 1, 2].map((i) => I.R[s0 + i]).filter(Boolean), hd = g >= 3 ? ["z6a", "z6b", ""] : g === 2 ? ["z6b", "", "z6a"] : ["", "z6b", "z6a"];
-      let s = 0;
-      for (const v of q.a) s += v;
-      e.className = "q76";
-      e.innerHTML = sl.map((r, i) => r.dn ? `<li class="${hd[i]}"><i>${esc(r.n)}</i><b class="n">${ps(r.p)}</b><u class="n">${mmss(Math.round(r.t))}</u></li>` : `<li class="o ${hd[i]}"><i>${esc(r.n)}</i><b class="n">-</b><u></u></li>`).join("") + (n ? `<li class="k"><i>${n}km</i><b class="n">${ps(q.a.at(-1))}</b><u class="n">${mmss(s)}</u></li>` : '<li class="k o"><i>1km</i><b class="n">-</b><u></u></li>');
+      const at = I.on ? I.R.indexOf(I.on) : I.R.findIndex((r) => !r.dn && r.j > d.qi), s0 = Math.max(0, Math.min((at < 0 ? I.R.length : at) - 1, I.R.length - 3));
+      row5(e, I.R.slice(s0, s0 + 3).map((r, i) => r.dn ? { n: r.n, ...r.p ? { p: ps(r.p) } : { w: "끝" }, t: mmss(Math.round(r.t)) } : { n: r.n, w: r === I.on ? "지금" : s0 + i === (I.on ? at + 1 : at) ? "다음" : "예정", t: mmss(Math.round(P5(d, r.j))) }), "시간");
     }
   };
   function txt3(d) {
@@ -710,6 +741,7 @@ const N90 = (() => {
     const o = lv();
     if (!o || Run.cd > 0) return;
     const d = now(), m = S.tm9, p = phase();
+    if (nw7()) k5(d);
     if (X.i !== d.i || X.o !== Run.o) {
       const ch = X.o === Run.o && X.i !== void 0;
       X.i = d.i;
@@ -758,6 +790,7 @@ const N90 = (() => {
     if (nw7() && m !== "col") d.st = A7 ? "al" : "p";
     const g7 = A7 || (d.fe ? nw7() && !d.rest ? d.fe : "" : d.tg && !d.rest ? "목표 " + d.tg : (d.free || Run.o.g) && !Run.ind ? "페이스 설정" : ""), pl = (w) => nw7() ? w === 2 && g7 && (d.tg || d.fe) ? "현재 페이스, " + g7 : "현재 페이스" : A7 ? A7 : nw7() && !d.tg && (d.free || Run.o.g) && !Run.ind ? "페이스 설정" : d.fe ? "페이스 " + ps(d.pa) : !d.tg ? "페이스" : d.st === "fa" ? "빠름" + (w ? " " + d.tg : "") : d.st === "sl" ? "느림" + (w ? " " + d.tg : "") : w ? (w > 1 ? "페이스, " : "") + "목표 " + d.tg : d.tg;
     if (m === "lap") {
+      if (nw7()) rec5(d);
       if (nw7() && d.PL.length < 2) {
         const t = txt3(d);
         put("s3a", t[0]);
@@ -778,13 +811,15 @@ const N90 = (() => {
         att("lps", "data-al", A7 && p === "rn" ? "1" : "0");
       }
       att("lpb", "style", `width:${(q.w * 100).toFixed(1)}%`);
-      put("lpd", q.w.toFixed(2) + "km");
+      put("lpd", nw7() ? q.w.toFixed(2) + " / 1km" : q.w.toFixed(2) + "km");
+      if (nw7()) att("lpd", "data-t", "");
       const e = el("lpl");
       if (e && V.lpn !== n) {
         V.lpn = n;
         let s = 0;
         const T = q.a.map((v) => s += v), bs = Math.min(...q.a);
-        e.innerHTML = [0, 1, 2, 3].map((i) => {
+        if (nw7()) row5(e, q.a.map((v, j) => ({ n: j + 1 + "km", p: ps(v), t: mmss(T[j]), f: n > 1 && v === bs })).concat(n < 3 ? [{ n: n + 1 + "km", w: "지금" }] : []).slice(-3), "달린 시간");
+        else e.innerHTML = [0, 1, 2, 3].map((i) => {
           const j = Math.max(0, n - 4) + i, v = q.a[j];
           return v ? `<li class="${n > 1 && v === bs ? "f" : ""}"><i>${j + 1}km</i><b class="n">${ps(v)}</b><u class="n">${mmss(T[j])}</u></li>` : `<li class="o"><i>${j + 1}km</i><b class="n">-</b><u></u></li>`;
         }).join("");
