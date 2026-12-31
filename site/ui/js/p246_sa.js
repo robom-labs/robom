@@ -129,9 +129,9 @@
     const live = cur().n === "live" || Run.away;
     if (live && Run.o && Run.e >= 5 && !Run.cd) {
       on = 1;
-      const { o, sg, T, kz, e, km, li, said, act, ln, line, nl, _sp } = Run, { _r, ...q2 } = o;
+      const { o, sg, T, kz, e, km, li, said, act, ln, line, nl, _sp, k5 } = Run, { _r, ...q2 } = o;
       try {
-        localStorage.setItem(RK, JSON.stringify({ o: q2, sg, T, kz, e, km, li, said, act, ln, line, nl, _sp, kt: N90.ktl(), at: Date.now() }));
+        localStorage.setItem(RK, JSON.stringify({ o: q2, sg, T, kz, e, km, li, said, act, ln, line, nl, _sp, k5, kt: N90.ktl(), at: Date.now() }));
       } catch {
       }
     } else if (on && !live) {
