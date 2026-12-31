@@ -349,8 +349,8 @@ const tick = () => {
   if (["meet", "jm"].includes(n)) BX.soon();
 };
 A.mload = () => { G.k = "load"; redo(); if (!BX.who.status) BX.login().catch(() => {}); load().then(redo); };
-/** 화면을 열 때마다(30초 안에 받은 것은 그대로). */
-const fresh = () => { if (Date.now() - G.at > 3e4 && !going) load().then(() => { if (tab === "meet") tick(); }); };
+/** 화면을 열 때마다(30초 안에 받은 것은 그대로). 서버 창구(live)가 아직 안 왔으면 묻지 않는다: 물으면 곧바로 끝나고 다시 그리고 또 물어서 화면이 멎는다. 오면 start 가 받는다. */
+const fresh = () => { if (live && Date.now() - G.at > 3e4 && !going) load().then(() => { if (tab === "meet") tick(); }); };
 
 // ── 못 들어올 때 ──
 const gate = () => {
