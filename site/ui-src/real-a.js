@@ -14,6 +14,46 @@ REAL.net = (e) => {
   if (!told.has(e)) { told.add(e); setTimeout(() => { throw e; }); }
   return "화면을 다시 열어 주세요";
 };
+/**
+ * 기다림. 사람이 「불러오는 중」을 보는 시간은 받는 일이 몇 가지로 나뉘어도 통틀어 8초까지다. 넘으면 「다시」를 보이고, 늦게라도 오면 저절로 열린다.
+ * slow: 8초가 지났나. 아직이면 그때 draw 를 부른다. past: 지났는지만. slow0: 다 왔거나 「다시」를 눌러 새로 잰다.
+ */
+const WAIT = 8e3, CLK = {};
+REAL.slow = (k, draw) => {
+  const c = (CLK[k] ??= { at: Date.now() }), left = c.at + WAIT - Date.now();
+  clearTimeout(c.t);
+  if (left <= 0) return true;
+  c.t = setTimeout(draw, left + 30);
+  return false;
+};
+REAL.past = (k) => !!CLK[k] && Date.now() - CLK[k].at >= WAIT;
+REAL.slow0 = (k) => { clearTimeout(CLK[k]?.t); delete CLK[k]; };
+/** 사이트가 닿나. 답이 없는 것도 안 닿는 것이다. */
+REAL.ping = () => Promise.race([fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => r.ok, () => false), new Promise((r) => setTimeout(r, WAIT, false))]);
+/**
+ * 자료 파일(data/*.json)을 받는 길. 연결이 바뀌면 답이 영영 안 오는 요청이 남는다: 기다리는 쪽은 그대로 두고 REAL.kick 으로 한 번 더 물어 먼저 온 답을 준다.
+ * 다시 물을 때는 cache: "reload" 로. 그냥 물으면 브라우저가 같은 주소의 앞 요청이 끝나기를 기다린다.
+ */
+{
+  const get = window.fetch.bind(window), on = new Map();
+  window.fetch = (u, o) => {
+    if (o || typeof u !== "string" || !/^data\/.*\.json$/.test(u)) return get(u, o);
+    let w = on.get(u);
+    if (!w) {
+      w = { n: 0 };
+      w.p = new Promise((ok, no) => {
+        w.go = (q) => { w.n++; get(u, q).then(async (r) => ({ b: await r.arrayBuffer(), status: r.status, headers: r.headers })).then(ok, (e) => { if (!--w.n) no(e); }); };
+      });
+      on.set(u, w);
+      const end = () => on.delete(u);
+      w.p.then(end, end);
+      w.go();
+    }
+    return w.p.then((r) => new Response(r.b, { status: r.status, headers: r.headers }));
+  };
+  REAL.kick = () => { for (const w of on.values()) w.go({ cache: "reload" }); };
+  addEventListener("online", REAL.kick);
+}
 /** 넓은 틀(ui/js/wide*.js, window.WIDE)을 고치는 일은 이 안에서. 휴대폰에서는 그 파일을 처음에 받지 않고, 받은 뒤에 차례로 돈다. */
 window.UIAT = () => String(cur()?.n ?? ""); // 화면 오류 알림이 볼 화면 이름(ui-src/a.ts)
 REAL.wide = (f) => { window.WIDE ? f() : REAL.wides.push(f); };
@@ -85,22 +125,26 @@ const LATE = {
   slow: (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("late")), 15e3))]),
   /** 다시. 모듈(RB.late)은 같은 쪽에서 다시 못 받고, 거듭 안 되면 새로 올린 뒤라 옛 묶음이 없는 것일 수 있다: 사이트가 닿으면 새로 연다(주소 끝 #train 이 남는다). */
   async again(f) {
-    if (!LATE.p && (LATE.mod || LATE.n > 2) && await fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => r.ok, () => false)) {
-      // 사파리는 못 받은 모듈을 새로 연 뒤에도 기억한다. 먼저 새로 받아 그 기억을 바꾼다.
-      await Promise.all(window.__UI.lib.map((u) => fetch(u, { cache: "reload" }).catch(() => 0)));
-      location.reload();
+    const hung = LATE.p && REAL.past("late"); // 답이 없는 채 8초
+    REAL.slow0("late");
+    if (hung) f();
+    if ((hung || !LATE.p && (LATE.mod || LATE.n > 2)) && await REAL.ping()) {
+      // 사파리는 못 받은 모듈을 새로 연 뒤에도 기억한다. 먼저 새로 받아 그 기억을 바꾼다. 그사이 앞의 것이 마저 왔으면 새로 열지 않는다.
+      await Promise.all([...window.__UI.lib, ...(hung ? window.__UI.late : [])].map((u) => Promise.race([fetch(u, { cache: "reload" }).then((r) => r.blob()).catch(() => 0), new Promise((r) => setTimeout(r, 6000))])));
+      if (!hung || LATE.p && !LATE.on && !$("#layer").innerHTML) location.reload();
     }
-    else f();
+    else if (!hung) f();
   },
   /** 화면: 받는 동안의 자리. 받으면 그 화면이 이어진다. */
   wait() {
     const c = cur();
-    if (c.wait === 2) return `<div class="ra1 ra2"><b>인터넷 연결을 봐 주세요</b><button class="chip on" style="height:48px" ${a("lagain")}>${ic("repeat", 18)}다시</button></div>`;
     if (!c.wait) {
       c.wait = 1;
+      if (!LATE.p) REAL.slow0("late");
       LATE_GO();
-      LATE.slow(LATE.load()).catch(() => { c.wait = 2; if (cur() === c) re(); });
+      LATE.load().catch(() => { c.wait = 2; if (cur() === c) re(); });
     }
+    if (c.wait === 2 || REAL.slow("late", () => { if (cur().wait) re(); })) return `<div class="ra1 ra2"><b>인터넷 연결을 봐 주세요</b><button class="chip on" style="height:48px" ${a("lagain")}>${ic("repeat", 18)}다시</button></div>`;
     return '<div class="ra1 ra2"><b class="mut" role="status">불러오는 중</b></div>';
   },
 };

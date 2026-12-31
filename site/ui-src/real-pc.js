@@ -25,6 +25,15 @@
   // 대회 자료가 화면보다 늦게 오면 그 화면을 다시 그린다(안 그러면 「대회 없음」이나 빈 목록으로 남는다)
   pc_.raceState = () => (typeof RB.raceState === "function" ? RB.raceState() : "wait");
   on.r_ag = () => { A.ragain?.(); pc_.draw("race.big"); };
+  // 코스 목록: 답이 없거나 못 받으면 빈 칸으로 두지 않는다
+  const csl = () => { if (pc_.cur() === "course") pc_.draw("course.list"); };
+  fn.place.late = () => CS8.bad() || REAL.slow("course", csl);
+  on.cs_ag = () => {
+    REAL.slow0("course");
+    CS8.again();
+    fn.place.ready().then(() => { if (pc_.cur() === "course") fn.place.isReady() ? pc_.show("course") : csl(); });
+    csl();
+  };
   RB.racesIn = () => { if (!live()) setTimeout(RB.racesIn, 200); else if (["race", "race1", "myrace", "today", "train"].includes(pc_.cur())) pc_.draw(pc_.cur()); };
 
   // ── 나: 이름은 서버의 것, 사진은 이 기기의 것. 이름을 바꾸면 휴대폰에서도 바뀐다 ──
@@ -156,13 +165,17 @@
 
   // 못 들어올 때: 로그인 전, 가입 덜 함, 나이, 끊김
   on.pcin = () => BX.goLogin();
-  on.pcre = () => { M() ? M().load().then(all) : got().then(all); };
+  on.pcre = () => { M() ? M().retry(all) : A.bxre(); };
   on.pcbirth = (v) => A.mbirth(+v);
   on.pcyear = () => { const e = document.querySelector("#pc .pc_yr"), y = +e.value; y > 1900 && y <= +TODAY.slice(0, 4) ? M().year(y).then(all) : e.focus(); };
   const gate = () => {
     const g = M()?.G, k = g ? g.k : "load", b = (t, d, n) => `<div style="display:grid;place-content:center;justify-items:center;gap:16px;min-height:320px;text-align:center"><h2 class="x_d">${t}</h2>${d || ""}${n || ""}</div>`, go = (n) => `<button class="x_cta" data-do="pcin">${n}</button>`;
     if (k === "ok") return "";
-    if (k === "load") return b("불러오는 중");
+    if (k === "load") {
+      const bad = !g && BX.meet.bad, re_ = '<button class="x_cta" data-do="pcre">다시</button>';
+      if (bad) return b("불러오지 못했어요", "", re_);
+      return REAL.slow("meet", all) ? b("인터넷 연결을 봐 주세요", "", re_) : b("불러오는 중").replace("<div", `<div data-wait="${g ? "m" : "b"}"`);
+    }
     if (k === "guest") return b("정모와 톡", "", go("로그인"));
     if (k === "signup") return b("가입을 마쳐 주세요", "", go("이어서 하기"));
     if (k === "teen") return b("만 19세부터", "<p>정모와 톡은 만 19세부터 함께해요</p>");
@@ -258,7 +271,7 @@
   pc_.tkr = {
     vis,
     ready: async () => { await got(); for (let i = 0; i < 100 && M()?.G.k !== "ok"; i++) await new Promise((r) => setTimeout(r, 100)); },
-    open: async (id, w) => { pops.set(id, w); vis(); M().enter(id); for (let i = 0; i < 80; i++) { const o = M().OPEN.get(id); if (!o || o.ok || o.err) break; await new Promise((r) => setTimeout(r, 100)); } },
+    open: async (id, w) => { pops.set(id, w); vis(); M().enter(id); for (let i = 0; i < 90; i++) { const o = M().OPEN.get(id); if (!o || o.ok || o.err) break; await new Promise((r) => setTimeout(r, 100)); } },
     gone: (id) => { pops.delete(id); vis(); M()?.shut(BX.pcSeen()); },
     say: (id, t, tell) => via(tell, () => M().say(id, t)),
     sticker: (id, k, tell) => via(tell, () => M().sticker(id, k)),

@@ -156,8 +156,18 @@ let RSN = Array.isArray(S.rsn) ? S.rsn : [];
 for (const [k, get] of [["rcs", () => RACES.filter(rmine).map((x) => Object.fromEntries(RCF.filter((f) => x[f] != null).map((f) => [f, x[f]])))], ["rsn", () => RSN.slice()]]) Object.defineProperty(S, k, { enumerable: true, configurable: true, get, set() { /* 늘 위에서 셈한다 */ } });
 /** 이름만 있고 날짜를 모르는 내 대회가 있나(날짜를 함께 적기 전의 저장). */
 const rlost = () => RCS.s !== "ok" && S.races.some((n) => !RACES.some((x) => x.n === n));
-async function rload() {
+let RLP = null;
+/** 답이 없으면 8초 뒤에 못 받은 것으로 보이고(「다시」), 늦게라도 오면 그 목록이 열린다. */
+function rload() {
   RCS.s = "wait";
+  const t = setTimeout(() => { if (RCS.s === "wait") { RCS.s = "err"; rshow(); } }, 8000);
+  return (RLP ??= rget().finally(() => { RLP = null; })).finally(() => clearTimeout(t));
+}
+const rshow = (all) => {
+  if (all || ["find", "race", "rmap", "myrace", "train"].includes(cur().n) || tab === "find") wre_();
+  RB.racesIn?.();
+};
+async function rget() {
   const was = JSON.stringify(S.rcs), lost = rlost();
   try {
     const r = await fetch(UID.races);
@@ -187,8 +197,8 @@ async function rload() {
     if (pr && pr.lv && !pr.df) { PG5.blk(pr, T9.wkN(pr)); T9.fill9(pr); }
     save();
   } catch { RCS.s = "err"; }
-  if (["find", "race", "rmap", "myrace"].includes(cur().n) || tab === "find" || lost || was !== JSON.stringify(S.rcs)) wre_();
-  RB.racesIn?.();
+  if (["find", "race", "rmap", "myrace"].includes(cur().n) || tab === "find" || lost || was !== JSON.stringify(S.rcs)) rshow(1);
+  else RB.racesIn?.();
 }
 RB.raceState = () => RCS.s;
 {
@@ -197,7 +207,13 @@ RB.raceState = () => RCS.s;
   R.train = (...q) => (rlost() ? `<div class="ra1 ra2">${RCS.s === "err" ? `<b>인터넷 연결을 봐 주세요</b><button class="chip on" style="height:48px" ${a("ragain")}>${ic("repeat", 18)}다시</button>` : '<b class="mut" role="status">불러오는 중</b>'}</div>` : f(...q));
   if (g) window.T9_wk = (...q) => (rlost() ? undefined : g(...q));
 }
-A.ragain = () => { RCS.s = "wait"; re(); rload(); };
+A.ragain = () => {
+  REAL.slow0("race");
+  REAL.kick();
+  if (!M9.bs) M9.load().then(() => { if (tab === "find") re(); }, () => {}); // 폰의 목록은 바탕 지도가 있어야 거리를 셈한다
+  if (RCS.s !== "ok") rload();
+  re();
+};
 /** 담은 대회와 알림은 사이트와 같은 자리(대회 id)에도 적는다. 목록이 아직이면 모르는 id 는 그대로 둔다. */
 const rkeep = () => {
   const L = RACES.filter((x) => x.id && rmine(x)).map((x) => x.id);

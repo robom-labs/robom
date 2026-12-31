@@ -190,7 +190,24 @@ const CORE8 = /* @__PURE__ */ (() => {
       if (L.some((q) => q !== c && q.ty === c.ty && /[가-힣]/.test(q.n) && Math.hypot(q.cx - c.cx, q.cy - c.cy) < 0.6 * M9.kmu(37) && Math.abs(q.km - c.km) <= c.km * 0.3)) L.splice(i, 1);
     }
   };
-  M9.courses = () => ready || (ready = Promise.all([c0().then(async (L) => {
+  /** 답이 없으면 8초 뒤에 「다시 시도」. 받던 것은 그대로 두어 늦게라도 오면 열린다. */
+  let tm8 = 0;
+  const wide9 = () => !!(window.WIDE && WIDE.on) && tab === "find"; // 태블릿의 대회와 코스
+  const arm8 = () => {
+    clearTimeout(tm8);
+    tm8 = setTimeout(() => {
+      if (J || !ready || err) return;
+      err = 1;
+      if (E("r5b")) RQ.ui();
+      else if (cur().n === "crs" || E("mxfr") || wide9()) re();
+    }, 8e3);
+  }, again8 = () => {
+    err = 0;
+    if (!ready) return;
+    if (typeof REAL !== "undefined") REAL.kick();
+    arm8();
+  };
+  M9.courses = () => ready || (arm8(), ready = Promise.all([c0().then(async (L) => {
     await M9.load();
     await M9.dongs();
     return L;
@@ -219,10 +236,12 @@ const CORE8 = /* @__PURE__ */ (() => {
     }
     return L;
   }).catch((e) => {
+    const was = err;
     ready = null;
     err = 1;
     console.warn("코스", e);
     if (E("r5b")) RQ.ui();
+    else if (!was && wide9()) re(); // 다시 그리면 지도가 코스를 또 물어서, 못 받은 줄 처음 알 때만
     return [];
   }));
   const my8 = (o) => {
@@ -999,7 +1018,7 @@ const CORE8 = /* @__PURE__ */ (() => {
     return cx_.measureText(t).width;
   };
   A.re8 = () => {
-    err = 0;
+    again8();
     RQ.ui();
     setTimeout(() => M9.courses().then(() => {
       if (!J) return;
@@ -1286,7 +1305,7 @@ const CORE8 = /* @__PURE__ */ (() => {
   };
   R.crs = (p) => {
     const c = COURSES[p.i];
-    if (nar() && !c) return `<section class="k5 st5 wk5 t5 rc5c c8p ac-p">${head("")}<div class="c8e"><b>${J && p.no9 ? "코스 정보 없음" : "코스 불러오는 중"}</b></div></section>`;
+    if (nar() && !c) return `<section class="k5 st5 wk5 t5 rc5c c8p ac-p">${head("")}${J && p.no9 ? '<div class="c8e"><b>코스 정보 없음</b></div>' : er8("re9")}</section>`;
     if (!nar() || !c) return oC(p);
     if ((!J || c.st || (c.R || c).st) && !c.my) return wai(c);
     if (!c.my && !c.pl && !M9.cl.includes(c)) {
@@ -1317,7 +1336,7 @@ ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m<
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${H}L${P.join("L")}L${W} ${H}z"/></svg>`;
   };
   A.re9 = () => {
-    err = 0;
+    again8();
     {
       const c = COURSES[(cur().p || {}).i];
       if (c) c.er9 = 0;
@@ -1705,7 +1724,7 @@ ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m<
     e.oninput = dr;
     if (!J) dr();
     A.rs8 = () => {
-      err = 0;
+      again8();
       dr();
       setTimeout(() => M9.courses().then(dr), 500);
     };
@@ -2316,5 +2335,5 @@ ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m<
     };
   }
   window.COURSES = window.COURSES || COURSES;
-  window.CS8 = { up: up8, PL, atk, nearS, sub, best: best8, day: day8, J: () => J, has, plan8, one8, nearR, kp };
+  window.CS8 = { up: up8, PL, atk, nearS, sub, best: best8, day: day8, J: () => J, bad: () => err, again: again8, has, plan8, one8, nearR, kp };
 })();

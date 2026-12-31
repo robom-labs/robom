@@ -187,7 +187,9 @@ const enter = async (id) => {
   OPEN.set(id, o);
   /** quiet = 실시간이 안 될 때 뒤에서 읽는 것. 새것이 없으면 화면을 다시 그리지 않는다. */
   const get = async (quiet) => {
-    const r = await L.talk(id);
+    // 답이 없으면 8초 뒤 「다시」. 늦게라도 오면 그 글이 열린다.
+    const late = setTimeout(() => { if (OPEN.get(id) === o && !o.ok) { o.err = "인터넷 연결을 봐 주세요"; draw(id); } }, 8000);
+    const r = await L.talk(id).catch((e) => ({ ok: false, text: BX.net(e) })).finally(() => clearTimeout(late));
     if (OPEN.get(id) !== o || (quiet && (!r.ok || r.data.list.at(-1)?.id === o.list.at(-1)?.id))) return;
     if (!r.ok) { o.err = safe(r.text); return draw(id); }
     const old = o.list.filter((m) => r.data.list.length && m.at < r.data.list[0].at);
@@ -290,12 +292,24 @@ const comments = async (i) => {
 // ── 받기 ──
 let going = null;
 const wipe = () => { shut(); JM.splice(0); MI.clear(); BX.tag(); MT.joined = {}; TKR.splice(0); RI.clear(); FD.splice(0); ALL = []; for (const k in MS) delete MS[k]; };
-/** 서버가 말이 없으면 8초만 기다리고 「다시」를 보인다. 그 뒤에 온 답은 새로 묻지 않았을 때만 쓴다. */
-let turn = 0;
-const load = () => (!live ? Promise.resolve() : going ??= Promise.race([ask(++turn), new Promise((r) => setTimeout(r, 8000, "late"))]).then((x) => {
-  if (x === "late") { quiet(); tick(); } // 기다리다 만 것도 화면에 바로(「다시」)
-  else if (!BX.who.status) setTimeout(() => { if (!BX.who.status) { quiet(); tick(); } }, 8000);
-}).finally(() => { going = null; G.at = Date.now(); REAL.deep(); }));
+/**
+ * 8초만 기다린다. 화면은 그때 「다시」를 보이고(gate, REAL.slow), 늦게라도 온 답은 그 사람 것이면 그대로 쓴다.
+ * again = 답 없는 것이 걸려 있어도 새로 묻는다. 사람이 바뀌었을 때도 그렇다.
+ */
+let turn = 0, asked = null;
+const load = (again) => {
+  if (!live) return Promise.resolve();
+  if (going && !again && asked === BX.who) return going;
+  asked = BX.who;
+  if (G.k === "load") REAL.slow("meet", BX.waitDraw);
+  const p = Promise.race([ask(++turn), new Promise((r) => setTimeout(r, 8000))]).finally(() => {
+    if (going === p) going = null;
+    if (G.k !== "load") { REAL.slow0("meet"); tries = 0; }
+    G.at = Date.now();
+    REAL.deep();
+  });
+  return (going = p);
+};
 /** 폰 알림을 눌러 온 톡방이나 정모를 연다. 목록에 없으면(나갔거나 취소됨) 모임 화면 그대로. */
 REAL.deep = () => {
   if (!REAL.to || !L) return;
@@ -306,29 +320,31 @@ REAL.deep = () => {
 };
 /** 톡방이나 정모에 처음 들어갔을 때 한 번만 폰 알림을 켤지 묻는다(앱에서만, 폰의 창이 묻는다). */
 const ring = () => { if (BX.app?.push && BX.app.perm && !BX.app.perm.notif && !S.askn) { S.askn = 1; save(); BX.post({ t: "notif" }); } };
-const quiet = () => { if (G.k === "load") { G.k = "err"; G.text = "인터넷 연결을 봐 주세요"; } };
 const ask = async (my) => {
-  const w = BX.who;
+  const w = BX.who, mine = () => BX.who === w || (BX.who.id === w.id && BX.who.status === w.status);
   try {
     if (!w.status) { G.k = "load"; return; }
     if (w.status !== "member") {
       if (L) { wipe(); L = null; }
       G.k = w.status;
-      if (G.k === "guest") { const c = await live.guestCount(HERE, RB.place.now()?.key ?? null).catch(() => null); G.n = c?.n ?? null; G.few = !!c?.few; }
+      if (G.k === "guest") { const c = await live.guestCount(HERE, RB.place.now()?.key ?? null).catch(() => null); if (!mine()) return; G.n = c?.n ?? null; G.few = !!c?.few; }
       return;
     }
     if (!L || L.me.id !== w.id) {
       wipe();
       const N = await live.openLive({ id: w.id, nickname: w.nickname, region: w.region });
-      if (my !== turn) return;
-      L = N;
-      if (!L) { G.k = "err"; G.text = ""; return; }
-      if (L.more) await T9?.start();
-      spots();
-      L.every(() => { if (G.k === "ok" && Date.now() - G.at > 5e4) load().then(tick); });
+      if (!mine()) return;
+      if (!N) { G.k = "err"; G.text = ""; return; }
+      if (!L || L.me.id !== w.id) {
+        L = N;
+        if (L.more) await T9?.start();
+        spots();
+        L.every(() => { if (G.k === "ok" && Date.now() - G.at > 5e4) load().then(tick); });
+      }
     }
     const k = await L.lock();
-    if (!k.ok) { if (G.k !== "ok") { G.k = "err"; G.text = safe(k.text); } return; }
+    if (!mine()) return;
+    if (!k.ok) { if (my === turn && G.k !== "ok") { G.k = "err"; G.text = safe(k.text); } return; }
     const lock = k.data.lock;
     G.why = k.data.canOpen ? "" : safe(k.data.why[0]) || "아직 정모를 만들 수 없어요";
     G.ban = null;
@@ -336,9 +352,10 @@ const ask = async (my) => {
     else if (lock !== "ok") { wipe(); G.k = lock; return; }
     await meets();
     await Promise.all([rooms(), feed()]);
-    if (my !== turn) return;
+    if (!mine()) return;
     G.k = "ok";
-    if (!going) tick();
+    REAL.slow0("meet");
+    if (!going || my !== turn) tick();
   } catch (e) { const t = BX.net(e); if (my === turn && G.k !== "ok") { G.k = "err"; G.text = t; } }
 };
 const tick = () => {
@@ -348,7 +365,18 @@ const tick = () => {
   if (n === "room" || (wide() && MT.t === "talk")) { TKR.forEach(line); return; }
   if (["meet", "jm"].includes(n)) BX.soon();
 };
-A.mload = () => { G.k = "load"; redo(); if (!BX.who.status) BX.login().catch(() => {}); load().then(redo); };
+/** 「다시」. 새로 묻고, 두 번째에도 답이 없으면 쪽을 새로 연다(연결이 바뀐 뒤 죽은 길에 묶인 것은 새로 열어야 풀린다). */
+let tries = 0;
+const retry = (draw) => {
+  if (REAL.past("meet")) tries++;
+  G.k = "load";
+  REAL.slow0("meet");
+  if (!BX.who.status) BX.login().catch(() => {});
+  load(1).then(draw);
+  draw();
+  if (tries > 1) BX.anew('[data-wait="m"]');
+};
+A.mload = () => retry(() => { if (tab === "meet") redo(); });
 /** 화면을 열 때마다(30초 안에 받은 것은 그대로). 서버 창구(live)가 아직 안 왔으면 묻지 않는다: 물으면 곧바로 끝나고 다시 그리고 또 물어서 화면이 멎는다. 오면 start 가 받는다. */
 const fresh = () => { if (live && Date.now() - G.at > 3e4 && !going) load().then(() => { if (tab === "meet") tick(); }); };
 
@@ -356,7 +384,7 @@ const fresh = () => { if (live && Date.now() - G.at > 3e4 && !going) load().then
 const gate = () => {
   const T = (t, s, b = "") => box(`<span style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:30px;background:var(--sf);color:var(--ac)">${ic2("chat", 42)}</span><h2 class="d d24" style="margin:20px 0 6px">${t}</h2>${s ? `<p class="mut">${s}</p>` : ""}${b}`);
   const go_ = (n) => `${more_(a("mlogin"))}>${n}</button>`;
-  if (G.k === "load") return box(`<b class="mut" role="status">불러오는 중</b>`);
+  if (G.k === "load") return REAL.slow("meet", BX.waitDraw) ? T("인터넷 연결을 봐 주세요", "", `${more_(a("mload"))}>다시</button>`) : box(`<b class="mut" role="status" data-wait="m">불러오는 중</b>`);
   if (G.k === "guest") return live.meetOn ? e0(G.n ? `가까운 정모 ${G.n}개${G.few ? " 넘게" : ""}` : live.feedOn ? "정모, 톡, 피드" : "정모와 톡", "로그인", a("mlogin")) : T("모임", "", go_("로그인"));
   if (G.k === "signup") return T("가입을 마쳐 주세요", "조금만 더 하면 돼요", go_("이어서 하기"));
   if (G.k === "teen") return T("만 19세부터", "정모와 톡은 만 19세부터 함께해요");
@@ -1251,11 +1279,11 @@ export async function start(_, l) {
   BX.mi = mi;
   REAL.wide(wideOn);
   paint = ((f) => (x) => { f(x); const s = seen(); shut(s); })(paint);
-  BX.onWho.push(() => { G.k = G.k === "ok" && L?.me.id === BX.who.id ? "ok" : "load"; load().then(() => { if (tab === "meet") BX.soon(); }); });
+  BX.onWho.push(() => { G.k = G.k === "ok" && L?.me.id === BX.who.id ? "ok" : "load"; load().then(() => { if (PC9) tick(); else if (tab === "meet") BX.soon(); }); }); // PC 는 이 탭 이름을 안 쓴다
   addEventListener("visibilitychange", () => { if (!document.hidden && G.k === "ok") fresh(); });
   REAL.days.push(() => { if (L) load().then(tick); });
   if (PC9) BX.pc = {
-    G, live, OPEN, RI, MI, SP, enter, shut, load, fresh, single, members, who, nm, can: () => G.k === "ok",
+    G, live, OPEN, RI, MI, SP, enter, shut, load, retry, fresh, single, members, who, nm, can: () => G.k === "ok",
     get L() { return L; }, get all() { return ALL; },
     spot: (at, name) => spotAt(SP, at, name), near: (at) => nearSpots(SP, at), spots, cap: meetCap,
     lead: canHide,
