@@ -26,12 +26,14 @@ export function go(f, o, Q) {
 // ── 앱의 달리기 ──
 let SENT = [];
 const wcq = (k, fast) => ({ u: "", k: k === "w" ? "warm" : "cool", n: WK[k], m: WC[k + "m"], km: 0, segs: [], mv: wseq(k, WC[k + "m"], fast, WC[k + "s"]).map((x) => ({ k: x.k, reps: 0, sec: x.s })), rd: 1 });
+/** 앱의 달리는 화면에 뜨는 이름 = 시작 화면에 보이던 이름. 갈래의 대표 훈련은 속이름(「1km 반복」)이 아니라 갈래 이름(「인터벌」)이다. */
+const named = (o, x) => (x?.n && x.n !== x.id && x.n !== o.n ? x.n : window.GO222?.row(o.n)) || o.n;
 const runq = (o) => {
   const G = o.g && o.g.length > 1 ? o.g : null, L = LIB.find((x) => x.n === o.n), m = G ? G[2] || Math.round((G[1] * pc("e")[0]) / 60) : o.n === FREE_ && o.g ? 0 : o.m || (o.n === FREE_ ? 0 : L?.m || 40); // 제한 없음은 끝나는 때가 없다
   // 새 계획의 훈련(g 가 있음)은 계획이 짠 구간 그대로, 나머지는 훈련 목록의 구간.
   const x9 = o.x || (o.u && Plan.find(o.u)?.[2]), q9 = !G && x9?.g && T9.sg9(x9);
   const S0 = q9 ? P9.flat(q9).map((s) => ({ c: { h: "f", r: "t", z: "f", run: "e", rest: "x", walk: "k" }[s.n] || s.n, m: s.m, n: s.t })) : o.n === FREE_ ? (m ? [{ c: "e", m, n: "편하게" }] : []) : segs(o.n, m);
-  return { u: o.u || "", k: "run", id: o.n, n: window.GO222?.row(o.n) || o.n, m, km: (G && G[1]) || L?.km || 0, segs: S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: s.n })), mv: [], rd: 1 };
+  return { u: o.u || "", k: "run", id: o.n, n: named(o, x9), m, km: (G && G[1]) || L?.km || 0, segs: S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: s.n })), mv: [], rd: 1 };
 };
 const strq = (x) => {
   const s = SET(x.id), q = s.q || [];
