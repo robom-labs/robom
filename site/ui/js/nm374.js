@@ -8,7 +8,7 @@
   const box = () => S.nm7 = S.nm7 || {}, L_ = (k) => Plan.d[k] || [];
   const race = (k) => PG5.rcs().some((r) => r.d === k) || L_(k).some((x) => x.race);
   const open = (x) => x.k === "run" && !x.done && !x.race && !x.sk && x.jm == null;
-  const main = (k) => L_(k).find(open), val = (x, k) => !x ? 0 : nv() ? x.m : (x.kx && x.kq === x.m ? x.kx : 0) || (k && k < TODAY && !x.done && x.src !== "p9" ? Math.max(1, Math.round(x.m / 7.5)) : Math.max(1, Math.round(PG5.kv(x)))); // 지난 날에 분으로 적어 둔 것은 1km에 7분 30초로
+  const main = (k) => L_(k).find(open), val = (x, k) => !x ? 0 : nv() ? x.m : (x.kx && x.kq === x.m ? x.kx : 0) || Math.max(1, Math.round(PG5.kv(x))); // 날이 지나도, PC와 휴대폰에서도 같은 km(말씀 491)
   const on = (k) => { const a = sun(k); return !!(S.nm7 && S.nm7[a]) || week(k).some((q) => L_(q).some((x) => x.dx)); };
   const sumDay = (k) => L_(k).filter((x) => x.k === "run" && !x.sk && !x.race).reduce((t, x) => t + (nv() ? x.done ? x.did || x.m : x.m : x.done ? Math.round(PG5.kv(x)) : val(x, k)), 0) + (nv() ? 0 : Math.round(PG5.rkm(k) || 0));
   const sum = (K) => K.reduce((t, k) => t + sumDay(k), 0);

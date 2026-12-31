@@ -18,3 +18,5 @@ html[data-in] .nnt{display:none}
 .nw_s,.nw_a{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.nw_a{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;padding-top:12px;border-top:1px solid var(--x);max-height:200px;overflow:auto}
 .nw_s button,.nw_a button{height:44px;border-radius:14px;background:var(--sf);font-size:15px;font-weight:700;text-align:center;padding:0 2px;white-space:nowrap}#app#app .sh :is(.nw_s,.nw_a) button[aria-pressed=true],.sh :is(.nw_s,.nw_a) button[aria-pressed=true]{background:var(--btn)!important;color:var(--onbtn)!important}
 @media(max-width:370px){.nw_s button,.nw_a button{font-size:14px;letter-spacing:-.03em}}
+/* 대회 목록: 안 보이는 줄은 그리지 않아 싼 폰에서도 안 멈추게(말씀 491) */
+#app:not(.wide) .r5s li.rcd{content-visibility:auto;contain-intrinsic-size:auto 113px}

@@ -15,6 +15,7 @@
     "pc392_cal",
     "pc257_train",
     "pc373_copy",
+    "pc493_form",
     "pc257_gym",
     "pc257_race",
     "pc257_course",
@@ -50,6 +51,6 @@
     "pc386",
     "pc392",
     "pc257_send",
-    "pc477", "pc480"
+    "pc477", "pc480", "pc493"
   ]
 }
