@@ -698,7 +698,12 @@ A.rsv = () => {
     if (p) T9.W9.i = T9.wkN(p);
   } catch (e) {
   }
-  tabgo("train", "train", { t: "prog" });
+  // 계획이 없는 사람은 「지금 수준」 대신 방금 남긴 기록이 든 달로 간다
+  const no = !document.querySelector("#app.wide") && c9.n === "rdone" && !T9.on9() && A.ml5;
+  if (no && n9) tabgo("today");
+  else tabgo("train", "train", { t: "prog" });
+  if (no && !n9) A.ml5();
+  if (n9 && c9.n === "rdone") return;
   if (n9) toast("기록이 짧아 저장하지 않았어요");
   else if ($("#toast").className !== "on") toast("저장했어요");
 };

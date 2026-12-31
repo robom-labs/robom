@@ -122,23 +122,23 @@ window.FN7 = (() => {
       return "";
     }
   }, bdn = (id) => window.ML5 ? ML5.nm(id) : "";
-  const IT = [["t", "시간", (o) => o.s], ["p", "페이스", (o) => o.km > 0], ["up", "누적 상승", (o) => o.up], ["hr", "심박", (o) => o.hr], ["wx", "날씨", (o) => o.wx], ["nm", "코스 이름", (o) => o.nm]];
+  const IT = [["t", "시간", (o) => o.s && o.km > 0], ["p", "페이스", (o) => o.km > 0], ["up", "누적 상승", (o) => o.up], ["hr", "심박", (o) => o.hr], ["wx", "날씨", (o) => o.wx], ["nm", "코스 이름", (o) => o.nm]];
   const val = (k, o) => ({ t: mm(o.s), p: pc(o), up: o.up + "<small>m</small>", hr: o.hr, wx: o.wx })[k], lb = { t: "시간", p: "평균 페이스", up: document.querySelector("#app.wide") ? "고도" : "누적 상승", hr: "심박", wx: "날씨" };
   const card = (o, cl = "") => {
-    const sh = o.sh || def(o), on = o.on || { t: 1, p: 1, up: 1, nm: 1 }, L = IT.filter(([k, , f]) => k !== "nm" && on[k] && f(o)).slice(0, 4), top = `<div class="fn7t"><span>${o.dt || ""}</span>${on.nm && o.nm ? `<b>${esc(o.nm)}</b>` : ""}</div>`, st2 = `<div class="fn7s" data-n="${L.length}">${L.map(([k]) => `<span><b>${val(k, o)}</b><i>${lb[k]}</i></span>`).join("")}</div>`, big = `<div class="fn7k"><b>${kf(o.km)}</b><i>km</i></div>`, lg = '<span class="fn7l"><img src="img/runner.webp" alt="" draggable="false">로봄</span>', z = o.z || "";
+    const sh = o.sh || def(o), on = o.on || { t: 1, p: 1, up: 1, nm: 1 }, L = IT.filter(([k, , f]) => k !== "nm" && on[k] && f(o)).slice(0, 4), top = `<div class="fn7t"><span>${o.dt || ""}</span>${on.nm && o.nm ? `<b>${esc(o.nm)}</b>` : ""}</div>`, st2 = `<div class="fn7s" data-n="${L.length}">${L.map(([k]) => `<span><b>${val(k, o)}</b><i>${lb[k]}</i></span>`).join("")}</div>`, kb = o.km > 0 ? `<b>${kf(o.km)}</b><i>km</i>` : `<b>${mm(o.s)}</b>`, big = `<div class="fn7k ${o.km > 0 ? "" : "tm"}">${kb}</div>`, lg = '<span class="fn7l"><img src="img/runner.webp" alt="" draggable="false">로봄</span>', z = o.z || "";
     if (z === "kp") {
       const t = sh === "gy" ? o.nm : o.tr ? o.tr.n : o.nm || "러닝", g = sh === "gy" ? "e" : o.tr ? o.tr.g || (/^(이지|회복)/.test(o.tr.n) ? "e" : "w") : "e", bg = sh === "rd" ? `${mp7(o)}<i class="fn7g"></i>` : sh === "ph" ? `${o.ph ? `<img class="fn7i" src="${o.ph}" alt="">` : ""}<i class="fn7g"></i>` : "";
       if (sh === "bd") return `<div class="fn7 s-bd z-kp ${cl}"><div class="fn7b"><img src="img/bd_${o.bd}.webp" alt=""></div><div class="fn7n"><b>${esc(bdn(o.bd))}</b></div>${lg}</div>`;
-      return `<div class="fn7 s-${sh} z-kp ${cl}">${bg}<div class="k7p"><b class="n" data-g="${g}">${esc(t)}</b><div class="k">${sh === "gy" ? `<b>${o.mi}</b><i>분</i>` : `<b>${kf(o.km)}</b><i>km</i>`}</div>${sh === "gy" ? `<div class="s"><span><b>${o.mv.length}${wide() ? "" : "<small>개</small>"}</b><i>동작</i></span></div>` : `<div class="s">${L.slice(0, 3).map(([k]) => `<span><b>${val(k, o)}</b><i>${lb[k]}</i></span>`).join("")}</div>`}</div>${lg}${sh === "rd" ? '<small class="fn7o9">© OpenStreetMap</small>' : sh === "ph" && o.cr ? `<small class="fn7o9 w">${esc(o.cr)}</small>` : ""}</div>`;
+      return `<div class="fn7 s-${sh} z-kp ${cl}">${bg}<div class="k7p"><b class="n" data-g="${g}">${esc(t)}</b><div class="k">${sh === "gy" ? `<b>${o.mi}</b><i>분</i>` : kb}</div>${sh === "gy" ? `<div class="s"><span><b>${o.mv.length}${wide() ? "" : "<small>개</small>"}</b><i>동작</i></span></div>` : `<div class="s">${L.slice(0, 3).map(([k]) => `<span><b>${val(k, o)}</b><i>${lb[k]}</i></span>`).join("")}</div>`}</div>${lg}${sh === "rd" ? '<small class="fn7o9">© OpenStreetMap</small>' : sh === "ph" && o.cr ? `<small class="fn7o9 w">${esc(o.cr)}</small>` : ""}</div>`;
     }
     let b = "";
-    if (sh === "rd") b = `${mp7(o)}<i class="fn7g"></i><div class="fn7t"><span>${o.dt || ""}${o.tr ? `${o.dt ? ", " : ""}${esc(o.tr.n)}` : ""}</span>${on.nm && o.nm ? `<b>${esc(o.nm)}</b>` : ""}</div>${big}${st2}<small class="fn7o9">© OpenStreetMap</small>`;
+    if (sh === "rd") b = `${mp7(o)}<i class="fn7g"></i><div class="fn7t"><span>${o.dt || ""}${o.tr && !(on.nm && o.nm === o.tr.n) ? `${o.dt ? ", " : ""}${esc(o.tr.n)}` : ""}</span>${on.nm && o.nm ? `<b>${esc(o.nm)}</b>` : ""}</div>${big}${st2}<small class="fn7o9">© OpenStreetMap</small>`;
     else if (sh === "ph") b = `${o.ph ? `<img class="fn7i" src="${o.ph}" alt="" draggable="false">` : ""}<i class="fn7g"></i>${top}<div class="fn7m">${path(o, 90, 90, 3.4)}</div>${big}${st2}${o.cr ? `<small class="fn7c">${esc(o.cr).replace(/^([^,]+)(,.*)$/, "$1<u>$2</u>")}</small>` : ""}`;
     else if (sh === "bd") b = `<div class="fn7b"><img src="img/bd_${o.bd}.webp" alt="" draggable="false"></div><div class="fn7n"><b>${esc(bdn(o.bd))}</b><span>${bdd(o.bd)}</span></div>`;
     else if (sh === "gy") b = `${top}<div class="fn7k"><b>${o.mi}</b><i>분</i></div><ol class="fn7o gy ${o.mv.length > 5 ? "two" : ""}" style="--rw:${Math.ceil(o.mv.length / 2)}">${o.mv.map((x) => `<li><b>${esc(x)}</b></li>`).join("")}</ol><div class="fn7s"><span><b>${o.mv.length}${wide() ? "" : "<small>개</small>"}</b><i>동작</i></span></div>`;
     else {
       const Q = (o.sp || []).slice(0, 12), mn = Math.min(...Q.map((x) => x[2] || 1e9));
-      const tt = o.tr ? `<div class="fn7t tr"><span>${o.dt || ""}${on.nm && o.nm ? `${o.dt ? ", " : ""}${esc(o.nm)}` : ""}</span><b data-g="${o.tr.g || (/^(이지|회복)/.test(o.tr.n) ? "e" : "w")}">${esc(o.tr.n)}</b>${o.tr.t ? `<em>${o.tr.t}</em>` : ""}${o.pin != null ? `<em class="pin7">목표 페이스 안 ${o.pin}%</em>` : ""}</div>` : top;
+      const tt = o.tr ? `<div class="fn7t tr"><span>${o.dt || ""}${on.nm && o.nm && o.nm !== o.tr.n ? `${o.dt ? ", " : ""}${esc(o.nm)}` : ""}</span><b data-g="${o.tr.g || (/^(이지|회복)/.test(o.tr.n) ? "e" : "w")}">${esc(o.tr.n)}</b>${o.tr.t ? `<em>${o.tr.t}</em>` : ""}${o.pin != null ? `<em class="pin7">목표 페이스 안 ${o.pin}%</em>` : ""}</div>` : top;
       b = `${tt}${big}${st2}<ol class="fn7o ${Q.length > 5 ? "two" : ""} ${Q.length > 10 ? "six" : ""}" style="--rw:${Math.ceil(Q.length / 2)}">${Q.map((x) => `<li class="${(o.tr && o.tr.L && o.tr.L.length ? o.tr.L.some((z2) => !z2[3]) && x[3] : x[2] === mn && Q.length > 1) ? "f" : ""}"><i>${x[0]}</i><b>${x[1]}</b></li>`).join("")}</ol>`;
     }
     if (z === "is" || z === "kb") {
@@ -212,7 +212,7 @@ window.FN7 = (() => {
     D.setDate(r[0]);
     const key = iso(D);
     let x = (Plan.d[key] || []).filter((z) => z.k === "run" && z.done).sort((a2, b2) => Math.abs((a2.dk || 0) - o.km) - Math.abs((b2.dk || 0) - o.km))[0];
-    if (x && x.dk && Math.abs(x.dk - o.km) > 1.5) x = null;
+    if (x && o.km > 0 && x.dk && Math.abs(x.dk - o.km) > 1.5) x = null;
     if (!x) return null;
     let q = null;
     try {
@@ -220,7 +220,7 @@ window.FN7 = (() => {
     } catch {
     }
     const n = wide() || !x.g ? x.nn || T9.nm9(x) : TERM9(x), F = q ? P9.flat(q).map((s) => ({ n: s.n, m: s.m })) : [], hard = F.filter((s) => /^[tfhr]$/.test(s.n));
-    if (!hard.length) return { n, g: x.g };
+    if (!hard.length || !(o.km > 0)) return { n, g: x.g };
     const rest = (s) => !/^[eltfhr]$/.test(s.n), b = F.reduce((a2, s) => a2 + s.m * 60 / (RT[s.n] || 1.13), 0) / o.km, jit = [4e-3, -6e-3, 2e-3, -3e-3, 6e-3, -8e-3, 3e-3, 0], pc7 = (s, i) => Math.round(b * (RT[s.n] || 1.13) * (1 + jit[i % 8])), mn7 = (m) => m >= 1 ? m % 1 ? `${Math.floor(m)}분 ${Math.round(m % 1 * 60)}초` : `${m}분` : `${Math.round(m * 60)}초`, L = [];
     let c = 0;
     const P7 = r[5] && r[5].p7 || [];
@@ -498,7 +498,7 @@ window.FN7 = (() => {
     return { km, s, nm: rpn(x.p || ""), n0: x.p, dt: "", ph, sh: ph ? "ph" : "tb", sp: [], on: { t: 1, p: 1, nm: 1 } };
   };
   let SV = null;
-  const svo = () => ({ ...SV.o, z: S.sz7 || "kp" }), svn = () => `로봄 ${SV.o.sh === "gy" ? SV.o.nm + " " + SV.o.mi + "분" : SV.o.sh === "bd" ? bdn(SV.o.bd) : kf(SV.o.km) + "km"} ${SZ.find((x) => x[0] === (S.sz7 || "kp"))[1]}.jpg`;
+  const svo = () => ({ ...SV.o, z: S.sz7 || "kp" }), svn = () => `로봄 ${SV.o.sh === "gy" ? SV.o.nm + " " + SV.o.mi + "분" : SV.o.sh === "bd" ? bdn(SV.o.bd) : SV.o.km > 0 ? kf(SV.o.km) + "km" : mm(SV.o.s).replace(/:/g, "_")} ${SZ.find((x) => x[0] === (S.sz7 || "kp"))[1]}.jpg`;
   const sav = (o) => {
     SV = { o };
     if (!SZ.some((x) => x[0] === S.sz7)) S.sz7 = "kp";
@@ -586,7 +586,8 @@ window.FN7 = (() => {
     const o = R.rdone;
     R.rdone = (x) => {
       const h = o(x);
-      if (wide() || Run.e < 60 || Run.km < 0.1) return h;
+      if (wide()) return h;
+      if (Run.e < 60) return `<section class="rd7 s496"><div class="rd7t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><b>저장 안 됨</b><button class="q61dn" ${a("rsv")}>닫기</button></div><div class="s496b"><b class="n">${mm(Math.floor(Run.e))}</b><small>1분부터 저장</small></div></section>`;
       rlog();
       const r = RC[0];
       if (!r || !r[5]) return h;

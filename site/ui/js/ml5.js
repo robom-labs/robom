@@ -57,7 +57,7 @@
     for (const k in Plan.d) if (k <= TODAY) {
       for (const x of Plan.d[k]) if (x.k === "str" && x.done && (x.did || x.m) >= 5) H[k] = { k, h: 1, p: x.n, m: (H[k] ? H[k].m : 0) + Math.round(x.did || x.m) };
     }
-    return [...own ? HIS : [], ...own ? HH : [], ...RC.map((x, i) => ({ k: iso(recDay(x)), p: x[1], km: x[2], s: sec(x[3]), i, ...x[5] ? { hr: x[5].hr, wt: x[5].wt, tp: x[5].tp, sd: x[5].sd, jm: x[5].jm, rc: x[5].rc } : DC[x[0]], nw: x[5] && x[5].sp ? x[5].nw || 0 : w })).reverse().filter((x) => u !== "회" || RC[x.i][5]), ...Object.values(H)].filter((x) => x.h || x.km > 0 && x.s / x.km >= 150).sort((a2, b) => a2.k < b.k ? -1 : a2.k > b.k ? 1 : (a2.h || 0) - (b.h || 0));
+    return [...own ? HIS : [], ...own ? HH : [], ...RC.map((x, i) => ({ k: iso(recDay(x)), p: x[1], km: x[2], s: sec(x[3]), i, ...x[5] ? { hr: x[5].hr, wt: x[5].wt, tp: x[5].tp, sd: x[5].sd, jm: x[5].jm, rc: x[5].rc } : DC[x[0]], nw: x[5] && x[5].sp ? x[5].nw || 0 : w })).reverse().filter((x) => u !== "회" || RC[x.i][5]), ...Object.values(H)].filter((x) => x.h || (x.km > 0 ? x.s / x.km >= 150 : x.i != null && x.s >= 60)).sort((a2, b) => a2.k < b.k ? -1 : a2.k > b.k ? 1 : (a2.h || 0) - (b.h || 0));
   };
   const sun = (k) => iso(dadd(pd(k), -pd(k).getDay()));
   const PR5 = () => {
@@ -117,11 +117,12 @@
       }
       if (!W || W.w !== w) {
         const g = gw(w), u = g && g[2] || "km";
-        W = { w, v: 0, u, g: g && g[0] >= MIN[u][1] && g[0] >= back(w, u) / 8 && g[1] <= 3 ? g[0] : 0 };
+        W = { w, v: 0, s: 0, u, g: g && g[0] >= MIN[u][1] && g[0] >= back(w, u) / 8 && g[1] <= 3 ? g[0] : 0 };
       }
       const o = M[m];
       o.v += amt(x, o.u);
       W.v += amt(x, W.u);
+      if (!x.h) W.s += x.s || 0;
       const y = YE[x.k.slice(0, 4)] = YE[x.k.slice(0, 4)] || { km: 0, ds: /* @__PURE__ */ new Set() };
       if (x.h) {
         o.h++;
@@ -238,6 +239,7 @@
       const g = W ? null : gw5(w0), u = g ? g[2] : "km";
       Z.wu = W ? W.u : g ? u : mo5(Z).u;
       Z.wv = W ? W.v : 0;
+      Z.ws = W ? W.s : 0;
       Z.wg = W ? W.g : g && g[0] >= MIN[u][1] ? g[0] : 0;
     }
     Z.wok = W && W.ok;
@@ -327,6 +329,8 @@
     const o = mo5(Z), p = PR5(), c = p && Math.round(WK7.mt(p, YM));
     return id[0] === "o" ? `${c && c !== o.g ? "처음 정한" : +YM.slice(5) + "월 목표"} <b>${o.g}${o.u}</b>` : id[0] === "w" ? `주간 목표 <b>${BX[id][2]}회</b>` : nmf(id);
   };
+  // 거리를 못 잰 달리기만 있으면 km 대신 시간으로 보인다
+  const tm5 = (o) => o.u === "km" && !(o.km >= 0.05) && o.s > 0, uv5 = (o) => tm5(o) ? [Math.max(1, Math.round(o.s / 60)), "분"] : [o.u === "km" ? k1(o.km) : Math.round(o.v), o.u];
   const got = (Z = calc()) => Z.LV.filter((x) => Z.G[x[0]]).length, all = (Z = calc()) => Z.LV.length;
   const sky = (c = "") => `<div class="m5s ${c}" aria-hidden="true"><i class="m5st"></i><i class="m5gl"></i><img class="m5r b" src="img/pk21.webp" alt=""><img class="m5r" src="img/pk10.webp" alt=""><i class="m5g"></i></div>`;
   const cntg = () => `<b>${got()}</b><i>/</i>${all()}`, medal = (id, p, c = "") => `<span class="m5d ${c} ${p >= 1 ? "ok" : ""}" style="--p:${Math.round((1 - Math.min(p >= 1 ? 1 : 0.93, Math.max(0, p))) * 88 + 6)}%">${p < 1 ? img(id, "dm") : ""}${img(id, "lt")}<i style="-webkit-mask-image:url(img/bd_${id}.webp);mask-image:url(img/bd_${id}.webp)"></i>${p >= 1 ? "" : lk5}</span>`;
@@ -341,16 +345,16 @@
       const i = bs.findIndex((x) => x[0][0] === "c");
       i > 1 && bs.splice(1, 0, bs.splice(i, 1)[0]);
     }
-    const nx = near(Z), h = now ? nx : bs[0] && bs[0][0], Y = m.slice(0, 4), yk = yms(Y).reduce((s, k) => s + (Z.M[k] ? vv(Z.M[k]) : 0), 0), L = BX[h], sm = now ? "" : bs.slice(1, 3).map(([id], i) => `<button class="m5sm s${i}" aria-label="${nmf(id, 0)}" ${a("go", "bdg1", JSON.stringify({ id }))}>${medal(id, 1)}</button>`).join("");
+    const nx = near(Z), h = now ? nx : bs[0] && bs[0][0], Y = m.slice(0, 4), yk = yms(Y).reduce((s, k) => s + (Z.M[k] ? vv(Z.M[k]) : 0), 0), ys5 = yms(Y).reduce((s, k) => s + (Z.M[k] ? Z.M[k].s : 0), 0), L = BX[h], sm = now ? "" : bs.slice(1, 3).map(([id], i) => `<button class="m5sm s${i}" aria-label="${nmf(id, 0)}" ${a("go", "bdg1", JSON.stringify({ id }))}>${medal(id, 1)}</button>`).join("");
     return `<section class="ml5 mile" data-sw="mv5">${sky()}${top5(`<button class="m5l" ${a("go", "bdgs")}>배지 ${cntg()}</button>`)}
 <div class="m5h"><h2>${+m.slice(5)}월</h2><button class="ib" aria-label="지난달" ${mv(-1) ? a("mv5", -1) : "disabled"}>${ic("back", 22)}</button><button class="m5n" ${now ? "disabled" : a("mm5", YM)}>${now ? "이번 달" : `${+YM.slice(5)}월로`}</button><button class="ib" aria-label="다음 달" ${mv(1) ? a("mv5", 1) : "disabled"}>${ic("right", 22)}</button></div>
-<h1 class="m5k">${k1(uu === "km" ? o.km : Math.round(o.v))}<small>${uu}</small></h1>
-<button class="m5i" aria-label="러닝 기록 보기" ${o.n || o.H.length ? a("rn5") : "disabled"}>${uu === "회" ? `<span>${hm5(o.hm * 60)}</span>` : `<span>${o.n}회</span><span>${uu === "분" ? k1(o.km) + "km" : hm5(o.s)}</span>`}${now ? `<span class="y">이번 주 ${Math.round(Z.wv)}${uu}</span>` : ""}${ic("right", 16)}</button>
+<h1 class="m5k">${tm5(o) ? uv5(o)[0] : k1(uu === "km" ? o.km : Math.round(o.v))}<small>${uv5(o)[1]}</small></h1>
+<button class="m5i" aria-label="러닝 기록 보기" ${o.n || o.H.length ? a("rn5") : "disabled"}>${uu === "회" ? `<span>${hm5(o.hm * 60)}</span>` : `<span>${o.n}회</span>${tm5(o) ? "" : `<span>${uu === "분" ? k1(o.km) + "km" : hm5(o.s)}</span>`}`}${now ? `<span class="y">이번 주 ${uu === "km" && !(Z.wv >= 0.5) && Z.ws > 0 ? Math.round(Z.ws / 60) + "분" : Math.round(Z.wv) + uu}</span>` : ""}${ic("right", 16)}</button>
 <div class="m5c">${h ? `<button class="m5b" aria-label="${nmf(h, 0)} 배지" ${a("go", "bdg1", JSON.stringify({ id: h }))}>${medal(h, now ? left(h, Z)[0] : 1)}</button>${sm}` : '<b class="m5q">가볍게 달린 달</b>'}</div>
 <p class="m5w">${now ? `${say(h, Z)}까지 <b class="y">${lft(h, Z)}</b>` : h ? `<i>${ic("check", 18)}</i>${dk5(bs[0][1])}, ${L[1] === "o" ? `월간 목표 <b>${o.g}${uu}</b>` : nmf(h)}` : "&nbsp;"}</p>
-<div class="m5y"><p><b>${Y}년</b><span>${uu === "분" ? hm5(yk * 60) : k1(yk) + uu}</span></p><div>${yms(Y).map((k) => {
+<div class="m5y"><p><b>${Y}년</b><span>${uu === "분" ? hm5(yk * 60) : uu === "km" && !(yk >= 0.05) && ys5 > 0 ? hm5(ys5) : k1(yk) + uu}</span></p><div>${yms(Y).map((k) => {
       const q = Z.M[k], t = q && q.b.filter((x) => x[0][0] === "m").map((x) => BX[x[0]][2]).sort((x, y) => y - x)[0], h2 = q && q.u === "회" && q.b.some((x) => x[0] === "h12");
-      return `<button class="${k === m ? "on" : ""} ${k === YM ? "td" : ""}" aria-pressed="${k === m}" aria-label="${+k.slice(5)}월 ${q ? k1(Math.round(vv(q))) + q.u + (q.ok ? ", 목표 채움" : "") : "기록 없음"}" ${q || k === YM ? a("mm5", k) : "disabled"}><small>${+k.slice(5)}월</small>${h2 ? img("h12") : t ? img("m" + t) : "<i></i>"}<b class="${q && q.ok ? "gk" : ""}">${q ? Math.round(vv(q)) : 0}${q && q.ok ? ic("check", 12) : ""}</b></button>`;
+      return `<button class="${k === m ? "on" : ""} ${k === YM ? "td" : ""}" aria-pressed="${k === m}" aria-label="${+k.slice(5)}월 ${q ? (tm5(q) ? uv5(q).join("") : k1(Math.round(vv(q))) + q.u) + (q.ok ? ", 목표 채움" : "") : "기록 없음"}" ${q || k === YM ? a("mm5", k) : "disabled"}><small>${+k.slice(5)}월</small>${h2 ? img("h12") : t ? img("m" + t) : "<i></i>"}<b class="${q && q.ok ? "gk" : ""}">${q ? tm5(q) ? uv5(q).join("") : Math.round(vv(q)) : 0}${q && q.ok ? ic("check", 12) : ""}</b></button>`;
     }).join("")}</div></div></section>`;
   };
   const turn = (f, d) => {
@@ -379,7 +383,7 @@
   };
   A.rn5 = () => {
     const o = calc().M[ML.m], hh = o.u === "회";
-    sheet(`<div class="p"><h2 class="h2">${+ML.m.slice(5)}월 ${o.u === "km" ? k1(o.km) : Math.round(o.v)}${o.u}</h2><div class="m5rl">${(hh ? o.H : o.L).slice().reverse().map((x) => `<${x.i != null ? `button ${a("go", "recd", JSON.stringify({ i: x.i }))}` : old5(x) ? `button ${a("rh5", x.k, x.km)}` : "div"} class="m5rr"><span>${+x.k.slice(8)}일 ${WD[pd(x.k).getDay()]}</span><b class="f1 el">${x.p}</b><em>${hh ? x.m : o.u === "분" ? Math.round(x.s / 60) : k1(x.km)}<small>${o.u === "km" ? "km" : "분"}</small></em>${x.i != null || old5(x) ? ic("right", 16) : ""}</${x.i != null || old5(x) ? "button" : "div"}>`).join("")}</div></div>`);
+    sheet(`<div class="p"><h2 class="h2">${+ML.m.slice(5)}월 ${uv5(o).join("")}</h2><div class="m5rl">${(hh ? o.H : o.L).slice().reverse().map((x) => `<${x.i != null ? `button ${a("go", "recd", JSON.stringify({ i: x.i }))}` : old5(x) ? `button ${a("rh5", x.k, x.km)}` : "div"} class="m5rr"><span>${+x.k.slice(8)}일 ${WD[pd(x.k).getDay()]}</span><b class="f1 el">${x.p}</b><em>${hh ? x.m : o.u === "분" || !(x.km > 0) ? Math.round(x.s / 60) : k1(x.km)}<small>${o.u === "km" && x.km > 0 ? "km" : "분"}</small></em>${x.i != null || old5(x) ? ic("right", 16) : ""}</${x.i != null || old5(x) ? "button" : "div"}>`).join("")}</div></div>`);
   };
   const BG = { t: "m", x: 0, y: {} }, LS5 = (t, Z = calc()) => {
     const L = Z.LV.filter((x) => tb(x[0]) === t).map((x) => x[0]);
@@ -634,7 +638,7 @@ ${G ? `<button class="k5go m5go" ${a("bp5", id)}>${A.rc207 ? "사진 만들기" 
     R.me = (p) => {
       let h = f(p);
       if (!h.includes('data-a="go|rec"')) return h;
-      const Z = calc(), n = near(Z), x = BX[n], o = mo5(Z), t = `<b class="n">${o.u === "km" ? k1(o.km) : Math.round(o.v)}</b>${o.u}`;
+      const Z = calc(), n = near(Z), x = BX[n], o = mo5(Z), t = `<b class="n">${uv5(o)[0]}</b>${uv5(o)[1]}`;
       return h.replace(/<button data-a="go\|rec"><small>이번 달<\/small>[\s\S]*?<\/button>/, `<button class="m5e" ${a("ml5")}><small>${+YM.slice(5)}월</small><span>${t}</span><em>${x[1] === "o" ? ((c) => c && c !== o.g ? `처음 정한 ${o.g}${o.u}` : document.querySelector("#app.wide") ? "월간 목표" : `${+YM.slice(5)}월 목표 ${o.g}${o.u}`)(PR5() && Math.round(WK7.mt(PR5(), YM))) : x[1] === "w" ? x[2] > 1 ? `주간 목표 ${x[2]}회` : "주간 목표" : x[1] === "h" ? "헬스 12회" : n === "f30" ? "연속 30분 달리기" : nmf(n, 0) + " 배지"}까지 ${lft(n, Z)}</em>${medal(n, left(n, Z)[0])}</button>`).replace(/data-a="go\|rec"/g, a("ml5")).replace(/<div class="p qk9">/, `<div class="m5hm"><button class="m5r1" ${top3().length ? "" : `style="visibility:hidden"`} aria-label="대표 배지 고르기" ${a("bt3")}>${top3().map((k) => img(k)).join("") || ic("plus", 20)}</button><button class="m5r2" ${a("go", "bdgs")}>배지 ${cntg()}${ic("right", 16)}</button></div>$&`);
     };
   }
