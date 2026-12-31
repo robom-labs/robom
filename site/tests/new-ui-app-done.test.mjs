@@ -169,3 +169,9 @@ test("태블릿 앱은 틀을 시계 자리만큼 내린다. 브라우저에서�
   assert.match(read("../ui/js/wide.js"), /PCK = \(\) => window\.KIND === "pc" \|\| ON && /, "좁게 나눈 태블릿은 휴대폰처럼 시작한다");
   assert.equal(/[^.\w]innerHeight/.test(read("../ui/js/w90.js")), false, "높이는 WIDE.iH() 로 잰다");
 });
+test("시작 화면이 열리고 닫힐 때 앱 117에만, 바뀔 때만 알린다", () => {
+  const b = read("../ui-src/real-b.js"), code = b.slice(b.indexOf("const hubbed ="), b.indexOf("if (REAL.msgs) {"));
+  const run = (own) => { const sent = []; let open = false; const f = new Function("$", "BX", `${code}\nreturn hubbed;`)(() => open, { own: () => own, post: (m) => sent.push(m) }); f(); f(); open = true; f(); f(); open = false; f(); return sent; };
+  assert.deepEqual(run(true), [false, true, false].map((on) => ({ t: "hub", on })));
+  assert.deepEqual(run(false), []);
+});

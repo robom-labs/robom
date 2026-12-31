@@ -343,6 +343,13 @@ const lit = () => {
   BX.lit = on;
   BX.post({ t: "awake", on });
 };
+/** 시작 화면(▶)이 떠 있는 동안 앱이 아래의 「이어 하기」 막대를 숨기게 알린다. */
+const hubbed = () => {
+  const on = !!$("#hubx");
+  if (!BX.own() || BX.hub === on) return;
+  BX.hub = on;
+  BX.post({ t: "hub", on });
+};
 if (REAL.msgs) {
   B.inbox().catch(none);
   REAL.onmsg = (m) => {
@@ -350,12 +357,16 @@ if (REAL.msgs) {
       const first = !BX.app;
       BX.app = m;
       lit();
+      hubbed();
       if (first) signGo();
       else login().catch(none);
     } else if (m.t === "done") BX.more().then((x) => x.done(m)).catch(none);
     else if (m.t === "loc") BX.onLoc?.(m);
   };
   for (const m of REAL.msgs.splice(0)) REAL.onmsg(m);
+  // 시작 화면은 다시 그리기(paint)를 거치지 않고 열린다. 그 자리(#hub9, 창은 #layer)가 채워지고 비는 것을 본다.
+  const see = new MutationObserver(() => { look(); hubbed(); }), look = () => { for (const q of ["#app", "#layer", "#hub9"]) if ($(q)) see.observe($(q), { childList: true }); };
+  look();
 }
 
 // ── PC 의 QR 로 온 오늘 할 것 ──
