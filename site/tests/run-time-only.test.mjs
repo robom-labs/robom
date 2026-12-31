@@ -23,5 +23,14 @@ test("타이머: 예전 다섯 모양과 다섯 색을 고를 수 있고, 화면
   const n90 = read("../ui/js/n90.js");
   for (const name of ["운동장", "고리", "색", "숫자", "네 칸"]) assert.ok(n90.includes(`"${name}"]`), name);
   assert.match(n90, /C5 = \[\["robom", "로봄"\], \["midnight", "미드나잇"\], \["neon", "네온"\], \["pc5", "피치"\], \["dawn", "새벽"\]\]/);
-  assert.match(n90, /N3 = \{ trk: "타이머", lap: "구간", map: "지도", say: "코치" \}/);
+  assert.match(n90, /N3 = \{ trk: "타이머", map: "지도", lap: "기록", say: "코치" \}/);
+});
+
+test("기록 화면: 회마다 페이스는 정말 간 거리로만(계획한 페이스를 뛴 것처럼 보이지 않게)", () => {
+  const n90 = read("../ui/js/n90.js");
+  assert.match(n90, /p: kp5\(j\), km \}/);
+  assert.doesNotMatch(n90, /avg2\(b\) : mid9\(z\), km \}/);
+  assert.match(n90, /if \(de > 0 && dk >= 0 && !Run\.ind\)/, "위치 없이 뛰면 거리를 만들어 내지 않는다");
+  const sa = read("../ui/js/p246_sa.js");
+  assert.equal((sa.match(/_sp, k5/g) || []).length, 2, "새로 열어도 이어진다");
 });
