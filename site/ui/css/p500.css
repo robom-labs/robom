@@ -1,0 +1,77 @@
+/* 말씀 500: 달리는 화면을 타이머 앱처럼. 예전 다섯 모양과 다섯 색을 되살림. 휴대폰만 */
+.c9-pc5{--nb0:#fff1e6;--nb1:#ffd9c7;--nb2:#ffd0bd;--ni:#1d3047;--nis:#54404a;--nc:#1d304716;--ntk:#f3cfbd;--nac:#d2432c;--nbt:#1d3047;--nbi:#fff;--nh:#1d3047;--zg:#14723f;--zb:#1560b8;--zr:#b8341c;--gl:26%;--nd:#1d3047;--nk:#a82314;--nki:#fff}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.c9-pc5{--zg:#14723f;--zeg:#00687a;--zb:#1560b8;--zo:#8a5200;--zr:#b8341c;--zhl:#456900;--zrp:#c00060;--zrs:#6b7686;--zw:#1d3047}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.c9-pc5.p-ps{background:linear-gradient(#f1ece8,#ddd6d1);--ni:#2b3340;--nis:#4f545c;--nh:#4f5661;--nc:#1d304714;--ntk:#cfc7c1;--nb0:#fff;--nac:#8e96a3;--zg:#7d828a;--zeg:#7d828a;--zb:#8d929a;--zo:#6f747c;--zr:#5d636d;--zhl:#6f747c;--zrp:#5d636d;--zrs:#9aa0a8}
+/* 바탕: 지금 구간 색이 위에서 번진다 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5:is(.c9-robom,.c9-midnight,.c9-neon,.c9-dawn):not(.p-ps){--gl:44%}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5:is(.c9-robom,.c9-midnight,.c9-neon,.c9-dawn):not(.p-ps,.v5-col,.v5-num){background:linear-gradient(color-mix(in srgb,var(--q) 78%,transparent),transparent 46%),linear-gradient(var(--nb0),var(--nb1) 55%,var(--nb2,var(--nb1)))}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5:is(.c9-robom,.c9-midnight,.c9-neon,.c9-dawn){--zrs:#9fb4d6}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5.p-ps:not(.c9-pc5,.c9-peach){--zrs:#717987}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9:is(.v5,.v5p){--q:#0a6a78}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9:is(.v5,.v5p).z-b{--q:#1f55c4}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9:is(.v5,.v5p).z-o{--q:#9a5f08}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9:is(.v5,.v5p).z-r{--q:#c23c18}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9:is(.v5,.v5p).z-hl{--q:#4c780c}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9:is(.v5,.v5p).z-rp{--q:#a51a7d}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9:is(.v5,.v5p).z-rs{--q:#41587c}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9:is(.v5,.v5p).z-w{--q:#4f5666}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9:is(.v5,.v5p).z-g{--q:#13703f}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5.c9-neon:not(.p-ps,.v5-col){--nh:#c8ff2e}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5p:is(.c9-robom,.c9-midnight,.c9-neon,.c9-dawn):not(.p-ps,.m-map){background:linear-gradient(color-mix(in srgb,var(--q) 78%,transparent),transparent 46%),linear-gradient(var(--nb0),var(--nb1) 55%,var(--nb2,var(--nb1)))}
+/* 숫자 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-num:not(.p-ps){background:#000;--ni:#fff;--nis:#b8bcc4;--nh:#fff;--nc:#ffffff1f;--nbt:#fff;--nbi:#000;--nb0:#000;--zg:#3dd68c;--zeg:#4dd8e6;--zb:#5aa9ff;--zo:#ffd55a;--zr:#ff976b;--zhl:#c2ff33;--zrp:#ff6bf0;--zrs:#9fb4d6}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-num.c9-neon:not(.p-ps){--nh:#c8ff2e;--nbt:#c8ff2e}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-num.c9-dawn:not(.p-ps){--nh:#ffd9ea}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-num:is(.c9-pc5,.c9-peach):not(.p-ps){--nh:#ffd9c7;--nbt:#ffd9c7}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-num.c9-robom:not(.p-ps){--nh:#dbe6ff}
+/* 색 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-col:not(.p-ps){--ni:#fff;--nis:#ffffffe0;--nh:#fff;--nc:#00000040;--ntk:#00000052;--nb0:#fff;--nac:#1a1a22;--nbt:#fff;--nbi:#10151d;--zg:#6ff0b0;--zeg:#7eeaf5;--zb:#a6cdff;--zo:#ffd97a;--zr:#ffb08f;--zhl:#d2ff70;--zrp:#ff9df5;--zrs:#cfdcf2;background:radial-gradient(130% 70% at 50% 30%,color-mix(in srgb,var(--q) 84%,#000),color-mix(in srgb,var(--q) 36%,#000) 96%)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-col .zsp3{background:#00000040}
+/* 트랙과 큰 숫자 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5 .hr3{color:var(--nh)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5 .tb3 small{font-size:clamp(15px,calc((100cqh - 96px)*.075),20px)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5:not(.p-ps) .gw5{filter:none}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-col .zt9{width:min(66cqw,calc((100cqh - 96px)*.7))!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-col .hr3 b{font-size:min(calc(90cqw/var(--w,2.3)),calc((100cqh - 96px)*.6))}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-col .tb3 small{font-size:15px}
+/* 고리 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rg5{position:relative;flex:none;width:min(84cqw,calc(100cqh - 88px));aspect-ratio:1}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rg5 svg{display:block;width:100%}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rg5>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,3cqh);container-type:size}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rg5>div small{font-size:min(20px,8cqh);line-height:1.1;font-weight:700;color:var(--ni)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rg5 .hr3{margin:0 0 min(20px,7cqh)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rg5 .hr3 b{font-size:min(calc(76cqw/var(--w,2.3)),42cqh)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rg5 .hr3 i{font-size:15cqh}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-ring:not(.m-map) .zsg9{padding:8px 0;gap:12px}
+/* 숫자 모양 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-num .zsg9{justify-content:center;gap:min(40px,9cqh)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .lb5{font-size:22px!important;line-height:28px;font-weight:700;color:var(--ni)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-num .nb3{gap:min(28px,6cqh)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-num .hr3 b{font-size:min(calc(99cqw/var(--w,2.3)),70cqh)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .br5{flex:none;display:flex;gap:4px;width:calc(100cqw - 48px);height:12px}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .br5 i{position:relative;min-width:3px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--c) 38%,transparent)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .br5 i.dn{background:var(--c)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .br5 u{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:6px}
+/* 네 칸 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-four .zsg9{padding:16px 0 12px;gap:min(20px,4cqh);justify-content:center}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5-four .br5{margin-right:52px;width:calc(100cqw - 100px)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .fr5{flex:1;min-height:0;width:calc(100cqw - 24px);max-height:400px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .fr5[data-n="2"]{grid-template-columns:1fr}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .fr5>div{container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(12px,8cqh);min-width:0}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .fr5:not([data-n="2"])>div:nth-child(odd){border-right:1.5px solid color-mix(in srgb,var(--ni) 20%,transparent)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .fr5:not([data-n="2"])>div:nth-child(-n+2),#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .fr5[data-n="2"]>div:first-child{border-bottom:1.5px solid color-mix(in srgb,var(--ni) 20%,transparent)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .fr5 small{font-size:16px;line-height:20px;font-weight:600;color:var(--nis);white-space:nowrap}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .fr5 small[data-al="1"]{background:var(--ni);color:var(--nb0);font-weight:800;border-radius:12px;padding:2px 12px}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .fr5 b{font-size:min(calc(86cqw/var(--w,2)),60cqh);line-height:.86;white-space:nowrap;color:var(--nh)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zn9.v5 .nb3 .hr3{margin-bottom:16px}
+/* 모양 바꾸기 단추: 무대의 오른쪽 위 구석 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .pk5{position:absolute;z-index:3;top:0;right:8px;width:48px;height:48px;display:grid;place-items:center;border-radius:24px;color:var(--ni);opacity:.86}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .zlkd .pk5{visibility:hidden}
+/* 고르는 창 */
+#app#app#app .vf500,#app#app#app .vc500{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 16px}
+#app#app#app .vf500 button,#app#app#app .vc500 button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 4px 8px;border-radius:16px;min-width:0}
+#app#app#app :is(.vf500,.vc500) b{font-size:14px;line-height:18px;font-weight:700;white-space:nowrap;letter-spacing:-.03em}
+#app#app#app :is(.vf500,.vc500) .on{box-shadow:inset 0 0 0 3px var(--btn)}
+#app#app#app .vc500 i{display:grid;place-items:center;width:44px;height:44px;border-radius:22px;background:linear-gradient(var(--nb0),var(--nb2,var(--nb1)));box-shadow:inset 0 0 0 1.5px #8884}
+#app#app#app .vc500 u{width:16px;height:16px;border-radius:8px;background:var(--nbt)}
+#app#app#app .v5s h2{margin:0 0 12px}
