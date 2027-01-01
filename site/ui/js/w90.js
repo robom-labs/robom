@@ -4530,7 +4530,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     if (!m || !me) return true;
     if (!x.u9) RP();
     return x.u9 && x.u9[0] ? MX().kmd(x.u9[0], x.u9[1], me) <= Math.max(30, +m[1]) : false;
-  }, PL_ = () => "마포구", nA = () => `<p class="n8-m">이 지역에는 없음</p><button class="n8-b" data-a="mxw|all">전국 보기</button>`, vr = () => N.ly.r ? RP().filter(rok) : [], vc = () => N.ly.c ? MX().VL().filter((c) => c.p) : [], vj = () => N.ly.j ? JL().filter((q) => {
+  }, PL_ = () => "마포구", bad8 = (t, b, k) => `<p class="n8-m">${t}</p><button class="n8-b" data-a="${k}">${b}</button>`, nA = () => window.RB && RB.raceState && RB.raceState() !== "ok" ? RB.raceState() === "err" ? N.ly.c && nc8() === 2 ? "" : bad8(NOI9(), "다시 시도", "ragain") : '<p class="n8-m">대회 불러오는 중</p>' : `<p class="n8-m">이 지역에는 없음</p><button class="n8-b" data-a="mxw|all">전국 보기</button>`, vr = () => N.ly.r ? RP().filter(rok) : [], vc = () => N.ly.c ? MX().VL().filter((c) => c.p) : [], vj = () => N.ly.j ? JL().filter((q) => {
     const p = jxy8(q.x);
     return p && inv(...M9.pj(p[0], p[1]));
   }) : [];
@@ -4562,12 +4562,18 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     const p = MX().me(), t = nxr(), T = t ? t.x.m * 60 / ez() : 0;
     return [...L].sort((a2, b) => MX().kmd(a2.cx, a2.cy, p) - MX().kmd(b.cx, b.cy, p));
   };
-  const clst = (C) => `<div class="lh8"><h3>코스 ${C.length.toLocaleString()}</h3></div>${srt(C).slice(0, N.cn).map(crow).join("") || '<p class="n8-m">이 자리에는 없음</p>'}${C.length > N.cn ? `<button class="n8-b wf" data-w="n8mo|cn">코스 더 보기</button>` : ""}`;
+  A.n8re = () => { // 대회와 코스를 둘 다 못 받았으면 단추 하나로 둘 다
+    if (window.RB && RB.raceState && RB.raceState() === "err") A.ragain();
+    A.re9();
+  };
+  const nc8 = () => window.CS8 && !CS8.J() ? CS8.bad() ? 2 : 1 : 0; // 코스 자료: 0 받음, 1 받는 중, 2 못 받음
+  const clst = (C) => nc8() === 2 ? bad8(NOI9(), "다시 시도", "n8re") : nc8() ? '<p class="n8-m">코스 불러오는 중</p>' : `<div class="lh8"><h3>코스 ${C.length.toLocaleString()}</h3></div>${srt(C).slice(0, N.cn).map(crow).join("") || '<p class="n8-m">이 자리에는 없음</p>'}${C.length > N.cn ? `<button class="n8-b wf" data-w="n8mo|cn">코스 더 보기</button>` : ""}`;
   const lst = () => {
     const two = LY() === "w" && N.ly.c && (N.ly.r || N.ly.j);
-    if (!MX() || !M9.bs) return '<p class="n8-m">지도를 불러와요</p>';
+    if (!MX() || !M9.bs) return window.CS8 && CS8.bad() ? bad8(NOI9(), "다시 시도", "n8re") : '<p class="n8-m">지도를 불러와요</p>';
     const R_ = vr().filter(inA), C = vc(), J = vj();
-    return `${N.ly.r ? `<div class="lh8"><h3>대회 ${R_.length}</h3><div class="rf98">${RF.map((f) => `<button class="${N.rf === f[0] ? "on" : ""}" data-w="n8rf|${f[0]}">${f[1]}</button>`).join("")}</div></div>${R_.slice(0, N.rn).map(rrow).join("") || nA()}${R_.length > N.rn ? `<button class="n8-b wf" data-w="n8mo|rn">대회 더 보기</button>` : ""}` : ""}${N.ly.j ? `<div class="lh8"><h3>정모 ${J.length}</h3></div>${J.map(jrow).join("") || '<p class="n8-m">이 자리에는 없음</p>'}` : ""}${N.ly.c && !two ? clst(C) : ""}`;
+    const top = N.ly.c && !two && nc8() === 2 ? clst() : ""; // 지도도 코스를 받아야 그려져서 맨 위에
+    return `${top}${N.ly.r && !(top && window.RB && RB.raceState && RB.raceState() === "err") ? `<div class="lh8"><h3>대회${window.RB && RB.raceState && RB.raceState() !== "ok" ? "" : " " + R_.length}</h3><div class="rf98">${RF.map((f) => `<button class="${N.rf === f[0] ? "on" : ""}" data-w="n8rf|${f[0]}">${f[1]}</button>`).join("")}</div></div>${R_.slice(0, N.rn).map(rrow).join("") || nA()}${R_.length > N.rn ? `<button class="n8-b wf" data-w="n8mo|rn">대회 더 보기</button>` : ""}` : ""}${N.ly.j ? `<div class="lh8"><h3>정모 ${J.length}</h3></div>${J.map(jrow).join("") || '<p class="n8-m">이 자리에는 없음</p>'}` : ""}${N.ly.c && !two && !top ? clst(C) : ""}`;
   };
   const nr8 = (d) => {
     const L = [];
@@ -4643,7 +4649,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     return p.t === "r" ? rdt(p.i) : p.t === "c" ? cdt(p.i) : W90.jmd8 ? W90.jmd8(p.i) : "";
   };
   const WKS = () => Array.from({ length: 27 }, (_, i) => kn(wk0(), i * 7)), strp8 = () => {
-    if (!N.ly.r) return "";
+    if (!N.ly.r || window.RB && RB.raceState && RB.raceState() === "err") return "";
     const C = {};
     RL().filter((x) => RF.find((q) => q[0] === N.rf)[2](x)).forEach((x) => {
       const k = mon(x.d);
@@ -4770,7 +4776,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     }
     const nl = LY();
     if (nl !== "w" && nl !== "p" && N.dp == null) N.dp = 1;
-    return fr({ c: "fd8", ln: "목록", l: nl === "w" ? MX() && M9.bs ? lst() : "" : "", s: `<div id="fm8">${lend(() => R.find({ t: FT8() }))}</div><div id="fs8" ${N.ly.r ? "" : "hidden"}>${strp8()}</div>${nl === "p" ? `<div class="gp8" id="fp8" data-k="fp8">${det()}</div>` : ""}`, d: nl === "p" ? "" : det(), h: null });
+    return fr({ c: "fd8", ln: "목록", l: nl === "w" ? MX() && M9.bs || window.CS8 && CS8.bad() ? lst() : "" : "", s: `<div id="fm8">${lend(() => R.find({ t: FT8() }))}</div><div id="fs8" ${N.ly.r ? "" : "hidden"}>${strp8()}</div>${nl === "p" ? `<div class="gp8" id="fp8" data-k="fp8">${det()}</div>` : ""}`, d: nl === "p" ? "" : det(), h: null });
   };
   WN.find = (w) => {
     const v = w.querySelector("#fm8");

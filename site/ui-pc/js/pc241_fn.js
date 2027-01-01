@@ -7,7 +7,7 @@ const KG={강변:['강변','호수','해안'],공원:['공원'],트랙:['트랙'
 const uk=p=>M9.kmu(MP10.ll(p.x,p.y)[0]),bbx=c=>c.B||c.b||M9.cu(c).b,ft=v=>v<.95?Math.max(1,Math.round(v*10))*100+'m':v<10?+v.toFixed(1)+'km':Math.round(v)+'km';
 const crs={
  ready:null,ok:0,
- load(){return crs.ready||(crs.ready=M9.courses().then(()=>new Promise(r=>{const f=n=>MP10.RV()&&CS8.J()||n>60?r():setTimeout(()=>f(n+1),100);f(0)})).then(()=>{S.f12.k='';S.f12.d=0;crs.ok=1}))},
+ load(){return crs.ready||(crs.ready=M9.courses().then(()=>new Promise(r=>{const f=n=>MP10.RV()&&CS8.J()||n>60?r():setTimeout(()=>f(n+1),100);f(0)})).then(()=>{if(!CS8.J()){crs.ready=null;return}S.f12.k='';S.f12.d=0;crs.ok=1}))},
  g:i=>COURSES[+i],i:c=>COURSES.indexOf(c),kg,col:c=>MP10.col(c),icn:c=>MP10.gi(c),me:()=>MX9.me(),
  n:c=>c.n.replace(/ 구간$/,'').replace(/\s*~\s*/g,' ~ '),
  // 이름 아래: 무엇(강 이름, 어느 쪽, 한 바퀴 길이), 여기서 얼마

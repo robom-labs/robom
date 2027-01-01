@@ -59,3 +59,15 @@ a.li{color:inherit;text-decoration:none}
 #app#app.wide #fo8 :is(.f8t,.f8q){margin-top:env(safe-area-inset-top)}
 /* 자유 러닝처럼 갈래가 없는 달리기도 완료 표시가 그 동그라미에 붙게(기준 자리가 없어 화면 구석으로 날아갔다) */
 .n98 .p98 :is(.c7 button,.x98t).dn .o98{position:relative}
+
+/* 연결이 끊긴 화면(ui.js net0). 휴대폰은 위쪽 줄의 높이가 화면마다 달라서 화면의 같은 자리에 붙박는다. 넓은 틀은 그 칸 안에. */
+#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .net0{position:fixed;z-index:2;left:max(20px,50% - 240px);right:max(20px,50% - 240px);top:max(42vh,350px);display:grid;gap:20px;text-align:center;margin:0;padding:0}
+#app#app#app#app#app#app#app#app#app#app#app#app#app .net0>b{font:var(--dw,900) 20px/26px var(--disp),"Noto Sans KR",sans-serif;letter-spacing:0;color:var(--wi,var(--fg));white-space:nowrap}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app.wide .net0>b{color:inherit}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app.wide .net0>button{width:auto;min-width:112px;height:54px;margin:0;padding:0 28px}
+#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .net0>button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:58px!important;min-height:58px!important;margin:0;padding:0 12px;border-radius:29px;font-size:18px;line-height:24px;white-space:nowrap}
+.wide .net0{display:grid;gap:18px;justify-items:center;align-content:center;min-height:60vh;padding:24px;text-align:center}
+.wide [data-wait]>.net0{min-height:calc(100vh - 60px - env(safe-area-inset-top))}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(.sa9n) li>.net0{display:none} /* 바탕 지도를 못 받으면 지도 위에 이미 하나 있다 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app .net0.up{position:static;min-height:0;padding:28px 20px}
+#app#app .mo5v>.net0:not(.up)~*{display:none}

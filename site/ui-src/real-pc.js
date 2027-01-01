@@ -17,14 +17,40 @@
     on: () => BX.who.status === "member",
     need: (f) => { if (BX.who.status === "member") { f?.(); return true; } BX.goLogin(); return false; },
     start: async () => { BX.goLogin(); return false; },
-    out: () => { A.pv("로그아웃"); return true; },
+    out: () => { on.st_lo(); return true; },
     leave: async () => { location.href = "/account/delete/"; return true; },
   });
   on.login = () => BX.goLogin();
+  // 로그아웃: 묻는 창은 PC 창으로(휴대폰 창은 이 화면 뒤에 숨는다). 정말 나간 뒤에만 나갔다고 한다. 못 보낸 것이 있으면 한 번 더 묻는다.
+  const askOut = (n) => pc_.win({
+    id: "lo", w: 440, title: n ? `보내지 못한 것 ${n}개` : "로그아웃할까요?",
+    body: () => `<p class="st_x">${n ? "지금 로그아웃하면 이 기기에서 지워져요" : RB.saveState === "local" ? "이 기기에 있는 계획과 기록이 지워져요" : "이 기기에서는 지워지고, 다시 로그인하면 돌아와요"}</p>`,
+    foot: () => `<button class="x_ob b" data-do="shut">취소</button><button class="x_ob b st_d" data-do="st_lx|${n ? "force" : "ask"}">로그아웃</button>`,
+  });
+  on.st_lo = () => askOut(0);
+  on.st_lx = async (how) => {
+    if (on.st_lx.w) return;
+    on.st_lx.w = 1;
+    try {
+      const n = how === "force" ? 0 : await RB.b.auth.flush().catch(() => 1);
+      pc_.shut("lo");
+      if (n > 0) return askOut(n);
+      await A.pv2("로그아웃", 1);
+    } catch { pc_.say("지금은 로그아웃할 수 없어요"); } finally { on.st_lx.w = 0; }
+  };
   BX.onWho.push(all);
   // 대회 자료가 화면보다 늦게 오면 그 화면을 다시 그린다(안 그러면 「대회 없음」이나 빈 목록으로 남는다)
   pc_.raceState = () => (typeof RB.raceState === "function" ? RB.raceState() : "wait");
-  on.r_ag = () => { A.ragain?.(); pc_.draw("race.big"); };
+  on.r_ag = () => { A.ragain?.(); pc_.draw(pc_.cur() === "myrace" ? "myrace" : "race"); };
+  // 코스 목록: 답이 없거나 못 받으면 빈 칸으로 두지 않는다
+  const csl = () => { if (pc_.cur() === "course") pc_.draw("course.list"); };
+  fn.place.late = () => CS8.bad() || REAL.slow("course", csl);
+  on.cs_ag = () => {
+    REAL.slow0("course");
+    CS8.again();
+    fn.place.ready().then(() => { if (pc_.cur() === "course") fn.place.isReady() ? pc_.show("course") : csl(); });
+    csl();
+  };
   RB.racesIn = () => { if (!live()) setTimeout(RB.racesIn, 200); else if (["race", "race1", "myrace", "today", "train"].includes(pc_.cur())) pc_.draw(pc_.cur()); };
 
   // ── 나: 이름은 서버의 것, 사진은 이 기기의 것. 이름을 바꾸면 휴대폰에서도 바뀐다 ──
@@ -156,19 +182,23 @@
 
   // 못 들어올 때: 로그인 전, 가입 덜 함, 나이, 끊김
   on.pcin = () => BX.goLogin();
-  on.pcre = () => { M() ? M().load().then(all) : got().then(all); };
+  on.pcre = () => { M() ? M().retry(all) : A.bxre(); };
   on.pcbirth = (v) => A.mbirth(+v);
   on.pcyear = () => { const e = document.querySelector("#pc .pc_yr"), y = +e.value; y > 1900 && y <= +TODAY.slice(0, 4) ? M().year(y).then(all) : e.focus(); };
   const gate = () => {
     const g = M()?.G, k = g ? g.k : "load", b = (t, d, n) => `<div style="display:grid;place-content:center;justify-items:center;gap:16px;min-height:320px;text-align:center"><h2 class="x_d">${t}</h2>${d || ""}${n || ""}</div>`, go = (n) => `<button class="x_cta" data-do="pcin">${n}</button>`;
+    const off = () => b("인터넷 연결 없음", "", '<button class="x_cta" data-do="pcre">다시 시도</button>');
     if (k === "ok") return "";
-    if (k === "load") return b("불러오는 중");
+    if (k === "load") {
+      return (!g && BX.meet.bad) || REAL.slow("meet", all) ? off() : b("불러오는 중").replace("<div", `<div data-wait="${g ? "m" : "b"}"`);
+    }
     if (k === "guest") return b("정모와 톡", "", go("로그인"));
     if (k === "signup") return b("가입을 마쳐 주세요", "", go("이어서 하기"));
     if (k === "teen") return b("만 19세부터", "<p>정모와 톡은 만 19세부터 함께해요</p>");
     if (k === "birthday") return b("올해 생일이 지났나요", "<p>정모와 톡은 만 19세부터예요</p>", '<div style="display:flex;gap:10px"><button class="x_ob b" data-do="pcbirth|0">아직</button><button class="x_cta" data-do="pcbirth|1">지났어요</button></div>');
     if (k === "year") return b("태어난 해", "<p>한 번만 적어요. 나중에 못 바꿔요</p>", '<div style="display:flex;gap:10px"><input class="x_ip pc_yr" inputmode="numeric" maxlength="4" placeholder="1990" aria-label="태어난 해" style="width:120px"><button class="x_cta" data-do="pcyear">확인</button></div>');
     if (k === "none") return b("지금은 열 수 없어요");
+    if (off0(g.text)) return off();
     return b(esc(g.text || "불러오지 못했어요"), "", '<button class="x_cta" data-do="pcre">다시</button>');
   };
   /** 서버가 아직 못 하는 일의 버튼은 흐리게 두지 않고 뺀다. */
@@ -249,7 +279,7 @@
   wrap("talk", "head", (b) => (gate() ? "" : b()));
   // 고른 방의 글이 아직 없으면 받아 온다(나간 뒤 다음 방, 처음 들어왔을 때)
   const load1 = (id) => { if (id != null && M()?.G.k === "ok" && M().RI.has(id) && !M().OPEN.has(id)) setTimeout(() => sid() === id && now() === "talk" && M().enter(id)); };
-  wrap("talk", "msgs", (b, s) => gate() || load1(s.id) || (s.id == null ? b().replace('data-do="tk_nw">새 톡방', 'data-do="tk_fd">톡방 찾기') : M().OPEN.get(s.id)?.ok ? b() : M().OPEN.get(s.id)?.err ? `<div style="display:grid;place-content:center;gap:14px;height:100%"><b>${esc(M().OPEN.get(s.id).err)}</b><button class="x_ob" data-do="pcget">다시</button></div>` : ""));
+  wrap("talk", "msgs", (b, s) => gate() || load1(s.id) || (s.id == null ? b().replace('data-do="tk_nw">새 톡방', 'data-do="tk_fd">톡방 찾기') : M().OPEN.get(s.id)?.ok ? b() : M().OPEN.get(s.id)?.err ? `<div style="display:grid;place-content:center;gap:14px;height:100%"><b>${off0(M().OPEN.get(s.id).err) ? "인터넷 연결 없음" : esc(M().OPEN.get(s.id).err)}</b><button class="x_ob" data-do="pcget">${off0(M().OPEN.get(s.id).err) ? "다시 시도" : "다시"}</button></div>` : ""));
   wrap("talk", "form", (b) => (gate() ? "" : cut(b(), "tk_pl")));
   wrap("talk", "meet", (b) => (gate() ? "" : b()));
   /** 톡방 창이 부르는 것. tell 은 그 창에 알리는 함수: 한 일을 한 창에 알린다. */
@@ -258,7 +288,7 @@
   pc_.tkr = {
     vis,
     ready: async () => { await got(); for (let i = 0; i < 100 && M()?.G.k !== "ok"; i++) await new Promise((r) => setTimeout(r, 100)); },
-    open: async (id, w) => { pops.set(id, w); vis(); M().enter(id); for (let i = 0; i < 80; i++) { const o = M().OPEN.get(id); if (!o || o.ok || o.err) break; await new Promise((r) => setTimeout(r, 100)); } },
+    open: async (id, w) => { pops.set(id, w); vis(); M().enter(id); for (let i = 0; i < 90; i++) { const o = M().OPEN.get(id); if (!o || o.ok || o.err) break; await new Promise((r) => setTimeout(r, 100)); } },
     gone: (id) => { pops.delete(id); vis(); M()?.shut(BX.pcSeen()); },
     say: (id, t, tell) => via(tell, () => M().say(id, t)),
     sticker: (id, k, tell) => via(tell, () => M().sticker(id, k)),

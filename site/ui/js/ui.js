@@ -1,4 +1,6 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/** 연결이 끊긴 화면은 어디서나 이것 하나: 같은 말, 같은 크기, 같은 자리(real.css 의 .net0). act = a("다시 받는 일"). up: 이미 받은 목록이 아래에 있을 때(그 위에 놓는다). off0: 연결 때문인 글인가. */
+const net0 = (act, up) => `<div class="net0${up ? " up" : ""}"><b>인터넷 연결 없음</b><button class="${$("#app.wide") ? "btn" : "k5go"}" ${act}>다시 시도</button></div>`, off0 = (t) => /^인터넷 연결/.test(t || "");
 const R = {}, Mn = {}, A = {};
 let stack = [], tab = "today";
 const store = (() => {
