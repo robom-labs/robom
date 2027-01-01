@@ -437,7 +437,10 @@ const M9 = (() => {
     if (ME9 && ME9.n === n && ME9.sd === sd0() && ME9.gu === gu) return ME9;
     if (PLC.on) {
       const [x, y] = M9.pj(...HERE);
-      return ME9 = { n, gu, sd: sd0(), x, y, g: PLC.gu || null };
+      const X = M9.bs ? M9.bs.j.x : {}, k = `${sd0()} ${(PLC.gu || "").replace(/\s/g, "")}`;
+      const m = { n, gu, sd: sd0(), x, y, g: X[k] ? k : null };
+      if (M9.bs) ME9 = m;
+      return m;
     }
     const p = pos(n === "여의도동" ? "여의동" : n);
     if (p) return ME9 = { n, gu, sd: sd0(), ...p };
@@ -459,7 +462,7 @@ const M9 = (() => {
   };
   const WL = () => {
     const s = sd0(), p = me(), g = GP[s];
-    return [["r5", "여기서 5km"], ["r10", "여기서 10km"], ...p && p.g && s !== "세종" ? [["gu", p.g.split(" ").slice(1).join(" ")]] : [], ["sd:" + s, s], ...g ? [["gr", g[0] + wa(g[0]) + " " + g[1]]] : [], ...NB[s].map((n) => ["sd:" + n, n]), ["all", "전국"]];
+    return [["r5", "여기서 5km"], ["r10", "여기서 10km"], ...p && p.g && s !== "세종" ? [["gu", p.g.split(" ").slice(1).join(" ").replace(/시(?=.+구$)/, "시 ")]] : [], ["sd:" + s, s], ...g ? [["gr", g[0] + wa(g[0]) + " " + g[1]]] : [], ...NB[s].map((n) => ["sd:" + n, n]), ["all", "전국"]];
   };
   const bb = (w) => {
     const b = M9.bs, j = b.j, U = (L) => L.reduce((a2, c) => [Math.min(a2[0], c[0]), Math.min(a2[1], c[1]), Math.max(a2[2], c[2]), Math.max(a2[3], c[3])]), A2 = (c) => [b.ox + c[0] * b.k, b.oy + c[1] * b.k, b.ox + c[2] * b.k, b.oy + c[3] * b.k], p = me();
@@ -610,7 +613,7 @@ const M9 = (() => {
       if (w === "gr") return pn() ? RG7.near(L, (c) => kmd(...XY(c), p)) : L.filter((c) => (GP[sd0()] || [sd0()]).includes(sd(c)));
       if (w.startsWith("sd:")) return L.filter((c) => sd(c) === w.slice(3));
       const g = w === "gu" ? p.g : w.slice(2);
-      return L.filter((c) => sd(c) + " " + c.c === g || g.startsWith(sd(c) + " " + c.c + " "));
+      return L.filter((c) => sd(c) + " " + c.c === g || g.startsWith(sd(c) + " " + c.c + (/시$/.test(c.c) ? "" : " ")));
     }
     const b = ub(), mx_ = (b[0] + b[2]) / 2, my_ = (b[1] + b[3]) / 2, far = 8 * M9.kmu(37), V = L.filter((c) => {
       const [x, y] = XY(c);

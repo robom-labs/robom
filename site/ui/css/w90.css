@@ -889,4 +889,5 @@ body:has(.n98.wide .W7r .o7) .bub7{display:none!important}
 #app#app.wide .zb98 .th5 .thm[data-th=neon]{--t5b:url(../img/th_neon.webp) 100% 0/210% auto no-repeat #070a18;--t5i:#eaf0ff;--t5a:#c6ff2b}
 #app#app.wide .zb98 .th5 .thm[data-th=track]{--t5b:url(../img/th_track.webp) 100% 0/210% auto no-repeat #f5e7cf;--t5i:#2b1710;--t5a:#173a63}
 #app#app.wide .zb98 .th5 .thm[data-th=band]{--t5b:linear-gradient(90deg,#8fc6ff 25%,#ff6a4d 25% 50%,#7fe0b0 50% 75%,#ffc93c 75%) 0 0/100% 50% no-repeat #fff;--t5i:#1c1046;--t5a:#5a2fe0}
-#app#app.wide .zb98 .th5 .on .thm{box-shadow:0 0 0 3px var(--ink)!important}
+#app#app.wide .zb98 .th5 button{--t5r:var(--ink)}
+#app#app.wide .zb98 .th5 .on .thm{box-shadow:0 0 0 3px var(--t5r)!important}

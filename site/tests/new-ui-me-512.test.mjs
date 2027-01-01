@@ -108,3 +108,11 @@ test("태블릿의 테마 견본은 휴대폰과 같은 그림이고, 색이 틀
   for (const k of ["poster", "neon", "track", "band"]) assert.match(css, new RegExp(`\\.wide \\.zb98 \\.th5 \\.thm\\[data-th=${k}\\]\\{--t5b:`));
   assert.match(read("ui/js/o90.js"), /querySelector\("#app\.wide"\) \? "" : row\("theme", "미리 보기"/);
 });
+
+test("태블릿 대회와 코스: 위치를 켠 사람의 구도 지도가 아는 이름으로 찾고, 모르면 단추를 안 만든다", () => {
+  const s = read("ui/js/o90.js");
+  assert.match(s, /g: X\[k\] \? k : null \};/);
+  assert.doesNotMatch(s, /g: PLC\.gu \|\| null/, "시도 없는 이름이면 글자가 비고, 누르면 오류가 난다");
+  assert.doesNotMatch(read("ui/js/w90.js"), /마포/, "어느 구를 골라도 마포구 대회가 나온다");
+  assert.match(read("ui/css/w90.css"), /\.th5 button\{--t5r:var\(--ink\)\}/, "고른 테마의 테두리는 견본이 아니라 지금 화면의 글자색");
+});

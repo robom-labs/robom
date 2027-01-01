@@ -4523,14 +4523,14 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
   }, inA = (x) => {
     const w = aW.k = aW();
     if (!w || w === "all") return true;
-    if (w === "gu") return x.c === PL_() || (x.c || "").includes("마포");
+    if (w === "gu") return !!x.c && (MX().me()?.g || "").replace(/\s/g, "").startsWith(`${x.s}${x.c}`.replace(/\s/g, ""));
     if (w === "gr") return /^(서울|경기|인천)/.test(x.s || "");
     if (w.startsWith("sd:")) return (x.s || "").startsWith(w.slice(3));
     const m = /^r(\d+)$/.exec(w), me = MX().me && MX().me();
     if (!m || !me) return true;
     if (!x.u9) RP();
     return x.u9 && x.u9[0] ? MX().kmd(x.u9[0], x.u9[1], me) <= Math.max(30, +m[1]) : false;
-  }, PL_ = () => "마포구", bad8 = (t, b, k) => `<p class="n8-m">${t}</p><button class="n8-b" data-a="${k}">${b}</button>`, nA = () => window.RB && RB.raceState && RB.raceState() !== "ok" ? RB.raceState() === "err" ? N.ly.c && nc8() === 2 ? "" : bad8(NOI9(), "다시 시도", "ragain") : '<p class="n8-m">대회 불러오는 중</p>' : `<p class="n8-m">이 지역에는 없음</p><button class="n8-b" data-a="mxw|all">전국 보기</button>`, vr = () => N.ly.r ? RP().filter(rok) : [], vc = () => N.ly.c ? MX().VL().filter((c) => c.p) : [], vj = () => N.ly.j ? JL().filter((q) => {
+  }, bad8 = (t, b, k) => `<p class="n8-m">${t}</p><button class="n8-b" data-a="${k}">${b}</button>`, nA = () => window.RB && RB.raceState && RB.raceState() !== "ok" ? RB.raceState() === "err" ? N.ly.c && nc8() === 2 ? "" : bad8(NOI9(), "다시 시도", "ragain") : '<p class="n8-m">대회 불러오는 중</p>' : `<p class="n8-m">이 지역에는 없음</p><button class="n8-b" data-a="mxw|all">전국 보기</button>`, vr = () => N.ly.r ? RP().filter(rok) : [], vc = () => N.ly.c ? MX().VL().filter((c) => c.p) : [], vj = () => N.ly.j ? JL().filter((q) => {
     const p = jxy8(q.x);
     return p && inv(...M9.pj(p[0], p[1]));
   }) : [];
