@@ -260,7 +260,7 @@ A.njm = () => {
 };
 R.pinm = () => {
   const z = jz(NJ.at);
-  return `<div style="position:absolute;inset:0;overflow:hidden;background:#e9efe6"><div id="pm" style="position:absolute;left:0;top:0;width:1000px;height:1300px;touch-action:none"><img src="${mimg(z)}" width="1000" height="1300" alt="네이버 지도" draggable="false" style="max-width:none;display:block;user-select:none"></div><span id="pmp" style="position:absolute;left:50%;top:44%;transform:translate(-50%,-100%);pointer-events:none">${pinS(52)}</span>
+  return `<div style="position:absolute;inset:0;overflow:hidden;background:#e9efe6"><div id="pm" style="position:absolute;left:0;top:0;width:1000px;height:1300px;touch-action:none"><img src="${mimg(z)}" width="1000" height="1300" alt="네이버 지도" draggable="false" style="max-width:none;display:block;user-select:none">${medot(z)}</div><span id="pmp" style="position:absolute;left:50%;top:44%;transform:translate(-50%,-100%);pointer-events:none">${pinS(52)}</span>
 <div style="position:absolute;left:12px;right:12px;top:calc(var(--tp) + 6px)"><div class="row" style="gap:8px"><button class="ib" aria-label="뒤로" style="width:48px;height:48px;background:var(--bg);color:var(--ink);box-shadow:var(--sh)" ${a("back")}>${ic("back", 24)}</button><div class="row f1" style="background:var(--bg);color:var(--ink);border-radius:24px;height:48px;padding:0 14px;gap:8px;box-shadow:var(--sh);min-width:0">${ic("search", 20)}<input id="pmq" class="f1" style="height:48px;min-width:0" aria-label="장소 찾기" placeholder="역, 공원, 코스 이름"></div></div><div id="pml" style="background:var(--bg);color:var(--ink);border-radius:20px;margin-top:8px;box-shadow:var(--sh);overflow:hidden"></div></div>
 <div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(10,14,24,.14);padding:18px 20px max(20px,env(safe-area-inset-bottom))"><button class="ib" aria-label="내 위치로" style="position:absolute;right:16px;top:-62px;width:48px;height:48px;background:var(--bg);box-shadow:var(--sh)" ${a("pmh")}>${ic("locate")}</button><b class="s20" id="pmn">${NJ.p}</b><input id="pms" aria-label="자세한 자리" placeholder="자세한 자리 (편의점 앞, 2번 출구)" maxlength="24" value="${esc(NJ.sp)}" style="width:100%;height:52px;border-radius:min(18px,var(--r));background:var(--sf);padding:0 16px;margin:12px 0"><button class="btn go" style="width:100%" ${a("pmok")}>이 장소로 설정</button></div></div>`;
 };
@@ -276,7 +276,7 @@ Mn.pinm = (v) => {
       if (d < bd) bd = d, b = q2[0];
     }
     for (const c of COURSES) {
-      if (c.far || c.a == null) continue;
+      if (c.far || c.a == null || /^이름 없/.test(c.n)) continue;
       const d = Math.hypot((c.a - la) * 111.2, (c.g - lo) * 88.3) + 0.05;
       if (d < bd) bd = d, b = c.n;
     }
@@ -292,6 +292,13 @@ Mn.pinm = (v) => {
     set(w / 2 - x, h * 0.44 - y, an);
   };
   to(NJ.at);
+  // 「내 위치로」가 먼 곳이라 지도를 새로 그린 뒤: 이름도 그 자리의 것으로
+  if (NJ.me1) {
+    const at = NJ.at;
+    NJ.me1 = 0;
+    near();
+    NJ.at = at;
+  }
   let s = null;
   m.onpointerdown = (e) => {
     s = [e.clientX - X, e.clientY - Y];
@@ -323,9 +330,13 @@ Mn.pinm = (v) => {
   };
   A.pmh = () => {
     NJ.at = HERE.slice();
-    if (jz(HERE) !== z) return re();
+    if (jz(HERE) !== z) {
+      NJ.me1 = 1;
+      return re();
+    }
     to(HERE, 1);
     near();
+    NJ.at = HERE.slice();
   };
   $("#pms").oninput = (e) => NJ.sp = e.target.value;
 };

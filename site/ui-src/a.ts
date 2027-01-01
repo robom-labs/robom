@@ -7,7 +7,7 @@ import { dongListStatus, loadDongList, loadDongShapes, peekDongList, subscribeDo
 import { basePointOf, readHereNow, readWhereNow } from "@/lib/here";
 import { LOC_AUTO_FLAG, locAutoCheck, locAutoSnapshot, subscribeLocAuto } from "@/lib/loc-auto-site";
 import { acceptLocTerms, hasLocTerms } from "@/lib/loc-terms";
-import { autoLocateOnce, findMyRegion, setHome, setView, subscribeLocation } from "@/lib/region-store";
+import { HERE_TTL_MS, autoLocateOnce, dropHere, findMyRegion, readHome, readLocation, readRegionView, setHome, setView, subscribeLocation } from "@/lib/region-store";
 import { RENDER_DAY } from "@/lib/render-day";
 import { MEET_NAVER_NAME_ON, UI_ERRORS_ON, WEB_LOCATE_ENABLED } from "@/lib/site";
 import { sunHours } from "@/lib/today-sky";
@@ -19,17 +19,25 @@ import { readPhoto } from "./b-photo";
 import { offer } from "./rb";
 
 // ── 동네 ──
-type PlaceNow = { key: string; name: string; sido: string; city: string; region: { lat: number; lng: number }; at: [number, number]; /** 동네 가운데(남에게 보이는 자리의 처음 값. 지금 위치가 아님) */ mid: [number, number]; level: string; fromHere: boolean };
+type PlaceNow = { key: string; name: string; sido: string; city: string; region: { lat: number; lng: number }; at: [number, number]; /** 동네 가운데(남에게 보이는 자리의 처음 값. 지금 위치가 아님) */ mid: [number, number]; level: string; fromHere: boolean; /** 실제 자리가 고른 동네와 다른 시군구 */ away: boolean; /** 기기가 알려 준 내 자리(지도의 파란 점). 모르면 null: 구청을 대신 쓰지 않는다(말씀 535). 고른 동네와 달라도 점과 거리는 이 자리다(536) */ me: [number, number] | null; /** 그 자리가 어긋날 수 있는 거리(m) */ acc: number; /** 그 자리를 쓰는 끝 시각 */ till: number };
+
+let held: PlaceNow | null = null;
 
 /** 지금 보는 동네(내 동네 → 지금 위치). 안 골랐거나 전국으로 보는 중이면 null. 이름은 동 → 시 · 군 · 구. */
 function placeNow(): PlaceNow | null {
+  const loc = readLocation();
+  if (loc.status === "asking") return held; // 다시 재는 동안 화면은 그대로
+  return (held = placeRead(loc.at ?? 0));
+}
+function placeRead(at: number): PlaceNow | null {
   const where = readWhereNow();
-  const base = basePointOf(where, readHereNow().point);
+  const point = where.view === "nation" ? null : readHereNow().point;
+  const base = point ? { lat: point.lat, lng: point.lng, level: "here" } : basePointOf(where, null);
   if (!where.shown || !base || where.shown.region.key === NATION_KEY) return null;
   const { region, dong } = where.shown;
   const mid = basePointOf({ ...where, fromHere: false }, null) ?? region;
   if (dong) void loadDongShapes(region.key);
-  return { key: region.key, name: dong?.name ?? region.city, sido: region.sido, city: region.city, region: { lat: region.lat, lng: region.lng }, at: [base.lat, base.lng], mid: [mid.lat, mid.lng], level: base.level, fromHere: where.fromHere };
+  return { key: region.key, name: dong?.name ?? region.city, sido: region.sido, city: region.city, region: { lat: region.lat, lng: region.lng }, at: [base.lat, base.lng], mid: [mid.lat, mid.lng], level: base.level, fromHere: where.fromHere, away: Boolean(point) && readHereNow().region?.key !== region.key, me: point && [point.lat, point.lng], acc: point?.acc ?? 0, till: at + HERE_TTL_MS };
 }
 
 const askServer = async () => {
@@ -64,28 +72,30 @@ async function placeFind(query: string, limit = 20): Promise<PlaceRow[]> {
 }
 
 function placeSet(key: string, dong: DongPick | null) {
+  if (readHereNow().region?.key !== key) dropHere();
   setHome(key, dong);
   setView("home");
 }
 
-/** 사람이 [내 위치]를 눌렀을 때만. 찾으면 내 동네가 비었을 때 그대로 내 동네가 된다(누른 것이 고른 것). */
-async function placeLocate(): Promise<{ ok: true } | { ok: false; reason: string }> {
+/** 사람이 [내 위치]를 눌렀을 때만. 늘 새로 잰다(말씀 535).
+ *  pick = 동네 고르기의 「현재 위치」: 잰 곳이 내 동네가 된다. 지도의 단추는 손으로 고른 동네를 그대로 두고 점과 거리만 실제 자리로 한다(536). 동네가 없거나 위치로 정한 사람은 따라 바뀐다. */
+async function placeLocate(pick?: boolean): Promise<{ ok: true } | { ok: false; reason: string }> {
   if (locAutoSnapshot() && !hasLocTerms()) acceptLocTerms();
   const found = await findMyRegion({ fresh: true });
   if (!found.ok) return { ok: false, reason: found.reason };
-  setHome(found.region.key, found.dong);
-  setView("home");
+  if (pick || !readHome() || readRegionView() === "here") setHome(found.region.key, found.dong, "here");
   return { ok: true };
 }
 
 // ── 대기질 · 자외선 ──
 let airFile: { at: number; file: ReturnType<typeof fetchAir> } | null = null;
 /** 미세먼지 · 초미세먼지(가까운 측정소 값과 오늘 · 내일 등급)와 자외선. 고르는 일은 기기 안에서만. 없으면 null. */
-async function air(place: Pick<PlaceNow, "key" | "at">): Promise<AirHere | null> {
+async function air(place: Pick<PlaceNow, "key" | "at" | "mid" | "away">): Promise<AirHere | null> {
   if (!airFile || Date.now() - airFile.at > 10 * 60_000) airFile = { at: Date.now(), file: fetchAir() };
   const file = await airFile.file;
   if (!file) { airFile = null; return null; }
-  return airHere(file, { key: place.key, lat: place.at[0], lng: place.at[1] });
+  const [lat, lng] = place.away ? place.mid : place.at; // 날씨와 같은 동네의 것
+  return airHere(file, { key: place.key, lat, lng });
 }
 
 // ── 날씨 ──
@@ -173,7 +183,7 @@ function qrSvg(text: string | Promise<string>): string {
 offer({
   qrSvg,
   kind: (window as unknown as { KIND?: "phone" | "tablet" | "pc" }).KIND ?? "pc", // 기기 종류(index.html 이 정하고, 앱이 바꿀 수 있다)
-  place: { now: placeNow, watch: placeWatch, find: placeFind, set: placeSet, locate: placeLocate, /** 이 탭에서 찾은 점(30분)으로 보기. PC 의 「현재 위치」만 쓴다. */ seeHere: () => setView("here"), canLocate: () => WEB_LOCATE_ENABLED && "geolocation" in navigator, terms: LOCATION_TERMS_HREF, findRegion },
+  place: { now: placeNow, watch: placeWatch, find: placeFind, set: placeSet, locate: placeLocate, /** 누르면 바로 재도 되는지. 아니면(위치 약관을 아직 안 본 사람) 약관이 적힌 「현재 위치」 단추를 먼저 보인다. */ ready: () => !locAutoSnapshot() || hasLocTerms(), canLocate: () => WEB_LOCATE_ENABLED && "geolocation" in navigator, terms: LOCATION_TERMS_HREF, findRegion },
   weather, air, airGrades: AIR_GRADES, sun,
   naver: { load: naver, ok: () => !refused, onRefused: (call: () => void) => { refusedCalls.push(call); } },
   raceAlerts: { read: readIds, write: writeIds },

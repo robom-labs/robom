@@ -100,19 +100,30 @@
   // ── 현재 위치: 누를 때만 브라우저가 묻는다. 좌표는 이 브라우저를 안 떠난다 ──
   pc_.canHere = () => RB.place.canLocate();
   pc_.hereTerms = RB.place.terms;
-  pc_.isHere = () => !!RB.place.now()?.fromHere;
+  pc_.nameHere = () => !S.gps8 && !PLC.away; // 위쪽 줄의 동네가 지금 있는 곳인가
+  pc_.isHere = () => !S.gps8; // 기기가 알려 준 내 자리를 알 때만 「여기서」
   pc_.fromHere = () => (pc_.isHere() ? "여기서" : `${api.place()}에서`);
-  on.here = async () => {
-    if (on.here.w) return;
-    on.here.w = 1;
-    document.querySelectorAll('#pc [data-do="here"]').forEach((b) => { b.disabled = true; });
-    pc_.say("위치를 찾고 있어요");
-    try {
-      const r = await RB.place.locate();
-      if (r.ok) { RB.place.seeHere(); pc_.shut("place"); all(); return pc_.say("현재 위치로 변경했어요"); }
-      pc_.say({ denied: "브라우저의 위치 허용이 꺼져 있어요", far: "국내에서만 찾을 수 있어요" }[r.reason] || "위치를 찾지 못했어요");
-    } finally { on.here.w = 0; document.querySelectorAll('#pc [data-do="here"]').forEach((b) => { b.disabled = false; }); }
+  /** 새로 잰다. 찾으면 true. 못 찾으면 까닭만 알리고 지도는 그대로 둔다. */
+  const seek = async (pick) => {
+    const r = await REAL.seek(pick);
+    if (r.ok) { pc_.shut("place"); all(); return true; }
+    if (r.reason !== "busy") pc_.say({ denied: "브라우저의 위치 허용이 꺼져 있어요", far: "국내에서만 찾을 수 있어요" }[r.reason] || "위치를 찾지 못했어요");
+    return false;
   };
+  let then_ = null;
+  on.here = async () => {
+    const then = then_;
+    if (!(await seek(!then))) return;
+    if (then) then(); else pc_.say("현재 위치로 변경했어요");
+  };
+  on.place = ((f) => (...q) => { then_ = null; return f(...q); })(on.place);
+  // 지도의 「현재 위치」: 새로 잰 다음 그 자리로(재는 동안 지도를 밀었으면 점만). 위치 약관을 아직 안 본 사람에게는 약관이 적힌 단추를 먼저 보인다.
+  on.x_me = ((f) => async (ev) => {
+    const maps = () => [...document.querySelectorAll("#pc .x_mp")], i = maps().indexOf(ev.target.closest(".x_mp")), c = pc_.cur();
+    const go = () => { if (pc_.cur() === c && maps()[i] && !PLC.stay) f({ target: maps()[i] }); };
+    if (!RB.place.canLocate() || !RB.place.ready()) { on.place(); then_ = go; return; }
+    if (await seek()) go();
+  })(on.x_me);
 
   // ── 동네: 찾기와 바꾸기는 사이트의 동네와 한 곳에서 ──
   const found = new Map(), rows = new Map();

@@ -523,13 +523,19 @@ wday(R, Mn);
 REAL.wide(() => wday(WIDE.WM, WIDE.WN));
 
 // ── 동네 ──
+// 「위치 모름」(점 없음, 「○○동에서」)은 화면 원본이 S.gps8 로 그린다. 진짜 위치와 잇는다: 기기가 알려 준 자리가 있을 때만 0(말씀 535).
+Object.defineProperty(S, "gps8", { configurable: true, enumerable: false, get: () => (PLC.me && Date.now() < PLC.till ? 0 : 1), set() {} });
 /** 동네가 바뀌었을 때: 기준점 · 지도 · 가까운 코스를 다시 맞춘다. */
 function placed(first) {
-  const p = RB.place.now(), k = p ? [p.key, p.name, p.at].join() : "";
+  const p = RB.place.now(), k = p ? [p.key, p.name, p.at, p.me, p.acc].join() : "";
+  PLC.till = p ? p.till : 0;
   PLC.mid = p ? p.mid : RCT[REAL.rgn()].slice(); // 동네 가운데(정모 지도의 첫 자리)
   if (!first && k === PLC.k) return;
   PLC.k = k;
   PLC.on = !!p;
+  PLC.away = !!p?.away; // 고른 동네와 실제 자리가 다른 구
+  PLC.me = p ? p.me : null; // 기기가 알려 준 내 자리(파란 점). 동네만 고른 사람은 null
+  PLC.acc = p ? p.acc : 0;
   PLACE = p ? p.name : "서울";
   PLC.rg = p ? sdof(p.sido, p.city) : "";
   // 새 지도와 모임은 시도(S.sd)와 시군구 이름(PLC.gu)으로 내 주변을 정한다.
@@ -559,6 +565,7 @@ const pdraw = async (q) => {
   $("#pl").innerHTML = L.map((x, i) => `<button class="li" style="min-height:56px" ${a("setp", i)}><span class="mut">${ic("pin", 20)}</span><b class="f1 el">${pmark(x.name, q.trim())}</b><span class="s14 mut nw">${esc(x.sub)}</span>${x.fill ? ic("right", 18) : ""}</button>`).join("") || (q.trim() ? '<b class="mut" style="display:block;padding:22px 0">없는 이름이에요</b>' : `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 0 10px">${[...new Set(SDN.map((k) => (/광주|전남/.test(k) ? "전남광주" : k)))].map((k) => `<button class="chip" style="justify-content:center;height:46px;padding:0" ${a("psd", k)}>${k}</button>`).join("")}</div>`);
 };
 A.place = () => {
+  then_ = null;
   sheet(`<div class="p" style="min-height:560px"><h2 class="h2">동네 검색</h2><div class="row" style="background:var(--sf);border-radius:16px;height:52px;padding:0 14px"><span class="mut">${ic("search")}</span><input id="pq" class="f1" style="height:52px;font-size:16px;width:100%;min-width:0" aria-label="동네 검색" placeholder="동네 이름" autocomplete="off"></div>${RB.place.canLocate() ? `<button class="btn" style="margin-top:12px" ${a("here")}>${ic("locate", 20)}현재 위치</button><div style="text-align:center;margin-bottom:-8px">${LTERM}</div>` : ""}<div id="pl" style="margin-top:14px"></div></div>`, () => {
     const q = $("#pq");
     let t;
@@ -576,12 +583,48 @@ A.setp = (i) => {
   PLC.pick = 0;
   RB.place.set(x.key, x.dong);
 };
-A.here = async () => {
-  toast("위치를 찾고 있어요");
-  const r = await RB.place.locate();
-  if (r.ok) { closeSheet(); PLC.pick = 0; return toast(RB.place.now()?.name || "찾았어요"); }
-  toast({ denied: `${REAL.msgs ? "휴대폰" : "브라우저"} 설정에서 위치를 허용해 주세요`, far: "국내에서만 찾을 수 있어요" }[r.reason] || "위치를 못 찾았어요", null, r.reason === "far" ? null : ["이름으로 찾기", () => ($("#pq") ? $("#pq").focus() : A.place())]);
+/** 재는 동안: 위치 단추가 돈다(모양은 real.css, PC 는 pc257_frame.css 의 html[data-seek]). 그사이 사람이 지도를 밀면 적어 둔다(PLC.stay). */
+const MAPS = "#mxg,#mxl,#pm,#mp,#app .wmap,#pc .x_mp";
+let seek = 0, grab_ = null;
+const hand = () => { if (seek) PLC.stay = Infinity; };
+const onMap = (e) => e.target.closest?.(MAPS) && !e.target.closest(".wmz,[data-nomap]");
+addEventListener("pointerdown", (e) => { grab_ = onMap(e) ? [e.clientX, e.clientY] : null; }, true);
+addEventListener("pointermove", (e) => { if (grab_ && Math.hypot(e.clientX - grab_[0], e.clientY - grab_[1]) > 5) hand(); }, true);
+addEventListener("pointerup", () => { grab_ = null; }, true);
+addEventListener("pointercancel", () => { grab_ = null; }, true);
+addEventListener("wheel", (e) => { if (onMap(e)) hand(); }, { capture: true, passive: true });
+addEventListener("keydown", (e) => { if (/^Arrow/.test(e.key) && onMap(e)) hand(); }, true);
+/** 새로 잰다(늘 새로: 옛 자리를 돌려주지 않는다). 폰, 태블릿, PC 의 모든 위치 단추가 이것 하나를 쓴다. pick = 동네 고르기의 「현재 위치」. */
+REAL.seek = async (pick) => {
+  if (seek) return { ok: false, reason: "busy" };
+  seek = 1;
+  PLC.stay = 0;
+  const on = (v) => { document.documentElement.toggleAttribute("data-seek", v); document.querySelectorAll("[data-a='here'],[data-do='here'],[data-a='mxme'],[data-a='q8h'],[data-a='pmh'],[data-a='mhome'],[data-a='mhome2'],[data-w^='mh|'],[data-do='x_me']").forEach((b) => b.toggleAttribute("aria-busy", v)); };
+  on(true);
+  try { return await RB.place.locate(pick); } finally { seek = 0; on(false); if (PLC.stay) PLC.stay = Date.now() + 1500; }
 };
+/** 휴대폰과 태블릿: 못 찾으면 까닭을 알린다. 지도는 옮기지 않는다. */
+REAL.find = async (pick) => {
+  const r = await REAL.seek(pick);
+  if (r.ok) { PLC.pick = 0; return true; }
+  if (r.reason !== "busy") toast({ denied: `${REAL.msgs ? "휴대폰" : "브라우저"} 설정에서 위치를 허용해 주세요`, far: "국내에서만 찾을 수 있어요" }[r.reason] || "위치를 못 찾았어요", null, r.reason === "far" ? null : ["이름으로 찾기", () => ($("#pq") ? $("#pq").focus() : A.place())]);
+  return false;
+};
+/** 지도의 단추로 열린 동네 창이면 그 지도의 일(next)을 이어서 한다: 고른 동네는 그대로, 점만 찍고 그리로. */
+let then_ = null;
+A.here = async () => {
+  const then = then_;
+  if (!(await REAL.find(!then))) return;
+  closeSheet();
+  if (then) then(); else toast(RB.place.now()?.name || "찾았어요");
+};
+/** 지도의 「내 위치」 단추: 새로 잰 다음 그 자리로. 재는 동안 사람이 지도를 밀었으면 옮기지 않고 점만 찍는다. 위치 약관을 아직 안 본 사람에게는 약관이 적힌 「현재 위치」 단추를 먼저 보인다. */
+REAL.findFor = async (then) => {
+  const c = cur(), go_ = () => { if (cur() === c && !PLC.stay) then(); };
+  if (!RB.place.canLocate() || !RB.place.ready()) { A.place(); then_ = go_; return; }
+  if (await REAL.find()) go_();
+};
+PLC.find = REAL.findFor; // 원본 화면(wide2.js)의 지도 단추도 이것을 쓴다
 
 // ── 나 ──
 /** 얼굴 자리(fav_): 나는 내 사진, 사진이 없는 사람은 이름 첫 글자. 없는 그림을 부르지 않게 화면에 넣는 글에서 바꾼다. */

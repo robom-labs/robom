@@ -36,7 +36,7 @@ async function newContext(viewport, permission, { auto = false, terms = false } 
   await context.addInitScript(({ device, permission }) => {
     window.__regionAsks = 0;
     const geo = {
-      getCurrentPosition(ok) { window.__regionAsks += 1; setTimeout(() => ok?.({ coords: { ...device, accuracy: 30 }, timestamp: Date.now() }), 40); },
+      getCurrentPosition(ok) { window.__regionAsks += 1; setTimeout(() => ok?.({ coords: { ...device, accuracy: 10 }, timestamp: Date.now() }), 40); },
       watchPosition() { window.__regionAsks += 1; return 0; },
       clearWatch() {},
     };

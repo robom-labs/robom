@@ -1,6 +1,6 @@
 "use client";
 // 위치 한 창구(v2 ⑥-1 · ⑲ 62-1 · 62-A ③): 화면은 이 파일의 훅만 쓴다. 위치를 묻는 곳은 lib/region-store 의 findMyRegion 뿐.
-//   useHere()       지금 위치(이 탭 · 30분 · 약 100m 점 · 구 · 동 · 옆 동) + locate()
+//   useHere()       지금 위치(이 탭 · 30분 · 기기가 잰 그대로의 점 · 구 · 동 · 옆 동) + locate()
 //   useWhere()      내 동네(고정) · 지금 위치 · 이 탭의 보기 · 여행 칩이 필요한지(고정한 구 ≠ 지금 구)
 //   useBasePoint()  "가까운 순"의 기준점 4단: ① 지금 위치로 보는 중이면 그 점 ② 내 동네의 동 가운데 점 ③ 시·군·구 가운데 점 ④ 없음(null)
 // - 쪽이 열릴 때 묻지 않는다. locate() 는 사람이 버튼을 눌렀을 때만(허락이 이미 있을 때의 조용한 한 번은 autoLocateOnce).
@@ -12,14 +12,14 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { findRegion, type Region } from "@/data/regions";
 import { dongCenter, guOfDong, loadDongShapes, subscribeDongData, type DongPick } from "@/lib/dong-data";
-import { findMyRegion, readHere, readHome, readLocation, readRegionView, subscribeLocation, type FindResult, type HerePoint, type LocStatus, type RegionView } from "@/lib/region-store";
+import { findMyRegion, readHere, readHerePoint, readHome, readLocation, readRegionView, subscribeLocation, type FindResult, type HerePoint, type LocStatus, type RegionView } from "@/lib/region-store";
 
 export type { DongPick, FindResult, HerePoint, LocStatus, RegionView };
 
 export type Here = {
   /** 현재 위치 상태(동네 고르기 알약과 같은 값). */
   status: LocStatus;
-  /** 이 탭에서 찾은 점(소수 셋째 자리 ≈ 100m). 현재 위치를 쓰는 중이고 30분 안일 때만, 아니면 null. */
+  /** 이 화면에서 잰 점 그대로(새로 고친 뒤에는 약 100m 로 줄인 점, acc 100). 현재 위치를 쓰는 중이고 30분 안일 때만, 아니면 null. */
   point: HerePoint | null;
   /** 현재 위치가 든 시·군·구(쓰는 중일 때만). */
   region: Region | null;
@@ -42,12 +42,13 @@ function snapshot(): Here {
   const loc = readLocation();
   const saved = loc.status === "on" ? readHere() : null;
   const found = saved?.mode === "found" && saved.key === loc.key ? saved : null;
-  const key = `${loc.status}|${loc.key ?? ""}|${found ? `${found.lat},${found.lng}|${found.dong?.id ?? ""}|${found.near.map((d) => d.id).join(",")}` : ""}`;
+  const point = found ? readHerePoint() : null;
+  const key = `${loc.status}|${loc.key ?? ""}|${found && point ? `${point.lat},${point.lng},${point.acc}|${found.dong?.id ?? ""}|${found.near.map((d) => d.id).join(",")}` : ""}`;
   if (key !== lastKey) {
     lastKey = key;
     last = {
       status: loc.status,
-      point: found ? { lat: found.lat, lng: found.lng } : null,
+      point,
       region: loc.status === "on" && loc.key ? findRegion(loc.key) ?? null : null,
       dong: found?.dong ?? null,
       near: found?.near.length ? found.near : NO_NEAR,
@@ -137,7 +138,7 @@ let lastBaseKey = "";
 export function basePointOf(where: Where, point: HerePoint | null): BasePoint | null {
   if (!where.shown) return null;
   const { region, dong } = where.shown;
-  if (where.fromHere && point) return { ...point, level: "here", key: region.key };
+  if (where.fromHere && point) return { lat: point.lat, lng: point.lng, level: "here", key: region.key };
   const center = dong ? dongCenter(region.key, dong.id) : null;
   if (center) return { ...center, level: "dong", key: region.key };
   return { lat: region.lat, lng: region.lng, level: "region", key: region.key };

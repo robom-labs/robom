@@ -132,7 +132,7 @@ for (const answer of ["granted", "denied"]) {
       getCurrentPosition(ok, fail) {
         window.__frameLocCall();
         if (mode === "denied") setTimeout(() => fail?.({ code: 1, PERMISSION_DENIED: 1 }), 50);
-        else setTimeout(() => ok?.({ coords: { latitude: 37.566_789, longitude: 126.901_234, accuracy: 30 }, timestamp: Date.now() }), 50);
+        else setTimeout(() => ok?.({ coords: { latitude: 37.566_789, longitude: 126.901_234, accuracy: 10 }, timestamp: Date.now() }), 50);
       },
       watchPosition() { window.__frameLocCall(); return 0; },
       clearWatch() {},

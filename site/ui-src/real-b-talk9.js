@@ -92,6 +92,7 @@ export const talk9 = (o) => {
     pin: () => {
       if (!PL) return false;
       const { id, was } = PL, label = (NJ.p || "").trim(), at = NJ.at.slice();
+      if (PLC.me && !S.gps8 && Math.hypot((at[0] - PLC.me[0]) * 111195, (at[1] - PLC.me[1]) * 88000) < 1) { toast("지도를 밀어 장소를 골라 주세요"); return true; }
       if (label.length < 2) { toast("장소 이름을 골라 주세요"); return true; }
       Object.assign(NJ, was); PL = null;
       back();
@@ -146,8 +147,8 @@ export const talk9 = (o) => {
       draw(id);
     });
   };
-  // 지도는 1km 로 뭉갠 자리에서 연다. 그냥 눌러도 기기가 잰 위치가 나가지 않게.
-  A.rpk = () => { const id = cur().p.id; closeSheet(); PL = { id, was: { p: NJ.p, at: NJ.at, sp: NJ.sp } }; Object.assign(NJ, { p: "", at: HERE.slice(0, 2).map((v) => +v.toFixed(2)), sp: "" }); go("pinm", {}, { full: 1, up: 1 }); };
+  // 지도는 내 자리에서 열되(점도 내 자리에), 보내는 것은 지도에서 고른 장소뿐이다: 옮기거나 찾아서 고르기 전에는 안 보낸다(약관: 톡으로 보낸 장소는 내 위치가 아님).
+  A.rpk = () => { const id = cur().p.id; closeSheet(); PL = { id, was: { p: NJ.p, at: NJ.at, sp: NJ.sp } }; Object.assign(NJ, { p: "", at: HERE.slice(0, 2), sp: "" }); go("pinm", {}, { full: 1, up: 1 }); };
 
   // 정모 고치기
   A.jed = (i) => {

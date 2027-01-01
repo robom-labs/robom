@@ -4,7 +4,8 @@
 // 두 가지를 따로 들고 있다.
 //  ① 내 동네(고정): 사람이 [맞아요]·동·구를 눌러 정한 곳. 시·군·구 열쇠는 robom:region:v1, 동(id·이름만, 좌표 없음)은 robom:region:dong:v1(localStorage).
 //     서버(회원)에는 지금처럼 시·군·구만 — 동은 이 기기에만(§62-A ①).
-//  ② 지금 위치(이 탭): 위치 함수로 찾은 점(소수 셋째 자리 ≈ 100m)·그 점의 구·동·옆 동을 이 탭(sessionStorage)에만 30분. 탭을 닫으면 잊는다.
+//  ② 지금 위치(이 탭): 기기가 알려 준 점 그대로는 이 화면의 메모리(exact)에만 둔다. 화면의 점과 거리는 모두 이 점으로 그린다(말씀 535).
+//     이 탭(sessionStorage)에는 약 100m 로 줄인 점(소수 셋째 자리)·그 점의 구·동·옆 동만 30분. 탭을 닫으면 잊는다.
 //     [여기로 보기]를 누르면 이 탭에서만 지금 위치 동네로 보고(robom:loc:view), [내 동네로] 한 번에 돌아온다.
 // 보이는 동네 = 이 탭의 보기(전국 · 지금 위치) → 내 동네 → (내 동네가 없으면) 지금 위치 → 전국.
 // 위치를 묻는 곳은 findMyRegion 하나. 화면이 열릴 때 묻지 않는다 — 단 스위치 loc.auto 가 켜져 있고(lib/loc-auto-site) 이 기기에
@@ -68,13 +69,14 @@ function writeHome(key: string, dong: DongPick | null) {
   } catch { /* 저장이 막혀 있으면 이번 화면에서만 바뀐다 */ }
 }
 
-/** 내 동네로 고정한다([맞아요] · 근처 칩 · 찾기 줄). 이 탭의 "여기로 보기"도 풀린다(고른 곳이 바로 보이게). */
-export function setHome(key: string, dong: DongPick | null = null) {
+/** 내 동네로 고정한다([맞아요] · 근처 칩 · 찾기 줄). 이 탭의 "여기로 보기"도 풀린다(고른 곳이 바로 보이게).
+ *  view "here" = 방금 잰 위치가 그 동네일 때: 동네는 고정하고 보기는 지금 위치 그대로(점을 구청으로 바꾸지 않게). */
+export function setHome(key: string, dong: DongPick | null = null, view: RegionView = "home") {
   const region = findRegion(migrateRegionKey(key));
   if (!region) return;
   bootLoc();
   writeHome(region.key, dong);
-  writeView(null);
+  writeView(view === "here" && loc.status === "on" ? view : null);
   window.dispatchEvent(new Event(EVENT));
 }
 
@@ -206,11 +208,16 @@ export { HERE_KEY };
 export const HERE_TTL_MS = 30 * 60_000;
 /** 좌표를 줄이는 자리 수: 소수 셋째 자리 ≈ 100m. */
 export const HERE_DIGITS = 3;
-export type HerePoint = { lat: number; lng: number };
+/** acc = 점이 어긋날 수 있는 거리(m). 기기가 알려 준 값, 새로 고쳐 줄인 점만 남았으면 100. 기기가 안 알려 주면 없음. */
+export type HerePoint = { lat: number; lng: number; acc?: number };
 type HereFound = { mode: "found"; key: string; lat: number; lng: number; at: number; dong: DongPick | null; near: DongPick[] };
 type HereRecord = HereFound | { mode: "denied"; at: number };
 // sessionStorage 가 막힌 브라우저: 이 화면 메모리에만.
 let hereMemory: HereRecord | null = null;
+/** 기기가 알려 준 점 그대로. 이 화면의 메모리에만 있다(어디에도 저장하거나 보내지 않음). at 은 저장된 기억과 같은 때여야 쓴다. */
+let exact: (HerePoint & { at: number }) | null = null;
+/** 줄인 점은 이만큼 어긋날 수 있다(m). */
+const ROUND_M = 100;
 
 /** 좌표를 약 100m 로 줄인다(소수 셋째 자리). */
 export function roundPoint(lat: number, lng: number): HerePoint {
@@ -239,10 +246,20 @@ export function readHere(now = Date.now()): HereRecord | null {
   return { mode: "found", key: record.key, ...roundPoint(record.lat, record.lng), at: record.at, dong: dongOn() ? asPick(record.dong) : null, near };
 }
 
-function writeHere(record: HereRecord | null) {
+/** 화면에 쓰는 점: 이 화면에서 잰 그대로, 새로 고친 뒤라 없으면 줄인 점(약 100m). 30분이 지났으면 null. */
+export function readHerePoint(): HerePoint | null {
+  const record = readHere();
+  if (record?.mode !== "found") return null;
+  if (exact && exact.at === record.at) return { lat: exact.lat, lng: exact.lng, ...(exact.acc === undefined ? {} : { acc: exact.acc }) };
+  return { lat: record.lat, lng: record.lng, acc: ROUND_M };
+}
+
+/** keep=false: 이 화면의 메모리에만(새로 고치면 잊음). */
+function writeHere(record: HereRecord | null, keep = true) {
   hereMemory = record;
+  if (record?.mode !== "found") exact = null;
   try {
-    if (record) window.sessionStorage.setItem(HERE_KEY, JSON.stringify(record));
+    if (record && keep) window.sessionStorage.setItem(HERE_KEY, JSON.stringify(record));
     else window.sessionStorage.removeItem(HERE_KEY);
   } catch { /* 저장 막힘: 메모리에만 */ }
 }
@@ -306,7 +323,7 @@ async function permissionState(): Promise<PermissionState | null> {
 }
 
 export type FindResult =
-  | { ok: true; region: Region; point: { lat: number; lng: number }; dong: DongPick | null; near: DongPick[] }
+  | { ok: true; region: Region; point: HerePoint; dong: DongPick | null; near: DongPick[] }
   | { ok: false; reason: "off" | "denied" | "far" | "error" | "unsupported" };
 
 /** 근처 동 칩 수(폰 3 · PC 4 — 화면이 CSS 로 넷째를 숨김). */
@@ -319,7 +336,7 @@ let inflight: Promise<FindResult> | null = null;
  *  - 이 탭에서 30분 안에 찾은 점이 있으면 묻지 않고 그 점을 돌려준다(같은 탭의 다른 화면도 같은 점).
  *  - 이 탭에서 거절했거나 브라우저가 막아 두었으면 다시 조르지 않는다({ ok:false, reason:"denied" }).
  *  - fresh: 사람이 "다시 찾기"·"다시 해 보기"를 눌렀을 때만 — 기억을 건너뛰고 새로 묻는다.
- *  찾으면 시·군·구(경계) → 그 구의 동 경계 파일 하나 → 동. point 는 소수 셋째 자리(약 100m)로 줄인 값. 서버로 보내지 않는다. */
+ *  찾으면 시·군·구(경계) → 그 구의 동 경계 파일 하나 → 동. point 는 기기가 알려 준 그대로(새로 고친 뒤 기억을 다시 쓰면 약 100m 로 줄인 값). 서버로 보내지 않는다. */
 export function findMyRegion(options: { fresh?: boolean } = {}): Promise<FindResult> {
   if (typeof window === "undefined" || !WEB_LOCATE_ENABLED) return Promise.resolve({ ok: false, reason: "off" });
   bootLoc();
@@ -332,7 +349,7 @@ export function findMyRegion(options: { fresh?: boolean } = {}): Promise<FindRes
     if (saved?.mode === "found" && region) {
       const reuse = (): FindResult => {
         if (loc.status !== "on" || loc.key !== region.key) setLoc({ status: "on", key: region.key, found: region.key, at: saved.at });
-        return { ok: true, region, point: { lat: saved.lat, lng: saved.lng }, dong: saved.dong, near: saved.near };
+        return { ok: true, region, point: readHerePoint() ?? { lat: saved.lat, lng: saved.lng, acc: ROUND_M }, dong: saved.dong, near: saved.near };
       };
       // 30분 안 점을 다시 쓰기 전에 브라우저 허락을 본다: 그사이 막았으면(denied) 점을 지우고 묻는 길로(거절 흐름).
       // Permissions API 가 없는 브라우저는 그대로 다시 쓴다(묻다가 PERMISSION_DENIED 면 그때 지움).
@@ -375,31 +392,85 @@ function forgetHerePoint() {
   window.dispatchEvent(new Event(EVENT));
 }
 
+/** 이 안이면 더 기다리지 않는다(m). */
+const GOOD_M = 15;
+/** 더 정확한 답을 기다리는 시간. 그동안 온 것 가운데 가장 정확한 것을 쓴다. */
+const BEST_MS = 8_000;
+/** 아무 답도 없을 때 기다리는 끝. */
+const LAST_MS = 15_000;
+
+/** 지금 자리를 정밀하게 잰다. 첫 답이 넓으면(와이파이 · 기지국) 이어 받아 가장 정확한 것을 고른다. 옛 자리는 받지 않는다.
+ *  - 이어 받기(watchPosition)는 첫 답이 넓거나, 허락이 이미 있는데 1초 안에 답이 없을 때만. 물음창이 떠 있는 동안은 시간을 세지 않는다.
+ *  - 로봄 앱 안: 앱이 고른 답 하나로 끝낸다(앱이 스스로 여러 번 잰다). */
+function measure(granted: boolean): Promise<GeolocationPosition | { code: number }> {
+  const geo = navigator.geolocation;
+  const inApp = "ReactNativeWebView" in window;
+  const options = { enableHighAccuracy: true, maximumAge: 0, timeout: LAST_MS };
+  return new Promise((done) => {
+    let best: GeolocationPosition | null = null;
+    let over = false;
+    let late = false;
+    let watch: number | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let soon: ReturnType<typeof setTimeout> | undefined;
+    // 정확도를 모르는 답은 그대로 쓴다.
+    const off = (p: GeolocationPosition) => (Number.isFinite(p.coords.accuracy) ? p.coords.accuracy : 0);
+    const end = (error?: { code: number }) => {
+      if (over) return;
+      over = true;
+      clearTimeout(timer);
+      clearTimeout(soon);
+      if (watch !== null) geo.clearWatch?.(watch);
+      done(best ?? error ?? { code: 3 });
+    };
+    let failed: { code: number } | undefined;
+    const count = () => { timer ??= setTimeout(() => { late = true; if (best || failed) end(failed); }, BEST_MS); };
+    const take = (p: GeolocationPosition) => {
+      if (over) return;
+      if (!best || off(p) <= off(best)) best = p;
+      if (inApp || late || off(best) <= GOOD_M) { end(); return; }
+      count();
+      more();
+    };
+    const more = () => {
+      if (over || watch !== null || inApp || typeof geo.watchPosition !== "function") return;
+      watch = -1; // 부르는 사이에 답이 와도 한 번만
+      const id = geo.watchPosition(take, () => { /* 첫 물음(getCurrentPosition)의 답을 따른다 */ }, options);
+      if (over) geo.clearWatch?.(id); else watch = id;
+    };
+    if (granted) { count(); soon = setTimeout(more, 1_000); }
+    // 거절은 바로 끝. 잠깐 못 찾은 것(2)은 이어 받기를 기다리고, 시간이 다 됐으면(3) 그때까지의 가장 좋은 것.
+    geo.getCurrentPosition(take, (error) => {
+      if (error.code !== 2 || late || inApp || typeof geo.watchPosition !== "function") { end(error); return; }
+      failed = error;
+      count();
+      more();
+    }, options);
+  });
+}
+
 function askNow(): Promise<FindResult> {
   const before = loc;
   setLoc({ ...loc, status: "asking" });
-  inflight = permissionState().then((state) => (state === "denied" ? { ok: false as const, reason: "denied" as const } : new Promise<FindResult>((done) => {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-        if (!inKorea(latitude, longitude)) { done({ ok: false, reason: "far" }); return; }
-        void regionFromPoint(latitude, longitude).then(async (region) => {
-          if (!region) { done({ ok: false, reason: "error" }); return; }
-          // 동: 스위치가 켜져 있을 때만 그 구의 동 경계 파일 하나(주소에는 동네 코드만). 꺼짐 · 파일 없음 = null — 구까지만.
-          const dong = dongOn() ? await dongFromPoint(region.key, latitude, longitude) : null;
-          const shapes = dongOn() ? peekDongShapes(region.key) : null;
-          const near = shapes ? nearDongs(shapes, { lat: latitude, lng: longitude }, dong?.id ?? null, NEAR_DONGS) : [];
-          done({ ok: true, region, point: roundPoint(latitude, longitude), dong, near });
-        });
-      },
-      (error) => done({ ok: false, reason: error.code === 1 ? "denied" : "error" }), // 1 = PERMISSION_DENIED
-      { enableHighAccuracy: false, maximumAge: 600_000, timeout: 10_000 },
-    );
-  }))).then((result) => {
+  inflight = permissionState().then(async (state): Promise<FindResult> => {
+    if (state === "denied") return { ok: false, reason: "denied" };
+    const found = await measure(state === "granted");
+    if (!("coords" in found)) return { ok: false, reason: found.code === 1 ? "denied" : "error" }; // 1 = PERMISSION_DENIED
+    const { latitude, longitude, accuracy } = found.coords;
+    if (!inKorea(latitude, longitude)) return { ok: false, reason: "far" };
+    const region = await regionFromPoint(latitude, longitude);
+    if (!region) return { ok: false, reason: "error" };
+    // 동: 스위치가 켜져 있을 때만 그 구의 동 경계 파일 하나(주소에는 동네 코드만). 꺼짐 · 파일 없음 = null — 구까지만.
+    const dong = dongOn() ? await dongFromPoint(region.key, latitude, longitude) : null;
+    const shapes = dongOn() ? peekDongShapes(region.key) : null;
+    const near = shapes ? nearDongs(shapes, { lat: latitude, lng: longitude }, dong?.id ?? null, NEAR_DONGS) : [];
+    return { ok: true, region, point: { lat: latitude, lng: longitude, ...(Number.isFinite(accuracy) ? { acc: accuracy } : {}) }, dong, near };
+  }).then((result) => {
     inflight = null;
     if (result.ok) {
       const at = Date.now();
-      writeHere({ mode: "found", key: result.region.key, ...result.point, at, dong: result.dong, near: result.near });
+      exact = { ...result.point, at };
+      writeHere({ mode: "found", key: result.region.key, ...roundPoint(result.point.lat, result.point.lng), at, dong: result.dong, near: result.near }, !(result.point.acc! > ROUND_M)); // 오차가 더 큰 점은 새로 고친 뒤 100m 인 척하지 않게 남기지 않는다
       writeLocRecord(null);
       setLoc({ status: "on", key: result.region.key, found: result.region.key, at });
       window.dispatchEvent(new Event(EVENT));
@@ -469,6 +540,15 @@ export function stopLocating(remember?: boolean) {
   window.dispatchEvent(new Event(EVENT));
 }
 
+/** 사람이 다른 동네를 골랐다: 이 탭에서 잰 점을 잊는다(거절, 「쓰지 않기」 기록은 그대로). 그 동네를 보겠다는 뜻이라 지도와 거리는 그 동네 기준이 된다. */
+export function dropHere() {
+  bootLoc();
+  if (loc.status !== "on") return;
+  writeHere(null);
+  setLoc({ status: "idle", key: null, found: loc.found, at: loc.at });
+  window.dispatchEvent(new Event(EVENT));
+}
+
 /** 예전 이름: 다시 찾기(이 탭에 찾아 둔 게 있으면 묻지 않음). */
 export function resumeLocation() {
   void findMyRegion();
@@ -491,6 +571,7 @@ export function subscribeLocation(onChange: () => void) {
 const FORGET_EVENT = "robom:forget";
 function forgetAll() {
   hereMemory = null;
+  exact = null;
   memoryKey = null;
   memoryDong = undefined;
   viewMemory = "home";

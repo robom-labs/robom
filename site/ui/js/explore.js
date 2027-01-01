@@ -52,6 +52,12 @@ const cfs = (x) => (CP[FT.k] || CP.all)(x) && Object.entries(FS).every(([g, o]) 
   return !on.length || (g === "조건" ? on.every((k) => o[k][1](x)) : on.some((k) => o[k][1](x)));
 });
 let mimg = 0, ckey = 0;
+/** 그림 지도(태블릿의 정모 지도) 위의 파란 점. 기기가 알려 준 자리에만, 오차가 50m 를 넘으면 그만한 원을 같이. */
+const medot = (z) => {
+  if (S.gps8) return "";
+  const [x, y] = pxy([HERE], z)[0], r = PLC.acc > 50 ? Math.max(19, PLC.acc / 111320 / Math.cos(HERE[0] * Math.PI / 180) * PJ[z].x[0]) : 0, at = `position:absolute;left:${x}px;top:${y}px;border-radius:50%;pointer-events:none;`;
+  return (r ? `<i style="${at}width:${2 * r}px;height:${2 * r}px;margin:${-r}px;background:rgba(47,91,234,.14);box-shadow:inset 0 0 0 2px rgba(47,91,234,.9)"></i>` : "") + `<i class="wme" style="${at}"></i>`;
+};
 let cmap = 0;
 R.find = (p) => {
   if (p.t) {

@@ -39,7 +39,7 @@ for (const mode of ["prompt", "granted", "denied"]) {
         getCurrentPosition(ok, fail) {
           note(location.pathname);
           if (answer === "denied") setTimeout(() => fail?.({ code: 1, PERMISSION_DENIED: 1 }), 50);
-          else setTimeout(() => ok?.({ coords: { latitude: 37.4954, longitude: 126.8874, accuracy: 30 }, timestamp: Date.now() }), 50);
+          else setTimeout(() => ok?.({ coords: { latitude: 37.4954, longitude: 126.8874, accuracy: 10 }, timestamp: Date.now() }), 50);
         },
         watchPosition() { note(`watch ${location.pathname}`); return 0; },
         clearWatch() {},
