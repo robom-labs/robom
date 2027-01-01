@@ -14,6 +14,15 @@ export function toLatLng(x, y, U) {
   return [Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / U))) * 180 / Math.PI, (x / U) * 360 - 180];
 }
 
+/**
+ * 네이버는 그림 조각을 화소 하나 단위로 놓는다. 한가운데를 그 눈금에 맞추고 남는 소수를 돌려준다(그만큼 칸을 밀면
+ * 미는 동안 바탕이 반 화소씩 떨리지 않는다, 529). 늘이지 않는 배율에서는 글자가 흐려지지 않게 밀지 않는다.
+ */
+export function onGrid(x, y, n, s, U, w, h) {
+  const k = (256 * 2 ** n) / U, g = (v, half) => (Math.round(v * k - half) + half) / k, a = g(x, w / 2), b = g(y, h / 2);
+  return Math.abs(s - 1) < 0.01 ? [x, y, 0, 0] : [a, b, (a - x) * k * s, (b - y) * k * s];
+}
+
 /** 이보다 작은 칸은 우리 지도(목록의 작은 그림마다 지도를 부르지 않게), 한 화면에 까는 네이버 지도는 여기까지. */
 export const SMALL = 200, MOST = 3, WAIT = 4000;
 
@@ -39,7 +48,7 @@ export function naverUnder(M9, naver, online = () => navigator.onLine !== false)
   const credit = (cv) => { for (const e of cv.closest("section,.fn7,.p")?.querySelectorAll("*") ?? []) if (!e.children.length && e.textContent.startsWith("© OpenStreetMap")) e.textContent = "© NAVER, OpenStreetMap"; };
   /** 캔버스 바로 밑에 네이버 지도를 깔고, 캔버스에는 길과 핀만 그린다. */
   function under(cv, v, o) {
-    const q = naverZoom(v.z, v.w, v.h), at = new maps.LatLng(...toLatLng(v.x, v.y, M9.U));
+    const q = naverZoom(v.z, v.w, v.h), [gx, gy, ox, oy] = onGrid(v.x, v.y, q.n, q.s, M9.U, q.w, q.h), at = new maps.LatLng(...toLatLng(gx, gy, M9.U));
     let m = on.get(cv);
     if (!m) {
       m = free.pop() || { el: Object.assign(document.createElement("div"), { className: "nv9" }) };
@@ -50,7 +59,7 @@ export function naverUnder(M9, naver, online = () => navigator.onLine !== false)
       credit(cv);
     }
     const f = (cv.offsetWidth || v.w) / v.w;
-    m.el.style.cssText = `left:${cv.offsetLeft}px;top:${cv.offsetTop}px;width:${q.w}px;height:${q.h}px;transform:scale(${(q.s * f).toFixed(5)})`;
+    m.el.style.cssText = `left:${cv.offsetLeft}px;top:${cv.offsetTop}px;width:${q.w}px;height:${q.h}px;transform:translate(${(ox * f).toFixed(2)}px,${(oy * f).toFixed(2)}px) scale(${(q.s * f).toFixed(5)})`;
     // 크기를 직접 알린다: 안 알리면 늘여 놓은 칸(transform)을 재서, 배율이 소수일 때 바탕과 코스가 어긋난다(496)
     if (!m.map) m.map = new maps.Map(m.el, { center: at, zoom: q.n, ...maps.Size ? { size: new maps.Size(q.w, q.h) } : {}, draggable: false, pinchZoom: false, scrollWheel: false, keyboardShortcuts: false, disableDoubleClickZoom: true, disableDoubleTapZoom: true, disableTwoFingerTapZoom: true, disableKineticPan: true, tileTransition: false, scaleControl: false, zoomControl: false, mapDataControl: false, mapTypeControl: false });
     else {

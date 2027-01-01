@@ -29,3 +29,16 @@ test("아무 곳이나 되기 전에는 단추에 「○○에서 모이기」, 
   assert.match(pc, /!M\(\)\.live\.pinAnywhere \? M\(\)\.near\(m\.at\)\[0\] : null/);
   assert.match(pc, /return make\(n\);/);
 });
+
+test("네이버 바탕은 화소 눈금에 놓고 남는 소수만큼 민다(미는 동안 안 떨리게)", async () => {
+  const { onGrid } = await import("../ui-src/map-nv.js"), U = 1e6, n = 16, k = (256 * 2 ** n) / U;
+  for (const [x, s, w] of [[870123.4567, 1.2, 411], [396001.019, 0.8, 300]]) {
+    const [a, b, ox, oy] = onGrid(x, x, n, s, U, w, w + 1);
+    for (const [v, half, o] of [[a, w / 2, ox], [b, (w + 1) / 2, oy]]) {
+      const px = v * k - half;
+      assert.ok(Math.abs(px - Math.round(px)) < 1e-5); // 조각이 화소에 딱 놓인다
+      assert.ok(Math.abs(o - (v - x) * k * s) < 1e-6 && Math.abs(o) <= s / 2 + 1e-6); // 옮긴 만큼 되민다
+    }
+  }
+  assert.deepEqual(onGrid(1.5, 2.5, n, 1, U, 400, 300), [1.5, 2.5, 0, 0]); // 늘이지 않을 때는 그대로(글자가 흐려지지 않게)
+});
