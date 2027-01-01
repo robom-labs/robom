@@ -378,7 +378,7 @@ const N90 = (() => {
       q.s += v;
     }
     const w = d.km - n, t = d.e - q.s;
-    return { a: q.a, w, t, p: w > 0.04 ? t / w : q.a.at(-1) || (d.pa < 900 ? d.pa : 0) };
+    return { a: q.a, w, t, p: w > 0.04 ? t / w : 0 };
   };
   const hv = (k, d) => k === "pace" ? ["현재 페이스", ps(d.pa)] : k === "avg" ? ["평균 페이스", d.avg ? ps(d.avg) : "-"] : k === "hr" ? ["심박", String(d.hr)] : k === "sp" ? [nw7() ? "러닝머신" : "목표 속도", ((t) => t.length > 1 ? (7200 / t.reduce((s, q) => s + q, 0)).toFixed(1) : "-")(N5.ps(d.tg)), "km/h"] : k === "al" ? ["전체 남은 시간", mmss(Math.max(0, Math.ceil(Run.T - d.e)))] : k === "lp" ? ["현재 1km", ((p) => p ? ps(p) : "-")(lap7(d).p)] : k === "up" ? [nw7() ? "누적 상승" : "고도", "-", "m"] : k === "km" ? ["거리", d.km.toFixed(2), "km"] : k === "el" || d.free ? ["달린 시간", mmss(Math.floor(d.e))] : d.left !== null ? dfm(d.left) : ["남은 시간", mmss(Math.ceil(d.lf - 1e-3))];
   const TW = 330, TH = 191, RX = 66, CX0 = 101, CX1 = 229, CY = 95.5, SL = CX1 - CX0, PER = 2 * SL + 2 * Math.PI * RX;
