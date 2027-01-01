@@ -618,7 +618,7 @@ A.pmok = () => {
   if (T9?.pin()) { if (cur() === c) c.ok = was; return; }
   if (live.pinAnywhere) { if (!NJ.p.trim()) NJ.p = (!wide() && window.MP10?.nmAt?.(NJ.at[0], NJ.at[1], JP)) || "지도에서 고른 곳"; }
   else {
-    const s = spotAt(SP, NJ.at, NJ.p);
+    const s = (meetPin() && Q9?.goal()) || spotAt(SP, NJ.at, NJ.p); // 단추에 적힌 그곳
     if (!s) { c.ok = was; return askSpot(); }
     setSpot(s);
   }
@@ -947,7 +947,9 @@ if (NEW9) {
     const fix = () => { if (!days().includes(s.d)) s.d = [1, 2, 3, 4, 5, 6].find((d) => [0, 6].includes(day(d).getDay())) ?? 1; s.t = Math.max(lo(), Math.min(T1[1], s.t)); };
     const km_ = (v) => (v < 1 ? Math.max(10, Math.round(v * 100) * 10) + "m" : v.toFixed(1) + "km"), clean = (n) => n.replace(/ \([^)]*\)$/, "").replace(/ 구간$/, "");
     const dn = () => (s.d === 0 ? "오늘" : s.d === 1 ? "내일" : WD[day(s.d).getDay()] + "요일"), wh = () => `${dn()} ${s.t / 60 | 0}시${s.t % 60 ? " 반" : ""}`, pace = () => `${Math.floor(s.pc / 60)}'${String(s.pc % 60).padStart(2, "0")}"`;
-    const far = (p, q) => Math.hypot((p[0] - q[0]) * 111.2, (p[1] - q[1]) * 88.3), sub = () => { const h = here(), k = h ? far(h, NJ.at) : 9e3; return !s.ok ? "가까운 모일 곳이 없어요" : [s.far && "가장 가까운 곳", k < 300 ? `내 위치에서 ${km_(k)}` : gu()].filter(Boolean).join(", "); };
+    const far = (p, q) => Math.hypot((p[0] - q[0]) * 111.2, (p[1] - q[1]) * 88.3), sub = () => { const h = here(), k = h ? far(h, NJ.at) : 9e3; return !s.ok ? "가까운 모일 곳이 없어요" : k < 300 ? `내 위치에서 ${km_(k)}` : gu(); };
+    /** 단추의 글: 누르면 정해지는 곳을 누르기 전에 적는다. */
+    const go_ = () => { const n = goal(); return n ? `${clean(n[0])}에서 모이기` : "여기서 모이기"; };
     /** 위치를 끈 사람에게는 거리 대신 시와 구. 지도 자료가 늦게 오면 온 뒤에 적는다. */
     let gw = 0;
     const gu = () => { const b = M9.bs; if (!b || !M9.dd) { if (!gw) { gw = 1; Promise.all([M9.load(), M9.dongs()]).then(() => told()).catch(() => { gw = 0; }); } return ""; } const X = Object.keys(b.j.x || {}); let m = "", w = 9; for (const d of M9.dd) { const q = MP10.ll(b.ox + d[2] * b.k, b.oy + d[3] * b.k), k = far(q, NJ.at); if (k < w) { w = k; m = X[d[1]] || ""; } } return m; };
@@ -963,29 +965,25 @@ if (NEW9) {
     };
     /** 이름과 거리만 그 자리에서 바꾼다. 핀이 멎을 때마다 부른다. */
     const told = () => {
+      s.ok = live.pinAnywhere || goal() ? 1 : 0;
       for (const e of document.querySelectorAll("[data-q8n]")) { e.textContent = clean(NJ.p); fitN(e); }
-      const u = $("#q8u"), g = $("#q8g");
+      const u = $("#q8u"), g = $("#q8g") || (meetPin() && cur().n === "pinm" && $(".mo5p4 .k5go"));
       if (u) u.textContent = sub();
-      if (g) g.disabled = !s.ok;
+      if (g) { g.disabled = !s.ok; if (g.textContent !== go_()) { g.textContent = go_(); fitN(g); } }
     };
     /** 네이버의 건물 이름(1월 28일부터, live.naverName). 사람이 고른 자리만 묻고, 내 위치는 묻지 않는다. */
     const who_ = nameAsker({ load: () => RB.naver.load().then(withService) });
     const named = (c, x) => { if (cur() !== c) return; const n = $("#pmn"); snap = 1; if (n) { n.value = x; n.oninput?.(); } snap = 0; NJ.p = x; told(); };
-    /** 지도가 멎은 자리. 아무 곳이나 되기 전에는 가장 가까운 로봄 장소로 붙는다: 보이는 자리와 정해지는 자리가 늘 같다. */
+    /** 1월 5일 전에는 로봄 장소에서만 모인다. 지도는 그대로 두고, 가리킨 자리에서 가장 가까운 장소를 단추에 적는다. 아무 곳이나 되면 null. */
+    const goal = () => { const n = live.pinAnywhere ? null : near()[0]; return n && n[4] < 20 ? n : null; };
+    /** 핀이 가리키는 자리가 바뀌었다. 지도는 사람이 미는 대로만 움직인다: 여기서 옮기지 않는다. */
     const moved = () => {
       if (snap) return;
-      const n = near()[0], c = cur();
-      s.far = 0;
+      const c = cur();
       who_.stop();
-      if (live.pinAnywhere) {
-        s.ok = 1;
-        if (!NJ.p || NJ.p === "고른 자리") NJ.p = n && n[4] < 3 ? `${clean(n[0])}에서 ${km_(n[4])}` : "지도에서 고른 곳";
-        if (vague(NJ.p)) later_(c);
-        if (live.naverName && !s.me && c.mv && vague(NJ.p)) who_.ask(NJ.at, (x) => named(c, x));
-      } else {
-        s.ok = n && n[4] < 20 ? 1 : 0;
-        if (s.ok) { if (n[4] > 0.008) { snap = 1; A.pmg(n[0], n[1], n[2], (z) => (z > 15 - Math.log2(n[4] / 0.62) ? wide([n[1], n[2]]) : z)); snap = 0; s.far = n[4] > 0.12; } NJ.p = n[0]; }
-      }
+      if (!NJ.p || NJ.p === "고른 자리") NJ.p = "지도에서 고른 곳";
+      if (vague(NJ.p)) later_(c);
+      if (live.naverName && !s.me && c.mv && vague(NJ.p)) who_.ask(NJ.at, (x) => named(c, x));
       told();
     };
     /** 역과 코스 자료는 늦게 온다. 그사이 핀이 그대로면 동 이름뿐이던 것을 「어디 근처」까지 다시 적는다. */
@@ -994,24 +992,22 @@ if (NEW9) {
     const stick = () => {
       const n = $("#pmn"), c = cur(), V = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
       if (!n) return;
-      Object.defineProperty(n, "value", { configurable: true, get: () => V.get.call(n), set: (x) => { V.set.call(n, x); if (document.activeElement !== n) moved(); if (live.pinAnywhere && x === "고른 자리") V.set.call(n, NJ.p); } });
+      Object.defineProperty(n, "value", { configurable: true, get: () => V.get.call(n), set: (x) => { V.set.call(n, x); if (document.activeElement !== n) moved(); if (x === "고른 자리") V.set.call(n, NJ.p); } });
       n.addEventListener("input", () => who_.stop());
       n.readOnly = !live.pinAnywhere; // 로봄 장소의 이름은 못 고친다
       mine();
       const first = () => {
         if (cur() !== c || !n.isConnected) return;
-        if (live.pinAnywhere && !NJ.p) { NJ.p = MP10.nmAt(NJ.at[0], NJ.at[1], JP) || ""; snap = 1; n.value = NJ.p; snap = 0; }
+        if (!NJ.p) { NJ.p = MP10.nmAt(NJ.at[0], NJ.at[1], JP) || ""; snap = 1; n.value = NJ.p; snap = 0; }
         moved();
-        if (live.pinAnywhere && n.value !== NJ.p) { snap = 1; n.value = NJ.p; n.oninput?.(); snap = 0; }
+        if (n.value !== NJ.p) { snap = 1; n.value = NJ.p; n.oninput?.(); snap = 0; }
       };
       told();
       Promise.all([get(), M9.load(), M9.dongs()]).then(first, first);
     };
     /** 「내 위치로」가 옮긴 것은 네이버에 묻지 않는다. */
     const mine = () => { const go_ = A.pmh; A.pmh = () => { s.me = 1; try { go_(); } finally { s.me = 0; } }; };
-    /** 근처 장소 넷이 한눈에 들어오는 배율. */
-    const wide = (at) => { const n = near(4, at)[3]; return Math.max(11.4, Math.min(15.4, 15 - Math.log2((n ? n[4] : 2) / 0.62))); };
-    A.q8h = () => { if (live.pinAnywhere) return A.pmh(); const n = near(1, here() || HERE)[0]; if (n) A.pmg(n[0], n[1], n[2], () => wide([n[1], n[2]])); };
+    A.q8h = () => A.pmh();
     const key = () => [S.th, S.fs, view().clientWidth, view().clientHeight].join();
     /** 지도 하나를 두 화면이 같이 쓴다. 다시 그려도 떼었다 붙이기만 한다. */
     const map = (v, two) => {
@@ -1026,18 +1022,20 @@ if (NEW9) {
       }
       box.append(K);
       if (!own) {
-        if (!s.set && all?.length) { const n = near(1, here() || HERE)[0]; if (n && n[4] < 60) Object.assign(NJ, { p: n[0], at: [n[1], n[2]] }); s.set = 1; }
+        if (!s.set) { Object.assign(NJ, { p: "", at: (here() || HERE).slice(0, 2) }); s.set = 1; }
         const n = $("#pmn", K) || K.querySelector("#pmn");
         let val = NJ.p;
         Object.defineProperty(n, "value", { get: () => val, set: (x) => { val = x; moved(); } });
         BX.raw["Mn.pinm"](v);
         mine();
         K.cy = parseFloat(K.querySelector("#pmp").style.top) || box.clientHeight / 2;
-        moved();
-        M9.dongs().then(told, () => {});
-        K.two = -1;
+        const c = cur(), name = () => { if (cur() === c && (!NJ.p || vague(NJ.p))) { NJ.p = MP10.nmAt(NJ.at[0], NJ.at[1], JP) || NJ.p; moved(); } };
+        name();
+        Promise.all([M9.load(), M9.dongs()]).then(name, () => {});
+        K.two = false;
       }
-      if (K.two !== !!two && s.ok) { K.two = !!two; const at = NJ.at.slice(); A.pmg(NJ.p, at[0], at[1], (z) => (two ? Math.max(z, 15.6) : live.pinAnywhere ? z : wide(at))); }
+      // 둘째 화면의 작은 지도는 정해진 곳을 보여 주고, 돌아오면 밀어 둔 자리 그대로.
+      if (K.two !== !!two && s.ok) { K.two = !!two; const q = (!two && s.free) || { p: NJ.p, at: NJ.at.slice() }; if (!two) s.free = null; A.pmg(q.p, q.at[0], q.at[1], (z) => { const was_ = s.z; s.z = two ? z : 0; return two ? Math.max(z, 15.6) : was_ || z; }); }
       const y = Math.round(two ? box.clientHeight / 2 - 2 : box.clientHeight / 2 + 14);
       box.style.setProperty("--py", y + "px");
       K.querySelector("#pm").style.setProperty("top", y - K.cy + "px", "important");
@@ -1054,7 +1052,7 @@ if (NEW9) {
       fit();
     };
     A.q8 = (k, v) => { if (k === "d") s.d = +v; else if (!end[k](+v)) s[k] += v * { t: 30, km: 1, pc: 10 }[k]; fix(); sync(); };
-    A.q8n = () => { if (!s.ok) return; fix(); go("mkq", {}, { full: 1, up: 1 }); };
+    A.q8n = () => { if (!s.ok) return; const n = goal(); s.free = n && { p: NJ.p, at: NJ.at.slice() }; if (n) setSpot(n); fix(); go("mkq", {}, { full: 1, up: 1 }); };
     const ready = async () => { await get(); if (!SP.length) await spots(); };
     A.q8go = () => {
       fix();
@@ -1099,12 +1097,13 @@ if (NEW9) {
     Mn.mkq = (v) => { map(v, 1); fit(); };
     return {
       stick,
+      goal,
       ok: () => { if (!all) get(); return !all || !!all.length; },
       on: () => cur().n === "meet" && MT.t !== "talk" && !!$("#q8m"),
       page: () => {
         note();
         const talk = MT.t === "talk", un = TKR.reduce((n, x) => n + x.u, 0);
-        return MO5.pg("rt g8 g81", `<div class="k5t mo5b"><div class="seg f1" role="tablist">${[["jm", "정모"], ["talk", "톡"]].map(([k, n]) => `<button role="tab" aria-selected="${talk === (k === "talk")}" class="${talk === (k === "talk") ? "on" : ""}" ${a("mt", k)}>${n}${k === "talk" && un && G.k === "ok" ? ` <small>${un > 99 ? "99+" : un}</small>` : ""}</button>`).join("")}</div></div>`, talk ? e0("톡", "로그인", a("mlogin")) : `<div class="q8m" id="q8m"></div><div class="q8p"><h2 data-q8n>${all ? clean(NJ.p || "") : ""}</h2><p id="q8u"></p><button id="q8g" data-one class="k5go" ${a("q8n")} ${s.ok ? "" : "disabled"}>여기서 모이기</button></div>`);
+        return MO5.pg("rt g8 g81", `<div class="k5t mo5b"><div class="seg f1" role="tablist">${[["jm", "정모"], ["talk", "톡"]].map(([k, n]) => `<button role="tab" aria-selected="${talk === (k === "talk")}" class="${talk === (k === "talk") ? "on" : ""}" ${a("mt", k)}>${n}${k === "talk" && un && G.k === "ok" ? ` <small>${un > 99 ? "99+" : un}</small>` : ""}</button>`).join("")}</div></div>`, talk ? e0("톡", "로그인", a("mlogin")) : `<div class="q8m" id="q8m"></div><div class="q8p"><h2 data-q8n>${all ? clean(NJ.p || "") : ""}</h2><p id="q8u"></p><button id="q8g" data-one class="k5go" ${a("q8n")} ${s.ok ? "" : "disabled"}>${go_()}</button></div>`);
       },
       mount: (v) => { if (all && $("#q8m")) map(v, 0); },
     };

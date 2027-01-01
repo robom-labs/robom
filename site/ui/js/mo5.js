@@ -234,7 +234,14 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         clp();
       };
       const P = /* @__PURE__ */ new Map();
-      let mvd = 0, g0 = 0, lt = 0;
+      let mvd = 0, g0 = 0, lt = 0, t9 = 0;
+      const live9 = () => { // 미는 동안에도 핀 아래 이름이 따라온다(529)
+        const t = performance.now();
+        if (t - t9 < 90) return;
+        NJ.at = lla();
+        name();
+        t9 = performance.now();
+      };
       const xy = (e) => {
         const r = m.getBoundingClientRect(), s = r.width / W2 || 1;
         return [(e.clientX - r.left) / s, (e.clientY - r.top) / s];
@@ -265,6 +272,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
           P.set(e.pointerId, n);
           $("#pmp").classList.add("up");
           put();
+          live9();
           return;
         }
         P.set(e.pointerId, n);
@@ -272,6 +280,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         if (g0) about((A2[0] + B[0]) / 2, (A2[1] + B[1]) / 2, Math.log2(d / g0));
         g0 = d;
         put();
+        live9();
       };
       const up = (e) => {
         if (!P.has(e.pointerId)) return;
@@ -293,6 +302,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         const p = xy(e);
         about(W2 / 2, cy, -e.deltaY * 4e-3);
         put();
+        live9();
         clearTimeout(lt);
         lt = setTimeout(() => set(), 180);
       };
