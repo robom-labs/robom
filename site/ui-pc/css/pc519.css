@@ -23,7 +23,7 @@
 #pc .gp_c span{flex:1;min-width:0;font-size:14px;font-weight:700;white-space:nowrap}
 #pc .gp_c span b{font:italic 700 26px/1 "Barlow Condensed","Noto Sans KR",sans-serif}
 #pc .gp_t{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:52px;padding:0 20px;border-radius:26px;background:var(--gpc);font-size:16px;font-weight:700;white-space:nowrap}
-@media(min-width:1180px){#pc:has(.gp_h) .gy_vs{display:flex;bottom:154px}#pc .gy_vs .x_ob:last-child{grid-column:auto}}
+@media(min-width:1180px){#pc:has(.gp_h) .gy_vs{display:flex;bottom:154px;gap:4px}#pc:has(.gp_h) .gy_vs .x_ob{min-width:44px;padding:0 8px}#pc .gy_vs .x_ob:last-child{grid-column:auto}}
 #pc:has(.gp_t) .gy_mv.gp{bottom:8px}#pc:has(.gp_t) .gy_md{bottom:72px}#pc:has(.gp_t) .gy_vs{z-index:2}
 @media(max-width:999px),(min-width:1180px){#pc:has(.gp_t) .gy_vs{display:flex;bottom:68px;gap:6px}#pc .gy_vs .x_ob:last-child{grid-column:auto}}
 @media(min-width:1800px) and (min-height:940px){#pc .gy_mv.gp{width:640px;right:auto;zoom:1.3}#pc:has(.gp_h) .gy_vs{bottom:200px}#pc .gy_md{bottom:186px}#pc [data-pn="gym.right"] li button>b small,#pc [data-pn="gym.right"] li .x_n u{font-size:18px}#pc .gp_o{zoom:1.15}}
