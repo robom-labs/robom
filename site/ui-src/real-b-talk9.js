@@ -87,6 +87,7 @@ export const talk9 = (o) => {
       });
       return true;
     },
+    place: () => !!PL,
     /** 장소 보내기의 「여기」. */
     pin: () => {
       if (!PL) return false;

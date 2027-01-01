@@ -24,7 +24,7 @@ import type { LiveMessage, LiveResult, MeetEligibility } from "@/lib/live/types"
 import { regionsNear } from "@/lib/meet-find";
 import { REGIONS, findRegion, migrateRegionKey } from "@/data/regions";
 import { todayInKorea } from "@/lib/dates";
-import { MEET_PIN_ANYWHERE_ON, NEW_UI_FEED_ON, NEW_UI_MEET_ON, NEW_UI_MORE_ON } from "@/lib/site";
+import { MEET_NAVER_NAME_ON, MEET_PIN_ANYWHERE_ON, NEW_UI_FEED_ON, NEW_UI_MEET_ON, NEW_UI_MORE_ON } from "@/lib/site";
 import { editMeetup, getExtras, getMoreFlags, myFriends, mySeatAlerts, photoUrl, sendPhoto, sendPlace, sendPoll, sendReply, setFriend, setSeatAlert, votePoll, type MeetupPatch } from "@/lib/live/talk-more";
 
 type Row = Record<string, unknown>;
@@ -65,6 +65,8 @@ export const feedOn = NEW_UI_FEED_ON;
 export const meetOn = NEW_UI_MEET_ON;
 /** 정모 장소를 지도 아무 곳에나 찍을 수 있는지(lib/site.ts). 꺼져 있으면 로봄 장소 목록에서만. */
 export const pinAnywhere = MEET_PIN_ANYWHERE_ON;
+/** 고른 자리의 건물 이름을 네이버 지도로 찾을지(lib/site.ts). 아무 곳에나 찍기가 켜져 있을 때만 쓰인다. */
+export const naverName = MEET_NAVER_NAME_ON;
 export async function guestCount(at: readonly [number, number], key: string | null): Promise<{ n: number; few: boolean } | null> {
   if (!GUEST_COUNT_ON) return null;
   const db = await getLiveDb();
