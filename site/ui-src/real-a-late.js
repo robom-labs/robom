@@ -77,7 +77,7 @@ cmap = (c, w, h, z, wd = 6) => {
   return `<span class="ral"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">${mline(Q, wd * 0.8)}</svg></span>`;
 };
 jz = (p) => { const f = (z) => PJ[z] && ((q) => q[0] > 60 && q[0] < 940 && q[1] > 60 && q[1] < 1240)(pxy([p], z)[0]); return f(14) ? 14 : f("pin") ? "pin" : (pj("pin", p, 14), "pin"); };
-jmap = (p, w, h) => mp8() ? MP8.j(p, w, h) : mbox("jm", [p], w, h, (Q) => `<span style="position:absolute;left:${Q[0][0] - 22}px;top:${Q[0][1] - 55 + h * 0.1}px">${pinS()}</span>`, 14);
+jmap = (p, w, h, z) => mp8() ? MP8.j(p, w, h, z) : mbox("jm", [p], w, h, (Q) => `<span style="position:absolute;left:${Q[0][0] - 22}px;top:${Q[0][1] - 55 + h * 0.1}px">${pinS()}</span>`, 14);
 
 // ── 네이버 지도 끼우기: "네이버 지도" 그림 자리를 찾아 같은 자리 · 같은 배율의 지도를 깐다(움직임은 화면이 한다) ──
 const NMS = new Map(), NMX = { bad: 0 };

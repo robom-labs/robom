@@ -241,9 +241,9 @@
   on.meethere = ((f) => (...a) => { if (can()) M().why ? pc_.say(esc(M().why)) : f(...a); })(on.meethere);
   on.mt_mem = (i) => { mem0(i); M().members(+i).then(() => { pc_.redraw("mem"); see("gather.card"); }, () => {}); };
   on.tk_j = (i) => (fn.meet.sameDay(+i).runs.length ? jo0(i) : on.gt_j(i, "both"));
-  const make = async () => {
+  const make = async (n) => {
     const s = st.make, m = s.m;
-    Object.assign(NJ, { p: m.p, at: m.at.slice(), sp: m.sp || "", n: m.n || "", d: m.d, t: m.t, G: m.G.map((g) => ({ ...g })), mx: pc_.meetCap(m.mx) });
+    Object.assign(NJ, { p: n ? n[0] : m.p, at: n ? [n[1], n[2]] : m.at.slice(), sp: m.sp || "", n: m.n || "", d: m.d, t: m.t, G: m.G.map((g) => ({ ...g })), mx: pc_.meetCap(m.mx) });
     const was = new Set(M().MI.keys());
     await A.njgo();
     const id = [...M().MI.keys()].find((k) => !was.has(k) && JM[M().MI.get(k)].mine);
@@ -252,18 +252,34 @@
     Object.assign(st.gather, { d: "", ds: "", pc: "", rg: null, o: M().MI.get(id), want: 1, or: null });
     pc_.show("gather");
   };
+  // 1월 5일 전에는 로봄 장소에서만 모인다: 지도는 사람이 미는 대로 두고, 누르면 정해지는 곳을 단추에 적는다(529).
+  const goal = () => { const m = st.make?.m, n = m && M() && !M().live.pinAnywhere ? M().near(m.at)[0] : null; return n && n[4] < 20 ? n : null; };
+  fn.place.goalOf = (m) => { const n = st.make?.id == null && m === st.make?.m && goal(); return n ? n[0].replace(/ \([^)]*\)$/, "").replace(/ 구간$/, "") : ""; };
+  const made = () => { const n = fn.place.goalOf(st.make?.m); return n ? `${n}에서 만들기` : ""; };
+  const tell = () => { const b = document.querySelector('#pc .mk_f [data-do="mk_ok"]'), t = made(); if (b && t && b.textContent !== t) b.textContent = t; const n = document.querySelector("#pc .mk_nm"); if (n && st.make?.m) n.placeholder = pc_.mkT(st.make.m); };
+  fn.place.nameAt = ((f) => (la, lo) => M()?.nameOf(la, lo) || f(la, lo))(fn.place.nameAt);
+  fn.meet.draftAt = ((f) => (m, la, lo) => {
+    const r = f(m, la, lo), at = m.at, was = m.p;
+    tell();
+    // 건물 조각이 늦게 오면 그때 이름을 다시 적는다. 사람이 적은 이름은 그대로.
+    const put = (x) => {
+      const p = document.querySelector("#pc .mk_p"), n = document.querySelector("#pc .mk_nm"), o = m.p;
+      if (!x || x === o || m.at !== at || m.pn) return;
+      m.p = x;
+      if (p && document.activeElement !== p) { p.value = x; p.style.setProperty("--n", pc_.nw(x)); }
+      if (n) n.placeholder = pc_.mkT(m);
+    };
+    M()?.ready(at).then(() => { if (m.p === was) put(fn.place.nameAt(...at)); if (M().vague(m.p)) M().ask(at, put); });
+    return r;
+  })(fn.meet.draftAt);
+  wrap("make", "foot", (b) => { const t = made(); return t ? b().replace(">정모 만들기<", `>${esc(t)}<`) : b(); });
   on.mk_ok = () => {
     if (!can()) return;
-    const m = st.make.m, s = M().live.pinAnywhere ? null : M().spot(m.at, m.p);
     if (M().live.pinAnywhere) return make();
-    if (s) { m.p = s[0]; m.at = [s[1], s[2]]; m.pn = 1; return make(); }
-    // 아무 곳에나 모이는 것은 약관이 바뀌는 날부터. 그 전에는 가까운 공원과 코스에서 고른다.
-    const N = M().near(m.at);
-    if (!N.length) { M().spots(); return pc_.say("모일 곳을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요"); }
-    on.pcspot = (i) => { const z = N[+i]; m.p = z[0]; m.at = [z[1], z[2]]; m.pn = 1; pc_.shut("spot"); see("make.form"); make(); };
-    W({ id: "spot", w: 440, title: "가까운 모일 곳", body: () => `<div data-list>${N.map((z, i) => `<button class="x_wr" data-do="pcspot|${i}"><b class="x_1">${esc(z[0])}</b><small>${z[4] < 1 ? `${Math.max(10, Math.round(z[4] * 100) * 10)}m` : `${z[4].toFixed(1)}km`}</small></button>`).join("")}</div>` });
+    const m = st.make.m, n = goal();
+    if (!n) { M().spots(); return pc_.say("모일 곳을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요"); }
+    return make(n);
   };
-
   // 톡
   const T = fn.talk, sid = () => st.talk.id, line = (k) => T.messages(sid()).find((m) => m.k === +k), raw = (k) => MS[sid()]?.[+k];
   Object.assign(T, {

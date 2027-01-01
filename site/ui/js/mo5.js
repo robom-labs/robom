@@ -71,7 +71,7 @@
   };
   const plc = (x, at) => {
     const k = S.gps8 ? null : RG7.dis(RG7.org(), at);
-    return `<h2>장소</h2><div class="ac-pl"><span class="f1"><b>${esc(x.p)}</b>${x.sp ? `<small>${esc(x.sp)}</small>` : ""}${k != null ? `<small class="ac-s"><b>여기서 ${RG7.ft(k)}</b></small>` : ""}</span><a class="ac-n" href="${MP10.nvu(at[0], at[1], x.p.replace(/,/g, ""), k ?? 1)}" target="_blank" rel="noopener" aria-label="${esc(x.p)}, 네이버 지도 길찾기">${nvS}<span>길찾기</span></a></div><div class="mo5m">${jmap(at, 360, 190)}</div>`;
+    return `<h2>장소</h2><div class="ac-pl"><span class="f1"><b>${esc(x.p)}</b>${x.sp ? `<small>${esc(x.sp)}</small>` : ""}${k != null ? `<small class="ac-s"><b>여기서 ${RG7.ft(k)}</b></small>` : ""}</span><a class="ac-n" href="${MP10.nvu(at[0], at[1], x.p.replace(/,/g, ""), k ?? 1)}" target="_blank" rel="noopener" aria-label="${esc(x.p)}, 네이버 지도 길찾기">${nvS}<span>길찾기</span></a></div><div class="mo5m">${jmap(at, 360, 190, 16.4)}</div>`;
   }, nvS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.600 3.400a1 1 0 0 0-1.060-.230L3.660 9.200c-.900.340-.860 1.630.060 1.910l6.400 1.970 1.970 6.400c.280.920 1.570.960 1.910.060l6.830-15.080a1 1 0 0 0-.230-1.060z"/></svg>';
   const jm5 = ({ i }) => {
     const x = { ...JM[i], i: +i }, me = MT.joined[i], c = COURSES.find((z) => z.n.startsWith(x.p) && z.ph), at = RG7.at(x);
@@ -147,21 +147,23 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
     Mn.pinm = (v, ...q) => {
       if (wd()) return o && o(v, ...q);
       const m = $("#pm"), cv = $("#pmv"), nm_ = $("#pmn"), L = $("#pml"), qi = $("#pmq"), W2 = m.clientWidth, H = m.clientHeight, top = $(".mo5p2").offsetHeight, cy = Math.round((top + H) / 2) + 18, w = Math.round(W2 * 1.5), h = Math.round(H * 1.5), c0 = cur(), keep = { p: NJ.p, at: NJ.at.slice(), sp: NJ.sp };
+      const wr = document.createElement("div"); // 바탕(네이버)과 그 위의 길을 한 덩어리로 민다. 따로 움직이면 지도가 끊겨 보인다(529)
+      cv.before(wr);
+      wr.append(cv);
       $("#pmp").style.top = cy + "px";
       let [x, y] = M9.pj(...NJ.at), z = PZ, D = null, rq = 0, an = 0, tz = 0, id = 0;
       const V = () => ({ w, h, x, y, z }), lla = () => {
         const U = M9.U;
         return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / U))) * 180 / Math.PI, x / U * 360 - 180];
       }, fz = () => {
-        let s = 26;
+        const b = nm_.clientWidth - 6;
+        if (b < 0) return; // 첫 지도의 숨은 칸은 재지 않는다
         const c = fz.c = fz.c || document.createElement("canvas").getContext("2d");
-        for (; s > 16; s--) {
-          c.font = `900 ${s}px ${getComputedStyle(nm_).fontFamily}`;
-          if (c.measureText(nm_.value).width < nm_.clientWidth - 6) break;
-        }
+        c.font = `900 26px ${getComputedStyle(nm_).fontFamily}`;
+        const s = Math.max(14, Math.min(26, Math.floor(26 * b / (c.measureText(nm_.value).width || 1))));
         nm_.style.setProperty("font-size", s + "px", "important");
       }, name = () => {
-        const n = MP10.nmAt(NJ.at[0], NJ.at[1], JP);
+        const n = (c0.nm9 || MP10.nmAt)(NJ.at[0], NJ.at[1], JP);
         if (n) NJ.p = n;
         else NJ.p = "고른 자리";
         nm_.value = NJ.p;
@@ -170,14 +172,15 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         const [a0, b0] = M9.pj(38.75, 124.5), [a1, b1] = M9.pj(33, 131);
         x = Math.max(a0, Math.min(a1, x));
         y = Math.max(b0, Math.min(b1, y));
-        z = Math.max(6.4, Math.min(17, z));
+        z = Math.max(6.4, Math.min(19, z));
       }, draw = () => {
         const v2 = V(), n = ++id, f = (k) => {
           if (!cv.isConnected || n !== id) return;
           const me = MX9.me();
           D = v2;
-          cv.style.cssText = `left:${(W2 - w) / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px`;
-          M9.draw(cv, v2, { P: RC5.pal(), me: me && !S.gps8 ? [me.x, me.y, me.g] : null, box: [[w / 2 - 26, h / 2 - 66, w / 2 + 26, h / 2 + 4]], ...(cv.closest(".q8k") && A.q8mk ? { mk: { paint: (g) => A.q8mk(g, v2) } } : {}) });
+          wr.style.cssText = `position:absolute;left:${(W2 - w) / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px`;
+          cv.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`;
+          M9.draw(cv, v2, { P: RC5.pal(), me: me && !S.gps8 ? [me.x, me.y, me.g] : null, box: [[w / 2 - 26, h / 2 - 66, w / 2 + 26, h / 2 + 4]] });
           put();
           if (k && M9.need(v2)) setTimeout(() => f(k - 1), 150);
         };
@@ -185,7 +188,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
       }, put = () => {
         if (!D) return;
         const k = 2 ** (z - 15), s = 2 ** (z - D.z);
-        cv.style.transform = `translate(${((D.x - x) * k).toFixed(2)}px,${((D.y - y) * k).toFixed(2)}px) scale(${s.toFixed(4)})`;
+        wr.style.transform = `translate(${((D.x - x) * k).toFixed(2)}px,${((D.y - y) * k).toFixed(2)}px) scale(${s.toFixed(4)})`;
         if (Math.abs(D.x - x) * k > W2 * 0.22 || Math.abs(D.y - y) * k > H * 0.2 || s > 1.7 || s < 0.75) {
           if (!rq) rq = requestAnimationFrame(() => {
             rq = 0;
@@ -227,14 +230,21 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         an = requestAnimationFrame(st);
       }, about = (px, py, dz) => {
         const k0 = 2 ** (z - 15), wx = x + (px - W2 / 2) / k0, wy = y + (py - cy) / k0;
-        z = Math.max(6.4, Math.min(17, z + dz));
+        z = Math.max(6.4, Math.min(19, z + dz));
         const k = 2 ** (z - 15);
         x = wx - (px - W2 / 2) / k;
         y = wy - (py - cy) / k;
         clp();
       };
       const P = /* @__PURE__ */ new Map();
-      let mvd = 0, g0 = 0, lt = 0;
+      let mvd = 0, g0 = 0, lt = 0, t9 = 0;
+      const live9 = () => { // 미는 동안에도 핀 아래 이름이 따라온다(529)
+        const t = performance.now();
+        if (t - t9 < 90) return;
+        NJ.at = lla();
+        name();
+        t9 = performance.now();
+      };
       const xy = (e) => {
         const r = m.getBoundingClientRect(), s = r.width / W2 || 1;
         return [(e.clientX - r.left) / s, (e.clientY - r.top) / s];
@@ -265,6 +275,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
           P.set(e.pointerId, n);
           $("#pmp").classList.add("up");
           put();
+          live9();
           return;
         }
         P.set(e.pointerId, n);
@@ -272,6 +283,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         if (g0) about((A2[0] + B[0]) / 2, (A2[1] + B[1]) / 2, Math.log2(d / g0));
         g0 = d;
         put();
+        live9();
       };
       const up = (e) => {
         if (!P.has(e.pointerId)) return;
@@ -293,6 +305,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         const p = xy(e);
         about(W2 / 2, cy, -e.deltaY * 4e-3);
         put();
+        live9();
         clearTimeout(lt);
         lt = setTimeout(() => set(), 180);
       };
@@ -305,7 +318,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         else if (e.key === "-") to(x, y, z - 1);
       };
       nm_.oninput = () => {
-        NJ.p = nm_.value.trim() || MP10.nmAt(NJ.at[0], NJ.at[1], JP) || "고른 자리";
+        NJ.p = nm_.value.trim() || (c0.nm9 || MP10.nmAt)(NJ.at[0], NJ.at[1], JP) || "고른 자리";
         c0.mv = 1;
         fz();
       };

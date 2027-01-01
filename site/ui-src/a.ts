@@ -9,7 +9,7 @@ import { LOC_AUTO_FLAG, locAutoCheck, locAutoSnapshot, subscribeLocAuto } from "
 import { acceptLocTerms, hasLocTerms } from "@/lib/loc-terms";
 import { autoLocateOnce, findMyRegion, setHome, setView, subscribeLocation } from "@/lib/region-store";
 import { RENDER_DAY } from "@/lib/render-day";
-import { UI_ERRORS_ON, WEB_LOCATE_ENABLED } from "@/lib/site";
+import { MEET_NAVER_NAME_ON, UI_ERRORS_ON, WEB_LOCATE_ENABLED } from "@/lib/site";
 import { sunHours } from "@/lib/today-sky";
 import { WeatherUnavailableError, fetchWeather } from "@/lib/weather";
 import { AIR_GRADES, airHere, fetchAir, type AirHere } from "@/lib/weather/air";
@@ -129,7 +129,7 @@ function naver(again = false): Promise<NaverMaps> {
     const fail = () => { loading = null; script.remove(); reject(new Error("naver map unavailable")); };
     const timer = window.setTimeout(fail, 12_000);
     page.navermap_authFailure = () => { refused = true; window.clearTimeout(timer); fail(); refusedCalls.forEach((call) => call()); };
-    script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(NAVER_KEY)}`;
+    script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(NAVER_KEY)}${MEET_NAVER_NAME_ON ? "&submodules=geocoder" : ""}`; // 주소 찾기는 정모 자리의 건물 이름을 찾을 때만
     script.async = true;
     script.onload = () => { window.clearTimeout(timer); if (page.naver?.maps) resolve(page.naver.maps); else fail(); };
     script.onerror = () => { window.clearTimeout(timer); fail(); };
