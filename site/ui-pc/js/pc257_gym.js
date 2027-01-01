@@ -51,7 +51,7 @@ let B=null;P.hv.gy_mu=k=>{B&&B.set(k?[k]:[])};
 /* ── 따라 하기 */
 let R=null,E=null;const bk=k=>k.replace(/_R$/,'');
 const see=()=>{const e=document.querySelector('.gy_run');if(!e||!R)return;const z=R.p.see(),q=s=>e.querySelector(s),st=z.step,m=z.move;G.speak(z,R.v);
- q('.gy_rn').textContent=z.moving?st.hold?z.left:Math.max(1,st.v-z.rep+1):z.left;q('.gy_ru').textContent=z.moving&&!st.hold?'회':'초';q('.gy_rs').textContent=z.moving?(m.side?(z.other?'왼쪽':'오른쪽'):'남은 '+(st.hold?'시간':'횟수')):z.i?'휴식':'준비';
+ q('.gy_rn').textContent=z.moving&&!st.hold?z.rep:z.left;q('.gy_ru').textContent=z.moving&&!st.hold?`/ ${st.v}회`:'초';q('.gy_rs').textContent=z.moving?(m.side?(z.other?'왼쪽':'오른쪽'):st.hold?'남은 시간':'횟수'):z.i?'휴식':'준비';
  const nm=m.n;if(q('.gy_rh').textContent!==nm)q('.gy_rh').textContent=nm;q('.gy_rc').textContent=m.cue||'';const nq=R.L.slice(z.i+1).find(x=>x.t==='work'&&bk(x.k)!==bk(st.k)),nx=z.moving&&nq?G.read(R.id).moves.find(x=>x.k===bk(nq.k))?.n||'':'';q('.gy_nx').innerHTML=nx?`<span>다음</span>${esc(nx)}`:'';q('.gy_rr').textContent=st.rounds>1?`${st.round}/${st.rounds}세트`:'';
  const on=q('[data-do=gy_tg]');if(on.dataset.r!==String(z.run)){on.dataset.r=z.run;on.innerHTML=(z.run?'<svg width="26" height="26" viewBox="0 0 26 26"><path d="M7 4v18M19 4v18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>':PLAY)+(z.run?'일시정지':'계속')}
  q('[data-do=gy_rl]').setAttribute('aria-pressed',z.slow);e.style.setProperty('--p',z.passed/z.total);if(R.H.k!==st.k){R.H.set(st.k);R.H.k=st.k}R.H.slow(z.slow&&z.moving);z.run?R.H.play():R.H.pause()};
