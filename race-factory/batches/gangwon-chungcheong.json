@@ -566,7 +566,7 @@
       "sources": [
         {
           "url": "https://yssmarathon.com/",
-          "checked": "2026-12-30",
+          "checked": "2027-01-01",
           "fields": [
             "name",
             "date",
@@ -580,7 +580,7 @@
         },
         {
           "url": "https://yssmarathon.com/course/",
-          "checked": "2026-12-30",
+          "checked": "2027-01-01",
           "fields": [
             "course_url",
             "course_notes",
@@ -1164,7 +1164,7 @@
       "sources": [
         {
           "url": "https://daegwallyeongrun.com/ko/races/go-winter",
-          "checked": "2026-12-30",
+          "checked": "2027-01-01",
           "fields": [
             "name",
             "date",
@@ -1180,7 +1180,7 @@
         },
         {
           "url": "https://daegwallyeongrun.com/",
-          "checked": "2026-12-30",
+          "checked": "2027-01-01",
           "fields": [
             "date",
             "registration_url"

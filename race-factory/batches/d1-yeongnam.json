@@ -231,7 +231,7 @@
             "organizer",
             "registration"
           ],
-          "checked": "2026-12-30"
+          "checked": "2027-01-01"
         },
         {
           "url": "http://www.runmp.kr/s3p1",
@@ -240,14 +240,14 @@
             "start_time",
             "registration"
           ],
-          "checked": "2026-12-30"
+          "checked": "2027-01-01"
         },
         {
           "url": "http://www.runmp.kr/s4ranking",
           "fields": [
             "prev_edition"
           ],
-          "checked": "2026-12-30"
+          "checked": "2027-01-01"
         },
         {
           "url": "http://www.runmp.kr/",
@@ -399,11 +399,11 @@
             "organizer",
             "prev_edition"
           ],
-          "checked": "2026-12-10"
+          "checked": "2027-01-01"
         }
       ],
       "status": "미정",
-      "verify": "공식 사이트에 2026 제3회(5/2, 남해군 서면 회룡농촌 체험마을, 10K·5K, 700명)만 있음. 2027 날짜 미발표. 주최는 2026 대회 기준",
+      "verify": "공식 사이트에 2026 제3회(5/2, 남해군 서면 회룡농촌 체험마을, 10K·5K, 700명)만 있음. 2027 날짜 미발표. 주최는 2026 대회 기준 · 1/1: 공식 사이트 머리에 '남해다랑논마라톤 2027.04.17'만 보이고 요강·회차가 없어 날짜는 비워 둠(사람이 봄)",
       "prev_edition": {
         "date": "2026-05-02",
         "url": "https://2026darangrun.org/"

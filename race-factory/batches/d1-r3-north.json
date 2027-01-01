@@ -587,7 +587,7 @@
       "sources": [
         {
           "url": "http://roserun.kr/",
-          "checked": "2026-12-27",
+          "checked": "2027-01-01",
           "fields": [
             "name",
             "date",
@@ -603,7 +603,7 @@
         },
         {
           "url": "http://roserun.kr/info/location.asp",
-          "checked": "2026-12-10",
+          "checked": "2027-01-01",
           "fields": [
             "city"
           ]

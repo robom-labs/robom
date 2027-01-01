@@ -85,7 +85,7 @@
       "sources": [
         {
           "url": "https://www.jinma.co.kr/ko/index.html",
-          "checked": "2026-12-30",
+          "checked": "2027-01-01",
           "fields": [
             "name",
             "date",
@@ -99,7 +99,7 @@
         },
         {
           "url": "https://www.jinma.co.kr/ko/sub1_2.html",
-          "checked": "2026-12-30",
+          "checked": "2027-01-01",
           "fields": [
             "date",
             "start_time",

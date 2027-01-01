@@ -34,7 +34,7 @@
       "sources": [
         {
           "url": "http://new-spring.kr/",
-          "checked": "2026-12-10",
+          "checked": "2027-01-01",
           "fields": [
             "name",
             "date",
@@ -48,7 +48,7 @@
         },
         {
           "url": "http://new-spring.kr/info/",
-          "checked": "2026-12-27",
+          "checked": "2027-01-01",
           "fields": [
             "date",
             "start_time",
@@ -62,7 +62,7 @@
         },
         {
           "url": "http://new-spring.kr/info/course.asp",
-          "checked": "2026-12-10",
+          "checked": "2027-01-01",
           "fields": [
             "course_notes"
           ]

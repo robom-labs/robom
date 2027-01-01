@@ -182,7 +182,7 @@
       "sources": [
         {
           "url": "https://bskrun.co.kr/outline.php",
-          "checked": "2026-12-30",
+          "checked": "2027-01-01",
           "fields": [
             "name",
             "date",
@@ -353,7 +353,7 @@
       "sources": [
         {
           "url": "https://yhitf.co.kr/",
-          "checked": "2026-12-30",
+          "checked": "2027-01-01",
           "fields": [
             "name",
             "date",
@@ -534,7 +534,7 @@
       "sources": [
         {
           "url": "https://kihogprun.co.kr/",
-          "checked": "2026-12-27",
+          "checked": "2027-01-01",
           "fields": [
             "name",
             "date",
@@ -546,7 +546,7 @@
         },
         {
           "url": "https://kihogprun.co.kr/info/rally",
-          "checked": "2026-12-10",
+          "checked": "2027-01-01",
           "fields": [
             "date",
             "start_time",
@@ -913,7 +913,7 @@
       "sources": [
         {
           "url": "https://ansanrun.com/",
-          "checked": "2026-12-10",
+          "checked": "2027-01-01",
           "fields": [
             "name",
             "prev_edition",
@@ -1089,7 +1089,7 @@
         },
         {
           "url": "https://42195race.com/new_sub01/page01.php",
-          "checked": "2026-12-30",
+          "checked": "2027-01-01",
           "fields": [
             "name",
             "date",
