@@ -480,6 +480,7 @@ const M9 = (() => {
     }
     if (w === "all") return A2(U(Object.values(j.y)));
     if (w.startsWith("sd:")) {
+      if (w.includes(",")) return A2(U(w.slice(3).split(",").map((k) => j.y[k])));
       const n = w.slice(3), K = /^(부산|대구|인천|광주|대전|울산)$/.test(n) && !document.querySelector("#app.wide") ? Object.keys(j.x).filter((k) => k.startsWith(n + " ") && k.endsWith("구")) : [];
       return A2(K.length ? U(K.map((k) => j.x[k])) : j.y[n]);
     }
@@ -611,7 +612,7 @@ const M9 = (() => {
       if (w === "all") return L;
       if (w === "r5" || w === "r10") return L.filter((c) => kmd(...XY(c), p) <= (w === "r5" ? 5 : 10));
       if (w === "gr") return pn() ? RG7.near(L, (c) => kmd(...XY(c), p)) : L.filter((c) => (GP[sd0()] || [sd0()]).includes(sd(c)));
-      if (w.startsWith("sd:")) return L.filter((c) => sd(c) === w.slice(3));
+      if (w.startsWith("sd:")) return ((K5) => L.filter((c) => K5.includes(sd(c))))(w.slice(3).split(","));
       const g = w === "gu" ? p.g : w.slice(2);
       return L.filter((c) => sd(c) + " " + c.c === g || g.startsWith(sd(c) + " " + c.c + (/시$/.test(c.c) ? "" : " ")));
     }

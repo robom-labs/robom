@@ -140,7 +140,7 @@
   };
   const str5 = () => {
     const m = smn();
-    return `<section class="k5 st5 wk5 t5 s">${BK()}<div class="k5t">${T9.tabs("str")}</div>${adb()}<div class="t5h">${wide() ? "" : '<p class="t5a">전체 시간</p>'}${big(m, "smn9")}${document.querySelector("#app.wide") ? qk([10, 15, 20, 30, 40, 60], m, "sm98") : ""}</div><ul class="t5l">${SC.map((q) => row(q[1], q[2], a("t5s", q[0]), "", `<i class="t5p">${window.M90 && M90.part ? M90.part(q[0]) : man(q[4], 60)}</i>`)).join("")}${window.M90 ? row("부위 선택", "원하는 근육만", a("bd9"), "", `<i class="t5p t5i">${ic("tune", 26)}</i>`) : ""}</ul>${mine("str")}</section>`;
+    return `<section class="k5 st5 wk5 t5 s">${BK()}<div class="k5t">${T9.tabs("str")}</div>${adb()}<div class="t5h">${wide() ? "" : '<p class="t5a">전체 시간</p>'}${big(m, "smn9")}${document.querySelector("#app.wide") ? qk([10, 15, 20, 30, 40, 60], m, "sm98") : ""}</div>${sdb()}<ul class="t5l">${SC.map((q) => row(q[1], q[2], a("t5s", q[0]), ((n) => n ? `바닥 ${n}개` : "모두 서서")(fln(SET(R9.bs(q[0], m)))), `<i class="t5p">${window.M90 && M90.part ? M90.part(q[0]) : man(q[4], 60)}</i>`)).join("")}${window.M90 ? row("부위 선택", "원하는 근육만", a("bd9"), "", `<i class="t5p t5i">${ic("tune", 26)}</i>`) : ""}</ul>${mine("str")}</section>`;
   };
   const sfit = (c, m) => ST.filter((e) => e.c === c && sid(e, m));
   A.t5s = (c) => {

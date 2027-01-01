@@ -861,10 +861,15 @@ const R9 = (() => {
     const id = xstr(m, by, g, B.q.map((z) => z.k), { ...Object.fromEntries(B.q.map((z) => [z.k, z.v])), rd: B.rd }), x = SET(id);
     return x.m === m && Math.round(xsec(x.q, x.rd, x.rs) / 60) === m ? id : "";
   };
-  function sid(e, m) {
-    const nw = hez().length && e.v !== "pow" && e.id !== "l3", K = [e.id, m, nw ? 1 : 0, S.who, S.hl || 0].join();
+  const B5 = {};
+  ST.forEach((e) => B5[e.c] = B5[e.c] || e.id);
+  function sid(e, m, any) {
+    const sd = any ? any === 2 : sdo(); // any 1 = 바닥 포함, 2 = 서서만(QR은 설정과 상관없이 보낸 그대로)
+    const nw = hez().length && e.v !== "pow" && e.id !== "l3", K = [e.id, m, nw ? 1 : 0, S.who, S.hl || 0, sd ? 1 : 0].join();
     if (MK[K] != null) return MK[K];
-    let L = e.L.filter(mvk);
+    let L = (sd && B5[e.c] === e.id ? sdl(sc(e.c)[3]) : e.L).filter(mvk);
+    if (sd) L = L.filter((k) => !flr(k));
+    if (sd && (L.length < 3 || B5[e.c] !== e.id && L.length * 2 < e.L.length)) return MK[K] = ""; // 절반 넘게 빠지면(버티기, 누워서) 이름과 달라져 숨긴다
     if (nw) {
       const q = L.filter((k) => !H4.includes(k));
       if (q.length >= 3) L = q;
@@ -879,7 +884,7 @@ const R9 = (() => {
     const o = [];
     for (let m = 5; m <= 60; m += 5) if (sid(e, m)) o.push(m);
     return o;
-  }, nr = (M, m) => M.reduce((p, v) => Math.abs(v - m) < Math.abs(p - m) ? v : p, M[0]), sidn = (e, m) => sid(e, m) || sid(e, nr(srng(e), m));
+  }, nr = (M, m) => M.reduce((p, v) => Math.abs(v - m) < Math.abs(p - m) ? v : p, M[0]), sidn = (e, m) => sid(e, m) || (srng(e).length ? sid(e, nr(srng(e), m)) : sid(e, m, 1) || sid(e, 20, 1));
   const snm = (e) => `${sc(e.c)[1]} ${e.n}`, vw = (z) => `${MOVES[z.k].side ? "한쪽 " : ""}${z.v}${MOVES[z.k].hold ? "초" : "회"}${MOVES[z.k].side ? "씩" : ""}`, mus = (k) => [...new Set(MOVES[k].tint.map(RN))].slice(0, 2).join(", ");
   const man = (k, s) => {
     let h = "";
@@ -904,7 +909,7 @@ const R9 = (() => {
     const x = SET(id);
     return srw(x, "s." + e.id, { e: e.id, m: x.m }, e.n, man(((k) => (srow.u.add(k), k))((x.q.find((z) => !srow.u.has(z.k)) || x.q[0]).k), 68), e.h);
   };
-  const srw = (x, k, p, n, pic, h) => `<div class="v9r st"><button class="v9o" ${a("so9", JSON.stringify(p))}>${pic}<span class="f1"><span class="v9w"><b>${n}</b><em>${x.m}분</em></span><small>동작 ${x.q.length}개, ${x.rd}세트</small><small>${h || nms(x)}</small></span></button>${/\.my\./.test(k) ? "" : star(k)}</div>`;
+  const srw = (x, k, p, n, pic, h) => `<div class="v9r st"><button class="v9o" ${a("so9", JSON.stringify(p))}>${pic}<span class="f1"><span class="v9w"><b>${n}</b><em>${x.m}분</em></span><small>동작 ${x.q.length}개, ${x.rd}세트${fln(x) ? `, 바닥 ${fln(x)}개` : ""}</small><small>${h || nms(x)}</small></span></button>${/\.my\./.test(k) ? "" : star(k)}</div>`;
   const ssec = (q, m) => {
     srow.u = /* @__PURE__ */ new Set();
     const sn = /* @__PURE__ */ new Set(), E = ST.filter((e) => e.c === q[0]);
@@ -935,7 +940,7 @@ const R9 = (() => {
   };
   function strT() {
     const m = smn();
-    return `<div class="hero v9H">${tabs("str")}${ban()}<h1 class="v9q">낼 수 있는 시간</h1>${time("sm9", "smn9", m, 5, 60, 10)}</div><div class="pg9 v9P"><div class="v9k st">${SC.map((q) => tile(q[0], Z.s === q[0], "sg9", window.M90 && M90.part ? `<span class="v9j" style="width:46px;height:46px">${M90.part(q[0])}</span>` : man(q[4], 46), q[1], "var(--s)")).join("")}${tile("*", Z.s === "*", "sg9", `<span class="v9j v9jz">${ic("star", 26)}</span>`, "내 훈련", "var(--ink)")}</div><button class="btn gh bd9" ${a("bd9")}>${ic("tune", 22)}부위 선택</button><div id="sl9">${slist9()}</div></div>`;
+    return `<div class="hero v9H">${tabs("str")}${ban()}<h1 class="v9q">낼 수 있는 시간</h1>${time("sm9", "smn9", m, 5, 60, 10)}</div><div class="pg9 v9P"><div class="v9k st">${SC.map((q) => tile(q[0], Z.s === q[0], "sg9", window.M90 && M90.part ? `<span class="v9j" style="width:46px;height:46px">${M90.part(q[0])}</span>` : man(q[4], 46), q[1], "var(--s)")).join("")}${tile("*", Z.s === "*", "sg9", `<span class="v9j v9jz">${ic("star", 26)}</span>`, "내 훈련", "var(--ink)")}</div><button class="btn gh bd9" ${a("bd9")}>${ic("tune", 22)}부위 선택</button>${sdb()}<div id="sl9">${slist9()}</div></div>`;
   }
   const CK = { all: "all", glute: "glu", thigh: "low", calf: "clf", core: "cor", up: "up" }, B9 = { k: "" }, bmv = (k) => SMV().filter((m) => MOVES[m].tint.includes(k) || k === "arms" && MOVES[m].tint.includes("shoulders") || k === "inner" && (m === "squat" || m === "lunge")).sort((x, y) => (MOVES[y].tint[0] === k) - (MOVES[x].tint[0] === k)).slice(0, 6), bdl = () => {
     const k = B9.k, q = k && M90.muscles.find((z) => z.k === k), L = k ? bmv(k) : [];
@@ -961,7 +966,7 @@ const R9 = (() => {
     go("mvv", { k, v: sbase(k), rd: 3 });
   };
   A.bdg9 = () => {
-    const k = B9.k, g = GOF(k === "arms" ? "arms" : k), m0 = smn(), c = CK[g] || "all", e = ST.find((q) => q.c === c) || ST[0], L = [.../* @__PURE__ */ new Set([...bmv(k), ...e.L])].filter((q) => mvk(q) && !(hez().includes(q) && bmv(k).length > 3));
+    const k = B9.k, g = GOF(k === "arms" ? "arms" : k), m0 = smn(), c = CK[g] || "all", e = ST.find((q) => q.c === c) || ST[0], L = [.../* @__PURE__ */ new Set([...bmv(k), ...sdo() ? sdl(sc(e.c)[3]) : e.L])].filter((q) => mvk(q) && !(sdo() && flr(q)) && !(hez().includes(q) && bmv(k).length > 3));
     for (const m of [m0, m0 + 5, m0 - 5, m0 + 10].filter((v) => v >= 5 && v <= 60)) for (const n of [Math.max(3, bmv(k).length), 5, 7, 9]) {
       const B = fit9(m, L.slice(0, n), ""), id = B && str9(m, "p", g, B);
       if (id) {
@@ -1310,6 +1315,6 @@ const R9 = (() => {
     oldM && oldM(v, ...q);
   };
   // 부위마다 「기본」 하나. 헬스 목록, 시작 화면, PC가 모두 이것을 쓴다
-  const bs = (c, m) => sid(ST.find((e) => e.c === c), m) || xmk(m, c === "saf" ? "u" : "p", sc(c)[3]);
+  const bs = (c, m, any) => sid(ST.find((e) => e.c === c), m, any) || xmk(m, c === "saf" ? "u" : "p", sc(c)[3], { sd: any ? any === 2 : sdo() });
   Object.assign(R9, { ST, SC, sid, bs, snm, man, runT, strT, lite, px, spx, fit, xr });
 })();

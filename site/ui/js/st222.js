@@ -37,7 +37,7 @@ window.GO222 = (() => {
   // 직접 정한 횟수, 세트, 휴식(말씀 519)은 그 부위에 남는다. 시간 단추로 다른 시간을 고르면 로봄이 정한 구성으로
   const sx = (p, m, own) => {
     const g = own && (mem().g || {})[p];
-    if (g && SET(g).gs) return mk1({ k: "str", id: g, n: pn(p), nn: pn(p), m: SET(g).m, pt: p });
+    if (g && SET(g).gs && !(sdo() && fln(SET(g)))) return mk1({ k: "str", id: g, n: pn(p), nn: pn(p), m: SET(g).m, pt: p });
     const id = R9.bs(p, m);
     return mk1({ k: "str", id, n: pn(p), nn: pn(p), m, pt: p });
   };
@@ -212,7 +212,8 @@ window.GO222 = (() => {
       return li(on, a("s2l", r[0]), r[1], how(y, V9.rw(r[0]) && V9.rwd(r[0]) || r[2]), m ? hm9(m) : "", c[0]);
     }).join("")}</div>`;
   }
-  const cS = (q) => PT.map((p) => li(ptOf(q.x) === p[0], a("s2s", p[0]), pn(p[0]), p[2], ptOf(q.x) === p[0] ? q.x.m + "분" : "", "s", `<span class="s2i"><img alt="" src="m9/${S.who === "f" ? "f" : "m"}/p_${p[0]}.webp?33"></span>`)).join("");
+  const fl5 = (p, x) => { const n = fln(ptOf(x) === p ? SET(x.id) : SET(R9.bs(p, mem().s.m))); return n ? `바닥 ${n}개 포함` : "모두 서서"; };
+  const cS = (q) => sdb() + PT.map((p) => li(ptOf(q.x) === p[0], a("s2s", p[0]), pn(p[0]), fl5(p[0], q.x), ptOf(q.x) === p[0] ? q.x.m + "분" : "", "s", `<span class="s2i"><img alt="" src="m9/${S.who === "f" ? "f" : "m"}/p_${p[0]}.webp?33"></span>`)).join("");
   const LM = {}, gl = (x) => {
     const g = x.g;
     if (!"tfhr".includes(g)) return x.i && x.i.v === "e0" ? [20, 60] : [g === "l" ? 40 : 10, 360];
@@ -562,5 +563,7 @@ window.GO222 = (() => {
     });
   }
   window.H222 = H;
-  return { kp, rt, nm, row: (id) => (row_(id) || [])[1], draw, LS, enter, re: re_, lx, sx, week, lim, m0 };
+  // 「바닥 포함」과 「서서만」을 바꾸면 고른 부위를 같은 시간으로 다시 만든다
+  const sd = () => { if (H.sg === "s") set1("s", sx(mem().s.p, mem().s.m, 1)); re_(); };
+  return { sd, kp, rt, nm, row: (id) => (row_(id) || [])[1], draw, LS, enter, re: re_, lx, sx, week, lim, m0 };
 })();

@@ -6,7 +6,7 @@ import { test } from "node:test";
 const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 test("부위의 「기본」은 휴대폰 목록, 시작 화면, PC가 한 곳(R9.bs)에서 가져온다", () => {
-  assert.match(src("ui/js/r90.js"), /const bs = \(c, m\) => sid\(ST\.find/);
+  assert.match(src("ui/js/r90.js"), /const bs = \(c, m, any\) => sid\(ST\.find/);
   assert.match(src("ui/js/st222.js"), /const id = R9\.bs\(p, m\)/);
   assert.match(src("ui-pc/js/pc241_gym.js"), /gyMake:\(p,m,rot\)=>rot\?[^:]+:[^:]*:?[^:]*R9\.bs\(p,m\)/);
 });
