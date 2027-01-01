@@ -34,8 +34,11 @@ window.GO222 = (() => {
   };
   const PT = [["all", "전신", "기초 체력"], ["low", "하체", "다리 힘, 무릎 보호"], ["glu", "엉덩이", "앞으로 미는 힘"], ["clf", "종아리", "탄력, 발목 안정"], ["cor", "코어", "자세 유지, 허리 보호"], ["up", "상체", "어깨와 팔, 바른 자세"], ["saf", "부상 예방", "무릎, 발목, 골반"]];
   const PK5 = { all: "rn", low: "glute+thigh", glu: "glute", clf: "calf", cor: "core", up: "up", saf: "safe" }, pn = (p) => PT.find((q) => q[0] === p)[1] + (p === "saf" ? "" : document.querySelector("#app.wide") ? " 근력" : " 기본");
-  const sx = (p, m) => {
-    const id = xmk(m, p === "saf" ? "u" : "p", PK5[p]);
+  // 직접 정한 횟수, 세트, 휴식(말씀 519)은 그 부위에 남는다. 시간 단추로 다른 시간을 고르면 로봄이 정한 구성으로
+  const sx = (p, m, own) => {
+    const g = own && (mem().g || {})[p];
+    if (g && SET(g).gs) return mk1({ k: "str", id: g, n: pn(p), nn: pn(p), m: SET(g).m, pt: p });
+    const id = R9.bs(p, m);
     return mk1({ k: "str", id, n: pn(p), nn: pn(p), m, pt: p });
   };
   const ptOf = (x) => {
@@ -75,7 +78,7 @@ window.GO222 = (() => {
       H.wu = 0;
       delete S.one9;
       save();
-    } else set1(k, k === "f" ? fx() : k === "o" ? lx(s.o.id, 0) : sx(s.s.p, s.s.m));
+    } else set1(k, k === "f" ? fx() : k === "o" ? lx(s.o.id, 0) : sx(s.s.p, s.s.m, 1));
   };
   let HK = null;
   const kp = () => {
@@ -262,7 +265,7 @@ window.GO222 = (() => {
     H.sk = x.k === "str" && !H.all;
     if (!e.querySelector(".s2b")) {
       e.className = "ygo p9 yup k5 st2";
-      e.innerHTML = `<div class="s2bk" aria-hidden="true"><img src="img/st_trk.webp" alt=""></div><div class="p9-t"><button class="ib" aria-label="뒤로" ${a("gx9")}>${ic("back", 24)}</button><span class="h12t"><b>시작</b><small>${md(pd(TODAY))} ${K7[dw(TODAY)]}요일</small></span><button class="yco" aria-label="코치 ${v.n}" ${a("gv9")}><span>${ic("voice", 20)}</span></button></div><div class="s2s" role="tablist">${SEG.map(([k2, n]) => `<button role="tab" data-k="${k2}" ${a("s2g", k2)}>${n}</button>`).join("")}</div><div class="s2h"><div class="s2n"></div><button class="ib" data-s2="-1" aria-label="줄이기">${ic("minus", 24)}</button><button class="ib" data-s2="1" aria-label="늘리기">${ic("plus", 24)}</button></div><div class="s2b p9-b"><div class="s2c"></div></div><div class="ydk0"><div class="s2x"></div><button class="s2go" ${a("s2go")}>${TK}<span>${ic("play", 22, 1)}<i><b>시작</b></i></span></button><button class="s2gp" hidden></button></div>`;
+      e.innerHTML = `<div class="s2bk" aria-hidden="true"><img src="img/st_trk.webp" alt=""></div><div class="p9-t"><button class="ib" aria-label="뒤로" ${a("gx9")}>${ic("back", 24)}</button><span class="h12t"><b>시작</b><small>${md(pd(TODAY))} ${K7[dw(TODAY)]}요일</small></span><button class="yco" aria-label="코치 ${v.n}" ${a("gv9")}><span>${ic("voice", 20)}</span></button></div><div class="s2s" role="tablist">${SEG.map(([k2, n]) => `<button role="tab" data-k="${k2}" ${a("s2g", k2)}>${n}</button>`).join("")}</div><div class="s2h"><div class="s2n"></div><button class="ib" data-s2="-1" aria-label="줄이기">${ic("minus", 24)}</button><button class="ib" data-s2="1" aria-label="늘리기">${ic("plus", 24)}</button></div><div class="s2b p9-b"><div class="s2c"></div></div><div class="ydk0"><div class="gs_at"></div><div class="s2x"></div><button class="s2go" ${a("s2go")}>${TK}<span>${ic("play", 22, 1)}<i><b>시작</b></i></span></button><button class="s2gp" hidden></button></div>`;
       H.t0 = Date.now();
       e._sg = null;
     }
@@ -275,6 +278,7 @@ window.GO222 = (() => {
       z.setAttribute("aria-selected", o);
     });
     $e(".s2n").innerHTML = head(q);
+    $e(".gs_at").innerHTML = x.k === "str" && !emp(x) ? GS.btn(x.id, a("s2gs")) : "";
     const mt = emp(x), fx_ = mt || fixd(x), [lo, hi] = lim(x);
     e.querySelectorAll("[data-s2]").forEach((z) => {
       z.style.visibility = fx_ ? "hidden" : "";
@@ -384,7 +388,7 @@ window.GO222 = (() => {
   }, keep = () => {
     const s = mem(), x = now9().x;
     if (H.sg === "o" && x.lk) s.o = { c: LS.find((c) => c[2].some((r) => r[0] === x.lk))[0], id: x.lk, m: x.m };
-    if (H.sg === "s" && x.pt) s.s = { p: x.pt, m: x.m };
+    if (H.sg === "s" && x.pt) s.s = { p: x.pt, m: SET(x.id).gs ? s.s.m : x.m }, gsk(x.pt, x.id);
     save();
   };
   A.s2g = (k) => {
@@ -451,8 +455,20 @@ window.GO222 = (() => {
     keep();
     re_();
   };
+  const gsk = (p, id) => { const s = mem(), g = s.g = s.g || {}; if (SET(id).gs) g[p] = id; else delete g[p]; };
+  /** 운동 설정: 오늘 훈련에 담긴 헬스면 그 훈련을, 아니면 고른 부위를 고친다 */
+  A.s2gs = () => {
+    const x = now9().x, sg = H.sg;
+    GS.open(x.id, { n: GO222.nm(x), on: (id) => {
+      const f = Plan.find(x.u);
+      if (f) GS.plan(x.u, id);
+      else Object.assign(x, { id, m: SET(id).m }), S.one9 && S.one9.x && S.one9.x.u === x.u && Object.assign(S.one9.x, { id, m: x.m });
+      if (sg === "s" && x.pt) gsk(x.pt, id);
+      save();
+    }, done: re_, go: () => { H.t0 = 0; A.s2go(); } });
+  };
   A.s2s = (p) => {
-    set1("s", sx(p, mem().s.m));
+    set1("s", sx(p, mem().s.m, 1));
     keep();
     re_();
   };

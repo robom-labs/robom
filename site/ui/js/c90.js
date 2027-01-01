@@ -546,7 +546,7 @@ window.C90 = (() => {
   const row9 = (k, n, v) => `<button class="c9o" ${a("c9o", k)}><b>${n}</b><span>${v}</span>${ic("right", 20)}</button>`, SH = { t: () => ["코치", `<div class="c9t">${T.map((t) => tile(t[0], t[1], S.ct === t[0])).join("")}</div><div class="c9x">${rb("c9t", "rnd", rnd())}</div>`], g: () => ["목소리", [["f", "여자"], ["m", "남자"]].map(([k, n]) => `<button class="op9 ${S.cg === k ? "on" : ""}" aria-pressed="${S.cg === k}" ${a("c9g", k)}><b>${n}${rnd() ? "" : ` ${nm(S.ct, k)}`}</b>${S.cg === k ? ic("check", 22) : ""}</button>`).join("")], k: () => [ph5() ? "말하는 간격" : "안내 빈도", TK.map((q, j) => [tkn(j)]).map(([n], j) => !j && ph5() && window.KM1 && !KM1() ? "" : `<button class="op9 ${tv() === j ? "on" : ""}" aria-pressed="${tv() === j}" ${a("c9k", j)}><b>${n}</b>${tv() === j ? ic("check", 22) : ""}</button>`).join("")], p: () => [ph5() ? "이야기 주제" : "주제", `${tops()}<div class="c9x">${ph5() ? rb("c9p", "", !te().length).replace("랜덤", "골고루") : rb("c9p", "", !S.topics.length)}</div>`] };
   const PA7 = ["음성, 진동", "진동", "끔"], PW7 = ["조금만", "보통", "꼼꼼히"];
   SH.a = () => ["페이스 알림", PA7.map((n, j) => `<button class="op9 ${(S.pa7 || 0) === j ? "on" : ""}" aria-pressed="${(S.pa7 || 0) === j}" ${a("c9a", "pa7", j)}><b>${n}</b>${(S.pa7 || 0) === j ? ic("check", 22) : ""}</button>`).join("")];
-  SH.w = () => ["얼마나 자주", PW7.map((n, j) => `<button class="op9 ${(S.pf7 ?? 1) === j ? "on" : ""}" aria-pressed="${(S.pf7 ?? 1) === j}" ${a("c9a", "pf7", j)}><b>${n}</b>${(S.pf7 ?? 1) === j ? ic("check", 22) : ""}</button>`).join("")];
+  SH.w = () => ["페이스 알림 횟수", PW7.map((n, j) => `<button class="op9 ${(S.pf7 ?? 1) === j ? "on" : ""}" aria-pressed="${(S.pf7 ?? 1) === j}" ${a("c9a", "pf7", j)}><b>${n}</b>${(S.pf7 ?? 1) === j ? ic("check", 22) : ""}</button>`).join("")];
   A.c9a = (k, j) => {
     S[k] = +j;
     save();
@@ -568,7 +568,7 @@ window.C90 = (() => {
     };
     go();
   };
-  R.coach = () => `${top_("코치")}<div class="p">${hero()}</div><div class="p c9l9">${row9("t", "코치", tnm())}${row9("g", "목소리", S.cg === "m" ? "남자" : "여자")}${row9("k", ph5() ? "말하는 간격" : "안내 빈도", tkn(tv()))}${row9("p", ph5() ? "이야기 주제" : "주제", tpn())}${document.querySelector("#app.wide") ? "" : row9("a", "페이스 알림", PA7[S.pa7 || 0]) + (S.pa7 === 2 ? "" : row9("w", "얼마나 자주", PW7[S.pf7 ?? 1]))}</div>`;
+  R.coach = () => `${top_("코치")}<div class="p">${hero()}</div><div class="p c9l9">${row9("t", "코치", tnm())}${row9("g", "목소리", S.cg === "m" ? "남자" : "여자")}${row9("k", ph5() ? "말하는 간격" : "안내 빈도", tkn(tv()))}${row9("p", ph5() ? "이야기 주제" : "주제", tpn())}${document.querySelector("#app.wide") ? "" : row9("a", "페이스 알림", PA7[S.pa7 || 0]) + (S.pa7 === 2 ? "" : row9("w", "페이스 알림 횟수", PW7[S.pf7 ?? 1]))}</div>`;
   let W5 = 0;
   Mn.coach = () => {
     const k = pick();

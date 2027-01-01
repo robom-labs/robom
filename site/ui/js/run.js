@@ -195,7 +195,7 @@ const FDK = [5, 10, 15, 21.1, 30, 42.2], FMT = [30, 60, 90, 120, 180, 240], FRE 
 }, k: null }, HSX_ = {}, fdn = (d) => d === 21.1 ? "하프" : d === 42.2 ? "풀코스" : d + "km";
 const HB = { c: null };
 const hrl = (g) => g === "q" ? LIB.filter((z) => !z.km && z.r[0] <= 20).sort((p, q) => p.r[0] - q.r[0]) : LIB.filter((z) => !z.km && z.g === g);
-const hsub2 = (x) => `동작 ${(x.mv || SET(x.id).mv).length}개, ${x.rd || SRD(x.id)}세트`;
+const hsub2 = (x) => `동작 ${(x.mv || SET(x.id).mv).length}개, ${x.rd ? x.rd + "세트" : GS.sets(GS.of(x.id))}`;
 const hsid = () => HSX.sw && HSX.sw.key === "str|" + (HSX.k || "") + "|" + HSX.m ? HSX.sw.id : HSX.k ? hfi(HSX.k, HSX.m) : hrun(HSX.m).id;
 function hsel() {
   if (HB.c === "str") {

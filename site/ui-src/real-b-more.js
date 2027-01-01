@@ -428,37 +428,22 @@ const csv = () => {
 };
 
 // ── 나 ──
-const SAVE = { synced: "내 휴대폰에도 있음", sending: "보내는 중", offline: "이어지면 보냄", local: "이 기기에 저장됨" };
-const mine = () => (PR.now ? `${DN[PR.dist]} ${mmss(PR.now)}` : PR.on ? `${DN[PR.dist]} 준비 중` : SAVE[RB.saveState]);
 const member = () => BX.who.status === "member";
-const meView = () => {
-  const r = RL().filter((x) => S.races.includes(x.n))[0], km = kmIn(TODAY.slice(0, 7)), g = (...L) => `<div class="sgp">${L.filter(Boolean).join("")}</div>`;
-  return `${top_("나")}<button class="row p" style="width:100%;gap:16px;margin-top:4px" ${a("prof")}>${fav_("me", 76, ME.n)}<span class="f1"><b class="d d28">${ME.n}</b><br><span class="b mut">${mine()}</span></span><b class="s14" style="color:var(--act)">고치기</b></button>
-<button class="row sb" style="margin:18px 20px 0;width:calc(100% - 40px);background:var(--go);color:var(--ongo);border-radius:var(--r);padding:13px 20px" ${a("go", "rec")}><span><b class="s14">이번 달</b><br><span class="n" style="font-size:54px">${km.toFixed(km && km < 10 ? 1 : 0)}</span><b> km</b></span><span class="row b" style="gap:4px">내 기록${ic("right", 18)}</span></button>
-<div class="p">${logRow() ? g(logRow()) : ""}${g(li2("flag", "내 대회", r ? `D-${diff(r.d)}` : "", a("go", "myrace")), BX.app && li2("watch", "시계와 앱 연결", "", a("go", "conn")))}${g(li2("voice", "코치 목소리", vo().n, a("go", "coach")), li2("run", "달릴 때", "", a("st", "rset")), BX.app && li2("bell", "알림", "", a("bnoti")))}${g(li2("theme", "화면 테마", TH.find((x) => x[0] === S.th)[1], a("go", "theme")), li2("body", "사진 모델", S.who === "m" ? "남자" : "여자", a("st", "who")), li2("shirt", "옷 브랜드", BRD.find((b) => b[0] === (S.br || "nike"))[1], a("st", "brd")))}${g(li2("doc", "도움말과 약관", "", a("st", "priv")))}</div>`;
-};
 /** 새 「나」 화면에 로그인 줄을 앞에 두고, 앱이 아니면 못 하는 것(시계)과 로그인 전의 로그아웃을 뺀다. */
 const meNew = (f) => (...q) => {
   let h = f(...q);
   if (logRow()) h = h.replace(/<div class="p s6">/, (s) => `<div class="p sgp">${logRow()}</div>${s}`);
   if (!BX.app) h = h.replace(/<button data-a="go\|conn">[\s\S]*?<\/button>/, "");
-  h = h.replace(/<button (data-a=(?:"go\|set9\|[^"]*bell[^"]*"|'go\|set9\|[^']*bell[^']*'))>[\s\S]*?<\/button>/, (t) => (BX.app ? t.replace(/data-a=("[^"]*"|'[^']*')/, 'data-a="bnoti"').replace(/<small>[^<]*<\/small>/, "<small></small>") : ""));
+  h = h.replace(/<button (data-a=(?:"go\|set9\|[^"]*bell[^"]*"|'go\|set9\|[^']*bell[^']*'))>[\s\S]*?<\/button>/, (t) => (BX.app ? t.replace(/data-a=("[^"]*"|'[^']*')/, 'data-a="bnoti"').replace(/<small>[^<]*<\/small>/, `<small>${bell()}</small>`) : ""));
   if (!BX.who.id) h = h.replace(/<button data-a="pv\|로그아웃">[\s\S]*?<\/button>/, "");
   return h.replace(/data-a="st\|ask"/, 'data-a="pv|물어보기"');
 };
+/** 알림이 켜져 있는지는 앱이 알려 준다. 옛 앱은 안 알려 주므로 비워 둔다. */
+const bell = () => (BX.app?.perm ? (BX.app.perm.notif ? "켬" : "꺼짐") : "");
 /** 새 기록 화면 그대로: 피드가 닫혀 있으면 [피드에 게시]를 빼고, 기록 하나에는 [지우기]를 둔다. */
 const noFeed = (f) => (...q) => { const h = f(...q); return BX.feedOk ? h : h.replace(/<button(?=[^>]*data-a="torec)[^>]*>[\s\S]*?<\/button>/g, ""); };
 const recdNew = (f) => (p) => { const x = RC[p.i], h = f(p); return x?.[5]?.r ? h.replace(/(<div class="fix[^"]*">)/, (m) => `${m}<button class="btn gh" ${a("brm", x[5].r.id)}>지우기</button>`) : h; };
 const logRow = () => (BX.who.status === "guest" ? li2("lock", "로그인", "", a("blog")) : BX.who.status === "signup" ? li2("lock", "가입 이어 하기", "", a("blog")) : B.auth.needsLogin() ? li2("lock", "다시 로그인", "", a("blog")) : "");
-const wideMe = (f) => () => {
-  const row = logRow() && `<button ${a("blog")}>${ic2("lock", 24)}<b class="f1">${/<b class="f1">([^<]*)/.exec(logRow())[1]}</b></button>`;
-  let h = f().replace(/(<b class="d d24">[^<]*<\/b><span class="mut b">)[^<]*/, (_, p) => p + mine());
-  h = h.replace(/<button class="[^"]*" data-w="sub\|conn">[\s\S]*?<\/button>/, "").replace(/<button class="[^"]*" data-a="st\|noti">[\s\S]*?<\/button>/, "");
-  if (row) h = h.replace(/(<button class="[^"]*" data-w="sub\|rec">)/, `${row}$1`);
-  if (!RC.length) h = h.replace(/<h2 class="h2">달린 길<\/h2><div class="wmr_"><\/div>/, none("아직 달린 기록이 없어요"));
-  return h.replace(/<b class="n">0<\/b><small>/g, '<b class="n">-</b><small>');
-};
-
 const row = (n, act) => `<button class="li" style="min-height:50px;padding:4px 0" ${act}><b class="f1">${n}</b><span class="mut">${ic("right", 18)}</span></button>`;
 const privView = () => ["도움말과 약관", [["도움말", "물어보기", "내 기록 내려받기"], ["이용약관", "개인정보 처리방침", "위치기반서비스 약관", "오픈소스 라이선스"], BX.who.id ? ["로그아웃", "탈퇴하기"] : []].filter((L) => L.length).map((L) => `<div class="sgp">${L.map((n) => row(n, a("pv", n))).join("")}</div>`).join("")];
 const ask = (t, p, L) => dlg(`<b class="s20">${t}</b>${p ? `<p class="mut" style="margin-top:6px">${p}</p>` : ""}<div class="row" style="margin-top:20px">${L.map(([n, act], i) => `<button class="btn ${i ? "" : "gh"}" ${act}>${n}</button>`).join("")}</div>`);
@@ -539,29 +524,43 @@ export function start(b, x) {
   REAL.hand = hand;
   document.addEventListener("visibilitychange", () => { if ($("#lv")) awake(1); });
   // 기록
-  R.rec = phone ? ((f) => (p) => (RC.length ? f(p) : `${top_("기록")}${e0("첫 기록", "러닝 시작", a("hub"))}`))(BX.raw.rec) : recView;
+  R.rec = phone ? ((f) => (p) => (RC.length ? f(p) + rgs() : RGY.length ? top_("기록") + rgs() : `${top_("기록")}${e0("첫 기록", "러닝 시작", a("hub"))}`))(BX.raw.rec) : recView;
   R.recd = phone ? recdNew(noFeed(BX.raw.recd)) : recdView(BX.raw.recd);
   A.bmr = () => { BX.rmax = (BX.rmax || 60) + 60; re(); };
   A.brm = (id) => { A.brm2 = () => { closeSheet(); B.log.remove(id); back(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("brm2")]]); };
+  A.grx = (id) => { A.gry = () => { closeSheet(); B.log.remove(id); re(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("gry")]]); };
   // 나
-  R.me = phone ? meNew(BX.raw.me) : meView;
+  R.me = meNew(BX.raw.me);
+  R.set9 = ((f) => (p) => (BX.who.id ? f(p) : f(p).replace(/<button class="bye9"[^>]*>[^<]*<\/button>/, "")))(R.set9);
   R.conn = () => `${top_("기기 연결")}<div class="p"><div class="li" style="min-height:78px"><span style="width:48px;height:48px;border-radius:16px;background:#2b2f38;color:#fff;display:grid;place-items:center;flex:none">${ic("heart", 26)}</span><span class="f1"><b>헬스 커넥트</b><br><span class="s14 mut">시계 기록</span></span><button class="btn sm gh" ${a("bhc", "connect")}>연결</button><button class="btn sm" ${a("bhc", "import")}>가져오기</button></div></div>`;
   A.bhc = async (k) => { const r = await X.health(k); toast(BX.safe(r.text).replace(/\s*·\s*/g, ", ")); };
-  A.bnoti = () => BX.post({ t: "notif" });
+  A.bnoti = () => {
+    if (BX.app?.perm?.notif) return toast("휴대폰 설정에서 끌 수 있어요");
+    BX.askn = 1; // 답은 앱이 다시 보내는 init 에 실려 온다(real-b.js)
+    BX.post({ t: "notif" });
+  };
   A.blog = () => { closeSheet(); BX.goLogin(); };
   A.st = BX.raw["st@"];
   A.prof = () => {
     BX.raw["prof@"]();
     for (const e of $$('.sh [data-a^="swt|"]')) e.closest(".li").remove();
-    const i = $("#mn"), f = $('.sh img[src^="face/me_"],.sh .p>div:first-child');
+    const i = $("#mn");
     if (ME.n === "나" && i) { i.value = ""; i.placeholder = "이름"; }
-    const p = f && f.closest(".p").firstElementChild;
-    if (p) p.insertAdjacentHTML("beforeend", `<button class="btn sm gh" style="margin-top:10px" ${a("bpic")}>사진 고르기</button>`);
+    const p = $('.sh .p [style*="place-items:center"]');
+    if (p) p.insertAdjacentHTML("beforeend", `<button class="btn sm gh" style="margin-top:10px" ${a("bpic")}>사진 변경</button>`);
   };
   A.bpic = pic;
+  const named = () => rename($("#mn").value.trim()).catch((e) => { toast(BX.net(e)); return false; });
+  // 훈련 계획이 있는 사람의 프로필 수정: 이름만 바꾼다
+  A.psn9 = async () => {
+    if (!(await named())) return;
+    closeSheet();
+    re();
+    toast("저장했어요");
+  };
   A.psv = async () => {
-    const n = $("#mn").value.trim(), st = RNG[PR.dist][3];
-    if (!(await rename(n).catch((e) => { toast(BX.net(e)); return false; }))) return;
+    const st = RNG[PR.dist][3];
+    if (!(await named())) return;
     if (PF.now) {
       PR.now = PF.now;
       PR.goal = Math.max(RNG[PR.dist][0], Math.min(PF.goal, PF.now - st));
@@ -584,7 +583,7 @@ export function start(b, x) {
   };
   A.pv2 = (n, force) => logout(force);
   R.coach = ((f) => (p) => f(p).replace(/<div class="p sec"><h2>주제<\/h2>[\s\S]*?<\/div><\/div>/, ""))(R.coach);
-  REAL.wide(() => { WIDE.WM.me = wideMe(BX.wide.me); });
+  REAL.wide(() => { WIDE.WM.me = BX.wide.me; }); // 받는 동안의 임시 화면을 진짜로 바꾼다
   const told = () => { if (BX.who.id && B.auth.needsLogin()) toast("로그인이 풀렸어요. 바꾼 것은 이 기기에 있어요", null, ["다시 로그인", BX.goLogin]); };
   BX.onWho.push(told);
   told();

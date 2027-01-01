@@ -51,6 +51,8 @@ export const newUiLinkScript = (pcOn: boolean) => `try{(function(){var f=${RULE(
 export const NEW_UI_STORE_KEY = "robom:ui:v1";
 /** 하던 달리기(앱이 꺼져도 이어 하기). 좌표는 없고, 끝내면 지운다. */
 export const NEW_UI_RUN_KEY = "robom:ui:run:v1";
+/** 하던 헬스(새로 고쳐도 이어 하기). 끝내면 지운다. */
+export const NEW_UI_GYM_KEY = "robom:ui:gym:v1";
 /** 즐겨 쓰는 · 최근에 쓴 이모티콘. */
 export const NEW_UI_STICKER_KEY = "robom:ui:stk:v1";
 /** 고른 테마 이름만. 화면 취향이라 로그아웃해도 남긴다(PERSON_KEYS 에 넣지 않음). */

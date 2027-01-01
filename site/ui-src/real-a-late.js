@@ -377,6 +377,8 @@ for (const k of ["pinm", "mkjm"]) { const f = R[k]; R[k] = (...q) => { cneed("ne
   };
 }
 
+/** 주소 #gym: 훈련 안의 헬스 탭. only = 지금 헬스 탭인지 묻기만. */
+REAL.str = (only) => { if (!only && REAL.gym) { REAL.gym = 0; if (tab === "train") TS.t = "str"; } return TS.t === "str"; };
 /** 지도 그림이 생길 때마다 진짜 지도를 깐다. */
 REAL.scan = () => { new MutationObserver(nmScan).observe($("#app"), { childList: true, subtree: true }); nmScan(); };
 Object.assign(REAL, { races: rload, courses: cneed, projs, map: mbox });

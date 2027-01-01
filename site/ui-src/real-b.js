@@ -215,14 +215,54 @@ const recs = () => {
     if (i) LINES.set(i, { i, n, p: r.line, ph: "", k: "", far: 1 });
     return [+r.date.slice(8), n, +r.km.toFixed(2), mmss(r.sec), 1, { ind: i ? 0 : 1, dt: r.date, ci: i, sp: (r.splits || []).map((s) => s.sec), id: r.id, r }];
   }));
+  const nn = new Map(items().map((x) => [x.u, x.nn || x.n]));
+  RGY.splice(0, RGY.length, ...B.log.read().filter((r) => B.log.kind(r) === "strength").sort((p, q) => (p.date < q.date ? 1 : p.date > q.date ? -1 : q.at - p.at)).map((r) => ({ d: r.date, n: safe(nn.get(r.blockId)) || "헬스", s: r.sec, mv: r.strength?.moves || 0, rd: r.strength?.sets || 0, id: r.id })));
 };
 bestRec = () => [];
+/** PC와 태블릿의 따라 하기도 휴대폰처럼 기록에. 적는 묶음은 시작할 때 미리 받아 둔다(닫는 순간에도 남게). 1분 미만은 안 적는다. */
+let gym9 = null;
+A.gywm = () => B.more().then((m) => (gym9 = m[1]));
+/** 되돌리면 기록도 같이. */
+A.gylx = (u) => B.log.read().filter((r) => r.blockId === u).forEach((r) => B.log.remove(r.id));
+A.gylg = (u, sec, moves, sets) => {
+  if (!(sec >= 60)) return;
+  const put = (m) => B.log.read().some((r) => r.blockId === u) || m.addRun({ date: TODAY, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, blockId: u });
+  return gym9 ? put(gym9) : A.gywm().then(() => put(gym9));
+};
 B.log.on(() => { pull(); recs(); soon(); });
 
 // ── 나 ──
 // 원본에 빠진 그림(실내 달리기).
 IC.run ??= I2.run[1];
 const name = () => { ME.n = safe(BX.who.nickname || S.nm).slice(0, 16) || "나"; };
+// 내 기록(거리와 시간)을 계정의 「지금 기록」과 잇는다: PC에서 바꾸면 휴대폰에도, 반대로도. 새로 보내는 길은 없고 이미 있는 맞추기(sync-run)를 탄다.
+// 이 기기에서 바뀐 것은 보내고, 다른 기기에서 바뀐 것은 받는다. 훈련 계획이 도는 기기는 그 계획의 기록을 그대로 둔다(훈련이 저절로 바뀌지 않게).
+const KM9 = { 5: 5, 10: 10, 21: 21.0975, 42: 42.195 };
+const mine9 = () => {
+  const pr = typeof T9 === "object" && T9.on9 && T9.on9(), p = pr && pr.lv ? pr.p : null, m = p ? (!p.nv && !p.fn && { dist: p.dist, now: p.r || p.goal }) : S.me9;
+  return m && m.now && KM9[m.dist] ? { km: KM9[m.dist], sec: Math.round(m.now) } : null;
+};
+const sig9 = (r) => (r ? `${Math.round(r.km)}:${r.sec}` : "");
+const link9 = BX.link9 = () => {
+  if (BX.gone || !RDY || BX.who.status !== "member") return;
+  const me = B.me.read(), far = me.race, here = mine9(), b = S.rc9 || {}, d = far && Math.round(far.km);
+  if (here && sig9(here) !== b.l) {
+    if (sig9(here) !== sig9(far) && !B.me.save({ ...me, race: here })) return;
+    S.rc9 = { l: sig9(here), r: sig9(here) };
+  } else if (far && sig9(far) !== b.r) {
+    if (KM9[d]) {
+      if (PR.dist !== d) PR.goal = 0;
+      S.me9 = { ...S.me9, dist: d, now: far.sec };
+      PR.dist = d;
+      PR.now = far.sec;
+    }
+    S.rc9 = { l: sig9(mine9()), r: sig9(far) };
+    soon();
+  } else return;
+  save();
+};
+B.me.on(() => link9());
+setInterval(() => { if (document.visibilityState === "visible") link9(); }, 2000);
 const login = BX.login = async () => {
   const w = BX.who = await B.auth.who();
   name();
@@ -230,6 +270,7 @@ const login = BX.login = async () => {
   const got = async () => {
     if (w.id && (await B.auth.sync(w.id)) === "on") await B.auth.syncNow().catch(none);
     RDY = 1;
+    link9();
     pull();
     recs();
     roll();
@@ -367,6 +408,8 @@ if (REAL.msgs) {
       BX.app = m;
       lit();
       hubbed();
+      if (BX.askn) { BX.askn = 0; toast(m.perm?.notif ? "알림을 켰어요" : "휴대폰 설정에서 로봄 알림을 켜 주세요"); }
+      if (["me", "set9"].includes(cur()?.n)) soon();
       if (first) signGo();
       else login().catch(none);
     } else if (m.t === "done") BX.more().then((x) => x.done(m)).catch(none);
@@ -379,7 +422,7 @@ if (REAL.msgs) {
 }
 
 // ── PC 의 QR 로 온 오늘 할 것 ──
-const known = (x) => (x.k === "run" ? x.id === FREE_ || !!nat(x.id) : SETS.some((s) => s.id === x.id) || (/^x\d/.test(x.id) && xpar(x.id).mv.length > 0 && Object.hasOwn({ c: 1, p: 1, u: 1, v: 1 }, xpar(x.id).by)));
+const known = (x) => (x.k === "run" ? x.id === FREE_ || !!nat(x.id) : SETS.some((s) => s.id === x.id) || (/^x\d/.test(x.id) && xpar(x.id).mv.length > 0 && Object.hasOwn({ c: 1, p: 1, u: 1, v: 1, s: 1 }, xpar(x.id).by)));
 const named = (x) => (x.k === "run" ? x.id : SET(x.id).n);
 const take = (text) => {
   const all = B.qr.open(text).filter((x) => { try { return known(x) && !!named(x); } catch { return false; } }), L = all.filter((x) => !items().some((y) => B.qr.id(y.u) === x.u));

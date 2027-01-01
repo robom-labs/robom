@@ -10,7 +10,7 @@ import vm from "node:vm";
 
 register("./support/ts-resolve.mjs", import.meta.url);
 const SITE = fileURLToPath(new URL("..", import.meta.url));
-const { NEW_UI_ROUTES, newUiScript, NEW_UI_RUN_KEY, NEW_UI_STICKER_KEY, NEW_UI_THEME_KEY, NEW_UI_STORE_KEY, newUiTarget } = await import("../lib/new-ui.ts");
+const { NEW_UI_ROUTES, newUiScript, NEW_UI_RUN_KEY, NEW_UI_GYM_KEY, NEW_UI_STICKER_KEY, NEW_UI_THEME_KEY, NEW_UI_STORE_KEY, newUiTarget } = await import("../lib/new-ui.ts");
 
 const PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 function byScript(path, userAgent, stay = false, wide = false, pcOn = false) {
@@ -103,7 +103,7 @@ test("새 화면이 쓰는 저장 키는 방침에 적은 것뿐이고, 로그�
     return [...text.matchAll(/(?:local|session)Storage\.(?:get|set|remove)Item\(\s*([^,)]+)/g)].map(([, arg]) =>
       /^["']/.test(arg) ? arg.slice(1, -1) : text.match(new RegExp(`\\b${arg}\\s*=\\s*"([^"]+)"`))?.[1] ?? arg);
   }));
-  assert.deepEqual([...keys].sort(), [NEW_UI_STORE_KEY, NEW_UI_RUN_KEY, NEW_UI_STICKER_KEY, NEW_UI_THEME_KEY].sort());
+  assert.deepEqual([...keys].sort(), [NEW_UI_STORE_KEY, NEW_UI_RUN_KEY, NEW_UI_GYM_KEY, NEW_UI_STICKER_KEY, NEW_UI_THEME_KEY].sort());
   const policy = readFileSync(`${SITE}data/legal.ts`, "utf8");
   const person = readFileSync(`${SITE}lib/auth/session.ts`, "utf8").match(/PERSON_KEYS[^=]*= \[([\s\S]*?)\]/)?.[1] ?? "";
   const swept = [...person.matchAll(/"(robom:[^"]+)"/g)].map((m) => m[1]);

@@ -129,13 +129,13 @@ window.FN7 = (() => {
     if (z === "kp") {
       const t = sh === "gy" ? o.nm : o.tr ? o.tr.n : o.nm || "러닝", g = sh === "gy" ? "e" : o.tr ? o.tr.g || (/^(이지|회복)/.test(o.tr.n) ? "e" : "w") : "e", bg = sh === "rd" ? `${mp7(o)}<i class="fn7g"></i>` : sh === "ph" ? `${o.ph ? `<img class="fn7i" src="${o.ph}" alt="">` : ""}<i class="fn7g"></i>` : "";
       if (sh === "bd") return `<div class="fn7 s-bd z-kp ${cl}"><div class="fn7b"><img src="img/bd_${o.bd}.webp" alt=""></div><div class="fn7n"><b>${esc(bdn(o.bd))}</b></div>${lg}</div>`;
-      return `<div class="fn7 s-${sh} z-kp ${cl}">${bg}<div class="k7p"><b class="n" data-g="${g}">${esc(t)}</b><div class="k">${sh === "gy" ? `<b>${o.mi}</b><i>분</i>` : kb}</div>${sh === "gy" ? `<div class="s"><span><b>${o.mv.length}${wide() ? "" : "<small>개</small>"}</b><i>동작</i></span></div>` : `<div class="s">${L.slice(0, 3).map(([k]) => `<span><b>${val(k, o)}</b><i>${lb[k]}</i></span>`).join("")}</div>`}</div>${lg}${sh === "rd" ? '<small class="fn7o9">© OpenStreetMap</small>' : sh === "ph" && o.cr ? `<small class="fn7o9 w">${esc(o.cr)}</small>` : ""}</div>`;
+      return `<div class="fn7 s-${sh} z-kp ${cl}">${bg}<div class="k7p"><b class="n" data-g="${g}">${esc(t)}</b><div class="k">${sh === "gy" ? `<b>${o.mi}</b><i>${o.un || "분"}</i>` : kb}</div>${sh === "gy" ? `<div class="s"><span><b>${o.mv.length}${wide() ? "" : "<small>개</small>"}</b><i>동작</i></span></div>` : `<div class="s">${L.slice(0, 3).map(([k]) => `<span><b>${val(k, o)}</b><i>${lb[k]}</i></span>`).join("")}</div>`}</div>${lg}${sh === "rd" ? '<small class="fn7o9">© OpenStreetMap</small>' : sh === "ph" && o.cr ? `<small class="fn7o9 w">${esc(o.cr)}</small>` : ""}</div>`;
     }
     let b = "";
     if (sh === "rd") b = `${mp7(o)}<i class="fn7g"></i><div class="fn7t"><span>${o.dt || ""}${o.tr && !(on.nm && o.nm === o.tr.n) ? `${o.dt ? ", " : ""}${esc(o.tr.n)}` : ""}</span>${on.nm && o.nm ? `<b>${esc(o.nm)}</b>` : ""}</div>${big}${st2}<small class="fn7o9">© OpenStreetMap</small>`;
     else if (sh === "ph") b = `${o.ph ? `<img class="fn7i" src="${o.ph}" alt="" draggable="false">` : ""}<i class="fn7g"></i>${top}<div class="fn7m">${path(o, 90, 90, 3.4)}</div>${big}${st2}${o.cr ? `<small class="fn7c">${esc(o.cr).replace(/^([^,]+)(,.*)$/, "$1<u>$2</u>")}</small>` : ""}`;
     else if (sh === "bd") b = `<div class="fn7b"><img src="img/bd_${o.bd}.webp" alt="" draggable="false"></div><div class="fn7n"><b>${esc(bdn(o.bd))}</b><span>${bdd(o.bd)}</span></div>`;
-    else if (sh === "gy") b = `${top}<div class="fn7k"><b>${o.mi}</b><i>분</i></div><ol class="fn7o gy ${o.mv.length > 5 ? "two" : ""}" style="--rw:${Math.ceil(o.mv.length / 2)}">${o.mv.map((x) => `<li><b>${esc(x)}</b></li>`).join("")}</ol><div class="fn7s"><span><b>${o.mv.length}${wide() ? "" : "<small>개</small>"}</b><i>동작</i></span></div>`;
+    else if (sh === "gy") b = `${top}<div class="fn7k"><b>${o.mi}</b><i>${o.un || "분"}</i></div><ol class="fn7o gy ${o.mv.length > 5 ? "two" : ""}" style="--rw:${Math.ceil(o.mv.length / 2)}">${o.mv.map((x) => `<li><b>${esc(x)}</b></li>`).join("")}</ol><div class="fn7s"><span><b>${o.mv.length}${wide() ? "" : "<small>개</small>"}</b><i>동작</i></span></div>`;
     else {
       const Q = (o.sp || []).slice(0, 12), mn = Math.min(...Q.map((x) => x[2] || 1e9));
       const tt = o.tr ? `<div class="fn7t tr"><span>${o.dt || ""}${on.nm && o.nm && o.nm !== o.tr.n ? `${o.dt ? ", " : ""}${esc(o.nm)}` : ""}</span><b data-g="${o.tr.g || (/^(이지|회복)/.test(o.tr.n) ? "e" : "w")}">${esc(o.tr.n)}</b>${o.tr.t ? `<em>${o.tr.t}</em>` : ""}${o.pin != null ? `<em class="pin7">목표 페이스 안 ${o.pin}%</em>` : ""}</div>` : top;
@@ -498,7 +498,7 @@ window.FN7 = (() => {
     return { km, s, nm: rpn(x.p || ""), n0: x.p, dt: "", ph, sh: ph ? "ph" : "tb", sp: [], on: { t: 1, p: 1, nm: 1 } };
   };
   let SV = null;
-  const svo = () => ({ ...SV.o, z: S.sz7 || "kp" }), svn = () => `로봄 ${SV.o.sh === "gy" ? SV.o.nm + " " + SV.o.mi + "분" : SV.o.sh === "bd" ? bdn(SV.o.bd) : SV.o.km > 0 ? kf(SV.o.km) + "km" : mm(SV.o.s).replace(/:/g, "_")} ${SZ.find((x) => x[0] === (S.sz7 || "kp"))[1]}.jpg`;
+  const svo = () => ({ ...SV.o, z: S.sz7 || "kp" }), svn = () => `로봄 ${SV.o.sh === "gy" ? SV.o.nm + " " + SV.o.mi + (SV.o.un || "분") : SV.o.sh === "bd" ? bdn(SV.o.bd) : SV.o.km > 0 ? kf(SV.o.km) + "km" : mm(SV.o.s).replace(/:/g, "_")} ${SZ.find((x) => x[0] === (S.sz7 || "kp"))[1]}.jpg`;
   const sav = (o) => {
     SV = { o };
     if (!SZ.some((x) => x[0] === S.sz7)) S.sz7 = "kp";
@@ -618,14 +618,14 @@ window.FN7 = (() => {
   let GY = null;
   const gyo = (p) => {
     const L = PL.dm && PL.dm.size ? [...PL.dm] : SET(p.id).mv;
-    return { sh: "gy", nm: SET(p.id).n, dt: wide() ? "오늘" : `${T0.getMonth() + 1}월 ${T0.getDate()}일`, mi: p.s != null ? Math.max(1, Math.round(p.s / 60)) : p.m, n: 0, km: 0, s: p.s || p.m * 60, mv: [...new Set(L.map((k) => MOVES[k] && MOVES[k].n).filter(Boolean))].slice(0, 10) };
+    return { sh: "gy", nm: SET(p.id).n, dt: wide() ? "오늘" : `${T0.getMonth() + 1}월 ${T0.getDate()}일`, mi: p.s == null ? p.m : p.s < 60 ? Math.round(p.s) : Math.round(p.s / 60), un: p.s < 60 ? "초" : "분", n: 0, km: 0, s: p.s || p.m * 60, mv: [...new Set(L.map((k) => MOVES[k] && MOVES[k].n).filter(Boolean))].slice(0, 10) };
   };
   {
     const o = R.pdone;
     R.pdone = (p) => {
       if (wide() || !p.n || !p.id) return o(p);
       const g = GY = gyo(p);
-      return `<section class="rd7"><div class="rd7t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><b>기록 저장됨</b><button class="q61dn" ${a("back")}>완료</button></div><div class="rd7c">${card(g)}</div><div class="rd7b">${pbt(pkg(), "k7b", "gy7g")}<button class="k7b gh" ${a("gy7s")}>사진 저장</button></div><div class="p rd7f">${qask()}${feels()}</div></section>`;
+      return `<section class="rd7"><div class="rd7t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><b>${p.s < 60 ? "1분 미만, 기록 안 됨" : "기록 저장됨"}</b><button class="q61dn" ${a("back")}>완료</button></div><div class="rd7c">${card(g)}</div><div class="rd7b">${pbt(pkg(), "k7b", "gy7g")}<button class="k7b gh" ${a("gy7s")}>사진 저장</button></div><div class="p rd7f">${qask()}${feels()}</div></section>`;
     };
   }
   A.gy7g = () => {

@@ -38,10 +38,15 @@
     if (no < 0 || m < 0 || v < 0 || t === null) return null;
     const x = { m, t };
     if (no === RACE) return /^[0-9a-z]{4}$/.test(s.slice(8, 12)) ? [{ ...x, k: "race", km: v / 10, key: s.slice(8, 12) }, 12] : null;
-    if (m > 360 || m < 5 && ![FR0, FRD, FRW].includes(no)) return null;
+    if (m > 360 || m < 5 && ![FR0, FRD, FRW].includes(no) && !(m && no >= 900 && (no < 900 + GY.length || no === GC))) return null;
+    if (no >= 910 && no < 917) { // 부위마다 「기본」(헬스 목록과 같은 운동)
+      if (m > 60 || v) return null;
+      const id2 = R9.bs(["all", "low", "glu", "clf", "cor", "up", "saf"][no - 910], m);
+      return [{ ...x, k: "str", id: id2, n: SET(id2).n }, 8];
+    }
     if (no >= 900 && no < 900 + GY.length || no === GC) {
-      const g = GY[no - 900] || ["c", "all"], c = v % 10, cn = v % 20 > 9, cr = v > 19;
-      if (c > 8 || v > 38 || m > 60 || (no === GC || v) && !c) return null;
+      const g = GY[no - 900] || ["c", "all"], c = v % 10, cn = v % 20 > 9, cg = v > 39, cr = v % 40 > 19;
+      if (c > 8 || v > 78 || m > 60 && !cg || (no === GC || v) && !c) return null;
       const L = [], vs = {};
       let p = 8;
       for (let i = 0; i < c; i++) {
@@ -61,6 +66,12 @@
         if (r < 1 || r > 12 || s.length < p + 2) return null;
         vs.rd = r;
         p += 2;
+      }
+      if (cg) { // 직접 정한 세트와 휴식(말씀 519). 쓰는 쪽은 pc241_send.js 의 gsE
+        const z = s.slice(p, p + 4 + 7 * c);
+        if (z.length < 4 + 7 * c || !/^[01][0-9a-z]+$/.test(z)) return null;
+        vs.gs = [z[0] === "1" ? "s" : "c", n36(z.slice(1, 3)), n36(z[3]), ...L.map((k, i) => { const t2 = z.slice(4 + 7 * i, 11 + 7 * i); return [k, n36(t2[0]), n36(t2.slice(1, 3)), n36(t2.slice(3, 5)), n36(t2.slice(5, 7))].join("-"); })].join("_");
+        p += 4 + 7 * c;
       }
       const id2 = L.length ? xstr(m, g[0], g[1], L, vs) : xmk(m, g[0], g[1]);
       return [{ ...x, k: "str", id: id2, n: L.length && no === GC ? "내가 고른 헬스" : SET(id2).n }, p];
@@ -116,7 +127,10 @@
     }
     const L = q[2], nv = L[0] === "0", dist = [0, 5, 10, 21, 42][+L[1]], sec = n36(L.slice(2, 5));
     let lv = nv ? { nv: 1, run: sec / 10 } : { aim: L[0] === "2", d: dist, sec };
-    if (!nv) {
+    if (!nv && !dist) { // PC에 수준이 없는 사람(헬스만 담은 사람 등): 이 휴대폰의 수준을 그대로 쓴다
+      const pr = plan(), p = pr && pr.p, m = T9.me9();
+      lv = { ...p && !p.nv ? { aim: !!p.r, d: p.dist, sec: p.goal } : !p && m.now ? { aim: false, d: m.dist, sec: m.now } : { nv: 1, run: p && p.run || 1.5 }, no: 1 };
+    } else if (!nv) {
       const R2 = dist && PG5.RGL[dist];
       if (!R2 || sec < R2[0] || sec > R2[1]) return null;
     } else if (lv.run > 30) return null;
@@ -128,6 +142,7 @@
     const r = RACES.find((r2) => r2.d === d.k && h4(r2.n) === z.key);
     return r ? { r, km: z.km } : { r: null, km: z.km };
   }, shut = (k) => k < TODAY || cur9(k).some((x) => x.done || x.race), sg = (x) => [x.k, x.id, x.fg ? String(x.fg[0]) : x.g || "", x.lg ? 1 : 0, x.m, x.tu || !("u" in x) ? x.t || "" : "", x.g && x.g !== "w" && !x.lb ? x.i || 0 : 0].join("|"), lvD = (z) => {
+    if (z.lv.no) return 0;
     const pr = plan();
     if (first(pr)) return 1;
     const p = pr.p, l = z.lv;
@@ -153,6 +168,7 @@
     return y;
   };
   const lvSet = (z) => {
+    if (!plan()) R.train({ t: "prog" }); // 계획을 한 번도 안 연 휴대폰: 훈련 화면이 처음에 만드는 빈 계획부터(PC의 rcOpen과 같은 길)
     const pr = plan(), l = z.lv, f = first(pr), p = pr ? pr.p : {};
     let t = l.sec, g = 0;
     if (l.aim) {
@@ -376,8 +392,8 @@
   R.w1 = () => {
     const z = Z, top = (t) => `<div class="w1h"><button class="ib" aria-label="닫기" ${a("w1x")}>${ic("x", 24)}</button><h1>${t}</h1></div>`, bk = PG5.bk(1, (plan() || { p: { dist: 10 } }).p);
     if (!z || z.past) return `<section class="k5 st5 wk5 lv w1">${bk}${top("")}<div class="w1n"><b>${z ? "지난주 훈련이에요" : "읽을 수 없는 QR이에요"}</b></div><div class="w1b"><button class="btn" ${a("w1x")}>닫기</button></div></section>`;
-    const V = look(z), D = V.filter((v) => v.df), l = lvD(z), nv = z.lv.nv, T = V.reduce((t, v) => t + (v.c && !v.lk ? Math.round(v.c.km) : 0) + v.L.reduce((t2, x) => t2 + (nv ? x.k === "run" && !x.race ? x.done ? x.did || x.m : x.m : 0 : kmo(z, x)), 0), 0), td = V.find((v) => v.k === TODAY), same = !D.length && !l, over = D.some((v) => v.on), one = td && td.df && (D.length > 1 || l);
-    return `<section class="k5 st5 wk5 lv w1">${bk}${top(NAME(z))}<div class="b12"><span class="v12"><b>${Math.round(T)}</b><small>${nv ? "분" : "km"}</small></span>${l ? `<span class="w1r"><small>기록</small><b>${lvT(z)}</b></span>` : ""}</div>
+    const V = look(z), D = V.filter((v) => v.df), l = lvD(z), nv = z.lv.nv, T = V.reduce((t, v) => t + (v.c && !v.lk ? Math.round(v.c.km) : 0) + v.L.reduce((t2, x) => t2 + (nv ? x.k === "run" && !x.race ? x.done ? x.did || x.m : x.m : 0 : kmo(z, x)), 0), 0), G = T ? 0 : V.reduce((t, v) => t + v.L.reduce((t2, x) => t2 + (x.k === "str" ? x.done && x.did || x.m || 0 : 0), 0), 0), td = V.find((v) => v.k === TODAY), same = !D.length && !l, over = D.some((v) => v.on), one = td && td.df && (D.length > 1 || l);
+    return `<section class="k5 st5 wk5 lv w1">${bk}${top(NAME(z))}<div class="b12"><span class="v12"><b>${Math.round(T || G)}</b><small>${nv || !T && G ? "분" : "km"}</small></span>${l ? `<span class="w1r"><small>기록</small><b>${lvT(z)}</b></span>` : ""}</div>
 <ul class="pk5l l12">${V.map((v) => row(z, v)).join("")}</ul><div class="w1b ${one ? "two" : ""}">${one ? `<button class="btn gh" ${a("w1o", 1)}>오늘만</button>` : ""}<button class="btn" ${same ? a("w1s") + ">" + (td && td.L.some((x) => !x.done) ? "시작" : "훈련 보기") : a("w1p") + ">" + NAME(z) + (over || l && !first(plan()) ? " 바꾸기" : "에 담기")}</button></div></section>`;
   };
   const wrd = (z, v, L) => {
@@ -421,6 +437,11 @@
     Z = read(s);
     const l = document.getElementById("lst");
     if (l) l.hidden = true;
+    if (Z && !Z.past && Z.pick && Z.pick.x && !Z.pick.k && Z.days.every((d) => !d.L.length)) { // 훈련 하나만 보낸 것: 빈 주를 보여 주지 않고 바로 시작 화면
+      const z = Z;
+      Z = null;
+      return open(z);
+    }
     if (cur() && cur().n === "w1") return re();
     go("w1", {}, { full: 1 });
   };

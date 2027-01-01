@@ -241,7 +241,7 @@ const OLD_NAMES = {
 };
 
 // ── 방침 8번 ──
-const { PRIVACY, PRIVACY_FIX_PLAN_ME_POSTED, PRIVACY_UI_KEYS_POSTED, LEGAL_VERSION, SAME_ID_NOTICE, TOGETHER_NOTICE, koreanDateOf } = await import("../data/legal.ts");
+const { PRIVACY, PRIVACY_FIX_PLAN_ME_POSTED, PRIVACY_UI_KEYS_POSTED, PRIVACY_GYM_KEY_POSTED, LEGAL_VERSION, SAME_ID_NOTICE, TOGETHER_NOTICE, koreanDateOf } = await import("../data/legal.ts");
 const NEXT = koreanDateOf(SAME_ID_NOTICE.effective);
 const storageSection = PRIVACY.sections.find((section) => section.id === "storage");
 const storageTable = storageSection.blocks.find((block) => block.kind === "table" && block.caption.startsWith("브라우저 저장소"));
@@ -436,7 +436,7 @@ test("방침 15번 바뀐 기록: 빠진 줄 정정 한 줄(바로 시행 · 날
   assert.deepEqual([...week], ["2판 고침", fix[1], "훈련 화면 설정을 이 기기에 둠: 이 기기에 두는 것 표에 한 줄 더함 · 서버로 안 보냄 · 로그아웃 때 같이 지움 · 받는 항목·맡기는 곳은 그대로"]);
   // 시행일 차례: 2판 → 이 정정(12/15) · 훈련 화면 설정(같은 날) → 계정 저장(2027-01-13) → 같은 아이디로 이어 보기(그 공지 + 30일).
   // 로그인 알림(2027-01-05)과 웹 러닝의 위치(2027-01-27)는 한 알림에서 함께 적어 계정 저장 앞에 나란히 둔다.
-  assert.deepEqual(changes.map((row) => row[0]), ["1판", `2판(${LEGAL_VERSION})`, "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", ...(TOGETHER_NOTICE ? ["2판 고침"] : []), "2판 고침"]); // 맨 끝은 가민 연결(tests/legal-garmin.test.mjs)
+  assert.deepEqual(changes.map((row) => row[0]), ["1판", `2판(${LEGAL_VERSION})`, "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", "2판 고침", ...(TOGETHER_NOTICE ? ["2판 고침"] : []), "2판 고침"]); // 맨 끝은 가민 연결(tests/legal-garmin.test.mjs)
   assert.deepEqual(changes.filter((row) => /^(로그인한 뒤에|웹 러닝의 거리)/.test(row[2])).map((row) => row[1]), [koreanDateOf("2027-01-05"), koreanDateOf("2027-01-27")]);
   // 정모 장소 알림 둘(지도에서 고르기, 네이버로 이름 찾기)도 그 뒤에 나란히.
   assert.deepEqual(changes.filter((row) => /^정모 장소/.test(row[2])).map((row) => row[1]), [koreanDateOf("2027-01-05"), koreanDateOf("2027-01-27")]);
@@ -444,6 +444,8 @@ test("방침 15번 바뀐 기록: 빠진 줄 정정 한 줄(바로 시행 · 날
   const ui = changes[changes.indexOf(fix) + 2];
   assert.ok(ui[2].startsWith("새 화면이 이 기기에 두는 것: 이 기기에 두는 것 표에 다섯 줄 더함") && ui[2].includes("고른 테마만 남음") && ui[2].includes("서버로 안 보냄") && ui[2].includes("로그아웃 때 같이 지움"), ui[2]);
   assert.equal(ui[1], PRIVACY_UI_KEYS_POSTED.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1년 $2월 $3일"));
+  // 하던 헬스(robom:ui:gym:v1): 같은 규칙(바로 시행), 그 바로 뒤.
+  assert.deepEqual([...changes[changes.indexOf(fix) + 3]], ["2판 고침", koreanDateOf(PRIVACY_GYM_KEY_POSTED), "하던 헬스를 이 기기에 둠: 이 기기에 두는 것 표에 한 줄 더함 · 서버로 안 보냄 · 로그아웃 때 같이 지움 · 받는 항목·맡기는 곳은 그대로"]);
   assert.equal(changes.indexOf(fix), 2);
   assert.match(read("data/legal.ts"), /\n export const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";|\nexport const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";/, "날짜는 한 곳에서만");
 });

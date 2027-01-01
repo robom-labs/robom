@@ -3777,6 +3777,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     let p = cp();
     if (!p) {
       p = N.gp || (nov8() ? { e: "a2", m: 10 } : { e: "a1", m: 20 });
+      N.gm = N.gm || p.m;
       stack = [{ n: "gym", p: {} }, { n: "sn9", p }];
     }
     N.gp = p;
@@ -3787,7 +3788,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     return { z: xpar(p.id), q: x.q.map((y) => ({ ...y })), rd: x.rd, rs: rs_(x) };
   }, wr = (p, o, t) => {
     const id = p.id, cs = p.cs, m = Math.max(1, Math.round(xsec(o.q, o.rd, o.rs) / 60));
-    p.id = xstr(m, o.z.by, o.z.g, o.q.map((y) => y.k), { ...Object.fromEntries(o.q.map((y) => [y.k, y.v])), rd: o.rd });
+    p.id = SET(p.id).gs ? window.GS.moves(p.id, o.q.map((y) => y.k), Object.fromEntries(o.q.map((y) => [y.k, y.v]))) : xstr(m, o.z.by, o.z.g, o.q.map((y) => y.k), { ...Object.fromEntries(o.q.map((y) => [y.k, y.v])), rd: o.rd });
     p.cs = 1;
     re();
     if (t) say9(t, () => {
@@ -4337,24 +4338,44 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     }
   });
   let F = null;
+  /** 차례와 쉬는 시간은 운동 설정(gs519.js)의 셈 하나로. rs: 이 동작 앞의 쉬기, N: 이 동작의 세트 수, g: 아래 막대의 한 묶음 */
   const seq = (x) => {
-    const o = [];
-    for (let r = 1; r <= x.rd; r++) x.q.forEach((z, i) => {
-      const M = MOVES[z.k];
-      (M.side ? ["왼쪽", "오른쪽"] : [""]).forEach((s, j) => o.push({ z, s, r, i, rs: rs_(x), lr: j }));
+    const c = window.GS.of(x.id), L = window.GS.steps(c), o = [];
+    L.forEach((y, n) => {
+      if (y.t !== "work") return;
+      const k = y.k.replace(/_R$/, ""), R2 = k !== y.k, z = { k, v: y.v };
+      o.push({ z, s: MOVES[k].side ? R2 ? "오른쪽" : "왼쪽" : "", r: y.r, N: y.N, i: c.L.findIndex((q) => q.k === k), rs: L[n - 1].s, lr: R2 ? 1 : 0, g: c.o === "s" ? k : y.r });
     });
     return o;
   };
-  X.n8fo = () => {
-    const p = cp(), { x, n } = cu(p);
+  // 하던 헬스를 잠깐 적어 둔다(휴대폰과 같은 자리). 새로 고쳐도 하던 세트에서 멈춘 채로 이어진다
+  const GK8 = "robom:ui:gym:v1", fkp = () => {
+    if (!F || F.sec < 5) return;
+    try {
+      localStorage.setItem(GK8, JSON.stringify({ w8: 1, x: F.x, n: F.n, u: F.u, i: F.i, sec: F.sec, dm: [...F.dm], d: TODAY, at: Date.now() }));
+    } catch {
+    }
+  };
+  addEventListener("pagehide", fkp);
+  X.n8fr = (w) => {
+    if (F || !w.x || !seq(w.x)[w.i]) return localStorage.removeItem(GK8);
+    X.nav("gym");
+    X.n8fo(w);
+  };
+  X.n8fo = (w) => {
+    const p = cp(), { x, n } = w && w.x ? w : cu(p);
     if (F) return;
-    F = { x, n, L: seq(x), i: 0, ph: "rdy", t: 5, ps: 0, ac: 0 };
+    const L = seq(x), r0 = L[0].rs, B9 = w && w.x;
+    F = { x, n, u: B9 ? w.u : p.u, L, i: 0, ph: "rdy", t: r0, ps: 0, ac: 0, sec: 0, dm: /* @__PURE__ */ new Set(), at: performance.now(), gc: {}, tt: r0 };
+    if (B9) Object.assign(F, { i: w.i, sec: w.sec, dm: new Set(w.dm), ph: "go", ps: 1, pr: Math.max(1, Stage.rep(F.L[w.i].z.k) || 2.5) });
+    GC.load();
+    A.gywm && A.gywm();
     N.fo = 1;
     const e = F.e = document.createElement("div");
     e.id = "fo8";
     e.setAttribute("role", "dialog");
     e.setAttribute("aria-label", "따라 하기");
-    e.innerHTML = `<div class="f8b"></div><div class="f8t"><p></p><h1></h1></div><div class="f8n" aria-live="off"></div><div class="f8x"></div><div class="f8g"></div><button class="f8q n8-r" data-w="n8fq">그만하기</button><div class="f8p"><b>멈춤</b><button class="n8-r on" data-w="n8fp">계속</button><button class="n8-r" data-w="n8fq">그만하기</button></div>`;
+    e.innerHTML = `<div class="f8b"></div><div class="f8t"><p></p><h1></h1></div><div class="f8n" aria-live="off"></div><div class="f8x"></div><div class="f8g"></div><div class="f8r"><button class="f8v n8-r" data-w="n8fv" aria-label="구령" aria-pressed="${!S.snoff}">${ic("voice", 24)}</button><button class="f8q n8-r" data-w="n8fq">그만하기</button></div><div class="f8p"><b>멈춤</b><button class="n8-r on" data-w="n8fp">계속</button><button class="n8-r" data-w="n8fq">그만하기</button></div>`;
     app.append(e);
     navigator.wakeLock?.request("screen").then((w) => F && (F.w = w)).catch(() => {
     });
@@ -4386,26 +4407,53 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     }
     e.classList.toggle("rst", rest);
     e.classList.toggle("ps", !!F.ps);
-    e.querySelector(".f8t p").textContent = `${s.r}세트 / ${F.x.rd}`;
+    e.querySelector(".f8t p").textContent = `${s.r}세트 / ${s.N}`;
     e.querySelector(".f8t h1").textContent = (F.ph === "rst" ? "쉬기, 다음은 " : "") + MOVES[k].n + (s.s ? " " + s.s : "");
+    // 긴 이름은 오른쪽 단추에 안 닿게 한 줄로 줄인다
+    const h1 = e.querySelector(".f8t h1"), rm = e.querySelector(".f8r").offsetLeft - 20 - e.querySelector(".f8t").offsetLeft;
+    h1.style.fontSize = "";
+    if (h1.scrollWidth > rm) h1.style.fontSize = Math.floor(48 * rm / h1.scrollWidth) + "px";
     const nx = F.L[F.i + 1];
     e.querySelector(".f8x").innerHTML = nx && !rest ? `<small>다음</small><b>${MOVES[nx.z.k].n} ${nx.s}</b>` : "";
     e.querySelector(".f8g").innerHTML = F.L.map((q, i) => {
-      if (q.r !== s.r) return "";
+      if (q.g !== s.g) return "";
       const m = MOVES[q.z.k], h = m.hold;
       return `<i class="${i < F.i ? "d" : i === F.i ? "n" : ""}" style="flex-grow:${h ? q.z.v : q.z.v * 3}"><b>${m.n}</b><em>${q.s ? q.s + " " : ""}${q.z.v}${h ? "초" : "회"}</em></i>`;
     }).join("");
+    // 막대 칸에 이름이 하나라도 안 들어가면 이름을, 숫자도 안 들어가면 숫자를 한꺼번에 숨긴다(지금 하는 것은 늘 다 보인다)
+    const g8 = e.querySelector(".f8g"), no8 = (q) => {
+      const L = [...g8.querySelectorAll(`i:not(.n) ${q}`)], x = L.some((y) => y.scrollWidth > y.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(y.parentElement).paddingLeft) + 1);
+      L.forEach((y) => y.hidden = x);
+    };
+    g8.classList.remove("m0");
+    no8("b");
+    g8.classList.toggle("m0", g8.scrollWidth > g8.clientWidth);
+    no8("em");
     fnm();
   }, fnm = () => {
-    const s = F.L[F.i], h = MOVES[s.z.k].hold, rest = F.ph === "rst" || F.ph === "rdy", tot = F.ph === "rst" ? s.rs : 5, v = rest ? Math.ceil(F.t) : h ? Math.ceil(s.z.v - F.ac) : Math.min(s.z.v, Math.floor(F.ac / F.pr) + 1);
+    const s = F.L[F.i], h = MOVES[s.z.k].hold, rest = F.ph === "rst" || F.ph === "rdy", tot = F.tt, v = rest ? Math.ceil(F.t) : h ? Math.ceil(s.z.v - F.ac) : Math.min(s.z.v, Math.floor(F.ac / F.pr) + 1);
     F.e.querySelector(".f8n").innerHTML = `${rest ? `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="6"/><circle cx="60" cy="60" r="54" fill="none" stroke="#ff7a5c" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${(F.t / tot * 100).toFixed(1)} 100" transform="rotate(-90 60 60)"/></svg>` : ""}<b>${v}</b><small>${rest ? "초" : h ? "초" : "/ " + s.z.v + "번"}</small>`;
+    // 세는 소리: 방금 그린 숫자와 같은 숫자를
+    if (!S.snoff) GC.tell(F.gc, { i: F.i * 2 + !rest, wk: !rest, hd: !!h, e: rest ? F.tt - F.t : F.ac, s: rest ? F.tt : h ? s.z.v : s.z.v * (F.pr || 2.5), v: s.z.v, x: 1, run: !F.ps, wt: 0, first: F.ph === "rdy", prep: false });
+  };
+  const fhf = () => {
+    const s = F.L[F.i];
+    if (F.ph === "go" && F.ac >= s.z.v * (MOVES[s.z.k].hold ? 1 : F.pr || 2.5) / 2) F.dm.add(s.z.k);
   };
   const ftk = () => {
-    if (!F || F.ps) return;
+    if (!F) return;
+    const now = performance.now(), dt = Math.min(1, (now - F.at) / 1e3);
+    F.at = now;
+    if (F.ps) return;
+    F.sec += dt;
+    if (F.sec - (F.sv || 0) > 2) {
+      F.sv = F.sec;
+      fkp();
+    }
     const s = F.L[F.i], h = MOVES[s.z.k].hold;
     F.pr = h ? 1 : Math.max(1, Stage.rep(s.z.k) || 2.5);
     if (F.ph !== "go") {
-      F.t -= 0.1;
+      F.t -= dt;
       if (F.t <= 0) {
         F.ph = "go";
         F.ac = 0;
@@ -4413,32 +4461,45 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
       }
       return fnm();
     }
-    F.ac += 0.1;
-    F.tot = (F.tot || 0) + 0.1;
+    F.ac += dt;
     if (F.ac >= (h ? s.z.v : s.z.v * F.pr)) {
+      F.dm.add(s.z.k);
       if (F.i >= F.L.length - 1) return fend(1);
       const nx = F.L[F.i + 1];
       F.i++;
       F.ph = "rst";
-      F.t = nx.lr ? 6 : s.rs;
+      F.t = F.tt = nx.rs;
       return fsh();
     }
     fnm();
   }, fmv = (d) => {
     if (!F) return;
+    fhf();
     F.i = Math.max(0, Math.min(F.L.length - 1, F.i + d));
     F.ph = "go";
     F.ac = 0;
+    F.gc = {};
+    GC.stop();
     fsh();
+  };
+  X.n8fv = () => {
+    S.snoff = S.snoff ? 0 : 1;
+    save();
+    GC.stop();
+    F.e.querySelector(".f8v").setAttribute("aria-pressed", !S.snoff);
+    toast(S.snoff ? "구령을 껐어요" : "구령을 켰어요");
   };
   X.n8fp = () => {
     if (!F) return;
     F.ps = !F.ps;
+    F.ps && GC.stop();
     F.m && (F.ps ? F.m.pause() : F.m.play());
     fsh();
   };
+  let lf = null;
   const fcl = () => {
     clearInterval(F.tm);
+    GC.stop();
     F.w && F.w.release?.();
     F.e.remove();
     const f = F;
@@ -4446,8 +4507,11 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     N.fo = 0;
     return f;
   }, fend = (all) => {
-    const f = fcl(), m = all ? f.x.m : Math.max(1, Math.round(f.x.m * (f.i + (f.ph === "go" ? 0.5 : 0)) / f.L.length));
+    fhf();
+    const f = lf = fcl(), m = Math.max(1, Math.round(f.sec / 60));
+    localStorage.removeItem(GK8);
     re();
+    if (f.sec < 60) return toast("1분 미만, 기록 안 됨");
     if (all) return X.n8fd(m);
     sheet(`<div class="p s9"><h2 class="h2">여기까지 할까요</h2><button class="btn" data-w="n8fd|${m}">${m}분 했어요</button><button class="btn gh" ${a("close")}>남기지 않기</button></div>`);
   };
@@ -4455,14 +4519,20 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
   X.n8fd = (m) => {
     closeSheet();
     m = +m;
-    const p = cp(), { x, n } = cu(p), s = snap(), y = dayL(TODAY).find((q) => q.k === "str" && !q.done && (q.id === x.id || p.u === q.u));
-    if (y) {
-      y.done = 1;
-      y.did = m;
-    } else (Plan.d[TODAY] = Plan.d[TODAY] || []).push({ ...Plan.mk("str", x.id, x.m, "own"), n, t: W90.h5(SK.n0 * 60), done: 1, did: m });
+    if (!lf) return;
+    const { x, n, u, sec, dm } = lf, s = snap(), y = dayL(TODAY).find((q) => q.k === "str" && !q.done && (q.id === x.id || u && u === q.u)), z = y || { ...Plan.mk("str", x.id, x.m, "own"), n, t: W90.h5(SK.n0 * 60) };
+    lf = null;
+    z.done = 1;
+    z.did = m;
+    if (!y) (Plan.d[TODAY] = Plan.d[TODAY] || []).push(z);
     tsort();
     redo();
-    say9(`${n} ${m}분 했어요`, undo(s));
+    A.gylg && A.gylg(z.u, sec, dm.size, x.rd);
+    const ud = undo(s);
+    say9(`${n} ${m}분 했어요`, () => {
+      ud();
+      A.gylx && A.gylx(z.u);
+    });
   };
   window.addEventListener("keydown", (e) => {
     if (!F) return;
@@ -4523,14 +4593,14 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
   }, inA = (x) => {
     const w = aW.k = aW();
     if (!w || w === "all") return true;
-    if (w === "gu") return x.c === PL_() || (x.c || "").includes("마포");
+    if (w === "gu") return !!x.c && (MX().me()?.g || "").replace(/\s/g, "").startsWith(`${x.s}${x.c}`.replace(/\s/g, ""));
     if (w === "gr") return /^(서울|경기|인천)/.test(x.s || "");
     if (w.startsWith("sd:")) return (x.s || "").startsWith(w.slice(3));
     const m = /^r(\d+)$/.exec(w), me = MX().me && MX().me();
     if (!m || !me) return true;
     if (!x.u9) RP();
     return x.u9 && x.u9[0] ? MX().kmd(x.u9[0], x.u9[1], me) <= Math.max(30, +m[1]) : false;
-  }, PL_ = () => "마포구", bad8 = (t, b, k) => `<p class="n8-m">${t}</p><button class="n8-b" data-a="${k}">${b}</button>`, nA = () => window.RB && RB.raceState && RB.raceState() !== "ok" ? RB.raceState() === "err" ? N.ly.c && nc8() === 2 ? "" : bad8(NOI9(), "다시 시도", "ragain") : '<p class="n8-m">대회 불러오는 중</p>' : `<p class="n8-m">이 지역에는 없음</p><button class="n8-b" data-a="mxw|all">전국 보기</button>`, vr = () => N.ly.r ? RP().filter(rok) : [], vc = () => N.ly.c ? MX().VL().filter((c) => c.p) : [], vj = () => N.ly.j ? JL().filter((q) => {
+  }, bad8 = (t, b, k) => `<p class="n8-m">${t}</p><button class="n8-b" data-a="${k}">${b}</button>`, nA = () => window.RB && RB.raceState && RB.raceState() !== "ok" ? RB.raceState() === "err" ? N.ly.c && nc8() === 2 ? "" : bad8(NOI9(), "다시 시도", "ragain") : '<p class="n8-m">대회 불러오는 중</p>' : `<p class="n8-m">이 지역에는 없음</p><button class="n8-b" data-a="mxw|all">전국 보기</button>`, vr = () => N.ly.r ? RP().filter(rok) : [], vc = () => N.ly.c ? MX().VL().filter((c) => c.p) : [], vj = () => N.ly.j ? JL().filter((q) => {
     const p = jxy8(q.x);
     return p && inv(...M9.pj(p[0], p[1]));
   }) : [];
@@ -5277,13 +5347,13 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     const k = y + p2(m);
     if (DC[k]) return DC[k];
     const o = {};
-    if (isN()) return o;
+    if (N.pvd) return o;
     {
       RC.forEach((x) => {
         if (iso(recDay(x)).slice(0, 7) !== `${y}-${p2(m)}`) return;
         const s = secs(x[3]), d = iso(recDay(x));
         const pq = (Plan.d[d] || []).find((q) => q.k === "run" && q.done);
-        o[d] = { g: pq ? T9.g9(pq) : gk(x[2], s / x[2]), km: x[2], m: Math.round(s / 60), p: s / x[2], at: x[1] };
+        o[d] = { g: pq ? T9.g9(pq) : gk(x[2], s / x[2]), km: x[2], m: Math.round(s / 60), p: s / x[2] };
       });
       return o;
     }
@@ -5337,11 +5407,14 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     if (s.endsWith("-01") && e === mst(+e.slice(0, 4), m2)[1]) return s.slice(0, 7) === e.slice(0, 7) ? `${y !== T0Y ? y + "년 " : ""}${m}월` : `${m}월 ~ ${m2}월`;
     return `${dfull(s).replace(/ .요일$/, "")} ~ ${dfull(e).replace(/ .요일$/, "")}`;
   };
+  // 최고 기록: 진짜로 뛴 것 가운데 그 거리에서 가장 빠른 것(PC의 최고 기록과 같은 셈). 뛴 적 없는 거리는 「아직」
   const BST = () => {
-    if (isN()) return [];
-    const pp = on9() && on9().p, m0 = T9.me9(), q0 = m0.now ? m0 : pp && pp.now ? pp : PR && PR.now ? PR : { dist: 10, now: 3300 }, v0 = P9.v0(P9.DM[q0.dist || 10], q0.now), f = (d) => Math.round(P9.tm(P9.DM[d], v0)), h = (s) => s >= 3600 ? `${Math.floor(s / 3600)}:${p2(Math.floor(s % 3600 / 60))}:${p2(s % 60)}` : `${Math.floor(s / 60)}:${p2(s % 60)}`;
-    return [["5km", h(f(5)), `${T0Y}-10-18`, "32초 줄임"], ["10km", h(f(10)), `${T0Y}-11-22`, "1분 10초 줄임"], ["하프", h(f(21)), `${T0Y}-10-04`, "처음"], ["풀", null]];
-  }, bst = () => {
+    const L = N.pvd ? [] : RC.map((x) => ({ km: x[2], s: secs(x[3]), k: iso(recDay(x)) })).filter((x) => x.km && x.s);
+    return L.length ? [["5km", 5], ["10km", 10], ["하프", 21.1], ["풀", 42.2]].map(([n, d]) => {
+      const q = L.filter((x) => x.km >= d - 0.1 && x.km <= d * 1.05).sort((a, b) => a.s / a.km - b.s / b.km)[0];
+      return q ? [n, q.s >= 3600 ? `${Math.floor(q.s / 3600)}:${p2(Math.floor(q.s % 3600 / 60))}:${p2(q.s % 60)}` : `${Math.floor(q.s / 60)}:${p2(q.s % 60)}`, q.k, ""] : [n, null];
+    }) : [];
+  }, gyb = () => !RGY.length ? "" : `<h3 class="n8-t">헬스</h3><div class="bs9 gy9">${RGY.slice(0, 4).map((x) => `<button class="${N.rd === x.d ? "on" : ""}" data-w="n8rd|${x.d}"><span>헬스</span><b>${Math.max(1, Math.round(x.s / 60))}<em>분</em></b><small>${dfull(x.d).replace(/ .요일$/, "")}</small><small>${x.n === "헬스" ? rgx(x) : esc(x.n)}</small></button>`).join("")}</div>`, bst = () => {
     const L = BST();
     return `<h3 class="n8-t">최고 기록</h3>${L.length ? `<div class="bs9">${L.map((q, i) => q[1] ? `<button class="${N.bd === q[2] ? "on" : ""}" data-w="n8bs|${q[2]}"><span>${q[0]}</span><b>${q[1]}</b><small>${dfull(q[2]).replace(/ .요일$/, "")}</small><small>${q[3]}</small></button>` : `<div><span>${q[0]}</span><b class="no">아직</b></div>`).join("")}</div>` : '<p class="n8-m">아직 없음</p>'}`;
   };
@@ -5379,13 +5452,13 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
   };
   const ddt = (k) => {
     const x = get9(k), pl = dayL(k), f = pl.filter((q) => q.k === "run")[0];
-    return `${dhd(x ? P9.NM[x.g] || "러닝" : f ? nm9(f) : "휴식일", dfull(k))}${x ? `<div class="big98"><b>${x.km || x.m}</b><span>${x.km ? "km" : "분"}</span></div>${x.km ? `<div class="ln8"><span>시간</span><b>${T9.hm9(x.m)}</b></div>` : ""}${x.p ? `<div class="ln8"><span>페이스</span><b>${mmss(x.p)}</b></div>` : ""}${x.at ? `<div class="ln8"><span>장소</span><b>${esc(x.at)}</b></div>` : ""}${f ? `<div class="ln8"><span>계획</span><b>${nm9(f)} ${f.m}분</b></div>` : ""}<p class="n8-m">코스와 구간은 폰에서</p>` : f && k >= TODAY ? `<button class="n8-b wf on" data-w="n8rg9|${f.u}">계획에서 보기</button>` : ""}`;
+    return `${dhd(x ? P9.NM[x.g] || "러닝" : f ? nm9(f) : RGY.some((g) => g.d === k) ? "헬스" : "휴식일", dfull(k))}${x ? `<div class="big98"><b>${x.km || x.m}</b><span>${x.km ? "km" : "분"}</span></div>${x.km ? `<div class="ln8"><span>시간</span><b>${T9.hm9(x.m)}</b></div>` : ""}${x.p ? `<div class="ln8"><span>페이스</span><b>${mmss(x.p)}</b></div>` : ""}${x.at ? `<div class="ln8"><span>장소</span><b>${esc(x.at)}</b></div>` : ""}${f ? `<div class="ln8"><span>계획</span><b>${nm9(f)} ${f.m}분</b></div>` : ""}<p class="n8-m">코스와 구간은 폰에서</p>` : f && k >= TODAY ? `<button class="n8-b wf on" data-w="n8rg9|${f.u}">계획에서 보기</button>` : ""}${RGY.filter((g) => g.d === k).map((g) => `<div class="ln8"><span>${esc(g.n)}</span><b>${Math.max(1, Math.round(g.s / 60))}분${g.rd ? `, ${g.rd}세트` : ""}</b></div>`).join("")}`;
   };
   const KDS = [["e", "이지런"], ["l", "롱런"], ["t", "템포런"], ["f", "인터벌"], ["h", innerWidth < 1200 ? "힐" : "힐 트레이닝"]];
   ctl.rec = () => `${isN() ? '<span class="tg9">이 기기 기록</span>' : '<span class="tg9">보기</span>'}`;
   WM.rec = () => {
-    const y = N.yr || T0Y, p = LY() === "p", P = N.per || (N.per = pr0()), kd = `<div class="kb9"><button class="n8-i" aria-label="앞 해" data-w="n8yr|-1">${ic("back", 20)}</button><b>${y}</b><button class="n8-i" aria-label="다음 해" ${y >= T0Y ? "disabled" : ""} data-w="n8yr|1">${ic("right", 20)}</button>${isN() ? "" : `<b class="yt9">${PG5.r1(Array.from({ length: 12 }, (_, i) => Object.values(mon9(y, i + 1)).reduce((s, x) => s + (x.km || 0), 0)).reduce((s, v) => s + v, 0)).toLocaleString("ko-KR")}<small>km</small></b>`}<span class="f1"></span>${N.pk ? `<b class="pg9b">${N.pk === "a" ? "앞" : "뒤"} 기간 고르는 중</b><button class="n8-b on" data-w="n8pd9">다 골랐어요</button>` : KDS.map(([g, n]) => `<span class="kd9"><i data-g="${g}" style="--c:${kc(g)}"></i>${n}</span>`).join("")}</div>`, A_ = agg(...P.a), B_ = agg(...P.b), dt = N.rd ? ddt(N.rd) : `${p ? dhd("기간 비교") : '<h3 class="n8-t" style="margin-top:0">기간 비교</h3>'}${cmp()}${p ? "" : bst()}`;
-    return fr({ c: "rc98", ln: "", l: "", s: `${N.om ? omb() : kd + board()}${p ? `<button class="cl9" data-w="n8cl9"><span>${plb(P.a)} <b>${PG5.r1(A_.km)}km</b></span><span>${plb(P.b)} <b>${PG5.r1(B_.km)}km</b></span>${ic("up", 20)}</button><div class="pb9">${bst()}</div>` : ""}`, d: dt, h: null });
+    const y = N.yr || T0Y, p = LY() === "p", P = N.per || (N.per = pr0()), kd = `<div class="kb9"><button class="n8-i" aria-label="앞 해" data-w="n8yr|-1">${ic("back", 20)}</button><b>${y}</b><button class="n8-i" aria-label="다음 해" ${y >= T0Y ? "disabled" : ""} data-w="n8yr|1">${ic("right", 20)}</button>${N.pvd || !RC.length ? "" : `<b class="yt9">${PG5.r1(Array.from({ length: 12 }, (_, i) => Object.values(mon9(y, i + 1)).reduce((s, x) => s + (x.km || 0), 0)).reduce((s, v) => s + v, 0)).toLocaleString("ko-KR")}<small>km</small></b>`}<span class="f1"></span>${N.pk ? `<b class="pg9b">${N.pk === "a" ? "앞" : "뒤"} 기간 고르는 중</b><button class="n8-b on" data-w="n8pd9">다 골랐어요</button>` : KDS.map(([g, n]) => `<span class="kd9"><i data-g="${g}" style="--c:${kc(g)}"></i>${n}</span>`).join("")}</div>`, A_ = agg(...P.a), B_ = agg(...P.b), dt = N.rd ? ddt(N.rd) : `${p ? dhd("기간 비교") : '<h3 class="n8-t" style="margin-top:0">기간 비교</h3>'}${cmp()}${p ? "" : bst() + gyb()}`;
+    return fr({ c: "rc98", ln: "", l: "", s: `${N.om ? omb() : kd + board()}${p ? `<button class="cl9" data-w="n8cl9"><span>${plb(P.a)} <b>${PG5.r1(A_.km)}km</b></span><span>${plb(P.b)} <b>${PG5.r1(B_.km)}km</b></span>${ic("up", 20)}</button><div class="pb9">${bst()}${gyb()}</div>` : ""}`, d: dt, h: null });
   };
   WN.rec = (w) => {
     w.querySelectorAll("[data-pd]").forEach((e) => e.onchange = () => {
@@ -5565,7 +5638,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     d.querySelectorAll(".top").forEach((e) => e.remove());
     return d;
   };
-  const NM = { run: "달리는 화면", bell: "알림", view: "화면", wear: "옷과 마네킹", mine: "내 정보", app: "앱 정보" };
+  const NM = { run: "러닝 화면", bell: "알림", view: "화면", wear: "옷차림과 모델", mine: "내 정보", app: "앱 정보" };
   WM.me = () => {
     const k = NM[N.sk9] ? N.sk9 : "mine", L = T(lend(() => R.me({}))), B = T(lend(() => R.set9({ k })));
     L.querySelectorAll('button[data-a^="go|set9|"]').forEach((b) => {

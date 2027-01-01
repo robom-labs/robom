@@ -437,7 +437,10 @@ const M9 = (() => {
     if (ME9 && ME9.n === n && ME9.sd === sd0() && ME9.gu === gu) return ME9;
     if (PLC.on) {
       const [x, y] = M9.pj(...HERE);
-      return ME9 = { n, gu, sd: sd0(), x, y, g: PLC.gu || null };
+      const X = M9.bs ? M9.bs.j.x : {}, k = `${sd0()} ${(PLC.gu || "").replace(/\s/g, "")}`;
+      const m = { n, gu, sd: sd0(), x, y, g: X[k] ? k : null };
+      if (M9.bs) ME9 = m;
+      return m;
     }
     const p = pos(n === "여의도동" ? "여의동" : n);
     if (p) return ME9 = { n, gu, sd: sd0(), ...p };
@@ -459,7 +462,7 @@ const M9 = (() => {
   };
   const WL = () => {
     const s = sd0(), p = me(), g = GP[s];
-    return [["r5", "여기서 5km"], ["r10", "여기서 10km"], ...p && p.g && s !== "세종" ? [["gu", p.g.split(" ").slice(1).join(" ")]] : [], ["sd:" + s, s], ...g ? [["gr", g[0] + wa(g[0]) + " " + g[1]]] : [], ...NB[s].map((n) => ["sd:" + n, n]), ["all", "전국"]];
+    return [["r5", "여기서 5km"], ["r10", "여기서 10km"], ...p && p.g && s !== "세종" ? [["gu", p.g.split(" ").slice(1).join(" ").replace(/시(?=.+구$)/, "시 ")]] : [], ["sd:" + s, s], ...g ? [["gr", g[0] + wa(g[0]) + " " + g[1]]] : [], ...NB[s].map((n) => ["sd:" + n, n]), ["all", "전국"]];
   };
   const bb = (w) => {
     const b = M9.bs, j = b.j, U = (L) => L.reduce((a2, c) => [Math.min(a2[0], c[0]), Math.min(a2[1], c[1]), Math.max(a2[2], c[2]), Math.max(a2[3], c[3])]), A2 = (c) => [b.ox + c[0] * b.k, b.oy + c[1] * b.k, b.ox + c[2] * b.k, b.oy + c[3] * b.k], p = me();
@@ -610,7 +613,7 @@ const M9 = (() => {
       if (w === "gr") return pn() ? RG7.near(L, (c) => kmd(...XY(c), p)) : L.filter((c) => (GP[sd0()] || [sd0()]).includes(sd(c)));
       if (w.startsWith("sd:")) return L.filter((c) => sd(c) === w.slice(3));
       const g = w === "gu" ? p.g : w.slice(2);
-      return L.filter((c) => sd(c) + " " + c.c === g || g.startsWith(sd(c) + " " + c.c + " "));
+      return L.filter((c) => sd(c) + " " + c.c === g || g.startsWith(sd(c) + " " + c.c + (/시$/.test(c.c) ? "" : " ")));
     }
     const b = ub(), mx_ = (b[0] + b[2]) / 2, my_ = (b[1] + b[3]) / 2, far = 8 * M9.kmu(37), V = L.filter((c) => {
       const [x, y] = XY(c);
@@ -1606,8 +1609,8 @@ const M9 = (() => {
   const S9 = () => {
     const L = RL().filter((x) => S.races.includes(x.n)), r = L.find((x) => !x.nd) || L[0], m = m9(), n = N(), md2 = n && n.modes.find((x) => x.id === S.tm9), al = (S.bld || [30]).slice().sort((p, q) => q - p).map(bago).join(", "), nt = [["rain", "비"], ["plan", "훈련"], ["race", "대회"], ["talk", "톡"], ["like", "응원"]].filter((z) => SW[z[0]]).map((z) => z[1]), w = S.who || "f", bz = n ? S.km9.v : SW.buz;
     const br = (BRD.find((b) => b[0] === sbr()) || BRD[0])[1], thn = (TH.find((x) => x[0] === S.th) || TH[2])[1], al9 = S.al9 || "m";
-    return { hd: () => `<button class="row p mp9" ${a("prof")}>${fav_("me", 72, ME.n)}<span class="f1"><b class="d d28">${ME.n}</b><br><span class="b mut">${document.querySelector("#app.wide") ? m.now ? `${DN[m.dist] || ""} ${hms(m.now)}` : "없음" : m.now ? `기록 ${DN[m.dist] || ""} ${hms(m.now)}` : `러닝 ${RC.length}회`}${ph() && !SW.pub ? `<i class="d3l" role="img" aria-label="비공개">${ic("d3lk", 15)}</i>` : ""}</span></span><b class="ed">수정</b></button>
-<div class="p qk9"><button ${a("go", "rec")}><small>이번 달</small><span><b class="n">${RC.reduce((q, x) => q + x[2], 0).toFixed(0)}</b>km</span></button><button ${a("go", "myrace")}><small>내 대회</small><span>${r ? r.nd ? "<em>날짜 미정</em>" : `<b class="n">D-${diff(r.d)}</b>` : "<em>대회 추가</em>"}</span></button><button ${a("go", "conn")}><small>시계</small><span><em>${CN.garmin ? "가민" : CN.sh ? "삼성헬스" : CN.hc ? "헬스 커넥트" : "연결"}</em></span></button></div>`, t: [["voice", "코치", C90.tnm(), a("go", "coach")], ["time", "러닝 화면", md2 ? md2.n : "운동장", "run"], ["bell", "알림", al9 === "m" ? "아침 8시" : al9 === "e" ? "전날 저녁" : nt.length ? cut(nt, 1) : "꺼짐", "bell"], ["theme", "화면", thn, "view"], ["shirt", "옷차림과 모델", br, "wear"], ["pin", "내 정보", place(), "mine"]], run: () => (n ? row("time", "타이머와 지도", md2 ? md2.n : "운동장", a("n9pick")) : "") + swr("buz", "1km마다 진동", bz, "swo9", "v") + (n && KM1V ? swr("voice", "1km마다 음성 안내", S.km9.t, "swo9", "t") : "") + swr("stop", "자동 일시정지", n ? S.as9 : SW.auto, "swo9", "as") + swr("on", "화면 꺼짐 방지", SW.keep, "swo9", "keep") + (n && window.FN7 ? swr("lock", "출발, 도착 200m 숨기기", S.fn7cut !== 0, "swo9", "c7t") : "") + (n ? row("step", wd5() ? "발소리" : "메트로놈", S.cd9.on ? `${S.cd9.v}, ${(n.cad.sounds.find((z) => z[0] === S.cd9.s) || ["", ""])[1]}` : "끔", a("n9cad")) : ""), mine: () => row("pin", "내 동네", place(), a("place")) + ((pr) => pr ? row("flag", "내 기록", `${DN[pr.p.dist] || ""} ${hms(pr.p.r || pr.p.goal)}`.trim(), a("lk9", "g7e")) + row("bars", "주간 거리", WK7.wt(pr, T9.wkN(pr)) + "km", a("lk9", "w7j")) : row("flag", "내 기록", m.now ? `${DN[m.dist]} ${hms(m.now)}` : "몰라요", a("now9")) + row("bars", "주간 거리", wkm() == null ? "설정" : wkm() ? wkm() + "km" : "없음", a("wk9s")))(lk9()) + (document.querySelector("#app.wide") ? swr("pin", "정모 위치 공유", SW.here, "swo9", "here") : window.BLK9?.() ? row("lock", "차단한 사람", "", a("bks")) : "") + row("save", "기록 다운로드", "", a("pv", "기록 다운로드")), wear: () => `<div class="sr9 ns">${ic2("run", 26)}<b>사진</b>${seg9([["f", "여자"], ["m", "남자"]], w, "who9")}</div>` + row("shirt", "브랜드", BRD.find((b) => b[0] === sbr())[1], a("st", "brd")), gym: () => window.M90 && !window.M9F ? "" : `<div class="sr9 ns">${ic2("body", 26)}<b>마네킹</b>${seg9([["f", "여자"], ["m", "남자"]], window.M90 && M90.who ? M90.who() : w, "mw9")}</div>${window.M90 && M90.cols ? `<div class="sr9 ns">${ic2("theme", 26)}<b>색</b>${seg9(M90.cols, S.mc9 || M90.cols[0][0], "mc9")}</div>` : ""}`, bell: () => `<div class="sr9 ns cl9">${ic2("time", 26)}<b>훈련 알림</b>${seg9([["m", "아침 8시"], ["e", "전날 저녁"], ["x", "끔"]], al9, "al9s")}</div>` + row("bell", "시작 전 알림", al, a("sto9", "bld")) + row("topic", "알림 종류", nt.length === 5 ? "전체" : nt.length ? cut(nt, ph() ? 3 : S.fs ? 1 : 3) : "꺼짐", a("st", "noti")) + swr("time", "야간 방해 금지" + (document.querySelector("#app.wide") ? "" : '<small class="d3q">22시~7시</small>'), SW.night, "swo9", "night").replace(/(aria-label="[^"<]*)<small[^>]*>([^<]*)<\/small>/, "$1, $2"), view: () => `<div class="th5">${TH.map(([k, n2]) => `<button class="${S.th === k ? "on" : ""}" aria-pressed="${S.th === k}" ${a("th5", k)}><span class="app thm" data-th="${k}" data-tab="train"><i></i><i></i></span><b>${n2}</b></button>`).join("")}</div>` + row("theme", "미리 보기", "", a("go", "theme")) + `<div class="sr9 ns">${ic2("size", 26)}<b>글자 크기</b>${seg9([["", "보통"], ["big", "크게"]], S.fs || "", "fso9")}</div>`, app: () => row("ear", "AI 음성 안내", "AI 합성", a("go", "voc9")) + row("doc", "오픈소스", "", a("go", "oss9")) + row("doc", "약관", "", a("sto9", "law")) };
+    return { hd: () => `<button class="row p mp9" ${a("prof")}>${fav_("me", 72, ME.n)}<span class="f1"><b class="d d28">${ME.n}</b><br><span class="b mut">${m.now ? `기록 ${DN[m.dist] || ""} ${hms(m.now)}` : `러닝 ${RC.length}회`}${ph() && !SW.pub ? `<i class="d3l" role="img" aria-label="비공개">${ic("d3lk", 15)}</i>` : ""}</span></span><b class="ed">수정</b></button>
+<div class="p qk9"><button ${a("go", "rec")}><small>이번 달</small><span><b class="n">${RC.reduce((q, x) => q + x[2], 0).toFixed(0)}</b>km</span></button><button ${a("go", "myrace")}><small>내 대회</small><span>${r ? r.nd ? "<em>날짜 미정</em>" : `<b class="n">D-${diff(r.d)}</b>` : "<em>대회 추가</em>"}</span></button><button ${a("go", "conn")}><small>시계</small><span><em>${CN.garmin ? "가민" : CN.sh ? "삼성헬스" : CN.hc ? "헬스 커넥트" : "연결"}</em></span></button></div>`, t: [["voice", "코치", C90.tnm(), a("go", "coach")], ["time", "러닝 화면", md2 ? md2.n : "운동장", "run"], ["bell", "알림", al9 === "m" ? "아침 8시" : al9 === "e" ? "전날 저녁" : nt.length ? cut(nt, 1) : "꺼짐", "bell"], ["theme", "화면", thn, "view"], ["shirt", "옷차림과 모델", br, "wear"], ["pin", "내 정보", place(), "mine"]], run: () => (n ? row("time", "타이머와 지도", md2 ? md2.n : "운동장", a("n9pick")) : "") + swr("buz", "1km마다 진동", bz, "swo9", "v") + (n && KM1V ? swr("voice", "1km마다 음성 안내", S.km9.t, "swo9", "t") : "") + swr("stop", "자동 일시정지", n ? S.as9 : SW.auto, "swo9", "as") + swr("on", "화면 꺼짐 방지", SW.keep, "swo9", "keep") + (n && window.FN7 ? swr("lock", "출발, 도착 200m 숨기기", S.fn7cut !== 0, "swo9", "c7t") : "") + (n ? row("step", "메트로놈", S.cd9.on ? `${S.cd9.v}, ${(n.cad.sounds.find((z) => z[0] === S.cd9.s) || ["", ""])[1]}` : "끔", a("n9cad")) : ""), mine: () => row("pin", "내 동네", place(), a("place")) + ((pr) => pr ? row("flag", "내 기록", `${DN[pr.p.dist] || ""} ${hms(pr.p.r || pr.p.goal)}`.trim(), a("lk9", "g7e")) + row("bars", "주간 거리", WK7.wt(pr, T9.wkN(pr)) + "km", a("lk9", "w7j")) : row("flag", "내 기록", m.now ? `${DN[m.dist]} ${hms(m.now)}` : "없음", a("now9")) + row("bars", "주간 거리", wkm() == null ? "설정" : wkm() ? wkm() + "km" : "없음", a("wk9s")))(lk9()) + (document.querySelector("#app.wide") ? swr("pin", "정모 위치 공유", SW.here, "swo9", "here") : window.BLK9?.() ? row("lock", "차단한 사람", "", a("bks")) : "") + row("save", "기록 다운로드", "", a("pv", "기록 다운로드")), wear: () => `<div class="sr9 ns">${ic2("run", 26)}<b>사진</b>${seg9([["f", "여자"], ["m", "남자"]], w, "who9")}</div>` + row("shirt", "브랜드", BRD.find((b) => b[0] === sbr())[1], a("st", "brd")), gym: () => window.M90 && !window.M9F ? "" : `<div class="sr9 ns">${ic2("body", 26)}<b>마네킹</b>${seg9([["f", "여자"], ["m", "남자"]], window.M90 && M90.who ? M90.who() : w, "mw9")}</div>${window.M90 && M90.cols ? `<div class="sr9 ns">${ic2("theme", 26)}<b>색</b>${seg9(M90.cols, S.mc9 || M90.cols[0][0], "mc9")}</div>` : ""}`, bell: () => `<div class="sr9 ns cl9">${ic2("time", 26)}<b>훈련 알림</b>${seg9([["m", "아침 8시"], ["e", "전날 저녁"], ["x", "끔"]], al9, "al9s")}</div>` + row("bell", "시작 전 알림", al, a("sto9", "bld")) + row("topic", "알림 종류", nt.length === 5 ? "전체" : nt.length ? cut(nt, ph() ? 3 : S.fs ? 1 : 3) : "꺼짐", a("st", "noti")) + swr("time", "야간 방해 금지" + (document.querySelector("#app.wide") ? "" : '<small class="d3q">22시~7시</small>'), SW.night, "swo9", "night").replace(/(aria-label="[^"<]*)<small[^>]*>([^<]*)<\/small>/, "$1, $2"), view: () => `<div class="th5">${TH.map(([k, n2]) => `<button class="${S.th === k ? "on" : ""}" aria-pressed="${S.th === k}" ${a("th5", k)}><span class="app thm" data-th="${k}" data-tab="train"><i></i><i></i></span><b>${n2}</b></button>`).join("")}</div>` + (document.querySelector("#app.wide") ? "" : row("theme", "미리 보기", "", a("go", "theme"))) + `<div class="sr9 ns">${ic2("size", 26)}<b>글자 크기</b>${seg9([["", "보통"], ["big", "크게"]], S.fs || "", "fso9")}</div>`, app: () => row("ear", "AI 음성 안내", "AI 합성", a("go", "voc9")) + row("doc", "오픈소스", "", a("go", "oss9")) + row("doc", "약관", "", a("sto9", "law")) };
   };
   R.me = (p) => {
     if (!ph()) return oldMe(p);
@@ -1772,7 +1775,8 @@ const M9 = (() => {
     $("#nw9r").value = NW.t;
   };
   A.now9o = () => {
-    const o = S.me9 ? { ...S.me9 } : null;
+    const o = S.me9 ? { ...S.me9 } : null, p = [PR.dist, PR.now, PR.goal];
+    if (PR.dist !== NW.d) PR.goal = 0;
     S.me9 = { ...S.me9 || {}, dist: NW.d, now: NW.t };
     PR.dist = NW.d;
     PR.now = NW.t;
@@ -1782,6 +1786,7 @@ const M9 = (() => {
     toast("내 기록을 변경했어요", () => {
       if (o) S.me9 = o;
       else delete S.me9;
+      [PR.dist, PR.now, PR.goal] = p;
       save();
       at();
     });
@@ -1800,7 +1805,7 @@ const M9 = (() => {
     const f = A.prof, g = A.psv;
     A.prof = () => {
       const lp = lk9();
-      if (lp) return sheet(`<div class="p"><div style="display:grid;place-items:center">${fav_("me", 80, ME.n)}</div><label class="row" style="margin-top:14px;background:var(--sf);border-radius:16px;padding:0 16px"><span class="mut b" style="width:52px">이름</span><input id="mn" class="f1" value="${esc(ME.n)}" maxlength="10" style="height:52px;font-weight:700"></label><div style="margin-top:8px">${row("flag", "내 기록", `${DN[lp.p.dist] || ""} ${hms(lp.p.r || lp.p.goal)}`.trim(), a("lk9", "g7e"))}${swl(ph() ? [["pub", "기록 공개"], ["feed", "검색 허용"]] : [["pub", "내 기록 보여 주기"], ["feed", "피드에서 나를 찾을 수 있게"]])}</div><button class="btn" style="margin-top:12px" ${a("psn9")}>저장</button></div>`);
+      if (lp) return sheet(`<div class="p"><h2 class="h2">프로필 수정</h2><div style="display:grid;place-items:center">${fav_("me", 80, ME.n)}</div><label class="row" style="margin-top:14px;background:var(--sf);border-radius:16px;padding:0 16px"><span class="mut b" style="width:52px">이름</span><input id="mn" class="f1" value="${esc(ME.n)}" maxlength="10" style="height:52px;font-weight:700"></label><div style="margin-top:8px">${row("flag", "내 기록", `${DN[lp.p.dist] || ""} ${hms(lp.p.r || lp.p.goal)}`.trim(), a("lk9", "g7e"))}${swl(ph() ? [["pub", "기록 공개"], ["feed", "검색 허용"]] : [["pub", "내 기록 보여 주기"], ["feed", "피드에서 나를 찾을 수 있게"]])}</div><button class="btn" style="margin-top:12px" ${a("psn9")}>저장</button></div>`);
       if (S.me9 && RNG[S.me9.dist]) {
         PR.dist = S.me9.dist;
         PR.now = S.me9.now;
