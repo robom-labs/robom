@@ -1,8 +1,7 @@
-// 로그인·가입 한 화면(PLAN_543): 앱의 여는 화면과 같은 출발선 장면. 휴대폰은 장면 위에, 넓은 화면은 장면 오른쪽에 로그인 단추.
+// 로그인·가입 한 화면(R5 §4-2): 왼쪽은 고른 테마의 그림과 큰 글, 오른쪽은 로그인 단추(378: 새 화면과 같은 모습).
 // 빌드에 로그인 값이 없으면 버튼을 잠그고 "로그인 준비 중"을 그대로 알린다(LoginPanel).
 import type { Metadata } from "next";
 import { LoginPanel } from "@/components/auth/LoginPanel";
-import { StartPicture } from "@/components/auth/StartPicture";
 import { PROVIDER_NAMES } from "@/lib/auth/providers";
 import "@/components/auth/auth.css";
 import { PublicLayout } from "@/components/shell";
@@ -26,9 +25,14 @@ const FACTS = [
 export default function LoginPage() {
   return (
     <PublicLayout mainClassName="lgi">
-      <StartPicture />
+      <section className="lgi-brand" aria-label="로봄">
+        <p className="lgi-tag">달리는<br />모든 날</p>
+        <ul className="lgi-facts">
+          {FACTS.map((item) => <li key={item.label}><span>{item.label}</span><p><span className="num">{item.value}</span><b>{item.unit}</b></p></li>)}
+        </ul>
+      </section>
       <section className="lgi-side" aria-labelledby="lgi-title">
-        <LoginPanel facts={FACTS} />
+        <LoginPanel />
       </section>
     </PublicLayout>
   );

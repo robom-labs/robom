@@ -59,16 +59,6 @@ test("앱에 이미 로그인돼 있으면 로그인 창보다 열쇠를 먼저 
   assert.ok(go.indexOf("askKey()") > 0 && go.indexOf("askKey()") < go.lastIndexOf('BX.post({ t: "login" })'));
 });
 
-test("출발선 장면은 앱과 같은 규칙, 그림 여덟 장이 다 있다", async () => {
-  const code = src("lib/start-scene.ts");
-  for (const s of ["winter", "spring", "summer", "autumn"]) for (const h of ["am", "pm"]) {
-    assert.ok(code.includes(`${s}_${h}`));
-    assert.ok(readFileSync(new URL(`../public/start/${s}_${h}.webp`, import.meta.url)).length < 160_000, `${s}_${h} 160KB 이하`);
-  }
-  const panel = src("components/auth/LoginPanel.tsx");
-  assert.doesNotMatch(panel, /무료로 훈련 시작|로그인 없이 보기/);
-});
-
 test("네이버 앱 같은 앱 안에서 Google 을 누르면 같은 쪽을 Chrome 에서 연다", () => {
   const hook = src("components/auth/hooks.ts"), panel = src("components/auth/LoginPanel.tsx");
   const body = hook.slice(hook.indexOf("const here = "), hook.indexOf("}, () => \"\");", hook.indexOf("const here = ")));

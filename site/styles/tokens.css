@@ -268,8 +268,6 @@
   --shadow: 0 0 0 1px var(--k-line); --shadow-lift: 0 0 0 1px color-mix(in srgb, var(--k-ink) 30%, var(--k-sf)); --shadow-pop: 0 0 0 1px var(--k-line), 0 24px 60px rgba(0, 0, 0, .4); --elev-1: var(--shadow); --elev-2: var(--shadow-pop); --sh-run: none;
   --side-w: 0px; --rail-w: 0px; --top-h: 84px;
   --k-sky: #8fc6ff; --map-ink: #1c1046; --map-ink-2: #55496f; --map-pin: #c2321a; --map-paper: #fff; --map-sea: #dcebf7;
-  /* 로그인 쪽의 출발선 장면(PLAN_543): 밤길, 밝은 하늘, 그 위의 글 */
-  --lg-night: #07101a; --lg-dark: #0b202f; --lg-light: #bbd1d7; --lg-ink: #10202c; --lg-on: #fff;
   --ff-poster: "Black Han Sans", var(--font); --run-1: #ff1f2d; --run-2: #c4001a; --run-on: #fff;
 }
 :root:root:is([data-th="track"], [data-th="band"]) { color-scheme: light; --t-easy-ink: var(--k-ok); }
