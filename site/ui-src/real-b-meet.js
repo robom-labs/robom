@@ -980,6 +980,7 @@ if (NEW9) {
       if (live.pinAnywhere) {
         s.ok = 1;
         if (!NJ.p || NJ.p === "고른 자리") NJ.p = n && n[4] < 3 ? `${clean(n[0])}에서 ${km_(n[4])}` : "지도에서 고른 곳";
+        if (vague(NJ.p)) later_(c);
         if (live.naverName && !s.me && c.mv && vague(NJ.p)) who_.ask(NJ.at, (x) => named(c, x));
       } else {
         s.ok = n && n[4] < 20 ? 1 : 0;
@@ -993,7 +994,7 @@ if (NEW9) {
     const stick = () => {
       const n = $("#pmn"), c = cur(), V = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
       if (!n) return;
-      Object.defineProperty(n, "value", { configurable: true, get: () => V.get.call(n), set: (x) => { V.set.call(n, x); if (document.activeElement !== n) moved(); } });
+      Object.defineProperty(n, "value", { configurable: true, get: () => V.get.call(n), set: (x) => { V.set.call(n, x); if (document.activeElement !== n) moved(); if (live.pinAnywhere && x === "고른 자리") V.set.call(n, NJ.p); } });
       n.addEventListener("input", () => who_.stop());
       n.readOnly = !live.pinAnywhere; // 로봄 장소의 이름은 못 고친다
       mine();
@@ -1001,8 +1002,7 @@ if (NEW9) {
         if (cur() !== c || !n.isConnected) return;
         if (live.pinAnywhere && !NJ.p) { NJ.p = MP10.nmAt(NJ.at[0], NJ.at[1], JP) || ""; snap = 1; n.value = NJ.p; snap = 0; }
         moved();
-        if (live.pinAnywhere && n.value !== NJ.p) { snap = 1; n.value = NJ.p; snap = 0; }
-        if (live.pinAnywhere) later_(c);
+        if (live.pinAnywhere && n.value !== NJ.p) { snap = 1; n.value = NJ.p; n.oninput?.(); snap = 0; }
       };
       told();
       Promise.all([get(), M9.load(), M9.dongs()]).then(first, first);
