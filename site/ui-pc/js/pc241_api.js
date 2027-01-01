@@ -62,10 +62,10 @@ const places=api.places={
 /* ── 검색 하나로 장소, 대회, 정모, 톡방. 고르면 open의 값을 그대로 data-do에 */
 api.find=q=>{const k=sq(q);if(!k)return[];const top=(L,f,n)=>L.map((x,i)=>[Math.min(...f(x).map(t=>rank(t,k))),i,x]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,n),o=[],C=api.crs;
   if(C&&C.ok)o.push({n:'장소',L:C.find(q).slice(0,6).map(c=>({t:C.n(c),s:C.rg(c),open:'open|course|'+C.i(c)}))});
-  o.push({n:'대회',L:top(RACES,x=>[x.n,x.v,x.c,...x.k],6).map(([,i,x])=>({t:x.n,s:api.md(x.d)+' '+x.c,open:'open|race|'+i}))},
-   {n:'정모',L:top(JM.filter(x=>!x.off),x=>[x.n,x.p],6).map(([,,x])=>({t:x.n,s:x.p,open:'open|gather|'+JM.indexOf(x)}))},{n:'톡방',L:top(TKR,x=>[x.n,x.ph],6).map(([,,x])=>({t:x.n,s:x.ph||'',open:'open|talk|'+x.id}))});return o.filter(x=>x.L.length)};
+  o.push({n:'대회',L:top(RACES.filter(x=>x.d>=TODAY),x=>[x.n,x.v,x.c,...x.k],6).map(([,,x])=>{const i=RACES.indexOf(x);return{t:x.n,s:pc_.fn.race.md(i)+' '+x.c,open:'open|race|'+i}})},
+   {n:'정모',L:top(JM.filter(x=>!x.off),x=>[x.n,x.p],6).map(([,,x])=>({t:x.n,s:x.p,open:'open|gather|'+JM.indexOf(x)}))},{n:'톡방',L:top(TKR,x=>[x.n,x.ph],6).map(([,,x])=>({t:x.n,s:x.ph===x.n?(pc_.fn.talk.room(x.id)||{}).sub||'':x.ph||'',open:'open|talk|'+x.id}))});return o.filter(x=>x.L.length)};
 /* ── 알림에 뜰 것. 지금 있는 자료에서만: 참가한 정모(내일까지), 안 읽은 톡, 가까운 내 대회 */
-api.news=()=>{const o=[],my=JM.map((x,i)=>[x,i]).filter(([x,i])=>(MT.joined[i]||x.mine)&&!x.off&&x.d>=0&&x.d<=1);my.sort((a,b)=>a[0].d-b[0].d||(a[0].t<b[0].t?-1:1)).forEach(([x,i])=>o.push({k:'gather',t:x.n,s:(x.d?'내일 ':'오늘 ')+N5.ck(x.t)+', '+x.p,open:'open|gather|'+i}));TKR.filter(x=>x.u).forEach(x=>o.push({k:'talk',t:x.n,s:x.s9??x.l,u:x.u,open:'open|talk|'+x.id}));(S.races||[]).map(n=>RACES.find(x=>x.n===n)).filter(x=>x&&diff(x.d)>=0&&diff(x.d)<=30).forEach(x=>o.push({k:'race',t:x.n,s:diff(x.d)?'D-'+diff(x.d):'오늘',open:'open|race|'+RACES.indexOf(x)}));return o};
+api.news=()=>{const o=[],my=JM.map((x,i)=>[x,i]).filter(([x,i])=>(MT.joined[i]||x.mine)&&!x.off&&x.d>=0&&x.d<=1);my.sort((a,b)=>a[0].d-b[0].d||(a[0].t<b[0].t?-1:1)).forEach(([x,i])=>o.push({k:'gather',t:x.n,s:(x.d?'내일 ':'오늘 ')+N5.ck(x.t)+', '+x.p,open:'open|gather|'+i}));TKR.filter(x=>x.u).forEach(x=>o.push({k:'talk',t:x.n,s:x.s9??x.l,u:x.u,open:'open|talk|'+x.id}));(S.races||[]).map(n=>RACES.find(x=>x.n===n)).filter(x=>x&&!x.nd&&diff(x.d)>=0&&diff(x.d)<=30).forEach(x=>o.push({k:'race',t:x.n,s:diff(x.d)?'D-'+diff(x.d):'오늘',open:'open|race|'+RACES.indexOf(x)}));return o};
 /* ── 한 일만 되돌리기
    일을 하기 전(B)과 한 뒤(A)를 견줘 그 일이 바꾼 것만 기억한다. 되돌릴 때는 지금 것(C)에서 그만큼만 뺀다.
    그래서 훈련을 되돌려도 그 사이에 쓴 톡, 만든 정모, 누른 하트는 그대로 남는다 */

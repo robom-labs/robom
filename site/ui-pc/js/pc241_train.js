@@ -47,7 +47,7 @@ Object.assign(X,{
    const o=(Plan.d[k]||[]).find(x=>x.ev),v=ek,c=o?kmo(k,o.u):0;if(v!==c){if(!v)X.dyEv(k,0);else{if(!c)X.dyEv(k,5);const d=v-(c||5);if(d)X.dyEv(k,d===5&&!c?5:d)}}});for(let z=0;z<2;z++)fin.forEach(([k,v])=>{const y=X.p9Run(k),d=y?v-X.day(k).find(x=>x.u===y.u).km:0;if(d)X.dyKm(k,d)});return n>0},
  fillWeek:k=>wk(k,(p,i)=>{WK7.fl(p,i);TN12.inh(p);T9.fill9(p)}),
  fillMonth:mk=>wk(X.today,p=>{for(let i=T9.wkN(p);i<T9.wkN(p)+14;i++){if(i>=p.W.length-1)PG5.blk(p,p.W.length,i+6);const K=T9.ks7(p,i);if(K[0].slice(0,7)>mk)break;if(K[6].slice(0,7)<mk||WK7.pl(p,i))continue;WK7.fl(p,i)}TN12.inh(p);T9.fill9(p)}),
- race:k=>{const r=PG5.rcs().find(r=>r.d===k);return r?{i:r.i,n:r.n,km:Math.round(PG5.rkm(k)||0)}:null},
+ race:k=>{const r=PG5.rcs().find(r=>r.d===k);return r?{i:r.i,n:r.n,km:Math.round(PG5.rkm(k)||(X.nv()?Math.max(0,...r.k):0))}:null},
  off:k=>{const p=on();return!!(p&&p.off&&k>=p.off[0]&&k<p.off[1])},
  resting:()=>{const p=on();return!!(p&&p.off&&p.off[1]>X.today)},
  rest:(k,n)=>wk(k,()=>{A.k5rq();A.k5rb(k);A.k5rn(n);A.k5rs()}),
@@ -79,7 +79,8 @@ Object.assign(X,{
  rc:()=>{const r=TN12.RC;if(!r)return null;const nb=r.nv,m=r.m&&!nb,v=nb?P9.v0(P9.DM[10],3600):P9.v0(P9.DM[r.d],r.t),g=!nb&&r.g?P9.v0(P9.DM[r.d],r.g):v,val=m?r.g||r.t:r.t,L=(PG5.RGL||{})[r.d];return{nv:!!nb,m:!!m,lo:nb?(r.run||1.5)===1.5:!!L&&r.t<=L[0],hi:nb?r.run>=30:!!L&&r.t>=L[1],d:r.d,g:r.g,none:m&&!r.g,v:PG5.clk(val),p:X.pf(val/(P9.DM[r.d]/1000)),stg:WK7.stg(r.run),mn:r.mn||20,P:[['e','이지런',v],['l','롱런',v],['t','템포런',g],['f','인터벌',g],['r','레이스페이스',g]].map(([k,n,z])=>{const b=P9.band(z,k,nb?10:r.d);return{g:k,n,p:`${X.pf(Math.min(...b))}~${X.pf(Math.max(...b))}`}})}},
  offNv:(k,g)=>{const W=X.week(k).days.filter(d=>d>=X.today),D=W.filter(d=>!X.jmOn(d)),had=W.filter(d=>X.p9Run(d));X.rcOpen();if(!TN12.RC)return false;X.rcDo('d','10');if(!X.rcOk()||X.nv())return false;D.forEach(d=>{const y=X.p9Run(d),want=d===k||had.includes(d);if(want&&!y)X.dyKind(d,'e');else if(!want&&y)X.dyKind(d,'x')});/* 정모 날에 없던 훈련이 새로 얹히면 뺀다 */W.forEach(d=>{const y=X.jmOn(d)&&!had.includes(d)&&X.p9Run(d);if(y)X.dyKind(d,'x')});X.dyKind(k,g);return true},
  rcDo:(n,...a)=>X.calm(()=>{A[{m:'rcm12',d:'rcd12',t:'rct12',s:'rcs12',g:'rcg12'}[n]](...a)}),
- rcOk:()=>X.calm(()=>{const a=JSON.stringify(S.p9);A.rc12o();T9.redo();return a!==JSON.stringify(S.p9)}),
+ // 첫 계획을 실행 취소하면 훈련 화면이 쥔 기록 창이 남는다: 처음 것으로 표시하지 않으면 휴대폰이 「고치기」로 알고 아무것도 안 짠다
+ rcOk:()=>X.calm(()=>{const a=JSON.stringify(S.p9);if(X.first()&&TN12.RC)TN12.RC.f=1;A.rc12o();T9.redo();return a!==JSON.stringify(S.p9)}),
  // 저장하지 않고 미리: 진짜로 짜 본 뒤 한 글자도 남기지 않고 되돌린다. 그사이 저장소에는 쓰지 않는다
  rcPeek:f=>{const r0=TN12.RC;if(!r0)return null;const r={...r0},ls=Storage.prototype.setItem,e={...PG5.E5},z={...T9.W9},n=stack.map(x=>x),tb=tab,o=TS.t,nl=NAV.L.slice(),sp=S.plan,b9=S.p9.L.map(p=>[p.id,'b9'in p]);let w=null;Storage.prototype.setItem=()=>{};try{X.tx(()=>{X.rcOk();w=f();return false})}finally{S.plan=sp;S.p9.L.forEach(p=>{if(b9.some(q=>q[0]===p.id&&!q[1]))delete p.b9});Storage.prototype.setItem=ls;for(const[a,b]of[[PG5.E5,e],[T9.W9,z]]){for(const k in a)if(!(k in b))delete a[k];Object.assign(a,b)}stack.splice(0,stack.length,...n);tab=tb;TS.t=o;NAV.L=nl;if(!TN12.RC)X.rcOpen();if(TN12.RC){const c=TN12.RC;for(const k in c)delete c[k];Object.assign(c,r)}}return w},
  // 빠른 날 수와 롱런 종류. 휴대폰의 수정 창이 쓰는 셈(fd7, lvlk)을 그대로
@@ -158,7 +159,7 @@ const TR=F.train={
  restBack:(k,n)=>X.d(k,+n),restTo:()=>X.restTo(), // 쉬는 중일 때 다시 뛰는 날
  resume:()=>plan('오늘부터 재개했어요',()=>X.resume()),
  // 기록과 지금 수준: 여는 것부터 완료까지 한 벌(완료 전에는 아무것도 안 바뀐다)
- recOpen:()=>{X.rcOpen();return X.rc()},recRead:()=>X.rc(),recSet:(n,v)=>{X.rcDo(n,...(v==null?[]:[v]));return X.rc()},recSave:first=>plan(first?'이번 주 훈련을 짰어요':'기록을 변경했어요',()=>first?(X.rcOk(),true):X.rcOk()),
+ recOpen:()=>{X.rcOpen();return X.rc()},recRead:()=>X.rc(),recSet:(n,v)=>{X.rcDo(n,...(v==null?[]:[v]));return X.rc()},recSave:first=>plan(first?'이번 주 훈련을 짰어요':'기록을 변경했어요',()=>first?(X.rcOk(),!X.first()):X.rcOk()),
  // 저장하기 전에, 지금 고른 기록으로 짠 이번 주. 꼴은 week()와 같다. recOpen 뒤에. 고른 것이 없으면 null
  recWeek:()=>X.rcPeek(()=>TR.week(X.today)),
  // 빠른 날 수(0~3)와 롱런 종류(e LSD, b 점점 빠르게, r 끝만 대회 페이스, s 대회 페이스 3회). 둘째를 비우면 읽기: {on, list:[{v, n, on, ok}]}. 입문은 null

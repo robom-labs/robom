@@ -9,7 +9,7 @@ import type { Step, StepKind } from "../lib/plan-engine/steps";
 /** 새 화면의 할 것 하나. */
 export type UiItem = {
   u: string; k: "run" | "str"; id: string; m: number; n: string;
-  src?: string; done?: number; did?: number; rd?: number; mv?: string[];
+  src?: string; done?: number; did?: number; dk?: number; rd?: number; mv?: string[];
   must?: number; lg?: number; hd?: number; sk?: number; lost?: number; rc?: number | string; fl?: unknown;
   /** 고른 코스의 이름표(코스 자료의 i) */
   ci?: string;
@@ -205,7 +205,7 @@ export function itemOfBlock(block: UiBlock, env: PlanEnv): UiItem {
 }
 
 // ── 전체 읽기 ──
-export type DoneFacts = { ids: ReadonlySet<string>; runs: ReadonlyMap<string, { min: number; blockId?: string }[]>; gyms: ReadonlySet<string> };
+export type DoneFacts = { ids: ReadonlySet<string>; runs: ReadonlyMap<string, { min: number; km?: number; blockId?: string }[]>; gyms: ReadonlySet<string> };
 
 /** 블록 줄 → 날짜마다 할 것. 끝낸 표시는 새 화면이 적은 것, 오늘 끝낸 블록, 그날 기록에서 와요(옛 화면과 같은 셈). */
 export function readUi(days: Pick<Days, "lines">, env: PlanEnv, facts: DoneFacts): UiDays {
@@ -217,10 +217,10 @@ export function readUi(days: Pick<Days, "lines">, env: PlanEnv, facts: DoneFacts
   for (const [date, items] of Object.entries(out)) markDone(date, items, facts);
   return out;
 }
-/** 기록과 끝낸 블록으로 완료 붙이기. */
+/** 기록과 끝낸 블록으로 완료 붙이기. 거리(dk)도 그 기록의 것: 없으면 화면이 분과 계획 페이스로 어림해서 기록과 달라져요. */
 export function markDone(date: string, items: UiItem[], facts: DoneFacts) {
   const runs = [...(facts.runs.get(date) ?? [])];
-  const take = (item: UiItem, at: number) => { item.done = 1; if (at >= 0) { item.did ??= Math.max(1, runs[at].min); runs.splice(at, 1); } };
+  const take = (item: UiItem, at: number) => { item.done = 1; if (at >= 0) { item.did ??= Math.max(1, runs[at].min); if ((runs[at].km ?? 0) >= 0.01) item.dk ??= +runs[at].km!.toFixed(2); runs.splice(at, 1); } };
   for (const item of items) {
     const at = item.k === "run" ? runs.findIndex((run) => run.blockId === item.u) : -1;
     if (facts.ids.has(item.u) || at >= 0) take(item, at);

@@ -1,6 +1,7 @@
 // 날씨와 옷차림(기획 3-2). 창 끝까지 이어진 하늘, 네 때의 사람, 10일
 (()=>{
-const P=window.pc_,A=P.api,TR=P.F.train,TD=P.F.today,WR=P.F.wear,ic=A.ic,esc=A.esc,X=P.x,O=P.on,T=A.today,S=()=>P.st.wear,num=t=>X.num(t);
+const P=window.pc_,A=P.api,TR=P.F.train,TD=P.F.today,WR=P.F.wear,ic=A.ic,esc=A.esc,X=P.x,O=P.on,S=()=>P.st.wear,num=t=>X.num(t); // T: 오늘. 켜 둔 채 밤 12시를 넘기면 바뀐다
+let T=A.today;(P.dys=P.dys||[]).push(()=>{T=A.today});
 const now=()=>TD.now().h,last=()=>TD.hours().at(-1).h,cur=s=>TD.at(Math.max(now(),Math.min(last(),s.h??now()))),dk=h=>A.d(T,h>=24?1:0);
 const W={s:'맑음',c:'흐림',r:'비',n:'눈',l:'번개와 비',x:'비나 눈'},wd=q=>q?W[q.icon]||'':'';
 const wet=x=>x.rain.cm?`${x.rain.cm}cm`:x.rain.mm?`${x.rain.mm}mm`:'';
