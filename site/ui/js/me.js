@@ -90,6 +90,15 @@ A.psv = () => {
   toast("저장했어요");
 };
 const RC = [];
+/** 끝낸 헬스: {d 날, n 이름, s 초, mv 동작 수, rd 세트, id}. 새것부터. 러닝의 합과 배지에는 안 섞는다. */
+const RGY = [], rgm = (L) => L.reduce((t, x) => t + Math.max(1, Math.round(x.s / 60)), 0), rgt = (m) => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`, rgx = (x) => [x.mv ? `동작 ${x.mv}개` : "", x.rd ? `${x.rd}세트` : ""].filter(Boolean).join(", ");
+/** 휴대폰 기록의 헬스 묶음. 러닝이 없으면 맨 위 큰 숫자도 헬스로. */
+const rgs = () => !RGY.length ? "" : `${RC.length ? `<div class="p row rgh" style="align-items:baseline;justify-content:space-between;margin-top:30px"><h2 class="h2" style="margin:0">헬스</h2><b class="mut">${RGY.length}회, ${rgt(rgm(RGY))}</b></div>` : `<div class="p"><div class="row" style="align-items:flex-end;gap:8px"><span class="n" style="font-size:104px">${rgm(RGY)}</span><b class="s20" style="padding-bottom:12px">분</b></div><p class="b mut">헬스 ${RGY.length}회</p></div>`}<div class="rcg">${RGY.map((x) => `<button ${a("gr9", x.id)} aria-label="${+x.d.slice(8)}일 ${x.n}"><b class="s13 mut">${+x.d.slice(8)}일 ${WD[pd(x.d).getDay()]}</b><span class="rl"><span style="display:grid;place-items:center;height:100%;color:var(--ac)">${ic("gym", 46)}</span></span><span class="nw"><span class="n" style="font-size:26px">${Math.max(1, Math.round(x.s / 60))}</span><b class="s13"> 분</b></span><b class="s13 el mut" style="display:block">${x.n}</b></button>`).join("")}</div>`;
+/** 헬스 기록 하나. */
+A.gr9 = (id) => {
+  const x = RGY.find((q) => q.id === id);
+  x && sheet(`<div class="p rg9"><h2 class="h2">${x.n}</h2><p class="b mut">${T9.dfull(x.d)}</p><div class="row" style="align-items:flex-end;gap:8px"><span class="n" style="font-size:72px">${Math.max(1, Math.round(x.s / 60))}</span><b class="s20" style="padding-bottom:10px">분</b></div>${rgx(x) ? `<p class="b">${rgx(x)}</p>` : ""}${A.grx ? `<button class="btn gh" style="margin-top:20px" ${a("grx", x.id)}>지우기</button>` : ""}</div>`);
+};
 RC.unshift(...(S.rcx || []).filter((x) => x[5]));
 const rpn = (n) => n;
 const rcf = (x) => {

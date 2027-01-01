@@ -1282,5 +1282,7 @@ const R9 = (() => {
     });
     oldM && oldM(v, ...q);
   };
-  Object.assign(R9, { ST, SC, sid, snm, man, runT, strT, lite, px, spx, fit, xr });
+  // 부위마다 「기본」 하나. 헬스 목록, 시작 화면, PC가 모두 이것을 쓴다
+  const bs = (c, m) => sid(ST.find((e) => e.c === c), m) || xmk(m, c === "saf" ? "u" : "p", sc(c)[3]);
+  Object.assign(R9, { ST, SC, sid, bs, snm, man, runT, strT, lite, px, spx, fit, xr });
 })();

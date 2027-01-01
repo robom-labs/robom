@@ -35,7 +35,7 @@ window.GO222 = (() => {
   const PT = [["all", "전신", "기초 체력"], ["low", "하체", "다리 힘, 무릎 보호"], ["glu", "엉덩이", "앞으로 미는 힘"], ["clf", "종아리", "탄력, 발목 안정"], ["cor", "코어", "자세 유지, 허리 보호"], ["up", "상체", "어깨와 팔, 바른 자세"], ["saf", "부상 예방", "무릎, 발목, 골반"]];
   const PK5 = { all: "rn", low: "glute+thigh", glu: "glute", clf: "calf", cor: "core", up: "up", saf: "safe" }, pn = (p) => PT.find((q) => q[0] === p)[1] + (p === "saf" ? "" : document.querySelector("#app.wide") ? " 근력" : " 기본");
   const sx = (p, m) => {
-    const id = xmk(m, p === "saf" ? "u" : "p", PK5[p]);
+    const id = R9.bs(p, m);
     return mk1({ k: "str", id, n: pn(p), nn: pn(p), m, pt: p });
   };
   const ptOf = (x) => {

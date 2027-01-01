@@ -208,7 +208,7 @@ const away = {
     try { const o = JSON.parse(localStorage.getItem("robom:ui:v1")); if (o) localStorage.setItem("robom:ui:v1", JSON.stringify({ ...o, vt: S.vt })); } catch { /* 못 적으면 보던 화면 그대로 */ }
   },
   far: () => !window.__UI.big && !wideOn() && S.vt > 0 && Date.now() - S.vt > 18e5 && !away.run(),
-  tab: (h) => ["train", "race", "course", "meet", "me"].includes(h),
+  tab: (h) => ["train", "gym", "race", "course", "meet", "me"].includes(h),
   /** 달리는 중이거나 끝내지 않은 달리기가 있으면 그 화면을 지킨다. */
   run() { try { return !!document.getElementById("lv") || !!localStorage.getItem("robom:ui:run:v1"); } catch { return false; } },
   /** 쓰던 글이 있으면 지킨다. */
@@ -256,6 +256,7 @@ Object.assign(REAL, {
     if (!REAL.up) return;
     REAL.data();
     if (REAL.want && tab === "find") { FT.t = REAL.want; FT.sel = null; }
+    REAL.str();
     const c = cur();
     if (c.wait) { delete c.wait; re(); }
     else if (!wOn()) bar();
@@ -301,22 +302,30 @@ Object.assign(REAL, {
   },
   /** 주소 끝(#race 같은)으로 화면을 연다. 모르는 것은 오늘. */
   open(h, first) {
+    if (/^w1\./.test(h) && !window.__UI.pc) { // PC의 「훈련을 휴대폰으로」 QR: 나중 묶음(w1_read.js)이 오늘 위에 연다
+      if (LATE.on && window.W1) return window.W1.run(h.slice(0, 600));
+      window.W1R = h.slice(0, 600);
+      h = "today";
+    }
     const to = /^(room|meetup)=([\w-]{1,80})$/.exec(h); // 폰 알림을 눌러 온 것: 톡방이나 정모. 받은 뒤 real-b-meet.js 가 연다.
     if (to) { REAL.to = to.slice(1); h = "meet"; }
     if (/^(prof|set)$/.test(h) && !window.__UI.pc) h = "me"; // PC 의 프로필과 설정 주소: 휴대폰과 태블릿에서는 내 프로필 하나
     const nw = /^new=([\w-]{1,80})\.(\d{4}-\d\d-\d\d)\.([0-2]\d)([0-5]\d)\.(\d{1,2})\.(\d{3})$/.exec(h); // 로그인 앞에서 짜 본 정모: 돌아오면 그대로 잇는다(real-b-meet.js)
     if (nw) { REAL.nw = nw.slice(1); h = "meet"; }
     if (h === "start") { let n = 0; const f = () => (LATE.on ? A.hub() : ++n < 75 && setTimeout(f, 200)); setTimeout(f, 60); } // 읽는 쪽의 가운데 단추: 오늘 위에 시작 화면
-    const t = { train: "train", race: "find", course: "find", meet: "meet" }[h] || "today";
+    const gym = h === "gym"; // 헬스: 휴대폰은 훈련 안의 탭, 태블릿은 제 자리가 있다
+    const t = { train: "train", gym: "train", race: "find", course: "find", meet: "meet" }[h] || "today";
     if (t === "find") { if (LATE.on) FT.t = h, FT.sel = null; else REAL.want = h; }
-    if (!first) { tabgo(t); if (h === "me") go("me"); if (to) REAL.deep?.(); return; }
+    if (gym) { REAL.gym = 1; if (LATE.on) REAL.str(); }
+    if (!first) { tabgo(t); if (/^(gym|rec)$/.test(h) && wOn()) WIDE.X.nav(h); if (h === "me") go("me"); if (to) REAL.deep?.(); return; }
     tab = t;
     stack = [{ n: t, p: {} }];
     window.WIDE && wideOn() ? WIDE.set(true) : paint("");
+    if (/^(gym|rec)$/.test(h) && wOn()) WIDE.X.nav(h); // 태블릿: 새로 고쳐도 헬스와 기록 그대로
     if (h === "me") go("me");
   },
   hash() {
-    return stack.some((x) => x.n === "me") ? "me" : tab === "find" ? ((LATE.on ? FT.t : REAL.want) === "course" ? "course" : "race") : tab;
+    return stack.some((x) => x.n === "me") ? "me" : tab === "find" ? ((LATE.on ? FT.t : REAL.want) === "course" ? "course" : "race") : tab === "train" && LATE.on && !wOn() && REAL.str(1) ? "gym" : tab;
   },
 });
 {

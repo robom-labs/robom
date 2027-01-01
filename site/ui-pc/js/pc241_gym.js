@@ -4,13 +4,13 @@ const P=window.pc_,X=P.api,F=P.F=P.F||{},plan=(say,run)=>({say,run});
 /* ── 휴대폰 이름은 이 묶음에서만 */
 const G_={all:'rn',low:'glute+thigh',glu:'glute',clf:'calf',cor:'core',up:'up',saf:'safe'};
 Object.assign(X,{
- gyMake:(p,m,rot)=>xmk(m,p==='saf'?'u':'p',G_[p],rot?{rot}:{}),gySet:id=>SET(id),gyPar:id=>xpar(id),gyStr:(...a)=>xstr(...a),gyFit:(m,mv)=>sfit(m,mv),gyAlt:(k,no)=>xlk(k,no),gyAll:()=>SMV(),
+ gyMake:(p,m,rot)=>rot?xmk(m,p==='saf'?'u':'p',G_[p],{rot}):R9.bs(p,m),gyOld:(p,m)=>xmk(m,p==='saf'?'u':'p',G_[p]),gySec:(q,rd,rs)=>xsec(q,rd,rs),gyBase:k=>sbase(k),gySet:id=>SET(id),gyPar:id=>xpar(id),gyStr:(...a)=>xstr(...a),gyFit:(m,mv)=>sfit(m,mv),gyAlt:(k,no)=>xlk(k,no),gyAll:()=>SMV(),
  gyMove:k=>{const M=MOVES[k];return M?{k,n:M.n,hold:!!M.hold,side:!!M.side,tint:M.tint||[],reps:M.reps}:null},gyCue:k=>CUE[k]||CUE[k.replace('_R','')]||'',gyMus:t=>RN(t),gyBody:t=>M9K[t]||t,gyRep:k=>Stage.rep(k),gyEven:k=>EVEN.includes(k),gyHold:k=>!!hd_(k),
  gyMk:(id,m,n,p)=>({...Plan.mk('str',id,m,'own'),n,nn:n,pt:p}),
  gyPut:(k,x)=>X.calm(()=>{(Plan.d[k]=Plan.d[k]||[]).push(x);Plan.save();T9.redo();return true}),
  gyEdit:(u,id,m,n,p)=>X.calm(()=>{const f=Plan.find(u);if(!f||f[2].k!=='str'||f[2].done)return false;Object.assign(f[2],{id,m,n,nn:n,pt:p});delete f[2].mv;delete f[2].rd;Plan.save();T9.redo();return true}),
  gyFind:u=>{const f=Plan.find(u);return f&&f[2].k==='str'?{k:f[0],id:f[2].id,m:f[2].m,done:!!f[2].done}:null},
- gyDone:(id,m,u)=>X.calm(()=>{dlog('str',id,m,u);T9.redo();return true}),
+ gyDone:(id,m,u,r)=>X.calm(()=>{const z=dlog('str',id,m,u);if(r&&X.gyLog)X.gyLog(z.u,r,X.gySet(id).rd);T9.redo();return true}),
  gyPlan:()=>S.ho7?{m:S.ho7.m,days:S.ho7.days.slice()}:null,
  gyPlanSet:(m,d)=>X.calm(()=>{A.ho7();A.ho7m(m);const now=S.ho7?S.ho7.days.slice():[0,2,4];d.filter(x=>!now.includes(x)).forEach(x=>A.ho7d(x));now.filter(x=>!d.includes(x)).forEach(x=>A.ho7d(x));A.ho7g();return true}),
  gyPlanOff:()=>X.calm(()=>{if(!S.ho7)return false;for(const k in Plan.d)if(k>=TODAY)Plan.d[k]=Plan.d[k].filter(x=>!x.ho7||x.done);delete S.ho7;save();T9.redo();return true}),
@@ -28,9 +28,10 @@ Object.assign(X,{
 });
 const PT=[['all','전신','기초 체력'],['low','하체','다리 힘, 무릎 보호'],['glu','엉덩이','앞으로 미는 힘'],['clf','종아리','탄력, 발목 안정'],['cor','코어','자세 유지, 허리 보호'],['up','상체','어깨와 팔, 바른 자세'],['saf','부상 예방','무릎, 발목, 골반']],MN=[10,15,20,30,40,60];
 const pn=p=>{const q=PT.find(q=>q[0]===p);return q?q[1]+(p==='saf'?'':' 기본'):'내가 고른 헬스'},ptOf=id=>{const g=(/^x\d+\.[a-z]\.([^.~]+)/.exec(id)||[])[1];return Object.keys(G_).find(k=>G_[k]===g)||''};
-const base=k=>k.replace('_R',''),std=id=>{const p=ptOf(id),z=X.gyPar(id);return!!p&&id===X.gyMake(p,z.m)};
+const base=k=>k.replace('_R',''),std=id=>{const p=ptOf(id),z=X.gyPar(id);return!!p&&[X.gyMake(p,z.m),X.gyOld(p,z.m)].includes(id)};
 // 동작이 바뀌면 시간에 맞는지 보고, 안 맞으면 5분씩 옮긴다(휴대폰과 같은 규칙)
-const fit=(id,mv,vs)=>{const p=X.gyPar(id);let q=X.gyStr(p.m,p.by,p.g,mv,vs);if(!Object.keys(vs).length&&!X.gyFit(p.m,mv)){const d=mv.length<p.mv.length?-5:5;for(let m=p.m;m>=5&&m<=60;m+=d)if(X.gyFit(m,mv)){q=X.gyStr(m,p.by,p.g,mv,vs);break}}return q};
+// 횟수와 세트가 적힌 것은 쉬는 시간을 그대로 두고 분을 다시 센다(휴대폰의 직접 수정과 같은 셈)
+const fit=(id,mv,vs)=>{const p=X.gyPar(id);if(p.vs.rd){const z=X.gySet(id),v=Object.fromEntries(mv.map(k=>[k,vs[k]||z.q.find(q=>q.k===k)?.v||X.gyBase(k)])),m=Math.max(1,Math.round(X.gySec(mv.map(k=>({k,v:v[k]})),z.rd,Math.max(10,z.rs))/60));return X.gyStr(m,p.by,p.g,mv,{...v,rd:z.rd})}let q=X.gyStr(p.m,p.by,p.g,mv,vs);if(!Object.keys(vs).length&&!X.gyFit(p.m,mv)){const d=mv.length<p.mv.length?-5:5;for(let m=p.m;m>=5&&m<=60;m+=d)if(X.gyFit(m,mv)){q=X.gyStr(m,p.by,p.g,mv,vs);break}}return q};
 const res=(id,why)=>({ok:!why,id,why:why||'',m:X.gySet(id).m});
 const G=F.gym={
  parts:()=>PT.map(([p,n,how])=>({p,n,how})),minutes:()=>MN.slice(),
@@ -76,7 +77,7 @@ const G=F.gym={
  // 모델을 앞(f), 옆(s, 처음 각도), 뒤(b)에서
  face:(H,k,f)=>{const m=H&&H.el&&H.el._m;if(!m)return;m.vx=0;m.home=0;m.turn=f==='s'?0:((f==='b'?180:0)-X.gyYaw(k))*Math.PI/180;H.turn(0)},
  // 끝낸 것 적기: 1분이 안 되면 적지 않는다(휴대폰과 같음)
- finish:(id,r,u)=>plan(`${pn(ptOf(id))} ${r.min}분`,()=>r.sec>=60&&X.gyDone(id,r.min,u)),
+ finish:(id,r,u)=>plan(`${pn(ptOf(id))} ${r.min}분`,()=>r.sec>=60&&X.gyDone(id,r.min,u,r)),
  feel:v=>plan('',()=>X.gyFeel(v)),shot:(id,m)=>X.gyShot(id,m),post:(id,m)=>plan('피드에 게시했어요',()=>X.gyPost(id,m)),
  // 3D 마네킹과 근육 몸. host는 크기가 정해진 빈 칸
  // 바탕은 비운다(o.room이면 남색 방)

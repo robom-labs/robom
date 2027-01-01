@@ -215,8 +215,20 @@ const recs = () => {
     if (i) LINES.set(i, { i, n, p: r.line, ph: "", k: "", far: 1 });
     return [+r.date.slice(8), n, +r.km.toFixed(2), mmss(r.sec), 1, { ind: i ? 0 : 1, dt: r.date, ci: i, sp: (r.splits || []).map((s) => s.sec), id: r.id, r }];
   }));
+  const nn = new Map(items().map((x) => [x.u, x.nn || x.n]));
+  RGY.splice(0, RGY.length, ...B.log.read().filter((r) => B.log.kind(r) === "strength").sort((p, q) => (p.date < q.date ? 1 : p.date > q.date ? -1 : q.at - p.at)).map((r) => ({ d: r.date, n: safe(nn.get(r.blockId)) || "헬스", s: r.sec, mv: r.strength?.moves || 0, rd: r.strength?.sets || 0, id: r.id })));
 };
 bestRec = () => [];
+/** PC와 태블릿의 따라 하기도 휴대폰처럼 기록에. 적는 묶음은 시작할 때 미리 받아 둔다(닫는 순간에도 남게). 1분 미만은 안 적는다. */
+let gym9 = null;
+A.gywm = () => B.more().then((m) => (gym9 = m[1]));
+/** 되돌리면 기록도 같이. */
+A.gylx = (u) => B.log.read().filter((r) => r.blockId === u).forEach((r) => B.log.remove(r.id));
+A.gylg = (u, sec, moves, sets) => {
+  if (!(sec >= 60)) return;
+  const put = (m) => B.log.read().some((r) => r.blockId === u) || m.addRun({ date: TODAY, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, blockId: u });
+  return gym9 ? put(gym9) : A.gywm().then(() => put(gym9));
+};
 B.log.on(() => { pull(); recs(); soon(); });
 
 // ── 나 ──
