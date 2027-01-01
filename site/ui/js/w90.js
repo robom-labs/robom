@@ -4348,11 +4348,26 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     });
     return o;
   };
-  X.n8fo = () => {
-    const p = cp(), { x, n } = cu(p);
+  // 하던 헬스를 잠깐 적어 둔다(휴대폰과 같은 자리). 새로 고쳐도 하던 세트에서 멈춘 채로 이어진다
+  const GK8 = "robom:ui:gym:v1", fkp = () => {
+    if (!F || F.sec < 5) return;
+    try {
+      localStorage.setItem(GK8, JSON.stringify({ w8: 1, x: F.x, n: F.n, u: F.u, i: F.i, sec: F.sec, dm: [...F.dm], d: TODAY, at: Date.now() }));
+    } catch {
+    }
+  };
+  addEventListener("pagehide", fkp);
+  X.n8fr = (w) => {
+    if (F || !w.x || !seq(w.x)[w.i]) return localStorage.removeItem(GK8);
+    X.nav("gym");
+    X.n8fo(w);
+  };
+  X.n8fo = (w) => {
+    const p = cp(), { x, n } = w && w.x ? w : cu(p);
     if (F) return;
-    const L = seq(x), r0 = L[0].rs;
-    F = { x, n, u: p.u, L, i: 0, ph: "rdy", t: r0, ps: 0, ac: 0, sec: 0, dm: /* @__PURE__ */ new Set(), at: performance.now(), gc: {}, tt: r0 };
+    const L = seq(x), r0 = L[0].rs, B9 = w && w.x;
+    F = { x, n, u: B9 ? w.u : p.u, L, i: 0, ph: "rdy", t: r0, ps: 0, ac: 0, sec: 0, dm: /* @__PURE__ */ new Set(), at: performance.now(), gc: {}, tt: r0 };
+    if (B9) Object.assign(F, { i: w.i, sec: w.sec, dm: new Set(w.dm), ph: "go", ps: 1, pr: Math.max(1, Stage.rep(F.L[w.i].z.k) || 2.5) });
     GC.load();
     A.gywm && A.gywm();
     N.fo = 1;
@@ -4431,6 +4446,10 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     F.at = now;
     if (F.ps) return;
     F.sec += dt;
+    if (F.sec - (F.sv || 0) > 2) {
+      F.sv = F.sec;
+      fkp();
+    }
     const s = F.L[F.i], h = MOVES[s.z.k].hold;
     F.pr = h ? 1 : Math.max(1, Stage.rep(s.z.k) || 2.5);
     if (F.ph !== "go") {
@@ -4490,6 +4509,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
   }, fend = (all) => {
     fhf();
     const f = lf = fcl(), m = Math.max(1, Math.round(f.sec / 60));
+    localStorage.removeItem(GK8);
     re();
     if (f.sec < 60) return toast("1분 미만, 기록 안 됨");
     if (all) return X.n8fd(m);

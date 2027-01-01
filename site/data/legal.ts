@@ -154,6 +154,11 @@ const PRIVACY_TRAIN_WEEK_TEXT = "훈련 화면 설정을 이 기기에 둠: 이 
 export const PRIVACY_UI_KEYS_POSTED = "2026-12-28";
 const PRIVACY_UI_KEYS_TEXT = "새 화면이 이 기기에 두는 것: 이 기기에 두는 것 표에 다섯 줄 더함(지금 하는 달리기, 이모티콘, 고른 테마, 누구 것인지, 다른 계정으로 로그인했을 때 따로 둔 것) · 새 화면 설정 줄에 쓰다 만 글과 코치가 이미 한 말의 번호를 더함 · 서버로 안 보냄 · 로그아웃 때 같이 지움(고른 테마만 남음) · 받는 항목·맡기는 곳은 그대로";
 
+/** 하던 헬스를 이어 하려고 이 기기에 두는 것을 8번 표에 더한 날 = 시행일. 이 기기에만 두고 서버로 안 보내며 로그아웃 때 같이 지운다. 위와 같은 규칙(바로 시행).
+ *  TODO(merge-day): main 에 올라가는 날로 이 상수만 고친다. */
+export const PRIVACY_GYM_KEY_POSTED = "2027-01-01";
+const PRIVACY_GYM_KEY_TEXT = "하던 헬스를 이 기기에 둠: 이 기기에 두는 것 표에 한 줄 더함 · 서버로 안 보냄 · 로그아웃 때 같이 지움 · 받는 항목·맡기는 곳은 그대로";
+
 /** ㉒ 22-L1 이용약관 고침(제11조 이용 요금과 한도 · 제7장 뺌)을 알린 날. 시행일은 이 날 + 7일로 저절로 정해져요(약관 제4조②).
  *  null 이면 아직 안 알린 것 — 약관 화면은 지금 약관(2026-12-v1)을 그대로 보여 주고, 새 약관(TERMS_22)은 준비만 해 둬요.
  *  TODO(notice-day): 이 공지가 main 에 올라간 날이에요. 배포가 다음 날로 넘어가면 이 날짜도 같이 옮겨요(시행일은 이 날 + 7일로 저절로 · 알림보다 시행일이 먼저 오면 안 됨). */
@@ -459,6 +464,7 @@ export const PRIVACY: LegalDocument = {
           ["robom:my-race:v1, robom:race-alerts:v1", "로그인 전 찜·알림", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:ui:v1", "새 화면 설정(테마·지역·담은 대회·즐겨찾기·고정한 톡방·코치 목소리·사진 모델·옷 브랜드·내가 차단한 사람의 닉네임 등), 쓰다 만 글(톡·댓글·글쓰기), 코치가 이미 한 말의 번호 · 이 기기에만", "로그아웃하거나 사이트 데이터를 지울 때(쓰다 만 글은 보내거나 지우면 바로)"],
           ["robom:ui:run:v1", "지금 하는 달리기(훈련, 지난 시간, 거리, 1km마다 시간). 앱이 꺼져도 이어 하려고 · 위치 좌표는 안 적음 · 이 기기에만", "달리기를 끝내거나 로그아웃할 때"],
+          ["robom:ui:gym:v1", "지금 하는 헬스(동작, 세트, 지난 시간). 앱이 꺼져도 이어 하려고 · 이 기기에만", "헬스를 끝내거나 로그아웃할 때"],
           ["robom:ui:stk:v1", "즐겨 쓰는 이모티콘과 최근에 쓴 이모티콘 · 이 기기에만", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:display:v1, robom:me-goals:v1", "화면 표시 설정, 로그인 전 목표 초안", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom.me.photo", "내가 고른 내 사진(이 기기에만 두고 서버로 보내지 않음)", "로그아웃하거나 사진을 지우거나 사이트 데이터를 지울 때"],
@@ -612,6 +618,7 @@ export const PRIVACY: LegalDocument = {
           ["2판 고침", koreanDate(PRIVACY_FIX_PLAN_ME_POSTED), PRIVACY_FIX_TEXT],
           ["2판 고침", koreanDate(PRIVACY_FIX_PLAN_ME_POSTED), PRIVACY_TRAIN_WEEK_TEXT],
           ["2판 고침", koreanDate(PRIVACY_UI_KEYS_POSTED), PRIVACY_UI_KEYS_TEXT],
+          ["2판 고침", koreanDate(PRIVACY_GYM_KEY_POSTED), PRIVACY_GYM_KEY_TEXT],
           ["2판 고침", LOGIN_FROM, `로그인한 뒤에 볼 수 있음(대회, 코스, 날씨, 훈련 화면) · 새 앱의 [현재 위치]를 위치 글에 더함(휴대폰 안에서만, 서버로 안 보냄) · 가입할 때 받는 정보는 그대로(${koreanDate(LOGIN_NOTICE.posted)} 알림)`],
           ["2판 고침", LOC_USE_FROM, `웹 러닝의 거리 재기를 위치 글에 더함: 러닝을 시작하고 브라우저가 허락한 동안만, 이 기기 안에서만(${koreanDate(LOC_USE_NOTICE.posted)} 알림)`],
           ["2판 고침", MEET_PLACE_FROM, `정모 장소를 지도에서도 고름: 고른 자리의 이름과 좌표, 자세한 자리를 정모 글과 함께 저장 · 여는 사람의 위치가 아님 · 받는 항목과 맡기는 곳은 그대로 · 탈퇴할 때 지우는 것에 빠져 있던 "내가 연 정모"를 적음(지우는 것은 전부터 그대로)(${koreanDate(MEET_PLACE_NOTICE.posted)} 알림)`],

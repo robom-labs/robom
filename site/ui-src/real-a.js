@@ -210,7 +210,7 @@ const away = {
   far: () => !window.__UI.big && !wideOn() && S.vt > 0 && Date.now() - S.vt > 18e5 && !away.run(),
   tab: (h) => ["train", "gym", "race", "course", "meet", "me"].includes(h),
   /** 달리는 중이거나 끝내지 않은 달리기가 있으면 그 화면을 지킨다. */
-  run() { try { return !!document.getElementById("lv") || !!localStorage.getItem("robom:ui:run:v1"); } catch { return false; } },
+  run() { try { return !!document.getElementById("lv") || !!localStorage.getItem("robom:ui:run:v1") || !!localStorage.getItem("robom:ui:gym:v1"); } catch { return false; } },
   /** 쓰던 글이 있으면 지킨다. */
   free: () => ![...document.querySelectorAll("#app textarea, #app input:not([type=range]):not([type=checkbox]):not([type=radio])")].some((e) => e.value.trim()),
 };

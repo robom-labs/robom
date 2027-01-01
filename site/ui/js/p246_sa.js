@@ -168,6 +168,47 @@
     };
     document.readyState === "complete" ? setTimeout(f, 60) : addEventListener("load", () => setTimeout(f, 60));
   }
+  // 헬스도 달리기처럼: 하다가 화면이 새로 열려도 하던 세트에서 멈춘 채로 이어진다. 오늘 것, 세 시간 안의 것만
+  {
+    const GK = "robom:ui:gym:v1";
+    let g1 = 0;
+    const gput = () => {
+      const c = cur();
+      if (c.n === "player" && !PL.wc && PL.key === c && PL.st[PL.i] && (PL.i || PL.sec || PL.dm.size || PL.el() >= 5)) {
+        g1 = 1;
+        try {
+          localStorage.setItem(GK, JSON.stringify({ p: c.p, i: PL.i, b: PL.el(), sec: PL.sec, dm: [...PL.dm], d: TODAY, at: Date.now() }));
+        } catch {
+        }
+      } else if (g1 && c.n !== "player") {
+        g1 = 0;
+        localStorage.removeItem(GK);
+      }
+    };
+    setInterval(gput, 2e3);
+    addEventListener("pagehide", gput);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) gput();
+    });
+    const gback = () => {
+      let w;
+      try {
+        w = JSON.parse(localStorage.getItem(GK));
+      } catch {
+      }
+      if (!w || g1) return;
+      if (w.w8 && w.d === TODAY && Date.now() - w.at <= 108e5 && wd() && window.WIDE && WIDE.X.n8fr) return WIDE.X.n8fr(w);
+      if (!w.p || w.d !== TODAY || Date.now() - w.at > 108e5 || Run.away || ["live", "player"].includes(cur().n) || document.body.classList.contains("pcx")) return localStorage.removeItem(GK);
+      const { at, ...p } = w.p;
+      go("player", p, { full: 1, up: 1 });
+      if (!PL.st[w.i]) return;
+      Object.assign(PL, { i: w.i, sec: w.sec || 0, dm: new Set(w.dm), run: false, b: w.b || 0, said: 99, dr: "" });
+      g1 = 1;
+      A.plq();
+    };
+    const f = () => setTimeout(gback, 60);
+    document.readyState === "complete" ? f() : addEventListener("load", f);
+  }
   let loc = 1;
   const fp = document.featurePolicy;
   if (loc && !navigator.webdriver && navigator.permissions && (!fp || fp.allowsFeature("geolocation"))) navigator.permissions.query({ name: "geolocation" }).then((s) => {

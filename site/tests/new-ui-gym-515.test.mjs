@@ -50,6 +50,14 @@ test("태블릿의 최고 기록은 진짜로 뛴 기록에서만 센다", () =>
   assert.doesNotMatch(fn, /줄임|10-18|T9\.me9/);
 });
 
+test("헬스를 하다가 새로 고쳐도 하던 세트에서 이어지고, 오늘 세 시간 안의 것만 되살린다", () => {
+  const s = src("ui/js/p246_sa.js");
+  assert.match(s, /GK = "robom:ui:gym:v1"/);
+  assert.match(s, /w\.d !== TODAY \|\| Date\.now\(\) - w\.at > 108e5/);
+  assert.match(src("ui/js/w90.js"), /GK8 = "robom:ui:gym:v1"/);
+  assert.match(src("ui-src/real-a.js"), /robom:ui:gym:v1/);
+});
+
 test("주소 #gym 은 헬스를 연다", () => {
   const s = src("ui-src/real-a.js");
   assert.match(s, /tab: \(h\) => \["train", "gym"/);
