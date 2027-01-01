@@ -84,3 +84,10 @@ test("진행과 시간은 한 곳의 셈을 쓴다", () => {
   assert.match(src, /st\.push\(\.\.\.GS\.steps\(L\)\)/);
   assert.match(read("ui-pc/js/pc241_gym.js"), /steps:id=>\{const g=X\.gyGs\(\);return g\.steps/);
 });
+
+test("태블릿 따라 하기도 같은 셈으로 간다: 차례, 쉬기, 준비 시간", () => {
+  const w = read("ui/js/w90.js");
+  assert.match(w, /window\.GS\.steps\(c\)/);
+  assert.match(w, /F\.t = F\.tt = nx\.rs;/);
+  assert.match(w, /r0 = L\[0\]\.rs/);
+});

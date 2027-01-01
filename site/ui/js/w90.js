@@ -3788,7 +3788,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     return { z: xpar(p.id), q: x.q.map((y) => ({ ...y })), rd: x.rd, rs: rs_(x) };
   }, wr = (p, o, t) => {
     const id = p.id, cs = p.cs, m = Math.max(1, Math.round(xsec(o.q, o.rd, o.rs) / 60));
-    p.id = xstr(m, o.z.by, o.z.g, o.q.map((y) => y.k), { ...Object.fromEntries(o.q.map((y) => [y.k, y.v])), rd: o.rd });
+    p.id = SET(p.id).gs ? window.GS.moves(p.id, o.q.map((y) => y.k), Object.fromEntries(o.q.map((y) => [y.k, y.v]))) : xstr(m, o.z.by, o.z.g, o.q.map((y) => y.k), { ...Object.fromEntries(o.q.map((y) => [y.k, y.v])), rd: o.rd });
     p.cs = 1;
     re();
     if (t) say9(t, () => {
@@ -4338,18 +4338,21 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     }
   });
   let F = null;
+  /** 차례와 쉬는 시간은 운동 설정(gs519.js)의 셈 하나로. rs: 이 동작 앞의 쉬기, N: 이 동작의 세트 수, g: 아래 막대의 한 묶음 */
   const seq = (x) => {
-    const o = [];
-    for (let r = 1; r <= x.rd; r++) x.q.forEach((z, i) => {
-      const M = MOVES[z.k];
-      (M.side ? ["왼쪽", "오른쪽"] : [""]).forEach((s, j) => o.push({ z, s, r, i, rs: rs_(x), lr: j }));
+    const c = window.GS.of(x.id), L = window.GS.steps(c), o = [];
+    L.forEach((y, n) => {
+      if (y.t !== "work") return;
+      const k = y.k.replace(/_R$/, ""), R2 = k !== y.k, z = { k, v: y.v };
+      o.push({ z, s: MOVES[k].side ? R2 ? "오른쪽" : "왼쪽" : "", r: y.r, N: y.N, i: c.L.findIndex((q) => q.k === k), rs: L[n - 1].s, lr: R2 ? 1 : 0, g: c.o === "s" ? k : y.r });
     });
     return o;
   };
   X.n8fo = () => {
     const p = cp(), { x, n } = cu(p);
     if (F) return;
-    F = { x, n, u: p.u, L: seq(x), i: 0, ph: "rdy", t: 5, ps: 0, ac: 0, sec: 0, dm: /* @__PURE__ */ new Set(), at: performance.now(), gc: {}, tt: 5 };
+    const L = seq(x), r0 = L[0].rs;
+    F = { x, n, u: p.u, L, i: 0, ph: "rdy", t: r0, ps: 0, ac: 0, sec: 0, dm: /* @__PURE__ */ new Set(), at: performance.now(), gc: {}, tt: r0 };
     GC.load();
     A.gywm && A.gywm();
     N.fo = 1;
@@ -4389,7 +4392,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     }
     e.classList.toggle("rst", rest);
     e.classList.toggle("ps", !!F.ps);
-    e.querySelector(".f8t p").textContent = `${s.r}세트 / ${F.x.rd}`;
+    e.querySelector(".f8t p").textContent = `${s.r}세트 / ${s.N}`;
     e.querySelector(".f8t h1").textContent = (F.ph === "rst" ? "쉬기, 다음은 " : "") + MOVES[k].n + (s.s ? " " + s.s : "");
     // 긴 이름은 오른쪽 단추에 안 닿게 한 줄로 줄인다
     const h1 = e.querySelector(".f8t h1"), rm = e.querySelector(".f8r").offsetLeft - 20 - e.querySelector(".f8t").offsetLeft;
@@ -4398,7 +4401,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     const nx = F.L[F.i + 1];
     e.querySelector(".f8x").innerHTML = nx && !rest ? `<small>다음</small><b>${MOVES[nx.z.k].n} ${nx.s}</b>` : "";
     e.querySelector(".f8g").innerHTML = F.L.map((q, i) => {
-      if (q.r !== s.r) return "";
+      if (q.g !== s.g) return "";
       const m = MOVES[q.z.k], h = m.hold;
       return `<i class="${i < F.i ? "d" : i === F.i ? "n" : ""}" style="flex-grow:${h ? q.z.v : q.z.v * 3}"><b>${m.n}</b><em>${q.s ? q.s + " " : ""}${q.z.v}${h ? "초" : "회"}</em></i>`;
     }).join("");
@@ -4446,7 +4449,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
       const nx = F.L[F.i + 1];
       F.i++;
       F.ph = "rst";
-      F.t = F.tt = nx.lr ? 6 : s.rs;
+      F.t = F.tt = nx.rs;
       return fsh();
     }
     fnm();
