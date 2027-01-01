@@ -884,25 +884,10 @@ Mn.player = () => {
         $("#plx").innerHTML = X;
         Mv.scan($("#plx"));
       }
-      if (PL.snd && PL.run) {
-        if (wk && !hd && cnt > 0 && cnt !== PL.said) {
-          PL.said = cnt;
-          Snd.play("g_n" + Math.min(15, cnt));
-        }
-        if (wk && hd && PL.said < 0 && e > s.s / 2 && cnt > 4) {
-          PL.said = 99;
-          Snd.play("g_half");
-        }
-        if (wk && hd && cnt < 4 && cnt > 0 && PL.said !== cnt) {
-          PL.said = cnt;
-          Snd.play("g_n" + cnt);
-        }
-        if (!wk && PL.said < 0) {
-          PL.said = 1;
-          Snd.play(!PL.i ? "g_ready" : PL.wc ? "g_next" : "g_rest");
-        }
-      }
     }
+    // 세는 소리는 화면을 그리는 것과 따로, 늘 본다
+    if (PL.said < 0) PL.said = 0, PL.gc = {};
+    if (PL.snd) GC.tell(PL.gc || (PL.gc = {}), { i: PL.i, wk, hd: !!hd, e, s: s.s, v: s.v, x: PL.v(), run: PL.run, wt, first: !PL.i, prep: !!PL.wc });
     setTimeout(tick, 60);
   };
   tick();

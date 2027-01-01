@@ -23,7 +23,7 @@ Object.assign(X,{
  gyShot:(id,m)=>FN7.png(X.gyCard(id,m)),gyPost:(id,m)=>{const o=X.gyCard(id,m);FD.unshift({pk:['gy',o.nm,o.s].join('_'),w:'me',kd:'f7',o7:o,p:o.nm,km:0,t:'',ag:'방금',x:'',lk:0,c:[],my:1,sd:S.sd||'서울'});save();return true},
  gyThumb:k=>M90.src(k),gyYaw:k=>M90.vw(k).y,
  // 구령: 휴대폰의 목소리와 켬(S.snoff) 그대로
- gyVoice:v=>v==null?!S.snoff:X.calm(()=>{S.snoff=v?0:1;if(!v)Snd.stop();save();return true}),gySay:n=>{n?Snd.play(n):Snd.stop()},
+ gyVoice:v=>v==null?!S.snoff:X.calm(()=>{S.snoff=v?0:1;if(!v)Snd.stop();save();return true}),gySay:n=>{n?Snd.play(n):Snd.stop()},gyTell:(m,z)=>GC.tell(m,z),
  gyMount:(h,o)=>M90.mount(h,o),gyBodyMount:(h,o)=>M90.body(h,o),gyMuscles:()=>M90.muscles.map(m=>({...m}))
 });
 const PT=[['all','전신','기초 체력'],['low','하체','다리 힘, 무릎 보호'],['glu','엉덩이','앞으로 미는 힘'],['clf','종아리','탄력, 발목 안정'],['cor','코어','자세 유지, 허리 보호'],['up','상체','어깨와 팔, 바른 자세'],['saf','부상 예방','무릎, 발목, 골반']],MN=[10,15,20,30,40,60];
@@ -71,7 +71,7 @@ const G=F.gym={
   if(auto)play();return H},
  // 구령. 진행기의 onTick마다 부른다. m은 화면이 쥐고 있는 빈 것 {}
  voice:v=>v==null?X.gyVoice():plan(v?'구령을 켰어요':'구령을 껐어요',()=>X.gyVoice(v)),hush:()=>X.gySay(),
- speak:(z,m)=>{if(m.i!==z.i){m.i=z.i;m.s=-1}if(!z.run||!X.gyVoice())return;const s=z.step,wk=s.t==='work',n=s.hold?z.left:z.rep;if(!wk){if(m.s<0){m.s=1;X.gySay(!z.i?'g_ready':s.prep?'g_next':'g_rest')}}else if(!s.hold){if(n>0&&n!==m.s){m.s=n;X.gySay('g_n'+Math.min(15,n))}}else if(n<4&&n>0){if(m.s!==n){m.s=n;X.gySay('g_n'+n)}}else if(m.s<0&&z.part>.5&&n>4){m.s=99;X.gySay('g_half')}},
+ speak:(z,m)=>{if(!X.gyVoice())return;const s=z.step;X.gyTell(m,{i:z.i,wk:s.t==='work',hd:!!s.hold,e:z.part*s.s,s:s.s,v:s.v,x:z.slow&&!s.hold?.5:1,run:z.run,wt:0,first:!z.i,prep:!!s.prep})},
  thumb:k=>X.gyThumb(k),
  // 모델을 앞(f), 옆(s, 처음 각도), 뒤(b)에서
  face:(H,k,f)=>{const m=H&&H.el&&H.el._m;if(!m)return;m.vx=0;m.home=0;m.turn=f==='s'?0:((f==='b'?180:0)-X.gyYaw(k))*Math.PI/180;H.turn(0)},
