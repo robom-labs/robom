@@ -19,3 +19,5 @@
 /* 이레 안에 끝나는 접수는 전처럼 색 표로 */
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .ap5 .rcs.hot{background:var(--cta)!important;color:var(--oncta,#fff)!important;border-radius:12px;padding:4px 10px}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .ap5 .rcs.op{color:inherit;opacity:.78}
+#app.wide .sdo{position:absolute;left:20px;top:72px;z-index:3;margin:0;width:190px}
+#app.wide .sdo .on{background:var(--wi,#fff);color:var(--wo,#111)}

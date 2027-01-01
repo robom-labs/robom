@@ -869,7 +869,7 @@ const R9 = (() => {
     if (MK[K] != null) return MK[K];
     let L = (sd && B5[e.c] === e.id ? sdl(sc(e.c)[3]) : e.L).filter(mvk);
     if (sd) L = L.filter((k) => !flr(k));
-    if (sd && L.length < 3) return MK[K] = "";
+    if (sd && (L.length < 3 || B5[e.c] !== e.id && L.length * 2 < e.L.length)) return MK[K] = ""; // 절반 넘게 빠지면(버티기, 누워서) 이름과 달라져 숨긴다
     if (nw) {
       const q = L.filter((k) => !H4.includes(k));
       if (q.length >= 3) L = q;

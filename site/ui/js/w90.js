@@ -3819,7 +3819,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     return [.../* @__PURE__ */ new Set([...r.filter((m) => L.includes(m)), ...r])];
   };
   const pre = () => {
-    const key = [N.gc || "all", N.gm || 20, JSON.stringify(S.mine9 || "").length].join();
+    const key = [N.gc || "all", N.gm || 20, JSON.stringify(S.mine9 || "").length, sdo()].join();
     if (N.pr && N.pr.key === key) return N.pr.L;
     let L = [];
     try {
@@ -3858,6 +3858,19 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     N.dp = LY() === "p" ? 0 : 1;
     re();
   };
+  {
+    // 서서만(말씀 526): 태블릿은 고른 헬스를 같은 종류로 다시 만든다. 그 종류가 바닥 동작뿐이면 맨 앞 것
+    const o = A.sdo;
+    A.sdo = (v) => {
+      if (!document.querySelector("#app.wide") || tab !== "gym") return o(v);
+      (S.st2 = S.st2 || {}).sd = +v;
+      save();
+      const e = cp().e;
+      X.n8gp(Math.max(0, pre().findIndex((q) => q.j.e === e && !q.j.my)));
+      N.mv = null;
+      re();
+    };
+  }
   X.n8gc = (c) => {
     N.gc = c;
     re();
@@ -3879,7 +3892,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
   };
   const stage = () => {
     const u = used(), mv = N.mv, L = mv ? [] : LP[N.gv].filter((l) => moves(l[0]).length).map(([k, x, y, r]) => ({ k, x, y, r: r || x > 0 ? 1 : 0 }));
-    return `<div class="g8s ${mv ? "mv" : ""}" id="g8s"><div class="g8b" id="g8b"></div>${mv ? `<button class="n8-r g8x" data-w="n8gb">${ic("back", 18)}몸으로</button>` : `<svg class="g8l" aria-hidden="true"></svg>${L.map((l) => `<button class="g8m ${l.r ? "r" : "l"} ${N.ms.includes(l.k) ? "on" : ""}" data-m="${l.k}" data-x="${l.x}" data-y="${l.y}" data-w="n8ms|${l.k}" aria-pressed="${N.ms.includes(l.k)}"><b>${MN(l.k)}</b>${N.us ? u[l.k] ? `<i>${u[l.k]}회</i>` : '<i class="o" aria-label="아직"></i>' : ""}</button>`).join("")}<button class="n8-r g8u ${N.us ? "on" : ""}" aria-pressed="${!!N.us}" data-w="n8us">${wkn()}</button>`}<div class="g8v">${[["f", "앞"], ["s", "옆"], ["b", "뒤"]].map(([k, t]) => `<button class="${N.gv === k && (!mv || N.gt0) ? "on" : ""}" data-w="n8gv|${k}">${t}</button>`).join("")}${mv ? `<button class="${N.sl ? "on" : ""}" aria-pressed="${!!N.sl}" data-w="n8sl">느리게 보기</button><button data-w="n8ps">${N.gs ? "재생" : "일시정지"}</button>` : ""}</div></div>`;
+    return `<div class="g8s ${mv ? "mv" : ""}" id="g8s"><div class="g8b" id="g8b"></div>${mv ? `<button class="n8-r g8x" data-w="n8gb">${ic("back", 18)}몸으로</button>` : `<svg class="g8l" aria-hidden="true"></svg>${L.map((l) => `<button class="g8m ${l.r ? "r" : "l"} ${N.ms.includes(l.k) ? "on" : ""}" data-m="${l.k}" data-x="${l.x}" data-y="${l.y}" data-w="n8ms|${l.k}" aria-pressed="${N.ms.includes(l.k)}"><b>${MN(l.k)}</b>${N.us ? u[l.k] ? `<i>${u[l.k]}회</i>` : '<i class="o" aria-label="아직"></i>' : ""}</button>`).join("")}<button class="n8-r g8u ${N.us ? "on" : ""}" aria-pressed="${!!N.us}" data-w="n8us">${wkn()}</button>${sdb()}`}<div class="g8v">${[["f", "앞"], ["s", "옆"], ["b", "뒤"]].map(([k, t]) => `<button class="${N.gv === k && (!mv || N.gt0) ? "on" : ""}" data-w="n8gv|${k}">${t}</button>`).join("")}${mv ? `<button class="${N.sl ? "on" : ""}" aria-pressed="${!!N.sl}" data-w="n8sl">느리게 보기</button><button data-w="n8ps">${N.gs ? "재생" : "일시정지"}</button>` : ""}</div></div>`;
   };
   const strip = () => {
     const p = cp(), { x, n } = cu(p);
