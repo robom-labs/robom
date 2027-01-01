@@ -1,5 +1,5 @@
 // 새 화면이 쓰는 사이트 기능 가운데 계획 · 기록 · 로그인 · 달리기(window.RB.b). 모임은 무거워서 부를 때 받아요.
-import { currentSession, forgetThisBrowser, signOut } from "@/lib/auth/session";
+import { onSession, currentSession, forgetThisBrowser, signOut } from "@/lib/auth/session";
 import { readDays, subscribeDays, undoDays, writeDays } from "@/lib/blocks/store";
 import { needsLogin, saveState, subscribeServerSave } from "@/lib/live/server-save";
 import { kindOf, patchRun, readLog, removeRun, subscribeLog } from "@/lib/records/quick";
@@ -192,7 +192,9 @@ offer({
     plan: { load: loadPlan, from: newPlanFrom, save: savePlan, end: endProgram, bring: bringProgram, on: onPlan, ready: loadProgram, has: () => !!read(PLAN_KEY), undoSync, canUndoSync },
     log: { read: () => readLog(), on: subscribeLog, patch: patchRun, remove: removeRun, kind: kindOf },
     me: { read: readMe, save: saveMe, on: subscribeMe },
-    auth: { who: whoAmI, sync: startSync, out: () => signOut("local"), forget: forgetThisBrowser, needsLogin, onSave: subscribeServerSave,
+    auth: { who: whoAmI,
+      /** 로그인한 사람이 바뀌면 그 사람 번호(나갔으면 null). 아직 모를 때는 안 부른다. */
+      on: (put: (id: string | null) => void) => onSession((now) => { if (now.status === "signed-in" || now.status === "signed-out") put(now.user?.id ?? null); }), sync: startSync, out: () => signOut("local"), forget: forgetThisBrowser, needsLogin, onSave: subscribeServerSave,
       flush: async () => (saveState() === "local" ? 0 : (await runner()).flushAccount()), syncNow: async () => { if (saveState() !== "local") await (await runner()).syncNow(); } },
     inbox: appInbox,
     under: naverUnder,

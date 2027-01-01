@@ -73,6 +73,9 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+/** 로그인한 사람이 바뀔 때마다 부른다(앱이 열쇠를 넘김, 열쇠가 끝남, 다른 창에서 로그인). 돌려주는 함수 = 그만 듣기. */
+export const onSession = (listener: (now: SessionSnapshot) => void) => subscribe(() => listener(snapshot));
+
 export function useSession(): SessionSnapshot {
   return useSyncExternalStore(subscribe, () => snapshot, () => LOADING);
 }

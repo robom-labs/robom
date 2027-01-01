@@ -29,7 +29,9 @@ function Notice({ tone, title, children, action }: { tone: "info" | "error"; tit
 }
 
 /** where="home": 첫 화면 오른쪽 "로봄 시작하기" 카드(REVISION §47). 제목은 h2, 둘러보기 버튼 없음. */
-export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
+export type LoginFact = { value: number; unit: string; label: string };
+
+export function LoginPanel({ where = "login", facts = [] }: { where?: "login" | "home"; facts?: readonly LoginFact[] }) {
   const Title = where === "home" ? "h2" : "h1";
   const available = useAuthAvailable();
   const session = useSession();
@@ -124,7 +126,12 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
   const pendingInfo = providerInfo(pending);
   return (
     <div className="lgi-card au-card" data-state={connecting ? "connecting" : error ?? "ready"}>
-      <Title id="lgi-title">로봄 시작하기</Title>
+      <Title id="lgi-title">출발할까요?</Title>
+      {facts.length > 0 && !error && (
+        <ul className="lgi-facts">
+          {facts.map((item) => <li key={item.label}><span>{item.label}</span> <b><span className="num">{item.value}</span>{item.unit}</b></li>)}
+        </ul>
+      )}
 
       {error === "cancelled" && <Notice tone="info" title={`${pendingInfo ? `${pendingInfo.name} ` : ""}로그인 취소`}>다른 방법으로도 로그인할 수 있어요.</Notice>}
       {error === "error" && (
@@ -132,7 +139,7 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
           잠시 뒤 다시 해 주세요. <a href={mailto("로봄 로그인 문의")}>문의하기</a>
         </Notice>
       )}
-      {error === "other-browser" && <Notice tone="error" title="처음 연 브라우저에서 다시 시도">다른 앱이나 브라우저로 넘어가면 이어지지 않아요.</Notice>}
+      {error === "other-browser" && <Notice tone="error" title="처음 연 브라우저에서 다시 시도">다른 브라우저에서는 이어지지 않아요.</Notice>}
       {error === "full" && <Notice tone="error" title="저장 공간이 부족해요">기록은 그대로 있어요. 다른 브라우저로 로그인하세요.</Notice>}
       {error === "storage" && <Notice tone="error" title="이 브라우저는 로그인 저장 불가">비공개 창 대신 보통 창에서 열어 주세요.</Notice>}
       {error === "deleted" && <Notice tone="error" title="탈퇴 요청한 계정">보통 15분 안에 지워지고 되살릴 수 없어요. <a href={mailto("로봄 계정 탈퇴 문의")}>문의하기</a></Notice>}
@@ -155,7 +162,6 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
       {connecting && (
         <p className="au-wait" role="status">{providerInfo(connecting)?.name} 창이 안 보이면 <button type="button" onClick={() => { const info = providerInfo(connecting); setConnecting(null); if (info) void start(info); }}>다시 열기</button><span aria-hidden="true">|</span><button type="button" onClick={() => setConnecting(null)}>취소</button></p>
       )}
-      <p className="au-foot">처음이면 바로 가입돼요. 비밀번호는 없어요.</p>
       <p className="lgi-legal"><A href="/terms/">이용약관</A><A href="/privacy/">개인정보 처리방침</A></p>
     </div>
   );
