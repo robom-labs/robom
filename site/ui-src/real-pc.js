@@ -254,8 +254,9 @@
   };
   // 1월 5일 전에는 로봄 장소에서만 모인다: 지도는 사람이 미는 대로 두고, 누르면 정해지는 곳을 단추에 적는다(529).
   const goal = () => { const m = st.make?.m, n = m && M() && !M().live.pinAnywhere ? M().near(m.at)[0] : null; return n && n[4] < 20 ? n : null; };
-  const made = () => { const n = st.make?.id == null && goal(); return n ? `${n[0].replace(/ \([^)]*\)$/, "").replace(/ 구간$/, "")}에서 만들기` : ""; };
-  const tell = () => { const b = document.querySelector('#pc .mk_f [data-do="mk_ok"]'), t = made(); if (b && t && b.textContent !== t) b.textContent = t; };
+  fn.place.goalOf = (m) => { const n = st.make?.id == null && m === st.make?.m && goal(); return n ? n[0].replace(/ \([^)]*\)$/, "").replace(/ 구간$/, "") : ""; };
+  const made = () => { const n = fn.place.goalOf(st.make?.m); return n ? `${n}에서 만들기` : ""; };
+  const tell = () => { const b = document.querySelector('#pc .mk_f [data-do="mk_ok"]'), t = made(); if (b && t && b.textContent !== t) b.textContent = t; const n = document.querySelector("#pc .mk_nm"); if (n && st.make?.m) n.placeholder = pc_.mkT(st.make.m); };
   fn.place.nameAt = ((f) => (la, lo) => M()?.nameOf(la, lo) || f(la, lo))(fn.place.nameAt);
   fn.meet.draftAt = ((f) => (m, la, lo) => {
     const r = f(m, la, lo), at = m.at, was = m.p;
@@ -266,7 +267,7 @@
       if (!x || x === o || m.at !== at || m.pn) return;
       m.p = x;
       if (p && document.activeElement !== p) { p.value = x; p.style.setProperty("--n", pc_.nw(x)); }
-      if (n) n.placeholder = n.placeholder.replace(o, x);
+      if (n) n.placeholder = pc_.mkT(m);
     };
     M()?.ready(at).then(() => { if (m.p === was) put(fn.place.nameAt(...at)); if (M().vague(m.p)) M().ask(at, put); });
     return r;
