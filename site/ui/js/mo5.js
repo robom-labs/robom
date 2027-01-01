@@ -147,21 +147,23 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
     Mn.pinm = (v, ...q) => {
       if (wd()) return o && o(v, ...q);
       const m = $("#pm"), cv = $("#pmv"), nm_ = $("#pmn"), L = $("#pml"), qi = $("#pmq"), W2 = m.clientWidth, H = m.clientHeight, top = $(".mo5p2").offsetHeight, cy = Math.round((top + H) / 2) + 18, w = Math.round(W2 * 1.5), h = Math.round(H * 1.5), c0 = cur(), keep = { p: NJ.p, at: NJ.at.slice(), sp: NJ.sp };
+      const wr = document.createElement("div"); // 바탕(네이버)과 그 위의 길을 한 덩어리로 민다. 따로 움직이면 지도가 끊겨 보인다(529)
+      cv.before(wr);
+      wr.append(cv);
       $("#pmp").style.top = cy + "px";
       let [x, y] = M9.pj(...NJ.at), z = PZ, D = null, rq = 0, an = 0, tz = 0, id = 0;
       const V = () => ({ w, h, x, y, z }), lla = () => {
         const U = M9.U;
         return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / U))) * 180 / Math.PI, x / U * 360 - 180];
       }, fz = () => {
-        let s = 26;
+        const b = nm_.clientWidth - 6;
+        if (b < 0) return; // 첫 지도의 숨은 칸은 재지 않는다
         const c = fz.c = fz.c || document.createElement("canvas").getContext("2d");
-        for (; s > 16; s--) {
-          c.font = `900 ${s}px ${getComputedStyle(nm_).fontFamily}`;
-          if (c.measureText(nm_.value).width < nm_.clientWidth - 6) break;
-        }
+        c.font = `900 26px ${getComputedStyle(nm_).fontFamily}`;
+        const s = Math.max(16, Math.min(26, Math.floor(26 * b / (c.measureText(nm_.value).width || 1))));
         nm_.style.setProperty("font-size", s + "px", "important");
       }, name = () => {
-        const n = MP10.nmAt(NJ.at[0], NJ.at[1], JP);
+        const n = (c0.nm9 || MP10.nmAt)(NJ.at[0], NJ.at[1], JP);
         if (n) NJ.p = n;
         else NJ.p = "고른 자리";
         nm_.value = NJ.p;
@@ -170,13 +172,14 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         const [a0, b0] = M9.pj(38.75, 124.5), [a1, b1] = M9.pj(33, 131);
         x = Math.max(a0, Math.min(a1, x));
         y = Math.max(b0, Math.min(b1, y));
-        z = Math.max(6.4, Math.min(17, z));
+        z = Math.max(6.4, Math.min(19, z));
       }, draw = () => {
         const v2 = V(), n = ++id, f = (k) => {
           if (!cv.isConnected || n !== id) return;
           const me = MX9.me();
           D = v2;
-          cv.style.cssText = `left:${(W2 - w) / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px`;
+          wr.style.cssText = `position:absolute;left:${(W2 - w) / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px`;
+          cv.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`;
           M9.draw(cv, v2, { P: RC5.pal(), me: me && !S.gps8 ? [me.x, me.y, me.g] : null, box: [[w / 2 - 26, h / 2 - 66, w / 2 + 26, h / 2 + 4]] });
           put();
           if (k && M9.need(v2)) setTimeout(() => f(k - 1), 150);
@@ -185,7 +188,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
       }, put = () => {
         if (!D) return;
         const k = 2 ** (z - 15), s = 2 ** (z - D.z);
-        cv.style.transform = `translate(${((D.x - x) * k).toFixed(2)}px,${((D.y - y) * k).toFixed(2)}px) scale(${s.toFixed(4)})`;
+        wr.style.transform = `translate(${((D.x - x) * k).toFixed(2)}px,${((D.y - y) * k).toFixed(2)}px) scale(${s.toFixed(4)})`;
         if (Math.abs(D.x - x) * k > W2 * 0.22 || Math.abs(D.y - y) * k > H * 0.2 || s > 1.7 || s < 0.75) {
           if (!rq) rq = requestAnimationFrame(() => {
             rq = 0;
@@ -227,7 +230,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         an = requestAnimationFrame(st);
       }, about = (px, py, dz) => {
         const k0 = 2 ** (z - 15), wx = x + (px - W2 / 2) / k0, wy = y + (py - cy) / k0;
-        z = Math.max(6.4, Math.min(17, z + dz));
+        z = Math.max(6.4, Math.min(19, z + dz));
         const k = 2 ** (z - 15);
         x = wx - (px - W2 / 2) / k;
         y = wy - (py - cy) / k;
@@ -315,7 +318,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         else if (e.key === "-") to(x, y, z - 1);
       };
       nm_.oninput = () => {
-        NJ.p = nm_.value.trim() || MP10.nmAt(NJ.at[0], NJ.at[1], JP) || "고른 자리";
+        NJ.p = nm_.value.trim() || (c0.nm9 || MP10.nmAt)(NJ.at[0], NJ.at[1], JP) || "고른 자리";
         c0.mv = 1;
         fz();
       };

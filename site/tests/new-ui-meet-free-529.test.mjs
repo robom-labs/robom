@@ -6,7 +6,7 @@ import test from "node:test";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8"), meet = read("../ui-src/real-b-meet.js"), pc = read("../ui-src/real-pc.js"), mo5 = read("../ui/js/mo5.js");
 
 test("핀이 바뀔 때 지도를 옮기지 않는다(로봄 장소로 안 붙음)", () => {
-  const moved = meet.slice(meet.indexOf("    const moved = () => {"), meet.indexOf("    /** 역과 코스 자료는 늦게 온다."));
+  const moved = meet.slice(meet.indexOf("    const moved = () => {"), meet.indexOf("    /** 이름 자료는 늦게 온다"));
   assert.ok(moved.length > 200);
   assert.doesNotMatch(moved, /A\.pmg|A\.pmh|NJ\.at ?=/);
   assert.match(meet, /A\.q8h = \(\) => A\.pmh\(\);/);
@@ -14,6 +14,9 @@ test("핀이 바뀔 때 지도를 옮기지 않는다(로봄 장소로 안 붙�
 
 test("미는 동안에도 핀 아래 이름이 바뀐다: 휴대폰은 끌기, 두 손가락, 휠, PC는 끌기", () => {
   assert.equal(mo5.match(/live9\(\);/g).length, 3);
+  assert.match(mo5, /cv\.before\(wr\);\n\s+wr\.append\(cv\);/); // 네이버 바탕과 길을 한 덩어리로 민다
+  assert.match(mo5, /wr\.style\.transform = `translate/);
+  assert.doesNotMatch(mo5, /cv\.style\.transform/);
   assert.match(read("../ui-pc/js/pc241_fn.js"), /if\(o\.going&&performance\.now\(\)-gt>90\)/);
   assert.match(read("../ui-pc/js/pc257_gather.js"), /going:m=>set\(m\.x,m\.y\)/);
 });

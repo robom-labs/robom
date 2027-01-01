@@ -3,6 +3,7 @@
 import { AREAS, SIDO, areaHas, areaOf, joinRooms } from "./room-areas.js";
 import { meetSpot, findRow, talkRow, commentRow, othersCheer, freeKm, openAt, MEET_MIN, meetCap, nearSpots, spotAt } from "./meet-shape.js";
 import { nameAsker, vague, withService } from "./meet-name.js";
+import { nearNames } from "./meet-near.js";
 import { talk9 } from "./real-b-talk9.js";
 import { closed, oldRoom } from "./real-b-closed.js";
 let live = null, L = null, T9 = null;
@@ -591,7 +592,9 @@ A.njgo = () => {
   if (!live.pinAnywhere && spot?.[0] !== NJ.p) return askSpot();
   const g = NJ.G[0], P = [...new Set(NJ.G.map((x) => x.pc))].sort((p, q) => p - q), p = spot ? NJ.p : NJ.p.replace(/ 근처$/, "");
   return single("make", async () => {
-    const r = await L.create({ ...(spot ? { placeId: spot[3] } : { pin: { lat: NJ.at[0], lon: NJ.at[1], label: NJ.p.slice(0, 40) } }), hint: NJ.sp.trim() || null, regionCode: null, startsAt: `${iso(dadd(T0, NJ.d))}T${NJ.t}:00+09:00`, title: (NJ.n.trim() || `${p} ${g.km}km`).slice(0, 40), distanceM: Math.round(g.km * 1000), paceGroups: P.map((s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`), capacity: meetCap(NJ.mx), minMembers: MEET_MIN, withRoom: true });
+    if (!spot) await soon_(NR.ready(NJ.at));
+    const o = spot ? null : NR.out(NJ.at); // 집과 숙소 안이면 가까운 바깥. 화면의 핀은 그대로
+    const r = await L.create({ ...(spot ? { placeId: spot[3] } : { pin: { lat: o[0], lon: o[1], label: NJ.p.slice(0, 40) } }), hint: NJ.sp.trim() || null, regionCode: null, startsAt: `${iso(dadd(T0, NJ.d))}T${NJ.t}:00+09:00`, title: (NJ.n.trim() || `${p} ${g.km}km`).slice(0, 40), distanceM: Math.round(g.km * 1000), paceGroups: P.map((s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`), capacity: meetCap(NJ.mx), minMembers: MEET_MIN, withRoom: true });
     if (!r.ok) return bad(r, A.njgo);
     await meets();
     await rooms();
@@ -604,6 +607,10 @@ A.njgo = () => {
     toast(r.data.room ? "정모와 톡방을 만들었어요" : "정모를 만들었어요");
   });
 };
+/** 핀이 가리키는 곳의 이름과 저장할 자리. 자료는 핀이 있는 조각 하나만 받는다(ui-src/meet-near.js). */
+const NR = nearNames((k) => fetch(new URL(`../geo/near/${k}.json`, document.baseURI)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
+const nameOf = (la, lo) => { const q = NR.name([la, lo]), o = q?.sure ? "" : window.MP10?.nmAt?.(la, lo, JP); return q?.sure || (o && !vague(o) ? o : q?.near || o); };
+const soon_ = (p) => Promise.race([p, new Promise((done) => setTimeout(done, 3000))]);
 /** 정모 자리를 고르는 지도(톡의 「장소 보내기」도 같은 화면을 쓴다). */
 const meetPin = () => NEW9 && !wide() && !T9?.place();
 const pinPage = () => (meetPin() ? BX.raw.pinm().replace('class="ac-nm"', `class="ac-nm${live.pinAnywhere ? "" : " q8f"}"`).replace("</label>", '</label><p id="q8u" class="q8u"></p>').replace(">이 장소로 설정<", ">여기서 모이기<") : BX.raw.pinm());
@@ -616,7 +623,7 @@ A.pmok = () => {
   const c = cur(), was = c.ok;
   c.ok = 1;
   if (T9?.pin()) { if (cur() === c) c.ok = was; return; }
-  if (live.pinAnywhere) { if (!NJ.p.trim()) NJ.p = (!wide() && window.MP10?.nmAt?.(NJ.at[0], NJ.at[1], JP)) || "지도에서 고른 곳"; }
+  if (live.pinAnywhere) { if (!NJ.p.trim()) NJ.p = (!wide() && nameOf(NJ.at[0], NJ.at[1])) || "지도에서 고른 곳"; }
   else {
     const s = (meetPin() && Q9?.goal()) || spotAt(SP, NJ.at, NJ.p); // 단추에 적힌 그곳
     if (!s) { c.ok = was; return askSpot(); }
@@ -973,6 +980,8 @@ if (NEW9) {
     };
     /** 네이버의 건물 이름(1월 28일부터, live.naverName). 사람이 고른 자리만 묻고, 내 위치는 묻지 않는다. */
     const who_ = nameAsker({ load: () => RB.naver.load().then(withService) });
+    /** 우리 자료에 이름이 없을 때만. 내 위치 그대로(30m 안)면 묻지 않고, 집 안이면 「앞」을 붙인다. */
+    const ask = (at, put) => { const h = here(); who_.stop(); if (live.naverName && !(h && far(h, at) < 0.03)) who_.ask(at, (x) => put(NR.name(at)?.home && !/ 앞$/.test(x) ? `${x} 앞` : x)); };
     const named = (c, x) => { if (cur() !== c) return; const n = $("#pmn"); snap = 1; if (n) { n.value = x; n.oninput?.(); } snap = 0; NJ.p = x; told(); };
     /** 1월 5일 전에는 로봄 장소에서만 모인다. 지도는 그대로 두고, 가리킨 자리에서 가장 가까운 장소를 단추에 적는다. 아무 곳이나 되면 null. */
     const goal = () => { const n = live.pinAnywhere ? null : near()[0]; return n && n[4] < 20 ? n : null; };
@@ -982,23 +991,29 @@ if (NEW9) {
       const c = cur();
       who_.stop();
       if (!NJ.p || NJ.p === "고른 자리") NJ.p = "지도에서 고른 곳";
-      if (vague(NJ.p)) later_(c);
-      if (live.naverName && !s.me && c.mv && vague(NJ.p)) who_.ask(NJ.at, (x) => named(c, x));
+      later_(c);
+      if (!s.me && c.mv && vague(NJ.p)) ask(NJ.at, (x) => named(c, x));
       told();
     };
-    /** 역과 코스 자료는 늦게 온다. 그사이 핀이 그대로면 동 이름뿐이던 것을 「어디 근처」까지 다시 적는다. */
-    const later_ = (c) => { const at = NJ.at, was_ = NJ.p; M9.courses().then(() => { const x = NJ.at === at && NJ.p === was_ && vague(was_) && MP10.nmAt(at[0], at[1], JP); if (x && x !== was_) named(c, x); }).catch(() => {}); };
+    /** 이름 자료는 늦게 온다(역과 코스, 건물 조각). 그사이 핀이 그대로고 사람이 이름을 안 적었으면 다시 적는다. */
+    let got = 0;
+    const later_ = (c) => {
+      const at = NJ.at, was_ = NJ.p, again = () => { const x = NJ.at === at && NJ.p === was_ && nameOf(at[0], at[1]); if (x && x !== was_) named(c, x); };
+      if (!got) M9.courses().then(() => { got = 1; again(); }).catch(() => {});
+      if (!NR.name(at)) NR.ready(at).then(again);
+    };
     /** 새 정모 안의 지도도 첫 지도와 같게: 핀 하나, 놓으면 정해지는 자리, 이름과 거리. */
     const stick = () => {
       const n = $("#pmn"), c = cur(), V = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
       if (!n) return;
+      c.nm9 = nameOf;
       Object.defineProperty(n, "value", { configurable: true, get: () => V.get.call(n), set: (x) => { V.set.call(n, x); if (document.activeElement !== n) moved(); if (x === "고른 자리") V.set.call(n, NJ.p); } });
       n.addEventListener("input", () => who_.stop());
       n.readOnly = !live.pinAnywhere; // 로봄 장소의 이름은 못 고친다
       mine();
       const first = () => {
         if (cur() !== c || !n.isConnected) return;
-        if (!NJ.p) { NJ.p = MP10.nmAt(NJ.at[0], NJ.at[1], JP) || ""; snap = 1; n.value = NJ.p; snap = 0; }
+        if (!NJ.p) { NJ.p = nameOf(NJ.at[0], NJ.at[1]) || ""; snap = 1; n.value = NJ.p; snap = 0; }
         moved();
         if (n.value !== NJ.p) { snap = 1; n.value = NJ.p; n.oninput?.(); snap = 0; }
       };
@@ -1026,10 +1041,11 @@ if (NEW9) {
         const n = $("#pmn", K) || K.querySelector("#pmn");
         let val = NJ.p;
         Object.defineProperty(n, "value", { get: () => val, set: (x) => { val = x; moved(); } });
+        cur().nm9 = nameOf;
         BX.raw["Mn.pinm"](v);
         mine();
         K.cy = parseFloat(K.querySelector("#pmp").style.top) || box.clientHeight / 2;
-        const c = cur(), name = () => { if (cur() === c && (!NJ.p || vague(NJ.p))) { NJ.p = MP10.nmAt(NJ.at[0], NJ.at[1], JP) || NJ.p; moved(); } };
+        const c = cur(), name = () => { if (cur() === c && (!NJ.p || vague(NJ.p))) { NJ.p = nameOf(NJ.at[0], NJ.at[1]) || NJ.p; moved(); } };
         name();
         Promise.all([M9.load(), M9.dongs()]).then(name, () => {});
         K.two = false;
@@ -1058,7 +1074,7 @@ if (NEW9) {
       fix();
       const t = hm(s.t), n = near()[0];
       if (G.k !== "ok") {
-        const id = live.pinAnywhere ? `p${Math.round(NJ.at[0] * 1e4)}_${Math.round(NJ.at[1] * 1e4)}` : n?.[3] || ""; // 아무 곳이나 되면 자리(약 10m), 아니면 장소 번호
+        const id = live.pinAnywhere ? `p${Math.round(NJ.at[0] * 1e5)}_${Math.round(NJ.at[1] * 1e5)}` : n?.[3] || ""; // 아무 곳이나 되면 자리(약 1m: 동 번호가 안 바뀌게), 아니면 장소 번호
         REAL.nw = [id, iso(day(s.d)), ...t.split(":"), String(s.km), String(s.pc)];
         if (id) try { history.replaceState({ r: 1 }, "", `#new=${id}.${iso(day(s.d))}.${t.replace(":", "")}.${s.km}.${s.pc}`); } catch { /* 주소만 그대로 */ }
         return BX.goLogin();
@@ -1078,9 +1094,9 @@ if (NEW9) {
       if (!w || !["ok", "guest"].includes(G.k)) return;
       REAL.nw = null;
       await get();
-      const d = Math.round((pd(w[1]) - T0) / 864e5), t = +w[2] * 60 + +w[3], pin = /^p(3[3-8]\d{4})_(1[23]\d{5})$/.exec(w[0]);
-      if (pin && live.pinAnywhere) await Promise.all([M9.load(), M9.dongs()]).catch(() => {});
-      const own = pin && live.pinAnywhere && [pin[1] / 1e4, pin[2] / 1e4], z = own ? [MP10.nmAt(own[0], own[1], JP) || "지도에서 고른 곳", ...own] : (all || []).find((q) => q[3] === w[0]);
+      const d = Math.round((pd(w[1]) - T0) / 864e5), t = +w[2] * 60 + +w[3], pin = /^p(3[3-8]\d{5})_(1[23]\d{6})$/.exec(w[0]);
+      if (pin && live.pinAnywhere) await soon_(Promise.all([M9.load(), M9.dongs(), NR.ready([pin[1] / 1e5, pin[2] / 1e5])]).catch(() => {}));
+      const own = pin && live.pinAnywhere && [pin[1] / 1e5, pin[2] / 1e5], z = own ? [nameOf(own[0], own[1]) || "지도에서 고른 곳", ...own] : (all || []).find((q) => q[3] === w[0]);
       Object.assign(s, { d: d >= 0 && d < 8 ? d : null, t: t >= T1[0] && t <= T1[1] && t % 30 === 0 ? t : 420, km: Math.max(1, Math.min(50, +w[4] || 5)), pc: Math.max(210, Math.min(720, Math.round(+w[5] / 10) * 10 || 390)) });
       if (z) { Object.assign(NJ, { p: z[0], at: [z[1], z[2]] }); s.set = s.ok = 1; K = null; }
       fix();
@@ -1097,7 +1113,7 @@ if (NEW9) {
     Mn.mkq = (v) => { map(v, 1); fit(); };
     return {
       stick,
-      goal,
+      goal, ask,
       ok: () => { if (!all) get(); return !all || !!all.length; },
       on: () => cur().n === "meet" && MT.t !== "talk" && !!$("#q8m"),
       page: () => {
@@ -1303,7 +1319,7 @@ export async function start(_, l) {
   if (PC9) BX.pc = {
     G, live, OPEN, RI, MI, SP, enter, shut, load, retry, fresh, single, members, who, nm, can: () => G.k === "ok",
     get L() { return L; }, get all() { return ALL; },
-    spot: (at, name) => spotAt(SP, at, name), near: (at) => nearSpots(SP, at), spots, cap: meetCap,
+    nameOf, vague, ready: NR.ready, ask: (at, put) => Q9.ask(at, put), spot: (at, name) => spotAt(SP, at, name), near: (at) => nearSpots(SP, at), spots, cap: meetCap,
     lead: canHide,
     row: (r) => findRow(r, safe, Date.now()),
     sido: SIDO, areas: AREAS, areaOf,

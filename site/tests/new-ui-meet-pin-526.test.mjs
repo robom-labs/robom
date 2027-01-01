@@ -25,12 +25,12 @@ test("지도에 미리 찍힌 빨간 점이 없다: 핀 하나뿐", () => {
   assert.match(meet, />여기서 모이기</);
 });
 
-test("건물 이름은 60m 안의 것만, 집과 숙소는 안 씀, 좌표는 약 10m로 줄여 보냄", async () => {
+test("건물 이름은 60m 안의 것만, 집과 숙소는 「앞」, 좌표는 약 10m로 줄여 보냄", async () => {
   const a = fake("양평군립미술관");
   assert.equal(await buildingName(a.maps, [37.5312345, 127.3141592]), "양평군립미술관");
   assert.deepEqual(a.asked, [[37.5312, 127.3142, "roadaddr,addr"], "경기도 양평군 양서면 두물머리길 12-3"]);
   assert.equal(await buildingName(fake("올림픽공원 플라자", 0.005).maps, [37.52, 127.12]), "");
-  for (const home of ["여의도시범아파트", "정든마을", "신라호텔", "가을동 302동", "목동힐스테이트"]) { const f = fake(home); assert.equal(homeLike(home), true, home); assert.equal(await buildingName(f.maps, [37.5, 127]), "", home); assert.equal(f.asked.length, 1, "두 번째는 안 물음"); }
+  for (const home of ["여의도시범아파트", "정든마을", "신라호텔", "가을동 302동", "목동힐스테이트"]) { assert.equal(homeLike(home), true, home); assert.equal(await buildingName(fake(home).maps, [37.5, 127]), `${home} 앞`, home); }
   for (const place of ["마포구청", "코엑스", "국립중앙박물관", "구로구민회관"]) assert.equal(homeLike(place), false, place);
   assert.equal(await buildingName({}, [37.5, 127]), "");
 });
@@ -38,7 +38,10 @@ test("건물 이름은 60m 안의 것만, 집과 숙소는 안 씀, 좌표는 �
 test("우리 자료가 아는 곳은 안 묻고, 어디 근처나 동 이름뿐일 때만 물음", () => {
   for (const name of ["", "구로4동, 대림역 근처", "도림동", "안양천에서 300m", "안양천에서 1.2km", "지도에서 고른 곳"]) assert.equal(vague(name), true, name);
   for (const name of ["보라매공원", "대림역", "여의도한강공원"]) assert.equal(vague(name), false, name);
-  assert.match(meet, /live\.naverName && !s\.me && c\.mv && vague\(NJ\.p\)/);
+  assert.match(meet, /if \(!s\.me && c\.mv && vague\(NJ\.p\)\) ask\(NJ\.at,/);
+  assert.match(meet, /if \(live\.naverName && !\(h && far\(h, at\) < 0\.03\)\) who_\.ask\(at,/); // 켜진 뒤에만, 내 위치 그대로면 안 물음
+  assert.equal(meet.match(/who_\.ask\(/g).length, 1);
+  assert.match(readFileSync(new URL("../ui-src/real-pc.js", import.meta.url), "utf8"), /if \(M\(\)\.vague\(m\.p\)\) M\(\)\.ask\(at, put\);/);
 });
 
 test("핀이 멈춘 뒤 한 번만 묻고, 그사이 옮기면 앞의 답은 버림", async () => {

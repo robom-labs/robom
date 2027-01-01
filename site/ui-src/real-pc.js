@@ -256,7 +256,21 @@
   const goal = () => { const m = st.make?.m, n = m && M() && !M().live.pinAnywhere ? M().near(m.at)[0] : null; return n && n[4] < 20 ? n : null; };
   const made = () => { const n = st.make?.id == null && goal(); return n ? `${n[0].replace(/ \([^)]*\)$/, "").replace(/ 구간$/, "")}에서 만들기` : ""; };
   const tell = () => { const b = document.querySelector('#pc .mk_f [data-do="mk_ok"]'), t = made(); if (b && t && b.textContent !== t) b.textContent = t; };
-  fn.meet.draftAt = ((f) => (...a) => { const r = f(...a); tell(); return r; })(fn.meet.draftAt);
+  fn.place.nameAt = ((f) => (la, lo) => M()?.nameOf(la, lo) || f(la, lo))(fn.place.nameAt);
+  fn.meet.draftAt = ((f) => (m, la, lo) => {
+    const r = f(m, la, lo), at = m.at, was = m.p;
+    tell();
+    // 건물 조각이 늦게 오면 그때 이름을 다시 적는다. 사람이 적은 이름은 그대로.
+    const put = (x) => {
+      const p = document.querySelector("#pc .mk_p"), n = document.querySelector("#pc .mk_nm"), o = m.p;
+      if (!x || x === o || m.at !== at || m.pn) return;
+      m.p = x;
+      if (p && document.activeElement !== p) { p.value = x; p.style.setProperty("--n", x.length); }
+      if (n) n.placeholder = n.placeholder.replace(o, x);
+    };
+    M()?.ready(at).then(() => { if (m.p === was) put(fn.place.nameAt(...at)); if (M().vague(m.p)) M().ask(at, put); });
+    return r;
+  })(fn.meet.draftAt);
   wrap("make", "foot", (b) => { const t = made(); return t ? b().replace(">정모 만들기<", `>${esc(t)}<`) : b(); });
   on.mk_ok = () => {
     if (!can()) return;
