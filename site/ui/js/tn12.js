@@ -596,11 +596,34 @@ window.TN12 = (() => {
     })(T9.ks7(pr, i).filter((k) => k >= TODAY && !day(pr, k).rc).map((k) => [k, day(pr, k).R.find((x) => x.src === "p9" && !x.ev && !x.done && x.jm == null)]).filter((z) => z[1])).map((z) => z[1]);
     return Math.max(5, Math.round(K.wt(pr, i) - mv.reduce((t, x) => t + Math.max(0, kvr(x) - (hr(x.g) && !x.lg ? 4 : 2)), 0)));
   };
+  // 547: 일곱 날을 한 화면에 두고 줄마다 바로 고친다. 종류는 눌러서 고르고, 거리는 - 와 +. 지난 날에는 실제로 뛴 것
+  let EK = null;
+  const EB8 = () => {
+    const pr = on(), i = T9.W9.i, nv = pr.p.nv, ks = T9.ks7(pr, i), c = T9.wkN(pr), of = pr.off && pr.off[1] > TODAY, eq2 = NM7.on(ks[0]) ? NM7.even(ks[0]) ? 1 : 0 : K.get(pr, i).eq ? 1 : 0, u = nv ? "분" : "km", sum = Math.round(ks.reduce((t, k) => t + (kd12(pr, k) || 0), 0)), KN = nv ? [["w", "러닝"], ["x", "휴식"]] : [..."eltfhr"].map((q) => [q, GN[q]]).concat([["x", "휴식"]]);
+    const dt = `${+ks[0].slice(5, 7)}월 ${+ks[0].slice(8)}일~${+ks[6].slice(5, 7)}월 ${+ks[6].slice(8)}일`, n0 = wn(pr, i, ks), w9 = /주$/.test(n0);
+    const row = (k, j) => {
+      const D = day(pr, k), x = mn12(D), dn = D.R.length && D.R.every((z) => z.done), no = k < TODAY || off(pr, k) || D.rc || dn || nv && D.R.some((z) => z.done), v = kd12(pr, k), jm = x && x.jm != null && JM[x.jm], g = D.rc ? "r" : !x ? "x" : nv ? "w" : x.lg ? "l" : x.g || "e", n = D.rc ? "대회" : jm ? "정모" : !x ? "휴식" : nv ? "러닝" : GN[g] || T9.nm9(x), d = W7[j], ran = D.R.some((z) => z.done), rc = !ran && k <= TODAY && window.ML5 ? ML5.calc().L.filter((z) => z.k === k && !z.h) : [], rkm = rc.reduce((t, z) => t + z.km, 0), rt = rc.reduce((t, z) => t + z.s, 0);
+      const dd = `<b class="${k === TODAY ? "td" : ""}">${WD[d]}<small>${+k.slice(8)}</small></b>`;
+      if (no && rc.length && !D.rc) return `<li class="no" data-g="e">${dd}<span class="wkp">${ic("check", 18)}러닝</span><em>${rkm >= 0.05 ? `${+rkm.toFixed(1)}<small>km</small>` : `${Math.max(1, Math.round(rt / 60))}<small>분</small>`}</em></li>`;
+      if (no || jm) return `<li class="no" data-g="${ran || D.rc || jm ? g : "x"}">${dd}<span class="wkp">${ran ? ic("check", 18) : ""}${ran ? T9.nm9(D.R.find((z) => z.done)) : D.rc || jm ? n : off(pr, k) && k >= TODAY ? "쉬는 중" : "지난 날"}</span><em>${ran || D.rc || jm ? v ? `${v}<small>${u}</small>` : "" : ""}</em></li>`;
+      const op8 = EK === k;
+      return `<li class="${op8 ? "op" : ""} ${x ? "" : "wkr"}" data-g="${g}">${dd}<button class="wkk" aria-haspopup="true" aria-expanded="${op8}" aria-label="${WD[d]}요일 ${n}, 종류 바꾸기" ${a("ek8", k)}>${n}${ic("down", 16)}</button><span class="wkm"><button class="ib" aria-label="${WD[d]}요일 줄이기" ${x ? a("en8", k, -1) : "disabled"}>${ic("minus", 22)}</button><em>${x ? `${v}<small>${u}</small>` : "0"}</em><button class="ib" aria-label="${WD[d]}요일 늘리기" ${a("en8", k, 1)}>${ic("plus", 22)}</button></span>${op8 ? `<div class="wkq ${j > 3 ? "up" : ""} ${nv ? "n2" : ""}" role="menu">${KN.map(([q, t]) => `<button role="menuitemradio" aria-checked="${q === g}" class="${q === g ? "on" : ""}" data-g="${q}" ${a("eg8", k, q)}>${t}</button>`).join("")}</div>` : ""}</li>`;
+    };
+    return `<div class="h8"><button class="ib" aria-label="앞 주" ${i > c ? a("ew8", -1) : "disabled"}>${ic("back", 22)}</button><h2>${w9 ? n0 : dt}${w9 ? `<small>${dt}</small>` : ""}</h2><button class="ib" aria-label="다음 주" ${a("ew8", 1)}>${ic("right", 22)}</button><em><i>계획</i>${sum}<small>${u}</small></em></div>
+${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰는 날"><b>뛰는 날</b>${((z) => [2, 3, 4, 5, 6, 7].map((n) => `<button class="${n === z.on ? "on" : ""}" aria-pressed="${n === z.on}" aria-label="${n}일" ${n < z.min || n > z.max ? "disabled" : ""} ${a("dy7", n)}>${n}</button>`).join(""))(NM7.runs(ks[0]))}</div>`}${nv ? "" : `<div class="sg12 eq7"><button class="${eq2 ? "on" : ""}" aria-pressed="${!!eq2}" ${a("eq7", 1)}>똑같이</button><button class="${eq2 ? "" : "on"}" aria-pressed="${!eq2}" ${a("eq7", 0)}>롱런 길게</button></div>`}<ul class="ed8">${ks.map(row).join("")}</ul>${nv ? `<div class="g12h">달리기와 걷기</div><div class="st12"><button class="ib" aria-label="짧게" ${a("es12", -1)}>${ic("minus", 24)}</button><b>${K.stg(pr.p.run)}</b><button class="ib" aria-label="길게" ${a("es12", 1)}>${ic("plus", 24)}</button></div>` : ""}<div class="ef12"><button class="btn gh ${of ? "rs7" : ""}" ${of ? a("w7r") : a("k5rq")}>${of ? "훈련 재개" : "훈련 쉬기"}</button><button class="btn" ${a("close")}>완료</button></div>`;
+  };
+  const e8 = () => put1("#ed12", EB());
+  A.ek8 = (k) => { EK = EK === k ? null : k; e8(); };
+  A.eg8 = (k, g) => { EK = null; DK = k; if (g !== "x" || T9.ks7(on(), T9.W9.i).filter((z) => day(on(), z).R.length).length > 1 || !mn12(day(on(), k))) A.dk12(g); e8(); };
+  A.en8 = (k, n) => { EK = null; DK = k; if (!mn12(day(on(), k))) { if (+n > 0) A.dk12(on().p.nv ? "w" : "e"); } else A.dn12(+n); e8(); };
+  A.ew8 = (n) => { EK = null; A.wi9(Math.max(T9.wkN(on()), T9.W9.i + +n)); dy7o("w"); e8(); };
+  document.addEventListener("click", (e) => { if (EK && !e.target.closest(".ed8 .wkq,.ed8 .wkk")) { EK = null; $1("#ed12") && setTimeout(() => EK || e8(), 0); } });
   const EB = () => {
+    if (!wide()) return EB8();
     const pr = on(), i = T9.W9.i, nv = pr.p.nv, ks = T9.ks7(pr, i), of = pr.off && pr.off[1] > TODAY, eq2 = NM7.on(ks[0]) ? NM7.even(ks[0]) ? 1 : 0 : K.get(pr, i).eq ? 1 : 0;
     return `${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰는 날"><b>뛰는 날</b>${((z) => [2, 3, 4, 5, 6, 7].map((n) => `<button class="${n === z.on ? "on" : ""}" aria-pressed="${n === z.on}" aria-label="${n}일" ${n < z.min || n > z.max ? "disabled" : ""} ${a("dy7", n)}>${n}</button>`).join(""))(NM7.runs(ks[0]))}</div>`}${nv ? "" : `<div class="sg12 eq7"><button class="${eq2 ? "on" : ""}" aria-pressed="${!!eq2}" ${a("eq7", 1)}>똑같이</button><button class="${eq2 ? "" : "on"}" aria-pressed="${!eq2}" ${a("eq7", 0)}>롱런 길게</button></div>`}<ul class="ed7">${ks.map((k, j) => {
       const d = W7[j], D = day(pr, k), x = mn12(D), g = D.rc ? "c" : !x ? "x" : hr(x.g) && !x.lg ? "h" : "e", no = k < TODAY || off(pr, k) || D.R.length && (nv ? D.R.some((z) => z.done) : D.R.every((z) => z.done)) || D.rc, v = kd12(pr, k);
-      return `<li class="${no ? "no" : ""}${no && !D.rc && k < TODAY && !D.R.some((z) => z.done) ? " gone" : ""}" data-g="${g}"><b>${WD[d]}</b>${no ? `<span class="s7">${D.rc ? "대회" : D.R.some((z) => z.done) ? "완료" : off(pr, k) && k >= TODAY ? "쉬는 중" : "지난 날"}</span>` : `<span class="s7 ${nv ? "n2" : ""}">${[["x", "휴식"], ["e", nv ? "러닝" : "편하게"], ...nv ? [] : [["h", "빠르게"]]].map(([q, n]) => `<button class="${g === q ? "on" : ""}" data-g="${q}" aria-pressed="${g === q}" aria-label="${WD[d]}요일 ${n}" ${a("ed7", d, q)}>${n}</button>`).join("")}</span>`}<em>${v ? `${v}<small>${nv ? "분" : "km"}</small>` : ""}</em></li>`;
+      return `<li class="${no ? "no" : ""}" data-g="${g}"><b>${WD[d]}</b>${no ? `<span class="s7">${D.rc ? "대회" : D.R.some((z) => z.done) ? "완료" : off(pr, k) && k >= TODAY ? "쉬는 중" : "지난 날"}</span>` : `<span class="s7 ${nv ? "n2" : ""}">${[["x", "휴식"], ["e", nv ? "러닝" : "편하게"], ...nv ? [] : [["h", "빠르게"]]].map(([q, n]) => `<button class="${g === q ? "on" : ""}" data-g="${q}" aria-pressed="${g === q}" aria-label="${WD[d]}요일 ${n}" ${a("ed7", d, q)}>${n}</button>`).join("")}</span>`}<em>${v ? `${v}<small>${nv ? "분" : "km"}</small>` : ""}</em></li>`;
     }).join("")}</ul>${nv ? `<div class="g12h">달리기와 걷기</div><div class="st12"><button class="ib" aria-label="짧게" ${a("es12", -1)}>${ic("minus", 24)}</button><b>${K.stg(pr.p.run)}</b><button class="ib" aria-label="길게" ${a("es12", 1)}>${ic("plus", 24)}</button></div>` : ""}<div class="ef12"><button class="btn gh ${of ? "rs7" : ""}" ${of ? a("w7r") : a("k5rq")}>${of ? "훈련 재개" : "훈련 쉬기"}</button><button class="btn" ${a("close")}>닫기</button></div>`;
   };
   const put1 = (id, h) => {
@@ -614,7 +637,8 @@ window.TN12 = (() => {
   };
   A.ed12 = () => {
     dy7o("w");
-    sheet(`<div class="p s9 e12"><h2 class="h2">${wn(on(), T9.W9.i, T9.ks7(on(), T9.W9.i))} 수정</h2><div id="ed12">${EB()}</div></div>`);
+    EK = null;
+    sheet(`<div class="p s9 e12 ${wide() ? "" : "w8"}">${wide() ? `<h2 class="h2">${wn(on(), T9.W9.i, T9.ks7(on(), T9.W9.i))} 수정</h2>` : ""}<div id="ed12">${EB()}</div></div>`);
   };
   const wtk = () => K.wt(on(), T9.W9.i);
   A.eq7 = (v) => {

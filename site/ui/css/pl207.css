@@ -350,9 +350,3 @@
 #app#app .s218 button{font:600 15px/1 "Noto Sans KR",sans-serif;letter-spacing:-.03em;white-space:nowrap;padding:0}#app#app[data-fs=big] .s218 button{font-size:calc(16px)}
 #app#app .g218 button em,#app#app .g218 span.td em{font-size:13px;letter-spacing:-.05em}
 @media(max-width:379px){#app#app#app#app[data-fs=big] .g218 button em{font-size:calc(12.5px)}}
-/* 543: 고칠 수 없는 지난 날은 뺀다. 누르는 자리는 44 */
-#app .ed7 li.gone{display:none}
-#app .ed7:has(.gone) li{height:52px}#app .ed7:has(.gone) .s7{height:50px;border-radius:16px}#app#app#app .ed7:has(.gone) .s7 button{height:44px;border-radius:13px}
-/* 이레가 다 나오는 주: 낮은 폰에서도 「닫기」까지 한눈에 */
-@media(max-height:740px){#app .ed7:not(:has(.gone)){gap:2px}#app .ed7:not(:has(.gone)) li{height:44px}}
-@media(max-height:660px){#app .ed7:not(:has(.gone)) li{height:38px}#app .ed7:not(:has(.gone)) .s7{height:38px}#app#app#app .ed7:not(:has(.gone)) .s7 button{height:32px}}

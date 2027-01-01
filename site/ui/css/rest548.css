@@ -1,0 +1,11 @@
+/* 줄 맞춤(548) */
+#app .rsn{scroll-snap-type:y mandatory;overscroll-behavior:contain}
+#app .rsn>li,#app .rsn>ul>li,#app .rsn>.t5e,#app .rsn>.m5rr,#app .rsn.m5g3>button{scroll-snap-align:start}
+#app .rsh{opacity:0!important;pointer-events:none}
+#app :is(.t5l>li,.rn12>li,.j7c,.m5rr,.qk9>button){transition:opacity .12s}
+#app .thp .thf{height:var(--th,544px)}
+#app .r5s.rsn{scroll-padding-top:8px;-webkit-mask-image:none;mask-image:none}
+/* 테마 미리 보기가 전화기 그림을 끝까지 채운다(높이가 줄어들어 아래가 비던 것) */
+#app#app:not(.wide) .thp .app.thm{height:calc(100%/.6616)!important;max-height:none!important;min-height:0!important}
+/* 배지 칸: 줄 높이에 맞춰 메달이 줄어든다. 글이 아래 줄에 닿지 않게 */
+#app#app:not(.wide) .bdgs .m5v[data-rest]>button>img{width:min(calc(var(--rh,144px) - 52px),104px);height:min(calc(var(--rh,144px) - 52px),104px)}

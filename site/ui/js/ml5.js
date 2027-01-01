@@ -4,12 +4,15 @@
     return h ? `${h}시간 ${m % 60}분` : `${m}분`;
   }, sec = (t) => t.split(":").reduce((q, z) => q * 60 + +z, 0), dk5 = (k) => `${+k.slice(5, 7)}월 ${+k.slice(8)}일`;
   const Y0 = TODAY.slice(0, 4), CNT = [12, 20], YR = [500, 1e3, 2e3, 3e3], TM = [60, 50, 45, 40], HT = [50, 100, 200], WE = [["nd", "새벽 러닝", "오전 4~6시 출발"], ["nn", "밤 러닝", "오후 9시 이후 출발"], ["nr", "우중런", "비 오는 날"], ["ns", "눈길 러닝", "눈 오는 날"], ["nc", "영하 러닝", "0도 아래"], ["nh", "한여름 러닝", "28도 이상"]], CS = [["kr", [5, 10], "강변", "강변 코스"], ["kp", [10], "공원", "공원 코스"], ["kc", [5, 10, 17], "시도", "전국 러닝"]], TG = [["jm", [1, 10, 50], "정모", "정모 참석"], ["jr", [1, 5, 10], "대회", "대회 완주"]];
-  const B = [...MON.map((n) => ["m" + n, "m", n, n + "km", "월간"]), ["h12", "h", 12, "헬스 12회", "월간"], ...CNT.map((n) => ["r" + n, "r", n, "러닝 " + n + "회", "월간"]), ...Array.from({ length: 12 }, (_, i) => ["c" + (i + 1), "c", i + 1, i + 1 + "월 메달", "러닝 10일"]), ...YR.map((n) => ["y" + n, "y", n, c0(n) + "km", "연간"]), ["yd100", "y", 100, "러닝 100일", "연간"], ...TOT.map((n) => ["t" + n, "t", n, c0(n) + "km", "누적"]), ["f0", "f", -1, "첫 러닝", "로봄과 처음"], ["f30", "f", 0, "30분", "연속 달리기"], ...FST.map(([d, n]) => ["f" + fk(d), "f", d, n, "첫 기록"]), ["o1", "o", 1, "월간 목표", "개인 목표"], ...WKS.map((n) => ["w" + n, "w", n, "주간 " + n + "회", "주간 목표 달성"]), ...GOL.map(([d, n]) => ["g" + fk(d), "g", d, n, "목표 기록 달성"]), ...GOL.map(([d, n]) => ["b" + fk(d), "b", d, n, "최고 기록 갱신"]), ...TM.map((n) => ["p" + n, "p", n, "10K " + n + "분", "기록"]), ...WE.map(([k, n, h]) => [k, "n", 1, n, h]), ...CS.flatMap(([k, L, n, h]) => L.map((q) => [k + q, "k", q, n + " " + q + "곳", h])), ...TG.flatMap(([k, L, n, h]) => L.map((q) => [k + q, "j", q, n + " " + q + "회", h])), ...HT.map((n) => ["e" + n, "e", n, "헬스 " + n + "회", "누적"])], BX = Object.fromEntries(B.map((x) => [x[0], x])), GP = [["m", "월간"], ["y", "연간"], ["t", "누적"], ["f", "첫 기록"], ["w", "목표"], ["g", "기록"], ["n", "날씨와 시간"], ["k", "코스"], ["j", "함께"], ["e", "헬스"]], tb = (id) => ({ o: "w", h: "m", r: "m", c: "m", b: "g", p: "g" })[BX[id][1]] || BX[id][1];
+  // 547: 달리기 하나마다 받는 일간(배번), 한 주의 거리 주간(트랙), 월 메달 셋을 모으는 분기(방패), 열둘을 모으는 연간(트로피)
+  const DAY = [[1, "1km"], [3, "3km"], [5, "5km"], [7, "7km"], [10, "10km"], [15, "15km"], [21.0975, "하프"], [30, "30km"], [42.195, "풀코스"]], WKM = [10, 20, 30, 50, 70, 100];
+  const B = [...DAY.map(([d, n]) => ["d" + fk(d), "d", d, n, "일간"]), ...WKM.map((n) => ["v" + n, "v", n, n + "km", "주간"]), ...[1, 2, 3, 4].map((n) => ["q" + n, "q", n, n + "분기", "월 메달 3개"]), ["z1", "z", 12, Y0 + "년", "월 메달 12개"], ...MON.map((n) => ["m" + n, "m", n, n + "km", "월간"]), ["h12", "h", 12, "헬스 12회", "월간"], ...CNT.map((n) => ["r" + n, "r", n, "러닝 " + n + "회", "월간"]), ...Array.from({ length: 12 }, (_, i) => ["c" + (i + 1), "c", i + 1, i + 1 + "월 메달", "러닝 10일"]), ...YR.map((n) => ["y" + n, "y", n, c0(n) + "km", "연간"]), ["yd100", "y", 100, "러닝 100일", "연간"], ...TOT.map((n) => ["t" + n, "t", n, c0(n) + "km", "누적"]), ["f0", "f", -1, "첫 러닝", "로봄과 처음"], ["f30", "f", 0, "30분", "연속 달리기"], ...FST.map(([d, n]) => ["f" + fk(d), "f", d, n, "첫 기록"]), ["o1", "o", 1, "월간 목표", "개인 목표"], ...WKS.map((n) => ["w" + n, "w", n, "주간 " + n + "회", "주간 목표 달성"]), ...GOL.map(([d, n]) => ["g" + fk(d), "g", d, n, "목표 기록 달성"]), ...GOL.map(([d, n]) => ["b" + fk(d), "b", d, n, "최고 기록 갱신"]), ...TM.map((n) => ["p" + n, "p", n, "10K " + n + "분", "기록"]), ...WE.map(([k, n, h]) => [k, "n", 1, n, h]), ...CS.flatMap(([k, L, n, h]) => L.map((q) => [k + q, "k", q, n + " " + q + "곳", h])), ...TG.flatMap(([k, L, n, h]) => L.map((q) => [k + q, "j", q, n + " " + q + "회", h])), ...HT.map((n) => ["e" + n, "e", n, "헬스 " + n + "회", "누적"])], BX = Object.fromEntries(B.map((x) => [x[0], x])), GP = [["d", "일간"], ["v", "주간"], ["m", "월간"], ["q", "분기"], ["y", "연간"], ["t", "누적"], ["f", "첫 기록"], ["w", "목표"], ["g", "기록"], ["n", "날씨와 시간"], ["k", "코스"], ["j", "함께"], ["e", "헬스"]], tb = (id) => ({ z: "y", o: "w", h: "m", r: "m", c: "m", b: "g", p: "g" })[BX[id][1]] || BX[id][1];
   const nmf = (id, b = 1) => {
     const [, g, , n, h] = BX[id], w = b ? `<b>${n}</b>` : n;
-    return "cnkjpe".includes(g) || id === "f0" ? w : g === "b" || g === "g" ? `${w} ${h}` : `${h} ${w}`;
+    return "cnkjpeqz".includes(g) || id === "f0" ? w : g === "b" || g === "g" ? `${w} ${h}` : `${h} ${w}`;
   };
-  const img = (id, c = "") => `<img class="${c}" src="img/bd_${id}.webp" alt="" draggable="false">`;
+  const grd = (id, Z = MEMO) => Math.max(1, Z && Z.G[id] ? Z.G[id].length : 1), fl5 = (id) => id[0] === "q" ? `${id}_${Math.min(3, grd(id))}` : id[0] === "z" ? `z_${Math.min(3, grd(id))}` : id;
+  const img = (id, c = "") => `<img class="${c}" src="img/bd_${fl5(id)}.webp" alt="" draggable="false">`;
   const HM = [], PL5 = [];
   const HIS = [];
   {
@@ -96,10 +99,10 @@
       return f(...x);
     };
   }
-  const KG = (id) => ({ p: "g", b: "g", c: "m", r: "m" })[id[0]] || id[0], ORD = "fgpbtyjknwomcrhe", dim = (m) => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), amt = (x, u) => u === "회" ? x.h || 0 : x.h ? 0 : u === "분" ? x.s / 60 : x.km, MIN = { km: [10, 3], 분: [60, 20], 회: [4, 1] };
+  const KG = (id) => ({ p: "g", b: "g", c: "m", r: "m" })[id[0]] || id[0], ORD = "fgpbtyzqjknwomcrhevd", dim = (m) => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), amt = (x, u) => u === "회" ? x.h || 0 : x.h ? 0 : u === "분" ? x.s / 60 : x.km, MIN = { km: [10, 3], 분: [60, 20], 회: [4, 1] };
   const DONE = (x, o) => ({ nd: x.hr >= 4 && x.hr < 6, nn: x.hr >= 21, nr: x.wt === "비", ns: x.wt === "눈", nc: x.tp < 0, nh: x.tp >= 28 })[o] && x.km >= 1;
   const tally = (L, gm, gw, GL = []) => {
-    const G = {}, E = {}, YE = {}, PB = {}, BK = [], SP = { kr: /* @__PURE__ */ new Set(), kp: /* @__PURE__ */ new Set(), kc: /* @__PURE__ */ new Set() }, CT = { jm: 0, jr: 0, e: 0 }, M = {}, SH = [], WN = {}, K0 = L.length ? L[0].k : "";
+    const G = {}, E = {}, YE = {}, PB = {}, BK = [], SP = { kr: /* @__PURE__ */ new Set(), kp: /* @__PURE__ */ new Set(), kc: /* @__PURE__ */ new Set() }, CT = { jm: 0, jr: 0, e: 0 }, WV = {}, M = {}, SH = [], WN = {}, K0 = L.length ? L[0].k : "";
     let tot = 0, wn = 0, gi = 0, W = null;
     const back = (k, u) => {
       const f = iso(dadd(pd(k), -28));
@@ -122,7 +125,24 @@
       const o = M[m];
       o.v += amt(x, o.u);
       W.v += amt(x, W.u);
-      if (!x.h) W.s += x.s || 0;
+      x.aw = N; // 이 달리기가 받은 것
+      if (!x.h) {
+        W.s += x.s || 0;
+        const q = WV[w] = WV[w] || { km: 0, s: 0, n: 0, L: [], b: 0 }, a3 = q.km;
+        q.km += x.km;
+        q.s += x.s;
+        q.n++;
+        q.L.push(x);
+        WKM.forEach((z) => {
+          if (a3 < z && q.km >= z - 1e-6) {
+            put("v" + z);
+            q.b = z;
+          }
+        });
+        const d = DAY.filter((z) => x.km >= z[0] - 1e-6).at(-1);
+        x.d5 = d ? "d" + fk(d[0]) : 0;
+        if (d) put(x.d5);
+      }
       const y = YE[x.k.slice(0, 4)] = YE[x.k.slice(0, 4)] || { km: 0, ds: /* @__PURE__ */ new Set() };
       if (x.h) {
         o.h++;
@@ -155,6 +175,8 @@
         if (o.ds.size === 10 && !o.c && m.slice(0, 4) === Y0) {
           o.c = 1;
           put("c" + +m.slice(5));
+          put("q" + Math.ceil(+m.slice(5) / 3));
+          if ([4, 8, 12].includes(CT.c = (CT.c || 0) + 1)) put("z1");
         }
         {
           const a3 = y.km;
@@ -210,7 +232,7 @@
     }
     for (; gi < GL.length; gi++) (G["g" + fk(GL[gi].d)] = G["g" + fk(GL[gi].d)] || []).push(GL[gi].k);
     for (const id in G) G[id].forEach((k) => M[k.slice(0, 7)] && M[k.slice(0, 7)].b.push([id, k]));
-    return { G, E, M, SH, tot, n: wn, W, L, PB, SP, CT, Y: YE[Y0] || { km: 0, ds: /* @__PURE__ */ new Set() } };
+    return { G, E, M, SH, WV, tot, n: wn, W, L, PB, SP, CT, Y: YE[Y0] || { km: 0, ds: /* @__PURE__ */ new Set() } };
   };
   let KEY = "", MEMO;
   const GL5 = () => [...U5() === "km" ? GO0 : [], ...S.gb5 || []], calc = () => {
@@ -258,14 +280,22 @@
     const m = Z.t.slice(0, 7), g = Z.M[m] ? 0 : gm5(m) || [0, 1, "km"];
     return Z.M[m] || { ds: /* @__PURE__ */ new Set(), km: 0, n: 0, s: 0, h: 0, hm: 0, v: 0, L: [], H: [], b: [], u: g[2] || "km", g: g[0], base: g[2] === "km" ? g[0] : 0 };
   };
-  const u5 = (id, Z) => ({ o: mo5(Z).u, w: Z.wu, h: "회", r: "회", e: "회", c: "일", n: "회", j: "회", k: "곳", b: "분", p: "분", g: "분" })[BX[id][1]] || (id === "f30" ? "분" : id === "yd100" ? "일" : id === "f0" ? "회" : "km"), v5 = (n, u) => (u === "km" ? k1(n) : String(Math.ceil(n - 1e-6))) + u;
+  const wk5v = (Z) => Z.WV[sun(Z.t)] || { km: 0, s: 0, n: 0, L: [], b: 0 }, mx5 = (Z) => Math.max(0, ...Z.L.map((x) => x.km || 0));
+  const u5 = (id, Z) => ({ q: "개", z: "개", o: mo5(Z).u, w: Z.wu, h: "회", r: "회", e: "회", c: "일", n: "회", j: "회", k: "곳", b: "분", p: "분", g: "분" })[BX[id][1]] || (id === "f30" ? "분" : id === "yd100" ? "일" : id === "f0" ? "회" : "km"), v5 = (n, u) => (u === "km" ? k1(n) : String(Math.ceil(n - 1e-6))) + u;
   const rem = (id, Z = calc()) => {
     const [, g, n] = BX[id], o = mo5(Z);
-    return g === "m" ? n - o.km : g === "h" ? n - o.h : g === "o" ? o.u === "km" && o.v < o.g ? Math.max(1, Math.round(o.g) - Math.round(o.v)) : o.g - o.v : g === "w" ? Z.wg - Z.wv : g === "r" ? n - o.n : g === "c" ? n === +Z.t.slice(5, 7) ? 10 - o.ds.size : 0 : g === "e" ? n - Z.CT.e : id === "yd100" ? n - Z.Y.ds.size : g === "y" ? n - Z.Y.km : g === "k" ? n - Z.SP[id.slice(0, 2)].size : g === "j" ? n - Z.CT[id.slice(0, 2)] : g === "n" || id === "f0" ? Z.G[id] ? 0 : 1 : id === "f30" ? 30 - Z.non : n - Z.tot;
+    return g === "d" ? n - mx5(Z) : g === "v" ? n - wk5v(Z).km : g === "q" ? 3 - (Z.G[id] || []).length : g === "z" ? 4 - (Z.CT.c || 0) : g === "m" ? n - o.km : g === "h" ? n - o.h : g === "o" ? o.u === "km" && o.v < o.g ? Math.max(1, Math.round(o.g) - Math.round(o.v)) : o.g - o.v : g === "w" ? Z.wg - Z.wv : g === "r" ? n - o.n : g === "c" ? n === +Z.t.slice(5, 7) ? 10 - o.ds.size : 0 : g === "e" ? n - Z.CT.e : id === "yd100" ? n - Z.Y.ds.size : g === "y" ? n - Z.Y.km : g === "k" ? n - Z.SP[id.slice(0, 2)].size : g === "j" ? n - Z.CT[id.slice(0, 2)] : g === "n" || id === "f0" ? Z.G[id] ? 0 : 1 : id === "f30" ? 30 - Z.non : n - Z.tot;
   };
   const left = (id, Z = calc()) => {
     const [, g, n] = BX[id], o = mo5(Z);
     if (g === "m") return [o.km / n, k1(n - o.km) + "km 남음"];
+    if (g === "d") return [mx5(Z) / n, k1(n - mx5(Z)) + "km 남음"];
+    if (g === "v") return [wk5v(Z).km / n, k1(n - wk5v(Z).km) + "km 남음"];
+    if (g === "q") {
+      const c = (Z.G[id] || []).length, q = Math.ceil(+Z.t.slice(5, 7) / 3);
+      return [c / 3, n > q ? "월 메달 3개" : `월 메달 ${c}/3`];
+    }
+    if (g === "z") return [(Z.CT.c || 0) / 12, `월 메달 ${Z.CT.c || 0}/12`];
     if (g === "h") return [o.h / n, o.h >= n ? "이번 달 채움" : n - o.h + "회 남음"];
     if (g === "o") return o.g ? [o.v / o.g, o.ok ? "이번 달 채움" : v5(Math.max(0.1, o.g - o.v), o.u) + " 남음"] : [0, "목표 없음"];
     if (g === "t") return [Z.tot / n, k1(n - Z.tot) + "km 남음"];
@@ -333,7 +363,7 @@
   const tm5 = (o) => o.u === "km" && !(o.km >= 0.05) && o.s > 0, uv5 = (o) => tm5(o) ? [Math.max(1, Math.round(o.s / 60)), "분"] : [o.u === "km" ? k1(o.km) : Math.round(o.v), o.u];
   const got = (Z = calc()) => Z.LV.filter((x) => Z.G[x[0]]).length, all = (Z = calc()) => Z.LV.length;
   const sky = (c = "") => `<div class="m5s ${c}" aria-hidden="true"><i class="m5st"></i><i class="m5gl"></i><img class="m5r b" src="img/pk21.webp" alt=""><img class="m5r" src="img/pk10.webp" alt=""><i class="m5g"></i></div>`;
-  const cntg = () => `<b>${got()}</b><i>/</i>${all()}`, medal = (id, p, c = "") => `<span class="m5d ${c} ${p >= 1 ? "ok" : ""}" style="--p:${Math.round((1 - Math.min(p >= 1 ? 1 : 0.93, Math.max(0, p))) * 88 + 6)}%">${p < 1 ? img(id, "dm") : ""}${img(id, "lt")}<i style="-webkit-mask-image:url(img/bd_${id}.webp);mask-image:url(img/bd_${id}.webp)"></i>${p >= 1 ? "" : lk5}</span>`;
+  const cntg = () => `<b>${got()}</b><i>/</i>${all()}`, medal = (id, p, c = "") => `<span class="m5d ${c} ${p >= 1 ? "ok" : ""}" style="--p:${Math.round((1 - Math.min(p >= 1 ? 1 : 0.93, Math.max(0, p))) * 88 + 6)}%">${p < 1 ? img(id, "dm") : ""}${img(id, "lt")}<i style="-webkit-mask-image:url(img/bd_${fl5(id)}.webp);mask-image:url(img/bd_${fl5(id)}.webp)"></i>${p >= 1 ? "" : lk5}</span>`;
   const top5 = (r = "", t = "") => `<div class="m5t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><span>${t}</span>${r}</div>`;
   const ML = { m: YM }, yms = (y) => Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, "0")}`), mv = (n) => {
     const Z = calc(), K = Object.keys(Z.M).concat(YM).sort(), d = new Date(+ML.m.slice(0, 4), +ML.m.slice(5) - 1 + n, 1), k = iso(d).slice(0, 7);
@@ -408,9 +438,9 @@
     return `<section class="ml5 bdgs n${n > 6 ? "x" : n}" data-sw="bs5">${sky("lo")}${top5("", '<b class="m5tn">배지</b>')}
 <h1 class="m5tt" aria-label="배지 ${all()}개 중 ${got()}개">${cntg()}</h1>
 <p class="m5gn"><b>${GP.find((x) => x[0] === BG.t)[1]}</b><span>${g} / ${n}</span></p>
-<div class="m5v">${L.map((id) => {
+<div class="m5v" ${n > 6 && !document.querySelector("#app.wide") ? 'data-rest="button"' : ""}>${L.map((id) => {
       const G = Z.G[id], nm = (BX[id][1] === "b" ? "최고 " : BX[id][1] === "g" ? "목표 " : "") + BX[id][3];
-      return `<button class="${G ? "" : "no"}" aria-label="${nmf(id, 0)}, ${G ? "받음" : "아직"}" ${a("go", "bdg1", JSON.stringify({ id }))}>${img(id)}<b>${nm}</b><small>${G ? "mohrbg".includes(BX[id][1]) && G.length > 1 && (document.querySelector("#app.wide") || !/회$/.test(nm)) ? G.length + "회" : dk5(G.at(-1)) : left(id, Z)[1]}</small>${G ? "" : lk5}</button>`;
+      return `<button class="${G ? "" : "no"}" aria-label="${nmf(id, 0)}, ${G ? "받음" : "아직"}" ${a("go", "bdg1", JSON.stringify({ id }))}>${img(id)}<b>${nm}</b><small>${G ? "dvmohrbg".includes(BX[id][1]) && G.length > 1 && (document.querySelector("#app.wide") || !/회$/.test(nm)) ? G.length + "회" : dk5(G.at(-1)) : left(id, Z)[1]}</small>${G ? "" : lk5}</button>`;
     }).join("")}</div>
 <div class="m5a" role="tablist">${GP.map(([k, n2]) => `<button role="tab" class="${k === BG.t ? "on" : ""}" aria-selected="${k === BG.t}" ${a("bt5", k)}>${n2}</button>`).join("")}</div></section>`;
   };
@@ -492,6 +522,8 @@
     const [, g, n] = BX[id], x = Z.E[id], m = G.at(-1).slice(0, 7), z = g === "g" && [...GO0, ...S.gb5 || []].filter((x2) => fk(x2.d) === fk(n)).at(-1);
     if (z) return `목표 ${gt(z.g)}, 기록 ${mmss(z.r)}`;
     if (g === "o") return `목표 ${Z.M[m].g}${Z.M[m].u}`;
+    if (g === "q") return `월 메달 ${G.length}개`;
+    if (g === "z") return `월 메달 ${Z.CT.c}개`;
     if (g === "c") return `러닝 ${Z.M[m].ds.size}일, ${k1(Z.M[m].km)}km`;
     if (g === "b") return `최고 ${mmss(Z.PB[fk(n)].t)}`;
     if (!x) return "&nbsp;";
@@ -508,27 +540,30 @@
     BG.t = tb(id);
     return `<section class="ml5 bdg1" data-sw="bn5">${sky("lo")}${top5(G ? `<button class="m5l m5rt ${on ? "on" : ""}" aria-pressed="${on}" ${a("b3t", id)}>${ic(on ? "check" : "plus", 18)}${on || document.querySelector("#app.wide") ? "대표 배지" : "대표로 설정"}</button>` : "")}
 <div class="m5x"><button class="ib" aria-label="앞 배지" ${sib(id, -1) ? a("bn5", -1) : "disabled"}>${ic("back", 22)}</button><span class="m5tl">${medal(id, G ? 1 : g === "f" && id !== "f30" ? 0 : q)}</span><button class="ib" aria-label="다음 배지" ${sib(id, 1) ? a("bn5", 1) : "disabled"}>${ic("right", 22)}</button></div>
-<div class="m5z"><p>${how}</p><h1>${nm}</h1>${G ? `<p class="gt">${ic("check", 20)}${dk5(G.at(-1))}${G.length > 1 ? `, 올해 ${G.length}회${document.querySelector("#app.wide") ? "" : " 받음"}` : ""}</p><p>${rec5(id, Z, G)}</p>` : `<p class="lf">${t}</p><p>&nbsp;</p>`}</div>
+<div class="m5z"><p>${how}</p><h1>${nm}</h1>${G ? `<p class="gt">${ic("check", 20)}${dk5(G.at(-1))}${G.length > 1 && !"qz".includes(g) ? `, 올해 ${G.length}회${document.querySelector("#app.wide") ? "" : " 받음"}` : ""}</p><p>${rec5(id, Z, G)}</p>` : `<p class="lf">${t}</p><p>&nbsp;</p>`}</div>
 ${G ? `<button class="k5go m5go" ${a("bp5", id)}>${A.rc207 ? "사진 만들기" : "피드에 게시"}</button>` : '<span class="k5go m5go m5no" aria-hidden="true"></span>'}</section>`;
   };
   A.fd5 = (id) => {
     A.post("pic");
-    PO.im = `img/bd_${id}.webp`;
+    PO.im = `img/bd_${fl5(id)}.webp`;
     PO.t = nmf(id, 0);
     re();
   };
   A.bp5 = (id) => A.rc207 ? A.rc207({ bd: id }) : A.fd5(id);
   const Q5 = [];
+  let EX5 = [];
+  const pre5 = (k) => ({ d: "일간 ", v: "주간 ", m: "월간 ", t: "누적 ", b: "최고 ", g: "목표 " })[BX[k][1]] || "";
   R.bnew = () => {
     const id = Q5[0];
     if (!id) return "";
     const [, g, n, nm, how] = BX[id];
     return `<section class="ml5 bnew">${sky("lo")}<i class="m5ry"></i><div class="m5t"><button class="ib" aria-label="닫기" ${a("bk5")}>${ic("back", 24)}</button><span></span>${Q5.length > 1 ? `<b class="m5ct">${Q5.length}개</b>` : ""}</div>
-<div class="m5x"><span class="m5tl in">${Array.from({ length: 7 }, (_, i) => `<img class="ed" src="img/bd_${id}.webp" alt="" style="transform:translateZ(${-i * 2 - 1}px)">`).join("")}${medal(id, 1)}</span></div>
-<div class="m5z"><p>${g === "o" ? `${+YM.slice(5)}월` : how}</p><h1>${nm}</h1></div><button class="k5go m5go" ${a("bk5")}>배지 받기</button></section>`;
+<div class="m5x"><span class="m5tl in">${Array.from({ length: 7 }, (_, i) => `<img class="ed" src="img/bd_${fl5(id)}.webp" alt="" style="transform:translateZ(${-i * 2 - 1}px)">`).join("")}${medal(id, 1)}</span></div>
+<div class="m5z"><p>${g === "o" ? `${+YM.slice(5)}월` : how}</p><h1>${nm}</h1></div>${EX5.length ? `<div class="m5ex">${EX5.map((k) => `<span>${img(k)}<small>${pre5(k)}${BX[k][3]}</small></span>`).join("")}</div>` : ""}<button class="k5go m5go" ${a("bk5")}>${EX5.length ? `배지 ${EX5.length + 1}개 받기` : "배지 받기"}</button></section>`;
   };
   A.bk5 = () => {
     Q5.shift();
+    EX5 = [];
     if (Q5.length) return paint("");
     stack.pop();
     paint("");
@@ -536,30 +571,42 @@ ${G ? `<button class="k5go m5go" ${a("bp5", id)}>${A.rc207 ? "사진 만들기" 
   Mn.bnew = () => {
     navigator.vibrate && navigator.vibrate([0, 300, 30]);
   };
-  let P0 = null;
   const cnt = () => calc().SH.flatMap((x) => x.ids).reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {});
   {
     const f = A.rend;
     A.rend = (...x) => {
-      P0 = cnt();
-      const r0 = RC[0], v = f(...x), r = RC[0];
-      if (r !== r0 && r && r[5]) {
-        const g = goal(), t = sec(r[3]);
-        if (g && r[2] >= g.d && t / r[2] >= 150 && t * g.d / r[2] <= g.g) {
-          (S.gb5 = S.gb5 || []).push({ d: g.d, g: g.g, r: Math.round(t * g.d / r[2]), k: TODAY });
-          save();
-        }
-      }
-      if (RC[0] !== r0 && RC[0][5]) {
-        const q = Run.o && Run.o.u && Plan.find(Run.o.u), p = PR0();
-        if (q && q[2].g === "w" && p && p.p.nv && (q[2].run || p.p.run) < 30) RC[0][5].nw = q[2].run || p.p.run;
-      }
-      const N = cnt(), L = Object.keys(N).filter((k) => N[k] > (P0[k] || 0)).sort((p, q) => ORD.indexOf(p[0]) - ORD.indexOf(q[0]));
-      L.length && Q5.push(...L.filter((k) => !Q5.includes(k)));
-      show();
+      const b = cnt(), r0 = RC[0], v = f(...x);
+      if (RC[0] !== r0) won(b);
       return v;
     };
   }
+  // 방금 끝난 달리기 하나가 기록에 들어온 뒤에 부른다(사이트의 타이머도 앱의 타이머도). b 는 들어오기 전의 배지 수
+  const won = (b, app) => {
+    const r = RC[0];
+    if (!r) return;
+    if (r[5]) {
+      const g = goal(), t = sec(r[3]), q = Run.o && Run.o.u && Plan.find(Run.o.u), p = PR0();
+      if (g && r[2] >= g.d && t / r[2] >= 150 && t * g.d / r[2] <= g.g) {
+        (S.gb5 = S.gb5 || []).push({ d: g.d, g: g.g, r: Math.round(t * g.d / r[2]), k: TODAY });
+        save();
+      }
+      if (!app && q && q[2].g === "w" && p && p.p.nv && (q[2].run || p.p.run) < 30) r[5].nw = q[2].run || p.p.run;
+    }
+    // 547: 달리기 하나에 받는 화면 하나. 그 달리기로 받은 것을 모두 보인다(갈래마다 가장 큰 것)
+    const N = cnt(), x = calc().L.find((z) => z.i === 0), W2 = [.../* @__PURE__ */ new Set([...Object.keys(N).filter((k) => N[k] > (b[k] || 0)), ...x && x.aw || []])].sort((p, q) => ORD.indexOf(p[0]) - ORD.indexOf(q[0]) || BX[q][2] - BX[p][2]).filter((k, i, Q) => Q.findIndex((z) => z[0] === k[0]) === i);
+    if (!W2.length) return;
+    EX5 = W2.slice(1, 5);
+    Q5.splice(0, Q5.length, W2[0]);
+    app ? pop5() : show();
+  };
+  // 앱에서 달리고 돌아온 때: 다른 일을 하는 중이면 끝날 때까지 기다린다
+  const pop5 = (n = 0) => {
+    const c = cur();
+    if (!Q5.length || c && c.n === "bnew") return;
+    if (document.querySelector("#layer")?.innerHTML || document.querySelector("#hubx") || c && ["live", "player", "qnext"].includes(c.n)) return n < 60 && setTimeout(() => pop5(n + 1), 1e3);
+    stack.push({ n: "bnew", p: {}, full: 1, stay: () => (A.bk5(), true) });
+    paint("up");
+  };
   const show = () => {
     const c = cur();
     if (Q5.length && c && ["rdone", "qdone", "pdone"].includes(c.n)) {
@@ -583,7 +630,7 @@ ${G ? `<button class="k5go m5go" ${a("bp5", id)}>${A.rc207 ? "사진 만들기" 
       Q5.length && queueMicrotask(show);
     };
   }
-  window.ML5 = { all, gn: gn5, top3, nm: (id) => nmf(id, 0), img: (id) => `img/bd_${id}.webp`, GP, LS: LS5, kp: () => {
+  window.ML5 = { won, snap: cnt, all, gn: gn5, top3, nm: (id) => nmf(id, 0), img: (id) => `img/bd_${fl5(id)}.webp`, GP, LS: LS5, kp: () => {
     if (PR5()) {
       gm5(YM);
       gw5(sun(TODAY));
@@ -646,5 +693,5 @@ ${G ? `<button class="k5go m5go" ${a("bp5", id)}>${A.rc207 ? "사진 만들기" 
     ML.m = YM;
     go("mile");
   };
-  Object.assign(ML5, { runs });
+  Object.assign(ML5, { runs, sky, top5, medal, pic: img, cntg, mo5, wk: wk5v, k1, hm5, sun, dk5, DAY, WKM, MON, YR, BX, tb, sy: say, lft, old5, uv5, tm5, GW: B });
 })();

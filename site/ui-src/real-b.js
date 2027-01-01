@@ -229,7 +229,15 @@ A.gylg = (u, sec, moves, sets) => {
   const put = (m) => B.log.read().some((r) => r.blockId === u) || m.addRun({ date: TODAY, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, blockId: u });
   return gym9 ? put(gym9) : A.gywm().then(() => put(gym9));
 };
-B.log.on(() => { pull(); recs(); soon(); });
+/** 547: 방금 끝난 달리기 하나가 새로 들어왔으면 받은 배지를 보인다. 손으로 적은 것, 오래된 것, 한꺼번에 들어온 것은 조용히 둔다. */
+const fresh9 = (r) => { const end = (r.startAt ? r.startAt + r.sec * 1000 : +r.at || Date.parse(r.at)) || 0; return r.from !== "manual" && B.log.kind(r) !== "strength" && Date.now() - end < 9e5; };
+B.log.on(() => {
+  const was = new Set(RC.map((x) => x[5]?.id)), M = window.ML5, b = M?.won && M.snap();
+  pull(); recs();
+  const n = RC.filter((x) => !was.has(x[5]?.id)), r = RC[0]?.[5]?.r;
+  if (b && n.length === 1 && n[0] === RC[0] && r && fresh9(r)) M.won(b, !["live", "rdone", "player"].includes(cur()?.n));
+  soon();
+});
 
 // ── 나 ──
 // 원본에 빠진 그림(실내 달리기).
