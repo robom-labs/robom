@@ -34,7 +34,7 @@
       "sources": [
         {
           "url": "http://www.ysmarathon.co.kr/",
-          "checked": "2026-12-27",
+          "checked": "2027-01-01",
           "fields": [
             "date",
             "start_time",
@@ -47,7 +47,7 @@
         },
         {
           "url": "http://ysmarathon.co.kr/ground/notify/3375",
-          "checked": "2026-12-27",
+          "checked": "2027-01-01",
           "fields": [
             "registration.open",
             "registration.close",
@@ -56,7 +56,7 @@
         },
         {
           "url": "http://ysmarathon.co.kr/ground/notify/3397",
-          "checked": "2026-12-27",
+          "checked": "2027-01-01",
           "fields": [
             "registration.close"
           ]
@@ -435,24 +435,32 @@
     },
     {
       "id": "naju-yeongsangang-marathon",
-      "name": "광주전남공동혁신도시 나주영산강마라톤대회",
+      "name": "전남광주공동혁신도시 제13회 나주영산강마라톤대회",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-04-04",
+      "start_time": "09:00",
       "sido": "전남",
       "city": "나주시",
-      "venue": null,
+      "venue": "나주종합스포츠파크 종합운동장",
       "type": "로드",
-      "distances": null,
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2027-01-04T00:00:00+09:00",
+        "close": "2027-03-12T23:59:00+09:00"
       },
-      "fee": null,
-      "capacity": null,
-      "organizer": "뉴시스 광주전남본부, (사)엠디에스앤씨, 나주마라톤동호회",
+      "fee": {
+        "하프": 40000,
+        "10K": 35000,
+        "5K": 20000
+      },
+      "capacity": 6000,
+      "organizer": "뉴시스 전남광주본부, (사)엠디에스앤씨",
       "official_url": "http://najurun.kr/",
-      "registration_url": null,
+      "registration_url": "http://najurun.kr/apply",
       "sources": [
         {
           "url": "http://najurun.kr/run/9000.asp?T=1",
@@ -461,13 +469,40 @@
             "organizer",
             "prev_edition"
           ]
+        },
+        {
+          "url": "http://najurun.kr/info",
+          "checked": "2027-01-01",
+          "fields": [
+            "name",
+            "date",
+            "venue",
+            "distances",
+            "organizer",
+            "start_time"
+          ]
+        },
+        {
+          "url": "http://najurun.kr/apply/guide",
+          "checked": "2027-01-01",
+          "fields": [
+            "registration",
+            "fee",
+            "capacity",
+            "start_time"
+          ]
         }
       ],
-      "status": "미정",
-      "verify": "공식 사이트 요강(그림)은 제12회(2026-04-05 일 09:00, 나주종합스포츠파크, 하프·10K·5K)만 있음. 2027(제13회) 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "status": "확정",
+      "verify": "2027(제13회) 공식 사이트가 새로 올라옴(1/1): 4/4(일), 나주종합스포츠파크 종합운동장, 하프·10K·5K. 접수 1/4(월)~3/12(금), 시각 미표기(종목 정원 차면 조기 마감). 참가비 5K는 일반 기준(학생 15,000원). 정원 총 6,000명(하프 1,500·10K 3,000·5K 1,500). 출발 하프 09:00, 10K 09:10·09:20(2개조), 5K 09:30. 주최는 주최 칸만(주관 줄은 잘림). https는 열리지 않아 http 주소 사용",
       "prev_edition": {
         "date": "2026-04-05",
         "url": "http://najurun.kr/run/9000.asp?T=1"
+      },
+      "course_notes": {
+        "하프": "주최 측 코스 지도 미공개, 출발·도착은 나주종합스포츠파크 종합운동장으로 안내(승촌보 반환)",
+        "10K": "주최 측 코스 지도 미공개, 출발·도착은 나주종합스포츠파크 종합운동장으로 안내(나주대교 북측 반환)",
+        "5K": "주최 측 코스 지도 미공개, 출발·도착은 나주종합스포츠파크 종합운동장으로 안내"
       }
     },
     {
@@ -989,7 +1024,7 @@
       "sources": [
         {
           "url": "https://2027banbanrun.gangjinsports.co.kr/",
-          "checked": "2026-12-30",
+          "checked": "2027-01-01",
           "fields": [
             "name",
             "date",

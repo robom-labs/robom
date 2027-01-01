@@ -87,7 +87,7 @@
     "sources": [
       {
         "url": "https://yhitf.co.kr/",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "date",
@@ -236,7 +236,7 @@
       },
       {
         "url": "https://42195race.com/new_sub01/page01.php",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "date",
@@ -291,7 +291,7 @@
     "sources": [
       {
         "url": "https://yssmarathon.com/",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "date",
@@ -305,7 +305,7 @@
       },
       {
         "url": "https://yssmarathon.com/course/",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "course_url",
           "course_notes",
@@ -428,7 +428,7 @@
     "sources": [
       {
         "url": "https://www.jinma.co.kr/ko/index.html",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "date",
@@ -442,7 +442,7 @@
       },
       {
         "url": "https://www.jinma.co.kr/ko/sub1_2.html",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "date",
           "start_time",
@@ -644,7 +644,7 @@
     "sources": [
       {
         "url": "https://2027banbanrun.gangjinsports.co.kr/",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "date",
@@ -986,7 +986,7 @@
     "sources": [
       {
         "url": "http://www.ysmarathon.co.kr/",
-        "checked": "2026-12-27",
+        "checked": "2027-01-01",
         "fields": [
           "date",
           "start_time",
@@ -999,7 +999,7 @@
       },
       {
         "url": "http://ysmarathon.co.kr/ground/notify/3375",
-        "checked": "2026-12-27",
+        "checked": "2027-01-01",
         "fields": [
           "registration.open",
           "registration.close",
@@ -1008,7 +1008,7 @@
       },
       {
         "url": "http://ysmarathon.co.kr/ground/notify/3397",
-        "checked": "2026-12-27",
+        "checked": "2027-01-01",
         "fields": [
           "registration.close"
         ]
@@ -1461,7 +1461,7 @@
     "sources": [
       {
         "url": "https://daegwallyeongrun.com/ko/races/go-winter",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "date",
@@ -1477,7 +1477,7 @@
       },
       {
         "url": "https://daegwallyeongrun.com/",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "date",
           "registration_url"
@@ -1522,7 +1522,7 @@
     "sources": [
       {
         "url": "https://kihogprun.co.kr/",
-        "checked": "2026-12-27",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "date",
@@ -1534,7 +1534,7 @@
       },
       {
         "url": "https://kihogprun.co.kr/info/rally",
-        "checked": "2026-12-10",
+        "checked": "2027-01-01",
         "fields": [
           "date",
           "start_time",
@@ -2478,7 +2478,7 @@
           "fee",
           "organizer"
         ],
-        "checked": "2026-12-27"
+        "checked": "2027-01-01"
       },
       {
         "url": "https://nobulrun.com/?link=document&doc=20261015221303&asno=20261015221303_9356&csno=BQ1899&pcmb=pc",
@@ -2489,11 +2489,11 @@
           "fee",
           "organizer"
         ],
-        "checked": "2026-12-10"
+        "checked": "2027-01-01"
       }
     ],
     "status": "예정",
-    "verify": "첫 화면은 2027년 2월 28일(일), 요강 쪽은 '2026년 2월 28일 (일요일)'로 적혀 연도 표기가 엇갈림(오타로 보임). 접수 시각 미표기. 광평교는 강남·송파 경계라 구는 비움. 지난 대회(10회) 정보는 한국산악마라톤연맹 사이트(koreatrail.net)에 있어 못 읽음",
+    "verify": "첫 화면은 2027년 2월 28일(일), 요강 쪽은 '2026년 2월 28일 (일요일)'로 적혀 연도 표기가 엇갈림(오타로 보임). 접수 시각 미표기. 광평교는 강남·송파 경계라 구는 비움. 지난 대회(10회) 정보는 한국산악마라톤연맹 사이트(koreatrail.net)에 있어 못 읽음 · 1/1: 접수 시작이 공지 한 곳은 2026.11.09, 요강은 11/10으로 달라 요강대로 둠",
     "prev_edition": null,
     "course_notes": {
       "풀": "주최 측 코스도 메뉴에서 안내, 출발·도착은 광평교 운동장, 탄천 주로",
@@ -3082,7 +3082,7 @@
           "distances",
           "organizer"
         ],
-        "checked": "2026-12-30"
+        "checked": "2027-01-01"
       },
       {
         "url": "http://kw-marathon.com/theme/krf/content/samil/01_01.php",
@@ -3090,18 +3090,18 @@
           "name",
           "organizer"
         ],
-        "checked": "2026-12-30"
+        "checked": "2027-01-01"
       },
       {
         "url": "http://kw-marathon.com/bbs/wr_terms.php?cname=3.1%EC%A0%88%EB%A7%88%EB%9D%BC%ED%86%A4%EB%8C%80%ED%9A%8C",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "registration"
         ]
       }
     ],
     "status": "확정",
-    "verify": "2027 요강이 올라옴(12/27). 춘천은 5K·10K, 접수 1/2(토)~2/19(금) 14:00, 시작 시각 미표기. 참가비는 추후 안내 · 12/28: 요강에 대회 시각 오후 1시. 접수 쪽에는 접수 기간이 2027.01.01 00:00~2027.02.26 14:00으로 적혀 있어 요강(1/2~2/19 14:00)과 다름. 요강대로 둠 · 12/30: 접수 쪽 표기가 2027.01.01 00:00~02.19 14:00으로 바뀜(마감은 요강과 같고, 시작만 요강 1/2와 다름). 요강대로 둠",
+    "verify": "2027 요강이 올라옴(12/27). 춘천은 5K·10K, 접수 1/2(토)~2/19(금) 14:00, 시작 시각 미표기. 참가비는 추후 안내 · 12/28: 요강에 대회 시각 오후 1시. 접수 쪽에는 접수 기간이 2027.01.01 00:00~2027.02.26 14:00으로 적혀 있어 요강(1/2~2/19 14:00)과 다름. 요강대로 둠 · 12/30: 접수 쪽 표기가 2027.01.01 00:00~02.19 14:00으로 바뀜(마감은 요강과 같고, 시작만 요강 1/2와 다름). 요강대로 둠 · 1/1: 접수 쪽 표기가 2027.01.04 10:00~02.19 14:00으로 다시 바뀜(요강은 1/2부터). 요강대로 둠",
     "prev_edition": {
       "date": "2026-03-01",
       "url": "http://kw-marathon.com/theme/krf/content/samil/01_02.php"
@@ -3196,7 +3196,7 @@
     "sources": [
       {
         "url": "http://new-spring.kr/",
-        "checked": "2026-12-10",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "date",
@@ -3210,7 +3210,7 @@
       },
       {
         "url": "http://new-spring.kr/info/",
-        "checked": "2026-12-27",
+        "checked": "2027-01-01",
         "fields": [
           "date",
           "start_time",
@@ -3224,7 +3224,7 @@
       },
       {
         "url": "http://new-spring.kr/info/course.asp",
-        "checked": "2026-12-10",
+        "checked": "2027-01-01",
         "fields": [
           "course_notes"
         ]
@@ -3480,7 +3480,7 @@
     "sources": [
       {
         "url": "https://bskrun.co.kr/outline.php",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "date",
@@ -5631,6 +5631,78 @@
     }
   },
   {
+    "id": "naju-yeongsangang-marathon",
+    "name": "전남광주공동혁신도시 제13회 나주영산강마라톤대회",
+    "year": 2027,
+    "date": "2027-04-04",
+    "start_time": "09:00",
+    "sido": "전남",
+    "city": "나주시",
+    "venue": "나주종합스포츠파크 종합운동장",
+    "type": "로드",
+    "distances": [
+      "하프",
+      "10K",
+      "5K"
+    ],
+    "registration": {
+      "open": "2027-01-04T00:00:00+09:00",
+      "close": "2027-03-12T23:59:00+09:00"
+    },
+    "fee": {
+      "하프": 40000,
+      "10K": 35000,
+      "5K": 20000
+    },
+    "capacity": 6000,
+    "organizer": "뉴시스 전남광주본부, (사)엠디에스앤씨",
+    "official_url": "http://najurun.kr/",
+    "registration_url": "http://najurun.kr/apply",
+    "sources": [
+      {
+        "url": "http://najurun.kr/run/9000.asp?T=1",
+        "checked": "2026-12-10",
+        "fields": [
+          "organizer",
+          "prev_edition"
+        ]
+      },
+      {
+        "url": "http://najurun.kr/info",
+        "checked": "2027-01-01",
+        "fields": [
+          "name",
+          "date",
+          "venue",
+          "distances",
+          "organizer",
+          "start_time"
+        ]
+      },
+      {
+        "url": "http://najurun.kr/apply/guide",
+        "checked": "2027-01-01",
+        "fields": [
+          "registration",
+          "fee",
+          "capacity",
+          "start_time"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "2027(제13회) 공식 사이트가 새로 올라옴(1/1): 4/4(일), 나주종합스포츠파크 종합운동장, 하프·10K·5K. 접수 1/4(월)~3/12(금), 시각 미표기(종목 정원 차면 조기 마감). 참가비 5K는 일반 기준(학생 15,000원). 정원 총 6,000명(하프 1,500·10K 3,000·5K 1,500). 출발 하프 09:00, 10K 09:10·09:20(2개조), 5K 09:30. 주최는 주최 칸만(주관 줄은 잘림). https는 열리지 않아 http 주소 사용",
+    "prev_edition": {
+      "date": "2026-04-05",
+      "url": "http://najurun.kr/run/9000.asp?T=1"
+    },
+    "course_notes": {
+      "하프": "주최 측 코스 지도 미공개, 출발·도착은 나주종합스포츠파크 종합운동장으로 안내(승촌보 반환)",
+      "10K": "주최 측 코스 지도 미공개, 출발·도착은 나주종합스포츠파크 종합운동장으로 안내(나주대교 북측 반환)",
+      "5K": "주최 측 코스 지도 미공개, 출발·도착은 나주종합스포츠파크 종합운동장으로 안내"
+    }
+  },
+  {
     "id": "jeju-international-trail-running",
     "name": "2027 파타고니아 제주국제트레일러닝",
     "year": 2027,
@@ -6222,7 +6294,7 @@
           "registration",
           "organizer"
         ],
-        "checked": "2026-12-27"
+        "checked": "2027-01-01"
       }
     ],
     "status": "확정",
@@ -6506,7 +6578,7 @@
     "sources": [
       {
         "url": "https://ktra.kr/83",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "official_url",
           "date",
@@ -6517,7 +6589,7 @@
       },
       {
         "url": "https://ktra.kr/46",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "organizer",
           "prev_edition"
@@ -7381,7 +7453,7 @@
     ],
     "registration": {
       "open": "2027-01-01T00:00:00+09:00",
-      "close": "2027-04-17T23:59:00+09:00"
+      "close": "2027-04-10T23:59:00+09:00"
     },
     "fee": null,
     "capacity": 1000,
@@ -7391,7 +7463,7 @@
     "sources": [
       {
         "url": "https://dtrail.co.kr/daedeok",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "date",
           "start_time",
@@ -7405,7 +7477,7 @@
       },
       {
         "url": "https://dtrail.co.kr/",
-        "checked": "2026-12-28",
+        "checked": "2027-01-01",
         "fields": [
           "date",
           "distances",
@@ -7414,7 +7486,7 @@
       }
     ],
     "status": "예정",
-    "verify": "공식 페이지에 '2027. 5. 8.(토) (예정)'. 접수 1/1 오픈·4/17 마감(시각 미표기), 얼리버드 1/15까지, 정원 1,000명. 출발 50K 05:30·28K 07:30·10K 09:00·키즈&패밀리 3K 10:30. 참가비는 2026 기준 '예정 금액'(50K 16만·28K 12만·10K 6만·3K 3만)이라 비워 둠. 접수는 회원 로그인 필요. 최종 코스는 2027년 1월 확정 · 12/30: 공식 쪽 종목이 65K·50K·20K·10K·키즈 3K로 바뀜(2026.12.27 최종 GPX 기준). 참가비 65K 19만·50K 16만·20K 12만, 출발 65K 06:00·50K 07:00·20K 12:30, 정원 65K 200·50K 300·20K 400, 얼리버드 1/1~1/31. 사이트 코스 선이 옛 종목(50K·28K·10K·3K)에 묶여 있어 종목·참가비·출발 시각 바꾸기는 사람이 봄",
+    "verify": "공식 페이지에 '2027. 5. 8.(토) (예정)'. 접수 1/1 오픈·4/17 마감(시각 미표기), 얼리버드 1/15까지, 정원 1,000명. 출발 50K 05:30·28K 07:30·10K 09:00·키즈&패밀리 3K 10:30. 참가비는 2026 기준 '예정 금액'(50K 16만·28K 12만·10K 6만·3K 3만)이라 비워 둠. 접수는 회원 로그인 필요. 최종 코스는 2027년 1월 확정 · 12/30: 공식 쪽 종목이 65K·50K·20K·10K·키즈 3K로 바뀜(2026.12.27 최종 GPX 기준). 참가비 65K 19만·50K 16만·20K 12만, 출발 65K 06:00·50K 07:00·20K 12:30, 정원 65K 200·50K 300·20K 400, 얼리버드 1/1~1/31. 사이트 코스 선이 옛 종목(50K·28K·10K·3K)에 묶여 있어 종목·참가비·출발 시각 바꾸기는 사람이 봄 · 1/1: 공식 첫 화면에 봄 대회 접수 2027.1.1~4.10으로 적혀 마감을 4/17에서 4/10으로 고침(시각 미표기). 종목·참가비·출발 시각은 여전히 사람이 봄",
     "prev_edition": null
   },
   {
@@ -7446,7 +7518,7 @@
     "sources": [
       {
         "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "start_time",
           "date",
@@ -7458,7 +7530,7 @@
       },
       {
         "url": "http://www.mudolgil518.or.kr/board.php?id=55&acode=1771&mode=v",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "year"
@@ -7474,14 +7546,14 @@
       },
       {
         "url": "http://www.mudolgil518.or.kr/mdapply.php?id=49",
-        "checked": "2026-12-30",
+        "checked": "2027-01-01",
         "fields": [
           "registration"
         ]
       }
     ],
     "status": "확정",
-    "verify": "제6회 요강이 올라옴(12/27). 완주 51.8km와 구간 4개(13·23·33·43km), 5.18사적지 걷기 5.18km는 뺌. 출발 시각과 참가비는 안 적힘, 접수 시작 시각 미표기 · 12/30: 요강(안)에 완주/하프 1차 출발 08:00(5.18사적지 걷기 08:05). 신청 쪽에 신청기간 27.01.03 09:30~27.03.09 23:59, 정원 2,374명. 요강(안)의 마감은 3/9 18:00이라 마감은 요강대로 두고, 정원은 걷기 포함 여부를 몰라 비워 둠",
+    "verify": "제6회 요강이 올라옴(12/27). 완주 51.8km와 구간 4개(13·23·33·43km), 5.18사적지 걷기 5.18km는 뺌. 출발 시각과 참가비는 안 적힘, 접수 시작 시각 미표기 · 12/30: 요강(안)에 완주/하프 1차 출발 08:00(5.18사적지 걷기 08:05). 신청 쪽에 신청기간 27.01.03 09:30~27.03.09 23:59, 정원 2,374명. 요강(안)의 마감은 3/9 18:00이라 마감은 요강대로 두고, 정원은 걷기 포함 여부를 몰라 비워 둠 · 1/1: 신청 쪽 표기가 27.01.04 09:30~27.03.31 23:59로 바뀜(요강(안)은 1/3~3/9 18:00). 두 쪽이 달라 요강대로 둠",
     "prev_edition": {
       "date": "2026-06-13",
       "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47"
@@ -7926,7 +7998,7 @@
     "sources": [
       {
         "url": "http://roserun.kr/",
-        "checked": "2026-12-27",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "date",
@@ -7942,7 +8014,7 @@
       },
       {
         "url": "http://roserun.kr/info/location.asp",
-        "checked": "2026-12-10",
+        "checked": "2027-01-01",
         "fields": [
           "city"
         ]
@@ -8363,7 +8435,7 @@
           "organizer",
           "registration"
         ],
-        "checked": "2026-12-30"
+        "checked": "2027-01-01"
       },
       {
         "url": "http://www.runmp.kr/s3p1",
@@ -8372,14 +8444,14 @@
           "start_time",
           "registration"
         ],
-        "checked": "2026-12-30"
+        "checked": "2027-01-01"
       },
       {
         "url": "http://www.runmp.kr/s4ranking",
         "fields": [
           "prev_edition"
         ],
-        "checked": "2026-12-30"
+        "checked": "2027-01-01"
       },
       {
         "url": "http://www.runmp.kr/",
@@ -12213,43 +12285,6 @@
     }
   },
   {
-    "id": "naju-yeongsangang-marathon",
-    "name": "광주전남공동혁신도시 나주영산강마라톤대회",
-    "year": 2027,
-    "date": null,
-    "start_time": null,
-    "sido": "전남",
-    "city": "나주시",
-    "venue": null,
-    "type": "로드",
-    "distances": null,
-    "registration": {
-      "open": null,
-      "close": null
-    },
-    "fee": null,
-    "capacity": null,
-    "organizer": "뉴시스 광주전남본부, (사)엠디에스앤씨, 나주마라톤동호회",
-    "official_url": "http://najurun.kr/",
-    "registration_url": null,
-    "sources": [
-      {
-        "url": "http://najurun.kr/run/9000.asp?T=1",
-        "checked": "2026-12-10",
-        "fields": [
-          "organizer",
-          "prev_edition"
-        ]
-      }
-    ],
-    "status": "미정",
-    "verify": "공식 사이트 요강(그림)은 제12회(2026-04-05 일 09:00, 나주종합스포츠파크, 하프·10K·5K)만 있음. 2027(제13회) 날짜 미발표. https는 열리지 않아 http 주소 사용",
-    "prev_edition": {
-      "date": "2026-04-05",
-      "url": "http://najurun.kr/run/9000.asp?T=1"
-    }
-  },
-  {
     "id": "gwangjin-mayor-cup-athletics",
     "name": "광진구청장배 육상대회",
     "year": 2027,
@@ -12885,11 +12920,11 @@
           "organizer",
           "prev_edition"
         ],
-        "checked": "2026-12-10"
+        "checked": "2027-01-01"
       }
     ],
     "status": "미정",
-    "verify": "공식 사이트에 2026 제3회(5/2, 남해군 서면 회룡농촌 체험마을, 10K·5K, 700명)만 있음. 2027 날짜 미발표. 주최는 2026 대회 기준",
+    "verify": "공식 사이트에 2026 제3회(5/2, 남해군 서면 회룡농촌 체험마을, 10K·5K, 700명)만 있음. 2027 날짜 미발표. 주최는 2026 대회 기준 · 1/1: 공식 사이트 머리에 '남해다랑논마라톤 2027.04.17'만 보이고 요강·회차가 없어 날짜는 비워 둠(사람이 봄)",
     "prev_edition": {
       "date": "2026-05-02",
       "url": "https://2026darangrun.org/"
@@ -13303,7 +13338,7 @@
     "sources": [
       {
         "url": "https://www.daejonilbo.com/news/articleView.html?idxno=2274089",
-        "checked": "2026-12-28",
+        "checked": "2027-01-01",
         "fields": [
           "prev_edition",
           "organizer"
@@ -17200,7 +17235,7 @@
     "sources": [
       {
         "url": "https://ansanrun.com/",
-        "checked": "2026-12-10",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "prev_edition",
@@ -20556,7 +20591,7 @@
     "sources": [
       {
         "url": "http://aaaf.koreashout.com/bbs/board.php?bo_table=cp_list&wr_id=60",
-        "checked": "2026-12-10",
+        "checked": "2027-01-01",
         "fields": [
           "name",
           "organizer",
