@@ -882,7 +882,7 @@ test("초보 길(/start/)은 앱 틀 안의 한 화면이고, 첫 HTML 은 기�
   assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/start\/"/);
   const visible = visibleHtml(html);
   assert.match(visible, /class="sh-nav"/);
-  assert.match(visible, /class="ez-wait"/);
+  assert.match(visible, /쉬지 않고 달릴 수 있는 시간/);
   for (const forbidden of ["결제", "D-day", "실패"]) assert.doesNotMatch(visible.slice(visible.indexOf("<main"), visible.indexOf("</main>")), new RegExp(forbidden), forbidden);
 });
 

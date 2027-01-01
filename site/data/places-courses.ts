@@ -20,6 +20,8 @@ export type PlaceCourse = {
   km: number;
   /** 한 바퀴(시작·끝이 50m 안). false 면 장소에서 시작하는 편도 구간(왕복으로 달림). */
   loop: boolean;
+  /** 선이 길의 일부일 뿐이라 길이를 모르는 곳(546). 한 바퀴도 아니고 「가다리~나다리 구간」도 아닌 길: 선을 만들 때 2km 안팎, 두루누비는 8km 에서 잘랐다. 길이를 적지 않는다. */
+  open: boolean;
   /** 선 자료 출처: OpenStreetMap 또는 두루누비(한국관광공사). */
   origin: CourseOrigin;
   /** 지도 출처 줄에 적는 짧은 글. */
@@ -45,12 +47,15 @@ export const DURUNUBI_SOURCE = data.durunubi.source;
 export const DURUNUBI_URL = data.durunubi.url;
 export const DURUNUBI_LICENSE = data.durunubi.license;
 
+const NAMES = new Map(PLACES.map((place) => [place.id, place.name]));
+const isOpen = (id: string, loop: boolean) => !loop && !/구간|~/.test(NAMES.get(id) ?? "");
+
 export const PLACE_COURSES: Readonly<Record<string, PlaceCourse>> = Object.fromEntries(
   Object.entries(data.courses).map(([id, course]) => [
     id,
     course.durunubi
-      ? { path: course.path, source: DURUNUBI_SOURCE, km: course.km, loop: course.loop, origin: "durunubi", credit: DURUNUBI_CREDIT, routeName: course.durunubi.name }
-      : { path: course.path, source: data.source, km: course.km, loop: course.loop, origin: "osm", credit: COURSE_CREDIT },
+      ? { path: course.path, source: DURUNUBI_SOURCE, km: course.km, loop: course.loop, open: isOpen(id, course.loop), origin: "durunubi", credit: DURUNUBI_CREDIT, routeName: course.durunubi.name }
+      : { path: course.path, source: data.source, km: course.km, loop: course.loop, open: isOpen(id, course.loop), origin: "osm", credit: COURSE_CREDIT },
   ]),
 );
 

@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const found = find(slug, id);
   if (!found) return {};
   const { place } = found;
-  const course = placeCourse(place.id);
+  const line = placeCourse(place.id), course = line?.open ? null : line; // 길이를 모르는 길은 제목과 설명에도 안 적는다(546)
   const kmText = course ? (course.km < 10 ? course.km.toFixed(1) : String(Math.round(course.km))) : "";
   const length = course ? `코스 ${course.km < 10 ? course.km.toFixed(1) : Math.round(course.km)}km${course.loop ? " 한 바퀴" : ""}` : place.course ? `코스 ${place.course}` : null;
   const image = placeShareImage(place.id, place.name);
