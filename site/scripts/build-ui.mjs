@@ -274,6 +274,7 @@ async function buildLib() {
         b.onResolve({ filter: /^react-dom/ }, () => ({ errors: [{ text: "화면 묶음(ui-src)에서는 React 로 그릴 수 없음" }] }));
         b.onLoad({ filter: /.*/, namespace: "hooks" }, () => ({ contents: REACT_HOOKS.map((name) => `export const ${name}=()=>{throw new Error("no react")};`).join(""), loader: "js" }));
         b.onResolve({ filter: /^virtual:ui-b$/ }, () => (!WITHOUT_B && existsSync(join(SRC, "b.ts")) ? { path: join(SRC, "b.ts") } : { path: "ui-b", namespace: "empty" }));
+        b.onLoad({ filter: /[\\/]ui-src[\\/].*\.js$/ }, ({ path }) => ({ contents: sab(read(path)), loader: "js" }));
         b.onLoad({ filter: /.*/, namespace: "empty" }, () => ({ contents: "export {};", loader: "js" }));
       },
     }],
@@ -378,6 +379,9 @@ function nameData() {
   return (text) => text.replace(/(["'`])data\//g, `$1${dir}/`);
 }
 
+/** 아래 여백은 --sab 를 먼저 본다. 앱은 시스템 단추 자리를 스스로 비우므로 0(index.html 첫머리), 브라우저는 이 이름이 없어 env 값 그대로. css 와 js 안의 글 둘 다. */
+const sab = (text) => text.replace(/env\(safe-area-inset-bottom(?:,\s*0px)?\)/g, "var(--sab,$&)");
+
 async function buildUi() {
   const order = JSON.parse(read(join(UI, "order.json")));
   rmSync(OUT, { recursive: true, force: true });
@@ -387,7 +391,8 @@ async function buildUi() {
   // 화면 js 는 네 파일: 먼저 받는 것(app: 틀과 오늘 화면) · 나중 묶음(late: 훈련 · 헬스 · 달리기 · 대회 · 코스 · 모임 · 나) · 넓은 틀(wide) · 진짜 자료(real).
   // 전역 이름을 나눠 쓰는 보통 스크립트라 늘 이 차례로 돈다. 받는 때는 ui-src/real-a.js 의 LATE 가 정한다.
   const all = [];
-  const pack = async (name, parts) => {
+  const pack = async (name, list) => {
+    const parts = list.map(sab);
     all.push(...parts);
     const text = (await transform(parts.join("\n;\n"), { loader: "js", minify: true, charset: "utf8", legalComments: "none", target: "es2022", logLevel: "error" })).code;
     const file = `js/${name}-${sha(text)}.js`;
@@ -409,7 +414,7 @@ async function buildUi() {
   // css 도 둘로: 모두가 받는 것과 넓은 틀 것. 진짜용 고침(real.css)은 늘 맨 뒤에 와야 해서 두 파일 끝에 다 붙인다.
   const fix = existsSync(join(SRC, "real.css")) ? read(join(SRC, "real.css")) : "";
   const paint = async (name, files, pick = (t) => t) => {
-    const text = (await transform(pick([...files.map((c) => read(join(UI, c))), fix].join("\n")).replaceAll("env(safe-area-inset-top)", "var(--sat,env(safe-area-inset-top))"), { loader: "css", minify: true, charset: "utf8", target: "es2022", logLevel: "error" })).code;
+    const text = (await transform(sab(pick([...files.map((c) => read(join(UI, c))), fix].join("\n")).replaceAll("env(safe-area-inset-top)", "var(--sat,env(safe-area-inset-top))")), { loader: "css", minify: true, charset: "utf8", target: "es2022", logLevel: "error" })).code;
     const file = `css/${name}-${sha(text)}.css`;
     put(join(OUT, file), text);
     return file;
