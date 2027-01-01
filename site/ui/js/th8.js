@@ -149,10 +149,10 @@
       const P = c.p.map((q) => M9.pj(q[0], q[1])), X = P.map((q) => q[0]), Y = P.map((q) => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), m = big ? 88 : Math.min(56, h * 0.36), s = Math.min((w - m) / Math.max(1, x1 - x0), (h - m) / Math.max(1, y1 - y0));
       return { w, h, x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.max(9, Math.min(15.6, 15 + Math.log2(s))) };
     } }, mid(w, h)) + (big ? os8 : "");
-  }, j: (p, w0, h) => {
+  }, j: (p, w0, h, z = 14.1) => {
     const w = wd8(w0);
     return cv8({ box: [[w / 2 - 26, h * 0.42 - 58, w / 2 + 26, h * 0.42 + 4]], v: () => {
-      const [x, y] = M9.pj(p[0], p[1]), z = 14.1;
+      const [x, y] = M9.pj(p[0], p[1]);
       return { w, h, x, y: y + h * 0.08 / 2 ** (z - 15), z };
     } }, mid(w, h)) + `<span style="position:absolute;left:50%;top:42%;transform:translate(-50%,-100%)">${pinS()}</span>` + (w0 >= 350 ? os8 : "");
   }, p: (z) => cv8({ v: () => {

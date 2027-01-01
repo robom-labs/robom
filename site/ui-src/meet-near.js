@@ -63,14 +63,17 @@ export const nameIn = (T, at) => {
   const c = T.F.filter((f) => f.k === "c" && y > f.b[0] - 40 && y < f.b[2] + 40 && x > f.b[1] - 45 && x < f.b[3] + 45).map((f) => [edge(f.R, y, x, k), f.n]).sort((p, q) => p[0] - q[0])[0];
   return { near: c?.[0] < 30 ? short(c[1], " 앞") : "" }; // 단지 바로 옆 길
 };
-/** 저장할 자리: 서버가 적는 눈금(소수 넷째, 약 10m) 가운데 집과 숙소 밖에서 가장 가까운 곳. 화면의 핀은 그대로 둔다. */
+/**
+ * 저장할 자리: 서버가 적는 눈금(소수 넷째, 약 10m) 가운데 집과 숙소 밖에서 가장 가까운 곳. 화면의 핀은 그대로 둔다.
+ * 집에서 2m 떨어진 눈금이 먼저이고, 좁은 골목이라 없으면 집 바로 옆 눈금. 집 밖을 가리켰으면 10m 안에서 찾는다(530).
+ */
 export const outOf = (T, at) => {
   const Y = Math.round(at[0] * 1e4), X = Math.round(at[1] * 1e4), k = Math.cos((at[0] * Math.PI) / 180), H = T.F.filter((f) => "arh".includes(f.k)), L = [];
-  for (let a = -18; a <= 18; a++) for (let b = -22; b <= 22; b++) L.push([Math.hypot(Y + a - at[0] * 1e4, (X + b - at[1] * 1e4) * k), Y + a, X + b]);
+  for (let a = -18; a <= 18; a++) for (let b = -22; b <= 22; b++) L.push([Math.hypot(Y + a - at[0] * 1e4, (X + b - at[1] * 1e4) * k) * 10 * M, (Y + a) * 10 - T.o[0], (X + b) * 10 - T.o[1], Y + a, X + b]);
   L.sort((p, q) => p[0] - q[0]);
-  const free = ([, a, b]) => { const y = a * 10 - T.o[0], x = b * 10 - T.o[1]; return !H.some((f) => y > f.b[0] - 3 && y < f.b[2] + 3 && x > f.b[1] - 3 && x < f.b[3] + 3 && (inside(f.R, y, x) || edge(f.R, y, x, k) < 2)) && !T.P.some((p) => p.k === "h" && Math.hypot(p.y - y, (p.x - x) * k) * M < 12); };
-  const g = L.find(free) || L[0];
-  return [g[1] / 1e4, g[2] / 1e4];
+  const free = (gap) => ([, y, x]) => !H.some((f) => y > f.b[0] - 3 && y < f.b[2] + 3 && x > f.b[1] - 3 && x < f.b[3] + 3 && (inside(f.R, y, x) || (gap && edge(f.R, y, x, k) < gap))) && !T.P.some((p) => p.k === "h" && Math.hypot(p.y - y, (p.x - x) * k) * M < 12);
+  const most = free(0)([0, at[0] * 1e5 - T.o[0], at[1] * 1e5 - T.o[1]]) ? 10 : 25, near = L.filter((q) => q[0] <= most), g = near.find(free(2)) || near.find(free(0.5)) || near.find(free(0)) || L.find(free(2)) || L[0];
+  return [g[3] / 1e4, g[4] / 1e4];
 };
 /** 조각의 이름: 한 칸은 0.025도. 큰 칸(0.2도)부터 잘게 나뉘어 있어 있는 것을 찾는다. */
 export const tileOf = (keys, at) => { const i = Math.floor(at[0] * 40 + 1e-7), j = Math.floor(at[1] * 40 + 1e-7); for (const [c, s] of [["d", 1], ["c", 2], ["b", 4], ["a", 8]]) { const k = `${c}${i - (i % s)}_${j - (j % s)}`; if (keys.has(k)) return k; } return ""; };

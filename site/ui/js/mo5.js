@@ -71,7 +71,7 @@
   };
   const plc = (x, at) => {
     const k = S.gps8 ? null : RG7.dis(RG7.org(), at);
-    return `<h2>장소</h2><div class="ac-pl"><span class="f1"><b>${esc(x.p)}</b>${x.sp ? `<small>${esc(x.sp)}</small>` : ""}${k != null ? `<small class="ac-s"><b>여기서 ${RG7.ft(k)}</b></small>` : ""}</span><a class="ac-n" href="${MP10.nvu(at[0], at[1], x.p.replace(/,/g, ""), k ?? 1)}" target="_blank" rel="noopener" aria-label="${esc(x.p)}, 네이버 지도 길찾기">${nvS}<span>길찾기</span></a></div><div class="mo5m">${jmap(at, 360, 190)}</div>`;
+    return `<h2>장소</h2><div class="ac-pl"><span class="f1"><b>${esc(x.p)}</b>${x.sp ? `<small>${esc(x.sp)}</small>` : ""}${k != null ? `<small class="ac-s"><b>여기서 ${RG7.ft(k)}</b></small>` : ""}</span><a class="ac-n" href="${MP10.nvu(at[0], at[1], x.p.replace(/,/g, ""), k ?? 1)}" target="_blank" rel="noopener" aria-label="${esc(x.p)}, 네이버 지도 길찾기">${nvS}<span>길찾기</span></a></div><div class="mo5m">${jmap(at, 360, 190, 16.4)}</div>`;
   }, nvS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.600 3.400a1 1 0 0 0-1.060-.230L3.660 9.200c-.900.340-.860 1.630.060 1.910l6.400 1.970 1.970 6.400c.280.920 1.570.960 1.910.060l6.830-15.080a1 1 0 0 0-.230-1.060z"/></svg>';
   const jm5 = ({ i }) => {
     const x = { ...JM[i], i: +i }, me = MT.joined[i], c = COURSES.find((z) => z.n.startsWith(x.p) && z.ph), at = RG7.at(x);
