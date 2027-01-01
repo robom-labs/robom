@@ -177,7 +177,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
           const me = MX9.me();
           D = v2;
           cv.style.cssText = `left:${(W2 - w) / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px`;
-          M9.draw(cv, v2, { P: RC5.pal(), me: me && !S.gps8 ? [me.x, me.y, me.g] : null, box: [[w / 2 - 26, h / 2 - 66, w / 2 + 26, h / 2 + 4]], ...(cv.closest(".q8k") && A.q8mk ? { mk: { paint: (g) => A.q8mk(g, v2) } } : {}) });
+          M9.draw(cv, v2, { P: RC5.pal(), me: me && !S.gps8 ? [me.x, me.y, me.g] : null, box: [[w / 2 - 26, h / 2 - 66, w / 2 + 26, h / 2 + 4]] });
           put();
           if (k && M9.need(v2)) setTimeout(() => f(k - 1), 150);
         };
