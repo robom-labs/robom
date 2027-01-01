@@ -3,8 +3,9 @@
 const P=window.pc_,X=P.api,F=P.F=P.F||{},plan=(say,run)=>({say,run});
 /* ── 휴대폰 이름은 이 묶음에서만 */
 const G_={all:'rn',low:'glute+thigh',glu:'glute',clf:'calf',cor:'core',up:'up',saf:'safe'};
+const rO_=rot=>({rot,sd:sdo()});
 Object.assign(X,{
- gyMake:(p,m,rot)=>rot?xmk(m,p==='saf'?'u':'p',G_[p],{rot}):R9.bs(p,m),gyOld:(p,m)=>xmk(m,p==='saf'?'u':'p',G_[p]),gySec:(q,rd,rs)=>xsec(q,rd,rs),gyBase:k=>sbase(k),gySet:id=>SET(id),gyPar:id=>xpar(id),gyStr:(...a)=>xstr(...a),gyFit:(m,mv)=>sfit(m,mv),gyAlt:(k,no)=>xlk(k,no),gyAll:()=>SMV(),
+ gyMake:(p,m,rot)=>rot?xmk(m,p==='saf'?'u':'p',G_[p],rO_(rot)):R9.bs(p,m),gyFix:(p,m,k)=>R9.bs(p,m,k),gySd:v=>{if(v!=null){(S.st2=S.st2||{}).sd=+v;save()}return+sdo()},gyFl:id=>fln(SET(id)),gyOld:(p,m)=>xmk(m,p==='saf'?'u':'p',G_[p]),gySec:(q,rd,rs)=>xsec(q,rd,rs),gyBase:k=>sbase(k),gySet:id=>SET(id),gyPar:id=>xpar(id),gyStr:(...a)=>xstr(...a),gyFit:(m,mv)=>sfit(m,mv),gyAlt:(k,no)=>xlk(k,no),gyAll:()=>SMV(),
  gyMove:k=>{const M=MOVES[k];return M?{k,n:M.n,hold:!!M.hold,side:!!M.side,tint:M.tint||[],reps:M.reps}:null},gyCue:k=>CUE[k]||CUE[k.replace('_R','')]||'',gyMus:t=>RN(t),gyBody:t=>M9K[t]||t,gyRep:k=>Stage.rep(k),gyEven:k=>EVEN.includes(k),gyHold:k=>!!hd_(k),
  gyMk:(id,m,n,p)=>({...Plan.mk('str',id,m,'own'),n,nn:n,pt:p}),
  gyPut:(k,x)=>X.calm(()=>{(Plan.d[k]=Plan.d[k]||[]).push(x);Plan.save();T9.redo();return true}),
@@ -36,6 +37,8 @@ const fit=(id,mv,vs)=>{const p=X.gyPar(id);if(p.vs.gs){const{gs,rd,...v}=vs;retu
 const res=(id,why)=>({ok:!why,id,why:why||'',m:X.gySet(id).m});
 const G=F.gym={
  parts:()=>PT.map(([p,n,how])=>({p,n,how})),minutes:()=>MN.slice(),
+ // 서서만(말씀 526): 휴대폰과 같은 칸
+ standing:v=>X.gySd(v),floor:id=>X.gyFl(id),
  make:(p,m,again)=>X.gyMake(p,+m,again||0),
  partOf:ptOf,nameOf:id=>pn(ptOf(id)),isStandard:std,
  move:k=>{const M=X.gyMove(k);return M&&{k,n:M.n,hold:M.hold,side:M.side,cue:X.gyCue(k),muscles:[...new Set(M.tint.map(X.gyMus))],body:[...new Set(M.tint.slice(0,2).map(X.gyBody))]}},

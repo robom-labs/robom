@@ -1,0 +1,21 @@
+/* 말씀 526: 대회 날과 접수, 시도 여러 곳, 서서만 */
+#app .rcb .rcd5{font:700 12px/1 "Noto Sans KR",sans-serif;font-style:normal;letter-spacing:.02em;color:inherit;opacity:1;margin-bottom:1px}
+#app .ap5{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin-top:3px;font:700 15px/1.25 "Noto Sans KR",sans-serif;color:inherit}
+#app .ap5>span{min-width:0;white-space:nowrap}
+#app#app#app#app#app#app .ap5 .rcs{margin-left:auto;flex:none;font:700 14px/1.2 "Noto Sans KR",sans-serif;font-style:normal;white-space:nowrap}
+#app .r5hh .ap5{justify-content:flex-start;gap:12px;margin-top:8px}
+#app .r5hh .ap5 .rcs{margin-left:0!important}
+#app .rg5t{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
+#app#app .rg5t button,#app#app#app .rg5g button{height:58px;border-radius:14px;background:var(--sf);color:var(--ink);font-size:17px;font-weight:700;display:grid;align-content:center;justify-items:center;gap:3px;text-align:center}
+#app .rg5t small,#app .rg5g small{font:600 13px/1 "Noto Sans KR",sans-serif;color:inherit;opacity:.72}
+#app .rg5g span{display:flex;align-items:center;gap:2px}
+#app#app .rg5t .on,#app#app#app .rg5g .on{background:var(--wi,#fff);color:var(--f_1b0d3b,#1b0d3b)}
+#app .rg5w .btn.go{width:100%;margin-top:14px;position:sticky;bottom:0}
+#app .sdo{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0 12px;border-radius:24px;background:color-mix(in srgb,currentColor 12%,transparent)}
+#app .sdo button{height:42px;border-radius:21px;font:700 16px/1 "Noto Sans KR",sans-serif;color:inherit;background:none;text-align:center;display:grid;place-items:center}
+#app .sdo .on{background:var(--ink,#1b0d3b);color:var(--bg,#fff)}
+#app .t5.s>.sdo{margin:14px 20px 4px}
+#app .r47d p>small{display:block;font:700 14px/1.3 "Noto Sans KR",sans-serif;color:inherit}
+/* 이레 안에 끝나는 접수는 전처럼 색 표로 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .ap5 .rcs.hot{background:var(--cta)!important;color:var(--oncta,#fff)!important;border-radius:12px;padding:4px 10px}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide)[data-th] .ap5 .rcs.op{color:inherit;opacity:.78}

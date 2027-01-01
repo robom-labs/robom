@@ -1,0 +1,13 @@
+/* 말씀 526: 시도 여러 곳, 서서만 */
+.rg5p{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-top:18px}
+#pc .rg5p button{height:56px;border-radius:14px;display:grid;align-content:center;justify-items:center;gap:2px;font-size:17px;font-weight:700;background:var(--x_ov);text-align:center}
+#pc .rg5p button small{font-size:13px;font-weight:600;color:inherit;opacity:.75}
+#pc .rg5p [aria-pressed=true]{background:var(--x_sel);color:var(--x_onsel)}
+#pc .rg5p .w2{grid-column:span 2}
+#pc .rg5f{display:flex;justify-content:flex-end;padding-top:14px}
+#pc .sdo{display:flex;align-self:flex-start;gap:3px;padding:3px;margin-top:14px;border-radius:23px;background:var(--x_glass)}
+#pc .sdo button{height:40px;padding:0 16px;border-radius:20px;font-size:16px;font-weight:700;white-space:nowrap}
+#pc .sdo [aria-pressed=true]{background:var(--x_sel);color:var(--x_onsel)}
+#pc .rc_k5{font-size:.8em;font-weight:700;margin-right:.5em;color:inherit}
+#pc .rc_k6{display:block;font-size:13px;font-weight:700;line-height:1.2;color:inherit;white-space:nowrap}
+#pc .gp_c span:has(b~b){font-size:13px;letter-spacing:-.02em}#pc .gp_c span:has(b~b) b{font-size:21px}

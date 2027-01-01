@@ -93,8 +93,15 @@ const xnew = (T) => {
   return SMV().filter((k) => mvk(k) && !has.has(k) && (!T.length || T.includes(MOVES[k].tint[0])));
 };
 const LOWT = ["quads", "glutes", "hams", "calves", "hipside", "shin"], lowm = () => Object.keys(MOVES).filter((k) => MOVES[k].tint && LOWT.includes(MOVES[k].tint[0]));
-function xmk(m, by, g, { no = [], late = [], rot = 0 } = {}) {
-  const K = [m, by, g, S.who, no, late, rot].join("|");
+// 말씀 526: 눕거나 엎드리는 동작. 「서서만」이면 새로 만드는 헬스에 넣지 않는다(이미 담은 것은 그대로)
+const FLR = "bridge deadbug plank sideplank birddog pushup sideleg slbr superm crunch".split(" "), flr = (k) => FLR.includes(k.replace(/_R$/, "")), sdo = () => !!(S.st2 && S.st2.sd), fln = (x) => x.q.filter((z) => flr(z.k)).length;
+const SDL = { rn: "squat calf goodm bandw lunge kneeup toe sldl armdrv calfb", low: "squat lunge goodm calf sldl bandw toe", glute: "bandw sldl lunge squat goodm kneeup", calf: "calf toe calfb sldl", core: "kneeup goodm sldl armdrv bandw squat", up: "armdrv goodm kneeup squat bandw", safe: "bandw toe sldl kneeup calfb calf lunge" };
+for (const k in SDL) SDL[k] = SDL[k].split(" ");
+const sdl = (g) => SDL[g] || SDL[/thigh/.test(g) ? "low" : "rn"];
+A.sdo = (v) => { (S.st2 = S.st2 || {}).sd = +v; save(); window.GO222 && $("#hubx .s2b") ? GO222.sd() : re(); };
+const sdb = () => `<div class="sdo" role="group" aria-label="자세">${[[0, "바닥 포함"], [1, "서서만"]].map(([v, n]) => `<button class="${+sdo() === v ? "on" : ""}" aria-pressed="${+sdo() === v}" ${a("sdo", v)}>${n}</button>`).join("")}</div>`;
+function xmk(m, by, g, { no = [], late = [], rot = 0, sd = 0 } = {}) {
+  const K = [m, by, g, S.who, no, late, rot, sd ? 1 : 0].join("|");
   if (XMK[K]) return XMK[K];
   let P, C = [];
   if (by === "u") P = GU[g][3];
@@ -108,7 +115,8 @@ function xmk(m, by, g, { no = [], late = [], rot = 0 } = {}) {
     P = P.concat(G.includes("all") ? xnew([]) : G.includes("rn") ? [] : xnew(G.flatMap((q) => GP[q][1])));
     C = mix(4).filter((k) => !P.includes(k));
   }
-  const ok = (k) => !no.includes(k), ph = (L) => {
+  if (sd) P = [...new Set([...sdl(by === "u" ? g === "safe" ? g : "rn" : g.split("-")[0]), ...P])], C = [...new Set([...C, ...SDL.rn])].filter((k) => !P.includes(k));
+  const ok = (k) => !no.includes(k) && !(sd && flr(k)), ph = (L) => {
     const o = L.filter(mvk);
     return o.length > 2 ? o : o.concat(L.filter((k) => !mvk(k)));
   };
@@ -156,10 +164,10 @@ const hmk = (m, g, { no = [], late = [], rot = 0, z = 0 } = {}) => {
   if (z) g = ["", "glute+thigh", "up+core"][z] || g;
   if (g === "up+core") no = [...no, ...lowm()];
   for (let v = m; v >= 5; v -= 5) {
-    const id = xmk(v, "p", g, { no, late, rot });
+    const id = xmk(v, "p", g, { no, late, rot, sd: sdo() });
     if (id) return id;
   }
-  return xmk(5, "p", "core");
+  return xmk(5, "p", "core", { sd: sdo() });
 };
 const STP = [[0, 2, 0.85, 6, "자세 익히기"], [0, 2, 1, 6, "횟수 늘리기"], [0, 3, 1, 6, "세트 늘리기"], [0, 3, 1, 8, "동작 늘리기"], [1, 3, 0.85, 8, "힘 키우기"], [2, 3, 1, 8, "힘 키우기"], [3, 3, 1.1, 8, "힘 키우기"], [3, 3, 1.2, 8, "횟수 늘리기"], [3, 4, 1.1, 8, "세트 늘리기"], [3, 4, 1.2, 8, "횟수 늘리기"], [4, 4, 1.2, 10, "동작 늘리기"], [4, 4, 1.3, 10, "횟수 늘리기"]], HWV = [["lunge", "sldl"], ["calfb", "slbr"], ["sideplank", "pushup"], ["deadbug", "superm"]], STM = { A: ["squat calf toe bridge birddog plank bandw goodm", "lunge calfb sldl slbr pushup sideplank superm bandw"], B: ["squat bandw goodm bridge plank birddog calf toe", "squat sldl lunge slbr deadbug superm calf sideplank"], L: ["squat calf bandw bridge plank toe goodm sideplank", "lunge calfb sldl slbr sideplank bandw squat plank"], U: ["armdrv superm birddog pushup", "pushup superm armdrv birddog deadbug"] };
 const stx = (k, s, lt, M, no = []) => {
@@ -189,7 +197,7 @@ const stx = (k, s, lt, M, no = []) => {
   return hmk(M, k === "U" ? "up" : "all", { no });
 };
 const xez = (m, no, nm, rot = 0) => {
-  const id = xmk(m, "u", "first", { no, rot });
+  const id = xmk(m, "u", "first", { no, rot, sd: sdo() });
   if (!id || !nm) return id;
   const z = SET(id);
   return xstr(z.m, "p", "rn", z.mv, { ...Object.fromEntries(z.q.map((q) => [q.k, q.v])), rd: z.rd });

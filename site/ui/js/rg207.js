@@ -1,8 +1,11 @@
 window.RG7 = (() => {
   const wide = () => !!document.querySelector("#app.wide"), $q = (s) => document.querySelector(s);
   S.rg7 = S.rg7 || { fav: [], rec: [] };
-  let K = "me", OP = "", DR = { course: "me", race: "me" };
-  const GN = (k) => k.slice(k.indexOf(" ") + 1), nm = (k = K) => k === "me" ? FT.t === "race" && !wide() ? "전국" : "내 주변" : k === "all" ? "전국" : k.startsWith("sd:") ? k.slice(3) : GN(k.slice(2)), full = (k) => k.startsWith("g:") ? k.slice(2) : nm(k), fav = (k) => S.rg7.fav.includes(k);
+  let OP = "", DR = { course: "me", race: "me" }, D526 = [];
+  // 말씀 526: 대회의 지역은 따로 기억하고 시도를 여러 곳 고른다(「sd:서울,경기」). 코스와 모임의 지역은 그대로
+  const rc = () => !wide() && cur().n === "find" && FT.t === "race", RK0 = () => S.rg7.rs || "me", Z7 = { k: "me" }, SP = (k) => k.startsWith("sd:") ? k.slice(3).split(",") : [];
+  const KG = () => rc() ? RK0() : Z7.k, KS = (k) => { if (rc()) S.rg7.rs = k === "me" || k === "all" ? "" : k; else Z7.k = k; };
+  const GN = (k) => k.slice(k.indexOf(" ") + 1), nm = (k = KG()) => k === "me" ? rc() ? "전국" : "내 주변" : k === "all" ? "전국" : k.startsWith("sd:") ? ((L) => L.length < 3 ? L.join(", ") : `${L[0]} 외 ${L.length - 1}곳`)(SP(k)) : GN(k.slice(2)), full = (k) => k.startsWith("g:") ? k.slice(2) : nm(k), fav = (k) => S.rg7.fav.includes(k);
   const org = () => {
     if (PLC.on) return HERE;
     const p = window.MX9 && M9.bs && MX9.me(), pk = [place(), S.sd, plg()].join("|");
@@ -29,11 +32,11 @@ window.RG7 = (() => {
     const t = FT.t === "race" ? "race" : "course", s = X.Q[t];
     return !s.s && s.w === null && s.sel == null && !s.only && (t === "race" || window.MP10 && MP10.mv && MP10.mv()) ? "지금 화면" : nm();
   };
-  const hit = (sd, gu, k = K) => k === "all" || k === "me" || (k.startsWith("sd:") ? sd === k.slice(3) : `${sd} ${gu}`.startsWith(k.slice(2)));
-  const w = () => K;
+  const hit = (sd, gu, k = KG()) => k === "all" || k === "me" || (k.startsWith("sd:") ? SP(k).includes(sd) : `${sd} ${gu}`.startsWith(k.slice(2)));
+  const w = () => KG();
   const use = (k) => {
-    K = k;
-    if (k !== "me" && k !== "all") {
+    KS(k);
+    if (k !== "me" && k !== "all" && !k.includes(",")) {
       const R = S.rg7.rec.filter((x) => x !== k);
       R.unshift(k);
       S.rg7.rec = R.slice(0, 5);
@@ -59,8 +62,8 @@ window.RG7 = (() => {
   const app = () => {
     const X = window.MX9;
     if (!X || wide()) return;
-    const t = FT.t === "race" ? "race" : "course", v = K === "me" ? t === "race" ? "all" : "r5" : K; // 대회는 지역을 고르기 전에 전국(386: 휴대폰과 PC의 수가 같게)
-    DR[t] = K;
+    const t = FT.t === "race" ? "race" : "course", v = KG() === "me" ? t === "race" ? "all" : "r5" : KG(); // 대회는 지역을 고르기 전에 전국(386: 휴대폰과 PC의 수가 같게)
+    DR[t] = KG();
     const go1 = (n) => {
       if (!document.getElementById("mxv") || cur().n !== "find") return;
       if (!M9.bs || !X.M.w) {
@@ -82,13 +85,16 @@ window.RG7 = (() => {
     const o = Mn.find;
     Mn.find = (...z) => {
       const r = o && o(...z), t = FT.t === "race" ? "race" : "course";
-      if (!wide() && (DR[t] !== K || K !== "me" && K !== "all" && away(K)) && (!cur().p || cur().p.at == null)) setTimeout(app, 0);
+      if (!wide() && (DR[t] !== KG() || KG() !== "me" && KG() !== "all" && away(KG())) && (!cur().p || cur().p.at == null)) setTimeout(app, 0);
       return r;
     };
   }
-  const star = (k) => `<button class="ib rg7s ${fav(k) ? "on" : ""}" aria-label="${nm(k)} 즐겨찾기" aria-pressed="${fav(k)}" ${a("rg7f", k)}>${ic("star", 22, fav(k))}</button>`, li = (k, sub2 = "") => `<li class="${k === K ? "on" : ""}"><button ${a("rg7u", k)}><b>${nm(k)}</b>${sub2 ? `<small>${sub2}</small>` : ""}${k === K ? ic("check", 20) : ""}</button>${k === "me" || k === "all" ? "" : star(k)}</li>`, sub = (k) => k.startsWith("g:") ? k.slice(2).split(" ")[0] : "";
+  const star = (k) => `<button class="ib rg7s ${fav(k) ? "on" : ""}" aria-label="${nm(k)} 즐겨찾기" aria-pressed="${fav(k)}" ${a("rg7f", k)}>${ic("star", 22, fav(k))}</button>`, li = (k, sub2 = "") => `<li class="${k === KG() ? "on" : ""}"><button ${a("rg7u", k)}><b>${nm(k)}</b>${sub2 ? `<small>${sub2}</small>` : ""}${k === KG() ? ic("check", 20) : ""}</button>${k === "me" || k === "all" ? "" : star(k)}</li>`, sub = (k) => k.startsWith("g:") ? k.slice(2).split(" ")[0] : "";
   const ALL = () => M9.bs ? Object.keys(M9.bs.j.x) : [];
   let Qv = "";
+  // 지금 고른 달, 종목, 접수 조건 그대로 센 대회 수
+  const rn5 = (L) => { const X = window.MX9; if (!X) return 0; const q = X.Q.race; return X.RI().filter((x) => X.okr(x, q) && x.u9[0] && (!L.length || L.includes(rsd(x)))).length; };
+  const go5 = () => { const b = $q("#rg5b"); if (b) b.textContent = `대회 ${rn5(D526)}개 보기`; };
   const body = () => {
     const q = Qv.trim().replace(/\s+/g, "");
     if (q) {
@@ -99,17 +105,25 @@ window.RG7 = (() => {
       const L = ALL().filter((x) => x.startsWith(OP + " "));
       return `<ul class="rg7l">${li("sd:" + OP, "전체")}${L.map((x) => li("g:" + x)).join("")}</ul>`;
     }
+    if (rc()) {
+      const all = !D526.length, cg = ["서울", "경기", "인천"];
+      return `<div class="rg5t"><button class="${all ? "on" : ""}" aria-pressed="${all}" ${a("rg5s", "")}>전국<small>${rn5([])}</small></button><button class="${D526.length === 3 && cg.every((x) => D526.includes(x)) ? "on" : ""}" aria-pressed="${D526.length === 3 && cg.every((x) => D526.includes(x))}" ${a("rg5s", cg.join())}>수도권<small>${rn5(cg)}</small></button></div><div class="rg7g rg5g" role="group" aria-label="시도, 여러 곳 선택">${SDN.map((x) => ((n, on) => `<button class="${on ? "on" : ""}" aria-pressed="${on}" ${n || on ? "" : "disabled"} ${a("rg5o", x)}><span>${on ? ic("check", 15) : ""}${x}</span><small>${n}</small></button>`)(rn5([x]), D526.includes(x))).join("")}</div>`;
+    }
     const F = S.rg7.fav, R = S.rg7.rec.filter((k) => !F.includes(k));
-    return `<ul class="rg7l">${li("me", FT.t === "race" ? "" : place())}${F.map((k) => li(k, sub(k))).join("")}</ul>${R.length ? `<h3>최근</h3><ul class="rg7l">${R.map((k) => li(k, sub(k))).join("")}</ul>` : ""}<h3>전국</h3><div class="rg7g">${SDN.map((s) => `<button class="${K === "sd:" + s || K.startsWith("g:" + s + " ") ? "on" : ""}" ${a("rg7o", s)}>${s}</button>`).join("")}<button class="${K === "all" ? "on" : ""}" ${a("rg7u", "all")}>전체</button></div>`;
+    return `<ul class="rg7l">${li("me", FT.t === "race" ? "" : place())}${F.map((k) => li(k, sub(k))).join("")}</ul>${R.length ? `<h3>최근</h3><ul class="rg7l">${R.map((k) => li(k, sub(k))).join("")}</ul>` : ""}<h3>전국</h3><div class="rg7g">${SDN.map((s) => `<button class="${KG() === "sd:" + s || KG().startsWith("g:" + s + " ") ? "on" : ""}" ${a("rg7o", s)}>${s}</button>`).join("")}<button class="${KG() === "all" ? "on" : ""}" ${a("rg7u", "all")}>전체</button></div>`;
   };
   const paint1 = () => {
     const e = $q("#rg7b");
     if (e) e.innerHTML = body();
+    const g = $q("#rg5b");
+    if (g) g.hidden = !!Qv.trim(), go5();
   };
   A.rg7 = () => {
     OP = "";
     Qv = "";
-    sheet(`<div class="p rg7w"><h2 class="h2">지역</h2><label class="rg7q">${ic("search", 20)}<input id="rg7i" aria-label="지역 검색" placeholder="시, 군, 구 검색" maxlength="12"></label><div id="rg7b">${body()}</div></div>`);
+    D526 = rc() ? SP(RK0()).filter((x) => SDN.includes(x)) : [];
+    sheet(`<div class="p rg7w ${rc() ? "rg5w" : ""}"><h2 class="h2">지역</h2><label class="rg7q">${ic("search", 20)}<input id="rg7i" aria-label="지역 검색" placeholder="시, 군, 구 검색" maxlength="12"></label><div id="rg7b">${body()}</div>${rc() ? `<button class="btn go" id="rg5b" ${a("rg5g")}></button>` : ""}</div>`);
+    go5();
     const i = $q("#rg7i");
     i.oninput = () => {
       Qv = i.value;
@@ -127,6 +141,9 @@ window.RG7 = (() => {
     b && (b.scrollTop = 0);
   };
   A.rg7u = (k) => use(k);
+  A.rg5o = (x) => { D526 = D526.includes(x) ? D526.filter((y) => y !== x) : SDN.filter((y) => y === x || D526.includes(y)); paint1(); };
+  A.rg5s = (v) => { D526 = v ? v.split(",") : []; paint1(); };
+  A.rg5g = () => use(D526.length && D526.length < SDN.length ? "sd:" + D526.join() : "all");
   {
     const g = window.g16up;
     window.g16up = (...z) => {

@@ -41,7 +41,12 @@
     if (m > 360 || m < 5 && ![FR0, FRD, FRW].includes(no) && !(m && no >= 900 && (no < 900 + GY.length || no === GC))) return null;
     if (no >= 910 && no < 917) { // 부위마다 「기본」(헬스 목록과 같은 운동)
       if (m > 60 || v) return null;
-      const id2 = R9.bs(["all", "low", "glu", "clf", "cor", "up", "saf"][no - 910], m);
+      const id2 = R9.bs(["all", "low", "glu", "clf", "cor", "up", "saf"][no - 910], m, 1);
+      return [{ ...x, k: "str", id: id2, n: SET(id2).n }, 8];
+    }
+    if (no >= 920 && no < 927) { // 부위마다 「기본」의 서서만(말씀 526)
+      if (m > 60 || v) return null;
+      const id2 = R9.bs(["all", "low", "glu", "clf", "cor", "up", "saf"][no - 920], m, 2);
       return [{ ...x, k: "str", id: id2, n: SET(id2).n }, 8];
     }
     if (no >= 900 && no < 900 + GY.length || no === GC) {
