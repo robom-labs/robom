@@ -1,6 +1,7 @@
 -- v2s_talk_more 시험 — 답장, 투표, 위치, 사진, 정모 고치기, 자리 알림, 친구. 끝은 rollback 이라 자료가 남지 않음.
 -- 사람: A 방장(정모 연 사람) · B C 멤버 · D 방 밖 · F 관리자
 begin;
+alter table public.meetups disable trigger meetups_vz_rules;   -- 인원과 장소의 새 규칙은 20261228090000 시험에서. 여기서는 앞 단계의 함수만 봄
 create temp table ctx(k text primary key, v text);
 grant all on ctx to authenticated, anon;
 create function pg_temp.put(p_k text, p_v text) returns void language sql as $$

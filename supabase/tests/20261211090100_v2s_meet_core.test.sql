@@ -7,6 +7,7 @@
 --       7 닫히는 때 · 8 방 채널 · 9 톡 정리(꺼진 채로) · 10 권한
 -- =====================================================================================
 begin;
+alter table public.meetups disable trigger meetups_vz_rules;   -- 인원과 장소의 새 규칙은 20261228090000 시험에서. 여기서는 앞 단계의 함수만 봄
 
 create temp table ctx(k text primary key, v text);
 grant all on ctx to authenticated, anon;
