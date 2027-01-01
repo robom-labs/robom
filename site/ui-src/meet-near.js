@@ -23,13 +23,15 @@ const edge = (R, y, x, k) => {
   }
   return m * M;
 };
+/** 땅속에 있는 것은 모이는 자리가 아니다. 그 위의 역이나 길 이름이 맞다. */
+const UNDER = /지하 ?(쇼핑|상가|도상가|상점|주차장|차도|보도|공간)/;
 /** 받은 조각을 셈하기 좋게: 무엇(k), 이름(n), 동(d), 테두리(R), 네모(b), 넓이(s). */
 export const open = (j) => {
   const F = [], add = (k, n, d, e) => { const R = ring(e), b = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < R.length; i += 2) { b[0] = Math.min(b[0], R[i]); b[1] = Math.min(b[1], R[i + 1]); b[2] = Math.max(b[2], R[i]); b[3] = Math.max(b[3], R[i + 1]); } F.push({ k, n: j.n[n] || "", d, R, b, s: (b[2] - b[0]) * (b[3] - b[1]) }); };
   for (const [n, d, e] of j.a) add("a", n, d, e);
   for (const e of j.r) add("r", -1, "", e);
-  for (const k of ["h", "b", "g", "c"]) for (const [n, e] of j[k]) add(k, n, "", e);
-  return { o: j.o, F, P: j.p.map(([k, n, y, x]) => ({ k, n: j.n[n], y, x })) };
+  for (const k of ["h", "b", "g", "c"]) for (const [n, e] of j[k]) if (!UNDER.test(j.n[n])) add(k, n, "", e);
+  return { o: j.o, F, P: j.p.filter((p) => !UNDER.test(j.n[p[1]])).map(([k, n, y, x]) => ({ k, n: j.n[n], y, x })) };
 };
 /** 글자 너비(한글 하나가 1). */
 const wide = (s) => [...s].reduce((n, c) => n + (c > "\u1100" ? 1 : c === " " ? 0.3 : 0.62), 0);
