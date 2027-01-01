@@ -29,7 +29,8 @@ test("건물 이름은 60m 안의 것만, 집과 숙소는 「앞」, 좌표는 
   const a = fake("양평군립미술관");
   assert.equal(await buildingName(a.maps, [37.5312345, 127.3141592]), "양평군립미술관");
   assert.deepEqual(a.asked, [[37.5312, 127.3142, "roadaddr,addr"], "경기도 양평군 양서면 두물머리길 12-3"]);
-  assert.equal(await buildingName(fake("올림픽공원 플라자", 0.005).maps, [37.52, 127.12]), "");
+  assert.equal(await buildingName(fake("올림픽공원 플라자", 0.005).maps, [37.52, 127.12]), "두물머리길 12-3 앞"); // 멀리 있는 건물의 이름은 안 쓰고 그 자리의 주소(530)
+  assert.equal(await buildingName(fake("").maps, [37.52, 127.12]), "두물머리길 12-3 앞");
   for (const home of ["여의도시범아파트", "정든마을", "신라호텔", "가을동 302동", "목동힐스테이트"]) { assert.equal(homeLike(home), true, home); assert.equal(await buildingName(fake(home).maps, [37.5, 127]), `${home} 앞`, home); }
   for (const place of ["마포구청", "코엑스", "국립중앙박물관", "구로구민회관"]) assert.equal(homeLike(place), false, place);
   assert.equal(await buildingName({}, [37.5, 127]), "");
@@ -41,7 +42,7 @@ test("우리 자료가 아는 곳은 안 묻고, 어디 근처나 동 이름뿐�
   assert.match(meet, /if \(!s\.me && c\.mv && vague\(NJ\.p\)\) ask\(NJ\.at,/);
   assert.match(meet, /if \(live\.naverName && !\(h && far\(h, at\) < 0\.03\)\) who_\.ask\(at,/); // 켜진 뒤에만, 내 위치 그대로면 안 물음
   assert.equal(meet.match(/who_\.ask\(/g).length, 1);
-  assert.match(readFileSync(new URL("../ui-src/real-pc.js", import.meta.url), "utf8"), /if \(M\(\)\.vague\(m\.p\)\) M\(\)\.ask\(at, put\);/);
+  assert.match(readFileSync(new URL("../ui-src/real-pc.js", import.meta.url), "utf8"), /if \(m\.mv && M\(\)\.vague\(m\.p\)\) M\(\)\.ask\(at, put\);/);
 });
 
 test("핀이 멈춘 뒤 한 번만 묻고, 그사이 옮기면 앞의 답은 버림", async () => {

@@ -257,6 +257,9 @@
   fn.place.goalOf = (m) => { const n = st.make?.id == null && m === st.make?.m && goal(); return n ? n[0].replace(/ \([^)]*\)$/, "").replace(/ 구간$/, "") : ""; };
   const made = () => { const n = fn.place.goalOf(st.make?.m); return n ? `${n}에서 만들기` : ""; };
   const tell = () => { const b = document.querySelector('#pc .mk_f [data-do="mk_ok"]'), t = made(); if (b && t && b.textContent !== t) b.textContent = t; const n = document.querySelector("#pc .mk_nm"); if (n && st.make?.m) n.placeholder = pc_.mkT(st.make.m); };
+  /** 이름 아래의 주소 한 줄(530). */
+  const where = () => { const e = document.querySelector("#pc .mk_ad"), m = st.make?.m; if (e && m) e.textContent = M()?.addr(m.at) || ""; };
+  wrap("make", "form", (b) => b().replace(/(<p class="mk_ad">)/, (t) => t + esc((st.make?.m && M()?.addr(st.make.m.at)) || "")));
   fn.place.nameAt = ((f) => (la, lo) => M()?.nameOf(la, lo) || f(la, lo))(fn.place.nameAt);
   fn.meet.draftAt = ((f) => (m, la, lo) => {
     const r = f(m, la, lo), at = m.at, was = m.p;
@@ -269,7 +272,9 @@
       if (p && document.activeElement !== p) { p.value = x; p.style.setProperty("--n", pc_.nw(x)); }
       if (n) n.placeholder = pc_.mkT(m);
     };
-    M()?.ready(at).then(() => { if (m.p === was) put(fn.place.nameAt(...at)); if (M().vague(m.p)) M().ask(at, put); });
+    M()?.ready(at).then(() => { if (m.p === was) put(fn.place.nameAt(...at)); if (m.mv && M().vague(m.p)) M().ask(at, put); }); // 사람이 지도를 밀거나 찾아서 고른 뒤에만 묻는다
+    where();
+    M()?.area(at).then(() => { if (m.p === was) put(fn.place.nameAt(...at)); where(); });
     return r;
   })(fn.meet.draftAt);
   wrap("make", "foot", (b) => { const t = made(); return t ? b().replace(">정모 만들기<", `>${esc(t)}<`) : b(); });
