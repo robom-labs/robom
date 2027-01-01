@@ -613,6 +613,16 @@ const NR = nearNames((k) => fetch(new URL(`../geo/near/${k}.json`, document.base
 const nameOf = (la, lo) => { const q = NR.name([la, lo]), o = q?.sure ? "" : window.MP10?.nmAt?.(la, lo, JP); return q?.sure || (o && !vague(o) ? o : q?.near || rightDong(o, AR.name([la, lo]))); };
 /** 핀이 가리키는 곳의 시와 구, 동(530). 우리 자료의 경계로 찾고 밖에 묻지 않는다. 아직 모르면 빈 글. */
 const AR = areaFinder((p) => fetch(new URL(`../geo/${p}`, document.baseURI)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
+/** 만나는 곳 지도: 크기를 알면 바로 그리고, 모르면 정해진 뒤에 한 번만 그린다(534). */
+let RZ = 0;
+window.RBZ = (at, draw) => {
+  const z = NR.zoom(at);
+  if (z !== null) return draw(z);
+  const id = `rbz${++RZ}`;
+  NR.zoomed(at).then((k) => { const e = document.getElementById(id); if (e) e.outerHTML = draw(k); });
+  return `<i id="${id}"></i>`;
+};
+Object.assign(window.RBZ, { zoom: NR.zoom, zoomed: NR.zoomed });
 const addrOf = (at) => AR.name(at) || "";
 const soon_ = (p) => Promise.race([p, new Promise((done) => setTimeout(done, 3000))]);
 /** 정모 자리를 고르는 지도(톡의 「장소 보내기」도 같은 화면을 쓴다). */
@@ -972,7 +982,7 @@ if (NEW9) {
     const end = { t: (v) => (v < 0 ? s.t <= lo() : s.t >= T1[1]), km: (v) => (v < 0 ? s.km <= 1 : s.km >= 50), pc: (v) => (v < 0 ? s.pc <= 210 : s.pc >= 720) };
     /** 긴 이름은 글자를 줄이고, 그래도 길면 두 줄로. 칸 높이는 그대로다. */
     const fitN = (e) => {
-      const st = (k, v) => e.style.setProperty(k, v, "important"), big = e.tagName === "H2", low = big ? 23 : 15;
+      const st = (k, v) => e.style.setProperty(k, v, "important"), big = e.tagName === "H2", low = big ? 16 : 15;
       for (const k of ["font-size", "line-height", "white-space"]) e.style.removeProperty(k);
       let z = parseFloat(getComputedStyle(e).fontSize);
       while (z > low && e.scrollWidth > e.clientWidth) st("font-size", --z + "px");
@@ -1171,7 +1181,20 @@ if (NEW9) {
     if (x.off) h = h.replace(/<div class="mo5f">[\s\S]*?<\/div>(?=<\/section>)/, `<div class="mo5f"><button class="k5go" disabled>${x.cx ? "취소된 정모" : "지난 정모"}</button></div>`);
     return h;
   };
-  Mn.jm = ((f) => (v, p) => { f(v, p); if (JM[p.i] && !JM[p.i].at) v.querySelector(".mo5m")?.remove(); for (const e of v.querySelectorAll(".mo5h>p>:nth-child(n+2)")) if (!e.childElementCount && !e.textContent.trim()) e.remove(); })(Mn.jm);
+  /** 참가자가 보는 장소 이름은 한 줄. 길찾기 단추 옆에 안 들어가면 이름이 가로 전체를 쓰고 단추는 그 아래로(lg). 사람이 적은 아주 긴 이름만 두 줄(533). */
+  const fitP = (v) => {
+    const pl = v.querySelector(".ac-pl"), b = pl?.querySelector(".f1>b");
+    if (!b) return;
+    const st = (k, x) => b.style.setProperty(k, x, "important"), fits = (from, to) => { for (let z = from; z >= to; z--) { st("font-size", `${z}px`); if (b.scrollWidth <= b.clientWidth) return true; } return false; };
+    for (const k of ["font-size", "white-space"]) b.style.removeProperty(k);
+    pl.classList.remove("lg");
+    const top = Math.round(parseFloat(getComputedStyle(b).fontSize));
+    st("white-space", "nowrap");
+    if (fits(top, 18)) return;
+    pl.classList.add("lg");
+    if (!fits(top, 15)) { st("font-size", "19px"); st("white-space", "normal"); st("overflow-wrap", "anywhere"); }
+  };
+  Mn.jm = ((f) => (v, p) => { f(v, p); fitP(v); document.fonts?.ready.then(() => v.isConnected && fitP(v)); if (JM[p.i] && !JM[p.i].at) v.querySelector(".mo5m")?.remove(); for (const e of v.querySelectorAll(".mo5h>p>:nth-child(n+2)")) if (!e.childElementCount && !e.textContent.trim()) e.remove(); })(Mn.jm);
   // 정모 만들기: 서버는 거리가 하나라서 어느 조에서 바꿔도 다 같이 바뀐다.
   R.mkjm = () => {
     T9.leave();

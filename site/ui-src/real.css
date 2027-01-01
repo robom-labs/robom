@@ -2,6 +2,10 @@
 .ra0{min-height:min(420px,62vh);display:grid;align-content:center}
 #wm>.ra0{height:100%;min-height:0;margin:0}#wm>.ra0>.p{width:min(520px,100%);margin:0 auto}
 .ranm{position:absolute!important;left:0;top:0;transform-origin:0 0;pointer-events:none;max-width:none}
+/* 네이버 조각: 그대로의 색(옛 지도 그림의 거르개를 안 받는다). 늘인 배율에서 조각 사이가 안 비치게 화면 화소 하나(--o)만큼 겹치고, 조각마다 층을 만들지 않는다(층의 끝 화소에는 바탕이 섞인다, 533) */
+.nv9 img{filter:none!important}.nv9 img[style*="width: 256px"]{transform:scale(var(--o,1));transform-origin:0 0}.nv9 div[style*="translateZ(0px)"]{transform:none!important}
+/* 참가자 지도는 칸이 양옆으로 20px 넓다: 네이버 로고가 잘리지 않게 안으로 들인다. 지도를 늘이거나 줄여도 로고는 늘 같은 크기(534) */
+.nv9 a[href*="legal"]{transform:scale(var(--l,1));transform-origin:100% 100%}.mo5m .nv9 a[href*="legal"]{margin:0 calc(28px*var(--l,1)) calc(7px*var(--l,1)) 0!important}
 .nv9{background:#f3f1ec;position:absolute!important;transform-origin:0 0;pointer-events:none;overflow:hidden;max-width:none}
 :is([data-th=black],[data-th=neon]) .nv9{filter:invert(.92) hue-rotate(180deg) saturate(.55)}
 .ral{position:absolute;inset:0;background:var(--sf)}.ral svg{width:100%;height:100%;display:block}

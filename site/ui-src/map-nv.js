@@ -23,15 +23,19 @@ export function onGrid(x, y, n, s, U, w, h) {
   return Math.abs(s - 1) < 0.01 ? [x, y, 0, 0] : [a, b, (a - x) * k * s, (b - y) * k * s];
 }
 
+/** 늘인 조각은 끝이 화소 가운데에 걸려 틈이 비친다. 화면 화소 하나만큼 겹치게 조각을 키우는 값. 안 늘이고 배율이 정수면 1. */
+export const overlap = (s, dpr = 1) => (Math.abs(s - 1) < 1e-4 && dpr % 1 === 0 ? 1 : +(1 + 1 / (256 * s * (dpr || 1))).toFixed(5));
+
 /** 이보다 작은 칸은 우리 지도(목록의 작은 그림마다 지도를 부르지 않게), 한 화면에 까는 네이버 지도는 여기까지. */
 export const SMALL = 200, MOST = 3, WAIT = 4000;
 
+/** 네이버를 기다렸다가 늦게 그리면 부른 쪽이 그 위에 그려 둔 길과 표시가 지워진다. 부른 쪽은 그것을 o.after 로 넘기고, 늦게 그릴 때마다 여기서 다시 부른다(533). */
 export function naverUnder(M9, naver, online = () => navigator.onLine !== false) {
   const own = M9.draw, need = M9.need, on = new Map(), free = [], mine = new WeakSet(), wait = new Map();
   let st = "", maps = null, timer = 0; // "" 아직 · wait 부르는 중 · ok · no
   const ownAll = () => { for (const [cv, [v, o]] of wait) if (cv.isConnected) again(cv, v, o, 24); wait.clear(); };
   /** 우리 지도로: 조각이 다 올 때까지 다시 그린다. */
-  const again = (cv, v, o, n) => { if (!cv.isConnected) return; own(cv, v, o); if (n && need(v)) setTimeout(() => again(cv, v, o, n - 1), 150); };
+  const again = (cv, v, o, n) => { if (!cv.isConnected) return; own(cv, v, o); o.after?.(); if (n && need(v)) setTimeout(() => again(cv, v, o, n - 1), 150); };
   const load = () => {
     st = "wait";
     timer = setTimeout(() => { if (st === "wait") { st = "no"; ownAll(); } }, WAIT);
@@ -39,7 +43,7 @@ export function naverUnder(M9, naver, online = () => navigator.onLine !== false)
       clearTimeout(timer);
       maps = m;
       st = "ok"; // 늦게 와도 다음에 그릴 때부터 쓴다
-      for (const [cv, [v, o]] of wait) if (cv.isConnected) under(cv, v, o);
+      for (const [cv, [v, o]] of wait) if (cv.isConnected) { under(cv, v, o); o.after?.(); }
       wait.clear();
     }, () => { clearTimeout(timer); st = "no"; ownAll(); });
   };
@@ -59,7 +63,7 @@ export function naverUnder(M9, naver, online = () => navigator.onLine !== false)
       credit(cv);
     }
     const f = (cv.offsetWidth || v.w) / v.w;
-    m.el.style.cssText = `left:${cv.offsetLeft}px;top:${cv.offsetTop}px;width:${q.w}px;height:${q.h}px;transform:translate(${(ox * f).toFixed(2)}px,${(oy * f).toFixed(2)}px) scale(${(q.s * f).toFixed(5)})`;
+    m.el.style.cssText = `left:${cv.offsetLeft}px;top:${cv.offsetTop}px;width:${q.w}px;height:${q.h}px;transform:translate(${(ox * f).toFixed(2)}px,${(oy * f).toFixed(2)}px) scale(${(q.s * f).toFixed(5)});--o:${overlap(q.s * f, globalThis.devicePixelRatio)};--l:${(1 / (q.s * f)).toFixed(4)}`;
     // 크기를 직접 알린다: 안 알리면 늘여 놓은 칸(transform)을 재서, 배율이 소수일 때 바탕과 코스가 어긋난다(496)
     if (!m.map) m.map = new maps.Map(m.el, { center: at, zoom: q.n, ...maps.Size ? { size: new maps.Size(q.w, q.h) } : {}, draggable: false, pinchZoom: false, scrollWheel: false, keyboardShortcuts: false, disableDoubleClickZoom: true, disableDoubleTapZoom: true, disableTwoFingerTapZoom: true, disableKineticPan: true, tileTransition: false, scaleControl: false, zoomControl: false, mapDataControl: false, mapTypeControl: false });
     else {

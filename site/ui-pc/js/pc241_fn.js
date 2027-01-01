@@ -103,7 +103,7 @@ const map=(el,o)=>{
  const full=()=>{id=0;if(!el.isConnected||!W||!M9.bs)return;T=performance.now();dn={x:m.x,y:m.y,z:m.z};const w=W+2*PD,h=H+2*PD,K=k(),SX=x=>(x-dn.x)*K+w/2,SY=y=>(y-dn.y)*K+h/2;
   const N=o.pins?o.pins(m,W,H,sx,sy):[],B=[];const old=new Map(P.map(q=>[q.id,q]));P=N;for(const q of N){const p=old.get(q.id);if(p&&p.h===q.h){q.e=p.e;old.delete(q.id)}else{const d=document.createElement('div');d.innerHTML=q.h;q.e=d.firstElementChild}if(q.e.parentNode!==ly)ly.append(q.e);if(q.b)B.push(q.b.map((v,i)=>v+(i%2?SY(q.y):SX(q.x))))}
   old.forEach(p=>{if(!N.includes(p)&&p.e)p.e.remove()});const X=o.ui?o.ui(W,H).map(b=>[b[0]+PD,b[1]+PD,b[2]+PD,b[3]+PD]):[];const pt=o.plan?o.plan(SX,SY,m.z,w,h,B.concat(X),PD):null;if(pt)B.push(...pt.B);B.push(...X);const me_=o.me===0||!MX9.me()||S.gps8?0:MX9.me();if(me_){const a=SX(me_.x),b=SY(me_.y);B.push([a-15,b-15,a+15,b+15])}
-  M9.draw(cv,{x:m.x,y:m.y,z:m.z,w,h},{P:RC5.pal(),me:o.me===0||!MX9.me()||S.gps8?0:(p=>[p.x,p.y,p.g])(MX9.me()),box:B});if(pt&&pt.paint){const g=cv.getContext('2d');g.save();pt.paint(g);g.restore()}
+  const top=()=>{if(pt&&pt.paint){const g=cv.getContext('2d');g.save();pt.paint(g);g.restore()}};M9.draw(cv,{x:m.x,y:m.y,z:m.z,w,h},{after:top,P:RC5.pal(),me:o.me===0||!MX9.me()||S.gps8?0:(p=>[p.x,p.y,p.g])(MX9.me()),box:B});top();
   cv.style.width=w+'px';cv.style.height=h+'px';place();if(M9.need({x:m.x,y:m.y,z:m.z,w,h})){if(tr++<90)setTimeout(tr<20?()=>{if(!id)full()}:ask,tr<20?40:150)}else{tr=0;el.dataset.ok=1}};
  const ask=()=>{if(!id)id=requestAnimationFrame(full)};let it=0;
  let gt=0;const mvd=()=>{cl();place();if(o.going&&performance.now()-gt>90){o.going(m);gt=performance.now()}const d=dn?Math.max(Math.abs(m.x-dn.x),Math.abs(m.y-dn.y))*k():1e9,z=dn?Math.abs(m.z-dn.z):9;if(d>PD*.75||z>.3&&performance.now()-T>120)ask();clearTimeout(it);it=setTimeout(()=>{ask();o.moved&&o.moved(m)},110)};
@@ -147,7 +147,7 @@ const pins=(s,m,W,H,sx,sy,ui=[])=>{const o=[];if(!crs.ok||s.mk)return o;const se
 const hitL=(s,z,x,y,r)=>{let b=null,bd=r*1.4;if(z<10.4)return null;for(const c of M9.cl){if(c.my||s.k&&kg(c)!==s.k)continue;const q=bbx(c);if(x<q[0]-r||x>q[2]+r||y<q[1]-r||y>q[3]+r)continue;for(const u of c.rv?c.ml.map(m=>m.u):[c.u])for(let i=0;i<u.length-2;i+=2){const dx=u[i+2]-u[i],dy=u[i+3]-u[i+1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-u[i])*dx+(y-u[i+1])*dy)/l)):0,d=H_(u[i]+dx*t-x,u[i+1]+dy*t-y);if(d<bd)bd=d,b=c}}return b};
 // 작은 지도 두 가지: 장소 하나(가운데 핀), 달린 길 하나. 조각이 다 올 때까지 스스로 다시 그린다
 const still_=(c,v,o)=>{c.width=c.height=1; // M9는 너비만 견주고 높이를 안 바꿔서(처음 300×150) 늘 새로 재게 한다
- const d=n=>{if(n<20&&!c.isConnected)return;M9.draw(c,v,{P:RC5.pal(),me:0,box:o.box||[]});c.style.width=v.w+'px';c.style.height=v.h+'px';const g=c.getContext('2d');g.save();o.paint(g);g.restore();if(n&&M9.need(v))setTimeout(()=>d(n-1),180)};return crs.load().then(()=>d(20))};
+ const d=n=>{if(n<20&&!c.isConnected)return;const top=()=>{const g=c.getContext('2d');g.save();o.paint(g);g.restore()};M9.draw(c,v,{after:top,P:RC5.pal(),me:0,box:o.box||[]});c.style.width=v.w+'px';c.style.height=v.h+'px';top();if(n&&M9.need(v))setTimeout(()=>d(n-1),180)};return crs.load().then(()=>d(20))};
 // 길이나 둘레도 같이 그린다(496: 핀만 있어 내 코스와 공원의 모양을 알 수 없던 것). 강은 가까운 곳, 나머지는 전체가 보이게
 const thumb=(c,id,w,h,from,z=12.6)=>crs.load().then(()=>{const p=crs.g(id),R=river(p),q=crs.pt(p,from||crs.me()),b=R?null:bbx(p);let x=q[0],y=q[1];if(b){z=Math.min(w>200?15.6:15,15+Math.log2(Math.min((w-28)/Math.max(1,b[2]-b[0]),(h-52)/Math.max(1,b[3]-b[1]))));x=(b[0]+b[2])/2;y=(b[1]+b[3])/2-10/2**(z-15)}else y-=8/2**(z-15);
  const k=2**(z-15),SX=v=>(v-x)*k+w/2,SY=v=>(v-y)*k+h/2,U=R?(R.ml||[]).map(m=>m.u):[p.u],px=SX(q[0]),py=SY(q[1]);return still_(c,{x,y,z,w,h},{box:[[px-14,py-32,px+14,py+4]],paint:g=>{g.lineJoin=g.lineCap='round';for(const[lw,cl]of[[w>200?7:5,'#fff'],[w>200?4:2.8,crs.col(p)]]){g.lineWidth=lw;g.strokeStyle=cl;for(const u of U)if(u){g.beginPath();trace(g,u,SX,SY,!R&&p.l);g.stroke()}}MP10.pin(g,px,py,crs.col(p),.8)}})});
@@ -413,5 +413,5 @@ pc_.fn={map,mapThumb:thumb,mapRoute:route,mapAt:spot,textWidth:tw,mapPlaces,plac
 /* 먼저 만든 화면(pc241_find.js, pc241_meet.js)이 쓰던 짧은 이름. 새 화면은 쓰지 않는다 */
 pc_.fn.old={crs,rc,mt,I,org,oo,lst,plan,pins,hitL,nmIn,subIn,bbx,ft,H_,kg,uk};
 api.crs=crs;api.races=rc;api.meet=mt;pc_.map=map;
-api.mapd=(c,v,paint,box)=>{M9.draw(c,v,{P:RC5.pal(),me:0,box:box||[]});c.style.width=v.w+'px';c.style.height=v.h+'px';const g=c.getContext('2d');g.save();paint(g);g.restore();return M9.need(v)};
+api.mapd=(c,v,paint,box)=>{const top=()=>{const g=c.getContext('2d');g.save();paint(g);g.restore()};M9.draw(c,v,{after:top,P:RC5.pal(),me:0,box:box||[]});c.style.width=v.w+'px';c.style.height=v.h+'px';top();return M9.need(v)};
 })();
