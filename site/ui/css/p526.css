@@ -6,7 +6,7 @@
 #app .r5hh .ap5{justify-content:flex-start;gap:12px;margin-top:8px}
 #app .r5hh .ap5 .rcs{margin-left:0!important}
 #app .rg5t{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
-#app#app .rg5t button,#app#app#app .rg5g button{height:58px;border-radius:14px;background:var(--sf);color:var(--ink);font-size:17px;font-weight:700;display:grid;align-content:center;justify-items:center;gap:3px;text-align:center}
+#app#app .rg5t button,#app#app#app .rg5g button{height:clamp(46px,7.3vh,58px);border-radius:14px;background:var(--sf);color:var(--ink);font-size:17px;font-weight:700;display:grid;align-content:center;justify-items:center;gap:3px;text-align:center}
 #app .rg5t small,#app .rg5g small{font:600 13px/1 "Noto Sans KR",sans-serif;color:inherit;opacity:.72}
 #app .rg5g span{display:flex;align-items:center;gap:2px}
 #app#app .rg5t .on,#app#app#app .rg5g .on{background:var(--wi,#fff);color:var(--f_1b0d3b,#1b0d3b)}
