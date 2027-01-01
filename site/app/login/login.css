@@ -2,8 +2,8 @@
 .sh--pub::before { display: none; }
 .sh--pub .sh-top, [data-th="band"] .sh--pub .sh-top { background: none; }
 .lgi { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; width: 100%; padding: 8px var(--sh-px) 32px; }
-.lgs { position: relative; overflow: hidden; height: calc(100svh - var(--top-h) - 40px); min-height: 480px; border-radius: 36px; background: #0b202f; }
-.lgs[data-sky="light"] { background: #bbd1d7; }
+.lgs { position: relative; overflow: hidden; height: calc(100svh - var(--top-h) - 40px); min-height: 480px; border-radius: 36px; background: var(--lg-dark); }
+.lgs[data-sky="light"] { background: var(--lg-light); }
 .lgs img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; transform-origin: 50% 42%; animation: lgs-in .5s ease-out both, lgs-near 12s ease-out both; }
 @keyframes lgs-in { from { opacity: 0; } }
 @keyframes lgs-near { to { transform: scale(1.04); } }
@@ -33,17 +33,17 @@
   .lgs { position: absolute; inset: 0 0 auto; height: 100svh; min-height: 560px; border-radius: 0; }
   .lgs img { object-position: 50% 0; }
   /* 길에서 단추까지 끊긴 줄 없이 어두워진다. 그늘은 글 묶음을 따라다녀서, 알림이 떠 제목이 올라가도 글이 읽힌다. */
-  .lgi-side::before { content: ""; position: absolute; z-index: -1; inset: -150px -40px -60px; background: linear-gradient(transparent, rgba(7, 16, 26, .34) 62px, rgba(7, 16, 26, .9) 148px, rgba(7, 16, 26, .97) 230px, #07101a 320px); }
+  .lgi-side::before { content: ""; position: absolute; z-index: -1; inset: -150px -40px -60px; background: linear-gradient(transparent, color-mix(in srgb, var(--lg-night) 34%, transparent) 62px, color-mix(in srgb, var(--lg-night) 90%, transparent) 148px, color-mix(in srgb, var(--lg-night) 97%, transparent) 230px, var(--lg-night) 320px); }
   .lgi { overflow: clip; }
-  .lgi-side { position: relative; z-index: 0; max-width: 440px; color: #fff; }
-  .lgi-card h1 { font-size: 2.75rem; color: #fff; }
-  .lgi-facts { margin-top: 10px; color: #fff; }
+  .lgi-side { position: relative; z-index: 0; max-width: 440px; color: var(--lg-on); }
+  .lgi-card h1 { font-size: 2.75rem; color: var(--lg-on); }
+  .lgi-facts { margin-top: 10px; color: var(--lg-on); }
   .lgi-card .au-sso { margin-top: 24px; }
   .lgi-card .au-btn { min-height: 56px; }
-  .lgi-legal { margin-top: 8px; color: rgba(255, 255, 255, .86); }
-  .lgi-card .au-inapp, .lgi-card .au-wait, .lgi-card .au-wait span, .lgi-card .au-wait button, .lgi-card .au-sub, .lgi-card .au-alt a, .lgi-card .au-foot { color: #fff; }
+  .lgi-legal { margin-top: 8px; color: color-mix(in srgb, var(--lg-on) 86%, transparent); }
+  .lgi-card .au-inapp, .lgi-card .au-wait, .lgi-card .au-wait span, .lgi-card .au-wait button, .lgi-card .au-sub, .lgi-card .au-alt a, .lgi-card .au-foot { color: var(--lg-on); }
   .lgi-card .au-notice { color: var(--c-text); background: var(--c-surface); }
-  .sh--pub:has(.lgs[data-sky="dark"]) .sh-top { color: #fff; --c-text: #fff; }
-  .sh--pub:has(.lgs[data-sky="light"]) .sh-top { color: #10202c; --c-text: #10202c; }
+  .sh--pub:has(.lgs[data-sky="dark"]) .sh-top { color: var(--lg-on); --c-text: var(--lg-on); }
+  .sh--pub:has(.lgs[data-sky="light"]) .sh-top { color: var(--lg-ink); --c-text: var(--lg-ink); }
 }
 @media (prefers-reduced-motion: reduce) { .lgs img { animation: none; } }

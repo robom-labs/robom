@@ -9,7 +9,7 @@ import { LAST_PROVIDER_KEY, PENDING_PROVIDER_KEY } from "@/lib/auth/config";
 import { PROVIDER_NAMES } from "@/lib/auth/providers";
 import { signInWith, signOut, useSession } from "@/lib/auth/session";
 import { mailto } from "@/lib/site";
-import { useAuthAvailable, useInAppBrowser, useQueryParam } from "./hooks";
+import { useAuthAvailable, useChromeLink, useInAppBrowser, useQueryParam } from "./hooks";
 import { useLeaveAsk } from "./LeaveAsk";
 import { ProviderMark } from "./ProviderMark";
 
@@ -40,7 +40,7 @@ export function LoginPanel({ where = "login", facts = [] }: { where?: "login" | 
   const otherParam = providerInfo(useQueryParam("p"));
   const lastProvider = useSyncExternalStore(never, () => readStorage(LAST_PROVIDER_KEY), () => null) as ProviderKey | null;
   const pending = useSyncExternalStore(never, () => readStorage(PENDING_PROVIDER_KEY, "session"), () => null);
-  const inApp = useInAppBrowser();
+  const inApp = useInAppBrowser(), chrome = useChromeLink();
   const [connecting, setConnecting] = useState<ProviderKey | null>(null);
   const [localError, setLocalError] = useState<LoginError | null>(null), leave = useLeaveAsk();
   const error = localError ?? errorParam;
@@ -68,6 +68,8 @@ export function LoginPanel({ where = "login", facts = [] }: { where?: "login" | 
 
   async function start(provider: ProviderInfo) {
     if (connecting) return;
+    // Google 은 네이버 앱, 카카오톡 같은 앱 안에서는 로그인을 막는다. 누르면 이 쪽을 그대로 Chrome 에서 연다(글로 시키지 않는다).
+    if (provider.key === "google" && inApp && chrome) return window.location.assign(chrome);
     setLocalError(null);
     setConnecting(provider.key);
     const outcome = await signInWith(provider, nextParam);
@@ -154,7 +156,7 @@ export function LoginPanel({ where = "login", facts = [] }: { where?: "login" | 
                 <span>{busy ? <><span className="au-spin" aria-hidden="true" />{item.name} 연결 중</> : item.label}</span>
                 <span className="au-btn-end">{lastProvider === item.key && !busy && <small className="au-recent">최근 사용</small>}</span>
               </button>
-              {item.key === "google" && inApp && <p className="au-inapp"><IconInfo size={14} />Google은 Chrome이나 Safari에서 열어 주세요.</p>}
+              {item.key === "google" && inApp && !chrome && <p className="au-inapp"><IconInfo size={14} />Google은 Chrome이나 Safari에서 열어 주세요.</p>}
             </div>
           );
         })}

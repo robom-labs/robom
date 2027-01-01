@@ -68,3 +68,12 @@ test("출발선 장면은 앱과 같은 규칙, 그림 여덟 장이 다 있다"
   const panel = src("components/auth/LoginPanel.tsx");
   assert.doesNotMatch(panel, /무료로 훈련 시작|로그인 없이 보기/);
 });
+
+test("네이버 앱 같은 앱 안에서 Google 을 누르면 같은 쪽을 Chrome 에서 연다", () => {
+  const hook = src("components/auth/hooks.ts"), panel = src("components/auth/LoginPanel.tsx");
+  const body = hook.slice(hook.indexOf("const here = "), hook.indexOf("}, () => \"\");", hook.indexOf("const here = ")));
+  const url = new Function("window", body)({ location: { host: "robom.kr", pathname: "/login/", search: "?next=%2Fm%2F%23me" } });
+  assert.match(url, /^intent:\/\/robom\.kr\/login\/\?next=%2Fm%2F%23me#Intent;scheme=https;package=com\.android\.chrome;/);
+  assert.ok(url.includes(`S.browser_fallback_url=${encodeURIComponent("https://robom.kr/login/?next=%2Fm%2F%23me")}`));
+  assert.match(panel, /provider\.key === "google" && inApp && chrome/);
+});

@@ -20,6 +20,15 @@ export function useInAppBrowser() {
   return useSyncExternalStore(never, () => /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(|Line\/|DaumApps|everytimeApp/i.test(navigator.userAgent), () => false);
 }
 
+/** 안드로이드의 앱 안 브라우저에서 지금 쪽을 Chrome 으로 여는 주소(Chrome 이 없으면 기본 브라우저). 안드로이드가 아니면 빈 글. */
+export function useChromeLink() {
+  return useSyncExternalStore(never, () => {
+    if (!/Android/i.test(navigator.userAgent)) return "";
+    const here = `${window.location.host}${window.location.pathname}${window.location.search}`;
+    return `intent://${here}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(`https://${here}`)};end`;
+  }, () => "");
+}
+
 /** 넓은 화면(PC·태블릿 가로)인가. */
 export function useWide(query = "(min-width: 1024px)") {
   return useSyncExternalStore(
