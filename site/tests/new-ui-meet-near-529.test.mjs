@@ -1,7 +1,7 @@
 // 정모 자리의 이름: 아파트와 동 번호, 이름난 건물, 집 밖에 저장하는 자리(말씀 529, ui-src/meet-near.js).
 import test from "node:test"; import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { ring, open, nameIn, outOf, tileOf, nearNames } from "../ui-src/meet-near.js";
+import { ring, open, nameIn, outOf, tileOf, nearNames, short } from "../ui-src/meet-near.js";
 import { hasBadWord } from "../lib/live/bad-words.ts";
 
 const dir = new URL("../public/geo/near/", import.meta.url), read = (k) => JSON.parse(readFileSync(new URL(`${k}.json`, dir), "utf8")), keys = new Set(read("index"));
@@ -34,6 +34,13 @@ test("작은 본: 동을 모르면 단지 앞, 단지 사이 길은 가까운 �
   assert.deepEqual(n(610, 30), { home: 1 });
   assert.equal(n(610, 210).sure, "다라호텔 앞");
   assert.equal(n(900, 900).near, "");
+});
+
+test("긴 단지 이름은 줄여도 동 번호와 「앞」은 남는다", () => {
+  assert.equal(short("잠실 리센츠", " 228동 앞"), "잠실 리센츠 228동 앞");
+  assert.equal(short("올림픽파크 포레온아파트 3단지", " 320동 앞"), "올림픽파크 포레온 3단지 320동 앞");
+  assert.equal(short("초롱꽃마을12단지 e편한세상운정어반프라임아파트", " 1215동 앞"), "e편한세상운정어반프라임 1215동 앞");
+  assert.match(short("영암삼호대불산단중흥S클래스리버티아파트", " 101동 앞"), /^영암삼호대불.+… 101동 앞$/);
 });
 
 test("자료를 못 받으면 조용히 넘어가고, 다음에 다시 받는다", async () => {

@@ -265,7 +265,7 @@
       const p = document.querySelector("#pc .mk_p"), n = document.querySelector("#pc .mk_nm"), o = m.p;
       if (!x || x === o || m.at !== at || m.pn) return;
       m.p = x;
-      if (p && document.activeElement !== p) { p.value = x; p.style.setProperty("--n", x.length); }
+      if (p && document.activeElement !== p) { p.value = x; p.style.setProperty("--n", pc_.nw(x)); }
       if (n) n.placeholder = n.placeholder.replace(o, x);
     };
     M()?.ready(at).then(() => { if (m.p === was) put(fn.place.nameAt(...at)); if (M().vague(m.p)) M().ask(at, put); });

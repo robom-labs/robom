@@ -31,7 +31,16 @@ export const open = (j) => {
   for (const k of ["h", "b", "g", "c"]) for (const [n, e] of j[k]) add(k, n, "", e);
   return { o: j.o, F, P: j.p.map(([k, n, y, x]) => ({ k, n: j.n[n], y, x })) };
 };
-const label = (f) => (f.k === "a" ? `${f.n}${f.d ? ` ${f.d}동` : ""} 앞` : f.k === "h" ? (f.n ? `${f.n} 앞` : "") : f.n);
+/** 글자 너비(한글 하나가 1). */
+const wide = (s) => [...s].reduce((n, c) => n + (c > "\u1100" ? 1 : c === " " ? 0.3 : 0.62), 0);
+/** 긴 단지 이름을 줄인다: 끝의 「아파트」, 그래도 길면 앞의 마을 이름, 그래도 길면 줄임표. 동 번호는 늘 남긴다. */
+export const short = (n, tail = "") => {
+  if (n.length > 13) n = n.replace(/ ?아파트(?= |$)/, "").trim() || n;
+  while (n.length > 15) { const i = n.indexOf(" "); if (i < 0 || n.length - i - 1 < 6) break; n = n.slice(i + 1); }
+  if (wide(n + tail) > 17.5) { while (wide(n + tail) > 16.5) n = n.slice(0, -1); n = `${n.trim()}…`; }
+  return n + tail;
+};
+const label = (f) => (f.k === "a" ? short(f.n, `${f.d ? ` ${f.d}동` : ""} 앞`) : f.k === "h" ? (f.n ? short(f.n, " 앞") : "") : short(f.n));
 /** 그 자리의 이름. sure: 그 건물, 단지, 출구. near: 공원과 바로 옆 건물(역이나 로봄 장소가 먼저다). */
 export const nameIn = (T, at) => {
   const y = Math.round(at[0] * 1e5) - T.o[0], x = Math.round(at[1] * 1e5) - T.o[1], k = Math.cos((at[0] * Math.PI) / 180), by = (L) => L.reduce((p, q) => (!p || q.s < p.s ? q : p), null);
@@ -41,7 +50,7 @@ export const nameIn = (T, at) => {
   const site = by(I.filter((f) => f.k === "c")), home = by(I.filter((f) => "ahbr".includes(f.k))), D = B.filter((f) => "ahb".includes(f.k) && f.n).map((f) => [f === home ? 0 : edge(f.R, y, x, k), f]).sort((p, q) => p[0] - q[0]);
   if (home?.n) return { sure: label(home) };
   if (!home && D[0]?.[0] < 12) return { sure: label(D[0][1]) };
-  if (site) { const d = D.find((q) => q[1].k === "a"); return { sure: d?.[0] < 45 && d[1].d ? label(d[1]) : `${site.n} 앞` }; }
+  if (site) { const d = D.find((q) => q[1].k === "a"); return { sure: d?.[0] < 45 && d[1].d ? label(d[1]) : short(site.n, " 앞") }; }
   const park = by(I.filter((f) => f.k === "g"));
   if (park) return { near: park.n };
   if (home) return { home: 1 }; // 이름 없는 집
@@ -50,7 +59,7 @@ export const nameIn = (T, at) => {
   if (p && (!b || p[0] < b[0])) return { near: p[1].k === "h" ? `${p[1].n} 앞` : p[1].n };
   if (b) return { near: label(b[1]) };
   const c = T.F.filter((f) => f.k === "c" && y > f.b[0] - 40 && y < f.b[2] + 40 && x > f.b[1] - 45 && x < f.b[3] + 45).map((f) => [edge(f.R, y, x, k), f.n]).sort((p, q) => p[0] - q[0])[0];
-  return { near: c?.[0] < 30 ? `${c[1]} 앞` : "" }; // 단지 바로 옆 길
+  return { near: c?.[0] < 30 ? short(c[1], " 앞") : "" }; // 단지 바로 옆 길
 };
 /** 저장할 자리: 서버가 적는 눈금(소수 넷째, 약 10m) 가운데 집과 숙소 밖에서 가장 가까운 곳. 화면의 핀은 그대로 둔다. */
 export const outOf = (T, at) => {

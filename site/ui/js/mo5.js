@@ -160,7 +160,7 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         if (b < 0) return; // 첫 지도의 숨은 칸은 재지 않는다
         const c = fz.c = fz.c || document.createElement("canvas").getContext("2d");
         c.font = `900 26px ${getComputedStyle(nm_).fontFamily}`;
-        const s = Math.max(16, Math.min(26, Math.floor(26 * b / (c.measureText(nm_.value).width || 1))));
+        const s = Math.max(14, Math.min(26, Math.floor(26 * b / (c.measureText(nm_.value).width || 1))));
         nm_.style.setProperty("font-size", s + "px", "important");
       }, name = () => {
         const n = (c0.nm9 || MP10.nmAt)(NJ.at[0], NJ.at[1], JP);
