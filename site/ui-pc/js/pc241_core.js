@@ -60,7 +60,7 @@ const shutAll=()=>{while(pc_.win_.length)pc_.shut()};
 let sT,sayE=null;const UN=[];pc_.say=(t,un)=>{if(!sayE){sayE=D.createElement('div');sayE.dataset.say='';sayE.setAttribute('role','status');root.append(sayE);sayE.offsetWidth}clearTimeout(sT);sayE.innerHTML=sk.say(t,un);sayE.classList.add('on');sT=setTimeout(()=>sayE.classList.remove('on'),un?7000:3000)};
 // 일을 하고 알린다. t는 글, 또는 일이 끝난 뒤에 부르는 함수(그 일이 준 값을 받음). f가 false를 주면 없던 일
 pc_.act=(t,f,P=[])=>{const x=api.tx(f);if(!x){const w=api.said();if(w)pc_.say(w);return false}const n=Object.keys(x.d).length;if(n){UN.push({x,P});if(UN.length>50)UN.shift()}pc_.draw(...P);const w=typeof t==='function'?t(x.r):t;if(w)pc_.say(w,n>0);return true};
-pc_.undo=()=>{const u=UN.pop();if(!u)return false;const t=api.th(),b=api.big();api.undo(u.x);if(api.th()!==t||api.big()!==b){api.setTh(api.th());relay()}pc_.draw(...u.P);sk.chrome(cur,z);pc_.say('되돌렸어요');return true};
+pc_.undo=()=>{const u=UN.pop();if(!u)return false;const t=api.th(),b=api.big();api.undo(u.x);if(api.th()!==t||api.big()!==b){api.setTh(api.th());relay()}pc_.draw(...new Set([...u.P,cur]));sk.chrome(cur,z);pc_.say('되돌렸어요');return true};
 /* ── 누르기 */
 const run=(v,ev)=>{const a=v.split('|'),f=pc_.on[a.shift()];if(f)f(...a,ev)};
 Object.assign(pc_.on,{go:n=>show(n),shut:()=>pc_.shut(),undo:()=>pc_.undo(),

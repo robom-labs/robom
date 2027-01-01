@@ -2,9 +2,9 @@
 (()=>{
 const pc_=window.pc_,api=pc_.api,ic=api.ic,esc=api.esc,X=pc_.x,O=pc_.on,R=()=>pc_.fn.rec,S=()=>pc_.st.rec,B=()=>pc_.st.badge;
 const CV=d=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="${d<0?'M14.500 5.500L8 12l6.500 6.500':'M9.500 5.500L16 12l-6.500 6.500'}"/></svg>`;
-const n0=v=>Math.round(v).toLocaleString('ko-KR'),hms=s=>{const h=Math.floor(s/3600),m=Math.round(s%3600/60);return(h?h+'<small>시간</small> ':'')+m+'<small>분</small>'};
+const n0=v=>Math.round(v).toLocaleString('ko-KR'),hms=s=>{const t=Math.round(s/60),h=Math.floor(t/60),m=t%60;return(h?h.toLocaleString('ko-KR')+'<small>시간</small> ':'')+m+'<small>분</small>'};
 // 거리를 못 잰 달리기는 km 대신 시간(말씀 496)
-const mi=s=>Math.max(1,Math.round(s/60)),kv=(km,s,f=x=>x)=>km>0||!s?`${f(km)}<small>km</small>`:`${mi(s)}<small>분</small>`;
+const mi=s=>Math.max(1,Math.round(s/60)),kv=(km,s,f=x=>x.toLocaleString('ko-KR',{maximumFractionDigits:2}))=>km>0||!s?`${f(km)}<small>km</small>`:`${mi(s)}<small>분</small>`;
 const nm=r=>r.name==='러닝'?'러닝':`<span class="x_c" data-g="${r.kind}">${esc(r.name)}</span>`,wd=d=>`${+d.slice(8)}일 ${api.wn(d)}요일`;
 /* 화살표로 앞뒤를 넘기는 창 */
 const arrows=(b,f)=>{b.onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();f(e.key==='ArrowLeft'?-1:1)}}};

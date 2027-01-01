@@ -82,3 +82,5 @@
 #pc [data-ph] .os8{position:absolute;right:6px;bottom:4px;z-index:3;font-size:13px;line-height:1.2;font-weight:500;color:#2b2b33;background:#ffffffb8;padding:1px 6px;border-radius:6px}
 /* 아파트와 동 번호까지 적히게 장소 칸을 넓힌다(529) */
 @media(min-width:1280px) and (max-width:1399px),(min-width:1400px) and (max-height:799px){#pc .mk_l .mk_h{margin-right:-64px}#pc .mk_l .mk_sp{margin:0 0 0 64px;width:calc(100% - 64px);padding:0 14px}}
+/* 로그인 전, 끊김: 방 찾기가 비면 빈 상자를 남기지 않고 안내가 가운데 선다 */
+#pc .tk.li>.tk_Q:empty{display:none}#pc .tk.li:has(>.tk_Q:empty)>.tk_R{display:flex;grid-column:1/-1;align-self:center}

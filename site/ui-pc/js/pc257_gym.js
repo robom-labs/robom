@@ -1,6 +1,7 @@
 // 헬스(기획 3-5). 가운데 3D 모델, 왼쪽 이름과 시작, 오른쪽 순서, 아래 부위. 따라 하기는 온 창
 (()=>{
-const P=window.pc_,A=P.api,G=P.F.gym,TR=P.F.train,ic=A.ic,esc=A.esc,X=P.x,O=P.on,T=A.today,X_=P.api,S=()=>P.st.gym,ALL=['gym.left','gym.mid','gym.right','gym.parts'];
+const P=window.pc_,A=P.api,G=P.F.gym,TR=P.F.train,ic=A.ic,esc=A.esc,X=P.x,O=P.on,X_=P.api,S=()=>P.st.gym,ALL=['gym.left','gym.mid','gym.right','gym.parts']; // T: 오늘. 켜 둔 채 밤 12시를 넘기면 바뀐다
+let T=A.today;(P.dys=P.dys||[]).push(()=>{T=A.today});
 const DOT='<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16" cy="10" r="1.8"/></svg>',PLAY='<svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M2 2.5v17a1.5 1.5 0 0 0 2.3 1.300l13.500-8.500a1.500 1.500 0 0 0 0-2.600L4.300 1.200A1.500 1.500 0 0 0 2 2.500z" fill="currentColor"/></svg>';
 const PS5={all:'squat',low:'lunge',glu:'sldl',clf:'calf',cor:'kneeup',up:'armdrv',saf:'bandw'},PN=Object.fromEntries(G.parts().map(p=>[p.p,p.p==='saf'?'부상 예방':p.n])),PM={all:'squat',low:'lunge',glu:'bridge',clf:'calf',cor:'plank',up:'pushup',saf:'bandw'},WD=['일','월','화','수','목','금','토'];
 const rd=s=>G.read(s.id),mv=s=>rd(s).moves[s.i]||rd(s).moves[0],th=k=>`<img src="${G.thumb(k)}" alt="" draggable="false">`;
