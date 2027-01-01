@@ -260,7 +260,10 @@ await visit(390, 844, "#train", "", async ({ page }) => {
   await page.evaluate("A.rc12()");
   await page.waitForTimeout(700); // 창이 뜨는 동안의 누름은 흘려보낸다
   const goal = page.locator("#layer .rv12 b"), press = (name) => page.evaluate(`document.querySelector('#layer .rv12 .ib[aria-label="${name}"]').click()`);
-  await page.locator("#layer .sg12 button", { hasText: "목표" }).click();
+  // 느린 기기에서는 창이 늦게 그려져 첫 누름이 흘려보내질 수 있다: 「목표」가 골라질 때까지 사람처럼 다시 누른다
+  const aim = page.locator("#layer .sg12 button", { hasText: "목표" });
+  for (let i = 0; i < 6 && (await aim.getAttribute("aria-pressed")) !== "true"; i++) { await aim.click(); await page.waitForTimeout(300); }
+  assert.equal(await aim.getAttribute("aria-pressed"), "true", "「목표」가 골라짐");
   assert.equal((await goal.innerText()).trim(), "없음");
   await press("빠르게");
   const near = (await goal.innerText()).trim();
