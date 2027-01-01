@@ -76,15 +76,15 @@ const sord = (L) => [L.filter((k) => STAND.includes(k)), L.filter((k) => !STAND.
 const xpar = (id) => {
   const [h, l] = id.split("~"), [m, by, g] = h.slice(1).split("."), vs = {}, mv = (l || "").split(".").map((t) => {
     const [k, v] = t.split(":");
-    if (v) vs[k] = +v;
+    if (v) vs[k] = k === "gs" ? v : +v;
     return k;
   }).filter((k) => MOVES[k]);
   return { m: +m, by, g, mv, vs };
-}, xstr = (m, by, g, mv, vs = {}) => `x${m}.${by}.${g}~${mv.map((k) => vs[k] ? k + ":" + vs[k] : k).join(".")}${vs.rd ? ".rd:" + vs.rd : ""}`, xmul = (by, g) => by === "u" ? GU[g].slice(5) : by === "v" ? VR[g.split("-")[1]].slice(1) : [1, 1], gname = (G) => {
+}, xstr = (m, by, g, mv, vs = {}) => `x${m}.${by}.${g}~${mv.map((k) => vs[k] ? k + ":" + vs[k] : k).join(".")}${vs.rd ? ".rd:" + vs.rd : ""}${vs.gs ? ".gs:" + vs.gs : ""}`, xmul = (by, g) => by === "u" ? GU[g].slice(5) : by === "v" ? VR[g.split("-")[1]].slice(1) : [1, 1], gname = (G) => {
   const lg = G.includes("glute") && G.includes("thigh"), t = [...lg ? ["하체"] : [], ...G.filter((x) => !lg || x !== "glute" && x !== "thigh").map((x) => GP[x][0].replace("종아리와 발목", "종아리"))];
   return t.length > 2 ? `부위 ${t.length}곳` : t.join(", ");
 };
-const xnm = (by, g) => by === "c" ? "내가 고른 헬스" : by === "u" ? GU[g][4] : by === "v" ? `${gname(g.split("-")[0].split("+"))} ${VR[g.split("-")[1]][0]}` : document.querySelector("#app.wide") ? gname(g.split("+")) + " 근력" : (g === "rn" ? "전신" : gname(g.split("+"))) + " 기본";
+const xnm = (by, g) => by === "s" ? SET(g).n : by === "c" ? "내가 고른 헬스" : by === "u" ? GU[g][4] : by === "v" ? `${gname(g.split("-")[0].split("+"))} ${VR[g.split("-")[1]][0]}` : document.querySelector("#app.wide") ? gname(g.split("+")) + " 근력" : (g === "rn" ? "전신" : gname(g.split("+"))) + " 기본";
 const XMK = {}, xclr = () => {
   for (const o of [XMK, XC, SX]) for (const k in o) delete o[k];
 };
@@ -211,7 +211,9 @@ const stw = (id) => {
 const XC = {}, hd_ = (k) => MOVES[k].hold;
 function xset(id) {
   if (XC[id]) return XC[id];
-  const { m, by, g, mv, vs } = xpar(id);
+  const { m, by, g, mv, vs } = xpar(id), gs = vs.gs && GS.read(id, { mv, vs });
+  // 횟수, 세트, 휴식을 직접 정한 것(말씀 519): 적힌 그대로
+  if (gs) return XC[id] = { id, n: by === "c" && mv.length === 1 ? MOVES[mv[0]].n : xnm(by, g), g: "맞춤", m: GS.min(gs), mv, rd: Math.max(...gs.L.map((z) => z.n)), rs: gs.L[0].m, q: gs.L.map((z) => ({ k: z.k, v: z.v })), x: by === "c" ? 0 : 1, c: by === "c" ? 1 : 0, gs };
   if (by === "c") {
     const q2 = mv.map((k) => ({ k, v: vs[k] || sbase(k) })), rs2 = 20;
     return XC[id] = { id, n: mv.length === 1 ? MOVES[mv[0]].n : xnm(by, g), g: "맞춤", m: Math.max(1, Math.round(xsec(q2, +g, rs2) / 60)), mv, rd: +g, rs: rs2, q: q2, x: 0, c: 1 };
@@ -239,14 +241,15 @@ const hfk = (id) => {
   const z = xpar(id);
   return z.by + "." + z.g + (z.by !== "c" && [xmk(z.m, z.by, z.g), xpl(z.m, z.by, z.g)].includes(id) ? "" : "~" + id.split("~")[1]);
 }, hfi = (k, m) => {
-  if (!/^[puvc]\./.test(k)) return k;
+  if (!/^[puvcs]\./.test(k)) return k;
+  if (/\.gs:/.test(k)) return "x" + m + "." + k;
   const z = xpar("x" + m + "." + k);
   if (z.by === "c") {
     const id = "x" + m + "." + k;
     return "x" + SET(id).m + "." + k;
   }
   return z.mv.length && sfit(m, z.mv, ...xmul(z.by, z.g)) ? "x" + m + "." + k : xpl(m, z.by, z.g);
-}, xre = (id, m) => hfi(hfk(/\.rd:/.test(id) ? id.replace(/\.rd:\d+|:\d+/g, "") : id), m);
+}, xre = (id, m) => hfi(hfk(/\.rd:/.test(id) ? GS.home(id).replace(/\.rd:\d+|:\d+/g, "") : id), m);
 if (!S.hfav) S.hfav = [];
 const hstar = (id, s = 22) => {
   const on = S.hfav.includes(hfk(id));
@@ -648,7 +651,7 @@ const sst = (p) => {
   const x = SET(p.id), key = x.id + (p.mv ? "~" + p.mv : "");
   const q = SX[key] || (SX[key] = x.q && !p.mv ? x.q.map((z) => ({ ...z })) : (p.mv || x.mv).map((k) => ({ k, v: sbase(k) })));
   if (!q.rd) q.rd = p.rd || x.rd || SRD(x.id);
-  const mm = x.rs ? Math.max(1, Math.round(xsec(q, q.rd, x.rs) / 60)) : setq(q, q.rd);
+  const mm = x.gs ? x.m : x.rs ? Math.max(1, Math.round(xsec(q, q.rd, x.rs) / 60)) : setq(q, q.rd);
   return { x, q, mm, s: Math.min(p.s || 0, q.length - 1) };
 };
 const setq = (q, rd) => Math.max(1, Math.round(rd * q.reduce((s, z) => {
@@ -656,15 +659,30 @@ const setq = (q, rd) => Math.max(1, Math.round(rd * q.reduce((s, z) => {
   return s + (MOVES[z.k].side ? t * 2 + 24 : t + 18);
 }, 0) / 60));
 const sbod = (k) => MOVES[k].tint.slice(0, 2).map((r, i) => `<b class="s14 sbn"><i class="${i ? "" : "on"}"></i>${RN(r)}</b>`).join("");
-const sttl = ({ x, q, mm }) => `<span class="f1"><h1 class="d d28">${x.n}</h1><b class="mut" style="display:block;margin-top:4px">동작 ${q.length}개, ${q.rd}세트${x.rs ? `, ${x.rs}초 휴식` : ""}</b>${wlp(mm)}</span><span class="nw"><span class="n" style="font-size:56px">${mm}</span><b> 분</b></span>`;
+const sttl = ({ x, q, mm }) => `<span class="f1"><h1 class="d d28">${x.n}</h1><b class="mut" style="display:block;margin-top:4px">동작 ${q.length}개</b>${wlp(mm)}</span><span class="gs_mn">${x.x && /^x/.test(GS.home(x.id)) ? `<button class="gs_pm" aria-label="시간 줄이기" ${mm <= 5 ? "disabled" : ""} ${a("smm", -1)}>${ic("minus", 22)}</button>` : ""}<span class="nw"><span class="n" style="font-size:56px">${mm}</span><b> 분</b></span>${x.x && /^x/.test(GS.home(x.id)) ? `<button class="gs_pm" aria-label="시간 늘리기" ${mm >= 60 ? "disabled" : ""} ${a("smm", 1)}>${ic("plus", 22)}</button>` : ""}</span>`;
 const srows = ({ x, q, s }) => q.map((z, i) => {
   const M = MOVES[z.k], on = i === s;
   return `<div class="srw ${on ? "on" : ""}"><div class="row" style="gap:12px"><button class="row f1" style="gap:14px" aria-pressed="${on}" ${a("sts", i)}><span class="xth">${m3(z.k)}</span><span class="f1"><b>${M.n}</b>${on ? `<span class="s14 mut" style="display:block;margin-top:2px">${CUE[z.k] || ""}</span>` : ""}</span></button>${on ? "" : `<span class="nw" style="text-align:right">${xval(z)}</span>`}</div>${on ? `<div class="row srx"><button class="ib" aria-label="줄이기" ${a("sx", i, -1)}>${ic("minus", 20)}</button><span class="nw" style="min-width:62px;text-align:center"><span class="n" style="font-size:30px">${z.v}</span><b class="s14">${M.hold ? "초" : "회"}${M.side ? "씩" : ""}</b></span><button class="ib" aria-label="늘리기" ${a("sx", i, 1)}>${ic("plus", 20)}</button>${x.x ? `<button class="chip" style="margin-left:auto" ${a("swm", i)}>${ic("repeat", 18)}다른 동작</button>` : ""}</div>` : ""}</div>`;
 }).join("");
 const xval = (z) => `<span class="n" style="font-size:26px">${z.v}</span><b class="s14">${MOVES[z.k].hold ? "초" : "회"}${MOVES[z.k].side ? "씩" : ""}</b>`;
 R.set = (p) => {
+  // 계획에 따로 적힌 세트와 동작도 한 가지 설정으로
+  if (p.rd || p.mv) p.id = GS.id(GS.of(p.id, p)), delete p.rd, delete p.mv;
   const o = sst(p), k = o.q[o.s].k;
-  return `${top_("", hstar(o.x.id, 24))}<div class="stg"><button class="stp" id="stp" aria-label="동작 크게 보기" ${a("smv")}>${m3(k, "", { live: 1 })}</button><span class="stb" id="stb">${sbod(k)}</span></div><div class="p row" id="sttl" style="margin-top:14px;align-items:flex-end">${sttl(o)}</div>${o.x.x ? ruler("sm", 5, 60, 5, 10) : `<div class="p row" style="gap:8px;margin-top:12px"><button class="btn gh f1" aria-label="세트 줄이기" ${a("sxr", -1)}>${ic("minus", 20)}한 세트</button><button class="btn gh f1" aria-label="세트 늘리기" ${a("sxr", 1)}>${ic("plus", 20)}한 세트</button></div>`}<div class="p" id="srows" style="margin-top:12px">${srows(o)}</div><div class="p" style="margin-top:18px"><div id="swm">${wmini("w", o.mm)}${wmini("c", o.mm)}</div></div><div style="height:90px"></div><div class="fix">${sfix(p)}</div>`;
+  return `${top_("", hstar(o.x.id, 24))}<div class="stg gs_st"><button class="stp" id="stp" aria-label="동작 크게 보기" ${a("smv")}>${m3(k, "", { live: 1 })}</button><span class="stb" id="stb">${sbod(k)}</span></div><div class="p row" id="sttl" style="margin-top:14px;align-items:flex-end">${sttl(o)}</div><div class="p gs_at" id="sgs">${sgs(o)}</div><div class="p" id="srows" style="margin-top:12px">${srows(o)}</div><div class="p" style="margin-top:18px"><div id="swm">${wmini("w", o.mm)}${wmini("c", o.mm)}</div></div><div style="height:90px"></div><div class="fix">${sfix(p)}</div>`;
+};
+const sgs = (o) => GS.btn(o.x.id, a("sgs"));
+A.sgs = () => {
+  const p = cur().p;
+  GS.open(p.id, { on: (id) => { p.id = id; GS.plan(p.u, id); }, done: () => sup(0), go: () => A.sbeg() });
+};
+/** 시간을 5분씩. 로봄이 정한 구성으로 다시 짠다 */
+A.smm = (d) => {
+  const p = cur().p, k = sst(p).q[sst(p).s].k, m = SET(p.id).m, v = Math.max(5, Math.min(60, +d > 0 ? Math.floor(m / 5) * 5 + 5 : Math.ceil(m / 5) * 5 - 5));
+  p.id = xre(p.id, v);
+  GS.plan(p.u, p.id);
+  p.s = Math.max(0, SET(p.id).mv.indexOf(k));
+  sup(SET(p.id).mv[p.s] !== k);
 };
 const sfix = (p) => {
   const o = sst(p);
@@ -673,6 +691,7 @@ const sfix = (p) => {
 const sup = (sw = 1) => {
   const p = cur().p, o = sst(p), k = o.q[o.s].k, c = $("#stp canvas");
   $("#sttl").innerHTML = sttl(o);
+  $("#sgs").innerHTML = sgs(o);
   $("#swm").innerHTML = wmini("w", o.mm) + wmini("c", o.mm);
   $("#app>.fix").innerHTML = sfix(p);
   const e = $("#srows");
@@ -683,21 +702,6 @@ const sup = (sw = 1) => {
     Mv.scan($("#stp"));
   }
   if (sw) $("#stb").innerHTML = sbod(k);
-};
-Mn.set = (v, p) => {
-  if (!SET(p.id).x) return;
-  mruler("sm", 5, 60, 5, Math.round(SET(p.id).m / 5) * 5, (m) => {
-    const n = $("#sttl .n");
-    n && (n.textContent = m);
-    clearTimeout(XS_.s);
-    XS_.s = setTimeout(() => {
-      if (cur().n !== "set") return;
-      const k = sst(p).q[sst(p).s].k;
-      p.id = xre(p.id, m);
-      p.s = Math.max(0, SET(p.id).mv.indexOf(k));
-      sup(SET(p.id).mv[p.s] !== k);
-    }, 90);
-  });
 };
 A.sts = (i) => {
   const p = cur().p;
@@ -710,14 +714,10 @@ A.smv = () => {
   go("mvv", { k: z.k, v: z.v, rd: o.q.rd });
 };
 A.sx = (i, n) => {
-  const o = sst(cur().p), z = o.q[i], h = MOVES[z.k].hold;
-  z.v = Math.max(h ? 10 : 4, Math.min(h ? 120 : 40, z.v + n * (h ? 5 : EVEN.includes(z.k) ? 2 : 1)));
-  sup(0);
-};
-A.sxr = (n) => {
-  const o = sst(cur().p), d = o.q.rd + +n;
-  if (d < 1 || d > Math.max(4, o.x.rd)) return toast(d < 1 ? "한 세트는 해요" : NB[Math.max(4, o.x.rd)] + " 세트면 충분해요");
-  o.q.rd = d;
+  const p = cur().p, c = GS.of(p.id);
+  c.L[i].v = GS.step("v", c.L[i], +n);
+  p.id = GS.id(c);
+  GS.plan(p.u, p.id);
   sup(0);
 };
 A.scal = () => {
@@ -763,10 +763,11 @@ R.player = (p) => {
     st.push({ t: "rest", k: z.k, s: i ? 4 : 3, v: z.s });
     st.push({ t: "work", k: z.k, v: z.s, s: Math.max(10, z.s - (i ? 4 : 3)), hd: 1 });
   });
-  else for (let r = 0, N = p.rd || q.rd || SRD(p.id); r < N; r++) q.forEach((z0) => (MOVES[z0.k].side ? [z0, { ...z0, k: z0.k + "_R" }] : [z0]).forEach((z, j) => {
-    st.push({ t: "rest", k: z.k, s: st.length ? j ? 6 : q.length < 2 ? 60 : p.id && SET(p.id).rs || 18 : 10, v: z.v, r: r + 1, N });
-    st.push({ t: "work", k: z.k, v: z.v, s: MOVES[z.k].hold ? z.v : z.v * Stage.rep(z.k), r: r + 1, N });
-  }));
+  else {
+    // 차례와 쉬는 시간은 운동 설정(gs519.js)의 셈 하나로. 화면에 보인 시간과 실제 진행이 늘 같다
+    const c = p.id && SET(p.id).gs, L = c && c.L.map((z) => z.k).join() === q.map((z) => z.k).join() ? c : { o: "c", L: q.map((z) => { const rs = q.length < 2 ? 60 : p.id && SET(p.id).rs || 18; return { k: z.k, v: z.v, n: p.rd || q.rd || SRD(p.id), s: rs, m: rs }; }) };
+    st.push(...GS.steps(L));
+  }
   if (PL.key !== cur()) {
     Object.assign(PL, { key: cur(), st, i: p.at && st[p.at] ? p.at : 0, b: 0, run: true, t0: performance.now(), snd: !S.snoff, said: -1, wt: 0, sec: 0, dm: /* @__PURE__ */ new Set(), wc: p.wc, u: p.u, cl: p.cl });
   }

@@ -994,12 +994,39 @@ const R9 = (() => {
     const { x } = spx(p), z = xpar(p.id);
     return { z, q: x.q.map((y) => ({ ...y })), rd: x.rd, rs: Math.max(10, x.rs) };
   }, wr = (p, o) => {
+    // 직접 정한 세트와 휴식이 있으면 동작만 바꾸고 나머지는 그대로
+    if (SET(p.id).gs) {
+      p.id = window.GS.moves(p.id, o.q.map((y) => y.k), Object.fromEntries(o.q.map((y) => [y.k, y.v])));
+      p.cs = 1;
+      return keep(() => 0);
+    }
     const m = Math.max(1, Math.round(xsec(o.q, o.rd, o.rs) / 60));
     p.id = xstr(m, o.z.by, o.z.g, o.q.map((y) => y.k), { ...Object.fromEntries(o.q.map((y) => [y.k, y.v])), rd: o.rd });
     p.cs = 1;
     keep(() => 0);
   };
+  A.sgs9 = () => {
+    const p = cur().p, { x, n } = spx(p);
+    window.GS.open(x.id, { n, on: (id) => { p.id = id; }, done: () => keep(() => 0), go: () => A.sgo9() });
+  };
   A.sm99 = (d) => {
+    {
+      // 직접 정한 것에서 시간을 고르면 로봄이 정한 세트와 휴식으로. 지금 시간에서 가장 가까운 다음 5분
+      const p = cur().p, x = p.id && SET(p.id), h = x && x.gs ? window.GS.home(p.id) : "";
+      if (h) {
+        const M = p.cs || p.my || p.lt ? [] : srng(se(p.e)), v = +d > 0 ? M.find((q) => q > x.m) : M.slice().reverse().find((q) => q < x.m);
+        if (M.length && !v) return toast(+d > 0 ? `최대 ${M[M.length - 1]}분이에요` : `최소 ${M[0]}분이에요`);
+        if (v) {
+          p.id = sid(se(p.e), v);
+          p.m = v;
+          return keep(() => 0);
+        }
+        // 동작을 바꾼 것은 그 동작 그대로
+        const t = Math.max(5, Math.min(60, +d > 0 ? Math.floor(x.m / 5) * 5 + 5 : Math.ceil(x.m / 5) * 5 - 5));
+        p.id = h;
+        d = t - P9.r5(SET(h).m) || +d;
+      }
+    }
     const p = cur().p, { e, x } = spx(p), m = Math.max(5, Math.min(60, P9.r5(x.m) + +d));
     if (p.lt) {
       p.id = lite(m);

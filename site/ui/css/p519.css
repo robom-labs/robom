@@ -1,0 +1,81 @@
+/* 운동 설정(말씀 519, 520): 위에서 고르고 아래 네 칸에서 바꾼다 */
+#gsw{position:absolute;inset:0;z-index:40;pointer-events:auto}
+#gs9{--ink:#1c1046;--on:#fff;--gsp:#f1eef9;--gsc:#fff;--gsi:#6b6390;--line:transparent;--gsb:#fff;display:flex;flex-direction:column;height:100%;background:var(--gsb);color:var(--ink);font-family:"Noto Sans KR",sans-serif}
+#gs9 button{color:inherit;background:none;border:0;font-family:inherit;cursor:pointer}
+#gs9 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#gs9 .gs_h{flex:none;padding:max(6px,var(--sat,0px),env(safe-area-inset-top,0px)) 0 12px}
+#gs9 .gs_u{display:flex;align-items:center;gap:4px;min-height:52px;padding:0 20px 0 6px}
+#gs9 .gs_u>b{flex:1;min-width:0;font-size:20px;font-weight:700;word-break:keep-all}
+#gs9 .gs_bk{width:48px;height:48px;display:grid;place-items:center;flex:none}
+#gs9 .gs_d{padding:4px 20px 0}
+#gs9 .gs_z{height:44px;padding:0 14px;font-size:15px;font-weight:700;border-radius:22px;box-shadow:inset 0 0 0 1.5px currentColor}
+#gs9 .gs_z[disabled]{visibility:hidden}
+#gs9 .gs_d{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+#gs9 .gs_t{display:flex;align-items:baseline;margin:0;white-space:nowrap;font-weight:800}
+#gs9 .gs_t b{font:italic 700 56px/1 "Barlow Condensed","Noto Sans KR",sans-serif;letter-spacing:-.02em}
+#gs9 .gs_t b.gs_s{font-size:34px;margin-left:8px}
+#gs9 .gs_t small{font-size:17px;font-weight:700;margin-left:3px}
+#gs9 .gs_o{display:flex;flex:none;padding:3px;border-radius:24px;box-shadow:inset 0 0 0 1.5px currentColor}
+#gs9 .gs_o button{height:44px;padding:0 13px;border-radius:22px;font-size:15px;font-weight:700;white-space:nowrap}
+#gs9 .gs_o button[aria-pressed=true]{background:var(--ink,#1c1046);color:var(--on)}
+#gs9 .gs_l{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 6px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain;scrollbar-width:none}
+#gs9 .gs_r{display:flex;align-items:center;gap:12px;min-height:58px;padding:5px 12px 5px 6px;border-radius:16px;text-align:left;flex:none}
+#gs9 .gs_r[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ink,#1c1046)}
+#gs9 .gs_i{position:relative;width:48px;height:48px;flex:none;border-radius:12px;overflow:hidden;background:#ece8f6}
+#gs9 .gs_i img{width:100%;height:100%;object-fit:contain;display:block}
+#gs9 .gs_i i{position:absolute;right:0;bottom:0;width:22px;height:22px;border-radius:8px 0 0 0;background:var(--ink);color:var(--on);display:none;place-items:center}
+#gs9 .gs_r[aria-pressed=true] .gs_i i{display:grid}
+#gs9 .gs_n{flex:1;min-width:0}
+#gs9 .gs_n b{display:block;font-size:17px;font-weight:700;line-height:1.25;word-break:keep-all}
+#gs9 .gs_n small{display:block;margin-top:2px;font-size:14px;line-height:1.3;word-break:keep-all;opacity:.82}
+#gs9 .gs_r em{flex:none;font-style:normal;font-size:15px;font-weight:700;text-align:right;line-height:1.1;white-space:nowrap}
+#gs9 .gs_r em b{font:italic 700 27px/1 "Barlow Condensed","Noto Sans KR",sans-serif;margin-right:2px}
+#gs9 .gs_r em span{display:block;margin-top:3px;font-size:14px}
+#gs9 .gs_f{flex:none;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:var(--gsp,#f1eef9)}
+#gs9 .gs_x{display:flex;align-items:center;gap:10px;height:44px}
+#gs9 .gs_w{font-size:17px;font-weight:700;white-space:nowrap}
+#gs9 .gs_a{height:40px;padding:0 15px;border-radius:20px;font-size:16px;font-weight:700;box-shadow:inset 0 0 0 1.5px currentColor;flex:none;white-space:nowrap}
+#gs9 .gs_a[aria-pressed=true]{background:var(--ink);color:var(--on)}
+#gs9 .gs_q{flex:1;display:flex;justify-content:flex-end;gap:2px}
+#gs9 .gs_q button{min-width:44px;height:44px;border-radius:22px;font:italic 700 23px/1 "Barlow Condensed",sans-serif}
+#gs9 .gs_q button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+#gs9 .gs_g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
+#gs9 .gs_c{display:flex;align-items:center;justify-content:space-between;height:60px;border-radius:18px;background:var(--gsc,#fff)}
+#gs9 .gs_b{width:46px;height:60px;display:grid;place-items:center;flex:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#gs9 .gs_b[aria-disabled=true]{opacity:.28}
+#gs9 .gs_m{flex:1;min-width:0;height:60px;padding:0;text-align:center}
+#gs9 .gs_m small{display:block;font-size:14px;line-height:1.2}
+#gs9 .gs_m span{display:block;margin-top:2px;font-size:14px;font-weight:700;white-space:nowrap}
+#gs9 .gs_m span b{font:italic 700 25px/1 "Barlow Condensed","Noto Sans KR",sans-serif;margin-right:1px}
+
+#gs9 .gs_i{background:var(--gsi)}
+#gs9 .gs_f{box-shadow:inset 0 0 0 1px var(--line)}
+#gs9 .gs_i i,#gs9 [aria-pressed=true]:not(.gs_r){background:var(--ink);color:var(--on)}
+#gs9 .gs_m small{white-space:nowrap;margin:0 -24px}
+#gs9 .gs_m[aria-disabled=true]{opacity:.6}
+#gs9 .gs_l{-webkit-mask:linear-gradient(#000 calc(100% - 22px),#0000);mask:linear-gradient(#000 calc(100% - 22px),#0000);padding-bottom:22px}
+#gs9 .gs_go{width:100%}
+[data-th=band] #gs9 .gs_h{background:#ff6a4d;border-radius:0 0 26px 26px}
+[data-th=poster] #gs9{--ink:#fff;--on:#1a0a34;--gsp:#150730;--gsc:#33264a;--gsi:#2c1a58;--gsb:#1a0838}
+[data-th=neon] #gs9{--ink:#eaf0ff;--on:#0b1024;--gsp:#0a1030;--gsc:#1b2555;--gsi:#1a2350;--line:#2f3f86;--gsb:#070a18}
+[data-th=track] #gs9{--ink:#2b1710;--on:#fff8ec;--gsp:#fffaf0;--gsc:#f0dfc2;--gsi:#f0dfc2;--gsb:#f5e7cf}
+/* 들어가는 단추 */
+.gs_in{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 16px;border:0;border-radius:24px;background:none;box-shadow:inset 0 0 0 1.5px currentColor;color:inherit;font-size:16px;white-space:nowrap;cursor:pointer}
+.gs_in b,.gs_in span{font-weight:700}
+.ydk0>.gs_at:empty{display:none}
+.ydk0>.gs_at{width:100%;flex:none}
+.ydk0 .gs_in{margin:0 0 10px;background:#f1eef9;box-shadow:none}
+[data-th=poster] .ydk0 .gs_in{background:#150730}[data-th=neon] .ydk0 .gs_in{background:#0a1030;box-shadow:inset 0 0 0 1px #2f3f86}[data-th=track] .ydk0 .gs_in{background:#fffaf0}
+#sgs{margin-top:16px}.t5 .gs_at{margin:14px 20px 6px}
+@media(max-width:340px){.gs_in{font-size:15px;padding:0 12px}}
+/* 근력 화면의 그림: 카드에 꽉 차게, 부위는 크게 그림 위에 */
+#app .stg.gs_st{position:relative;display:block;height:292px;padding:0;overflow:hidden;border-radius:26px;background:none}
+#app .gs_st .stp{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0}
+#app .gs_st .stp>*{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;margin:0!important}
+#app .gs_st .stp canvas{width:100%!important;height:100%!important;object-fit:cover}
+#app .gs_st .stb{position:absolute;left:20px;top:18px;right:auto;bottom:auto;width:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0;color:#fff;pointer-events:none}
+#app .gs_st .stb b{color:#fff!important;font-size:19px!important;font-weight:700;line-height:1.25}
+.gs_mn{display:flex;align-items:center;gap:8px;flex:none}
+.gs_mn .gs_pm{width:48px;height:48px;border:0;border-radius:24px;display:grid;place-items:center;background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.gs_mn .gs_pm[disabled]{opacity:.3}
+@media(max-width:350px){#gs9 .gs_b{width:42px}}

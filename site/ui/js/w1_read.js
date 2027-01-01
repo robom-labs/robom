@@ -38,15 +38,15 @@
     if (no < 0 || m < 0 || v < 0 || t === null) return null;
     const x = { m, t };
     if (no === RACE) return /^[0-9a-z]{4}$/.test(s.slice(8, 12)) ? [{ ...x, k: "race", km: v / 10, key: s.slice(8, 12) }, 12] : null;
-    if (m > 360 || m < 5 && ![FR0, FRD, FRW].includes(no)) return null;
+    if (m > 360 || m < 5 && ![FR0, FRD, FRW].includes(no) && !(m && no >= 900 && (no < 900 + GY.length || no === GC))) return null;
     if (no >= 910 && no < 917) { // 부위마다 「기본」(헬스 목록과 같은 운동)
       if (m > 60 || v) return null;
       const id2 = R9.bs(["all", "low", "glu", "clf", "cor", "up", "saf"][no - 910], m);
       return [{ ...x, k: "str", id: id2, n: SET(id2).n }, 8];
     }
     if (no >= 900 && no < 900 + GY.length || no === GC) {
-      const g = GY[no - 900] || ["c", "all"], c = v % 10, cn = v % 20 > 9, cr = v > 19;
-      if (c > 8 || v > 38 || m > 60 || (no === GC || v) && !c) return null;
+      const g = GY[no - 900] || ["c", "all"], c = v % 10, cn = v % 20 > 9, cg = v > 39, cr = v % 40 > 19;
+      if (c > 8 || v > 78 || m > 60 && !cg || (no === GC || v) && !c) return null;
       const L = [], vs = {};
       let p = 8;
       for (let i = 0; i < c; i++) {
@@ -66,6 +66,12 @@
         if (r < 1 || r > 12 || s.length < p + 2) return null;
         vs.rd = r;
         p += 2;
+      }
+      if (cg) { // 직접 정한 세트와 휴식(말씀 519). 쓰는 쪽은 pc241_send.js 의 gsE
+        const z = s.slice(p, p + 4 + 7 * c);
+        if (z.length < 4 + 7 * c || !/^[01][0-9a-z]+$/.test(z)) return null;
+        vs.gs = [z[0] === "1" ? "s" : "c", n36(z.slice(1, 3)), n36(z[3]), ...L.map((k, i) => { const t2 = z.slice(4 + 7 * i, 11 + 7 * i); return [k, n36(t2[0]), n36(t2.slice(1, 3)), n36(t2.slice(3, 5)), n36(t2.slice(5, 7))].join("-"); })].join("_");
+        p += 4 + 7 * c;
       }
       const id2 = L.length ? xstr(m, g[0], g[1], L, vs) : xmk(m, g[0], g[1]);
       return [{ ...x, k: "str", id: id2, n: L.length && no === GC ? "내가 고른 헬스" : SET(id2).n }, p];

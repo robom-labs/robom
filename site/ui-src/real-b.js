@@ -422,7 +422,7 @@ if (REAL.msgs) {
 }
 
 // ── PC 의 QR 로 온 오늘 할 것 ──
-const known = (x) => (x.k === "run" ? x.id === FREE_ || !!nat(x.id) : SETS.some((s) => s.id === x.id) || (/^x\d/.test(x.id) && xpar(x.id).mv.length > 0 && Object.hasOwn({ c: 1, p: 1, u: 1, v: 1 }, xpar(x.id).by)));
+const known = (x) => (x.k === "run" ? x.id === FREE_ || !!nat(x.id) : SETS.some((s) => s.id === x.id) || (/^x\d/.test(x.id) && xpar(x.id).mv.length > 0 && Object.hasOwn({ c: 1, p: 1, u: 1, v: 1, s: 1 }, xpar(x.id).by)));
 const named = (x) => (x.k === "run" ? x.id : SET(x.id).n);
 const take = (text) => {
   const all = B.qr.open(text).filter((x) => { try { return known(x) && !!named(x); } catch { return false; } }), L = all.filter((x) => !items().some((y) => B.qr.id(y.u) === x.u));
