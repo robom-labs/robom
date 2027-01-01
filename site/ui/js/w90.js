@@ -4349,14 +4349,15 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
   X.n8fo = () => {
     const p = cp(), { x, n } = cu(p);
     if (F) return;
-    F = { x, n, u: p.u, L: seq(x), i: 0, ph: "rdy", t: 5, ps: 0, ac: 0, sec: 0, dm: /* @__PURE__ */ new Set(), at: performance.now() };
+    F = { x, n, u: p.u, L: seq(x), i: 0, ph: "rdy", t: 5, ps: 0, ac: 0, sec: 0, dm: /* @__PURE__ */ new Set(), at: performance.now(), gc: {}, tt: 5 };
+    GC.load();
     A.gywm && A.gywm();
     N.fo = 1;
     const e = F.e = document.createElement("div");
     e.id = "fo8";
     e.setAttribute("role", "dialog");
     e.setAttribute("aria-label", "따라 하기");
-    e.innerHTML = `<div class="f8b"></div><div class="f8t"><p></p><h1></h1></div><div class="f8n" aria-live="off"></div><div class="f8x"></div><div class="f8g"></div><button class="f8q n8-r" data-w="n8fq">그만하기</button><div class="f8p"><b>멈춤</b><button class="n8-r on" data-w="n8fp">계속</button><button class="n8-r" data-w="n8fq">그만하기</button></div>`;
+    e.innerHTML = `<div class="f8b"></div><div class="f8t"><p></p><h1></h1></div><div class="f8n" aria-live="off"></div><div class="f8x"></div><div class="f8g"></div><div class="f8r"><button class="f8v n8-r" data-w="n8fv" aria-label="구령" aria-pressed="${!S.snoff}">${ic("voice", 24)}</button><button class="f8q n8-r" data-w="n8fq">그만하기</button></div><div class="f8p"><b>멈춤</b><button class="n8-r on" data-w="n8fp">계속</button><button class="n8-r" data-w="n8fq">그만하기</button></div>`;
     app.append(e);
     navigator.wakeLock?.request("screen").then((w) => F && (F.w = w)).catch(() => {
     });
@@ -4390,6 +4391,10 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     e.classList.toggle("ps", !!F.ps);
     e.querySelector(".f8t p").textContent = `${s.r}세트 / ${F.x.rd}`;
     e.querySelector(".f8t h1").textContent = (F.ph === "rst" ? "쉬기, 다음은 " : "") + MOVES[k].n + (s.s ? " " + s.s : "");
+    // 긴 이름은 오른쪽 단추에 안 닿게 한 줄로 줄인다
+    const h1 = e.querySelector(".f8t h1"), rm = e.querySelector(".f8r").offsetLeft - 20 - e.querySelector(".f8t").offsetLeft;
+    h1.style.fontSize = "";
+    if (h1.scrollWidth > rm) h1.style.fontSize = Math.floor(48 * rm / h1.scrollWidth) + "px";
     const nx = F.L[F.i + 1];
     e.querySelector(".f8x").innerHTML = nx && !rest ? `<small>다음</small><b>${MOVES[nx.z.k].n} ${nx.s}</b>` : "";
     e.querySelector(".f8g").innerHTML = F.L.map((q, i) => {
@@ -4397,10 +4402,21 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
       const m = MOVES[q.z.k], h = m.hold;
       return `<i class="${i < F.i ? "d" : i === F.i ? "n" : ""}" style="flex-grow:${h ? q.z.v : q.z.v * 3}"><b>${m.n}</b><em>${q.s ? q.s + " " : ""}${q.z.v}${h ? "초" : "회"}</em></i>`;
     }).join("");
+    // 막대 칸에 이름이 하나라도 안 들어가면 이름을, 숫자도 안 들어가면 숫자를 한꺼번에 숨긴다(지금 하는 것은 늘 다 보인다)
+    const g8 = e.querySelector(".f8g"), no8 = (q) => {
+      const L = [...g8.querySelectorAll(`i:not(.n) ${q}`)], x = L.some((y) => y.scrollWidth > y.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(y.parentElement).paddingLeft) + 1);
+      L.forEach((y) => y.hidden = x);
+    };
+    g8.classList.remove("m0");
+    no8("b");
+    g8.classList.toggle("m0", g8.scrollWidth > g8.clientWidth);
+    no8("em");
     fnm();
   }, fnm = () => {
-    const s = F.L[F.i], h = MOVES[s.z.k].hold, rest = F.ph === "rst" || F.ph === "rdy", tot = F.ph === "rst" ? s.rs : 5, v = rest ? Math.ceil(F.t) : h ? Math.ceil(s.z.v - F.ac) : Math.min(s.z.v, Math.floor(F.ac / F.pr) + 1);
+    const s = F.L[F.i], h = MOVES[s.z.k].hold, rest = F.ph === "rst" || F.ph === "rdy", tot = F.tt, v = rest ? Math.ceil(F.t) : h ? Math.ceil(s.z.v - F.ac) : Math.min(s.z.v, Math.floor(F.ac / F.pr) + 1);
     F.e.querySelector(".f8n").innerHTML = `${rest ? `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="6"/><circle cx="60" cy="60" r="54" fill="none" stroke="#ff7a5c" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${(F.t / tot * 100).toFixed(1)} 100" transform="rotate(-90 60 60)"/></svg>` : ""}<b>${v}</b><small>${rest ? "초" : h ? "초" : "/ " + s.z.v + "번"}</small>`;
+    // 세는 소리: 방금 그린 숫자와 같은 숫자를
+    if (!S.snoff) GC.tell(F.gc, { i: F.i * 2 + !rest, wk: !rest, hd: !!h, e: rest ? F.tt - F.t : F.ac, s: rest ? F.tt : h ? s.z.v : s.z.v * (F.pr || 2.5), v: s.z.v, x: 1, run: !F.ps, wt: 0, first: F.ph === "rdy", prep: false });
   };
   const fhf = () => {
     const s = F.L[F.i];
@@ -4430,7 +4446,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
       const nx = F.L[F.i + 1];
       F.i++;
       F.ph = "rst";
-      F.t = nx.lr ? 6 : s.rs;
+      F.t = F.tt = nx.lr ? 6 : s.rs;
       return fsh();
     }
     fnm();
@@ -4440,17 +4456,28 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     F.i = Math.max(0, Math.min(F.L.length - 1, F.i + d));
     F.ph = "go";
     F.ac = 0;
+    F.gc = {};
+    GC.stop();
     fsh();
+  };
+  X.n8fv = () => {
+    S.snoff = S.snoff ? 0 : 1;
+    save();
+    GC.stop();
+    F.e.querySelector(".f8v").setAttribute("aria-pressed", !S.snoff);
+    toast(S.snoff ? "구령을 껐어요" : "구령을 켰어요");
   };
   X.n8fp = () => {
     if (!F) return;
     F.ps = !F.ps;
+    F.ps && GC.stop();
     F.m && (F.ps ? F.m.pause() : F.m.play());
     fsh();
   };
   let lf = null;
   const fcl = () => {
     clearInterval(F.tm);
+    GC.stop();
     F.w && F.w.release?.();
     F.e.remove();
     const f = F;

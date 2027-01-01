@@ -55,3 +55,13 @@ test("주소 #gym 은 헬스를 연다", () => {
   assert.match(s, /tab: \(h\) => \["train", "gym"/);
   assert.match(s, /REAL\.str\(1\) \? "gym"/);
 });
+
+test("태블릿의 따라 하기도 화면에 그린 숫자를 센다: 같은 켬 값, 멈추거나 닫으면 그침", () => {
+  const s = src("ui/js/w90.js"), draw = s.slice(s.indexOf("fnm = () => {"), s.indexOf("const fhf = "));
+  assert.match(draw, /if \(!S\.snoff\) GC\.tell\(F\.gc, \{/);
+  assert.match(draw, /run: !F\.ps/);
+  assert.match(s, /F\.ps && GC\.stop\(\);/);
+  assert.match(s, /clearInterval\(F\.tm\);\n\s+GC\.stop\(\);/);
+  assert.match(s, /data-w="n8fv" aria-label="구령" aria-pressed/);
+  assert.match(s, /S\.snoff = S\.snoff \? 0 : 1;\n\s+save\(\);/);
+});
