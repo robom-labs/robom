@@ -20,12 +20,61 @@ if (S.v3 !== 1) {
   S.v3 = 1;
 }
 if (S.th !== "poster" && !THT[S.th]) S.th = "band";
+// 창을 두 개 열어도 서로 덮지 않게: 이 창에서 바꾼 칸만 적고, 다른 창이 바꾼 칸은 받아들인다.
+// OLD5 = 마지막으로 저장소와 같았던 때의 칸마다의 값.
+const flat5 = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.stringify(v)]));
+let OLD5 = flat5(store);
+const take5 = (k, v) => {
+  const a = S[k], was = OLD5[k] === void 0 ? void 0 : JSON.parse(OLD5[k]);
+  if (v === void 0) delete S[k];
+  else if (Array.isArray(a) && Array.isArray(v)) a.splice(0, a.length, ...v); // 들고 있는 곳이 있어서 통째로 갈지 않는다
+  else if (a && v && typeof a === "object" && typeof v === "object" && !Array.isArray(a) && !Array.isArray(v)) {
+    for (const q in was || {}) if (!(q in v)) delete a[q];
+    Object.assign(a, v);
+  } else S[k] = v;
+};
+const join5 = (disk) => {
+  const mine = flat5(JSON.parse(JSON.stringify(S))), there = flat5(disk);
+  let n = 0;
+  for (const k of new Set([...Object.keys(there), ...Object.keys(OLD5)])) {
+    if (mine[k] !== OLD5[k] || there[k] === OLD5[k]) continue;
+    take5(k, disk[k]);
+    there[k] === void 0 ? delete OLD5[k] : OLD5[k] = there[k];
+    n++;
+  }
+  return n;
+};
 const save = () => {
   try {
-    localStorage.setItem("robom:ui:v1", JSON.stringify(S));
+    const t = localStorage.getItem("robom:ui:v1");
+    if (t) try {
+      join5(JSON.parse(t) || {});
+    } catch {
+    }
+    const o = JSON.stringify(S);
+    localStorage.setItem("robom:ui:v1", o);
+    OLD5 = flat5(JSON.parse(o));
   } catch {
   }
 };
+{
+  let late = 0;
+  addEventListener("storage", (e) => {
+    if (e.key !== "robom:ui:v1" || !e.newValue) return;
+    try {
+      if (join5(JSON.parse(e.newValue))) late = 1;
+    } catch {
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !late || document.querySelector("#layer.on") || document.querySelector("#hub9 > #hubx")) return;
+    late = 0;
+    try {
+      re();
+    } catch {
+    }
+  });
+}
 let T0 = kstDay(), iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, dadd = (d, n) => {
   const x = new Date(d);
   x.setDate(x.getDate() + n);
