@@ -48,17 +48,17 @@ export const nameIn = (T, at) => {
   const y = Math.round(at[0] * 1e5) - T.o[0], x = Math.round(at[1] * 1e5) - T.o[1], k = Math.cos((at[0] * Math.PI) / 180), by = (L) => L.reduce((p, q) => (!p || q.s < p.s ? q : p), null);
   const B = T.F.filter((f) => y > f.b[0] - 60 && y < f.b[2] + 60 && x > f.b[1] - 70 && x < f.b[3] + 70), I = B.filter((f) => inside(f.R, y, x)), P = T.P.map((p) => [Math.hypot(p.y - y, (p.x - x) * k) * M, p]).filter((p) => p[0] < 40).sort((p, q) => p[0] - q[0]);
   const exit = P.find((p) => p[1].k === "x");
-  if (exit?.[0] < 15) return { sure: exit[1].n };
+  if (exit?.[0] < 15) return { sure: short(exit[1].n) };
   const site = by(I.filter((f) => f.k === "c")), home = by(I.filter((f) => "ahbr".includes(f.k))), D = B.filter((f) => "ahb".includes(f.k) && f.n).map((f) => [f === home ? 0 : edge(f.R, y, x, k), f]).sort((p, q) => p[0] - q[0]);
   if (home?.n) return { sure: label(home) };
   if (!home && D[0]?.[0] < 12) return { sure: label(D[0][1]) };
   if (site) { const d = D.find((q) => q[1].k === "a"); return { sure: d?.[0] < 45 && d[1].d ? label(d[1]) : short(site.n, " 앞") }; }
   const park = by(I.filter((f) => f.k === "g"));
-  if (park) return { near: park.n };
+  if (park) return { near: short(park.n) };
   if (home) return { home: 1 }; // 이름 없는 집
-  if (exit) return { near: exit[1].n };
+  if (exit) return { near: short(exit[1].n) };
   const p = P.find((q) => q[1].k !== "x"), b = D[0]?.[0] < 40 ? D[0] : null;
-  if (p && (!b || p[0] < b[0])) return { near: p[1].k === "h" ? `${p[1].n} 앞` : p[1].n };
+  if (p && (!b || p[0] < b[0])) return { near: p[1].k === "h" ? short(p[1].n, " 앞") : short(p[1].n) };
   if (b) return { near: label(b[1]) };
   const c = T.F.filter((f) => f.k === "c" && y > f.b[0] - 40 && y < f.b[2] + 40 && x > f.b[1] - 45 && x < f.b[3] + 45).map((f) => [edge(f.R, y, x, k), f.n]).sort((p, q) => p[0] - q[0])[0];
   return { near: c?.[0] < 30 ? short(c[1], " 앞") : "" }; // 단지 바로 옆 길
@@ -75,6 +75,17 @@ export const outOf = (T, at) => {
   const most = free(0)([0, at[0] * 1e5 - T.o[0], at[1] * 1e5 - T.o[1]]) ? 10 : 25, near = L.filter((q) => q[0] <= most), g = near.find(free(2)) || near.find(free(0.5)) || near.find(free(0)) || L.find(free(2)) || L[0];
   return [g[3] / 1e4, g[4] / 1e4];
 };
+/**
+ * 만나는 곳 지도의 크기(534). 핀 둘레에 읽을 수 있는 이름이 둘 이상 보이게: 보통은 길모퉁이까지 보이는 NEAR,
+ * 둘레(약 650m x 370m)에 집, 가게, 역 출구가 드문 산과 깊은 공원은 한 단계 멀리 FAR.
+ */
+export const NEAR = 15.8, FAR = 14.8;
+export const zoomIn = (T, at) => {
+  const y = Math.round(at[0] * 1e5) - T.o[0], x = Math.round(at[1] * 1e5) - T.o[1], wide = 294 / Math.cos((at[0] * Math.PI) / 180), S = new Set(), add = (a, b, n) => { if (n && Math.abs(b - x) < wide && a - y < 137 && y - a < 196) S.add(n); };
+  for (const p of T.P) add(p.y, p.x, p.n);
+  for (const f of T.F) if ("ach".includes(f.k)) add((f.b[0] + f.b[2]) / 2, (f.b[1] + f.b[3]) / 2, f.n);
+  return S.size > 3 ? NEAR : FAR;
+};
 /** 조각의 이름: 한 칸은 0.025도. 큰 칸(0.2도)부터 잘게 나뉘어 있어 있는 것을 찾는다. */
 export const tileOf = (keys, at) => { const i = Math.floor(at[0] * 40 + 1e-7), j = Math.floor(at[1] * 40 + 1e-7); for (const [c, s] of [["d", 1], ["c", 2], ["b", 4], ["a", 8]]) { const k = `${c}${i - (i % s)}_${j - (j % s)}`; if (keys.has(k)) return k; } return ""; };
 /** 화면이 쓰는 것: name(자리) 은 받은 것이 있을 때만 바로 답하고, ready(자리) 는 그 조각을 받는다. */
@@ -90,5 +101,10 @@ export const nearNames = (get) => {
     await W.get(k);
   };
   const tile = (at) => keys && T.get(tileOf(keys, at));
-  return { ready, name: (at) => { const t = tile(at); return t ? nameIn(t, at) : null; }, out: (at) => { const t = tile(at); return t ? outOf(t, at) : [Math.round(at[0] * 1e4) / 1e4, Math.round(at[1] * 1e4) / 1e4]; } };
+  const Z = new Map(), id = (at) => at.join();
+  /** 지도의 크기. 아직 모르면 null. 한 번 정한 크기는 바꾸지 않는다(보는 동안 지도가 움직이지 않게). */
+  const zoom = (at) => { if (!Z.has(id(at))) { const t = tile(at); if (t) Z.set(id(at), zoomIn(t, at)); else if (keys && !tileOf(keys, at)) Z.set(id(at), FAR); } return Z.get(id(at)) ?? null; };
+  /** 크기가 정해질 때까지 기다린다. ms 안에 자료가 안 오면 NEAR. */
+  const zoomed = (at, ms = 700) => Promise.race([ready(at), new Promise((r) => setTimeout(r, ms))]).then(() => { if (zoom(at) === null) Z.set(id(at), NEAR); return zoom(at); });
+  return { ready, zoom, zoomed, name: (at) => { const t = tile(at); return t ? nameIn(t, at) : null; }, out: (at) => { const t = tile(at); return t ? outOf(t, at) : [Math.round(at[0] * 1e4) / 1e4, Math.round(at[1] * 1e4) / 1e4]; } };
 };

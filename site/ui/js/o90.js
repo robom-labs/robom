@@ -2018,7 +2018,10 @@ const M9 = (() => {
         M9.load().then(() => {
           const P = c2.p.map((v) => M9.pj(v[0], v[1])), X = P.map((v) => v[0]), Y = P.map((v) => v[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), s = Math.min((w2 - 56) / Math.max(1, x1 - x0), (h2 - 56) / Math.max(1, y1 - y0)), V = { w: w2, h: h2, x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.max(9, Math.min(16, 15 + Math.log2(s))) }, f = (n) => {
             if (!e.isConnected) return;
-            M9.draw(e, V, { bare: 1 });
+            M9.draw(e, V, { bare: 1, after: top });
+            top();
+            if (n && M9.need(V)) setTimeout(() => f(n - 1), 150);
+          }, top = () => {
             const g = e.getContext("2d"), k2 = 2 ** (V.z - 15);
             g.save();
             g.setTransform(e.width / w2, 0, 0, e.height / h2, 0, 0);
@@ -2036,7 +2039,6 @@ const M9 = (() => {
               g.stroke();
             }
             g.restore();
-            if (n && M9.need(V)) setTimeout(() => f(n - 1), 150);
           };
           f(20);
         });

@@ -2,6 +2,7 @@
 // 서버에 없는 것(조마다 다른 거리, 이야기 동그라미)은 그리지 않는다. 투표, 사진, 장소, 답장, 정모 고치기, 자리 알림, 친구는 real-b-talk9.js 가 켜진 것만 그린다.
 import { AREAS, SIDO, areaHas, areaOf, joinRooms } from "./room-areas.js";
 import { meetSpot, findRow, talkRow, commentRow, othersCheer, freeKm, openAt, MEET_MIN, meetCap, nearSpots, spotAt } from "./meet-shape.js";
+import { areaFinder, rightDong } from "./meet-addr.js";
 import { nameAsker, vague, withService } from "./meet-name.js";
 import { nearNames } from "./meet-near.js";
 import { talk9 } from "./real-b-talk9.js";
@@ -609,7 +610,20 @@ A.njgo = () => {
 };
 /** 핀이 가리키는 곳의 이름과 저장할 자리. 자료는 핀이 있는 조각 하나만 받는다(ui-src/meet-near.js). */
 const NR = nearNames((k) => fetch(new URL(`../geo/near/${k}.json`, document.baseURI)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
-const nameOf = (la, lo) => { const q = NR.name([la, lo]), o = q?.sure ? "" : window.MP10?.nmAt?.(la, lo, JP); return q?.sure || (o && !vague(o) ? o : q?.near || o); };
+const nameOf = (la, lo) => { const q = NR.name([la, lo]), o = q?.sure ? "" : window.MP10?.nmAt?.(la, lo, JP); return q?.sure || (o && !vague(o) ? o : q?.near || rightDong(o, AR.name([la, lo]))); };
+/** 핀이 가리키는 곳의 시와 구, 동(530). 우리 자료의 경계로 찾고 밖에 묻지 않는다. 아직 모르면 빈 글. */
+const AR = areaFinder((p) => fetch(new URL(`../geo/${p}`, document.baseURI)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
+/** 만나는 곳 지도: 크기를 알면 바로 그리고, 모르면 정해진 뒤에 한 번만 그린다(534). */
+let RZ = 0;
+window.RBZ = (at, draw) => {
+  const z = NR.zoom(at);
+  if (z !== null) return draw(z);
+  const id = `rbz${++RZ}`;
+  NR.zoomed(at).then((k) => { const e = document.getElementById(id); if (e) e.outerHTML = draw(k); });
+  return `<i id="${id}"></i>`;
+};
+Object.assign(window.RBZ, { zoom: NR.zoom, zoomed: NR.zoomed });
+const addrOf = (at) => AR.name(at) || "";
 const soon_ = (p) => Promise.race([p, new Promise((done) => setTimeout(done, 3000))]);
 /** 정모 자리를 고르는 지도(톡의 「장소 보내기」도 같은 화면을 쓴다). */
 const meetPin = () => NEW9 && !wide() && !T9?.place();
@@ -954,17 +968,21 @@ if (NEW9) {
     const fix = () => { if (!days().includes(s.d)) s.d = [1, 2, 3, 4, 5, 6].find((d) => [0, 6].includes(day(d).getDay())) ?? 1; s.t = Math.max(lo(), Math.min(T1[1], s.t)); };
     const km_ = (v) => (v < 1 ? Math.max(10, Math.round(v * 100) * 10) + "m" : v.toFixed(1) + "km"), clean = (n) => n.replace(/ \([^)]*\)$/, "").replace(/ 구간$/, "");
     const dn = () => (s.d === 0 ? "오늘" : s.d === 1 ? "내일" : WD[day(s.d).getDay()] + "요일"), wh = () => `${dn()} ${s.t / 60 | 0}시${s.t % 60 ? " 반" : ""}`, pace = () => `${Math.floor(s.pc / 60)}'${String(s.pc % 60).padStart(2, "0")}"`;
-    const far = (p, q) => Math.hypot((p[0] - q[0]) * 111.2, (p[1] - q[1]) * 88.3), sub = () => { const h = here(), k = h ? far(h, NJ.at) : 9e3; return !s.ok ? "가까운 모일 곳이 없어요" : k < 300 ? `내 위치에서 ${km_(k)}` : gu(); };
+    const far = (p, q) => Math.hypot((p[0] - q[0]) * 111.2, (p[1] - q[1]) * 88.3), away = () => { const h = here(), k = h ? far(h, NJ.at) : 9e3; return k < 300 ? `여기서 ${km_(k)}` : ""; };
+    /** 이름 아래 한 줄: 주소와 거리. 좁으면 거리를 빼고 주소를 다 보인다. */
+    const sub = (u) => {
+      const t = s.ok ? addrOf(NJ.at) : "가까운 모일 곳이 없어요", k = s.ok ? away() : "";
+      if (s.ok && !t && AR.name(NJ.at) === null) AR.ready(NJ.at).then(() => AR.name(NJ.at) !== null && told());
+      u.innerHTML = `<span>${esc(t)}</span>${k ? `<b>${k}</b>` : ""}`;
+      if (t && k && u.firstChild.scrollWidth > u.firstChild.clientWidth) u.lastChild.remove();
+    };
     /** 단추의 글: 누르면 정해지는 곳을 누르기 전에 적는다. */
     const go_ = () => { const n = goal(); return n ? `${clean(n[0])}에서 모이기` : "여기서 모이기"; };
-    /** 위치를 끈 사람에게는 거리 대신 시와 구. 지도 자료가 늦게 오면 온 뒤에 적는다. */
-    let gw = 0;
-    const gu = () => { const b = M9.bs; if (!b || !M9.dd) { if (!gw) { gw = 1; Promise.all([M9.load(), M9.dongs()]).then(() => told()).catch(() => { gw = 0; }); } return ""; } const X = Object.keys(b.j.x || {}); let m = "", w = 9; for (const d of M9.dd) { const q = MP10.ll(b.ox + d[2] * b.k, b.oy + d[3] * b.k), k = far(q, NJ.at); if (k < w) { w = k; m = X[d[1]] || ""; } } return m; };
     const pm = (k, n, no) => `<span class="q8b">${[[-1, "minus", "줄이기"], [1, "plus", "늘리기"]].map(([v, i, l]) => `<button data-hold aria-label="${n} ${l}" data-m="${k}|${v}" ${no(v) ? "disabled" : ""} ${a("q8", k, v)}>${ic(i, 22)}</button>`).join("")}</span>`;
     const end = { t: (v) => (v < 0 ? s.t <= lo() : s.t >= T1[1]), km: (v) => (v < 0 ? s.km <= 1 : s.km >= 50), pc: (v) => (v < 0 ? s.pc <= 210 : s.pc >= 720) };
     /** 긴 이름은 글자를 줄이고, 그래도 길면 두 줄로. 칸 높이는 그대로다. */
     const fitN = (e) => {
-      const st = (k, v) => e.style.setProperty(k, v, "important"), big = e.tagName === "H2", low = big ? 23 : 15;
+      const st = (k, v) => e.style.setProperty(k, v, "important"), big = e.tagName === "H2", low = big ? 16 : 15;
       for (const k of ["font-size", "line-height", "white-space"]) e.style.removeProperty(k);
       let z = parseFloat(getComputedStyle(e).fontSize);
       while (z > low && e.scrollWidth > e.clientWidth) st("font-size", --z + "px");
@@ -975,13 +993,13 @@ if (NEW9) {
       s.ok = live.pinAnywhere || goal() ? 1 : 0;
       for (const e of document.querySelectorAll("[data-q8n]")) { e.textContent = clean(NJ.p); fitN(e); }
       const u = $("#q8u"), g = $("#q8g") || (meetPin() && cur().n === "pinm" && $(".mo5p4 .k5go"));
-      if (u) u.textContent = sub();
+      if (u) sub(u);
       if (g) { g.disabled = !s.ok; if (g.textContent !== go_()) { g.textContent = go_(); fitN(g); } }
     };
-    /** 네이버의 건물 이름(1월 28일부터, live.naverName). 사람이 고른 자리만 묻고, 내 위치는 묻지 않는다. */
+    /** 네이버의 건물 이름, 없으면 주소(1월 28일부터, live.naverName). 사람이 고른 자리만 묻고, 내 위치는 묻지 않는다. */
     const who_ = nameAsker({ load: () => RB.naver.load().then(withService) });
-    /** 우리 자료에 이름이 없을 때만. 내 위치 그대로(30m 안)면 묻지 않고, 집 안이면 「앞」을 붙인다. */
-    const ask = (at, put) => { const h = here(); who_.stop(); if (live.naverName && !(h && far(h, at) < 0.03)) who_.ask(at, (x) => put(NR.name(at)?.home && !/ 앞$/.test(x) ? `${x} 앞` : x)); };
+    /** 우리 자료에 이름이 없을 때만. 내 위치 그대로(30m 안)면 묻지 않고, 집 안이면 「앞」을 붙인다. 이름 없는 집의 번지는 쓰지 않는다. */
+    const ask = (at, put) => { const h = here(); who_.stop(); if (live.naverName && !(h && far(h, at) < 0.03)) who_.ask(at, (x) => { const o = NR.name(at)?.home; if (!o || !/\d( 앞)?$/.test(x)) put(o && !/ 앞$/.test(x) ? `${x} 앞` : x); }); };
     const named = (c, x) => { if (cur() !== c) return; const n = $("#pmn"); snap = 1; if (n) { n.value = x; n.oninput?.(); } snap = 0; NJ.p = x; told(); };
     /** 1월 5일 전에는 로봄 장소에서만 모인다. 지도는 그대로 두고, 가리킨 자리에서 가장 가까운 장소를 단추에 적는다. 아무 곳이나 되면 null. */
     const goal = () => { const n = live.pinAnywhere ? null : near()[0]; return n && n[4] < 20 ? n : null; };
@@ -1001,6 +1019,7 @@ if (NEW9) {
       const at = NJ.at, was_ = NJ.p, again = () => { const x = NJ.at === at && NJ.p === was_ && nameOf(at[0], at[1]); if (x && x !== was_) named(c, x); };
       if (!got) M9.courses().then(() => { got = 1; again(); }).catch(() => {});
       if (!NR.name(at)) NR.ready(at).then(again);
+      if (AR.name(at) === null) AR.ready(at).then(again);
     };
     /** 새 정모 안의 지도도 첫 지도와 같게: 핀 하나, 놓으면 정해지는 자리, 이름과 거리. */
     const stick = () => {
@@ -1162,7 +1181,20 @@ if (NEW9) {
     if (x.off) h = h.replace(/<div class="mo5f">[\s\S]*?<\/div>(?=<\/section>)/, `<div class="mo5f"><button class="k5go" disabled>${x.cx ? "취소된 정모" : "지난 정모"}</button></div>`);
     return h;
   };
-  Mn.jm = ((f) => (v, p) => { f(v, p); if (JM[p.i] && !JM[p.i].at) v.querySelector(".mo5m")?.remove(); for (const e of v.querySelectorAll(".mo5h>p>:nth-child(n+2)")) if (!e.childElementCount && !e.textContent.trim()) e.remove(); })(Mn.jm);
+  /** 참가자가 보는 장소 이름은 한 줄. 길찾기 단추 옆에 안 들어가면 이름이 가로 전체를 쓰고 단추는 그 아래로(lg). 사람이 적은 아주 긴 이름만 두 줄(533). */
+  const fitP = (v) => {
+    const pl = v.querySelector(".ac-pl"), b = pl?.querySelector(".f1>b");
+    if (!b) return;
+    const st = (k, x) => b.style.setProperty(k, x, "important"), fits = (from, to) => { for (let z = from; z >= to; z--) { st("font-size", `${z}px`); if (b.scrollWidth <= b.clientWidth) return true; } return false; };
+    for (const k of ["font-size", "white-space"]) b.style.removeProperty(k);
+    pl.classList.remove("lg");
+    const top = Math.round(parseFloat(getComputedStyle(b).fontSize));
+    st("white-space", "nowrap");
+    if (fits(top, 18)) return;
+    pl.classList.add("lg");
+    if (!fits(top, 15)) { st("font-size", "19px"); st("white-space", "normal"); st("overflow-wrap", "anywhere"); }
+  };
+  Mn.jm = ((f) => (v, p) => { f(v, p); fitP(v); document.fonts?.ready.then(() => v.isConnected && fitP(v)); if (JM[p.i] && !JM[p.i].at) v.querySelector(".mo5m")?.remove(); for (const e of v.querySelectorAll(".mo5h>p>:nth-child(n+2)")) if (!e.childElementCount && !e.textContent.trim()) e.remove(); })(Mn.jm);
   // 정모 만들기: 서버는 거리가 하나라서 어느 조에서 바꿔도 다 같이 바뀐다.
   R.mkjm = () => {
     T9.leave();
@@ -1319,7 +1351,7 @@ export async function start(_, l) {
   if (PC9) BX.pc = {
     G, live, OPEN, RI, MI, SP, enter, shut, load, retry, fresh, single, members, who, nm, can: () => G.k === "ok",
     get L() { return L; }, get all() { return ALL; },
-    nameOf, vague, ready: NR.ready, ask: (at, put) => Q9.ask(at, put), spot: (at, name) => spotAt(SP, at, name), near: (at) => nearSpots(SP, at), spots, cap: meetCap,
+    nameOf, vague, ready: NR.ready, ask: (at, put) => Q9.ask(at, put), addr: addrOf, area: AR.ready, spot: (at, name) => spotAt(SP, at, name), near: (at) => nearSpots(SP, at), spots, cap: meetCap,
     lead: canHide,
     row: (r) => findRow(r, safe, Date.now()),
     sido: SIDO, areas: AREAS, areaOf,

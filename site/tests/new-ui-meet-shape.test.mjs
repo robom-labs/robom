@@ -1,6 +1,7 @@
 // 새 화면(/m/) 모임의 자료 꼴 바꾸기와 네이버 지도 배율.
 //   node --experimental-strip-types --test tests/new-ui-meet-shape.test.mjs
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 const S = await import("../ui-src/meet-shape.js");
 const N = await import("../ui-src/map-nv.js");
@@ -65,6 +66,32 @@ test("네이버가 뜨면 바탕은 네이버, 안 뜨거나 거절되면 우리
   b.M9.draw(canvas(), b.v());
   await new Promise((r) => setTimeout(r));
   assert.deepEqual(b.calls, ["own"]);
+});
+
+test("네이버가 늦게 와서 다시 그릴 때, 부른 쪽이 그 위에 그리는 길과 표시도 다시 그린다(533)", async () => {
+  const late = setup(() => new Promise((r) => setTimeout(() => r(maps), 5))), after = () => late.calls.push("길");
+  late.M9.draw(canvas(), late.v(), { after });
+  assert.deepEqual(late.calls, []); // 처음 한 번은 부른 쪽이 스스로 그린다
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(late.calls, ["naver", "길"]);
+  late.refuse();
+  assert.deepEqual(late.calls, ["naver", "길", "own", "길"]);
+  const no = setup(() => Promise.reject(new Error("x")));
+  no.M9.draw(canvas(), no.v(), { after: () => no.calls.push("길") });
+  await new Promise((r) => setTimeout(r));
+  assert.deepEqual(no.calls, ["own", "길"]);
+  // 지도를 그린 뒤 그 위에 덧그리는 곳은 모두 after 로 넘긴다
+  const at = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
+  assert.equal(at("../ui-pc/js/pc241_fn.js").match(/M9\.draw\([^;]*?after:top/g).length, 3);
+  assert.match(at("../ui/js/o90.js"), /M9\.draw\(e, V, \{ bare: 1, after: top \}\)/);
+});
+
+test("늘인 네이버 조각은 화면 화소 하나만큼 겹쳐 이음선이 없다(533)", () => {
+  for (const s of [0.71, 0.758, 1.1, 1.3195, 1.41]) for (const dpr of [1, 1.5, 2, 2.625, 2.75, 3]) assert.ok(Math.abs((N.overlap(s, dpr) - 1) * 256 * s * dpr - 1) < 0.02, `${s} ${dpr}`);
+  assert.equal(N.overlap(1, 2), 1); // 안 늘이면 그대로
+  const css = readFileSync(new URL("../ui-src/real.css", import.meta.url), "utf8");
+  assert.match(css, /\.nv9 img\{filter:none!important\}/);
+  assert.match(css, /scale\(var\(--o,1\)\)/);
 });
 
 test("작은 칸과 화면에 없는 그림(공유 그림)은 우리 지도", () => {
