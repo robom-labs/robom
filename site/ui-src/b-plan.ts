@@ -27,6 +27,8 @@ export type UiItem = {
   lt?: number;
   /** 옛 프로그램(robom:plan:v2)에서 보여 주기만 하는 것 */
   pg?: number;
+  /** 번호로 이어지지 않은 기록이 끝낸 것이면 그 기록의 번호. 그 기록을 지우면 안 뛴 것으로 돌아가요(571) */
+  rid?: string;
 };
 export type UiDays = Record<string, UiItem[]>;
 export type UiSeg = { c: string; m: number; n: string };
@@ -205,7 +207,7 @@ export function itemOfBlock(block: UiBlock, env: PlanEnv): UiItem {
 }
 
 // ── 전체 읽기 ──
-export type DoneFacts = { ids: ReadonlySet<string>; runs: ReadonlyMap<string, { min: number; km?: number; blockId?: string; walk?: boolean }[]>; gyms: ReadonlySet<string> };
+export type DoneFacts = { ids: ReadonlySet<string>; runs: ReadonlyMap<string, { id?: string; min: number; km?: number; blockId?: string; walk?: boolean }[]>; gyms: ReadonlySet<string> };
 
 /** 블록 줄 → 날짜마다 할 것. 끝낸 표시는 새 화면이 적은 것, 오늘 끝낸 블록, 그날 기록에서 와요(옛 화면과 같은 셈). */
 export function readUi(days: Pick<Days, "lines">, env: PlanEnv, facts: DoneFacts): UiDays {
@@ -220,15 +222,29 @@ export function readUi(days: Pick<Days, "lines">, env: PlanEnv, facts: DoneFacts
 /** 기록과 끝낸 블록으로 완료 붙이기. 거리(dk)도 그 기록의 것: 없으면 화면이 분과 계획 페이스로 어림해서 기록과 달라져요. */
 export function markDone(date: string, items: UiItem[], facts: DoneFacts) {
   const runs = [...(facts.runs.get(date) ?? [])];
-  const take = (item: UiItem, at: number) => { item.done = 1; if (at >= 0) { item.did ??= Math.max(1, runs[at].min); if ((runs[at].km ?? 0) >= 0.01) item.dk ??= +runs[at].km!.toFixed(2); runs.splice(at, 1); } };
+  const first = items.find((item) => item.k === "run" && !item.sk);
+  const kept = !!first?.done;
+  let tied = false;
+  const min = (at: number) => Math.max(1, runs[at].min);
+  const km = (at: number) => ((runs[at].km ?? 0) >= 0.01 ? +runs[at].km!.toFixed(2) : undefined);
+  const take = (item: UiItem, at: number) => {
+    item.done = 1;
+    if (at < 0) return;
+    item.did ??= min(at);
+    const far = km(at);
+    if (far !== undefined) item.dk ??= far;
+    if (!runs[at].blockId && runs[at].id) item.rid = runs[at].id;
+    if (item === first) tied = true;
+    runs.splice(at, 1);
+  };
   for (const item of items) {
     const at = item.k === "run" ? runs.findIndex((run) => run.blockId === item.u) : -1;
     if (facts.ids.has(item.u) || at >= 0) take(item, at);
   }
-  const first = items.find((item) => item.k === "run" && !item.sk);
   // 걷기 기록은 걷기가 든 훈련(입문의 달리기와 걷기)만 끝낸 것으로 한다(566)
   const plain = runs.findIndex((run) => !run.blockId && (!run.walk || /걷뛰기/.test(first?.id ?? "")));
-  if (first && !first.done && plain >= 0) take(first, plain);
+  // 번호 없는 기록이 끝낸 훈련은 어느 기록인지 적어 둔다(571). 오늘 끝낸 번호로만 남았거나, 분과 거리가 그 기록과 똑같이 저장된 것도 같은 것이다
+  if (first && plain >= 0 && !tied && !first.rid && (!kept || (first.did === min(plain) && first.dk === km(plain)))) take(first, plain);
   const gym = items.find((item) => item.k === "str" && !item.sk);
   if (gym && !gym.done && facts.gyms.has(date)) gym.done = 1;
   items.sort((a, b) => Number(!!b.done) - Number(!!a.done));

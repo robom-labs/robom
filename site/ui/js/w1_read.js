@@ -385,7 +385,7 @@
     let q = "";
     try {
       const vd = nv ? 0 : P9.v0(P9.DM[z.lv.d], z.lv.sec); // 횟수도 거리와 페이스처럼 QR의 수준으로(571)
-      if (x && !xr && !x.fg) q = Q5(x, vd) || "";
+      if (x && !xr && !x.fg) q = Q5(nv || x.dd || x.lb ? x : { ...x, dd: z.lv.d }, vd) || ""; // 종목 거리도 QR의 것(571)
       if (x && !xr && !x.fg && !x.lb && !nv && x.g !== "w") {
         const b = P9.band(vd, x.g, z.lv.d);
         q = [q && `<i class="q5">${q}</i>`, x.done || x.t && (x.tu || !("u" in x)) ? "" : `${N5.pf(Math.min(...b))}~${N5.pf(Math.max(...b))}`].filter(Boolean).join(" ");

@@ -136,6 +136,10 @@
     /** 넣기, 지우기 */
     put: (k, g, v, gym) => { if (race(k) || L_(k).some((x) => x.done && x.k === "run")) return false; hold(k); SH = null; if (g) { drop(k, open); make(k, g, v || NEW(k, g)); } (gym || []).forEach((y) => { const n = { ...JSON.parse(JSON.stringify(y)), u: Plan.mk("str", y.id, y.m).u, hd: 1 }; ["done", "did", "pid", "wk", "lost", "sk", "tu", "t"].forEach((q) => delete n[q]); (Plan.d[k] = L_(k)).push(n); }); return end(); },
     wipe: (K) => { let r = false; K.forEach((k) => { hold(k); r = drop(k, (x) => !x.done && !x.race && x.jm == null) || r; }); SH = null; return r && end(); },
+    /** 며칠 쉬기(571): 손으로 고친 주는 계획이 다시 짜지 않으니 쉬는 날을 여기서 비우고, 비운 것은 계획에 적어 둔다(rs7). off[1]은 재개하는 날이라 쉬는 날이 아니다 */
+    rest: (p) => { N.back(p); const B = {}; Object.keys(Plan.d).filter((k) => k >= p.off[0] && k < p.off[1] && on(k)).forEach((k) => { hold(k); const L = L_(k).filter((x) => !x.done && !x.race && x.jm == null); if (L.length) { B[k] = L; drop(k, (x) => L.includes(x)); } }); SH = null; if (Object.keys(B).length) p.rs7 = B; },
+    /** 훈련 재개: 적어 둔 것을 그대로 돌려놓는다. 지나간 날, 그사이 대회나 러닝이 생긴 날은 둔다 */
+    back: (p) => { const B = p.rs7 || {}; delete p.rs7; for (const k in B) if (k >= TODAY && on(k)) { const run = race(k) || L_(k).some((x) => x.k === "run" && !x.sk), L = B[k].filter((x) => x.k === "run" ? !run : !L_(k).some((y) => y.u === x.u)); if (L.length) Plan.d[k] = [...L, ...L_(k)]; } SH = null; },
     /** 옮기기: [[어디서, 어디로]]. 하루에 있는 것을 통째로. 그 자리에 있던 것은 비는 날로 가서 서로 바뀐다. 뛴 날과 대회 날은 못 옮긴다 */
     free: (k) => !race(k) && !L_(k).some((x) => x.done || x.jm != null),
     has: (k) => L_(k).some((x) => !x.done && !x.race && !x.sk && x.jm == null),
@@ -179,5 +183,4 @@
   const of_ = (u) => { const f = T9.F9(u); return f && f[2] && f[2].k === "run" && open(f[2]) && held(f[0]) && f; };
   rt("min9", of_, (f, u, m) => { const x = f[2], v = nv() ? +m : Math.round(PG5.kv({ ...x, kx: 0, m: +m })); N.day(f[0], v === val(x) ? v + (+m > x.m ? 1 : -1) : v); re(); if (document.querySelector("#hubx")) A.gsw9(u); });
   rt("x9", of_, (f, u) => { const s = T9.snap(); closeSheet(); hold(f[0]); drop(f[0], (x) => x.u === u); end(); re(); say("삭제했어요", s); });
-  { const o = A.k5rs; if (o) A.k5rs = (...q) => { const r = o(...q), p = pr_(); if (!WB5() && p && p.off) { const K = Object.keys(Plan.d).filter((k) => k >= p.off[0] && k <= p.off[1] && on(k)); if (K.length && N.wipe(K)) re(); } return r; }; }
 })();

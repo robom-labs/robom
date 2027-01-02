@@ -49,7 +49,7 @@ Object.assign(TR,{
  weekFill:k=>{const o=old.fill(k);return plan(`${TR.weekName(k)} 훈련을 짰어요`,()=>!cut(k)&&N.like(k)||o.run())},
  monthFill:(y,m)=>{const o=old.mfill(y,m);return plan(`${m}월 빈 주를 채웠어요`,()=>{const W=X.month(y,m).weeks.filter(w=>w[6]>=T()&&w.some(k=>+k.slice(5,7)===m)&&TR.isBlank(w[0]));if(W.length&&cut(W[0][0]))return o.run();const r=W.map(w=>N.like(w[0])).some(Boolean);return r||o.run()})},
  weekEven:k=>N.even(k),weekShape:(k,ev)=>plan(ev?'똑같이 나눴어요':'롱런을 길게 바꿨어요',()=>N.shape(k,ev)),
- rest:(k,n)=>{const o=old.rest(k,n),K=[...Array(+n)].map((_,i)=>X.d(k,i));return plan(`${n}일 쉬어요`,()=>{const r=X.first()?false:o.run();return N.wipe(r?K.filter(N.on):K)||r})/* 손으로 고친 주만 여기서 비운다. 나머지는 계획이 비우고, 재개하면 계획이 되돌린다(571) */},
+ rest:(k,n)=>{const o=old.rest(k,n),K=[...Array(+n)].map((_,i)=>X.d(k,i));return plan(`${n}일 쉬어요`,()=>!X.first()&&o.run()||N.wipe(K))/* 계획이 있으면 휴대폰과 같은 길(A.k5rs)로 비우고 재개하면 돌아온다(571). 계획이 없을 때만 여기서 비운다 */},
  /* 빠른 날 몇 일: 이지런인 날 가운데 서로, 그리고 롱런과 대회에서 가장 먼 날부터 인터벌, 템포런, 힐. 한 주 거리는 그대로 */
  fast:(k,n)=>{if(nv())return null;const D=N.week(k),I=D.map((d,i)=>{const x=N.main(d);return{d,i,x,race:!!X.race(d),lk:d<T()||!free(d)}}),H=z=>!!z.x&&N.fast(z.x)&&!z.race,F=I.filter(H),L=F.filter(z=>z.lk),E=I.filter(z=>!z.lk&&z.x&&N.kind(z.x)==='e'),past=D[6]<T(),mx=Math.max(F.length,Math.min(3,F.length+E.length));
   if(n==null)return{on:F.length,days:F.map(z=>z.d),list:[...Array(Math.max(3,F.length)+1).keys()].map(v=>({v,n:v?v+'일':'없음',on:v===F.length,ok:!past&&v>=L.length&&v<=mx}))};
