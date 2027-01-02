@@ -9,3 +9,5 @@
 #app#app:not(.wide) .thp .app.thm{height:calc(100%/.6616)!important;max-height:none!important;min-height:0!important}
 /* 배지 칸: 줄 높이에 맞춰 메달이 줄어든다. 글이 아래 줄에 닿지 않게 */
 #app#app:not(.wide) .bdgs .m5v[data-rest]>button>img{width:min(calc(var(--rh,144px) - 52px),104px);height:min(calc(var(--rh,144px) - 52px),104px)}
+
+#app:not(.wide) #hubx .s2l{scroll-snap-type:y proximity}#app:not(.wide) #hubx .s2l>.s2r{scroll-snap-align:start}#app:not(.wide) #hubx .s2r{transition:opacity .12s}

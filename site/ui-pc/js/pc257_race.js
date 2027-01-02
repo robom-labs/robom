@@ -4,7 +4,7 @@ const pc_=window.pc_,api=pc_.api,ic=api.ic,esc=api.esc,X=pc_.x,O=pc_.on,R=()=>pc
 const KD=['풀코스','하프','10km','5km','트레일','그 밖'];
 const q0=(s=S())=>({region:s.rg||null,kind:s.kd||null}),q=(s=S())=>({...q0(s),status:s.sf||null});
 // 긴 이름은 「마라톤」 앞에서 줄을 바꾼다
-const br=n=>esc(n).replace(/([가-힣])(마라톤|트레일|로드레이스|방송)/g,'$1<wbr>$2');
+const br=n=>esc(n).replace(/([가-힣])(마라톤|트레일|로드레이스|방송|완주대회|걷기대회|달리기대회|\()/g,'$1<wbr>$2');
 // 접수: 글과 모양으로 가른다. 접수 중은 꽉 찬 표와 남은 날, 접수 전은 테두리 표와 시작일, 미정은 글만, 마감은 줄이 옅다
 const TG={open:'접수 중',soon:'접수 전',tbd:'접수일 미정',end:'접수 마감'},gap_=k=>Math.round((Date.parse(k)-Date.parse(api.today))/864e5);
 const tag=x=>`<b class="rc_tg ${x.status}">${TG[x.status]||esc(x.statusText)}</b>`,dn=n=>n<1?'오늘':n===1?'내일':`${n}<small>일</small>`;

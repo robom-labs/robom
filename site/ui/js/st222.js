@@ -293,7 +293,12 @@ window.GO222 = (() => {
       z3.classList.toggle("more", o);
       if (!document.querySelector("#app.wide")) {
         const B = z3.getBoundingClientRect().bottom, U3 = z3.getBoundingClientRect().top;
-        z3.querySelectorAll(".s2r b,.s2r small,.s2r em,h2").forEach((t) => {
+        // 줄은 통째로: 위나 아래에 반만 걸린 줄은 멈춰 있는 동안 감춘다(말씀 548)
+        z3.querySelectorAll(".s2r").forEach((t) => {
+          const r = t.getBoundingClientRect();
+          t.style.opacity = o && r.top < B && r.bottom > B + 1 || z3.scrollTop > 1 && r.top < U3 - 1 && r.bottom > U3 ? 0 : "";
+        });
+        z3.querySelectorAll("h2").forEach((t) => {
           const r = t.getBoundingClientRect();
           t.style.opacity = o && r.top < B && r.bottom > B - 3 || z3.scrollTop > 1 && r.top < U3 - 2 && r.bottom > U3 ? 0 : "";
         });
@@ -309,7 +314,12 @@ window.GO222 = (() => {
       const o = z3.querySelector(".s2r.on");
       if (w < 99 && o && !document.querySelector("#app.wide")) {
         const B = z3.getBoundingClientRect(), r = o.getBoundingClientRect();
-        if (r.bottom > B.bottom - 2 && r.top < B.bottom - 12 && r.height < B.height) z3.scrollTop += Math.min(r.bottom - B.bottom + 10, r.top - B.top);
+        if ((r.bottom > B.bottom || r.top < B.top) && r.height < B.height) {
+          // 고른 줄이 다 보이게, 맨 위는 늘 줄의 첫머리에 맞춘다
+          let f = o;
+          while (f.previousElementSibling && f.previousElementSibling.classList.contains("s2r") && r.bottom - f.previousElementSibling.getBoundingClientRect().top <= B.height) f = f.previousElementSibling;
+          z3.scrollTop += f.getBoundingClientRect().top - B.top;
+        }
       }
       mk();
     }, w);
