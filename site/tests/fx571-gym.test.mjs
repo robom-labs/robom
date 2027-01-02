@@ -284,6 +284,12 @@ test("로봄이 정한 것은 그 시간의 것으로, 섞어 만든 것은 못 
   // 로봄 목록의 훈련(2)은 그 시간의 것으로 가되 다른 훈련으로 바뀌지 않고, 내가 이름 지은 것(1)은 동작이 그대로다
   assert.equal(X.xto(id, 20, 2), at20);
   assert.equal(X.xto(id, 60, 2), "");
+  // 계획에서 동작을 바꿔 둔 옛 모양(mv)도 고친 것이다
+  const o = { k: "str", id: at20, m: 20, nn: "하체 기본", mv: ["squat", "calf", "plank"] };
+  assert.equal(X.xmin(o, 60), 0);
+  assert.deepEqual(o.mv, ["squat", "calf", "plank"]);
+  assert.equal(X.xmin(o, 15), 1);
+  assert.match(say(X, o.id), /^squat\d+,calf\d+,plank\d+$/);
   X.R9.to = () => at20;
   assert.equal(say(X, X.xto(id, 15, 1)), say(X, id));
 });

@@ -287,7 +287,7 @@ const xmin = (x, m) => {
   const w = x.rd || x.mv ? GS.id(GS.of(x.id, x)) : x.id;
   m = Math.max(5, Math.min(60, Math.round(m)));
   if (m === x.m && m === SET(w).m) return 1;
-  const id = xto(w, m, x.nn ? R9.nb9(x.nn) : 0);
+  const id = xto(w, m, x.mv && x.mv.join() !== SET(x.id).mv.join() ? 1 : x.nn ? R9.nb9(x.nn) : 0);
   if (!id) return toast(m > x.m ? "동작을 더하면 더 길게 할 수 있어요" : "동작을 빼면 더 짧게 할 수 있어요"), 0;
   Object.assign(x, { id, m: SET(id).m });
   for (const k of ["rd", "mv", "at", "m0"]) delete x[k];
