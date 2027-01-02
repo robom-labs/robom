@@ -25,7 +25,8 @@ const parts=s=>{const p=rd(s).part;return`<div class="x_row gy_rw" style="--n:8"
 P.look('gym',{m:'gym',d:'full',cta:'line',html:()=>'<div class="gy_g"><section data-pn="gym.left"></section><section data-pn="gym.mid"></section><section class="x_gl" data-pn="gym.right"></section></div><section data-pn="gym.parts"></section>'});
 P.reg('gym',{init(s){Object.assign(s,{id:G.make('all',10),i:0,f:'s',sl:0,u:'',pl:0})},
  open(u,s){const x=u&&G.of(u);if(x){s.id=x.id;s.i=0;s.u=u;s.pl=0;P.draw(...ALL)}},enter(s){if(!s.id)s.id=G.make('all',10)},leave(){if(FM)FM.off();FM=null;if(H)H.off();H=null},resize(){P.draw(...ALL)},
- panes:{left:{body:left},mid:{body:mid,after:mount},right:{body:right},parts:{body:parts}},
+ // 세로 태블릿: 이름 길이만큼 글자를 줄여 단추를 화면 안에(551)
+ panes:{left:{body:left,after:e=>{const h=e.querySelector('h1');if(h)h.style.setProperty('--gy_k',h.textContent.length*.72+.75)}},mid:{body:mid,after:mount},right:{body:right},parts:{body:parts}},
  keys:{ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),' ':()=>O.gy_go()}});
 const step=n=>{const s=S(),L=rd(s).moves.length;O.gy_i((s.i+n+L)%L)};
 const put=(r,say,i,quiet)=>{const s=S(),old={id:s.id,i:s.i},m0=G.read(old.id).m;if(!r.ok)return P.say(r.why);s.id=r.id;if(!quiet)s.sel=[];s.was='';if(i!=null)s.i=i;s.i=Math.min(s.i,rd(s).moves.length-1);if(s.u){const p=G.edit(s.u,s.id);quiet?p.run():P.act(p.say,p.run)}else if(!quiet&&r.m!==m0)P.say(`${r.m}분으로 변경했어요`);P.draw('gym.left','gym.right','gym.parts');sync()};
