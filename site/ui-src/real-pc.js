@@ -88,7 +88,7 @@
   on.st_nm = async () => {
     const e = document.querySelector("#pc .st_n input"), n = e.value.replace(/\s+/g, " ").trim(), no = (t) => { pc_.say(esc_(t)); e.isConnected && e.focus(); };
     if (!n) return no("이름을 적어 주세요");
-    if (n === myName()) return pc_.shut("me");
+    if (n === myName()) return pc_.win_.some((w) => w.id === "me") ? pc_.shut("me") : pc_.say("지금과 같은 이름이에요");
     if (on.st_nm.w) return;
     on.st_nm.w = 1;
     try {
@@ -118,8 +118,8 @@
 
   // 헬스: 따라 하기를 끝내면 휴대폰과 똑같이 기록에도 남긴다.
   api.gyWarm = () => A.gywm();
-  api.gyLog = (u, r, sets) => A.gylg(u, r.sec, r.moves.length, sets);
-  api.gyDrop = (id) => RB.b.log.remove(id);
+  api.gyLog = (u, q) => A.gylg(u, q.s, q.c, q.rd, q.was);
+  api.gyDrop = (id) => RB.undone(id);
 
   // 고친 것이 어디까지 저장됐는지. 휴대폰과 맞추는 것은 서버에 저장이 켜진 사람만
   pc_.saved = () => ({ synced: "휴대폰에도 저장", sending: "저장 중", offline: "인터넷 연결 없음", local: "이 기기에 저장" })[RB.saveState] || "";
@@ -179,6 +179,11 @@
   };
 
   pc_.here = () => HERE;
+  // 뛴 날의 페이스는 기록 화면과 같은 값으로(계획에 적힌 분과 km는 반올림한 값이라 어긋난다)
+  pc_.ran8 = (k, u) => {
+    const L = RC.map((q) => q[5].r).filter((r) => r && r.date === k && r.km > 0 && r.sec > 0), r = L.find((q) => q.blockId === u) || (L.length === 1 ? L[0] : null);
+    return r ? api.pf(r.sec / r.km) : "";
+  };
   // PC 화면의 작은 설정(글쇠, 이미 본 배지)도 휴대폰과 같은 저장 하나(robom:ui:v1)에 둔다
   pc_.keep = (k, v) => { if (v !== undefined) { S.pcx = { ...S.pcx, [k]: v }; save(); } return S.pcx?.[k]; };
 
@@ -291,14 +296,16 @@
     Object.assign(st.gather, { d: "", ds: "", pc: "", rg: null, o: M().MI.get(id), want: 1, or: null });
     pc_.show("gather");
   };
-  // 1월 5일 전에는 로봄 장소에서만 모인다: 지도는 사람이 미는 대로 두고, 누르면 정해지는 곳을 단추에 적는다(529).
+  // 1월 5일 전에는 로봄 장소에서만 모인다. 핀이 그곳이 아니면 말없이 바꾸지 않고, 누르면 핀과 지도를 먼저 옮긴다(569).
   const goal = () => { const m = st.make?.m, n = m && M() && !M().live.pinAnywhere ? M().near(m.at)[0] : null; return n && n[4] < 20 ? n : null; };
-  fn.place.goalOf = (m) => { const n = st.make?.id == null && m === st.make?.m && goal(); return n ? n[0].replace(/ \([^)]*\)$/, "").replace(/ 구간$/, "") : ""; };
-  const made = () => { const n = fn.place.goalOf(st.make?.m); return n ? `${n}에서 만들기` : ""; };
+  const short = (n) => n.replace(/ \([^)]*\)$/, "").replace(/ 구간$/, ""), off = () => { const n = st.make?.id == null && goal(); return n && !M().onSpot(n) ? n : null; };
+  fn.place.goalOf = (m) => { const n = st.make?.id == null && m === st.make?.m && goal(); return n && M().onSpot(n) ? short(n[0]) : ""; };
+  const made = () => { const n = off(); return n ? `${M().toward(short(n[0]))} 옮기기` : st.make?.id == null ? "정모 만들기" : ""; };
   const tell = () => { const b = document.querySelector('#pc .mk_f [data-do="mk_ok"]'), t = made(); if (b && t && b.textContent !== t) b.textContent = t; const n = document.querySelector("#pc .mk_nm"); if (n && st.make?.m) n.placeholder = pc_.mkT(st.make.m); };
   /** 이름 아래의 주소 한 줄(530). */
-  const where = () => { const e = document.querySelector("#pc .mk_ad"), m = st.make?.m; if (e && m) e.textContent = M()?.addr(m.at) || ""; };
-  wrap("make", "form", (b) => b().replace(/(<p class="mk_ad">)/, (t) => t + esc((st.make?.m && M()?.addr(st.make.m.at)) || "")));
+  const adr9 = (m) => (off() ? M().soon : M()?.addr(m.at) || "");
+  const where = () => { const e = document.querySelector("#pc .mk_ad"), m = st.make?.m; if (e && m) e.textContent = adr9(m); };
+  wrap("make", "form", (b) => b().replace(/(<p class="mk_ad">)/, (t) => t + esc(st.make?.m ? adr9(st.make.m) : "")));
   fn.place.nameAt = ((f) => (la, lo) => M()?.nameOf(la, lo) || f(la, lo))(fn.place.nameAt);
   fn.meet.draftAt = ((f) => (m, la, lo) => {
     const r = f(m, la, lo), at = m.at, was = m.p;
@@ -322,7 +329,7 @@
     if (M().live.pinAnywhere) return make();
     const m = st.make.m, n = goal();
     if (!n) { M().spots(); return pc_.say("모일 곳을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요"); }
-    return make(n);
+    return M().onSpot(n) ? make(n) : on.mk_to(n[1], n[2], n[0]);
   };
   // 톡
   const T = fn.talk, sid = () => st.talk.id, line = (k) => T.messages(sid()).find((m) => m.k === +k), raw = (k) => MS[sid()]?.[+k];
@@ -437,7 +444,7 @@
     pc_.say(M()?.G.rErr ? esc(M().G.rErr) : "톡방을 다시 불러왔어요. 한 번 더 눌러 주세요");
   };
   addEventListener("visibilitychange", () => { if (!document.hidden && M() && ["gather", "talk"].includes(now())) M().fresh(); });
-  pc.addEventListener("pc:show", (e) => { if (["gather", "talk", "make"].includes(e.detail.n)) M() ? M().fresh() : got().then(all); if (e.detail.n === "make" && M()?.G.k === "ok") M().spots(); if (e.detail.n !== "talk") M()?.shut([...pops.keys()]); });
+  pc.addEventListener("pc:show", (e) => { if (["gather", "talk", "make"].includes(e.detail.n)) M() ? M().fresh() : got().then(all); if (e.detail.n === "make" && M()?.G.k === "ok") Promise.resolve(M().spots()).then(() => { tell(); where(); }); if (e.detail.n !== "talk") M()?.shut([...pops.keys()]); });
 
   // 알림이나 보낸 주소로 바로 온 톡방과 정모(#room=, #meetup=)
   const to = /^#(room|meetup)=(.+)$/.exec(location.hash);

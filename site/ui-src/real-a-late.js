@@ -263,11 +263,11 @@ rgd = (x, g) => { const p = x.at, q = RCT[g]; return p ? Math.hypot((p[0] - q[0]
   R.race = (p) => {
     const x = RACES[p.i];
     if (!x) return `${top_("")}<div class="p">${RCS.s === "err" ? `<button class="btn go" ${a("ragain")}>${ic("repeat", 20)}다시</button>` : ""}</div>`;
-    const [k] = rst(x), i = p.i, on = (S.rn || []).includes(x.n), bell = `<button class="btn gh" ${a("apply", 0, i)}>${ic(on ? "check" : "bell", 20)}${on ? "알림 켜짐" : k === "end" ? "내년에 알려 주기" : "접수 알림"}</button>`;
+    const [k] = rst(x), i = p.i, foot = k === "open" ? `<button class="btn go" ${a("apply", 1, i)}>신청하러 가기</button>` : x.url ? `<button class="btn ${k === "tbd" ? "go" : "gh"}" ${a("rsite", i)}>공식 사이트</button>` : "";
     return r0(p)
       .replace(/D-0</, "오늘<").replace("요일" + (x.t ? " " + x.t : "") + "</b>", (s) => (x.tt ? s.replace("</b>", ' <span class="mut" style="font-weight:500">예정</span></b>') : s))
       .replace('<div class="sec"><h2>거리</h2>', (s) => (x.px ? `<span style="display:block;position:relative;height:150px;border-radius:var(--r);overflow:hidden;margin-top:20px;background:var(--sf)">${jmap(x.at, 350, 150)}</span>` : "") + (x.k.length ? s : '<div class="sec" hidden><h2></h2>'))
-      .replace(/<div class="fix">[\s\S]*$/, `<div class="fix">${k === "open" ? `<button class="btn go" ${a("apply", 1, i)}>신청하러 가기</button>` : `${x.url ? `<button class="btn ${k === "tbd" ? "go" : "gh"}" ${a("rsite", i)}>공식 사이트</button>` : ""}${bell}`}</div>`);
+      .replace(/<div class="fix">[\s\S]*$/, foot && `<div class="fix">${foot}</div>`);
   };
   A.apply = (o, i) => (+o ? RACES[i].url && LINK(RACES[i].url) : a0(o, i));
   A.rsite = (i) => LINK(RACES[i].off || RACES[i].url);
@@ -353,12 +353,23 @@ const cneed = (k = near_() ? "near" : RGK[FT.reg]) => {
     toast("코스를 못 받았어요", null, ["다시", () => { cneed(k); }]);
   });
 };
+/** 대회를 보는 동안 코스를 조용히 먼저 받아 둔다(565): 코스를 누르면 자료가 온 뒤 화면을 한 번 더 그리느라 끊겼다. */
+let cpt = 0;
+const cpre = () => {
+  clearTimeout(cpt);
+  cpt = setTimeout(() => {
+    const k = near_() ? "near" : RGK[FT.reg], on = () => (tab === "find" && FT.t === "course") || ["pinm", "mkjm", "lib1", "item"].includes(cur().n);
+    if (tab !== "find" || !k || CLD[k] || COL[k] || (k === "near" && !PLC.on) || (navigator.connection && navigator.connection.saveData)) return;
+    COL[k] = 1;
+    cload(k).then(() => { COL[k] = 0; if (on()) wre_(); }, () => { COL[k] = 0; if (on()) cneed(k); });
+  }, 700);
+};
 const cwait = (h) => (CLD[near_() ? "near" : RGK[FT.reg]] ? h : h.replace(/ 코스 0곳</, " 코스<").replace(/<b>0곳<\/b>/, "<b></b>").replace(/<div class="(ra1|wemp in)">[\s\S]*?<\/div>/, ""));
 const wfind = (o) => {
   const f = o.find;
   o.find = (p = {}, ...q) => {
     if (p.t) FT.t = p.t;
-    if (FT.t !== "course") return rwait(f(p, ...q));
+    if (FT.t !== "course") { cpre(); return rwait(f(p, ...q)); }
     if (near_() && !PLC.on) FT.reg = rgn();
     cneed();
     return cwait(f(p, ...q));

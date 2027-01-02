@@ -574,7 +574,7 @@ test("장소 자료와 장소 쪽은 16개 시·도 모두의 진짜 장소를 �
   const placeById = new Map(places.map((place) => [place.id, place]));
   assert.deepEqual([placeById.get("masan-marine-park").lat, placeById.get("masan-marine-park").lng], [35.186, 128.564]);
   assert.equal(placeById.get("wonju-stadium").lng, 127.943);
-  assert.deepEqual([placeById.get("nammaeji").lat, placeById.get("nammaeji").lng], [35.828, 128.745]);
+  assert.deepEqual([placeById.get("nammaeji").lat, placeById.get("nammaeji").lng], [35.82706, 128.74622]);
   assert.deepEqual([placeById.get("seonam-lake").lat, placeById.get("seonam-lake").lng], [35.517, 129.327]);
   assert.equal(placeById.get("cheongna-lake").city, "서해구");
   assert.equal(placeById.get("wolmi-park").city, "제물포구");

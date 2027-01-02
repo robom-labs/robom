@@ -40,14 +40,25 @@ window.TN12 = (() => {
     R2.sort((p, q) => (p.ev ? 1 : 0) - (q.ev ? 1 : 0));
     return { L, R: R2, S: S1, rc };
   };
+  // 보이는 하루: 계획에 그날 실제로 뛴 것을 더한다(564). 고치고 옮기는 일은 위의 day 로만 한다
+  const dayv = (pr, k) => {
+    const D = day(pr, k);
+    if (!window.RX8 || k > TODAY) return D;
+    const L = RX8(k, D.L), R2 = L.filter((x) => x.k === "run");
+    R2.sort((p, q) => (p.ev ? 1 : 0) - (q.ev ? 1 : 0));
+    return { ...D, L, R: R2 };
+  }, kvd = (x) => x.rk ? +x.dk.toFixed(1) : kvr(x), one1 = (v) => +v.toFixed(1);
+  // 한 줄에 적는 값: 거리를 못 잰 러닝은 분으로(571). 이름은 시작 창과 같게: 회복런, 파틀렉, 스트라이드
+  const mk9 = (z, nv) => nv || z.nk ? [mnr(z), "분"] : [kvd(z), "km"], GX = (x, g) => !wide() && x && x.i && ["e0", "t7", "e2"].includes(x.i.v) ? T9.nm9(x) : GN[g];
   const fg7 = (x) => {
     const L = P9.LID || {};
     return x.g && GN[x.g] ? x.g : Object.keys(L).find((g) => GN[g] && L[g] === x.id) || "n";
   };
-  const q5 = window.Q5 = (x) => {
+  // vd: 이 사람의 지금 수준이 아닌 다른 수준으로 셀 때(QR로 온 한 주를 담기 전, 571)
+  const q5 = window.Q5 = (x, vd) => {
     try {
       if (document.querySelector("#app.wide") || !x || x.k !== "run" || !"tfr".includes(x.g || "-") || x.lg) return "";
-      const s = R9.sg(x) || T9.sg9({ ...x, k: "run" });
+      const s = vd && !(x.i && x.i.v) ? T9.sg9(x, vd) : R9.sg(x) || T9.sg9({ ...x, k: "run" });
       if (!s || !s.L) return "";
       if (s.rep) {
         const p = s.pair[0];
@@ -83,12 +94,12 @@ window.TN12 = (() => {
     return `<span class="p35 ${two ? "p35b" : ""}" data-n="${L.length}">${L.map(([v, h, t]) => !h ? c(t || "조깅", v) : h === 2 ? c("시간", v, 1) + (pc2 ? c("페이스", pc2, 1) : "") : two && pc2 ? `<span class="h"><i class="n">${pc2}</i><b>${u35(v.replace(/^오르막 /, ""))}</b></span>` : one(M35[g] || t, v.replace(/^오르막 /, ""))).join("")}</span>`;
   };
   const row = (pr, k) => {
-    const D = day(pr, k), x = D.R.find((z) => !z.done) || D.R[0] || D.S[0], d7 = x && x.k === "run" && !x.done ? D.R.filter((z) => z.done) : [], nv = pr.p.nv, past = k < TODAY, td = k === TODAY, dn = x && D.L.every((z) => z.done), dw = T9.dw(k), run = D.R.length, R7 = d7.length ? D.R.filter((z) => !z.done) : D.R, tot = nv ? R7.reduce((t, z) => t + mnr(z), 0) : R7.reduce((t, z) => t + kvr(z), 0) + (D.rc && !D.R.some((z) => z.race) ? Math.round(G.rkm(k) || 0) : 0);
-    const can = x && x.k === "run" && !past && !x.done && !x.race && x.jm == null && !D.rc, g = !x ? "" : x.k !== "run" ? "s" : x.lg ? "l" : x.src === "p9" && x.g ? x.g : nv ? x.g || "e" : fg7(x), own = x && x.k === "run" && x.src !== "p9" && x.done, jm = x && x.jm != null && JM[x.jm];
-    const w1 = nv && x && x.k === "run" && x.g === "w" && x.jm == null, n = w1 ? K.stg(pr.p.run) : D.rc ? esc(D.rc.n) : !x ? off(pr, k) ? "쉬는 중" : past && pr.start && k < pr.start ? "" : "휴식" : x.k !== "run" ? T9.nm9(x) : jm ? "정모" : own ? T9.nm9(x) : nv || !GN[g] ? TERM9(x) : GN[g], sub = d7.length ? ic("check", 14) + d7.map((z) => `${esc(z.src === "p9" && GN[z.lg ? "l" : z.g] || T9.nm9(z))} ${nv ? mnr(z) + "분" : kvr(z) + "km"}`).join(", ") : own && !"elt".includes(g) ? "" : D.rc ? "" : jm ? `${/* @__PURE__ */ ((z) => z)(jt12(jm.t))}, ${jm.p}` : w1 ? "" : x && x.k === "run" ? nv && x.g !== "w" ? x.done && x.pb8 || "" : x.done && x.pb8 != null ? x.pb8 : nv || x.g === "w" ? K.stg(pr.p.run) : p5s(x, pr.p.dist) : "", ex = (R7.length > 1 ? `<i>+${R7.length - 1}</i>` : "") + (run && D.S.length ? "<i>+헬스</i>" : "");
+    const D = dayv(pr, k), x = D.R.find((z) => !z.done) || D.R[0] || D.S[0], d7 = x && x.k === "run" && !x.done ? D.R.filter((z) => z.done) : [], nv = pr.p.nv, past = k < TODAY, td = k === TODAY, dn = x && D.L.every((z) => z.done), dw = T9.dw(k), run = D.R.length, R7 = d7.length ? D.R.filter((z) => !z.done) : D.R, tot = nv ? R7.reduce((t, z) => t + mnr(z), 0) : one1(R7.reduce((t, z) => t + kvd(z), 0)) + (D.rc && !D.R.some((z) => z.race) ? Math.round(G.rkm(k) || 0) : 0);
+    const can = x && x.k === "run" && !past && !x.done && !x.race && x.jm == null && !D.rc, g = !x ? "" : x.k !== "run" ? "s" : x.rx ? "n" : x.lg ? "l" : x.src === "p9" && x.g ? x.g : nv ? x.g || "e" : fg7(x), own = x && x.k === "run" && x.src !== "p9" && x.done, jm = x && x.jm != null && JM[x.jm];
+    const w1 = nv && x && x.k === "run" && x.g === "w" && x.jm == null, n = w1 ? K.stg(pr.p.run) : D.rc ? esc(D.rc.n) : !x ? off(pr, k) ? "쉬는 중" : past && pr.start && k < pr.start ? "" : "휴식" : x.k !== "run" ? T9.nm9(x) : jm ? "정모" : own ? T9.nm9(x) : nv || !GN[g] ? TERM9(x) : GX(x, g), sub = d7.length ? ic("check", 14) + d7.map((z) => `${esc(z.src === "p9" && GX(z, z.lg ? "l" : z.g) || T9.nm9(z))} ${mk9(z, nv).join("")}`).join(", ") : own && !x.rx && !"elt".includes(g) ? "" : D.rc ? "" : jm ? `${/* @__PURE__ */ ((z) => z)(jt12(jm.t))}, ${jm.p}` : w1 ? "" : x && x.k === "run" ? nv && x.g !== "w" ? x.done && x.pb8 || "" : x.done && x.pb8 != null ? x.pb8 : nv || x.g === "w" ? K.stg(pr.p.run) : p5s(x, pr.p.dist) : "", ex = (R7.length > 1 ? `<i>+${R7.length - 1}</i>` : "") + (run && D.S.length ? "<i>+헬스</i>" : "");
     const t35 = td && !nv && !past && x && x.k === "run" && !x.done && x.jm == null && !D.rc && !d7.length && !(run > 1) ? p35(x, pr.p.dist) : "";
-    const gz = (z) => nv ? z.g || "e" : z.lg ? "l" : z.src === "p9" && z.g ? z.g : fg7(z), dd = !wide() && run > 1 && !D.rc ? `<span class="dd7">${D.R.slice(0, 2).map((z, j) => `<span class="dl7" data-g="${gz(z)}">${D.R.some((q) => q.done) ? "" : ""}<b class="nm nofit">${z.jm != null && JM[z.jm] ? "정모" : esc(nv || z.src !== "p9" && z.done ? T9.nm9(z) : GN[gz(z)] || T9.nm9(z))}</b>${z.done && !dn ? ic("check", 14) : ""}${!j && D.S.length ? "<u>+헬스</u>" : j && run > 2 ? `<u>+${run - 2}</u>` : ""}<em>${nv ? mnr(z) : kvr(z)}<small>${nv ? "분" : "km"}</small></em></span>`).join("")}</span>` : "";
-    return `<li data-k="${k}" ${x ? `data-u="${x.u}"` : ""} ${can ? 'data-dg="1"' : ""} class="pk5i r12 ${td ? "td" : ""} ${past ? "ps" : ""} ${dn ? "dn" : ""} ${x || D.rc ? "" : "rs"} ${d7.length ? "b7r" : ""} ${t35 ? "t35" : ""}" data-g="${D.rc ? "c" : g}"><button class="pk5h" ${a("d12", k)}><span class="pkd"><b>${td ? "오늘" : WD[dw]}</b><small>${+k.slice(8)}</small></span>${dd || `<span class="n12"><b class="nm nofit"><span>${n}</span>${ex}</b>${t35 ? `<small class="d35">(${W35[g]})</small>` : sub ? `<small>${sub}</small>` : ""}</span>`}${dd ? "" : tot ? `<span class="k12">${tot}<small>${nv ? "분" : "km"}</small></span>` : x && x.k !== "run" ? `<span class="k12">${x.m}<small>분</small></span>` : ""}<span class="e12">${dn && x ? ic("check", 20) : can ? '<i class="hdl" aria-hidden="true"></i>' : ""}</span>${t35}</button></li>`;
+    const gz = (z) => z.rx ? "n" : nv ? z.g || "e" : z.lg ? "l" : z.src === "p9" && z.g ? z.g : fg7(z), dd = !wide() && run > 1 && !D.rc ? `<span class="dd7">${D.R.slice(0, 2).map((z, j) => `<span class="dl7" data-g="${gz(z)}">${D.R.some((q) => q.done) ? "" : ""}<b class="nm nofit">${z.jm != null && JM[z.jm] ? "정모" : esc(nv || z.src !== "p9" && z.done ? T9.nm9(z) : GX(z, gz(z)) || T9.nm9(z))}</b>${z.done && !dn ? ic("check", 14) : ""}${!j && D.S.length ? "<u>+헬스</u>" : j && run > 2 ? `<u>+${run - 2}</u>` : ""}<em>${mk9(z, nv)[0]}<small>${mk9(z, nv)[1]}</small></em></span>`).join("")}</span>` : "";
+    return `<li data-k="${k}" ${x ? `data-u="${x.u}"` : ""} ${can ? 'data-dg="1"' : ""} class="pk5i r12 ${td ? "td" : ""} ${past ? "ps" : ""} ${dn ? "dn" : ""} ${x || D.rc ? "" : "rs"} ${d7.length ? "b7r" : ""} ${t35 ? "t35" : ""}" data-g="${D.rc ? "c" : g}"><button class="pk5h" ${D.L.length === 1 && x.rx ? a("go", "recd", JSON.stringify({ i: RX8.i(x.rx) })) : a("d12", k)}><span class="pkd"><b>${td ? "오늘" : WD[dw]}</b><small>${+k.slice(8)}</small></span>${dd || `<span class="n12"><b class="nm nofit"><span>${n}</span>${ex}</b>${t35 ? `<small class="d35">(${W35[g]})</small>` : sub ? `<small>${sub}</small>` : ""}</span>`}${dd ? "" : tot ? `<span class="k12">${tot}<small>${nv ? "분" : "km"}</small></span>` : x && (x.k !== "run" || x.nk) ? `<span class="k12">${x.nk ? mnr(x) : x.m}<small>분</small></span>` : ""}<span class="e12">${dn && x ? ic("check", 20) : can ? '<i class="hdl" aria-hidden="true"></i>' : ""}</span>${t35}</button></li>`;
   };
   const jt12 = (t) => {
     const m = /(오전|오후|아침|저녁|밤|낮)\s*\d+시(?:\s*\d+분)?/.exec(t || "");
@@ -124,22 +135,27 @@ window.TN12 = (() => {
     Plan.save();
   };
   let IN = 0, W7V = null;
+  /** 이 주가 계획에서 물려받는 것: 요일과 종류와 한 주 거리 */
+  const sg9 = (pr, i) => {
+    const b = pr.p, s = {};
+    ["days", "hard", "long", "rt", "lk", "ht", "hu", "al", "eq", "nl"].forEach((n) => {
+      if (b[n] !== void 0) s[n] = b[n];
+    });
+    s.km = Math.max(5, Math.round(((pr.wk || {})[i] || {}).ks || G.bK(pr, i)));
+    return JSON.stringify(s);
+  };
   const inh = (pr) => {
     if (IN || !pr || !pr.lv || pr.p.nv || pr.df || pr.nr || !pr.W) return;
     const c = T9.wkN(pr);
     let f0 = -1;
+    if (NM7.sweep()) Plan.save();
     for (let i = c; i < pr.W.length; i++) rx12(pr, i);
     for (let i = c; i < pr.W.length; i++) {
-      if (!K.pl(pr, i)) continue;
+      if (!K.pl(pr, i) || NM7.on(T9.ks7(pr, i)[0])) continue; // 손으로 고친 주(374)는 그대로
       const w = (pr.wk || {})[i];
       if (i === c && !(w && w.ih === "")) continue;
       if (w && w.ih == null && !w.au || !okw(pr, i)) continue;
-      const b = pr.p, lt = 0, km2 = Math.max(5, Math.round(w && w.ks || G.bK(pr, i))), s = {};
-      ["days", "hard", "long", "rt", "lk", "ht", "hu", "al", "eq", "nl"].forEach((n) => {
-        if (b[n] !== void 0) s[n] = b[n];
-      });
-      s.km = km2;
-      const sg = JSON.stringify(s);
+      const b = pr.p, lt = 0, sg = sg9(pr, i), km2 = JSON.parse(sg).km;
       if (w && w.ih === sg) continue;
       const q = K.get(pr, i);
       ["ht", "fz", "dk", "mm", "hm", "hi", "ev", "al", "nb", "n1", "nl", "eq", "kp"].forEach((n) => {
@@ -201,10 +217,10 @@ window.TN12 = (() => {
     const i = Z.i, ks = T9.ks7(pr, i);
     fill(pr, i);
     inh(pr);
-    const nv = pr.p.nv, past = ks[6] < TODAY, D = ks.map((k) => day(pr, k)), dn = G.r1(D.reduce((t2, d) => t2 + d.R.filter((x) => x.done).reduce((q, x) => q + (nv ? mnr(x) : kvr(x)), 0), 0)), t = nv ? D.reduce((t2, d) => t2 + d.R.reduce((q, x) => q + mnr(x), 0), 0) : K.wt(pr, i), n = wn(pr, i, ks);
+    const nv = pr.p.nv, past = ks[6] < TODAY, D = ks.map((k) => dayv(pr, k)), dn = one1(D.reduce((t2, d) => t2 + d.R.filter((x) => x.done).reduce((q, x) => q + (nv ? mnr(x) : x.rk ? x.dk : kvr(x)), 0), 0)), t = !nv && dn && !NM7.left(ks) ? dn : Math.max(dn, G.r1((nv ? ks.reduce((t2, k) => t2 + day(pr, k).R.reduce((q, x) => q + mnr(x), 0), 0) : K.wt(pr, i)) + NM7.more(ks))), /* 더 뛸 것이 없으면 뛴 거리 그대로(571) */ end7 = ks.every((k, j) => k < TODAY || k === TODAY && D[j].R.length && D[j].R.every((x) => x.done)), /* 이번 주에 더 뛸 날이 없으면 누를 것이 없다: 누르면 다음 주들이 대신 바뀌었다(564) */ n = wn(pr, i, ks);
     return `<section class="k5 st5 wk5 lv p12">${K.bk(1, pr.p)}<div class="k5t">${T9.tabs("prog").replace(/<button class="pc8"[\s\S]*?<\/button>/, chip(pr))}</div>
 <div class="h12"><button class="t12" ${a("tt", "cal")}>월간</button><span class="w12"><button class="ib" aria-label="앞 주" ${i ? a("wi9", i - 1) : "disabled"}>${ic("back", 20)}</button><b>${n}</b><button class="ib nx" aria-label="뒤 주" ${a("wi9", i + 1)}>${ic("back", 20)}</button></span>${past ? '<span class="t12 no"></span>' : `<button class="t12" ${a("ed12")}>수정</button>`}</div>
-<div class="b12 ${dn ? "dn7" : ""} ${pr.off && off(pr, TODAY) ? "of7" : ""}"><span class="v12">${dn ? `<b class="d">${dn}</b><i>/</i>` : ""}<button ${past || nv ? "disabled" : a("w7j")} aria-label="주간 거리"><b>${t}</b><small>${nv ? "분" : "km"}</small></button></span>${nv ? `<small class="y12d">하루 ${pr.p.mn || 20}분</small>` : ""}${past ? "" : `<span class="w7pm"><button class="ib" aria-label="줄이기" ${a("w7x", -1)}>${ic("minus", 24)}</button><button class="ib" aria-label="늘리기" ${a("w7x", 1)}>${ic("plus", 24)}</button></span>`}</div>
+<div class="b12 ${dn ? "dn7" : ""} ${pr.off && off(pr, TODAY) ? "of7" : ""}"><span class="v12">${dn && dn < t && ks.some((k) => day(pr, k).R.length) ? `<b class="d">${dn}</b><i>/</i>` : ""}<button ${past || nv || end7 ? "disabled" : a("w7j")} aria-label="주간 거리"><b>${t}</b><small>${nv ? "분" : "km"}</small></button></span>${nv ? `<small class="y12d">하루 ${pr.p.mn || 20}분</small>` : ""}${past ? "" : `<span class="w7pm"><button class="ib" aria-label="줄이기" ${end7 ? "disabled" : a("w7x", -1)}>${ic("minus", 24)}</button><button class="ib" aria-label="늘리기" ${end7 ? "disabled" : a("w7x", 1)}>${ic("plus", 24)}</button></span>`}</div>
 <ul class="pk5l l12">${ks.map((k) => row(pr, k)).join("")}</ul></section>`;
   };
   const fq5 = () => {
@@ -596,21 +612,27 @@ window.TN12 = (() => {
     })(T9.ks7(pr, i).filter((k) => k >= TODAY && !day(pr, k).rc).map((k) => [k, day(pr, k).R.find((x) => x.src === "p9" && !x.ev && !x.done && x.jm == null)]).filter((z) => z[1])).map((z) => z[1]);
     return Math.max(5, Math.round(K.wt(pr, i) - mv.reduce((t, x) => t + Math.max(0, kvr(x) - (hr(x.g) && !x.lg ? 4 : 2)), 0)));
   };
+  /** 이 주에 적을 수 있는 가장 작은 km. 뛴 것과 남은 날 수를 본다 */
+  const lo7 = (i) => {
+    const ks = T9.ks7(on(), i);
+    return NM7.on(ks[0]) ? Math.max(5, NM7.least(ks)) : Math.round(min7(i) + NM7.more(ks));
+  };
   // 547: 일곱 날을 한 화면에 두고 줄마다 바로 고친다. 종류는 눌러서 고르고, 거리는 - 와 +. 지난 날에는 실제로 뛴 것
   let EK = null;
   const EB8 = () => {
-    const pr = on(), i = T9.W9.i, nv = pr.p.nv, ks = T9.ks7(pr, i), c = T9.wkN(pr), of = pr.off && pr.off[1] > TODAY, eq2 = NM7.on(ks[0]) ? NM7.even(ks[0]) ? 1 : 0 : K.get(pr, i).eq ? 1 : 0, u = nv ? "분" : "km", sum = Math.round(ks.reduce((t, k) => t + (kd12(pr, k) || 0), 0)), KN = nv ? [["w", "러닝"], ["x", "휴식"]] : [..."eltfhr"].map((q) => [q, GN[q]]).concat([["x", "휴식"]]);
+    const pr = on(), i = T9.W9.i, nv = pr.p.nv, ks = T9.ks7(pr, i), c = T9.wkN(pr), of = pr.off && pr.off[1] > TODAY, eq2 = NM7.on(ks[0]) ? NM7.even(ks[0]) ? 1 : 0 : K.get(pr, i).eq ? 1 : 0, u = nv ? "분" : "km", sum = nv ? Math.round(ks.reduce((t, k) => t + (kd12(pr, k) || 0), 0) + NM7.more(ks)) : NM7.sum(ks), left = ks.filter((k) => k >= TODAY && !day(pr, k).rc && day(pr, k).R.some((z) => !z.done && z.jm == null)).length, KN = nv ? [["w", "러닝"], ["x", "휴식"]] : [..."eltfhr"].map((q) => [q, GN[q]]).concat([["x", "휴식"]]);
     const dt = `${+ks[0].slice(5, 7)}월 ${+ks[0].slice(8)}일~${+ks[6].slice(5, 7)}월 ${+ks[6].slice(8)}일`, n0 = wn(pr, i, ks), w9 = /주$/.test(n0);
     const row = (k, j) => {
-      const D = day(pr, k), x = mn12(D), dn = D.R.length && D.R.every((z) => z.done), no = k < TODAY || off(pr, k) || D.rc || dn || nv && D.R.some((z) => z.done), v = kd12(pr, k), jm = x && x.jm != null && JM[x.jm], g = D.rc ? "r" : !x ? "x" : nv ? "w" : x.lg ? "l" : x.g || "e", n = D.rc ? "대회" : jm ? "정모" : !x ? "휴식" : nv ? "러닝" : GN[g] || T9.nm9(x), d = W7[j], ran = D.R.some((z) => z.done), rc = !ran && k <= TODAY && window.ML5 ? ML5.calc().L.filter((z) => z.k === k && !z.h) : [], rkm = rc.reduce((t, z) => t + z.km, 0), rt = rc.reduce((t, z) => t + z.s, 0);
+      const D = day(pr, k), x = mn12(D), dn = D.R.length && D.R.every((z) => z.done), no = k < TODAY || off(pr, k) || D.rc || dn || nv && D.R.some((z) => z.done), v = kd12(pr, k), jm = x && x.jm != null && JM[x.jm], g = D.rc ? "r" : !x ? "x" : nv ? "w" : x.lg ? "l" : x.g || "e", n = D.rc ? "대회" : jm ? "정모" : !x ? "휴식" : nv ? "러닝" : GX(x, g) || T9.nm9(x), d = W7[j], ran = D.R.some((z) => z.done), rc = !ran && k <= TODAY ? RX8(k, []) : [], rkm = rc.reduce((t, z) => t + z.dk, 0), rt = rc.reduce((t, z) => t + z.did, 0), v9 = nv ? v : +NM7.sumDay(k).toFixed(1); // v9: 못 고치는 줄에 보이는 숫자. 합계와 같은 셈(566)
+      const nk = !nv && ran && !v9 && G.seen(k).find((z) => z.nk);
       const dd = `<b class="${k === TODAY ? "td" : ""}">${WD[d]}<small>${+k.slice(8)}</small></b>`;
-      if (no && rc.length && !D.rc) return `<li class="no" data-g="e">${dd}<span class="wkp">${ic("check", 18)}러닝</span><em>${rkm >= 0.05 ? `${+rkm.toFixed(1)}<small>km</small>` : `${Math.max(1, Math.round(rt / 60))}<small>분</small>`}</em></li>`;
-      if (no || jm) return `<li class="no" data-g="${ran || D.rc || jm ? g : "x"}">${dd}<span class="wkp">${ran ? ic("check", 18) : ""}${ran ? T9.nm9(D.R.find((z) => z.done)) : D.rc || jm ? n : off(pr, k) && k >= TODAY ? "쉬는 중" : "지난 날"}</span><em>${ran || D.rc || jm ? v ? `${v}<small>${u}</small>` : "" : ""}</em></li>`;
+      if (no && rc.length && !D.rc) return `<li class="no" data-g="e">${dd}<span class="wkp">${ic("check", 18)}러닝</span><em>${nv ? `${rt}<small>분</small>` : `${+rkm.toFixed(1)}<small>km</small>`}</em></li>`;
+      if (no || jm) return `<li class="no" data-g="${ran || D.rc || jm ? g : "x"}">${dd}<span class="wkp">${ran ? ic("check", 18) : ""}${ran ? T9.nm9(D.R.find((z) => z.done)) : D.rc || jm ? n : off(pr, k) && k >= TODAY ? "쉬는 중" : "지난 날"}</span><em>${v9 ? `${v9}<small>${u}</small>` : nk ? `${mnr(nk)}<small>분</small>` : ""}</em></li>`;
       const op8 = EK === k;
-      return `<li class="${op8 ? "op" : ""} ${x ? "" : "wkr"}" data-g="${g}">${dd}<button class="wkk" aria-haspopup="true" aria-expanded="${op8}" aria-label="${WD[d]}요일 ${n}, 종류 바꾸기" ${a("ek8", k)}>${n}${ic("down", 16)}</button><span class="wkm"><button class="ib" aria-label="${WD[d]}요일 줄이기" ${x ? a("en8", k, -1) : "disabled"}>${ic("minus", 22)}</button><em>${x ? `${v}<small>${u}</small>` : "0"}</em><button class="ib" aria-label="${WD[d]}요일 늘리기" ${a("en8", k, 1)}>${ic("plus", 22)}</button></span>${op8 ? `<div class="wkq ${j > 3 ? "up" : ""} ${nv ? "n2" : ""}" role="menu">${KN.map(([q, t]) => `<button role="menuitemradio" aria-checked="${q === g}" class="${q === g ? "on" : ""}" data-g="${q}" ${a("eg8", k, q)}>${t}</button>`).join("")}</div>` : ""}</li>`;
+      return `<li class="${op8 ? "op" : ""} ${x ? "" : "wkr"}" data-g="${g}">${dd}<button class="wkk" aria-haspopup="true" aria-expanded="${op8}" aria-label="${WD[d]}요일 ${n}, 종류 바꾸기" ${a("ek8", k)}>${n}${ic("down", 16)}</button><span class="wkm"><button class="ib" aria-label="${WD[d]}요일 줄이기" ${x ? a("en8", k, -1) : "disabled"}>${ic("minus", 22)}</button><em>${x ? `${ran && !nv ? v9 : v}<small>${u}</small>` : rc.length ? nv ? `${rt}<small>분</small>` : `${+rkm.toFixed(1)}<small>km</small>` : "0"}</em><button class="ib" aria-label="${WD[d]}요일 늘리기" ${a("en8", k, 1)}>${ic("plus", 22)}</button></span>${op8 ? `<div class="wkq ${j > 3 ? "up" : ""} ${nv ? "n2" : ""}" role="menu">${KN.map(([q, t]) => `<button role="menuitemradio" aria-checked="${q === g}" class="${q === g ? "on" : ""}" data-g="${q}" ${a("eg8", k, q)}>${t}</button>`).join("")}</div>` : ""}</li>`;
     };
-    return `<div class="h8"><button class="ib" aria-label="앞 주" ${i > c ? a("ew8", -1) : "disabled"}>${ic("back", 22)}</button><h2>${w9 ? n0 : dt}${w9 ? `<small>${dt}</small>` : ""}</h2><button class="ib" aria-label="다음 주" ${a("ew8", 1)}>${ic("right", 22)}</button><em><i>계획</i>${sum}<small>${u}</small></em></div>
-${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰는 날"><b>뛰는 날</b>${((z) => [2, 3, 4, 5, 6, 7].map((n) => `<button class="${n === z.on ? "on" : ""}" aria-pressed="${n === z.on}" aria-label="${n}일" ${n < z.min || n > z.max ? "disabled" : ""} ${a("dy7", n)}>${n}</button>`).join(""))(NM7.runs(ks[0]))}</div>`}${nv ? "" : `<div class="sg12 eq7"><button class="${eq2 ? "on" : ""}" aria-pressed="${!!eq2}" ${a("eq7", 1)}>똑같이</button><button class="${eq2 ? "" : "on"}" aria-pressed="${!eq2}" ${a("eq7", 0)}>롱런 길게</button></div>`}<ul class="ed8">${ks.map(row).join("")}</ul>${nv ? `<div class="g12h">달리기와 걷기</div><div class="st12"><button class="ib" aria-label="짧게" ${a("es12", -1)}>${ic("minus", 24)}</button><b>${K.stg(pr.p.run)}</b><button class="ib" aria-label="길게" ${a("es12", 1)}>${ic("plus", 24)}</button></div>` : ""}<div class="ef12"><button class="btn gh ${of ? "rs7" : ""}" ${of ? a("w7r") : a("k5rq")}>${of ? "훈련 재개" : "훈련 쉬기"}</button><button class="btn" ${a("close")}>완료</button></div>`;
+    return `<div class="h8"><button class="ib" aria-label="앞 주" ${i > c ? a("ew8", -1) : "disabled"}>${ic("back", 22)}</button><h2>${w9 ? n0 : dt}${w9 ? `<small>${dt}</small>` : ""}</h2><button class="ib" aria-label="다음 주" ${a("ew8", 1)}>${ic("right", 22)}</button><em><i>합계</i>${sum}<small>${u}</small></em></div>
+${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰는 날"><b>뛰는 날</b>${((z) => [2, 3, 4, 5, 6, 7].map((n) => `<button class="${n === z.on ? "on" : ""}" aria-pressed="${n === z.on}" aria-label="${n}일" ${n < z.min || n > z.max ? "disabled" : ""} ${a("dy7", n)}>${n}</button>`).join(""))(NM7.runs(ks[0]))}</div>`}${nv ? "" : `<div class="sg12 eq7"><button class="${eq2 ? "on" : ""}" aria-pressed="${!!eq2}" ${left ? a("eq7", 1) : "disabled"}>똑같이</button><button class="${eq2 ? "" : "on"}" aria-pressed="${!eq2}" ${left ? a("eq7", 0) : "disabled"}>롱런 길게</button></div>`}<ul class="ed8">${ks.map(row).join("")}</ul>${nv ? `<div class="g12h">달리기와 걷기</div><div class="st12"><button class="ib" aria-label="짧게" ${a("es12", -1)}>${ic("minus", 24)}</button><b>${K.stg(pr.p.run)}</b><button class="ib" aria-label="길게" ${a("es12", 1)}>${ic("plus", 24)}</button></div>` : ""}<div class="ef12"><button class="btn gh ${of ? "rs7" : ""}" ${of ? a("w7r") : a("k5rq")}>${of ? "훈련 재개" : "훈련 쉬기"}</button><button class="btn" ${a("close")}>완료</button></div>`;
   };
   const e8 = () => put1("#ed12", EB());
   A.ek8 = (k) => { EK = EK === k ? null : k; e8(); };
@@ -693,11 +715,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   A.er12 = (d) => {
     d = +d;
     const pr = on(), i = T9.W9.i, ks = T9.ks7(pr, i), k = ks[W7.indexOf(d)], v = day(pr, k).R.length;
-    if (pr.p.nv) opn(i, (q) => {
-      q.days = v ? q.days.filter((x) => x !== d) : [...q.days, d].sort((x, y) => x - y);
-      if (!q.days.length) q.days = [d];
-      q.long = [q.days[q.days.length - 1]];
-    });
+    if (pr.p.nv) opn(i, d, !v);
     else {
       if (v && ks.filter((z) => day(pr, z).R.length).length < 2) return;
       op(i, (q) => setR(q, d, !v), 1);
@@ -710,21 +728,28 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     op(i, (q) => setH(q, d, !v), 1);
     put1("#ed12", EB());
   };
-  const opn = (i, f) => {
-    const pr = on();
+  /** 입문의 뛰는 날 하나를 넣거나 뺀다. 누른 날만 바뀌고 그 주의 다른 날과 다음 주들은 그대로(571). km 계획, PC와 같다 */
+  const opn = (i, d, add) => {
+    const pr = on(), ks = T9.ks7(pr, i), k0 = ks[W7.indexOf(d)], run = (k) => (Plan.d[k] || []).filter((x) => x.k === "run"), p9 = (k) => run(k).find((x) => x.src === "p9" && !x.done), F = ks.filter((k) => k >= TODAY && k !== k0 && !off(pr, k) && !NM7.race(k)), B = F.map(p9), x0 = p9(k0);
+    const D0 = K.nvD(pr, i);
+    add ? D0.add(d) : D0.delete(d);
+    if (!D0.size) return;
+    if (!add && x0) Plan.d[k0] = Plan.d[k0].filter((x) => x !== x0); // 분을 고친 날도 뺀다
     op(i, (q) => {
-      f(q);
+      q.days = [...D0].sort((x, y) => x - y);
+      q.long = [q.days[q.days.length - 1]];
       q.n = q.days.length;
       q.km = (q.mn || 20) * q.days.length;
     });
-    const n = (pr.wk || {})[i];
-    if (n) {
-      pr.p.days = n.days.slice();
-      pr.p.long = n.long.slice();
-      pr.p.n = n.days.length;
-      pr.p.km = (pr.p.mn || 20) * n.days.length;
-      G.blk(pr, T9.wkN(pr));
-      T9.fill9(pr);
+    const p = on(), C = F.filter((k, j) => (p9(k) || {}).m !== (B[j] || {}).m);
+    C.forEach((k) => {
+      const x = p9(k), y = B[F.indexOf(k)];
+      Plan.d[k] = [...y ? [y] : [], ...(Plan.d[k] || []).filter((z) => z !== x)];
+      if (y) y.hd = 1;
+    });
+    if (p.wk0) p.wk0[i] = { ...JSON.parse(JSON.stringify(p.wk[i])), ...p.run0 ? { run: p.run0 } : {} }; // 쉬는 동안 고친 것은 재개해도 그대로
+    if (C.length || p.wk0) {
+      T9.redo();
       re();
     }
   };
@@ -750,9 +775,9 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   let DK = null;
   const mn12 = (D) => D.R.find((z) => z.src === "p9" && !z.ev) || D.R.find((z) => !z.ev) || D.R[0];
   const DB = () => {
-    const pr = on(), k = DK, D = day(pr, k), nv = pr.p.nv, x = mn12(D), g = !x ? "x" : x.lg ? "l" : x.g, v = x ? nv ? x.m : kvr(x) : 0, ev = D.R.filter((z) => z !== x), x9 = x && x.done, T = nv ? [["w", "달리기와 걷기", ""], ["x", "휴식", ""]] : [..."eltfhr"].map((q) => [q, GN[q], GS[q]]).concat([["x", "휴식", ""], ["c", "대회 추가", ""]]);
+    const pr = on(), k = DK, D = day(pr, k), nv = pr.p.nv, x = mn12(D), g = !x ? "x" : x.lg ? "l" : x.g, v = x ? nv ? x.m : kvr(x) : 0, ev = D.R.filter((z) => z !== x), x9 = x && x.done, of = !x && off(pr, k), /* 쉬는 중인 빈 날에는 훈련을 넣지 못한다(571) */ T = nv ? [["w", "달리기와 걷기", ""], ["x", "휴식", ""]] : [..."eltfhr"].map((q) => [q, GN[q], GS[q]]).concat([["x", "휴식", ""], ["c", "대회 추가", ""]]);
     return `${wide() ? "" : wd7(pr, k)}<div class="dv12 ${x ? "" : "no"}"><button class="ib" aria-label="줄이기" ${x ? a("dn12", -1) : "disabled"}>${ic("minus", 24)}</button><span><b>${x ? v : 0}</b><small>${nv ? "분" : "km"}</small></span><button class="ib" aria-label="늘리기" ${x ? a("dn12", 1) : "disabled"}>${ic("plus", 24)}</button></div>
-<div class="dt12 ${nv ? "n2" : ""}">${T.map(([q, n, s]) => `<button class="${g === q ? "on" : ""}" data-g="${q}" aria-pressed="${g === q}" ${q === "c" ? a("dc12") : a("dk12", q)}><b>${n}</b>${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>${x && !x9 && !ev.length && !D.S.length ? p35(x, pr.p.dist, 1) : ""}
+<div class="dt12 ${nv ? "n2" : ""}">${T.map(([q, n, s]) => `<button class="${g === q ? "on" : ""}" data-g="${q}" aria-pressed="${g === q}" ${q === "c" ? a("dc12") : of && q !== "x" ? "disabled" : a("dk12", q)}><b>${n}</b>${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>${x && !x9 && !ev.length && !D.S.length ? p35(x, pr.p.dist, 1) : ""}
 <ul class="dx12">${ev.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${nv ? mnr(z) + "분" : kvr(z) + "km"}</span></li>` : `<li><b>${T9.nm9(z)}</b>${z.ev ? `<button class="ib" aria-label="줄이기" ${a("de12", -1)}>${ic("minus", 20)}</button>` : `<button class="ib" aria-label="줄이기" ${a("do12", z.u, -1)}>${ic("minus", 20)}</button>`}<span>${nv ? z.m + "분" : kvr(z) + "km"}</span>${z.ev ? `<button class="ib" aria-label="늘리기" ${a("de12", 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="러닝 빼기" ${a("de12", 0)}>${ic("x", 20)}</button>` : `<button class="ib" aria-label="늘리기" ${a("do12", z.u, 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button>`}</li>`).join("")}${D.S.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${z.m}분</span></li>` : `<li><b><button ${a("dv12", z.u)}>${T9.nm9(z)}</button></b><button class="ib" aria-label="헬스 줄이기" ${a("dz12", z.u, -5)}>${ic("minus", 20)}</button><span>${z.m}분</span><button class="ib" aria-label="헬스 늘리기" ${a("dz12", z.u, 5)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button></li>`).join("")}</ul>
 <div class="ea12"><button ${x ? a("dv12", x.u) : "disabled"}>훈련 보기</button>${nv || !wide() ? "" : `<button ${x && !ev.length ? a("de12", 5) : "disabled"}>러닝 추가</button>`}<button ${D.S.length ? "disabled" : a("ds12")}>헬스 추가</button></div>${`<button class="btn" ${a("close")}>${wide() ? "닫기" : ok7(k)}</button>`}`;
   };
@@ -763,7 +788,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   };
   const wd7 = (pr, k) => `<div class="wd12" role="group" aria-label="요일">${T9.ks7(pr, T9.W9.i).map((q) => {
     const D = day(pr, q), v = D.R.reduce((s, x) => s + (pr.p.nv ? mnr(x) : kvr(x)), 0), no = q !== k && (q < TODAY || D.rc || D.L.length && D.L.every((x) => x.done) || off(pr, q) || D.L[0] && D.L[0].jm != null);
-    return `<button class="${q === k ? "on" : ""}" aria-pressed="${q === k}" ${no ? "disabled" : a("wd12", q)}><small>${WD[T9.dw(q)]}</small><b>${+q.slice(8)}</b><span>${D.rc ? "대회" : v ? v + (pr.p.nv ? "분" : "km") : D.S.length ? "헬스" : "휴식"}</span></button>`;
+    return `<button class="${q === k ? "on" : ""}" aria-pressed="${q === k}" ${no ? "disabled" : a("wd12", q)}><small>${WD[T9.dw(q)]}</small><b>${+q.slice(8)}</b><span>${D.rc ? "대회" : v ? v + (pr.p.nv ? "분" : "km") : D.S.length ? "헬스" : q >= TODAY && off(pr, q) ? "쉬는 중" : "휴식"}</span></button>`;
   }).join("")}</div>`;
   A.wd12 = (k) => {
     if (k === DK) return;
@@ -903,11 +928,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
       return put1("#dy12", DB());
     }
     if (g === "x") D.R.filter((z) => z.src !== "p9" && !z.done && z.jm == null).forEach((z) => rm12(z.u));
-    if (pr.p.nv) opn(i, (q) => {
-      q.days = g === "x" ? q.days.filter((z) => z !== d) : [.../* @__PURE__ */ new Set([...q.days, d])].sort((x2, y) => x2 - y);
-      if (!q.days.length) q.days = [d];
-      q.long = [q.days[q.days.length - 1]];
-    });
+    if (pr.p.nv) opn(i, d, g !== "x");
     else {
       if (g === "x" && T9.ks7(pr, i).filter((z) => day(pr, z).R.length).length < 2) return;
       const v = x ? Math.max(1, kvr(x)) : 5, w = K.wt(pr, i);
@@ -985,10 +1006,10 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
       return A.o9(u);
     }
     VB = 1;
-    sheet(`<div class="p s9 e12 y12 vw7"><h2 class="h2">${esc(x.lg ? "롱런" : GN[x.g] || T9.nm9(x))} ${x.m}분</h2><div class="g7k ${/[elw]/.test(x.g) || x.lg ? "t" : ""}">${CO5(x)}</div></div>`);
+    sheet(`<div class="p s9 e12 y12 vw7"><h2 class="h2">${esc(x.lg ? "롱런" : GX(x, x.g) || T9.nm9(x))} ${x.m}분</h2><div class="g7k ${/[elw]/.test(x.g) || x.lg ? "t" : ""}">${CO5(x)}</div></div>`);
   };
   let DY = null, VB = 0, RQ = 0;
-  const j7 = () => JSON.stringify([Plan.d, S.p9]), dy7o = (k) => {
+  const j7 = () => JSON.stringify([Plan.d, S.p9], (k, v) => k === "g5" ? undefined : v), dy7o = (k) => {
     VB = 0;
     if (DY && DY.k === k && $1("#layer .sh")) return;
     DY = { k, i: T9.W9.i, s: T9.snap(), j: j7() };
@@ -1002,9 +1023,9 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     if (k === "w") return save9(`${wn(on(), d.i, T9.ks7(on(), d.i))}${d.i === T9.wkN(on()) ? "를" : " 훈련을"} 변경했어요`, d.s);
     const C = d.w ? Object.keys(d.w).filter((q) => d.w[q] !== sg7(q)) : [];
     if (C.length > 1) return save9(`${C.length > 3 ? "한 주" : C.map((q) => +q.slice(8) + "일").join(", ")} 훈련을 변경했어요`, d.s);
-    const q = C[0] || k, D = day(on(), q);
-    if (C[0] && D.R.length && !JSON.parse(d.w[q]).flat().length) return save9(`${+q.slice(8)}일 훈련을 추가했어요`, d.s);
-    save9(D.R.length || D.rc ? `${+q.slice(8)}일 훈련을 변경했어요` : `${WD[T9.dw(q)]}요일을 휴식일로 바꿨어요`, d.s);
+    const q = C[0] || k, D = day(on(), q), b = C[0] ? JSON.parse(d.w[q]) : [[], []];
+    if (C[0] && (D.R.length || D.S.length) && !b.flat().length) return save9(`${+q.slice(8)}일 훈련을 추가했어요`, d.s);
+    save9(D.R.length || D.rc || D.S.length && !b[0].length ? `${+q.slice(8)}일 훈련을 변경했어요` : `${WD[T9.dw(q)]}요일을 휴식일로 바꿨어요`, d.s);
   };
   {
     const o2 = A.close;
@@ -1035,7 +1056,21 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   {
     const o2 = A.w7r;
     A.w7r = (...q) => {
-      const r = o2(...q);
+      // 쉬는 동안 적은 한 주 거리는 재개한 뒤 그 숫자로 다시 적는다(571)
+      const p = on(), K0 = p && p.wk0 && p.ks0 ? Object.keys(p.ks0).filter((i) => (p.wk[i] || {}).ks).map((i) => [+i, p.wk[i].ks]) : [], s = K0.length ? T9.snap() : 0;
+      const r = NM7.resume(() => o2(...q));
+      if (p) delete p.ks0;
+      if (K0.length) {
+        const i0 = T9.W9.i;
+        K0.forEach(([i, v]) => {
+          T9.W9.i = i;
+          KM7(v);
+        });
+        T9.W9.i = i0;
+        T9.redo();
+        re();
+        T9.say9("오늘부터 재개했어요", T9.undo(s));
+      }
       if (!wide()) {
         DY = null;
         if ($1("#ed12")) {
@@ -1148,7 +1183,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
       const i = T9.W9.i;
       if (pr.p.nv) return e((K.get(pr, i) || {}).mn || pr.p.mn || 20, 10, 120);
       const t = Math.round(K.wt(pr, i));
-      if (NM7.on(T9.ks7(pr, i)[0])) return n < 0 && t <= 5;
+      if (NM7.on(T9.ks7(pr, i)[0])) return n < 0 && t + NM7.more(T9.ks7(pr, i)) <= lo7(i);
       if (n > 0) return t >= 400 || T9.ks7(pr, i).every((q) => q < TODAY || off(pr, q));
       const k = [pr.id, i, t, TODAY, JSON.stringify(T9.ks7(pr, i).map((q) => (Plan.d[q] || []).map((x) => [x.u, x.m, x.done ? 1 : 0, x.g])))].join();
       if (M13[0] !== k) M13 = [k, min7(i)];
@@ -1164,7 +1199,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   // 자주 쓰는 시간. 지금 기록은 다섯, 목표는 지금보다 빠른 것 가운데 가까운 넷과 「없음」
   const QN = { 5: [20, 25, 30, 35, 40], 10: [40, 50, 60, 70, 80], 21: [90, 105, 120, 135, 150], 42: [180, 210, 240, 270, 300] }, QG = { 5: [14, 15, 16, 17, 18, 19, 20, 22, 23, 25, 27, 28, 30, 33, 35, 40, 45], 10: [30, 33, 35, 37, 38, 40, 42, 45, 48, 50, 53, 55, 57, 60, 65, 70, 75, 80, 90], 21: [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 130, 140, 150, 165, 180, 195], 42: [130, 140, 150, 160, 170, 180, 195, 210, 225, 240, 255, 270, 285, 300, 330, 360, 390] };
   const qk = () => {
-    const nv = RC.nv, L = nv ? [1, 3, 5, 10, 30] : RC.m ? QG[RC.d].filter((m) => m * 60 < RC.t).slice(-4) : QN[RC.d], v = nv ? RC.run || 1.5 : (RC.m ? RC.g : RC.t) / 60;
+    const nv = RC.nv, L = nv ? [1, 3, 5, 10, 30] : RC.m ? QG[RC.d].filter((m) => m * 60 < RC.t).slice(-4) : QN[RC.d], v = nv ? (RC.run || 1.5) === 1.5 ? 1 : RC.run : (RC.m ? RC.g : RC.t) / 60;
     const h = (m) => !nv && RC.d > 10 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}` : m + "분", l = (m) => nv ? `달리기 ${m}분` : m < 60 ? m + "분" : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`;
     return `<div class="qk12">${L.map((m) => `<button class="${v === m ? "on" : ""}" aria-pressed="${v === m}" aria-label="${l(m)}" ${a("rcq12", nv ? m : m * 60)}>${h(m)}</button>`).join("")}${RC.m && !nv ? `<button class="${RC.g ? "" : "on"}" aria-pressed="${!RC.g}" aria-label="목표 없음" ${a("rcg12")}>없음</button>` : ""}</div>`;
   };
@@ -1189,7 +1224,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   const rb = () => {
     const nv = RC.nv, m = RC.m && !nv, v = m ? RC.g || RC.t : RC.t;
     return `${RC.f ? "" : `<div class="sg12"><button class="${m ? "" : "on"}" aria-pressed="${!m}" ${a("rcm12", 0)}>지금</button><button class="${m ? "on" : ""}" aria-pressed="${m}" ${nv && wide() ? "disabled" : ""} ${a("rcm12", 1)}>목표</button></div>`}<div class="lv12"><button class="${nv ? "on" : ""}" aria-pressed="${!!nv}" ${m && wide() ? "disabled" : ""} ${a("rcd12", "nv")}>입문</button>${[5, 10, 21, 42].map((d) => `<button class="${!nv && RC.d === d ? "on" : ""}" aria-pressed="${!nv && RC.d === d}" ${a("rcd12", d)}>${DN[d]}</button>`).join("")}</div>
-<div class="rv12"><button class="ib" aria-label="빠르게" ${nv ? a("rcs12", -1) : a("rct12", -1)}>${ic("minus", 24)}</button><span>${nv ? `<em>입문</em>${((s) => s[0] === "쉬" ? `<b class="nv2 st">${s}</b>` : `<b class="nv2">${s.replace(", ", "").replace(/([가-힣]+) (\d+)분/g, "<i>$1</i>$2<i>분</i>")}</b>`)(K.stg(RC.run))}<small>하루 ${RC.mn || 20}분</small>` : `<em>${{ 5: "5K", 10: "10K", 21: "하프", 42: "풀코스" }[RC.d] || RC.d} ${m ? "목표" : "완주"} 기록</em><b>${m && !RC.g ? "없음" : clk(v)}</b><small>${m && !RC.g ? "&nbsp;" : pc(v / km(RC.d)) + "/km"}</small>`}</span><button class="ib" aria-label="느리게" ${nv ? a("rcs12", 1) : a("rct12", 1)}>${ic("plus", 24)}</button></div>${wide() ? "" : qk()}
+<div class="rv12"><button class="ib" aria-label="${nv ? "쉽게" : "빠르게"}" ${nv ? a("rcs12", -1) : a("rct12", -1)}>${ic("minus", 24)}</button><span>${nv ? `<em>입문</em>${((s) => s[0] === "쉬" ? `<b class="nv2 st">${s}</b>` : `<b class="nv2">${s.replace(", ", "").replace(/([가-힣]+) (\d+)분/g, "<i>$1</i>$2<i>분</i>")}</b>`)(K.stg(RC.run))}<small>하루 ${RC.mn || 20}분</small>` : `<em>${{ 5: "5K", 10: "10K", 21: "하프", 42: "풀코스" }[RC.d] || RC.d} ${m ? "목표" : "완주"} 기록</em><b>${m && !RC.g ? "없음" : clk(v)}</b><small>${m && !RC.g ? "&nbsp;" : pc(v / km(RC.d)) + "/km"}</small>`}</span><button class="ib" aria-label="${nv ? "어렵게" : "느리게"}" ${nv ? a("rcs12", 1) : a("rct12", 1)}>${ic("plus", 24)}</button></div>${wide() ? "" : qk()}
 <ul class="pc8l rl12 ${nv ? "off" : ""}">${paces()}</ul>${RC.f || !wide() ? "" : `<button class="ng12" ${m && RC.g ? a("rcg12") : "disabled"}>목표 없음</button>`}`;
   };
   const rs = () => put1("#rc12", rb());
@@ -1281,7 +1316,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     if (!f) {
       for (const k in Plan.d) for (const x of Plan.d[k] || []) if (x.k === "run" && x.done && !x.sk && x.pb8 == null) {
         x.pb8 = x.g === "w" ? K.stg(p.run) : p.nv ? "" : p5s(x, p.dist);
-        if (!p.nv && !x.dk && !x.race) x.dk = G.kv(x);
+        if (!p.nv && x.dk == null && !x.race) x.dk = G.kv(x);
       }
     }
     if (!f && !p.nv) {
@@ -1292,9 +1327,16 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
         A.w1r(RC.nv ? "nv" : RC.d + "." + RC.t);
         if (RC.nv) pr.p.run = RC.run || 1.5;
         T9.W9.i = c;
-        const ks = T9.ks7(pr, c);
+        const ks = T9.ks7(pr, c), d0 = pr.p.days.slice(), l0 = (pr.p.long || []).slice();
         K.WEEK(pr);
         A.w1go();
+        // 토요일에 시작하면 이번 주에 남은 하루가 앞으로의 요일로 굳어 매주 하루만 잡혔다(571). 이번 주만 그대로 두고 다음 주부터는 원래 요일로
+        if (RC.nv && pr.p.days.length < d0.length) {
+          const q = JSON.parse(JSON.stringify(K.get(pr, c)));
+          Object.assign(pr.p, { days: d0, long: l0, n: d0.length, km: (pr.p.mn || 20) * d0.length });
+          K.put(pr, c, { ...q, n: q.days.length });
+          T9.fill9(pr);
+        }
       });
       RC = null;
       T9.redo();
@@ -1303,13 +1345,21 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
       return;
     }
     closeSheet();
+    // 기록만 바꿀 때 보이는 km는 그대로(571). 시간만 새 페이스로 다시 잰다. PC와 같다(386)
+    const KM = {};
+    let H7 = null;
+    if (!p.nv && !RC.nv && !pr.nr && pr.W) for (let i = c; i < pr.W.length; i++) {
+      const ks = T9.ks7(pr, i);
+      if (K.pl(pr, i) && !NM7.on(ks[0])) KM[i] = NM7.kms(ks);
+    }
     if (RC.nv) {
       if (!p.nv) {
-        const b = { wk: JSON.parse(JSON.stringify(pr.wk || {})), p: {} }, F = ((K.get(pr, c) || p).days || p.days || []).slice();
+        const b = { wk: JSON.parse(JSON.stringify(pr.wk || {})), p: {} }, w1 = (K.get(pr, c) || p).days || [], F = (w1.length > 1 ? w1 : p.days || w1).slice(); // 이번 주에 하루만 남았으면 원래 요일로(571)
         BKS.forEach((k) => {
           if (p[k] !== void 0) b.p[k] = JSON.parse(JSON.stringify(p[k]));
         });
         b.p.t = RC.t;
+        b.h7 = NM7.pack(); // 손으로 고친 주는 계획이 다시 짜지 않으니 싸 두고 비운다(571)
         pr.b12 = b;
         const D = F.length ? F : [0, 2, 4];
         BKS.forEach((k) => {
@@ -1326,6 +1376,8 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     } else {
       if (p.nv) {
         const b = pr.b12;
+        NM7.clear(); // 분으로 고친 주를 km 계획에 남기지 않는다
+        if (b && b.h7) H7 = b.h7;
         delete p.nv;
         delete p.run;
         delete p.mn;
@@ -1351,20 +1403,49 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     pr.name = K.gn(p);
     (pr.hs = pr.hs || []).push([TODAY, p.goal]);
     G.E5.pi = null;
-    const KM = {};
-    if (!p.nv) {
-      for (const z in pr.wk || {}) if (+z >= c) KM[z] = pr.wk[z].km;
-    }
+    if (H7) NM7.unpack(H7);
     G.blk(pr, c);
     T9.fill9(pr);
+    for (const i in KM) { // 이번 주와 손으로 고친 주는 굳히고, 다음 주들은 날마다의 km만 그대로 둔다
+      const w = (pr.wk || {})[i];
+      if (+i === c || w && w.ih == null) NM7.keep(KM[i]);
+      else kp7(+i, KM[i]);
+    }
+    if (!p.nv) NM7.repace();
     T9.redo();
     re();
     save9(p.nv ? "입문으로 변경했어요" : `${RC.g ? "목표 " + clk(RC.g) : DN[RC.d] + " " + clk(RC.t)}으로 변경했어요`, s);
+  };
+  /** 기록만 바꾼 다음 주: 날마다의 km를 되돌리되 굳히지 않는다. 앞 주의 거리를 바꾸면 계속 따라온다 */
+  const kp7 = (i, B) => {
+    const i0 = T9.W9.i, df = () => Object.keys(B).filter((k) => NM7.main(k) && NM7.val(NM7.main(k), k) !== B[k]);
+    if (!df().length) return;
+    IN = 1;
+    try {
+      T9.W9.i = i;
+      quiet(() => {
+        for (let n = 0, L; n < 3 && (L = df()).length; n++) L.forEach((k) => one(k, NM7.kind(NM7.main(k)), B[k]));
+      });
+    } finally {
+      IN = 0;
+      T9.W9.i = i0;
+    }
+    if (df().length) NM7.keep(B);
+    else on().wk[i].ih = sg9(on(), i);
   };
   const new12 = (pr, i) => {
     const w = (pr.wk || {})[i], K7 = T9.ks7(pr, i);
     return !pr.df && !!w && w.ih != null && okw(pr, i) && (i > T9.wkN(pr) || K7[0] >= TODAY && !K7.some((k) => (Plan.d[k] || []).some((x) => x.done)));
   };
+  /** 다음 주들이 물려받을 숫자. 적으면 그 숫자, - 와 + 는 다음 주도 같은 만큼만(566) */
+  const kn9 = (i, v) => {
+    const p = on();
+    p.kn9 = p.kn9 || {};
+    if (v) p.kn9[i] = v;
+    else delete p.kn9[i];
+    if (p.wk0) (p.ks0 = p.ks0 || {})[i] = 1; // 쉬는 동안 거리를 고친 주
+  };
+  let TYP = 0, KM7 = () => {};
   const ks12 = (i, g) => {
     const p = on();
     if (!p || p.p.nv || wide()) return;
@@ -1377,35 +1458,48 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   {
     const o2 = A.w7v;
     W7V = o2;
-    const ox = A.w7x, oj = A.w7jg, ok = A.w7jk, go1 = (v) => {
+    const ox = A.w7x, oj = A.w7jg, ok = A.w7jk, more9 = () => NM7.more(T9.ks7(on(), T9.W9.i)), vis = (g) => Math.round(g + more9()), goV = (v) => go1(NM7.on(T9.ks7(on(), T9.W9.i)[0]) ? v : Math.max(5, Math.round(v - more9()))), go1 = (v) => {
       const pr = on(), i = T9.W9.i;
       v = Math.round(+v);
-      if (!Q && NM7.ph.week(v)) return; // PC에서 숫자를 적은 주(374)
+      const kh = pr ? T9.ks7(pr, i) : [], hd = !Q && !!pr && !pr.p.nv && NM7.phone() && NM7.on(kh[0]), pl7 = () => Math.round(NM7.sum(kh) - NM7.more(kh));
+      if (!Q && !hd && NM7.ph.week(v)) return; // PC에서 숫자를 적은 주(374)
       if (Q || wide() || !pr || pr.p.nv) return o2(v);
-      const s = T9.snap(), w0 = Math.round(K.wt(pr, i));
-      if (v === w0) return;
+      const s = T9.snap(), w0 = hd ? pl7() : Math.round(K.wt(pr, i));
+      if (!hd && v === w0) return;
       const st = j7, id = pr.id + "." + i;
-      if (!HS || HS.id !== id || HS.j !== st()) HS = { id, L: [] };
+      if (!HS || HS.id !== id || HS.j !== st()) HS = { id, L: [], w: w0, n: G.bK(pr, i + 1) };
+      if (hd) { // 날마다 고친 주(571)도 다음 주들은 같은 만큼
+        const h7 = HS;
+        NM7.ph.week(v, () => {
+          const g = pl7();
+          kn9(i, TYP || Math.max(5, h7.n + Math.round(g) - h7.w));
+          ks12(i, g);
+        }, wn(pr, i, kh));
+        h7.j = st();
+        return;
+      }
       const up = v > w0, b = HS.L.filter((z) => up ? z.v > w0 && z.v <= v : z.v < w0 && z.v >= v).sort((p, q) => up ? q.v - p.v : p.v - q.v)[0];
       HS.L.push({ v: w0, s });
       const rc = G.rcw(pr, i);
       if (rc) {
         pr.wk = pr.wk || {};
         if (((pr.wk[i] || {}).ks || G.bK(pr, i)) === v) return;
+        kn9(i, TYP);
         pr.wk[i] = { ks: v, rc: -1 };
         rx12(pr, i, 1);
         inh(on());
         T9.redo();
         re();
-        save9(`${wn(on(), i, T9.ks7(on(), i))} ${v}km로 변경했어요`, s);
+        save9(`${wn(on(), i, T9.ks7(on(), i))} ${vis(v)}km로 변경했어요`, s);
         return;
       }
       if (new12(pr, i)) {
+        kn9(i, TYP);
         pr.wk[i] = { ks: v, ih: "" };
         inh(on());
         T9.redo();
         re();
-        save9(`${wn(on(), i, T9.ks7(on(), i))} ${K.wt(on(), i)}km로 변경했어요`, s);
+        save9(`${wn(on(), i, T9.ks7(on(), i))} ${vis(K.wt(on(), i))}km로 변경했어요`, s);
         return;
       }
       quiet(() => {
@@ -1434,41 +1528,51 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
       }, 0);
       const g = K.wt(on(), i);
       if (g === w0) return;
+      kn9(i, TYP || Math.max(5, h7.n + Math.round(g) - h7.w));
       ks12(i, g);
       T9.redo();
       re();
-      save9(`${wn(on(), i, T9.ks7(on(), i))} ${g}km로 변경했어요`, s);
+      save9(`${wn(on(), i, T9.ks7(on(), i))} ${vis(g)}km로 변경했어요`, s);
     };
     A.w7v = (v) => go1(v);
     A.w7x = (d) => {
       if (wide() || on().p.nv) return ox(d);
       if (+d < 0 && LM13("w7x", -1)) return;
-      const t = K.wt(on(), T9.W9.i), z = t >= 100 ? 10 : 5;
-      go1(Math.max(5, Math.min(400, +d > 0 ? Math.floor(t / z) * z + z : Math.ceil(t / z) * z - z)));
+      const t = vis(K.wt(on(), T9.W9.i)), z = t >= 100 ? 10 : 5;
+      goV(Math.max(NM7.on(T9.ks7(on(), T9.W9.i)[0]) ? lo7(T9.W9.i) : 5, Math.min(400, +d > 0 ? Math.floor(t / z) * z + z : Math.ceil(t / z) * z - z)));
     };
     {
       const o3 = A.w7j;
       A.w7j = (...q) => {
         const r = o3(...q), e = $1("#w7v");
-        if (!wide() && e && !on().p.nv) e.min = min7(T9.W9.i);
+        if (!wide() && e && !on().p.nv) e.min = lo7(T9.W9.i);
         return r;
       };
     }
+    KM7 = (v) => {
+      TYP = v;
+      go1(v);
+      TYP = 0;
+    };
     A.w7jg = (v) => {
       if (wide()) return oj(v);
       closeSheet();
-      go1(v);
+      TYP = +v;
+      goV(+v);
+      TYP = 0;
     };
     A.w7jk = () => {
       if (wide()) return ok();
-      const v = +$1("#w7v").value, m = min7(T9.W9.i);
+      const v = +$1("#w7v").value, m = lo7(T9.W9.i);
       if (v < m && v > 0) {
         $1("#w7v").value = m;
-        return;
+        return toast(`이 주는 ${m}km부터예요`);
       }
-      if (!(v >= 5 && v <= 400)) return toast("5km에서 400km 사이로 입력해 주세요");
+      if (!(v >= m && v <= 400)) return toast(`${m}km에서 400km 사이로 입력해 주세요`);
       closeSheet();
-      go1(v);
+      TYP = v;
+      goV(v);
+      TYP = 0;
     };
   }
   const msm = (m) => {
@@ -1476,7 +1580,21 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     return Object.keys(Plan.d).filter((k) => k.slice(0, 7) === m).reduce((t, k) => t + day(pr, k).R.reduce((q, z) => q + Math.round(kvr(z)), 0), 0) + G.rcs().filter((r) => r.d.slice(0, 7) === m && !(Plan.d[r.d] || []).some((z) => z.race)).reduce((t, r) => t + Math.round(G.rkm(r.d) || 0), 0);
   };
   const mgo7 = (m, v) => {
-    if (NM7.ph.month(m, v)) return;
+    if (NM7.ph.month(m, v, () => {
+      const p = on(), c = T9.wkN(p);
+      if (p.p.nv || !NM7.phone()) return;
+      G.mweeks(p, m).forEach((i) => {
+        if (i < c || G.rcw(p, i) || T9.ks7(p, i).every((k) => off(p, k))) return;
+        p.wk = p.wk || {};
+        const o2 = p.wk[i] = p.wk[i] || {};
+        o2.ks = Math.round(K.wt(p, i));
+        kn9(i, 0);
+        delete o2.ih;
+      });
+      inh(p);
+    })) return;
+    const mo = NM7.more(NM7.days(m)); // 더 뛴 것은 계획이 아니다(564)
+    v = Math.max(1, Math.round(v - mo));
     const s = T9.snap(), i0 = T9.W9.i, t0 = msm(m);
     quiet(() => {
       const p = on(), c = T9.wkN(p);
@@ -1513,6 +1631,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
             p2.wk = p2.wk || {};
             const o2 = p2.wk[i] = p2.wk[i] || {};
             o2.ks = Math.round(K.wt(p2, i));
+            kn9(i, 0);
             delete o2.ih;
           }
         });
@@ -1523,7 +1642,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     const g = msm(m);
     T9.redo();
     re();
-    if (g !== t0) save9(`${+m.slice(5)}월 ${g}km로 변경했어요`, s);
+    if (g !== t0) save9(`${+m.slice(5)}월 ${Math.round(g + mo)}km로 변경했어요`, s);
   };
   {
     const o2 = A.m7k, ox = A.m7x, oa = A.m7e, mm7 = () => (TS.cm || TS.cd).slice(0, 7), ok = () => {
@@ -1547,7 +1666,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     }
     A.m7x = (d) => {
       if (!ok()) return ox(d);
-      const t = msm(mm7());
+      const t = Math.round(msm(mm7()) + NM7.more(NM7.days(mm7())));
       mgo7(mm7(), +d > 0 ? Math.floor(t / 10) * 10 + 10 : Math.max(10, Math.ceil(t / 10) * 10 - 10));
     };
   }
@@ -1556,6 +1675,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     if (wide() || !pr || !pr.lv || pr.p.nv || k < TODAY) return;
     const i = Math.floor((Date.parse(k) - Date.parse(T9.w0(pr)) + 36e5) / 6048e5), x = day(pr, k).R.find((z) => z.src === "p9" && !z.done);
     if (!x || i < 0 || T9.ks7(pr, i).filter((z) => day(pr, z).R.length).length < 2) return;
+    if (NM7.phone()) return NM7.away(k); // 다른 날은 그대로(571)
     const i0 = T9.W9.i;
     T9.W9.i = i;
     quiet(() => one(k, "x"));
@@ -1568,7 +1688,8 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
         const p = on(), i = Math.floor((Date.parse(k) - Date.parse(T9.w0(p)) + 36e5) / 6048e5), x = day(p, k).R.find((z) => z.src === "p9" && !z.done && !z.ev && z.jm == null);
         if (x && (x.lg || hr(x.g))) {
           T9.W9.i = i;
-          one(k, "e", kvr(x));
+          if (NM7.on(k)) NM7.turn(k, "e");
+          else one(k, "e", kvr(x));
         }
       }
     });

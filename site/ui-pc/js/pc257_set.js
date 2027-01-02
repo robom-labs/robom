@@ -10,8 +10,8 @@ const row=(n,c,o='')=>`<div class="sv_r ${o}"><b>${n}</b><div>${c}</div></div>`,
 const IC={acct:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20c.7-3.800 3.700-5.600 7.500-5.600s6.800 1.800 7.500 5.600"/>',run:'<circle cx="12" cy="13.500" r="7"/><path d="M12 13.500V9.500M9.500 3h5M12 3v3.500M18 7l1.500-1.500"/>',wear:'<path d="M8.500 4L4 6.500 5.500 11l2-.8V20h9v-9.800l2 .8L20 6.500 15.500 4a3.500 3.500 0 0 1-7 0z"/>',talk:'<path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500z"/>',view:'<rect x="3.500" y="4.500" width="17" height="12" rx="2"/><path d="M9 20h6M12 16.500V20"/>',data:'<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>',help:'<circle cx="12" cy="12" r="8.500"/><path d="M9.700 9.600a2.400 2.400 0 1 1 3.500 2.200c-.8.4-1.200.9-1.200 1.800M12 16.600v.1"/>'};
 const CT=()=>[['acct','계정'],['run','훈련'],['wear','옷차림'],TK().can&&TK().can()?['talk','톡 창']:0,['view','화면'],['data','휴대폰과 기록'],['help','도움말']].filter(Boolean);
 const wrB=()=>`<h3>모델</h3><div class="st_m sv_m">${[['f','여자'],['m','남자']].map(([k,n])=>`<button data-do="st_wh|${k}" aria-pressed="${F().who()===k}"><img src="${F().whoImg(k)}" alt=""><b>${n}</b></button>`).join('')}</div><h3>브랜드</h3><div class="st_m b sv_m">${F().brands().map(b=>`<button data-do="st_br|${b.k}" aria-pressed="${b.on}"><img src="${b.img}" alt="" loading="lazy"><b>${esc(b.n)}</b></button>`).join('')}</div>`;
-let CO={g:'f',t:'',k:''};
-const coB=()=>`<div class="sv_hd"><h3>코치 목소리</h3>${X.seg([['f','여자'],['m','남자']],CO.g,'st_cg')}</div><div class="sv_co">${F().coaches(CO.g).map(c=>`<button data-do="st_cp|${c.k}" aria-pressed="${CO.k===c.k}">${CO.k===c.k?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':ic('play',22,1)}<b>${esc(c.n)}</b><small class="x_1">${esc(c.how)}</small></button>`).join('')}</div><p class="st_sy" aria-live="polite">${esc(CO.t)}</p>`;
+let CO={g:'',t:'',k:''};const cg=()=>CO.g||F().coaches()[0].g; // 안 눌렀으면 지금 코치의 목소리
+const coB=()=>`<div class="sv_hd"><h3>코치 미리 듣기</h3>${X.seg([['f','여자'],['m','남자']],cg(),'st_cg')}</div><div class="sv_co">${F().coaches(cg()).map(c=>`<button data-do="st_cp|${c.k}" aria-pressed="${CO.k===c.k}">${CO.k===c.k?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':ic('play',22,1)}<b>${esc(c.n)}</b><small class="x_1">${esc(c.how)}</small></button>`).join('')}</div><p class="st_sy" aria-live="polite">${esc(CO.t)}</p>`;
 const PG={
  acct:()=>{const on=LG().on(),me=api.me();return`<div class="sv_me"><div class="sv_fc">${face(me)}</div>${bt('사진 변경','st_ph1')}${on?'':bt('로그인','login','x_cta')}</div>${row('이름',`<div class="st_n"><input class="x_ip" maxlength="10" value="${esc(me.n)}" placeholder="이름" aria-label="이름" autocomplete="off">${bt('저장','st_nm')}</div>`)}${lk('동네','place',esc(api.place()))}${on?`${lk('로그아웃','st_lo')}${lk('회원 탈퇴','st_lv')}`:''}`},
  run:()=>`<h3>내 기록</h3>${pc_.tnPace?pc_.tnPace():''}${coB()}`,
@@ -42,7 +42,7 @@ const re=()=>{const c=pc_.cur();if(c==='set'||c==='prof')pc_.draw(c);X.re&&X.re(
 const say=()=>{const e=D.querySelector('#pc .st_sy');if(e)e.textContent=CO.t};
 Object.assign(O,{
  st_c:k=>{S().c=k;F().hush();CO.k=CO.t='';pc_.draw('set');const e=D.querySelector('#pc .sv_b');if(e&&e.getBoundingClientRect().top<0)scrollTo(0,0);const b=D.querySelector(`#pc [data-do="st_c|${k}"]`);b&&b.focus({preventScroll:true})},
- pf_d:k=>pc_.show('train',k),st_tm:k=>{TK().setMode(k);re()},st_ta:()=>{TK().setAway(!TK().away());re()},
+ pf_d:k=>pc_.on.open('train',k),st_tm:k=>{TK().setMode(k);re()},st_ta:()=>{TK().setAway(!TK().away());re()},
  st_b:v=>{if(F().setBig(v==='1'))pc_.relay()},
  st_th:k=>{const n=(F().themes().find(t=>t.k===k)||{}).n;pc_.act(n+' 테마로 변경했어요',()=>F().setTheme(k),['set.body'])&&pc_.relay()},
  st_me:()=>pc_.win({id:'me',w:480,title:'프로필 수정',body:()=>`<div class="sv_me"><div class="sv_fc">${face(api.me())}</div><button class="x_ob" data-do="st_ph1">사진 변경</button></div><div class="st_n"><input class="x_ip" maxlength="10" value="${esc(api.me().n||F().me().name||'')}" placeholder="이름" aria-label="이름" autocomplete="off"><button class="x_ob b" data-do="st_nm">저장</button></div><button class="sv_r go" data-do="place"><b>동네</b><div><span>${esc(api.place())}</span>${go}</div></button>`,after:b=>pc_.enter(b.querySelector('input'),()=>O.st_nm())}),
@@ -60,7 +60,7 @@ Object.assign(O,{
  st_wh:k=>{pc_.act('모델을 변경했어요',()=>F().setWho(k));pc_.redraw('wr');re()},st_br:k=>{pc_.act('브랜드를 변경했어요',()=>F().setBrand(k));pc_.redraw('wr');re()},
  st_co:()=>{pc_.show('set');O.st_c('run')},st_wr:()=>{pc_.show('set');O.st_c('wear')},st_ky:()=>{pc_.show('set');O.st_c('view')},
  st_cg:g=>{F().hush();CO={g,t:'',k:''};reCo()},
- st_cp:k=>{if(CO.k===k){F().hush();CO.k=CO.t='';reCo();return}CO.k=k;CO.t='';const ok=F().listen(k,CO.g,t=>{CO.t=t;say()},bad=>{if(CO.k!==k)return;CO.k=CO.t='';reCo();if(bad)pc_.say('소리를 재생할 수 없어요')});if(!ok)CO.k='';reCo()},
+ st_cp:k=>{if(CO.k===k){F().hush();CO.k=CO.t='';reCo();return}CO.k=k;CO.t='';const ok=F().listen(k,cg(),t=>{CO.t=t;say()},bad=>{if(CO.k!==k)return;CO.k=CO.t='';reCo();if(bad)pc_.say('소리를 재생할 수 없어요')});if(!ok)CO.k='';reCo()},
  st_ph:()=>X.phone('https://robom.kr/m/','휴대폰에서 열기'),
  st_k1:()=>{F().setKeys(!F().keys());pc_.redraw('keys');re()},
 });

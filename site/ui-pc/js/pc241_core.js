@@ -44,7 +44,7 @@ pc_.size=(p,n=cur)=>{const e=at(n+'.'+p)[0];return e?{w:e.clientWidth,h:e.client
 const live=new Set,wake_=again=>{const N=new Set(qa('[data-pn]').map(e=>e.dataset.pn.split('.')[0]));N.add(cur);for(const n of[...live])if(!N.has(n)||again===n){live.delete(n);const o=pc_.S[n];o&&o.leave&&o.leave(pc_.st[n])}for(const n of N)if(!live.has(n)){live.add(n);const o=pc_.S[n],s=pc_.st[n]=pc_.st[n]||{};o&&o.enter&&o.enter(s,z)}};
 /* 옛 주소와 휴대폰 주소로 온 사람도 같은 자리로 */
 pc_.at=h=>({meet:'gather',me:'rec',find:'race',board:'talk'})[h]||h;
-const show=pc_.show=n=>{if(!pc_.S[n]&&!(sk.screens||[]).includes(n))n=sk.home;const was=cur;if(was&&was!==n){shutAll();unpick()}
+const show=pc_.show=n=>{if(!pc_.S[n]&&!(sk.screens||[]).includes(n))n=sk.home;const was=cur;if(was&&was!==n){shutAll();unpick();if(sayE&&Date.now()-sayAt>500)sayE.classList.remove('on')}
   cur=n;z=Z();tone();pc_.st[n]=pc_.st[n]||{};sk.frame(n,z,was);wake_(n);qa('[data-pn]').forEach(paint);sk.chrome(n,z);if(location.hash!=='#'+n)history.replaceState(null,'','#'+n);root.dispatchEvent(new CustomEvent('pc:show',{detail:{n,was}}))};
 const relay=pc_.relay=()=>{const n=Z();if(sk.off(n)){z=n;return}z=n;tone();sk.frame(cur,z,cur);sk.chrome(cur,z);const o=pc_.S[cur];wake_();pc_.mount();o&&o.resize?o.resize(pc_.st[cur],z):pc_.draw(cur);pc_.win_.forEach(wide)};
 /* ── 창 */
@@ -57,7 +57,7 @@ pc_.redraw=id=>{const w=pc_.win_.find(w=>w.id===id);w&&winDraw(w)};
 pc_.shut=id=>{const i=id?pc_.win_.findIndex(w=>w.id===id):pc_.win_.length-1;if(i<0)return;const w=pc_.win_.splice(i,1)[0];w.e.remove();w.close&&w.close();if(w.by&&w.by.isConnected)w.by.focus({preventScroll:true})};
 const shutAll=()=>{while(pc_.win_.length)pc_.shut()};
 /* ── 알림과 실행 취소 */
-let sT,sayE=null;const UN=[];pc_.say=(t,un)=>{if(!sayE){sayE=D.createElement('div');sayE.dataset.say='';sayE.setAttribute('role','status');root.append(sayE);sayE.offsetWidth}clearTimeout(sT);sayE.innerHTML=sk.say(t,un);sayE.classList.add('on');sT=setTimeout(()=>sayE.classList.remove('on'),un?7000:3000)};
+let sT,sayE=null,sayAt=0;const UN=[];pc_.say=(t,un)=>{sayAt=Date.now();if(!sayE){sayE=D.createElement('div');sayE.dataset.say='';sayE.setAttribute('role','status');root.append(sayE);sayE.offsetWidth}clearTimeout(sT);sayE.innerHTML=sk.say(t,un);sayE.classList.add('on');sT=setTimeout(()=>sayE.classList.remove('on'),un?7000:3000)};
 // 일을 하고 알린다. t는 글, 또는 일이 끝난 뒤에 부르는 함수(그 일이 준 값을 받음). f가 false를 주면 없던 일
 pc_.act=(t,f,P=[])=>{const x=api.tx(f);if(!x){const w=api.said();if(w)pc_.say(w);return false}const n=Object.keys(x.d).length;if(n){UN.push({x,P});if(UN.length>50)UN.shift()}pc_.draw(...P);const w=typeof t==='function'?t(x.r):t;if(w)pc_.say(w,n>0);return true};
 pc_.undo=()=>{const u=UN.pop();if(!u)return false;const t=api.th(),b=api.big();api.undo(u.x);if(api.th()!==t||api.big()!==b){api.setTh(api.th());relay()}pc_.draw(...new Set([...u.P,cur]));sk.chrome(cur,z);pc_.say('되돌렸어요');return true};

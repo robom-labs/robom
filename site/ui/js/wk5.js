@@ -11,7 +11,7 @@
   const gn = (p) => p.nv ? stg(p.run) : p.fn ? NM[p.dist] + " 완주" : NM[p.dist] + " " + clk(p.goal);
   let TL = null;
   const SG = [1.5, 1, 2, 3, 5, 10, 15, 20, 30], SGN = { 1.5: [1, 2], 1: [1, 1], 2: [2, 1], 3: [3, 1], 5: [5, 1], 10: [10, 2], 15: [15, 2], 20: [20, 2] }, stg = (r) => r >= 30 ? "쉬지 않고" : `달리기 ${SGN[r || 1.5][0]}분, 걷기 ${SGN[r || 1.5][1]}분`;
-  const pk = (k, x) => x.k !== "run" || x.sk ? 0 : !wide() && ((T9.on9() || {}).p || {}).nv ? kv(x) : x.fd ? x.done ? kv(x) : 0 : x.done ? Math.max(!wide() && !((T9.on9() || {}).p || {}).nv ? kv(x) : 0, x.pkm != null ? x.pkm : x.src === "p9" || x.pid ? kv({ ...x, did: void 0, dk: void 0, done: 0 }) : x.pl ? kv({ ...x, did: void 0, dk: void 0 }) : 0) : kv(x), ps = (ks) => G.r1(ks.reduce((t, k) => t + (Plan.d[k] || []).reduce((q, x) => q + G.r1(pk(k, x)), 0) + Math.round(S.races.length ? G.rkm(k) : 0), 0));
+  const pk = (k, x) => x.k !== "run" || x.sk ? 0 : !wide() && ((T9.on9() || {}).p || {}).nv ? kv(x) : x.fd ? x.done ? kv(x) : 0 : x.done && !wide() && !((T9.on9() || {}).p || {}).nv ? kv(x) : x.done ? Math.max(0, x.pkm != null ? x.pkm : x.src === "p9" || x.pid ? kv({ ...x, did: void 0, dk: void 0, done: 0 }) : x.pl ? kv({ ...x, did: void 0, dk: void 0 }) : 0) : kv(x), ps = (ks) => G.r1(ks.reduce((t, k) => t + (Plan.d[k] || []).reduce((q, x) => q + G.r1(pk(k, x)), 0) + Math.round(S.races.length ? G.rkm(k) : 0), 0));
   const lost7 = (pr) => {
     const b = !wide() && pr && brk7(pr, !!pr.p.nv);
     if (!b) return [];
@@ -169,7 +169,34 @@
       ["ht", "hm"].forEach((k) => q[k] && delete q[k][d]);
     }
   };
+  /** 입문: 그 주의 뛰는 날. 분을 고쳐 옮긴 날도 보이는 그대로(571). 쉬는 날과 대회 날은 계획대로 */
+  const nvD = (pr, i) => {
+    const D = new Set(get(pr, i).days);
+    T9.ks7(pr, i).forEach((k) => {
+      if (k < TODAY || NM7.resting(k) || NM7.race(k)) return;
+      const R = (Plan.d[k] || []).filter((x) => x.k === "run");
+      R.some((x) => x.src === "p9") ? D.add(T9.dw(k)) : R.length || D.delete(T9.dw(k));
+    });
+    return D;
+  }, nvS = (...K) => { // 옮긴 뒤 계획의 요일도 맞춘다. 그대로 두면 다른 주를 고칠 때 옮기기 전 날이 되살아난다
+    const pr = on();
+    if (wide() || !pr || !pr.lv || !pr.p.nv) return;
+    [...new Set(K.map((k) => wi(pr, k)))].forEach((i) => {
+      if (i < 0 || i >= pr.W.length || NM7.on(T9.ks7(pr, i)[0])) return;
+      const q = get(pr, i), D = [...nvD(pr, i)].sort((x, y) => x - y);
+      if (D.join() === q.days.join()) return;
+      q.days = D;
+      q.long = D.slice(-1);
+      q.km = (q.mn || 20) * D.length;
+      put(pr, i, q);
+    });
+    T9.redo();
+  };
   const mv = (k0, k1) => {
+    if (!wide() && NM7.resting(k1)) { // 쉬는 날 밑에 숨은 훈련과 바뀌던 것(571)
+      toast("쉬는 중이에요");
+      return 1;
+    }
     if (NM7.ph.move(k0, k1)) return 1;
     const pr = on(), a_ = runk(k0), b_ = runk(k1);
     if (!pr || !pr.lv || !mine7(a_) || a_.done || k1 < TODAY || b_ && (b_.done || !mine7(b_))) return 0;
@@ -177,7 +204,7 @@
       toast("대회 날이에요");
       return 1;
     }
-    const s = T9.snap(), i = wi(pr, k0), n = wi(pr, k1), o = T9.dw(k0), d = T9.dw(k1);
+    const s = T9.snap(), i = wi(pr, k0), n = wi(pr, k1), o = T9.dw(k0), d = T9.dw(k1), KM = n < 0 || pr.p.nv ? null : NM7.kms([...new Set([...T9.ks7(pr, i), ...T9.ks7(pr, n)])]);
     if (n < 0) return 0;
     if (!pl(pr, n)) {
       toast("그 주 계획을 먼저 세워 주세요");
@@ -223,6 +250,13 @@
       }
       T9.fill9(pr);
     });
+    if (KM && !wide()) { // 옮긴 훈련도 나머지 날도 km는 그대로(571)
+      const v = KM[k0], y = KM[k1];
+      delete KM[k0];
+      if (y != null) KM[k0] = y;
+      if (v != null) KM[k1] = v;
+      NM7.keep(KM);
+    }
     T9.redo();
     const hot = (wide() ? [k1] : [k1, k0]).some((k) => [-1, 1].some((z) => {
       const y = runk(T9.kn(k, z)), x = runk(k);
@@ -239,11 +273,13 @@
       const f = T9.F9(u);
       if (!wide() && f && mv(f[0], k)) return;
       o1(u, k);
+      f && nvS(f[0], k);
     };
     G.swp = (u, k) => {
       const f = T9.F9(u);
       if (!wide() && f && mv(f[0], k)) return;
       o2(u, k);
+      f && nvS(f[0], k);
     };
     const nvL = window.nvL9 = (p, b) => Math.max((p.run || 1.5) >= 10 ? wide() ? 45 : 35 : 30, Math.round((b || 0) * 1.3 / 5) * 5);
     let NVK = 0;
@@ -1342,15 +1378,10 @@ ${nv ? `<div class="w7m nv ${G.pln && !wide() && !(G.LP() && G.LP().nr) ? "no6" 
   };
   A.ho8m = (u, m) => {
     const f = T9.F9(u), s = T9.snap(), x = f[2];
-    x.m = +m;
-    x.id = String(x.id).replace(/^x\d+/, "x" + m);
-    try {
-      x.n = SET(x.id).n;
-    } catch {
-    }
+    if (!xmin(x, +m)) return;
     T9.redo();
     re();
-    T9.say9(`${m}분`, T9.undo(s));
+    T9.say9(`${x.m}분`, T9.undo(s));
   };
   A.st6c = (u) => {
     const f = T9.F9(u), x = f && f[2];
@@ -2759,7 +2790,7 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     return m;
   };
   A.w7j = () => {
-    const t = wt(on(), T9.W9.i);
+    const t = Math.round(wt(on(), T9.W9.i) + (wide() ? 0 : NM7.more(T9.ks7(on(), T9.W9.i))));
     sheet(`<div class="p s9 m7s"><h2 class="h2">주간 거리</h2><div class="k5v">${(wide() ? [10, 20, 30, 40, 50, 60, 80, 100, 150, 200] : [50, 80, 100, 150, 200]).map((v) => `<button class="${t === v ? "on" : ""}" ${a("w7jg", v)}>${v}</button>`).join("")}</div><div class="m7i ${wide() ? "" : "n6"}">${wide() ? "" : `<button class="ib" aria-label="줄이기" ${a("n6", -1, "w7v")}>${ic("minus", 24)}</button>`}<input class="in9" id="w7v" type="number" inputmode="numeric" min="5" max="${wide() ? 260 : 400}" value="${t}" aria-label="주간 거리 km">${wide() ? "" : `<button class="ib" aria-label="늘리기" ${a("n6", 1, "w7v")}>${ic("plus", 24)}</button>`}<button class="btn" ${a("w7jk")}>확인</button></div></div>`);
   };
   A.w7jg = (v) => {
@@ -2902,10 +2933,10 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     }
     let h = oc();
     h = h.replace(/<div class="c5d"><h2>([^<]*)<\/h2>([\s\S]*?)(<small>|<p>)/, (x, d, mid, t2) => /c5q|c5b/.test(mid) ? x : `<div class="c5d i">${mid}${t2}<b class="dl">${d}</b> `);
-    const f = TS.cm ? pd(TS.cm) : pd(TS.cd.slice(0, 8) + "01"), m = iso(f).slice(0, 7), pr = on(), s = Math.round(msum(m)), t = mt(pr, m), D = ((v, z) => z && Math.abs(z - v) <= 3 ? z : v)(Object.keys(Plan.d).filter((k) => G.ym(k) === m).reduce((x, k) => x + (wide() ? dn1(k) : Math.round(dn1(k))), 0), !wide() && pr && !pr.p.nv && window.ML5km ? ML5km(m) : 0), now = TODAY.slice(0, 7), past = m < now, sh = pr && !past && !pr.p.nv && (wide() || (pr.mk7 || {})[m] != null && !G.rcs().some((r) => G.ym(r.d) === m)) && !easy7(pr, Math.max(T9.wkN(pr), 0)) ? t - s - mws(pr, m) : 0, fm7 = Math.min(sh, Math.max(3, Math.ceil(lft7(m) * 0.25))), wf7 = sh >= 2 || 0 ? wfil(pr, m) : null;
+    const f = TS.cm ? pd(TS.cm) : pd(TS.cd.slice(0, 8) + "01"), m = iso(f).slice(0, 7), pr = on(), s = Math.round(msum(m)), t0_ = mt(pr, m), D = wide() ? Object.keys(Plan.d).filter((k) => G.ym(k) === m).reduce((x, k) => x + dn1(k), 0) : NM7.ran(NM7.days(m)), t = wide() ? t0_ : D && !NM7.left(NM7.days(m)) && !mws(pr, m) ? D : Math.max(D, Math.round(t0_ + NM7.more(NM7.days(m)))), /* 더 뛸 것이 없으면 뛴 거리 그대로, 한 주와 같게(571) */ now = TODAY.slice(0, 7), past = m < now, sh = pr && !past && !pr.p.nv && (wide() || (pr.mk7 || {})[m] != null && !G.rcs().some((r) => G.ym(r.d) === m)) && !easy7(pr, Math.max(T9.wkN(pr), 0)) ? t0_ - s - mws(pr, m) : 0, fm7 = Math.min(sh, Math.max(3, Math.ceil(lft7(m) * 0.25))), wf7 = sh >= 2 || 0 ? wfil(pr, m) : null;
     const i = h.indexOf('<div class="c5h">'), j = h.indexOf('<div class="c5g">');
     const ho7m = !pr && !D && S.ho7 ? Object.keys(Plan.d).filter((k) => G.ym(k) === m).reduce((x, k) => x + (Plan.d[k] || []).filter((z) => z.k === "str" && !z.sk).length, 0) : null;
-    h = h.slice(0, i) + `<div class="w7t m7t"><button class="ib" aria-label="지난달" ${a("cmv", -1)}>${ic("back", 20)}</button><b>${f.getMonth() + 1}월</b><button class="ib nx" aria-label="다음 달" ${a("cmv", 1)}>${ic("back", 20)}</button>${m !== now ? `<button class="w7g" ${a("cmt6")}>오늘</button>` : ""}<span class="f1"></span>${TG("cal")}</div><div class="gh5m w7n m7n ${String(f1(D) + t).length >= 6 ? "l7" : ""}">${D > 0 && !past ? `<b class="d">${f1(D)}</b><i>/</i>` : ""}<button class="m7b" ${pr && !past ? a("m7q") : "disabled"}><b>${ho7m != null ? ho7m : past ? f1(D) : t}</b><small>${ho7m != null ? "회" : un(pr)}</small></button><span class="f1"></span>${pr && !past && !pr.p.nv ? `<button class="w7s6" ${a("m7q")}>${wide() ? ic("sliders", 20) + "조정" : "수정"}</button>` : ""}</div>${wf7 ? `<button class="lvtp m7l" ${a("m7f")}><span>${!wide() && ($("#app").dataset.fs === "big" || wf7[1].length > 12) ? "" : "이번 주 "}${wf7[0]}km 부족</span><b>${wf7[1]}</b></button>` : sh >= 3 && G.mweeks(pr, m).some((i2) => i2 > T9.wkN(pr) && pl(pr, i2)) ? `<button class="lvtp m7l" ${a("m7f")}><span>${sh}km 부족</span><b>${fm7 < sh - 1 ? fm7 + "km " : ""}추가</b></button>` : ""}` + h.slice(j);
+    h = h.slice(0, i) + `<div class="w7t m7t"><button class="ib" aria-label="지난달" ${a("cmv", -1)}>${ic("back", 20)}</button><b>${f.getMonth() + 1}월</b><button class="ib nx" aria-label="다음 달" ${a("cmv", 1)}>${ic("back", 20)}</button>${m !== now ? `<button class="w7g" ${a("cmt6")}>오늘</button>` : ""}<span class="f1"></span>${TG("cal")}</div><div class="gh5m w7n m7n ${String(f1(D) + t).length >= 6 ? "l7" : ""}">${D > 0 && !past && D < t ? `<b class="d">${f1(D)}</b><i>/</i>` : ""}<button class="m7b" ${pr && !past ? a("m7q") : "disabled"}><b>${ho7m != null ? ho7m : past || t === D ? f1(D) : t}</b><small>${ho7m != null ? "회" : un(pr)}</small></button><span class="f1"></span>${pr && !past && !pr.p.nv ? `<button class="w7s6" ${a("m7q")}>${wide() ? ic("sliders", 20) + "조정" : "수정"}</button>` : ""}</div>${wf7 ? `<button class="lvtp m7l" ${a("m7f")}><span>${!wide() && ($("#app").dataset.fs === "big" || wf7[1].length > 12) ? "" : "이번 주 "}${wf7[0]}km 부족</span><b>${wf7[1]}</b></button>` : sh >= 3 && G.mweeks(pr, m).some((i2) => i2 > T9.wkN(pr) && pl(pr, i2)) ? `<button class="lvtp m7l" ${a("m7f")}><span>${sh}km 부족</span><b>${fm7 < sh - 1 ? fm7 + "km " : ""}추가</b></button>` : ""}` + h.slice(j);
     const s0 = iso(dadd(f, -f.getDay()));
     let w = 0;
     h = h.replace("<span>토</span><span></span>", `<span>토</span><span class="kmh">${ho7m != null ? "" : un(pr)}</span>`);
@@ -2917,7 +2948,7 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
       return pr && T9.kn(k, 6) >= T9.w0(pr) ? `<button class="m7w" aria-label="${md_(k)} 주로 가기" ${a("m7o", k)}>${((i2) => {
         if (!wide() && own7(pr, i2)) return String(NM7.sum(NM7.week(T9.ks7(pr, i2)[0])));
         if (T9.kn(k, 6) >= TODAY && !pl(pr, i2)) return '<b class="pl">+</b>';
-        if (!wide() && pr.p.nv && i2 >= 0 && T9.kn(k, 6) >= TODAY) return String(wt(pr, i2));
+        if (!wide() && pr.p.nv && i2 >= 0 && T9.kn(k, 6) >= TODAY) return String(NM7.sum(NM7.week(k)));
         if (!wide() && T9.kn(k, 6) < TODAY) return String(Math.round([0, 1, 2, 3, 4, 5, 6].reduce((t2, n2) => t2 + dn1(T9.kn(k, n2)), 0)));
         if (i2 < 0 || T9.kn(k, 6) < TODAY || pr.p.nv || !q) return q || "0";
         const g = wsm(pr, i2, m), al = wide() ? wt(pr, i2) : Math.max(wt(pr, i2), Math.round(wsum(pr, i2)));
@@ -3183,7 +3214,7 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
   };
   let LM7 = null;
   A.m7q = (k) => {
-    const t = !wide() && k === "k" && LM7 || mt(on(), mm());
+    const t = !wide() && k === "k" && LM7 || Math.round(mt(on(), mm()) + (wide() ? 0 : NM7.more(NM7.days(mm()))));
     sheet(`<div class="p s9 m7s"><h2 class="h2">${+mm().slice(5)}월 거리</h2>${wide() ? `<div class="k5v">${[50, 100, 150, 200, 250, 300, 400].map((v) => `<button class="${t === v ? "on" : ""}" ${a("m7g", v)}>${v}</button>`).join("")}</div>` : ""}<div class="m7i ${wide() ? "" : "n6"}">${wide() ? "" : `<button class="ib" aria-label="줄이기" ${a("n6", -1, "m7v")}>${ic("minus", 24)}</button>`}<input class="in9" id="m7v" type="number" inputmode="numeric" min="${Math.min(10, t)}" max="900" value="${t}" aria-label="한 달 km">${wide() ? "" : `<button class="ib" aria-label="늘리기" ${a("n6", 1, "m7v")}>${ic("plus", 24)}</button>`}<button class="btn" ${a("m7k")}>확인</button></div></div>`);
   };
   A.m7k = () => {
@@ -3280,11 +3311,11 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
       }
       delete pr.off;
       if (pr.tg0) {
-        pr.tg = pr.tg0;
+        pr.tg = { ...pr.tg0, ...pr.tg || {} }; // 쉬는 동안 적은 한 주와 한 달 거리는 재개해도 그대로(571)
         delete pr.tg0;
       }
       if (pr.mk0) {
-        pr.mk7 = pr.mk0;
+        pr.mk7 = { ...pr.mk0, ...pr.mk7 || {} };
         delete pr.mk0;
       }
       G.blk(pr, T9.wkN(pr));
@@ -3380,6 +3411,12 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     }
     re();
   };
+  // 그 시간에 맞는 동작이 모자라면 짧은 운동이 나온다(서서 하는 동작만의 상체, 코어). 그런 날은 시간이 맞는 부위의 「기본」으로(571).
+  // 아픈 곳을 골라 뺀 동작이 있는 사람은 그대로 두고 진짜 분을 적는다
+  const HP = { rn: "all", "glute+thigh": "low", "up+core": "up", core: "cor", up: "up" }, hmin = (id) => window.GS.min(window.GS.of(id)), hday = (n, m) => {
+    const g = HK[n % HK.length], id = hrun(m, g, n % 3, n > 0).id;
+    return hmin(id) === m || bno().length ? id : R9.bs(HP[g], m);
+  };
   A.ho7g = () => {
     const s = T9.snap();
     for (const k in Plan.d) if (k >= TODAY) Plan.d[k] = Plan.d[k].filter((x) => !x.ho7 || x.done);
@@ -3388,7 +3425,8 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     for (let i = 0; i < 182; i++) {
       const k = T9.kn(TODAY, i);
       if (!H8.days.includes(T9.dw(k))) continue;
-      (Plan.d[k] = Plan.d[k] || []).push({ ...Plan.mk("str", hrun(H8.m, HK[n % HK.length], n % 3, n > 0).id, H8.m, "own"), ho7: 1 });
+      const id = hday(n, H8.m);
+      (Plan.d[k] = Plan.d[k] || []).push({ ...Plan.mk("str", id, hmin(id), "own"), ho7: 1 });
       n++;
     }
     S.ho7 = { m: H8.m, days: H8.days.slice() };
@@ -3560,7 +3598,7 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
       T9.U.o = null;
     }
   };
-  window.WK7 = { bk, frz: frz7, fl: (pr, i) => fl7(pr, G.ym(T9.ks7(pr, i)[3]), i), rt0, rtp, pl, cl, plan: (i) => {
+  window.WK7 = { bk, nvD, frz: frz7, fl: (pr, i) => fl7(pr, G.ym(T9.ks7(pr, i)[3]), i), rt0, rtp, pl, cl, plan: (i) => {
     const p = on();
     p.pl && (p.pl[i] = 1);
     T9.fill9(p);

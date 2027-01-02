@@ -21,7 +21,7 @@
     d(Z) {
       const L = days(Z), x = L[0], mx = Math.max(0, ...L.map((z) => z.km || 0)), N = M.DAY.filter((z) => mx < z[0] - 1e-6).map((z) => "d" + Math.floor(z[0]));
       const v = x ? am2(x) : ["0", "km"];
-      return { n: v, g: x ? `<b>${x.k === TODAY ? "오늘" : md(x.k) + " " + WDE[pd(x.k).getDay()]}</b><span>${mmss(x.s)}</span>` : "<b>첫 러닝</b>", md: x && x.d5 ? [x.d5, 1] : [N[0] || "d1", x ? (x.km || 0) / M.BX[N[0] || "d1"][2] : 0],
+      return { n: v, g: x ? `<b>${x.k === TODAY ? "오늘" : md(x.k) + " " + WDE[pd(x.k).getDay()]}</b><span>${((m) => m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}` : `${m}분`)(Math.max(1, Math.round(x.s / 60)))}</span>` : "<b>첫 러닝</b>", md: x && x.d5 ? [x.d5, 1] : [N[0] || "d1", x ? (x.km || 0) / M.BX[N[0] || "d1"][2] : 0],
         L: fill(L.map((z) => cell({ id: z.d5 || "d1", lo: !z.d5, t: am2(z).join(""), s: `${md(z.k)} ${WDE[pd(z.k).getDay()]}`, ac: open(z), ex: more(z), la: `${md(z.k)} ${amt(z).join("")}${z.d5 ? ", " + M.nm(z.d5) + " 메달" : ""}` })), N, 9, Z) };
     },
     v(Z) {

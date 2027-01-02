@@ -9,7 +9,7 @@ import { LOC_AUTO_FLAG, locAutoCheck, locAutoSnapshot, subscribeLocAuto } from "
 import { acceptLocTerms, hasLocTerms } from "@/lib/loc-terms";
 import { HERE_TTL_MS, autoLocateOnce, dropHere, findMyRegion, readHome, readLocation, readRegionView, setHome, setView, subscribeLocation } from "@/lib/region-store";
 import { RENDER_DAY } from "@/lib/render-day";
-import { MEET_NAVER_NAME_ON, UI_ERRORS_ON, WEB_LOCATE_ENABLED } from "@/lib/site";
+import { MEET_NAVER_NAME_ON, UI_ERRORS_ON, WEB_LOCATE_ENABLED, WEB_RUN_TRACK_ON } from "@/lib/site";
 import { sunHours } from "@/lib/today-sky";
 import { WeatherUnavailableError, fetchWeather } from "@/lib/weather";
 import { AIR_GRADES, airHere, fetchAir, type AirHere } from "@/lib/weather/air";
@@ -182,6 +182,7 @@ function qrSvg(text: string | Promise<string>): string {
 
 offer({
   qrSvg,
+  webRun: WEB_RUN_TRACK_ON, // 웹에서 달리며 거리를 재는지(lib/site.ts). 꺼져 있으면 웹에서는 쓸 수 없는 설정 줄을 숨긴다
   kind: (window as unknown as { KIND?: "phone" | "tablet" | "pc" }).KIND ?? "pc", // 기기 종류(index.html 이 정하고, 앱이 바꿀 수 있다)
   place: { now: placeNow, watch: placeWatch, find: placeFind, set: placeSet, locate: placeLocate, /** 누르면 바로 재도 되는지. 아니면(위치 약관을 아직 안 본 사람) 약관이 적힌 「현재 위치」 단추를 먼저 보인다. */ ready: () => !locAutoSnapshot() || hasLocTerms(), canLocate: () => WEB_LOCATE_ENABLED && "geolocation" in navigator, terms: LOCATION_TERMS_HREF, findRegion },
   weather, air, airGrades: AIR_GRADES, sun,

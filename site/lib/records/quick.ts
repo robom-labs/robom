@@ -81,6 +81,8 @@ export type DeviceRun = RunLite & {
   cadence?: number | null;
   elevGainM?: number | null;
   splits?: { sec: number; elev: number }[];
+  /** 앱이 잰 오르막(m). 높이는 서버로 보내지 않아서 이 기기에만 있어요(계정 맞춤과 올리기에서 빠짐) */
+  up?: number;
   /** 파일 지문(같은 파일 두 번 막기) */
   hash?: string;
   /** 적은 때(ms) */
@@ -201,6 +203,21 @@ export function putRecords(runs: readonly DeviceRun[], store: Store | null = bro
   }
   if (!fresh.length) return [];
   return writeLog([...fresh, ...all], store) ? fresh.map((run) => run.id) : null;
+}
+
+/** 이미 있는 기록에 비어 있는 칸만 채우기(571). 「끝남」이 먼저 와서 적힌 기록에 뒤이어 온 앱 기록의 발걸음 · 시작 시각을 잇는다. 있는 값은 안 바꿔요. */
+const FILL = ["startAt", "elapsedSec", "nonstopMin", "cadence", "blockResults"] as const;
+export function fillRecords(runs: readonly DeviceRun[], store: Store | null = browserStore()): number {
+  const came = new Map(runs.map((run) => [run.id, run]));
+  let filled = 0;
+  const next = readLog(store).map((own) => {
+    const from = came.get(own.id);
+    const add = from ? FILL.filter((key) => own[key] == null && from[key] != null) : [];
+    if (!add.length) return own;
+    filled += 1;
+    return { ...own, ...Object.fromEntries(add.map((key) => [key, from![key]])) };
+  });
+  return filled && writeLog(next, store) ? filled : 0;
 }
 
 /** 기록 한 줄 고치기(id · 적은 때는 그대로). */

@@ -73,10 +73,11 @@
   "css/p519.css",
   "css/p526.css",
   "css/rw547.css",
-  "css/rest548.css"
+  "css/rest548.css","css/gy564.css","css/pf564.css"
  ],
  "js": [
   "moves",
+  "pf564",
   "data",
   "body",
   "outfit",
@@ -169,6 +170,7 @@
   "nm374",
   "rw547",
   "rest548",
-  "gl549"
+  "gl549",
+  "gy564"
  ]
 }

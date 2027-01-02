@@ -1,0 +1,8 @@
+/* 안 보이는데 계속 그리던 것 빼기(565). 보이는 모양은 그대로
+   1. 아래 메뉴와 대회 목록은 바탕이 불투명해서 뒤 흐림이 보이지 않는데도 내릴 때마다 계산했다
+   2. 목록이 다 가린 지도
+   3. 시작 창이 다 가린 뒤 화면(창이 다 열린 뒤에) */
+#app#app#app:not(.wide) #bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:var(--bg)!important}
+#app#app#app:not(.wide) #r5p{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#app:not(.wide) .mx:has(>#r5p:not([hidden])) #mxl{visibility:hidden}
+#app:not(.wide):has(>#hub9>#hubx) #view{visibility:hidden;transition:visibility 0s .45s}

@@ -298,6 +298,9 @@
     if (b._h !== h) {
       b._h = h;
       b.innerHTML = h;
+      // 이름이 두 줄이면 글을 한 단계 줄여 카드 안에(551)
+      const n = b.querySelector(".r5nr>b");
+      if (n && n.offsetHeight > 30) n.parentElement.classList.add("l2");
     }
     {
       const e = mx.querySelector(".r7mm .rg7p span");
@@ -315,7 +318,7 @@
       hb._h = bh;
       hb.innerHTML = bh;
     }
-    const o = (E("bar") && !E("bar").classList.contains("off") ? E("bar").offsetHeight : 0) + b.offsetHeight;
+    const o = BAR9.get() + b.offsetHeight;
     mx.style.setProperty("--bh", o + "px");
     panel();
   };
@@ -426,7 +429,8 @@
         M = M.map((c) => [f(c), c]).sort((p2, q) => p2[0] - q[0]).map((z) => z[1]);
       }
       if (seg) n40 = 999;
-      e.innerHTML = (seg ? C218.head(L.length, wn(), 1) + C218.strip(M, s.only) : hd(L.length.toLocaleString(), wn(), "map", "지도 보기", a("pan5c", 0))) + (R2 && !wide() && window.RG7 && !seg ? bar7() : "") + `<div class="r5s ${seg ? "l218" : ""}"><ul class="t5l">${R2 && !wide() && !M.length ? C218.none() : ""}${M.slice(0, n40).map((c, i, z) => R2 ? (!wide() && (!i || z[i - 1].d.slice(0, 7) !== c.d.slice(0, 7)) ? `<li class="r7mh" data-m="${c.d.slice(0, 7)}">${c.d.slice(0, 4) !== String(T0.getFullYear()) ? c.d.slice(0, 4) + "년 " : ""}${+c.d.slice(5, 7)}월</li>` : "") + rrow(c, "r5go", c === nrx(M)) : crow(c, c === t)).join("")}</ul>${M.length > n40 ? `<button class="t5e" ${a("mor5c")}>더 보기</button>` : ""}</div>`;
+      const nr0 = R2 ? nrx(M) : null; // 한 번만 찾는다(줄마다 찾으면 290개 × 290번)
+      e.innerHTML = (seg ? C218.head(L.length, wn(), 1) + C218.strip(M, s.only) : hd(L.length.toLocaleString(), wn(), "map", "지도 보기", a("pan5c", 0))) + (R2 && !wide() && window.RG7 && !seg ? bar7() : "") + `<div class="r5s ${seg ? "l218" : ""}"><ul class="t5l">${R2 && !wide() && !M.length ? C218.none() : ""}${M.slice(0, n40).map((c, i, z) => R2 ? (!wide() && (!i || z[i - 1].d.slice(0, 7) !== c.d.slice(0, 7)) ? `<li class="r7mh" data-m="${c.d.slice(0, 7)}">${c.d.slice(0, 4) !== String(T0.getFullYear()) ? c.d.slice(0, 4) + "년 " : ""}${+c.d.slice(5, 7)}월</li>` : "") + rrow(c, "r5go", c === nr0) : crow(c, c === t)).join("")}</ul>${M.length > n40 ? `<button class="t5e" ${a("mor5c")}>더 보기</button>` : ""}</div>`;
     }
     const qs = [...e.querySelectorAll(".r5q")];
     qs.forEach((q, i) => {
@@ -492,7 +496,10 @@
   window.RC5 = { li47: (...q) => li47(...q), nmr: (x) => nmr(x), rkd: (k) => rkd(k), rrow, my, wn, bar7: () => bar7(), kick: () => {
     pk = "";
     panel();
-  }, scr, top: () => (E("mx") && E("mx").querySelector(".r5t") || { offsetHeight: 112 }).offsetHeight + 4, pins, hit, pal, ui };
+  }, scr, top: () => {
+      const e = E("mx") && E("mx").querySelector(".r5t");
+      return (e ? TOP9.get(e) : 112) + 4;
+    }, pins, hit, pal, ui };
   {
     const o = Mn.find;
     Mn.find = (v, ...z) => {
@@ -562,12 +569,12 @@
   R.race = (p) => {
     const x = RACES[p.i];
     if (wide() || !x) return oR(p);
-    const i = +p.i, [k, st] = rst(x), op = k === "open", d = pd(x.d), D = diff(x.d), f = x.f || {}, m = my(x), j = Math.max(0, Math.min(p.k ?? (wide() ? 0 : RC8.def(x)), x.k.length - 1)), K = x.k[j], nt = (S.rn || []).includes(x.n), nm = nmr(x);
+    const i = +p.i, [k, st] = rst(x), op = k === "open", d = pd(x.d), D = diff(x.d), f = x.f || {}, m = my(x), j = Math.max(0, Math.min(p.k ?? (wide() ? 0 : RC8.def(x)), x.k.length - 1)), K = x.k[j], nm = nmr(x), go = K && window.CS8 ? CS8.start(i, K) : null, to = go || x.px && x.at;
     // 말씀 476: 이름, 날짜, D-day가 위. 접수, 참가비, 종목은 한 줄. 대회장 줄에 길찾기.
     const lm = K ? olim(x, K) : "", ed = op && x.e ? `${+x.e.slice(5, 7)}월 ${+x.e.slice(8, 10)}일까지` : "", hk = !K && x.h && x.h.k, hl = hk ? hk.map((q) => [kl(q), olim(x, q).replace(/^.*제한 시간 /, "")]).filter((q) => q[1]).map((q) => q.join(" ")) : [];
     const F3 = [op ? ["접수" + (x.e ? diff(x.e) ? `, ${diff(x.e)}일 남음` : ", 오늘 마감" : ""), ed || "접수 중", x.e && diff(x.e) <= 7] : k === "soon" ? st.startsWith("오늘") ? ["접수 시작", st.replace(" 접수", ""), 1] : ["접수 시작", `${+x.o.slice(5, 7)}월 ${+x.o.slice(8, 10)}일`] : ["접수", k === "end" ? "마감" : st.replace(/^접수 /, "")], K && f[K] && ["참가비", won(f[K])], K && (x.k.length < 2 || !f[K]) && ["종목", kl(K)], lm && [lm.replace(/제한 시간 .*/, "제한 시간"), lm.replace(/^.*제한 시간 /, "")]].filter(Boolean);
     const dy = x.nd ? x.pd ? `지난 대회</b><b>${+x.pd.slice(0, 4)}년 ${+x.pd.slice(5, 7)}월 ${+x.pd.slice(8)}일` : x.nd > 1 ? "날짜 추후 공지" : d.getMonth() + 1 + "월 중" : `${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`, tm = !x.nd && x.t ? N5.ck(x.t) : x.h && x.h.t && !x.t ? oy(x.h.y) + "출발 " + N5.ck(x.h.t) : "", vn = esc(x.v ? x.v.replace(/\s*\(.*\)/, "") : x.h && x.h.v ? oy(x.h.y) + x.h.v : "");
-    return `<section class="k5 st5 wk5 t5 rc5r r47">${PG5.bk(1, { dist: K ? rkd(K) : 10 })}${top(x.nd && !m ? "" : `<button class="ib r5ht ${m ? "on" : ""}" aria-label="내 대회에 추가" aria-pressed="${m}" ${a("rfav", i)}>${ic("heart", 24, m)}</button>`)}<div class="r5hh"><h2 class="${nm.length > 12 ? "s" : ""}">${esc(nm)}</h2><div class="r47d"><p>${x.nd ? "" : "<small>대회일</small>"}<b>${dy}</b>${tm ? `<b>${tm}</b>` : ""}</p><h1 class="${x.nd || D < 0 ? "nd8" : ""}">${x.nd ? "날짜 미정" : D < 0 ? "끝난 대회" : D ? "D-" + D : "오늘"}</h1></div></div>${x.k.length > 1 ? `<div class="k5v hs r5q r5ks">${x.k.map((q, n) => `<button class="${n === j ? "on" : ""}" aria-pressed="${n === j}" ${a("kd5c", n)}>${kl(q)}</button>`).join("")}</div>` : ""}<div class="r47f">${F3.map(([q, v, h]) => `<p class="${h ? "h" : ""}"><small>${q}</small><b>${v}</b></p>`).join("")}</div><ul class="r47l"><li class="v"><button ${a("see5c", i)}><b>${vn || plc(x)}</b>${vn ? `<small>${plc(x)}</small>` : ""}</button>${x.px && x.at ? `<a class="r47g" href="${MP10.nvu(x.at[0], x.at[1], x.v || x.n, 9)}" target="_blank" rel="noopener" aria-label="${vn || plc(x)}, 네이버 지도 길찾기">길찾기</a>` : ""}</li>${hk ? li47(oy(x.h.y) + "종목", (hk.length < 5 ? kch({ k: hk.slice(0, 4) }) : hk.map(kl)).join(", ")) + (hl.length ? li47(oy(x.m && x.m[0] || x.h.y) + "제한 시간", hl.join(", ")) : "") : ""}</ul><div class="r5ft">${wide() ? rpok(x) ? `<button class="k5go gh" ${rmine(x) ? a("rgop") : a("rprog", i)}>${rmine(x) ? "내 훈련" : "훈련 짜기"}</button>` : "" : RC8.btn(x, i, j)}${!wide() && k === "tbd" && x.url && !x.own ? `<button data-one class="k5go nt" ${a("apply", 1, i)}>공식 사이트</button>` : ""}${x.own || !wide() && (k === "tbd" || op && !x.u) ? "" : `<button data-one class="k5go ${op ? "" : "nt"}" ${a("apply", op ? 1 : 0, i)}>${op ? "참가 신청" : nt ? "알림 켜짐" : k === "end" ? "내년에 알림" : "접수 알림"}</button>`}</div></section>`;
+    return `<section class="k5 st5 wk5 t5 rc5r r47">${PG5.bk(1, { dist: K ? rkd(K) : 10 })}${top(x.nd && !m ? "" : `<button class="ib r5ht ${m ? "on" : ""}" aria-label="내 대회에 추가" aria-pressed="${m}" ${a("rfav", i)}>${ic("heart", 24, m)}</button>`)}<div class="r5hh"><h2 class="${nm.length > 12 ? "s" : ""}">${esc(nm)}</h2><div class="r47d"><p>${x.nd ? "" : "<small>대회일</small>"}<b>${dy}</b>${tm ? `<b>${tm}</b>` : ""}</p><h1 class="${x.nd || D < 0 ? "nd8" : ""}">${x.nd ? "날짜 미정" : D < 0 ? "끝난 대회" : D ? "D-" + D : "오늘"}</h1></div></div>${x.k.length > 1 ? `<div class="k5v hs r5q r5ks">${x.k.map((q, n) => `<button class="${n === j ? "on" : ""}" aria-pressed="${n === j}" ${a("kd5c", n)}>${kl(q)}</button>`).join("")}</div>` : ""}<div class="r47f">${F3.map(([q, v, h]) => `<p class="${h ? "h" : ""}"><small>${q}</small><b>${v}</b></p>`).join("")}</div><ul class="r47l"><li class="v"><button ${a("see5c", i)}><b>${vn || plc(x)}</b>${vn ? `<small>${plc(x)}</small>` : ""}</button>${to ? `<a class="r47g" href="${MP10.nvu(to[0], to[1], go ? nm + " " + go[2] : x.v || x.n, 9)}" target="_blank" rel="noopener" aria-label="${go ? esc(nm) + " " + go[2] : vn || plc(x)}, 네이버 지도 길찾기">${go ? "출발점 " : ""}길찾기</a>` : ""}</li>${hk ? li47(oy(x.h.y) + "종목", (hk.length < 5 ? kch({ k: hk.slice(0, 4) }) : hk.map(kl)).join(", ")) + (hl.length ? li47(oy(x.m && x.m[0] || x.h.y) + "제한 시간", hl.join(", ")) : "") : ""}</ul><div class="r5ft">${wide() ? rpok(x) ? `<button class="k5go gh" ${rmine(x) ? a("rgop") : a("rprog", i)}>${rmine(x) ? "내 훈련" : "훈련 짜기"}</button>` : "" : RC8.btn(x, i, j)}${!wide() && k === "tbd" && x.url && !x.own ? `<button data-one class="k5go nt" ${a("apply", 1, i)}>공식 사이트</button>` : ""}${x.own || !op || !wide() && !x.u ? "" : `<button data-one class="k5go" ${a("apply", 1, i)}>참가 신청</button>`}</div></section>`;
   };
   A.kd5c = (n) => {
     const p = cur().p;

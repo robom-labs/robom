@@ -17,6 +17,13 @@ export const nearSpots = (list, at, n = 5) => list.filter((s) => s[3]).map((s) =
 /** 고른 자리가 목록의 장소면 그 장소(120m 안, 이름이 같은 곳 먼저), 아니면 null. */
 export const spotAt = (list, at, name) => { const near = nearSpots(list, at).filter((s) => s[4] <= 0.12); return near.find((s) => s[0] === name) || near[0] || null; };
 
+/** 핀이 그 장소에 있는지(30m 안). 아니면 말없이 바꾸지 않고 핀을 먼저 그곳으로 옮긴다(569). */
+export const onSpot = (s) => !!s && s[4] <= 0.03;
+/** 「석촌호수로」, 「한강공원으로」. 한글로 안 끝나면 「로」. */
+export const toward = (n) => { const c = n.charCodeAt(n.length - 1) - 44032, j = c >= 0 && c < 11172 ? c % 28 : 0; return n + (j && j !== 8 ? "으로" : "로"); };
+/** 아무 곳이나 되는 날(약관의 MEET_PLACE_NOTICE) 전에만 이름 아래에 나온다. */
+export const PIN_SOON = "1월 5일부터 찍은 곳에서 그대로 모여요";
+
 /** 톡 한 줄 [누구, 글, 때, 그림]. 다섯째 칸은 새 화면에서 답장 자리라 비우고, 글 번호는 mid 에 둔다. */
 export const talkRow = (row) => { const x = row.slice(0, 4); x.mid = row[4]; x.at = row.at; x.src = row.src; return x; };
 

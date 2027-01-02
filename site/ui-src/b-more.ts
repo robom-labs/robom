@@ -2,10 +2,10 @@
 import { callHealth, healthMessage } from "@/lib/app/bridge";
 import { acceptLocTerms, hasLocTerms } from "@/lib/loc-terms";
 import { personalBests } from "@/lib/records/bests";
-import { addRecord, kindOf, patchRun, readLog, type DeviceRun } from "@/lib/records/quick";
+import { addRecord, kindOf, patchRun, putRecords, readLog, type DeviceRun } from "@/lib/records/quick";
 import { WEB_RUN_TRACK_ON } from "@/lib/site";
 import { makeTracker } from "./b-gps";
-import { FEEL, SCORE, runRecord, type RunDone } from "./b-run";
+import { FEEL, SCORE, lacks, runRecord, type RunDone } from "./b-run";
 import { PHOTO_KEY } from "./b-photo";
 
 const PHOTO_SIDE = 256;
@@ -28,7 +28,14 @@ export const gpsOn = WEB_RUN_TRACK_ON;
 export const terms = { has: hasLocTerms, accept: acceptLocTerms };
 export const bests = () => personalBests(readLog().filter((run) => kindOf(run) === "run")).byDistance;
 export const addRun = (run: Omit<DeviceRun, "id" | "at">) => addRecord(run);
-export const saveRun = (done: RunDone) => { const run = runRecord(done); return run ? addRecord(run) : null; };
+/** 끝낸 달리기를 기록에. id 를 주면 그 번호로 적는다(앱 기록함으로 같은 달리기가 늦게 와도 한 줄, 566). */
+export const saveRun = (done: RunDone, id = "", min = 60) => {
+  const run = runRecord(done, min);
+  if (!run || !id) return run ? addRecord(run) : null;
+  const saved: DeviceRun = { ...run, id, at: Date.now() };
+  return putRecords([saved]) ? saved : null;
+};
+export { lacks };
 export const feel = (id: string, at: number) => (FEEL[at] ? patchRun(id, { feeling: FEEL[at], feel: SCORE[at] }) : null);
 export async function health(action: "connect" | "import") {
   const result = await callHealth(action);

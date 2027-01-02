@@ -125,6 +125,7 @@
 .y12 .dv12{margin-bottom:8px}
 .y12 .dt12{gap:7px}
 .y12 .dt12 button{height:45px}
+.dt12 button:disabled{opacity:.42}
 .y12 .dx12{min-height:80px;margin-top:4px}
 .y12 .dx12 li{height:40px}
 .y12 .ea12{margin:4px 0 10px}

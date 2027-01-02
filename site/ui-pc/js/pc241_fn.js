@@ -37,7 +37,7 @@ const crs={
   for(const c of MP10.RA()){const v=s(c.n);if(v<9)o.push([v-.5,c,c.k9||0])}for(const c of M9.cl){if(c.rv)continue;const v=s(c.n);if(v<9){const b=bbx(c);o.push([v,c,-H_(b[0]-p.x,b[1]-p.y)/uk(p)])}}
   for(const r of MP10.RV())for(const c of MP10.pls(r)){const v=s(c.n+(c.lb||'').replace(/ 쪽$/,''));if(v<9&&(c.pl===1||s(c.lb.replace(/ 쪽$/,''))<9))o.push([v,c,-MP10.dk(c,p)])}
   return o.sort((a,b)=>a[0]-b[0]||b[2]-a[2]).slice(0,40).map(z=>z[1])},
- atP:i=>{const r=(CS8.J()||{r:{}}).r[RACES[i].n];if(!r||!r.v)return null;const[x,y]=M9.pj(r.v[0],r.v[1]);return{x,y}},atL:i=>CS8.nearR(i)
+ atP:i=>{const r=CS8.race(RACES[i]);if(!r||!r.v)return null;const[x,y]=M9.pj(r.v[0],r.v[1]);return{x,y}},atL:i=>CS8.nearR(i)
 };
 const rc={
  all:()=>RACES,g:i=>RACES[+i],i:x=>RACES.indexOf(x),n:x=>RC5.nmr(x),st:x=>rst(x),k:x=>x.k.map(k=>kch({k:[k]})[0]),D:x=>diff(x.d),
@@ -47,7 +47,7 @@ const rc={
  pl(){try{const p=T9.on9();if(p&&p.lv){PG5.blk(p,T9.wkN(p));T9.fill9(p);p.rsg=S.races.join('|')}}catch(e){}save();try{T9.redo()}catch(e){}},
  al:x=>(S.rn||[]).includes(x.n),setAl(x){const L=S.rn=S.rn||[],j=L.indexOf(x.n);j<0?L.push(x.n):L.splice(j,1);save()},
  pos(x){if(x.pc_)return x.pc_;const v=crs.atP(rc.i(x));if(v)return x.pc_=v;if(x.at&&typeof M9!=='undefined'){const q=M9.pj(x.at[0],x.at[1]);return x.pc_={x:q[0],y:q[1]}}try{const b=MX9.bb('g:'+rc.plc(x));if(b&&isFinite(b[0]))return x.pc_={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2}}catch(e){}const b=crs.rb({전남광주:'광주'}[x.s]||x.s||'서울');return x.pc_={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2}},
- way:i=>{const r=(CS8.J()||{r:{}}).r[RACES[i].n];return r&&r.c||[]},km:k=>{const v=/풀|full/i.test(k)?42.195:/하프|half/i.test(k)?21.1:parseFloat(String(k).replace(/[^\d.]/g,''))||0;return v}
+ way:i=>{const r=CS8.race(RACES[i]);return r&&r.c||[]},km:k=>{const v=/풀|full/i.test(k)?42.195:/하프|half/i.test(k)?21.1:parseFloat(String(k).replace(/[^\d.]/g,''))||0;return v}
 };
 const mt={
  J:()=>JM,R:()=>TKR,M:id=>MS[id]||(MS[id]=[]),F:()=>FD,ok:()=>!!window.MT7D,
@@ -220,7 +220,9 @@ const race={
  // 달력: 일요일부터 여섯 주. 날마다 그날 대회
  calendar(month,q={}){const[y,m]=month.split('-').map(Number),D={};race.list({...q,month}).filter(i=>!RACES[i].nd).forEach(i=>(D[RACES[i].d]=D[RACES[i].d]||[]).push(i));return api.month(y,m).weeks.map(w=>w.map(k=>({day:k,d:+k.slice(8),in:YM_(k)===month,today:k===TODAY,races:D[k]||[]}))).filter(w=>w.some(z=>z.in))},
  // 같은 곳의 대회는 핀 하나. 지도에서 가까우면(px) 묶는다
- pins(L,k=1,px=46){const o=[];for(const i of L){const p=rc.pos(RACES[i]);if(!p)continue;const g=o.find(z=>H_(z.x-p.x,z.y-p.y)*k<px);if(g)g.ids.push(i);else o.push({x:p.x,y:p.y,ids:[i]})}return o.map(z=>({...z,label:z.ids.length>1?z.ids.length+'개':race.md(z.ids[0])}))},
+ pins(L,k=1,px=46){const o=[];for(const i of L){const p=rc.pos(RACES[i]);if(!p)continue;const g=o.find(z=>H_(z.x-p.x,z.y-p.y)*k<px);if(g)g.ids.push(i);else o.push({x:p.x,y:p.y,ids:[i]})}return o.map(z=>({...z,label:z.ids.length>1?z.ids.length+'개':race.lb(z.ids[0])}))},
+ // 대회장 자리를 모르는 대회의 핀에는 날짜 대신 시군구
+ gu:i=>{const x=RACES[+i];return x&&x.at&&!x.px&&!crs.atP(+i)?x.c||x.s:''},lb:i=>race.gu(i)||race.md(i),
  // 짧은 날짜: 1월 9일, 날짜 미정이면 4월 미정
  md:i=>{const x=RACES[+i];return x.nd===2||x.pd?'날짜 미정':x.nd?+x.d.slice(5,7)+'월 미정':api.md(x.d)},
  // 주소에 적는 표: 목록의 차례는 날마다 바뀌어서 대회의 표를 쓴다. 직접 적은 대회는 이름으로
@@ -233,9 +235,10 @@ const race={
  mine:()=>race.list({mine:1}),add:(i,raw)=>RACES[+i].nd&&!rIn(RACES[+i])?false:act(()=>{rc.add(RACES[+i],raw||rc.def(RACES[+i])&&RACES[+i].k[rc.def(RACES[+i])]||RACES[+i].k[0])}),remove:i=>act(()=>{rc.rm(RACES[+i])}),alarm:i=>act(()=>{rc.setAl(RACES[+i])}),
  way:i=>rc.way(i),
  // 공식 코스: [{name:'하프', km, path:[[x,y]…]}]. 자리는 지도 셈 값
- courses:i=>(rc.way(i)||[]).filter(c=>c.p&&c.p.length>5).map(c=>{const o=[];for(let j=0;j<c.p.length;j+=2)o.push(M9.pj(c.p[j]/1e5,c.p[j+1]/1e5));return{name:kch({k:[c.n]})[0],km:c.km,path:o}}),
+ courses:i=>(rc.way(i)||[]).filter(c=>c.p&&c.p.length>5).map(c=>{const o=[];for(let j=0;j<c.p.length;j+=2)o.push(M9.pj(c.p[j]/1e5,c.p[j+1]/1e5));return{name:kch({k:[c.n]})[0],km:c.km,path:o,y:c.y,go:CS8.st8(RACES[i],c)}}),
  // 대회장의 지도 자리. 자료가 오기 전이면 null
- point:i=>{if(!crs.ok)return null;try{const p=rc.pos(RACES[+i]);return p?{x:p.x,y:p.y}:null}catch(e){return null}},nearPlaces:i=>lst(I({race:+i})).map(crs.i),venueNav:i=>{const x=RACES[+i],p=rc.pos(x);if(x.at&&!x.px&&!crs.atP(rc.i(x)))return'https://map.naver.com/p/search/'+encodeURIComponent([rc.plc(x),(rc.v(x)||x.h&&x.h.v||'').split(' / ')[0]].filter(Boolean).join(' '));return p?Pl.navTo(...crs.ll(p.x,p.y),rc.v(x)||rc.n(x)):''}
+ point:i=>{if(!crs.ok)return null;try{const p=rc.pos(RACES[+i]);return p?{x:p.x,y:p.y}:null}catch(e){return null}},nearPlaces:i=>lst(I({race:+i})).map(crs.i),// c = 그리고 있는 코스. 출발점이 대회장과 떨어져 있으면 출발점으로
+ venueNav:(i,c)=>{const x=RACES[+i],p=rc.pos(x);if(c&&c.go)return Pl.navTo(c.go[0],c.go[1],rc.n(x)+' '+c.go[2]);if(x.at&&!x.px&&!crs.atP(rc.i(x)))return'https://map.naver.com/p/search/'+encodeURIComponent([rc.plc(x),(rc.v(x)||x.h&&x.h.v||'').split(' / ')[0]].filter(Boolean).join(' '));return p?Pl.navTo(...crs.ll(p.x,p.y),rc.v(x)||rc.n(x)):''}
 };
 /* ══ 6. 사람, 차단, 신고 ══ */
 const why={place:['공사 중','통제 중','침수','길 없음'],talk:['욕설, 비하','성적인 말','광고, 도배','개인정보 노출','사기, 판매','기타'],feed:['광고','욕설, 괴롭힘','연락처, 개인정보','거짓 정보','그 밖의 문제'],meet:['욕설, 비하','성적인 말','광고, 도배','개인정보 노출','사기, 판매','기타']};
@@ -346,8 +349,8 @@ const rec={
  month(m){const L=runs_().filter(z=>z.x.k.slice(0,7)===m),R=L.filter(z=>!z.x.h),H=L.filter(z=>z.x.h);return{month:m,km:r1(sum(R,z=>z.x.km)),n:R.length,sec:sum(R,z=>z.x.s||0),gym:H.length,runs:R.map(z=>z.id).reverse()}},
  // 기간: 이번 주(w), 달(m), 해(y), 전체(a). from과 to를 넣어 센다(말씀 392)
  span(a,b){const L=runs_().filter(z=>!z.x.h&&z.x.k>=a&&z.x.k<=b),km=r1(sum(L,z=>z.x.km)),sec=sum(L,z=>z.x.s||0),P=L.filter(z=>z.x.s&&z.x.km>0),kp=sum(P,z=>z.x.km);return{km,n:L.length,sec,pace:kp?api.pf(sum(P,z=>z.x.s)/kp):'',runs:L.map(z=>z.id).reverse()}},
- // 진짜로 뛴 것 가운데 가장 빠른 것과 가장 긴 것. 그 거리를 뛴 적이 없으면 줄이 없다
- best(){const L=runs_().filter(z=>!z.x.h&&z.x.s&&z.x.km),O=[['5km',5],['10km',10],['하프',21.1],['풀코스',42.2]].map(([n,d])=>{const z=L.filter(z=>z.x.km>=d-.1&&z.x.km<=d*1.05).sort((a,b)=>a.x.s/a.x.km-b.x.s/b.x.km)[0];return z&&{n,id:z.id,v:api.t(z.x.s),day:z.x.k}}).filter(Boolean),l=runs_().filter(z=>!z.x.h).sort((a,b)=>b.x.km-a.x.km||b.x.s-a.x.s)[0];if(l)O.push({n:'가장 긴 러닝',l:1,id:l.id,v:l.x.km>0?l.x.km+'<small>km</small>':Math.max(1,Math.round(l.x.s/60))+'<small>분</small>',day:l.x.k});return O},
+ // 진짜로 뛴 것 가운데 가장 빠른 것과 가장 긴 것. 그 거리를 뛴 적이 없으면 줄이 없다. 적는 시간은 배지의 「최고」와 같은 셈(571): 그 거리를 넘긴 러닝을 딱 그 거리로
+ best(){const at=d=>runs_().filter(z=>!z.x.h&&z.x.s&&z.x.km>=d-1e-6).map(z=>({...z,t:z.x.s*d/z.x.km})).sort((a,b)=>a.t-b.t)[0],L=runs_().filter(z=>!z.x.h&&z.x.s&&z.x.km),O=[['5km',5,5],['10km',10,10],['하프',21.1,21.0975],['풀코스',42.2,42.195]].map(([n,d,e])=>{const z=L.filter(z=>z.x.km>=d-.1&&z.x.km<=d*1.05).sort((a,b)=>a.x.s/a.x.km-b.x.s/b.x.km)[0];if(!z)return;const b=at(e);return b?{n,id:b.id,v:api.t(Math.round(b.t)),day:b.x.k}:{n,id:z.id,v:api.t(z.x.s),day:z.x.k}}).filter(Boolean),l=runs_().filter(z=>!z.x.h).sort((a,b)=>b.x.km-a.x.km||b.x.s-a.x.s)[0];if(l)O.push({n:'가장 긴 러닝',l:1,id:l.id,v:l.x.km>0?l.x.km+'<small>km</small>':Math.max(1,Math.round(l.x.s/60))+'<small>분</small>',day:l.x.k});return O},
  run(id){const z=ML5.calc().L[id];if(!z||z.h)return null;const p=(Plan.d[z.k]||[]).find(x=>x.k==='run'&&x.done),g=p?(p.lg?'l':p.g||'e'):'',i=z.i??null,f=i!=null&&window.FN7?FN7.from(i):null;let pk=null;if(p)try{pk=Math.round(PG5.kv({...p,done:0,did:0,dk:0}))||null}catch(e){}
   return{id,day:z.k,kind:g,name:p?(p.race?p.n:GN[g]||p.n):'러닝',km:z.km,sec:z.s,time:api.t(z.s),pace:z.km>0?api.pf(z.s/z.km):'',place:z.p||'',effort:p&&p.fe?['쉬움','보통','힘듦'][p.fe-1]:'',planKm:pk,planMin:p?p.m:null,route:f&&f.q&&f.q.length>2?f.q:null,splits:f&&f.sp?f.sp.map(s=>({n:s[0],pace:s[1]})):[],phone:i}},
  next:(id,n)=>{const L=runs_().filter(z=>!z.x.h).map(z=>z.id),i=L.indexOf(id);return L[i+n]??null},

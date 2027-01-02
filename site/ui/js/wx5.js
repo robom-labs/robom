@@ -1368,6 +1368,13 @@ window.WX5 = (() => {
       this.gt = G2(this.st);
       this.gr = G2(this.r);
       this.gf = G2(this.f);
+      // 비와 눈을 그리는 그림판은 그릴 것이 있을 때만 화면에 얹는다(565). st 는 햇빛, 먼지, 서리를 처음 한 번만 그리는 판이라 빼 둔다(566)
+      this.pf = [[this.r, this.gr], [this.f, this.gf]].map(([e, g]) => {
+        const q = { e, n: 0, on: 0, hit: 0 };
+        e.style.display = "none";
+        for (const m of ["fill", "stroke", "fillRect", "drawImage", "putImageData"]) { const f = g[m]; if (f) g[m] = (...z) => { q.hit = 1; if (!q.on) { q.on = 1; q.n = 0; e.style.display = ""; } return f.apply(g, z); }; }
+        return q;
+      });
       this.c = { mm: 0, sn: 0, w: 2, pm: 30, t: 10, ac: 0, wt: 0, cam: 0, cx: 0 };
       this.tm = 0;
       this.age = 0;
@@ -3063,6 +3070,7 @@ window.WX5 = (() => {
       on = 1;
       if (E.hot > 0) E.hot -= dt;
       E.step(dt);
+      for (const q of E.pf) { if (q.hit) q.hit = q.n = 0; else if (q.on && ++q.n > 30) { q.on = 0; q.e.style.display = "none"; } }
       E.draw();
     }
     if (on) {

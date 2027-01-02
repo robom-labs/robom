@@ -4,7 +4,7 @@
 #app .rsh,#pc .rsh{opacity:0!important;pointer-events:none}
 #app :is(.t5l>li,.rn12>li,.j7c,.m5rr,.qk9>button){transition:opacity .12s}
 #app .thp .thf{height:var(--th,544px)}
-#app .r5s.rsn{scroll-padding-top:8px;-webkit-mask-image:none;mask-image:none}
+#app .r5s.rsn{scroll-padding-top:8px}#app#app#app:not(.wide) .r5s.rsn{-webkit-mask-image:none;mask-image:none}
 /* 테마 미리 보기가 전화기 그림을 끝까지 채운다(높이가 줄어들어 아래가 비던 것) */
 #app#app:not(.wide) .thp .app.thm{height:calc(100%/.6616)!important;max-height:none!important;min-height:0!important}
 /* 배지 칸: 줄 높이에 맞춰 메달이 줄어든다. 글이 아래 줄에 닿지 않게 */
@@ -21,3 +21,20 @@
 @media(max-height:430px) and (orientation:landscape){#app#app:not(.wide) .ml5.bdg1{height:auto;min-height:100%;overflow:visible}#app#app:not(.wide) .ml5.bdg1>.m5x{flex:0 0 190px!important}}
 /* 옷차림: 비, 눈 단추를 없앤 자리(말씀 556). 글과 사람 그림 사이 */
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #wearb .owt{height:auto!important;min-height:0!important;padding-top:16px!important;padding-bottom:14px!important}
+/* 아래에 더 있다는 표시(564): 고른 단추와 같은 색. 내리는 동안에는 비킨다 */
+#app>.mo564{position:absolute;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;padding:0 15px 0 18px;border-radius:20px;background:var(--btn);color:var(--onbtn);font:700 15px/1 "Noto Sans KR",sans-serif;letter-spacing:-.01em;white-space:nowrap;touch-action:manipulation;transition:opacity .12s}
+#app>.mo564[hidden]{display:none}#app>.mo564.go{opacity:0;pointer-events:none}#app>.mo564.ar{padding:0;width:56px;justify-content:center}
+#app[data-fs=big]>.mo564{font-size:17px}
+/* 옆으로 넘기는 줄(564): 여섯 칸이 딱 들어간다. 배지 갈래는 화살표, 대회의 달은 다음 칸이 살짝 */
+.m5tw{position:relative;flex:none;margin:4px -20px 0}.bdgs .m5tw .m5a{margin:0}.m5tq{display:none}
+#app:not(.wide) .m5tw .m5a.pg{padding:0;scroll-snap-type:x mandatory}#app:not(.wide) .m5tw .m5a.pg>.p0{scroll-snap-align:start;scroll-snap-stop:always}#app:not(.wide) .m5tw .m5a.pg::after{content:"";flex:0 0 var(--tl,0px)}
+#app:not(.wide) .m5tq{position:absolute;top:0;width:38px;height:48px;display:grid;place-items:center;color:var(--wi);background:none}#app:not(.wide) .m5tq.q0{left:0}#app:not(.wide) .m5tq.q1{right:0}#app:not(.wide) .m5tq[hidden]{display:none}
+/* --pk: 옆 칸이 살짝 보이는 만큼. 글이 걸리지 않게 좁은 폰에서는 덜 보인다 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .k218.hs{--pk:clamp(3px,calc(10px - (393px - 100vw)*.14),10px);gap:6px!important;padding-left:16px;padding-right:16px;scroll-snap-type:x mandatory;scroll-padding:0 0 0 calc(11px + var(--pk)/2)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .k218.hs>button{flex:1 0 calc((100% + 16px - var(--pk))/6 - 6px);min-width:0;padding-left:0;padding-right:0}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .k218.hs>button:first-child{scroll-margin-left:6px}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .k218.hs>button>span:has(u){flex-direction:column;align-items:center;gap:0}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .k218.hs>button>span>u{font-size:11px;line-height:11px}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .k218.hs>button:has(u){gap:1px}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .k218.hs>button:has(u) :is(b,small){line-height:1}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .k218.hs>button:has(u) small{font-size:19px}
+@media(max-width:345px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .k218.hs>button small{font-size:20px}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .k218.hs>button small i{font-size:12px}}
+/* 첫 기록 전(564): 곧 받을 배지 셋 */
+#app#app#app .e0.e3{padding-top:28px}#app .b564{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:28px 0 34px;text-align:center}#app .b564>button{display:block;min-width:0;padding:0;background:none;color:var(--ink);text-align:center}
+#app .b564 img{display:block;width:min(104px,100%);aspect-ratio:1;object-fit:contain;margin:0 auto;opacity:.5}#app .b564 b{display:block;font:700 16px/22px "Noto Sans KR",sans-serif;margin-top:8px;white-space:nowrap}#app .b564 small{display:block;font:500 14px/20px "Noto Sans KR",sans-serif;opacity:.75;white-space:nowrap}
+.mo564::after{content:"";position:absolute;inset:-5px 0}

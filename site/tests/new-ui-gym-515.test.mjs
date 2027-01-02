@@ -31,15 +31,18 @@ test("PC와 태블릿의 따라 하기도 기록에 남고, 1분 미만은 안 �
   const b = src("ui-src/real-b.js");
   assert.match(b, /A\.gylg = [\s\S]{0,60}if \(!\(sec >= 60\)\) return;/);
   assert.match(b, /kind: "strength", strength: \{ moves, sets \}, blockId: u/);
-  assert.match(src("ui-src/real-pc.js"), /api\.gyLog = .*A\.gylg\(u, r\.sec, r\.moves\.length, sets\)/);
-  assert.match(src("ui/js/w90.js"), /A\.gylg && A\.gylg\(z\.u, sec, dm\.size, x\.rd\)/);
-  assert.match(src("ui/js/fin207.js"), /p\.s < 60 \? "1분 미만, 기록 안 됨" : "기록 저장됨"/);
+  // 571: 나눠 한 헬스는 기록 하나로. 이번 것만이 아니라 한 것 모두(q)와 합칠 앞 기록(was)을 넘긴다
+  assert.match(src("ui-src/real-pc.js"), /api\.gyLog = .*A\.gylg\(u, q\.s, q\.c, q\.rd, q\.was\)/);
+  // 571: 정해 둔 세트(x.rd)가 아니라 실제로 한 세트를 적는다. 한 세트만 해도 3세트로 남던 것을 이 시험이 지키고 있었다
+  assert.match(src("ui/js/w90.js"), /A\.gylg && A\.gylg\(z\.u, sec, dm\.size, window\.GS\.did\(rn\)\)/);
+  assert.match(src("ui/js/fin207.js"), /p\.s < 60 && !p\.add \? "1분 미만, 기록 안 됨" : "기록 저장됨"/);
 });
 
 test("기록 화면에 헬스가 있고, 러닝의 목록과는 안 섞인다", () => {
   assert.match(src("ui-src/real-b.js"), /B\.log\.read\(\)\.filter\(\(r\) => B\.log\.kind\(r\) !== "strength"\)/);
   assert.match(src("ui-src/real-b.js"), /RGY\.splice\(0, RGY\.length/);
-  assert.match(src("ui-src/real-b-more.js"), /RC\.length \? f\(p\) \+ rgs\(\) : RGY\.length/);
+  // 564: 목록 밑에 붙이던 헬스는 기록 위의 「헬스」 탭으로(new-ui-rec-gym-564). 헬스만 한 사람도 기록 화면을 연다
+  assert.match(src("ui-src/real-b-more.js"), /RC\.length \|\| RGY\.length \? f\(p\) :/);
   assert.match(src("ui-pc/js/pc257_rec.js"), /list:\{body:s=>runs\(s\)\+gyms\(s\)\}/);
 });
 

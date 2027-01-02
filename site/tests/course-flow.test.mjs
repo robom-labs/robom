@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 // 코스 선 달리는 방향(lib/course-flow.ts, v2 ⑯-5) 단위 시험: 모양 고르기(한 바퀴 · 여러 바퀴 · 왕복 · 편도 · 방향 모름), 화살표 자리, 나란히 두 줄, 흐르는 빛.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -70,4 +71,13 @@ test("진짜 대회 코스 전부: 방향을 아는 선은 화살표, 왕복은 
     n += 1;
   }
   assert.ok(n >= 94);
+});
+
+test("오르막은 왕복이면 갔다가 돌아오는 만큼 한 번만 센다(남산구간 738m → 369m)", () => {
+  const s = readFileSync(new URL("../ui/js/cs8.js", import.meta.url), "utf8");
+  const up = /up8 = (\(c\) => \{[\s\S]*?\n {2}\})/.exec(s)[1];
+  const rkm9 = (c) => (c.l ? c.km : +(c.km * 2).toFixed(1));
+  const f = new Function("X", "nl8", `return ${up}`)(() => ({ rkm9 }), () => false);
+  assert.equal(f({ km: 4.2, l: false, r: { uk: 43.92857142857142 } }), 369, "212m 오르고 157m 내려오는 길을 왕복");
+  assert.equal(f({ km: 2, l: true, r: { uk: 33 } }), 66, "한 바퀴는 그대로");
 });

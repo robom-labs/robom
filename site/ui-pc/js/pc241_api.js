@@ -9,18 +9,20 @@ let said='',mute=0;
 const calm=(f,real)=>{said='';mute++;const s=T9.say9,p=paint;T9.say9=()=>{};if(!real&&!window.pcPaint)paint=()=>{};try{return f()}finally{T9.say9=s;paint=p;mute--;if(document.querySelector('#layer').innerHTML)closeSheet()}};
 const G2={e:'ke',l:'kl',t:'kt',f:'kf',h:'khil',r:'race',w:'kwlk',s:'ks9',c:'race'},OLD=[['l',/롱런|LSD/i],['t',/템포/],['f',/인터벌/],['h',/힐|언덕/],['r',/레이스/],['e',/이지|회복|조깅/],['w',/걷/]],og=x=>x.k==='run'&&!x.g&&x.jm==null&&!x.race?(OLD.find(o=>o[1].test(x.n||''))||[])[0]:'',cln=n=>String(n||'').replace(/\s*\d+\s*분\s*/g,' ').trim(),gk=x=>x.k!=='run'?'s':x.lg?'l':G2[x.g]?x.g:og(x)||(Object.keys(P9.LID).find(k=>G2[k]&&P9.LID[k]===x.id)||'e');
 const nv=()=>{const p=on();return !!(p&&p.p&&p.p.nv)};
-const one=(k,x)=>{const g=gk(x),run=x.k==='run',p=on(),d=p&&p.p?p.p.dist:10;let pace='',seg='';
+const one=(k,x)=>{const g=x.rx?'n':gk(x),run=x.k==='run',p=on(),d=p&&p.p?p.p.dist:10;let pace='',seg='';
   if(run&&!x.race)try{pace=x.done&&x.pb8!=null?x.pb8:String(pbx(x,d)||'').replace(/<[^>]+>/g,'');seg=window.Q5?Q5(x):''}catch(e){}
-  return{u:x.u,k:run?'run':'gym',id:x.id,n:run?(x.jm!=null?'정모':og(x)?TERM9({k:'run',g:og(x)}):cln(TERM9(x))||'러닝'):/~|^x\d/.test(T9.nm9(x)||'')?'헬스':cln(T9.nm9(x))||'헬스',jm:x.jm!=null,g,gc:'--'+G2[g],km:run?RN().r1(RN().kv(x)):0,min:x.done?x.did||x.m:x.m,pace:g==='w'?'':pace,seg,time:x.tu||x.race?x.t||'':'',done:!!x.done,past:k<TODAY,own:x.src!=='p9',race:!!x.race}};
-const day=k=>(Plan.d[k]||[]).filter(x=>!x.sk).map(x=>one(k,x)).sort((a,b)=>(a.k==='gym')-(b.k==='gym'));
-const sun=k=>api.d(k,-api.wd(k)),dk=k=>RN().dsum(k),dn=k=>RN().r1(day(k).reduce((t,x)=>t+(x.done?x.km:0),0));
+  return{u:x.u,k:run?'run':'gym',id:x.id,n:x.rx?'러닝':run?(x.jm!=null?'정모':og(x)?TERM9({k:'run',g:og(x)}):x.rk&&g==='w'?'러닝':cln(TERM9(x))||'러닝'):/~|^x\d/.test(T9.nm9(x)||'')?'헬스':cln(T9.nm9(x))||'헬스',jm:x.jm!=null,g,gc:'--'+G2[g],km:run?x.rk&&!nv()?+x.dk.toFixed(1):RN().r1(RN().kv(x)):0,min:x.done?x.did||x.m:x.m,pace:g==='w'?'':pace,seg,time:x.tu||x.race?x.t||'':'',done:!!x.done,rx:!!x.rx,nk:run&&!!x.nk&&!nv(),rkm:run&&x.rk?+x.dk.toFixed(1):null,kmr:run&&x.rk&&!nv()?x.dk:null,past:k<TODAY,own:x.src!=='p9',race:!!x.race}};
+const sorted=(k,L)=>L.map(x=>one(k,x)).sort((a,b)=>(a.k==='gym')-(b.k==='gym')),plan_=k=>(Plan.d[k]||[]).filter(x=>!x.sk),day=k=>sorted(k,plan_(k));
+// 보이는 하루: 그날 실제로 뛴 것까지(564). 계획에 없던 러닝은 「러닝」으로 보인다. 고치고 옮기는 판단은 day로만 한다
+const seen=k=>sorted(k,window.RX8&&k<=TODAY?RX8(k,plan_(k)):plan_(k));
+const sun=k=>api.d(k,-api.wd(k)),dk=k=>RN().dsum(k),dn=k=>seen(k).reduce((t,x)=>t+(x.done?x.kmr??x.km:0),0);
 const wkm=(d0,D)=>{const p=on(),i=weekNo(d0);return p&&i>=0&&p.W[i]?Math.round(WK7.wt(p,i)):RN().r1(D.reduce((t,x)=>t+dk(x),0))};
 const api=pc_.api={
   get today(){return TODAY},linked:true,
   d:(k,n)=>iso(dadd(pd(k),n)),wd:k=>pd(k).getDay(),wn:k=>W[pd(k).getDay()],md:k=>md(pd(k)),dd:k=>+k.slice(8),
-  day,kmOf:dk,
-  week:k=>{const d0=sun(k),days=[...Array(7)].map((_,i)=>api.d(d0,i));return{d0,days,km:wkm(d0,days),done:RN().r1(days.reduce((t,x)=>t+dn(x),0)),now:days.includes(TODAY)}},
-  month:(y,m)=>{const a=iso(new Date(y,m-1,1)),d0=sun(a),weeks=[...Array(6)].map((_,w)=>[...Array(7)].map((_,i)=>api.d(d0,w*7+i))),mk=a.slice(0,7),L=weeks.flat().filter(k=>k.startsWith(mk));return{y,m,mk,weeks,km:(p=>p?Math.round(WK7.mt(p,mk)):RN().r1(L.reduce((t,k)=>t+dk(k),0)))(on()),done:RN().r1(L.reduce((t,k)=>t+dn(k),0))}},
+  day,seen,kmOf:dk,
+  week:k=>{const d0=sun(k),days=[...Array(7)].map((_,i)=>api.d(d0,i));const done=+days.reduce((t,x)=>t+dn(x),0).toFixed(1);return{d0,days,km:Math.max(wkm(d0,days),done),done,pl:days.some(k=>plan_(k).some(x=>x.k==='run')),now:days.includes(TODAY)}},
+  month:(y,m)=>{const a=iso(new Date(y,m-1,1)),d0=sun(a),weeks=[...Array(6)].map((_,w)=>[...Array(7)].map((_,i)=>api.d(d0,w*7+i))),mk=a.slice(0,7),L=weeks.flat().filter(k=>k.startsWith(mk));const done=+L.reduce((t,k)=>t+dn(k),0).toFixed(1);return{y,m,mk,weeks,km:Math.max(done,(p=>p?Math.round(WK7.mt(p,mk)):RN().r1(L.reduce((t,k)=>t+dk(k),0)))(on())),done,pl:L.some(k=>plan_(k).some(x=>x.k==='run'))}},
   kinds:()=>'eltfhrw'.split('').filter(g=>P9.LID[g]).map(g=>({id:P9.LID[g],g,n:TERM9({k:'run',g}),gc:'--'+G2[g]})),
   mean:n=>{try{const L=typeof WHY9!=='undefined'?WHY9:P9.WHY,g=Object.keys(P9.LID).find(g=>TERM9({k:'run',g})===n);const v=g&&L&&L[g];if(v)return String(Array.isArray(v)?v[0]:v.t||v);const z=window.GL549&&GL549.of(n);return z?z[1]+(z[2].trim()?'\n'+z[2]:''):''}catch(e){return''}},
   goal:()=>{const p=on();if(!p||!p.p||p.p.nv)return null;return{n:RN().NM[p.p.dist],d:p.p.dist,t:p.p.goal,s:RN().NM[p.p.dist]+' '+RN().clk(p.p.goal),aim:!!p.p.r}},
@@ -30,7 +32,7 @@ const api=pc_.api={
   can:(k,k2)=>{if(k===k2||k2<TODAY)return'';const a=(Plan.d[k]||[]).find(x=>x.k==='run'&&!x.done&&!x.race),b=(Plan.d[k2]||[]).find(x=>x.k==='run');if(!a||b&&(b.done||b.race))return'';return b?'맞바꾸기':'이동'},
   weekKm:(k,km)=>{const p=on(),i=weekNo(k);if(i<0)return false;if(!p.W[i]||!api.week(k).days.some(d=>(Plan.d[d]||[]).some(x=>x.k==='run')))calm(()=>{A.gwk9();T9.W9.i=i;re()},1); // 빈 주는 휴대폰이 그리면서 채운다
     return calm(()=>{if(cur().n!=='train'||TS.t!=='prog')A.gwk9();T9.W9.i=i;A.w7jg(+km);return true})},
-  min:(u,m)=>calm(()=>{const f=T9.F9?T9.F9(u):Plan.find(u);if(!f)return false;const x=f[2]||f;T9.setm(x,+m);T9.redo();return true}),
+  min:(u,m)=>calm(()=>{const f=T9.F9?T9.F9(u):Plan.find(u);if(!f)return false;const x=f[2]||f;if(T9.setm(x,+m)===0)return false;T9.redo();return true}),
   del:u=>calm(()=>{const f=Plan.find(u);if(!f)return false;Plan.d[f[0]].splice(f[1],1);T9.redo();return true}),
   add:(k,id,min)=>calm(()=>{if(k<TODAY)return false;const L=Plan.d[k]=Plan.d[k]||[],i=L.findIndex(x=>x.k==='run'&&!x.done&&!x.race),g=Object.keys(P9.LID).find(q=>P9.LID[q]===id),x=Plan.mk('run',id,min||(i>=0?L[i].m:40));if(g){x.g=g;x.n=P9.NM[g]||x.n}x.hd=1;x.me=1;i>=0?L.splice(i,1,x):L.push(x);T9.redo();return true}),
   copyWeek:(k,k2)=>calm(()=>{const a=api.week(k).days,b=api.week(k2).days;if(a[0]===b[0]||b[6]<TODAY)return false;a.forEach((q,i)=>{const t=b[i];if(t<TODAY)return;const L=Plan.d[t]||[];if(L.some(x=>x.done))return;const N=(Plan.d[q]||[]).filter(x=>!x.race).map(x=>{const y=JSON.parse(JSON.stringify(x));['done','did','dk','smp','o','pid','wk','j','pb8','pkm'].forEach(n=>delete y[n]);y.u=Plan.mk('run',y.id,y.m).u;y.src='me';y.hd=1;y.me=1;return y});Plan.d[t]=L.filter(x=>x.race).concat(N)});T9.redo();return true}),

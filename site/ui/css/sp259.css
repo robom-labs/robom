@@ -138,6 +138,9 @@
 @media (min-width:360px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide):not([data-fs=big]) .rv12 b.nv2:not(.st) i:nth-child(odd){margin:0 8px 0 10px!important}}
 @media (min-width:360px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide):not([data-fs=big]) .rv12 b.nv2:not(.st) i:first-child{margin-left:0!important}}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #wearb .tx:has(>.lki){gap:10px!important}
+/* 571: 아주 추운데 먼지도 나쁜 날은 옷이 일곱 줄. 낮은 화면에서 준비물이 카드 아래로 잘리지 않게 줄 사이만 좁힌다 */
+@media (max-height:743px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #wearb .tx:has(>.lki~.lki~.lki~.lki~.lki~.lki~.lki){gap:6px!important}}
+@media (max-height:600px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #wearb .tx:has(>.lki~.lki~.lki~.lki~.lki~.lki~.lki){gap:3px!important}}
 @media (max-height:600px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .f12>h1{margin:2px 0 8px!important}}
 @media (max-height:600px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .f12 .lv12{margin-bottom:6px!important}}
 @media (max-height:600px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .f12 .rl12{margin:2px 0 4px!important}}

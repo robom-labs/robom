@@ -15,7 +15,7 @@ const HS=(k,...a)=>History.prototype[k].apply(history,a);
 let key='',pop=0;const kof=n=>{const o=LOOK[n],i=o&&o.id&&o.id(pc_.st[n]||{});return i==null||i===false?n:n+'/'+i};
 const setId=h=>{const[n0,i]=h.split('/'),n=pc_.at(n0);if(i!=null&&LOOK[n]&&LOOK[n].put)LOOK[n].put(pc_.st[n]=pc_.st[n]||{},decodeURIComponent(i));return n};
 const push=n=>{const k=kof(n);if(k===key)return;if(key&&!pop){HS('replaceState',{y:scrollY},'');HS('pushState',{y:0},'','#'+n)}key=k};
-addEventListener('popstate',e=>{if(!root)return;const n=setId(location.hash.slice(1)||'today'),y=(e.state||{}).y||0;pop=1;try{pc_.show(n)}finally{pop=0}scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))});
+addEventListener('popstate',e=>{if(!root)return;const o9=LOOK[key];/* 한 화면 안에서 하나를 연 것(코스)은 뒤로 가면 그것만 닫는다(566) */if(o9&&o9.shut&&location.hash.slice(1).split('/')[0]===key&&o9.shut(pc_.st[key]||{}))return;const n=setId(location.hash.slice(1)||'today'),y=(e.state||{}).y||0;pop=1;try{pc_.show(n)}finally{pop=0}scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))});
 /* ── 그리기 */
 const frame=(n,z,was)=>{const o=lk(n);push(n);const m=o.m||OF[n]||'';
   root.className=[...root.classList].filter(c=>/^(dg|pk)$/.test(c)).join(' ')+' k_'+z.k+(z.big?' big':'')+(z.touch?' touch':'')+(z.low?' low':'')+(z.fold?' fold':'');

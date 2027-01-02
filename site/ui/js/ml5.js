@@ -286,25 +286,28 @@
     const [, g, n] = BX[id], o = mo5(Z);
     return g === "d" ? n - mx5(Z) : g === "v" ? n - wk5v(Z).km : g === "q" ? 3 - (Z.G[id] || []).length : g === "z" ? 4 - (Z.CT.c || 0) : g === "m" ? n - o.km : g === "h" ? n - o.h : g === "o" ? o.u === "km" && o.v < o.g ? Math.max(1, Math.round(o.g) - Math.round(o.v)) : o.g - o.v : g === "w" ? Z.wg - Z.wv : g === "r" ? n - o.n : g === "c" ? n === +Z.t.slice(5, 7) ? 10 - o.ds.size : 0 : g === "e" ? n - Z.CT.e : id === "yd100" ? n - Z.Y.ds.size : g === "y" ? n - Z.Y.km : g === "k" ? n - Z.SP[id.slice(0, 2)].size : g === "j" ? n - Z.CT[id.slice(0, 2)] : g === "n" || id === "f0" ? Z.G[id] ? 0 : 1 : id === "f30" ? 30 - Z.non : n - Z.tot;
   };
+  // 남은 거리는 올린다: 4.99km 를 뛴 사람에게 「0km 남음」이 나오던 것
+  const up1 = (n) => Math.ceil(n * 10 - 1e-4) / 10, lk1 = (n) => k1(up1(n)) + "km 남음";
   const left = (id, Z = calc()) => {
     const [, g, n] = BX[id], o = mo5(Z);
-    if (g === "m") return [o.km / n, k1(n - o.km) + "km 남음"];
-    if (g === "d") return [mx5(Z) / n, k1(n - mx5(Z)) + "km 남음"];
-    if (g === "v") return [wk5v(Z).km / n, k1(n - wk5v(Z).km) + "km 남음"];
+    if (g === "m") return [o.km / n, lk1(n - o.km)];
+    // 더 길게 뛰어서 큰 배지만 받은 사람: 작은 배지는 한 번에 그만큼 뛰면 받는다(-7.1km 남음이 나오던 것)
+    if (g === "d") return mx5(Z) >= n ? [0, k1(n) + "km 남음"] : [mx5(Z) / n, lk1(n - mx5(Z))];
+    if (g === "v") return [wk5v(Z).km / n, lk1(n - wk5v(Z).km)];
     if (g === "q") {
       const c = (Z.G[id] || []).length, q = Math.ceil(+Z.t.slice(5, 7) / 3);
       return [c / 3, n > q ? "월 메달 3개" : `월 메달 ${c}/3`];
     }
-    if (g === "z") return [(Z.CT.c || 0) / 12, `월 메달 ${Z.CT.c || 0}/12`];
+    if (g === "z") return ((c, n) => [c / n, `월 메달 ${c}/${n}`])(Z.CT.c || 0, [4, 8, 12].find((n) => (Z.CT.c || 0) < n) || 12);
     if (g === "h") return [o.h / n, o.h >= n ? "이번 달 채움" : n - o.h + "회 남음"];
     if (g === "o") return o.g ? [o.v / o.g, o.ok ? "이번 달 채움" : v5(Math.max(0.1, o.g - o.v), o.u) + " 남음"] : [0, "목표 없음"];
-    if (g === "t") return [Z.tot / n, k1(n - Z.tot) + "km 남음"];
+    if (g === "t") return [Z.tot / n, lk1(n - Z.tot)];
     if (g === "w") return [Z.n / n, n - Z.n + "회 남음"];
     if ("rekj".includes(g) || id === "yd100") {
       const v = n - rem(id, Z);
       return [v / n, n - v + u5(id, Z) + " 남음"];
     }
-    if (g === "y") return [Z.Y.km / n, k1(n - Z.Y.km) + "km 남음"];
+    if (g === "y") return [Z.Y.km / n, lk1(n - Z.Y.km)];
     if (g === "c") {
       const m = `${Y0}-${String(n).padStart(2, "0")}`, v = Z.M[m] ? Z.M[m].ds.size : 0;
       return [v / 10, m === Z.t.slice(0, 7) ? 10 - v + "일 남음" : m < Z.t.slice(0, 7) ? v + "일 달림" : "러닝 10일"];
@@ -354,7 +357,7 @@
     if (run && !(Z.tot > 0) && !Z.G.f0 && BX.f0) return "f0"; // 아직 한 번도 안 뛴 사람은 「첫 러닝」부터
     return C.length ? C.sort((a2, b) => a2[1] - b[1])[0][0] : !run ? W ? "w" + W : "h12" : o.u === "분" && !Z.G.f30 ? "f30" : T ? "t" + T : m ? "m" + m : "t10000";
   };
-  const lft = (id, Z) => id[0] === "w" && (BX[id][2] - Z.n > 1 || Z.wok || !(rem(id, Z) > 0)) ? BX[id][2] - Z.n + "회" : (id[0] === "w" && Z.wu === "회" ? "헬스 " : "") + v5(rem(id, Z), u5(id, Z));
+  const lft = (id, Z) => id[0] === "w" && (BX[id][2] - Z.n > 1 || Z.wok || !(rem(id, Z) > 0)) ? BX[id][2] - Z.n + "회" : (id[0] === "w" && Z.wu === "회" ? "헬스 " : "") + v5(u5(id, Z) === "km" ? up1(rem(id, Z)) : rem(id, Z), u5(id, Z));
   const say = (id, Z) => {
     const o = mo5(Z), p = PR5(), c = p && Math.round(WK7.mt(p, YM));
     return id[0] === "o" ? `${c && c !== o.g ? "처음 정한" : +YM.slice(5) + "월 목표"} <b>${o.g}${o.u}</b>` : id[0] === "w" ? `주간 목표 <b>${BX[id][2]}회</b>` : nmf(id);
@@ -442,13 +445,56 @@
       const G = Z.G[id], nm = (BX[id][1] === "b" ? "최고 " : BX[id][1] === "g" ? "목표 " : "") + BX[id][3];
       return `<button class="${G ? "" : "no"}" aria-label="${nmf(id, 0)}, ${G ? "받음" : "아직"}" ${a("go", "bdg1", JSON.stringify({ id }))}>${img(id)}<b>${nm}</b><small>${G ? "dvmohrbg".includes(BX[id][1]) && G.length > 1 && (document.querySelector("#app.wide") || !/회$/.test(nm)) ? G.length + "회" : dk5(G.at(-1)) : left(id, Z)[1]}</small>${G ? "" : lk5}</button>`;
     }).join("")}</div>
-<div class="m5a" role="tablist">${GP.map(([k, n2]) => `<button role="tab" class="${k === BG.t ? "on" : ""}" aria-selected="${k === BG.t}" ${a("bt5", k)}>${n2}</button>`).join("")}</div></section>`;
+<div class="m5tw"><div class="m5a" role="tablist">${GP.map(([k, n2]) => `<button role="tab" class="${k === BG.t ? "on" : ""}" aria-selected="${k === BG.t}" ${a("bt5", k)}>${n2}</button>`).join("")}</div>${[["이전", "M15 6l-6 6 6 6"], ["다음", "M9 6l6 6-6 6"]].map(([n2, d], i) => `<button class="m5tq q${i}" aria-label="${n2} 갈래" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`).join("")}</div></section>`;
+  };
+  // 갈래 줄(564): 한 쪽에 여섯 칸이 딱 들어가고, 더 있으면 화살표. 쪽 단위로 멈춰서 반쯤 잘린 글자가 없다
+  const tabs5 = (h) => {
+    const W = h.clientWidth, Q = [...h.parentElement.querySelectorAll(".m5tq")], B = [...h.children];
+    if (document.querySelector("#app.wide")) {
+      for (const b of B) b.removeAttribute("style"), b.classList.remove("p0");
+      for (const q of Q) q.hidden = true;
+      h.classList.remove("pg");
+      return null;
+    }
+    if (!W) return null;
+    const r = document.createRange(), tw = B.map((b) => (r.selectNodeContents(b), Math.ceil(r.getBoundingClientRect().width))), AR = 38, L0 = 8, P = [];
+    for (let i = 0; i < B.length; ) {
+      // 첫 쪽은 여섯 칸을 똑같이, 다음 쪽부터는 글 길이대로 들어가는 만큼
+      const l = i ? AR : L0, fit = (n, v) => i ? tw.slice(i, i + n).reduce((s, x) => s + Math.max(46, x + 20), 0) <= v : Math.max(...tw.slice(0, n)) + 8 <= v / n;
+      let n = B.length - i;
+      if (i || n > 6) { if (!fit(n, W - l - L0)) for (n = Math.min(n, 6); n > 1 && !fit(n, W - l - AR); ) n--; }
+      P.push([i, n, l, i + n < B.length ? W - l - AR : W - l - L0]);
+      i += n;
+    }
+    P.forEach(([i, n, l, v], k) => {
+      const nat = tw.slice(i, i + n).map((x) => Math.max(46, x + 20)), ex = Math.min(16, (v - nat.reduce((s, x) => s + x, 0)) / n), last = k === P.length - 1;
+      let used = l;
+      for (let j = 0; j < n; j++) {
+        const b = B[i + j], w = k ? nat[j] + ex : v / n;
+        b.classList.toggle("p0", !j);
+        b.style.cssText = `flex:0 0 ${w.toFixed(2)}px;padding:0;margin-left:${j ? 0 : l}px;scroll-margin-left:${j ? 0 : l}px`;
+        used += w;
+        if (j === n - 1 && !last) b.style.marginRight = (W - used).toFixed(2) + "px";
+      }
+      if (last) h.style.setProperty("--tl", Math.max(0, W - used).toFixed(2) + "px");
+    });
+    h.classList.add("pg");
+    const at = () => Math.max(0, Math.min(P.length - 1, Math.round(h.scrollLeft / W))), ar = () => { const k = at(); Q[0].hidden = !k; Q[1].hidden = k >= P.length - 1; };
+    Q.forEach((q, i) => q.onclick = () => h.scrollTo({ left: (at() + (i ? 1 : -1)) * W, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+    return { ar, to: (b) => { h.scrollLeft = P.findIndex(([i, n]) => B.indexOf(b) < i + n) * W; ar(); } };
   };
   Mn.bdgs = (v) => {
     const h = $(".m5a", v), g = $(".m5v", v), o = h && $(".on", h);
     if (!h) return;
-    h.scrollLeft = BG.x;
     g.scrollTop = BG.y[BG.t] || 0;
+    const pg = tabs5(h);
+    if (pg) {
+      pg.to(o);
+      h.onscroll = pg.ar;
+      g.onscroll = () => BG.y[BG.t] = g.scrollTop;
+      return;
+    }
+    h.scrollLeft = BG.x;
     const l = o.offsetLeft, r = l + o.offsetWidth, W = h.clientWidth;
     if (l < h.scrollLeft + 24) h.scrollLeft = l - 56;
     else if (r > h.scrollLeft + W - 24) h.scrollLeft = r - W + 56;
@@ -456,6 +502,11 @@
     h.onscroll = () => BG.x = h.scrollLeft;
     g.onscroll = () => BG.y[BG.t] = g.scrollTop;
   };
+  {
+    const fit = () => document.querySelector("#view .bdgs .m5tw") && Mn.bdgs(document.querySelector("#view"));
+    addEventListener("resize", fit);
+    document.fonts && document.fonts.ready.then(fit);
+  }
   const RKV = ["t5000", "t2000", "g42", "f42", "y2000", "t1000", "p40", "p45", "g21", "f21", "p50", "jr1", "g10", "w26", "m200", "w12", "t500", "m100", "f10", "c12", "f5", "f0"], top3 = () => {
     const Z = calc(), L = (S.bt3 || []).filter((k) => BX[k] && Z.G[k]);
     if (S.bt3) return L.slice(0, 3);
@@ -647,7 +698,7 @@ ${G ? `<button class="k5go m5go" ${a("bp5", id)}>${A.rc207 ? "사진 만들기" 
     let D = null;
     document.addEventListener("pointerdown", (e) => {
       const s = e.target.closest && e.target.closest(".ml5");
-      if (!s || e.target.closest(".m5a")) return;
+      if (!s || e.target.closest(".m5a,.m5tw")) return;
       const t = e.target.closest(".m5tl:not(.in)");
       D = { x: e.clientX, y: e.clientY, s, t };
     });

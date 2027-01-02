@@ -351,7 +351,13 @@ ${wkg(NJ.d, ["nj", "d"], (d2) => d2 === NJ.d ? { km: g.km } : {}, 13)}
         }
         for (const c of MP10.RA()) for (const q2 of c.P0 || []) if (!q2[0] && ok(q2[1])) add(q2[1], c.n, q2[2] / 1e5, q2[3] / 1e5, 0);
         for (const c of M9.cl || []) if (!c.rv && ok(c.n)) {
-          const [a_, g] = MP10.ll(c.cx, c.cy);
+          const on = (o) => MP10.ll(...MP10.pt(c, o));
+          if (R2.some((q2) => {
+            if (q2[0] !== c.n) return false;
+            const [x, y] = M9.pj(q2[2], q2[3]), z2 = on({ x, y });
+            return Math.hypot((q2[2] - z2[0]) * 111.2, (q2[3] - z2[1]) * 88.3) < 0.6;
+          })) continue;
+          const [a_, g] = on(MP10.org());
           add(c.n, [c.s9, c.c].filter(Boolean).join(" "), a_, g, 0);
         }
         R2.sort((p, q2) => p[4] - q2[4]);

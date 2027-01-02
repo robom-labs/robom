@@ -31,7 +31,7 @@ F.today={
  head:()=>{const s=X.wxHead();return{title:s[0]||'',sub:s[1]||''}},
  rain:()=>{const q=X.wxRain();return q&&q.R&&q.R.length?{from:q.s,to:q.e,mm:q.mm||0,cm:q.cm||0,name:q.cm&&!q.mm?'눈':'비',open:!!q.end}:null},
  dayLine:d=>X.wxDay(d),
- dayRange:d=>{const L=X.wx().filter(x=>x.day===d&&x.h>=X.wxNow()).map(x=>x.t);return L.length?{lo:Math.min(...L),hi:Math.max(...L)}:null},
+ dayRange:d=>{const L=X.wx().filter(x=>x.day===d).map(x=>x.t);return L.length?{lo:Math.min(...L),hi:Math.max(...L)}:null},
  parts:d=>X.wxParts(d).map(p=>({name:p.n,h:p.h,t:p.t,feel:X.wxFeel(p.t,p.w),pp:p.pp,mm:p.mm||0,cm:p.sn||0,sum:p.sum,storm:!!p.lt})),
  ten:()=>{const c=z=>Array.isArray(z)&&z[0]!=='x'?{icon:z[0],pp:z[1]||0,amount:z[2]||''}:null;return X.wxTen().map((z,i)=>({k:X.d(X.today,i),name:z[0],dd:z[1],am:c(z[2]),pm:c(z[3]),lo:z[4],hi:z[5]}))},
  icon:(k,size)=>{const s=X.wxIcon(k,size||28);return!s||/^<svg/.test(s)?s:`<svg viewBox="0 0 28 28" width="${size||28}" height="${size||28}" aria-hidden="true">${s}</svg>`},

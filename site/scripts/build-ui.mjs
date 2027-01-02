@@ -17,6 +17,7 @@ import ts from "typescript";
 import { writeUiData } from "./lib/ui-data.mjs";
 import { DIRS, differs, listAssets, missingAssets } from "./ui-assets.mjs";
 import { firstCss } from "./ui-css-first.mjs";
+import postcss from "postcss";
 import { ASSETS, COACH_HOLD, DEAD_REF, EVERY, FIRST_FIX, FIRST_JS, FIRST_MAY, FIRST_NAMES, LATE, LEFTOVER, MOVE_JS, SKIP_JS, STAGE_JS, SWAPS, WIDE_CSS, WIDE_JS } from "./ui-swaps.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -247,6 +248,20 @@ const coachKey = (say) => createHash("sha256").update(say.map((t) => t.replace(/
 // ── 2. 만들기 ─────────────────────────────────────────────────────
 
 /** 처음 정하는 값. 화면 js 보다 먼저 온다(한국 날짜 · 시각, 기록의 날짜, 코스 없음). bestRec: [["5km","24:10"], …] 최고 기록(real-b.js 가 다시 정한다), PAGE: 약관 같은 사이트 쪽 열기(real-a.js). */
+/** 지금 없는 테마(white, black)만 가리키는 고름은 뺀다: 아무 데도 안 맞는데 화면을 바꿀 때마다 모든 칸에서 찾아본다(565). */
+export function liveThemes(text) {
+  const root = postcss.parse(text);
+  const bare = (s) => s.replace(/:(?:not|is|where|has)\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)/g, "");
+  root.walkRules((r) => {
+    if (r.parent.type === "atrule" && /keyframes/.test(r.parent.name) || !/data-th="?(?:white|black)/.test(r.selector)) return;
+    const keep = r.selectors.filter((s) => !/\[data-th="?(?:white|black)"?\]/.test(bare(s)));
+    if (!keep.length) r.remove();
+    else if (keep.length < r.selectors.length) r.selectors = keep;
+  });
+  root.walkAtRules((a) => { if (a.nodes && !a.nodes.length) a.remove(); });
+  return root.toString();
+}
+
 const PRELUDE = `const kstNow=()=>new Date(Date.now()+324e5),kstHour=()=>kstNow().getUTCHours(),kstDay=()=>{const d=kstNow();return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())},
 recDay=(x)=>x[5]&&x[5].dt?pd(x[5].dt):new Date(T0.getFullYear(),T0.getMonth(),x[0]),NOCRS=()=>({i:"",n:"달리기",k:"",c:"",a:HERE[0],g:HERE[1],d:0,km:0,l:false,p:[HERE.slice(),HERE.slice()],ph:""}),
 NOWX={h:0,H:12,day:0,t:null,mm:0,sn:0,pp:0,w:0,pm:null,pf:null},PLC={k:"",on:false,rg:"",pick:0};
@@ -414,7 +429,7 @@ async function buildUi() {
   // css 도 둘로: 모두가 받는 것과 넓은 틀 것. 진짜용 고침(real.css)은 늘 맨 뒤에 와야 해서 두 파일 끝에 다 붙인다.
   const fix = existsSync(join(SRC, "real.css")) ? read(join(SRC, "real.css")) : "";
   const paint = async (name, files, pick = (t) => t) => {
-    const text = (await transform(sab(pick([...files.map((c) => read(join(UI, c))), fix].join("\n")).replaceAll("env(safe-area-inset-top)", "var(--sat,env(safe-area-inset-top))")), { loader: "css", minify: true, charset: "utf8", target: "es2022", logLevel: "error" })).code;
+    const text = liveThemes((await transform(sab(pick([...files.map((c) => read(join(UI, c))), fix].join("\n")).replaceAll("env(safe-area-inset-top)", "var(--sat,env(safe-area-inset-top))")), { loader: "css", minify: true, charset: "utf8", target: "es2022", logLevel: "error" })).code);
     const file = `css/${name}-${sha(text)}.css`;
     put(join(OUT, file), text);
     return file;

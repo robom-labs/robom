@@ -30,6 +30,8 @@
     const d = pd(x.d);
     return `${d.getMonth() + 1}<small>월</small> ${d.getDate()}<small>일</small>`;
   }, nmr = (x) => x.n.replace(/["“”]/g, "").replace(/^(20\d\d년?|제\s*\d+\s*회)\s*/g, "").replace(/^(20\d\d년?|제\s*\d+\s*회)\s*/g, "").replace(/제\s*\d+\s*회\s*/, "").replace(/ ?\((?!토|일)[^)]*\)/, "").trim(), my = (x) => S.races.includes(x.n);
+  /** 대회장 자리를 모르는 대회(시청이나 구청 자리에 꽂힌 핀)는 날짜 대신 시군구를 적는다. 대회장을 아는 핀과 같아 보이지 않게(571). */
+  const gu = (x) => x.at && !x.px && !(CS8.race(x) || {}).v ? x.c || x.s : "";
   let RK = "", RG = [];
   const race = (o) => {
     const { k, W, H, PD, sel } = o, SX = (x) => (x - o.x) * k + W / 2, SY = (y) => (y - o.y) * k + H / 2, B = [[0, 0, W, o.top], [0, o.bot, W, H]], G = [], on2 = sel != null ? RACES[sel] : null, zq = Math.round(o.z * 4) / 4, kq = 2 ** (zq - 15), id = [o.key, zq, sel, S.races.length, big()].join();
@@ -56,12 +58,12 @@
         act = a("mxg", G.length);
         G.push(g);
       }
-      h += `<button class="mpr" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" ${act} aria-label="${n > 1 ? `대회 ${n}개, 가장 빠른 날 ` : esc(nmr(c)) + " "}${dt(c).replace(/<[^>]+>/g, "")}"><b>${g.L.some(my) ? ic("heart", 13, 1) : ""}<span>${n > 1 ? `${n}<small>개</small>` : dt(c)}</span></b></button>`;
+      h += `<button class="mpr" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" ${act} aria-label="${n > 1 ? `대회 ${n}개, 가장 빠른 날 ` : esc(nmr(c)) + " "}${dt(c).replace(/<[^>]+>/g, "")}${n < 2 && gu(c) ? ", " + gu(c) : ""}"><b>${g.L.some(my) ? ic("heart", 13, 1) : ""}<span>${n > 1 ? `${n}<small>개</small>` : gu(c) || dt(c)}</span></b></button>`;
       B.push([x - 34, y - 36, x + 34, y + 4]);
     }
     if (on2 && on2.u9) {
       const x = SX(on2.u9[0]), y = SY(on2.u9[1]);
-      h += `<span class="mpr on" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><b><span>${dt(on2)}</span><u class="nofit">${esc(nmr(on2))}</u></b></span>`;
+      h += `<span class="mpr on" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><b><span>${gu(on2) || dt(on2)}</span><u class="nofit">${esc(nmr(on2))}</u></b></span>`;
       B.push([x - 104, y - 90, x + 104, y + 6]);
     }
     return { B, G, html: h, paint() {
@@ -75,7 +77,7 @@
   const vn = () => {
     const i = at(), j = CS8.J();
     if (i == null || !j) return null;
-    const r = j.r[RACES[i].n];
+    const r = CS8.race(RACES[i]);
     if (!r || !r.v) return null;
     const [x, y] = M9.pj(r.v[0], r.v[1]);
     return { x, y };
@@ -660,13 +662,21 @@
     }).join("");
     return `<svg viewBox="0 0 ${w} ${w}" aria-hidden="true"><path d="${d}" stroke="#fff" stroke-width="${c.rv ? 5 : 8}"/><path d="${d}" stroke="${col(c)}" stroke-width="${c.rv ? 2.6 : 4}"/></svg>`;
   };
-  let cx = null;
+  // 글 너비: 같은 글은 한 번만 잰다(565). 글꼴이 늦게 오면 다시
+  let cx = null, TW = new Map(), FM = {};
+  document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => TW.clear());
   const tw = (t, z) => {
+    const th = ap.dataset.th || "", k = th + z + t;
+    if (TW.has(k)) return TW.get(k);
     cx = cx || document.createElement("canvas").getContext("2d");
-    cx.font = `900 ${z}px ${getComputedStyle(ap).getPropertyValue("--disp") || '"Noto Sans KR"'},"Noto Sans KR"`;
-    return cx.measureText(t).width;
+    cx.font = `900 ${z}px ${FM[th] = FM[th] || getComputedStyle(ap).getPropertyValue("--disp") || '"Noto Sans KR"'},"Noto Sans KR"`;
+    const w = cx.measureText(t).width;
+    TW.set(k, w);
+    return w;
   };
-  const cw = () => Math.min(372, ap.clientWidth - 38), nm = (c) => c.n.replace(/ 구간$/, "").replace(/\s*~\s*/g, " ~ ");
+  // 줄마다 화면 너비를 다시 재지 않는다(565): 창 크기가 그대로면 같은 값
+  let CW = 0, CK = "";
+  const cw = () => { const k = innerWidth + "|" + innerHeight + ap.className; if (k !== CK || !(CW > 0)) { CK = k; CW = Math.min(372, ap.clientWidth - 38); } return CW; }, nm = (c) => c.n.replace(/ 구간$/, "").replace(/\s*~\s*/g, " ~ ");
   const NV7 = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.600 3.400a1 1 0 0 0-1.060-.230L3.660 9.200c-.900.340-.860 1.630.060 1.910l6.400 1.970 1.970 6.400c.280.920 1.570.960 1.910.060l6.830-15.080a1 1 0 0 0-.230-1.060z"/></svg>';
   const near7 = (c) => {
     const q = pt9(c, org());
@@ -784,6 +794,13 @@
     pick(j);
   };
   const sig = () => [big(), ap.clientWidth, S.cfav.join(), S.gps8, place(), !!(window.PC7 && PC7.ok()), Object.keys(S.cbad || {})].join(), fill = () => {
+    // 목록이 지도를 다 가린 동안에는 안 보이는 카드를 만들지 않는다(565). 지도를 열 때 만든다
+    const pn = E("r5p");
+    if (pn && !pn.hidden && !ap.classList.contains("wide")) {
+      row().innerHTML = "";
+      C.sg = "";
+      return;
+    }
     row().innerHTML = C.L.length ? C.L.map(card).join("") : note("조건에 맞는 코스가 없어요", "초기화", a("mp10r"));
     C.sg = sig();
     mark();
@@ -1173,6 +1190,7 @@
   let VS = [], LB = [];
   const wcOf = (c) => {
     if (c.w12) return c.w12;
+    if (c.pl ? c.R.rv && !c.R.ml : c.rv && !c.ml) return []; // 강의 선을 아직 안 받음: PC 모일 곳 찾기에서 「경포호」를 적으면 멎었다(571)
     if (c.pl) {
       const k = 0.8 * M9.kmu(37.5);
       return c.w12 = wcOf(c.R).filter((q) => hyp(q[2] - c.u9[0], q[3] - c.u9[1]) < k);

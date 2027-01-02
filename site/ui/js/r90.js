@@ -509,11 +509,13 @@ const R9 = (() => {
   const { CAT, cat, GS, build, lm, ttl, key, big, small, lines, mn, km, main, bnd, slow, sg, pace } = R9, { cv, tabs, dfull, risk, vd9, me9, kn, kd, redo, say9, F9 } = T9;
   const mine9 = () => S.my9 || (S.my9 = []), fv = () => S.fv9 || (S.fv9 = []), Z = { r: "", s: "" };
   const ban = () => S.ad9 ? `<div class="bn9">${ic("cal", 20)}<b class="f1">${dfull(S.ad9)}에 추가</b><button class="ib" aria-label="그만두기" ${a("adx9")}>${ic("x", 20)}</button></div>` : "";
-  const star = (k, s = 24) => {
-    const on = fv().includes(k);
+  const star = (k, s = 24, no) => {
+    const on = !no && fv().includes(k);
     return `<button class="ib v9s ${on ? "on" : ""}" aria-label="별" aria-pressed="${on}" ${a("fvr9", k)}>${ic("star", s, on)}</button>`;
   };
   A.fvr9 = (k) => {
+    // 동작, 횟수, 세트를 고친 헬스는 번호만 적으면 고치기 전 것이 남는다. 고친 그대로 「내 훈련」에(571)
+    if (k.startsWith("s.") && cur().n === "sn9" && R9.own9(cur().p)) return A.ssv9();
     const L = fv(), i = L.indexOf(k);
     i < 0 ? L.push(k) : L.splice(i, 1);
     save();
@@ -884,7 +886,16 @@ const R9 = (() => {
     const o = [];
     for (let m = 5; m <= 60; m += 5) if (sid(e, m)) o.push(m);
     return o;
-  }, nr = (M, m) => M.reduce((p, v) => Math.abs(v - m) < Math.abs(p - m) ? v : p, M[0]), sidn = (e, m) => sid(e, m) || (srng(e).length ? sid(e, nr(srng(e), m)) : sid(e, m, 1) || sid(e, 20, 1));
+  }, nr = (M, m) => M.reduce((p, v) => Math.abs(v - m) < Math.abs(p - m) ? v : p, M[0]);
+  // 「기본」은 목록, 시작 화면, PC와 같은 것(R9.bs). 긴 시간도 동작을 더해 고른 시간대로 만든다(571: 60분을 골랐는데 30분이 열리던 것)
+  const sidb = (e, m) => B5[e.c] === e.id ? bs(e.c, m) : sid(e, m), srgb = (e) => {
+    const o = [];
+    for (let m = 5; m <= 60; m += 5) {
+      const i = sidb(e, m);
+      if (i && SET(i).m === m) o.push(m);
+    }
+    return o;
+  }, sidn = (e, m) => sidb(e, m) || (srng(e).length ? sid(e, nr(srng(e), m)) : sid(e, m, 1) || sid(e, 20, 1));
   const snm = (e) => `${sc(e.c)[1]} ${e.n}`, vw = (z) => `${MOVES[z.k].side ? "한쪽 " : ""}${z.v}${MOVES[z.k].hold ? "초" : "회"}${MOVES[z.k].side ? "씩" : ""}`, mus = (k) => [...new Set(MOVES[k].tint.map(RN))].slice(0, 2).join(", ");
   const man = (k, s) => {
     let h = "";
@@ -942,9 +953,9 @@ const R9 = (() => {
     const m = smn();
     return `<div class="hero v9H">${tabs("str")}${ban()}<h1 class="v9q">낼 수 있는 시간</h1>${time("sm9", "smn9", m, 5, 60, 10)}</div><div class="pg9 v9P"><div class="v9k st">${SC.map((q) => tile(q[0], Z.s === q[0], "sg9", window.M90 && M90.part ? `<span class="v9j" style="width:46px;height:46px">${M90.part(q[0])}</span>` : man(q[4], 46), q[1], "var(--s)")).join("")}${tile("*", Z.s === "*", "sg9", `<span class="v9j v9jz">${ic("star", 26)}</span>`, "내 훈련", "var(--ink)")}</div><button class="btn gh bd9" ${a("bd9")}>${ic("tune", 22)}부위 선택</button>${sdb()}<div id="sl9">${slist9()}</div></div>`;
   }
-  const CK = { all: "all", glute: "glu", thigh: "low", calf: "clf", core: "cor", up: "up" }, B9 = { k: "" }, bmv = (k) => SMV().filter((m) => MOVES[m].tint.includes(k) || k === "arms" && MOVES[m].tint.includes("shoulders") || k === "inner" && (m === "squat" || m === "lunge")).sort((x, y) => (MOVES[y].tint[0] === k) - (MOVES[x].tint[0] === k)).slice(0, 6), bdl = () => {
-    const k = B9.k, q = k && M90.muscles.find((z) => z.k === k), L = k ? bmv(k) : [];
-    return `<div class="bd9c">${M90.muscles.map((z) => `<button class="${z.k === k ? "on" : ""}" aria-pressed="${z.k === k}" ${a("bdk9", z.k)}>${z.n}</button>`).join("")}</div>${q ? `<h3 class="bd9h">${q.n}<small>${q.w}</small></h3><div class="v9G">${L.map((m) => `<button ${a("bdm9", m)}>${man(m, 84)}<b>${MOVES[m].n}</b></button>`).join("")}</div><button class="btn mt9" ${a("bdg9")}>${q.n} ${smn()}분 만들기</button>` : ""}`;
+  const CK = { all: "all", glute: "glu", thigh: "low", calf: "clf", core: "cor", up: "up" }, B9 = { k: "" }, bmv = (k, f = () => 1) => SMV().filter((m) => f(m) && (MOVES[m].tint.includes(k) || k === "arms" && MOVES[m].tint.includes("shoulders") || k === "inner" && (m === "squat" || m === "lunge"))).sort((x, y) => (MOVES[y].tint[0] === k) - (MOVES[x].tint[0] === k)).slice(0, 6), bdl = () => {
+    const k = B9.k, q = k && M90.muscles.find((z) => z.k === k), L = k ? bmv(k) : [], w = k && bdm(k);
+    return `<div class="bd9c">${M90.muscles.map((z) => `<button class="${z.k === k ? "on" : ""}" aria-pressed="${z.k === k}" ${a("bdk9", z.k)}>${z.n}</button>`).join("")}</div>${q ? `<h3 class="bd9h">${q.n}<small>${q.w}</small></h3><div class="v9G">${L.map((m) => `<button ${a("bdm9", m)}>${man(m, 84)}<b>${MOVES[m].n}</b></button>`).join("")}</div>${w ? `<button class="btn mt9" ${a("bdg9")}>${q.n} ${w.m}분 만들기</button>` : `<button class="btn mt9" disabled>눕는 동작만 있어요</button>`}` : ""}`;
   };
   if (!WP.str.includes("innst")) WP.str.push("innst");
   A.bd9 = () => {
@@ -965,16 +976,25 @@ const R9 = (() => {
     closeSheet();
     go("mvv", { k, v: sbase(k), rd: 3 });
   };
-  A.bdg9 = () => {
-    const k = B9.k, g = GOF(k === "arms" ? "arms" : k), m0 = smn(), c = CK[g] || "all", e = ST.find((q) => q.c === c) || ST[0], L = [.../* @__PURE__ */ new Set([...bmv(k), ...sdo() ? sdl(sc(e.c)[3]) : e.L])].filter((q) => mvk(q) && !(sdo() && flr(q)) && !(hez().includes(q) && bmv(k).length > 3));
-    for (const m of [m0, m0 + 5, m0 - 5, m0 + 10].filter((v) => v >= 5 && v <= 60)) for (const n of [Math.max(3, bmv(k).length), 5, 7, 9]) {
-      const B = fit9(m, L.slice(0, n), ""), id = B && str9(m, "p", g, B);
-      if (id) {
-        closeSheet();
-        return go("sn9", { e: e.id, id, m, nm: M90.muscles.find((z) => z.k === k).n, cs: 1 });
+  // 고른 부위의 동작을 앞에 두고, 시간이 남으면 그 부위의 「기본」과 전신의 동작을 이어 고른 시간대로 만든다(571).
+  // 단추에 적는 분과 열리는 분이 여기 하나에서 나온다. 서서 하는 동작이 없는 부위는 null
+  function bdm(k) {
+    const ok = (q) => mvk(q) && !(sdo() && flr(q)), P = bmv(k, ok), g = GOF(k === "arms" ? "arms" : k), c = CK[g] || "all", e = ST.find((q) => q.c === c) || ST[0], m0 = smn();
+    if (!P.length) return null;
+    for (const m of Array.from({ length: 12 }, (_, i) => 5 + 5 * i).sort((p, q) => Math.abs(p - m0) - Math.abs(q - m0))) {
+      const L = [.../* @__PURE__ */ new Set([...P, ...sdo() ? sdl(sc(e.c)[3]) : e.L, ...SET(bs(c, m)).mv, ...SET(bs("all", m)).mv])].filter(ok), z = L.filter((q) => !(hez().includes(q) && P.length > 3));
+      for (const [T, n] of [[z, Math.max(3, P.length)], [z, 5], [z, 7], [z, 9], [z, 12], [L, 12]]) {
+        const B = fit9(m, T.slice(0, n), ""), id = B && str9(m, "p", g, B);
+        if (id) return { e: e.id, id, m };
       }
     }
-    toast("시간을 조금 바꿔 주세요");
+    return null;
+  }
+  A.bdg9 = () => {
+    const w = B9.k && bdm(B9.k);
+    if (!w) return;
+    closeSheet();
+    go("sn9", { ...w, nm: M90.muscles.find((z) => z.k === B9.k).n, cs: 1 });
   };
   A.smn9 = (d) => {
     XS.m = Math.max(5, Math.min(60, smn() + +d));
@@ -997,7 +1017,7 @@ const R9 = (() => {
   };
   const own2 = (p) => {
     const { x } = spx(p), z = xpar(p.id);
-    return { z, q: x.q.map((y) => ({ ...y })), rd: x.rd, rs: Math.max(10, x.rs) };
+    return { z, q: x.q.map((y) => ({ ...y })), rd: x.rd, rs: x.rs };
   }, wr = (p, o) => {
     // 직접 정한 세트와 휴식이 있으면 동작만 바꾸고 나머지는 그대로
     if (SET(p.id).gs) {
@@ -1005,8 +1025,7 @@ const R9 = (() => {
       p.cs = 1;
       return keep(() => 0);
     }
-    const m = Math.max(1, Math.round(xsec(o.q, o.rd, o.rs) / 60));
-    p.id = xstr(m, o.z.by, o.z.g, o.q.map((y) => y.k), { ...Object.fromEntries(o.q.map((y) => [y.k, y.v])), rd: o.rd });
+    p.id = xfix(p.id, o.q, o.rd, o.rs);
     p.cs = 1;
     keep(() => 0);
   };
@@ -1015,46 +1034,18 @@ const R9 = (() => {
     window.GS.open(x.id, { n, on: (id) => { p.id = id; }, done: () => keep(() => 0), go: () => A.sgo9() });
   };
   A.sm99 = (d) => {
-    {
-      // 직접 정한 것에서 시간을 고르면 로봄이 정한 세트와 휴식으로. 지금 시간에서 가장 가까운 다음 5분
-      const p = cur().p, x = p.id && SET(p.id), h = x && x.gs ? window.GS.home(p.id) : "";
-      if (h) {
-        const M = p.cs || p.my || p.lt ? [] : srng(se(p.e)), v = +d > 0 ? M.find((q) => q > x.m) : M.slice().reverse().find((q) => q < x.m);
-        if (M.length && !v) return toast(+d > 0 ? `최대 ${M[M.length - 1]}분이에요` : `최소 ${M[0]}분이에요`);
-        if (v) {
-          p.id = sid(se(p.e), v);
-          p.m = v;
-          return keep(() => 0);
-        }
-        // 동작을 바꾼 것은 그 동작 그대로
-        const t = Math.max(5, Math.min(60, +d > 0 ? Math.floor(x.m / 5) * 5 + 5 : Math.ceil(x.m / 5) * 5 - 5));
-        p.id = h;
-        d = t - P9.r5(SET(h).m) || +d;
-      }
-    }
-    const p = cur().p, { e, x } = spx(p), m = Math.max(5, Math.min(60, P9.r5(x.m) + +d));
-    if (p.lt) {
-      p.id = lite(m);
+    // 고치지 않은 것은 그 훈련에 있는 다음 시간으로. 고친 동작과 횟수는 그대로 두고 시간만(571)
+    const p = cur().p, { e, x } = spx(p), up = +d > 0, own = +!!(p.cs || p.my || p.lt), c5 = (v2) => Math.max(5, Math.min(60, v2));
+    if (p.lt && !x.gs) {
+      p.id = lite(c5(P9.r5(x.m) + +d));
       return keep(() => 0);
     }
-    if (p.cs || p.my) {
-      const o = own2(p), k = m / x.m;
-      let B = null;
-      for (let rd = 1; rd <= 6; rd++) {
-        const g = rd * o.q.length - 1, rs = (m * 60 - xsec(o.q, rd, 0)) / Math.max(1, g);
-        if (rs < 8 || rs > 75) continue;
-        const c = Math.abs(rs - o.rs);
-        if (!B || c < B.c) B = { c, rd, rs };
-      }
-      if (!B) return toast(+d > 0 ? "동작을 더하면 더 길게 할 수 있어요" : "동작을 빼면 더 짧게 할 수 있어요");
-      o.rd = B.rd;
-      o.rs = B.rs;
-      return wr(p, o);
-    }
-    const M = srng(e), v = +d > 0 ? M.find((q) => q > x.m) : M.slice().reverse().find((q) => q < x.m);
-    if (!v) return toast(+d > 0 ? `최대 ${x.m}분이에요` : `최소 ${x.m}분이에요`);
-    p.id = sid(e, v);
-    p.m = v;
+    const M = own ? [] : srgb(e), v = !M.length ? c5(!x.gs ? P9.r5(x.m) + +d : up ? Math.floor(x.m / 5) * 5 + 5 : Math.ceil(x.m / 5) * 5 - 5) : up ? M.find((q) => q > x.m) : M.slice().reverse().find((q) => q < x.m);
+    if (!v) return toast(up ? `최대 ${M[M.length - 1]}분이에요` : `최소 ${M[0]}분이에요`);
+    const id = xto(p.id, v, own, () => sidb(e, v));
+    if (!id) return toast(up ? "동작을 더하면 더 길게 할 수 있어요" : "동작을 빼면 더 짧게 할 수 있어요");
+    p.id = id;
+    if (!own) p.m = v;
     keep(() => 0);
   };
   A.sm98 = (m) => {
@@ -1116,6 +1107,8 @@ const R9 = (() => {
     }
     sheet(`<div class="p s9"><h2 class="h2">이름</h2><input class="v9i" id="v9i" maxlength="18" aria-label="훈련 이름" value="${esc("내 " + n)}"><button class="btn mt9" ${a("ssn9")}>저장</button></div>`);
   };
+  // 「내 훈련」에 아직 없는, 고친 헬스인가
+  R9.own9 = (p) => !p.my && !!(p.cs || p.lt || p.id && SET(p.id).gs);
   A.ssn9 = () => {
     const p = cur().p, n = ($("#v9i").value || "").trim() || spx(p).n, id = "m" + Date.now().toString(36);
     mine9().unshift({ id, k: "str", sid: p.id, e: p.e, n });
@@ -1154,7 +1147,7 @@ const R9 = (() => {
     const o = spx(p);
     if (!o) return top_("");
     const { e, x, n } = o, k = S.ad9 || TODAY, rk = risk({ k: "str", id: x.id, m: x.m, u: "?" }, k), q = sc(e.c), tn = [...new Set(x.q.flatMap((z) => MOVES[z.k].tint.slice(0, 1)))].map((t) => RG12.find((r) => r[0] === (t === "shoulders" ? "arms" : t))).filter(Boolean).slice(0, 3), lt = p.lt;
-    return `<div class="v9D st" style="--c:var(--s)"><div class="v9T"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><span class="f1"></span>${p.my ? "" : star("s." + e.id)}</div>${ban()}<div class="v9N"><div class="f1"><h1>${esc(n)}</h1><p>동작 ${x.q.length}개, ${x.rd}세트</p></div></div><div class="v9M"><button class="v9p" aria-label="5분 줄이기" ${a("sm99", -5)}>${ic("minus", 22)}</button><span class="v9m">${bt(x.m)}</span><button class="v9p" aria-label="5분 늘리기" ${a("sm99", 5)}>${ic("plus", 22)}</button></div></div>
+    return `<div class="v9D st" style="--c:var(--s)"><div class="v9T"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><span class="f1"></span>${p.my ? "" : star("s." + e.id, 24, R9.own9(p))}</div>${ban()}<div class="v9N"><div class="f1"><h1>${esc(n)}</h1><p>동작 ${x.q.length}개, ${x.rd}세트</p></div></div><div class="v9M"><button class="v9p" aria-label="5분 줄이기" ${a("sm99", -5)}>${ic("minus", 22)}</button><span class="v9m">${bt(x.m)}</span><button class="v9p" aria-label="5분 늘리기" ${a("sm99", 5)}>${ic("plus", 22)}</button></div></div>
 <div class="pg9 v9I" style="--c:var(--s)">${warn(rk)}${rk && !lt ? `<button class="btn gh v9L" ${a("lt9")}>하체 가볍게</button>` : ""}<div class="v9O"><div class="v9Oh"><b>순서</b><em>${x.rd}세트</em></div>${x.q.map((z, i) => `<div class="v9q1"><button class="v9o" aria-label="${MOVES[z.k].n} 크게 보기" ${a("go", "mvv", JSON.stringify({ k: z.k, v: z.v, rd: x.rd }))}>${man(z.k, 72)}<span class="f1"><b>${MOVES[z.k].n}</b><small>${mus(z.k)}</small></span><em>${vw(z)}</em></button>${p.ed ? `<div class="v9qe"><button class="ib" aria-label="줄이기" ${a("sq9", i, -1)}>${ic("minus", 20)}</button><em>${z.v}${MOVES[z.k].hold ? "초" : "회"}</em><button class="ib" aria-label="늘리기" ${a("sq9", i, 1)}>${ic("plus", 20)}</button><button class="chip" ${a("mvr9", i)}>바꾸기</button><button class="chip" ${a("sx9", i)}>삭제</button></div>` : ""}</div>`).join("")}<p class="v9rs">동작 휴식 ${x.rs}초</p></div>
 <button class="v9u" aria-expanded="${!!p.ed}" ${a("ved9")}>${ic("tune", 20)}<b>수정</b>${ic(p.ed ? "up" : "down", 18)}</button>${p.ed ? `<div class="v9E"><button class="btn gh" ${a("sad9")}>${ic("plus", 20)}동작 추가</button>${step("세트", x.rd + "세트", "srd9", "x")}${step("휴식", x.rs + "초", "srs9", "x")}<button class="btn" ${a("ssv9")}>${p.my ? "고친 대로 저장" : "「내 훈련」으로 저장"}</button></div>` : ""}<div class="v9d"><p>${lt ? "쉬운 동작을 천천히" : e.h}</p><p>${lt ? "내일 달릴 다리를 남겨 둬요" : e.w}</p></div><div class="v9y2">${tn.map((r) => `<p><b>${r[1]}</b><span>${r[3]}</span></p>`).join("")}</div>${p.my ? `<button class="tx9 d0" ${a("vrm9", p.my)}>삭제</button>` : ""}</div><div style="height:96px"></div>${foot(a("sad99"), a("sgo9"))}`;
   };
@@ -1316,5 +1309,19 @@ const R9 = (() => {
   };
   // 부위마다 「기본」 하나. 헬스 목록, 시작 화면, PC가 모두 이것을 쓴다
   const bs = (c, m, any) => sid(ST.find((e) => e.c === c), m, any) || xmk(m, c === "saf" ? "u" : "p", sc(c)[3], { sd: any ? any === 2 : sdo() });
-  Object.assign(R9, { ST, SC, sid, bs, snm, man, runT, strT, lite, px, spx, fit, xr });
+  // 로봄이 정한 헬스면 같은 것을 m분으로(571). 「서서 하는 동작만」은 만들어진 그대로 따른다. 고쳤거나 모르는 것은 ""
+  const to = (id, m) => {
+    const z = xpar(id), W = sdo() ? [2, 1] : [1, 2];
+    if (!/^x\d/.test(id) || z.m % 5) return "";
+    for (const [c, , , g] of SC) for (const w of W) if (bs(c, z.m, w) === id || g === z.g && xmk(z.m, z.by, z.g, { sd: w === 2 }) === id) return bs(c, m, w);
+    for (const e of ST) for (const w of W) if (sid(e, z.m, w) === id) return sid(e, m, w);
+    return "";
+  };
+  // bs9: 그 부위의 「기본」을 m분으로. 헬스 계획처럼 로봄이 섞어 만든 것을 그 동작만으로는 맞출 수 없을 때
+  // nb9: 붙은 이름으로 본 것. 0 부위의 「기본」, 2 로봄 목록의 훈련, 1 내가 고치거나 이름을 지은 것
+  const bs9 = (id, m) => {
+    const { by, g } = xpar(id), L = g ? g.split("-")[0].split("+") : [], c = by === "u" ? g === "safe" ? "saf" : "all" : !/^[pv]$/.test(by) ? "" : L.includes("thigh") ? "low" : (SC.find((q) => q[3] === L[0]) || ["all"])[0];
+    return /^x\d/.test(id) && c ? bs(c, m) : "";
+  }, nb9 = (n) => SC.some((q) => [q[1], q[1] + " 기본", q[1] + " 근력"].includes(n)) || n === snm(se("u1")) || n === snm(se("s1")) ? 0 : ST.some((e) => snm(e) === n) ? 2 : 1;
+  Object.assign(R9, { ST, SC, sid, sidb, bs, to, bs9, nb9, snm, man, runT, strT, lite, px, spx, fit, xr });
 })();

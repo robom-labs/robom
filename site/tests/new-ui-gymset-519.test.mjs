@@ -82,7 +82,7 @@ test("잘못 적힌 글은 버리거나 범위 안으로", () => {
 
 test("진행과 시간은 한 곳의 셈을 쓴다", () => {
   assert.match(src, /st\.push\(\.\.\.GS\.steps\(L\)\)/);
-  assert.match(read("ui-pc/js/pc241_gym.js"), /steps:id=>\{const g=X\.gyGs\(\);return g\.steps/);
+  assert.match(read("ui-pc/js/pc241_gym.js"), /steps:\(id,at\)=>\{const g=X\.gyGs\(\),L=g\.steps\(g\.of\(id\)\)/);
 });
 
 test("태블릿 따라 하기도 같은 셈으로 간다: 차례, 쉬기, 준비 시간", () => {

@@ -45,11 +45,11 @@ const loadProgram = async (): Promise<boolean> => {
 };
 
 const facts = (today: string): DoneFacts => {
-  const runs = new Map<string, { min: number; km?: number; blockId?: string }[]>();
+  const runs = new Map<string, { id?: string; min: number; km?: number; blockId?: string; walk?: boolean }[]>();
   const gyms = new Set<string>();
   for (const run of readLog()) {
     if (kindOf(run) === "strength") { gyms.add(run.date); continue; }
-    runs.set(run.date, [...(runs.get(run.date) ?? []), { min: Math.round(run.sec / 60), km: run.km, ...(run.blockId ? { blockId: run.blockId } : {}) }]);
+    runs.set(run.date, [...(runs.get(run.date) ?? []), { id: run.id, min: Math.round(run.sec / 60), km: run.km, ...(kindOf(run) === "walk" ? { walk: true } : {}), ...(run.blockId ? { blockId: run.blockId } : {}) }]);
   }
   return { ids: new Set(readDone(today).ids), runs, gyms };
 };
@@ -99,7 +99,7 @@ function savePlan(d: UiDays, env: PlanEnv, today: string, head: Record<string, u
     if (!was) continue;
     if (prog && stored && item.k === "run" && was.date === date && !!item.done !== !!was.done) stored = item.done ? prog.markDone(stored, date) : prog.unmark(stored, date);
     // 날짜(date)는 프로그램 쪽에만 붙인 칸이라 견줄 때 빼요. 안 빼면 저장 한 번에 옛 훈련이 모두 고친 것이 돼요.
-    const plain = (x: UiItem) => sigOf({ ...x, date: undefined, done: undefined, did: undefined, dk: undefined } as UiItem);
+    const plain = (x: UiItem) => sigOf({ ...x, date: undefined, done: undefined, did: undefined, dk: undefined, rid: undefined } as UiItem);
     if (was.date !== date || plain(was) !== plain(item)) { delete item.pg; hidden.add(item.u); programFirst.delete(item.u); } else if (item.done && item.k === "str") { delete item.pg; hidden.add(item.u); programFirst.delete(item.u); }
   }
   for (const id of programFirst.keys()) if (!seen.has(id)) { hidden.add(id); programFirst.delete(id); }

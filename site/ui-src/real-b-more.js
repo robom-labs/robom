@@ -12,6 +12,7 @@ const secOf = (x) => x[5].r.sec;
 /** 위치 약관 동의(이 기기에 한 번)를 받고 시작한다. 앱 안이면 앱의 달리기로 넘긴다(117부터는 달리기 차례만: hand). */
 export function go(f, o, Q) {
   const run = o ? 1 : (Q || lft()).some((x) => x.k === "run");
+  if (run && inRun()) return;
   if (BX.app && !BX.app.tablet) return BX.own() ? f() : native(o, Q); // 태블릿 앱은 달리기 화면이 없다: 브라우저와 같은 길
   if (!run || Run.ind || !X.gpsOn || X.terms.has()) return f(); // 거리를 안 재는 동안에는 위치를 묻지 않는다
   sheet(`<div class="p"><h2 class="h2">달린 거리를 재려면 위치가 필요해요</h2><p class="mut b">위치는 이 기기에서만 써요</p><p class="s14" style="margin-top:10px"><a href="/terms/location/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">위치기반서비스 이용약관</a></p><button class="btn go" style="margin-top:16px" ${a("bterm", 1)}>내 위치 쓰기</button><button class="btn gh" style="margin-top:10px" ${a("bterm", 0)}>실내로 달리기</button></div>`);
@@ -51,13 +52,22 @@ const jogFar = (id) => {
   const r = window.GO222?.LS.flatMap((c) => c[2]).find((q) => q[0] === id);
   return (/(?:^|, )(\d+(?:\.\d+)?k?m) 조깅$/.exec(r?.[2] || "") || [])[1] || "";
 };
+/** 계획의 구간 이름은 「1km」, 「편하게 1km」라서 앱이 거리로 못 읽는다. 앱이 읽는 모양(「1km 빠르게」)으로 바꿔 보낸다(571). 쉬는 구간은 그대로 */
+const FAST = { f: "빠르게", h: "빠르게", t: "숨차게", r: "레이스", z: "힘껏" };
+const farn = (n, k) => (/^\d+(\.\d+)?k?m$/.test(n) && FAST[k] ? `${n} ${FAST[k]}` : String(n || "").replace(/^편하게 (\d+(?:\.\d+)?k?m)$/, "$1 편하게"));
+/** 빠른 구간의 목표 페이스(1km 초). 화면에 보이던 그 띠를 앱의 달리는 화면에도 보낸다. 언덕과 자유 러닝은 없다. 132판까지는 「페이스 알림」을 모르니 끄거나 진동만 고른 사람에게는 안 보낸다 */
+const aimq = (x, k, m, lib) => {
+  if (!/^[ftrz]$/.test(k) || (!x?.g && (!lib || lib.g === "h")) || (S.pa7 && !(BX.app?.build > 132))) return 0;
+  const b = x?.g ? R9.bnd(x, k, m) : T9.vd9() ? P9.band(T9.vd9(), k, T9.me9().dist, m) : null, [lo, hi] = (b || []).map(Math.round);
+  return lo >= 120 && hi >= lo && hi <= 1200 ? { lo, hi } : 0;
+};
 const runq = (o) => {
   const G = o.g && o.g.length > 1 ? o.g : null, L = LIB.find((x) => x.n === o.n), m = G ? G[2] || o.m || Math.round((G[1] * pc("e")[0]) / 60) : o.n === FREE_ && o.g ? 0 : o.m || (o.n === FREE_ ? 0 : L?.m || 40); // 제한 없음은 끝나는 때가 없다
   // 새 계획의 훈련(g 가 있음)은 계획이 짠 구간 그대로, 나머지는 훈련 목록의 구간.
   const x9 = o.x || (o.u && Plan.find(o.u)?.[2]), q9 = !G && x9?.g && T9.sg9(x9);
-  const S0 = q9 ? P9.flat(q9).map((s) => ({ c: { h: "f", r: "t", z: "f", run: "e", rest: "x", walk: "k" }[s.n] || s.n, m: s.m, n: s.t })) : o.n === FREE_ ? (m ? [{ c: "e", m, n: "편하게" }] : []) : segs(o.n, m);
+  const S0 = q9 ? P9.flat(q9).map((s) => ({ c: { h: "f", r: "t", z: "f", run: "e", rest: "x", walk: "k" }[s.n] || s.n, k: s.n, m: s.m, n: farn(s.t, s.n) })) : o.n === FREE_ ? (m ? [{ c: "e", m, n: "편하게" }] : []) : segs(o.n, m);
   const far = jogFar(o.n);
-  return { u: o.u || "", k: "run", id: o.n, n: named(o, x9), m, km: (G && G[1]) || L?.km || 0, segs: fitSegs(S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: far && s.c === "x" && /^(천천히|조깅)$/.test(s.n) ? `${far} 조깅` : far9(s.n) }))), mv: [], rd: 1 };
+  return { u: o.u || "", k: "run", id: o.n, n: named(o, x9), m, km: (G && G[1]) || (!G && NM7.far(x9, m)) || L?.km || 0, segs: fitSegs(S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: far && s.c === "x" && /^(천천히|조깅)$/.test(s.n) ? `${far} 조깅` : far9(s.n), ...((p) => (p ? { pace: p } : {}))(G ? 0 : aimq(x9, s.k || s.c, s.m, L)) }))), mv: [], rd: 1 };
 };
 const strq = (x) => {
   const s = SET(x.id), q = s.q || [];
@@ -77,6 +87,7 @@ function native(o, Q) {
 /** 앱 117부터: 줄은 화면이 이끌고 달리기 차례에만 앱을 부른다. 저장하지 않고 나오면 앱이 아무 말도 안 하므로, 넘길 때 줄을 비우고 다음 차례는 S.apn 에 적어 둔다(달리는 동안 화면이 새로 열려도 잇는다). */
 function hand(o) {
   if (!BX.own() || BX.app.tablet) return false;
+  if (inRun()) return true;
   const x = o.u && Plan.find(o.u)?.[2], it = runq({ ...o, ...(x?.fg && !o.g ? { g: x.fg } : {}) }), on = QU.on ? 1 : 0;
   keep();
   S.apn = { u: it.u, on, c: (on ? QU.c : WC.c) ? 1 : 0, cm: WC.cm, log: on ? QU.log : [], t: Date.now() };
@@ -91,6 +102,13 @@ function hand(o) {
   if ($(".pl9,.qn25")) paint("");
   return true;
 }
+/** 앱이 이미 달리는 중이면 새로 시작하지 않고 그 화면을 연다. 달리던 것의 이름표(SENT, S.apq, S.apn)는 그대로 둔다(571: 인터벌이 「자유 러닝」으로 적히던 것). */
+const inRun = () => {
+  if (!BX.app || BX.app.tablet || !BX.busy) return false;
+  closeSheet();
+  BX.post({ t: "run-open", go: false });
+  return true;
+};
 /** 앱의 달리기가 끝났다: 적어 둔 다음 차례(다음 훈련, 마무리운동)를 잇는다. 오래된 것이거나 다른 동작을 하는 중이면 적기만 한다. */
 const onward = (m0, i, z, day, kept) => {
   const p = S.apn, x = m0.items[i];
@@ -133,8 +151,18 @@ const dlogAt = (day, k, id, m, u) => {
 export function done(m0) {
   const L = Array.isArray(m0) ? m0 : Array.isArray(m0?.items) ? m0.items : [], key = Array.isArray(m0) || !m0?.id ? "" : String(m0.id), D = Array.isArray(m0) ? "" : m0?.date;
   const day = /^\d{4}-\d\d-\d\d$/.test(D || "") && D < TODAY && D >= iso(dadd(T0, -60)) ? D : TODAY, was = key && (S.apd || []).find((q) => q[0] === key), us = [];
+  // 앱 기록함의 같은 달리기는 번호가 이것이다. 번호로 먼저 찾고, 시간과 거리로 찾을 때는 번호가 다른 앱 달리기를 집지 않는다(571: 같은 날 거의 같은 달리기 둘)
+  const mine = key && L.filter((q) => q?.k === "run").length === 1 ? `app:t-${key}` : "", mate = (all, x, km, ok = () => true) => (mine && all.find((r) => r.id === mine && ok(r))) || all.find((r) => !(mine && /^app:t-/.test(r.id)) && r.date === day && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05 && ok(r));
   let n = 0, ran = null;
   L.slice(0, 20).forEach((x, i) => {
+    // 1분이 안 되는 러닝: 앱이 물어서 「저장」을 누른 것만 온다. 기록에만 남기고 계획의 훈련은 그대로 둔다(568: 저장을 눌러도 안 남던 것)
+    if (key && x && x.k === "run" && x.sec >= 5 && x.sec < 60) {
+      if (was) return;
+      us.push([i, "", x.k]);
+      n++;
+      LEFT.push(() => X.saveRun({ date: day, km: Math.max(0, Number(x.km) || 0), sec: x.sec, path: [], splits: [] }, `app:t-${key}`, 5));
+      return;
+    }
     if (!x || (x.k !== "run" && x.k !== "str") || !(x.sec >= 60 && x.sec <= 86400)) return;
     const fl = typeof x.feel === "number" ? x.feel : { easy: 0, right: 1, hard: 2 }[x.feel], ok = fl >= 0 && fl <= 2, w = was && (was[1].find((q) => q[0] === i && q[2] === x.k) || was[1].find((q) => q[2] === x.k));
     if (was) {
@@ -145,8 +173,13 @@ export function done(m0) {
     }
     const s = [...SENT, ...(S.apq || [])].find((q) => q.k === x.k && q.u === (x.u || "")), f = x.u && Plan.find(x.u), id = f ? f[2].id : s ? s.id || s.n : x.k === "run" ? FREE_ : "";
     if (!id) return;
-    const m = Math.max(1, Math.round(x.sec / 60)), z = dlogAt(day, x.k, id, m, x.u);
-    const km = Math.min(300, Math.max(0, Number(x.km) || 0)), dk = x.k === "run" && km >= 0.01;
+    const m = Math.max(1, Math.round(x.sec / 60)), km = Math.min(300, Math.max(0, Number(x.km) || 0)), dk = x.k === "run" && km >= 0.01;
+    // 같은 달리기가 기록함으로 먼저 왔으면 훈련 번호부터 잇는다. 안 이으면 그 기록이 계획의 다른 훈련을 끝낸 것으로 바꿔 두 번 들어간다(566)
+    const all = B.log.read(), came = x.k === "run" && mate(all, x, km, (r) => !r.blockId), own = came && x.u && !all.some((r) => r.blockId === x.u);
+    if (came) B.log.patch(came.id, { blockId: own ? x.u : `run-${key || came.id}` });
+    const tied = own && Plan.find(x.u), kin = f || tfind(x.k, id, day), z = tied && tied[2].done && tied[0] === day ? tied[2] : dlogAt(day, x.k, id, m, x.u);
+    if (!kin && !tied && x.k === "run" && s?.n) z.n = s.n; // 계획에 없던 것(오늘만)은 화면이 새로 열리면 지워진다. 시작할 때의 이름 그대로 적는다(571: 자정을 넘긴 「30분 달리기」가 「자유 러닝」으로)
+    z.did = m;
     if (dk) z.dk = +km.toFixed(2); // 잰 거리. 없으면 화면이 분으로 어림한다(웹의 달리기와 같게)
     if (ok) z.fl = fl;
     if (ok || dk) Plan.save(); // 기록을 적으면 계획을 다시 읽는다. 먼저 적어 둔다
@@ -156,8 +189,9 @@ export function done(m0) {
     ran = [i, z.u];
     const path = Array.isArray(x.path) ? x.path.filter((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]) : [], sp = Array.isArray(x.splits) ? x.splits.map((v) => (typeof v === "number" ? v : v?.sec)).filter(Number.isFinite) : [];
     LEFT.push(() => {
-      const old = B.log.read().find((r) => r.date === day && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05);
-      return old ? B.log.patch(old.id, { blockId: z.u }) : X.saveRun({ date: day, km, sec: x.sec, path, splits: sp, blockId: z.u, feel: fl });
+      const all = B.log.read(), old = (came && all.find((r) => r.id === came.id)) || mate(all, x, km);
+      const ran1 = { date: day, km, sec: x.sec, path, splits: sp, blockId: z.u, feel: fl, up: x.up };
+      return old ? B.log.patch(old.id, { blockId: z.u, ...X.lacks(old, ran1) }) : X.saveRun(ran1, mine);
     });
   });
   if (!n) { if (was) re(); return; }
@@ -166,15 +200,15 @@ export function done(m0) {
   if (f) onward(m0, ran[0], f[2], day, kept);
 }
 /** 근력을 기록에. 적었거나 적을 것이 없으면 참, 못 적었으면 거짓. */
-const strec = (u, sec, moves, sets, day = TODAY) => {
-  return !(sec >= 60) || B.log.read().some((r) => r.blockId === u) || !!X.addRun({ date: day, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, ...(u ? { blockId: u } : {}) });
+const strec = (u, sec, moves, sets, day = TODAY, was = "") => {
+  return !(sec >= 60) || A.gyjn(u, was, sec, moves, sets) || !!X.addRun({ date: day, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, ...(u ? { blockId: u } : {}) });
 };
 /** 휴대폰 화면에서 끝낸 근력도 기록에. */
 const keep = () => {
   for (const o of QU.log) if (o.k === "str" && !o._b) {
     o._b = 1;
-    const f = o.u && Plan.find(o.u);
-    if (o.c && o.s >= 60 && !strec(o.u, o.s, o.c, (f && f[2].rd) || SRD(o.id))) toast(FULL);
+    const f = o.u && Plan.find(o.u), q = { s: o.s, c: o.c, rd: o.rd || (f && f[2].rd) || SRD(o.id), ...o.all };
+    if (o.c && !strec(o.u, q.s, q.c, q.rd, TODAY, q.was)) toast(FULL);
   }
 };
 
@@ -197,10 +231,17 @@ const talk = (t) => {
 };
 const GPS = { ok: "", wait: "GPS 찾는 중", weak: "GPS 약함", denied: "위치 꺼짐", none: "GPS 없음" };
 const blind = () => Run.ind || !T.trk || T.trk.state === "denied" || T.trk.state === "none";
-const goal = () => (!blind() && ((Run.o.g && Run.o.g[1]) || LIB.find((x) => x.n === Run.o.n)?.km)) || 0; // 거리를 못 재면 시간으로 끝난다
+const goal = () => (!blind() && ((Run.o.g && Run.o.g[1]) || NM7.far(Run.o.x || (Run.o.u && Plan.find(Run.o.u)?.[2]), Run.o.m) || LIB.find((x) => x.n === Run.o.n)?.km)) || 0; // 거리를 못 재면 시간으로 끝난다
+/** 마무리 조깅이 있는 훈련은 마무리 조깅에 들어선 뒤에만 온 거리로 끝난다. 그때 이미 넘었으면 적힌 시간만큼만(휴대폰 n90.js의 gkm과 같은 셈) */
+const ends = () => {
+  const g = goal(), z = Run.sg.at(-1);
+  if (!g || !NM7.cool(Run.sg)) return g;
+  if (Run.e < (sum(Run.sg, (s) => s.m) - z.m) * 60) return 0;
+  if (T.c0?.o !== Run.o) T.c0 = { o: Run.o, km: Run.km };
+  return T.c0.km < g ? g : 0;
+};
 /** 거리로 끝나는 달리기: 남은 거리에 맞춰 길이를 다시 잡는다. */
-const fit = () => {
-  const G = goal();
+const fit = (G) => {
   if (!G || Run.km < 0.1) return;
   const last = Run.sg.at(-1), before = (sum(Run.sg, (s) => s.m) - last.m) * 60;
   Run.T = Math.max(Run.e + 1, (Run.e * G) / Run.km, before + 6);
@@ -243,8 +284,8 @@ function tick() {
       talk(`${n}킬로미터. 1킬로미터에 ${Math.floor(p / 60)}분 ${p % 60}초`);
     }
   }
-  const G = goal();
-  if (G) fit();
+  const G = ends();
+  if (G) fit(G);
   if (G ? Run.km >= G : Run.e >= Run.T && !Run.o.free) return A.rend();
   const s = Math.floor(Run.e);
   if (s === T.sec) return;
@@ -501,6 +542,7 @@ export function start(b, x) {
   const phone = KIND === "phone";
   if (phone) {
     REAL.km = KM;
+    REAL.jog = jogFar;
     REAL.pn = () => (T.trk && T.o === Run.o ? T.trk.pace() : 0);
     Mn.live = track(Mn.live);
   } else {
@@ -523,12 +565,13 @@ export function start(b, x) {
   paint = ((f) => (x) => { keep(); f(x); })(paint);
   REAL.hand = hand;
   document.addEventListener("visibilitychange", () => { if ($("#lv")) awake(1); });
-  // 기록
-  R.rec = phone ? ((f) => (p) => (RC.length ? f(p) + rgs() : RGY.length ? top_("기록") + rgs() : `${top_("기록")}${e0("첫 기록", "러닝 시작", a("hub"))}`))(BX.raw.rec) : recView;
+  // 기록. 첫 기록 전에는 곧 받을 배지 셋(564)
+  const first_ = () => { const Z = ML5.calc(); return e0("첫 기록", "러닝 시작", a("hub")).replace('class="e0"', 'class="e0 e3"').replace("</h2>", () => `</h2><div class="b564">${ML5.LS("d", Z).slice(0, 3).map((id) => `<button ${a("go", "bdg1", JSON.stringify({ id }))}>${ML5.pic(id)}<b>${ML5.nm(id)}</b><small>${ML5.left(id, Z)[1]}</small></button>`).join("")}</div>`); };
+  R.rec = phone ? ((f) => (p) => (RC.length || RGY.length ? f(p) : `${top_("기록")}${first_()}`))(BX.raw.rec) : recView;
   R.recd = phone ? recdNew(noFeed(BX.raw.recd)) : recdView(BX.raw.recd);
   A.bmr = () => { BX.rmax = (BX.rmax || 60) + 60; re(); };
-  A.brm = (id) => { A.brm2 = () => { closeSheet(); B.log.remove(id); back(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("brm2")]]); };
-  A.grx = (id) => { A.gry = () => { closeSheet(); B.log.remove(id); re(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("gry")]]); };
+  A.brm = (id) => { A.brm2 = () => { closeSheet(); RB.undone(id); BX.post({ t: "run-drop", id }); back(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("brm2")]]); };
+  A.grx = (id) => { A.gry = () => { closeSheet(); RB.undone(id); re(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("gry")]]); };
   // 나
   R.me = meNew(BX.raw.me);
   R.set9 = ((f) => (p) => (BX.who.id ? f(p) : f(p).replace(/<button class="bye9"[^>]*>[^<]*<\/button>/, "")))(R.set9);
