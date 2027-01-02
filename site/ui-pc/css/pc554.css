@@ -1,0 +1,15 @@
+/* 말씀 554: 탭 크기마다. 태블릿 세로와 펼친 폴드 */
+/* 펼친 폴드(673)도 밀리지 않게 바닥 너비를 640으로 */
+@media(max-width:699px){.pcx>#pc:not(.pl):not(.biz){width:100%;min-width:640px}}
+@media(max-width:639px){.pcx>#pc:not(.pl):not(.biz){width:640px}}
+/* 좁은 위쪽 줄: 동네 이름이 잘리지 않게 날씨를 뺀다(오늘 화면에 크게 있다). 손에 든 기기에서는 「훈련을 휴대폰으로」도 뺀다 */
+@media(max-width:740px){#pc .x_lw>:not(.x_lp){display:none}#pc .x_lw .x_lp{flex:none}}
+@media(max-width:740px) and (pointer:coarse){#pc .x_ph0{display:none}}
+/* 헬스, 태블릿 세로: 사람과 설명이 들어갈 높이를 먼저 잡고 앞, 옆, 뒤, 느리게와 횟수 줄은 그 아래로 */
+@media(max-width:999px){
+#pc .gy_g{height:auto;min-height:calc(100vh - var(--x_top) - var(--gy_rh) - 88px);grid-template-rows:auto minmax(456px,1fr)}
+#pc .gy_vs{left:0;right:0;top:auto;display:flex;justify-content:center;gap:6px;z-index:2}
+#pc:has(.gp_t) .gy_vs{bottom:66px}#pc:has(.gp_h) .gy_vs{bottom:152px}
+#pc:has(.gp_t) .gy_md{bottom:116px}#pc:has(.gp_h) .gy_md{bottom:200px}
+}
+@media(max-width:740px){#pc .gy_ms button{width:40px;font-size:21px}#pc [data-pn="gym.left"]{gap:14px 12px}#pc .gy_st{width:300px}#pc .sdo button{padding-left:12px;padding-right:12px}#pc[data-s=gym]{--gy_h1:70px;--gy_n:124px}#pc .gy_g{grid-template-columns:minmax(0,1fr) 284px}#pc .gy_pl{width:284px}}
