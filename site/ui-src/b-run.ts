@@ -10,11 +10,11 @@ export function thin(path: readonly Point[], max = 80): Point[] {
 }
 
 export type RunDone = { date: string; km: number; sec: number; path?: readonly Point[]; splits?: readonly number[]; blockId?: string; feel?: number | null; startAt?: number; elapsedSec?: number; indoor?: boolean };
-/** 1분이 안 되거나 말이 안 되는 값이면 null(기록에 안 남겨요). */
-export function runRecord(done: RunDone): Omit<DeviceRun, "id" | "at"> | null {
+/** 1분이 안 되거나 말이 안 되는 값이면 null(기록에 안 남겨요). 앱에서 「기록이 짧아요」에 「저장」을 누른 것만 더 짧아도 남겨요(min). */
+export function runRecord(done: RunDone, min = 60): Omit<DeviceRun, "id" | "at"> | null {
   const sec = Math.round(done.sec);
   const km = Math.round(Math.max(0, done.km) * 1000) / 1000;
-  if (!(sec >= 60 && sec <= 86_400) || !(km >= 0 && km <= 300)) return null;
+  if (!(sec >= min && sec <= 86_400) || !(km >= 0 && km <= 300)) return null;
   const splits = (done.splits ?? []).filter((value) => value > 0 && value < 7200).slice(0, 300).map((value) => ({ sec: Math.round(value), elev: 0 }));
   const line = done.path && done.path.length > 1 && !done.indoor ? thin(done.path) : null;
   return {

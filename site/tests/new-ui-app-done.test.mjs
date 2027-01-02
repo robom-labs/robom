@@ -220,3 +220,10 @@ test("기록을 지우면 그 기록이 끝낸 훈련도 안 뛴 것으로. 자�
   assert.deepEqual(run(two(), [{ id: "r1", blockId: "p1" }, { id: "r2", blockId: "p1" }], "r1"), [[["p1", 1, 8], ["f1", 1, 3]], 1], "같은 훈련의 기록이 또 있으면 계획은 그대로");
   assert.deepEqual(run(two(), [{ id: "r1" }], "r1"), [[["p1", 1, 8], ["f1", 1, 3]], 0]);
 });
+test("앱에서 짧은 기록에 「저장」을 누르면 기록에 남고, 계획의 훈련은 그대로", () => {
+  const w = world(plan("2026-12-28"));
+  w.done(msg({}, { sec: 29, km: 0.08 }));
+  w.done(msg({}, { sec: 29, km: 0.08 }));
+  assert.deepEqual([w.log.length, w.log[0].sec, w.log[0].km, w.log[0].blockId], [1, 29, 0.08, undefined]);
+  assert.equal(w.d["2026-12-28"][0].done, undefined);
+});

@@ -135,6 +135,14 @@ export function done(m0) {
   const day = /^\d{4}-\d\d-\d\d$/.test(D || "") && D < TODAY && D >= iso(dadd(T0, -60)) ? D : TODAY, was = key && (S.apd || []).find((q) => q[0] === key), us = [];
   let n = 0, ran = null;
   L.slice(0, 20).forEach((x, i) => {
+    // 1분이 안 되는 러닝: 앱이 물어서 「저장」을 누른 것만 온다. 기록에만 남기고 계획의 훈련은 그대로 둔다(568: 저장을 눌러도 안 남던 것)
+    if (key && x && x.k === "run" && x.sec >= 5 && x.sec < 60) {
+      if (was) return;
+      us.push([i, "", x.k]);
+      n++;
+      LEFT.push(() => X.saveRun({ date: day, km: Math.max(0, Number(x.km) || 0), sec: x.sec, path: [], splits: [] }, `app:t-${key}`, 5));
+      return;
+    }
     if (!x || (x.k !== "run" && x.k !== "str") || !(x.sec >= 60 && x.sec <= 86400)) return;
     const fl = typeof x.feel === "number" ? x.feel : { easy: 0, right: 1, hard: 2 }[x.feel], ok = fl >= 0 && fl <= 2, w = was && (was[1].find((q) => q[0] === i && q[2] === x.k) || was[1].find((q) => q[2] === x.k));
     if (was) {

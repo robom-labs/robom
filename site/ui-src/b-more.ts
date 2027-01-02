@@ -29,8 +29,8 @@ export const terms = { has: hasLocTerms, accept: acceptLocTerms };
 export const bests = () => personalBests(readLog().filter((run) => kindOf(run) === "run")).byDistance;
 export const addRun = (run: Omit<DeviceRun, "id" | "at">) => addRecord(run);
 /** 끝낸 달리기를 기록에. id 를 주면 그 번호로 적는다(앱 기록함으로 같은 달리기가 늦게 와도 한 줄, 566). */
-export const saveRun = (done: RunDone, id = "") => {
-  const run = runRecord(done);
+export const saveRun = (done: RunDone, id = "", min = 60) => {
+  const run = runRecord(done, min);
   if (!run || !id) return run ? addRecord(run) : null;
   const saved: DeviceRun = { ...run, id, at: Date.now() };
   return putRecords([saved]) ? saved : null;
