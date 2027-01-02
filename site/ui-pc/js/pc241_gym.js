@@ -5,7 +5,7 @@ const P=window.pc_,X=P.api,F=P.F=P.F||{},plan=(say,run)=>({say,run});
 const G_={all:'rn',low:'glute+thigh',glu:'glute',clf:'calf',cor:'core',up:'up',saf:'safe'};
 const rO_=rot=>({rot,sd:sdo()});
 Object.assign(X,{
- gyMake:(p,m,rot)=>rot?xmk(m,p==='saf'?'u':'p',G_[p],rO_(rot)):R9.bs(p,m),gyFix:(p,m,k)=>R9.bs(p,m,k),gySd:v=>{if(v!=null){(S.st2=S.st2||{}).sd=+v;save()}return+sdo()},gyFl:id=>fln(SET(id)),gyOld:(p,m)=>xmk(m,p==='saf'?'u':'p',G_[p]),gySec:(q,rd,rs)=>xsec(q,rd,rs),gyBase:k=>sbase(k),gySet:id=>SET(id),gyPar:id=>xpar(id),gyStr:(...a)=>xstr(...a),gyFit:(m,mv)=>sfit(m,mv),gyAlt:(k,no)=>xlk(k,no),gyAll:()=>SMV(),
+ gyMake:(p,m,rot)=>rot?xmk(m,p==='saf'?'u':'p',G_[p],rO_(rot)):R9.bs(p,m),gyFix:(p,m,k)=>R9.bs(p,m,k),gySd:v=>{if(v!=null){(S.st2=S.st2||{}).sd=+v;save()}return+sdo()},gyFl:id=>fln(SET(id)),gyOld:(p,m)=>xmk(m,p==='saf'?'u':'p',G_[p]),gyBase:k=>sbase(k),gyRe:(...a)=>xfix(...a),gySet:id=>SET(id),gyPar:id=>xpar(id),gyStr:(...a)=>xstr(...a),gyAlt:(k,no)=>xlk(k,no),gyAll:()=>SMV(),
  gyMove:k=>{const M=MOVES[k];return M?{k,n:M.n,hold:!!M.hold,side:!!M.side,tint:M.tint||[],reps:M.reps}:null},gyCue:k=>CUE[k]||CUE[k.replace('_R','')]||'',gyMus:t=>RN(t),gyBody:t=>M9K[t]||t,gyRep:k=>Stage.rep(k),gyEven:k=>EVEN.includes(k),gyHold:k=>!!hd_(k),
  gyMk:(id,m,n,p)=>({...Plan.mk('str',id,m,'own'),n,nn:n,pt:p}),
  gyPut:(k,x)=>X.calm(()=>{(Plan.d[k]=Plan.d[k]||[]).push(x);Plan.save();T9.redo();return true}),
@@ -31,9 +31,8 @@ Object.assign(X,{
 const PT=[['all','전신','기초 체력'],['low','하체','다리 힘, 무릎 보호'],['glu','엉덩이','앞으로 미는 힘'],['clf','종아리','탄력, 발목 안정'],['cor','코어','자세 유지, 허리 보호'],['up','상체','어깨와 팔, 바른 자세'],['saf','부상 예방','무릎, 발목, 골반']],MN=[10,15,20,30,40,60];
 const pn=p=>{const q=PT.find(q=>q[0]===p);return q?q[1]+(p==='saf'?'':' 기본'):'내가 고른 헬스'},ptOf=id=>{const g=(/^x\d+\.[a-z]\.([^.~]+)/.exec(id)||[])[1];return Object.keys(G_).find(k=>G_[k]===g)||''};
 const base=k=>k.replace('_R',''),std=id=>{const p=ptOf(id),h=X.gyGs().home(id),z=X.gyPar(h);return!!p&&[X.gyMake(p,z.m),X.gyOld(p,z.m)].includes(h)};
-// 동작이 바뀌면 시간에 맞는지 보고, 안 맞으면 5분씩 옮긴다(휴대폰과 같은 규칙)
-// 횟수와 세트가 적힌 것은 쉬는 시간을 그대로 두고 분을 다시 센다(휴대폰의 직접 수정과 같은 셈)
-const fit=(id,mv,vs)=>{const p=X.gyPar(id);if(p.vs.gs){const{gs,rd,...v}=vs;return X.gyGs().moves(id,mv,v)}if(p.vs.rd){const z=X.gySet(id),v=Object.fromEntries(mv.map(k=>[k,vs[k]||z.q.find(q=>q.k===k)?.v||X.gyBase(k)])),m=Math.max(1,Math.round(X.gySec(mv.map(k=>({k,v:v[k]})),z.rd,Math.max(10,z.rs))/60));return X.gyStr(m,p.by,p.g,mv,{...v,rd:z.rd})}let q=X.gyStr(p.m,p.by,p.g,mv,vs);if(!Object.keys(vs).length&&!X.gyFit(p.m,mv)){const d=mv.length<p.mv.length?-5:5;for(let m=p.m;m>=5&&m<=60;m+=d)if(X.gyFit(m,mv)){q=X.gyStr(m,p.by,p.g,mv,vs);break}}return q};
+// 동작이나 횟수를 고치면 손대지 않은 횟수, 세트, 쉬는 시간은 그대로 두고 분만 다시 센다(휴대폰의 직접 수정과 같은 셈, 571)
+const fit=(id,mv,vs)=>{const p=X.gyPar(id);if(p.vs.gs){const{gs,rd,...v}=vs;return X.gyGs().moves(id,mv,v)}const z=X.gySet(id);return X.gyRe(id,mv.map(k=>({k,v:vs[k]||z.q.find(q=>q.k===k)?.v||X.gyBase(k)})),z.rd,z.rs)};
 const res=(id,why)=>({ok:!why,id,why:why||'',m:X.gySet(id).m});
 const G=F.gym={
  parts:()=>PT.map(([p,n,how])=>({p,n,how})),minutes:()=>MN.slice(),

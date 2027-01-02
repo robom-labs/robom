@@ -3787,8 +3787,8 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     const { x } = cu(p);
     return { z: xpar(p.id), q: x.q.map((y) => ({ ...y })), rd: x.rd, rs: rs_(x) };
   }, wr = (p, o, t) => {
-    const id = p.id, cs = p.cs, m = Math.max(1, Math.round(xsec(o.q, o.rd, o.rs) / 60));
-    p.id = SET(p.id).gs ? window.GS.moves(p.id, o.q.map((y) => y.k), Object.fromEntries(o.q.map((y) => [y.k, y.v]))) : xstr(m, o.z.by, o.z.g, o.q.map((y) => y.k), { ...Object.fromEntries(o.q.map((y) => [y.k, y.v])), rd: o.rd });
+    const id = p.id, cs = p.cs;
+    p.id = SET(p.id).gs ? window.GS.moves(p.id, o.q.map((y) => y.k), Object.fromEntries(o.q.map((y) => [y.k, y.v]))) : xfix(p.id, o.q, o.rd, o.rs);
     p.cs = 1;
     re();
     if (t) say9(t, () => {

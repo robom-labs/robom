@@ -36,6 +36,7 @@ const GS = (() => {
     const vs = {};
     for (const k of p.mv) if (g.M[k] && g.M[k].v0) vs[k] = g.M[k].v0;
     if (g.rd0) vs.rd = g.rd0;
+    if (p.vs.rs) vs.rs = p.vs.rs;
     return xstr(g.m0 || p.m, p.by, p.g, p.mv, vs);
   };
   const body = (c) => JSON.stringify([c.o, c.L.map((z) => [z.k, z.v, z.n, z.s, z.m])]);
@@ -58,6 +59,7 @@ const GS = (() => {
     const vs = { rd: Math.max(...c.L.map((z) => z.n)) };
     for (const z of c.L) vs[z.k] = z.v;
     vs.gs = [c.o, p.m, p.vs.rd || 0, ...c.L.map((z) => [z.k, z.n, z.s, z.m, p.vs[z.k] || 0].join("-"))].join("_");
+    if (p.vs.rs) vs.rs = p.vs.rs;
     return xstr(min(c), p.by, p.g, c.L.map((z) => z.k), vs);
   };
   /** 동작이 더해지거나 빠지거나 순서가 바뀐 때. 남은 동작의 설정은 그대로 */
@@ -67,6 +69,7 @@ const GS = (() => {
     if (!g) return "";
     const q = { rd: Math.max(...L.map((z) => z.n)), gs: [c.o, g.m0, g.rd0, ...L.map((z) => [z.k, z.n, z.s, z.m, (g.M[z.k] || {}).v0 || 0].join("-"))].join("_") };
     for (const z of L) q[z.k] = z.v;
+    if (p.vs.rs) q.rs = p.vs.rs;
     return xstr(min({ o: c.o, L }), p.by, p.g, mv, q);
   };
   const step = (f, z, d) => {

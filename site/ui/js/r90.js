@@ -509,11 +509,13 @@ const R9 = (() => {
   const { CAT, cat, GS, build, lm, ttl, key, big, small, lines, mn, km, main, bnd, slow, sg, pace } = R9, { cv, tabs, dfull, risk, vd9, me9, kn, kd, redo, say9, F9 } = T9;
   const mine9 = () => S.my9 || (S.my9 = []), fv = () => S.fv9 || (S.fv9 = []), Z = { r: "", s: "" };
   const ban = () => S.ad9 ? `<div class="bn9">${ic("cal", 20)}<b class="f1">${dfull(S.ad9)}에 추가</b><button class="ib" aria-label="그만두기" ${a("adx9")}>${ic("x", 20)}</button></div>` : "";
-  const star = (k, s = 24) => {
-    const on = fv().includes(k);
+  const star = (k, s = 24, no) => {
+    const on = !no && fv().includes(k);
     return `<button class="ib v9s ${on ? "on" : ""}" aria-label="별" aria-pressed="${on}" ${a("fvr9", k)}>${ic("star", s, on)}</button>`;
   };
   A.fvr9 = (k) => {
+    // 동작, 횟수, 세트를 고친 헬스는 번호만 적으면 고치기 전 것이 남는다. 고친 그대로 「내 훈련」에(571)
+    if (k.startsWith("s.") && cur().n === "sn9" && R9.own9(cur().p)) return A.ssv9();
     const L = fv(), i = L.indexOf(k);
     i < 0 ? L.push(k) : L.splice(i, 1);
     save();
@@ -1015,7 +1017,7 @@ const R9 = (() => {
   };
   const own2 = (p) => {
     const { x } = spx(p), z = xpar(p.id);
-    return { z, q: x.q.map((y) => ({ ...y })), rd: x.rd, rs: Math.max(10, x.rs) };
+    return { z, q: x.q.map((y) => ({ ...y })), rd: x.rd, rs: x.rs };
   }, wr = (p, o) => {
     // 직접 정한 세트와 휴식이 있으면 동작만 바꾸고 나머지는 그대로
     if (SET(p.id).gs) {
@@ -1023,8 +1025,7 @@ const R9 = (() => {
       p.cs = 1;
       return keep(() => 0);
     }
-    const m = Math.max(1, Math.round(xsec(o.q, o.rd, o.rs) / 60));
-    p.id = xstr(m, o.z.by, o.z.g, o.q.map((y) => y.k), { ...Object.fromEntries(o.q.map((y) => [y.k, y.v])), rd: o.rd });
+    p.id = xfix(p.id, o.q, o.rd, o.rs);
     p.cs = 1;
     keep(() => 0);
   };
@@ -1134,6 +1135,8 @@ const R9 = (() => {
     }
     sheet(`<div class="p s9"><h2 class="h2">이름</h2><input class="v9i" id="v9i" maxlength="18" aria-label="훈련 이름" value="${esc("내 " + n)}"><button class="btn mt9" ${a("ssn9")}>저장</button></div>`);
   };
+  // 「내 훈련」에 아직 없는, 고친 헬스인가
+  R9.own9 = (p) => !p.my && !!(p.cs || p.lt || p.id && SET(p.id).gs);
   A.ssn9 = () => {
     const p = cur().p, n = ($("#v9i").value || "").trim() || spx(p).n, id = "m" + Date.now().toString(36);
     mine9().unshift({ id, k: "str", sid: p.id, e: p.e, n });
@@ -1172,7 +1175,7 @@ const R9 = (() => {
     const o = spx(p);
     if (!o) return top_("");
     const { e, x, n } = o, k = S.ad9 || TODAY, rk = risk({ k: "str", id: x.id, m: x.m, u: "?" }, k), q = sc(e.c), tn = [...new Set(x.q.flatMap((z) => MOVES[z.k].tint.slice(0, 1)))].map((t) => RG12.find((r) => r[0] === (t === "shoulders" ? "arms" : t))).filter(Boolean).slice(0, 3), lt = p.lt;
-    return `<div class="v9D st" style="--c:var(--s)"><div class="v9T"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><span class="f1"></span>${p.my ? "" : star("s." + e.id)}</div>${ban()}<div class="v9N"><div class="f1"><h1>${esc(n)}</h1><p>동작 ${x.q.length}개, ${x.rd}세트</p></div></div><div class="v9M"><button class="v9p" aria-label="5분 줄이기" ${a("sm99", -5)}>${ic("minus", 22)}</button><span class="v9m">${bt(x.m)}</span><button class="v9p" aria-label="5분 늘리기" ${a("sm99", 5)}>${ic("plus", 22)}</button></div></div>
+    return `<div class="v9D st" style="--c:var(--s)"><div class="v9T"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><span class="f1"></span>${p.my ? "" : star("s." + e.id, 24, R9.own9(p))}</div>${ban()}<div class="v9N"><div class="f1"><h1>${esc(n)}</h1><p>동작 ${x.q.length}개, ${x.rd}세트</p></div></div><div class="v9M"><button class="v9p" aria-label="5분 줄이기" ${a("sm99", -5)}>${ic("minus", 22)}</button><span class="v9m">${bt(x.m)}</span><button class="v9p" aria-label="5분 늘리기" ${a("sm99", 5)}>${ic("plus", 22)}</button></div></div>
 <div class="pg9 v9I" style="--c:var(--s)">${warn(rk)}${rk && !lt ? `<button class="btn gh v9L" ${a("lt9")}>하체 가볍게</button>` : ""}<div class="v9O"><div class="v9Oh"><b>순서</b><em>${x.rd}세트</em></div>${x.q.map((z, i) => `<div class="v9q1"><button class="v9o" aria-label="${MOVES[z.k].n} 크게 보기" ${a("go", "mvv", JSON.stringify({ k: z.k, v: z.v, rd: x.rd }))}>${man(z.k, 72)}<span class="f1"><b>${MOVES[z.k].n}</b><small>${mus(z.k)}</small></span><em>${vw(z)}</em></button>${p.ed ? `<div class="v9qe"><button class="ib" aria-label="줄이기" ${a("sq9", i, -1)}>${ic("minus", 20)}</button><em>${z.v}${MOVES[z.k].hold ? "초" : "회"}</em><button class="ib" aria-label="늘리기" ${a("sq9", i, 1)}>${ic("plus", 20)}</button><button class="chip" ${a("mvr9", i)}>바꾸기</button><button class="chip" ${a("sx9", i)}>삭제</button></div>` : ""}</div>`).join("")}<p class="v9rs">동작 휴식 ${x.rs}초</p></div>
 <button class="v9u" aria-expanded="${!!p.ed}" ${a("ved9")}>${ic("tune", 20)}<b>수정</b>${ic(p.ed ? "up" : "down", 18)}</button>${p.ed ? `<div class="v9E"><button class="btn gh" ${a("sad9")}>${ic("plus", 20)}동작 추가</button>${step("세트", x.rd + "세트", "srd9", "x")}${step("휴식", x.rs + "초", "srs9", "x")}<button class="btn" ${a("ssv9")}>${p.my ? "고친 대로 저장" : "「내 훈련」으로 저장"}</button></div>` : ""}<div class="v9d"><p>${lt ? "쉬운 동작을 천천히" : e.h}</p><p>${lt ? "내일 달릴 다리를 남겨 둬요" : e.w}</p></div><div class="v9y2">${tn.map((r) => `<p><b>${r[1]}</b><span>${r[3]}</span></p>`).join("")}</div>${p.my ? `<button class="tx9 d0" ${a("vrm9", p.my)}>삭제</button>` : ""}</div><div style="height:96px"></div>${foot(a("sad99"), a("sgo9"))}`;
   };

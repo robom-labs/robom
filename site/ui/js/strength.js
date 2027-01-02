@@ -80,7 +80,7 @@ const xpar = (id) => {
     return k;
   }).filter((k) => MOVES[k]);
   return { m: +m, by, g, mv, vs };
-}, xstr = (m, by, g, mv, vs = {}) => `x${m}.${by}.${g}~${mv.map((k) => vs[k] ? k + ":" + vs[k] : k).join(".")}${vs.rd ? ".rd:" + vs.rd : ""}${vs.gs ? ".gs:" + vs.gs : ""}`, xmul = (by, g) => by === "u" ? GU[g].slice(5) : by === "v" ? VR[g.split("-")[1]].slice(1) : [1, 1], gname = (G) => {
+}, xstr = (m, by, g, mv, vs = {}) => `x${m}.${by}.${g}~${mv.map((k) => vs[k] ? k + ":" + vs[k] : k).join(".")}${vs.rd ? ".rd:" + vs.rd : ""}${vs.rs ? ".rs:" + vs.rs : ""}${vs.gs ? ".gs:" + vs.gs : ""}`, xmul = (by, g) => by === "u" ? GU[g].slice(5) : by === "v" ? VR[g.split("-")[1]].slice(1) : [1, 1], gname = (G) => {
   const lg = G.includes("glute") && G.includes("thigh"), t = [...lg ? ["하체"] : [], ...G.filter((x) => !lg || x !== "glute" && x !== "thigh").map((x) => GP[x][0].replace("종아리와 발목", "종아리"))];
   return t.length > 2 ? `부위 ${t.length}곳` : t.join(", ");
 };
@@ -228,7 +228,12 @@ function xset(id) {
   }
   const f0 = sfit(m, mv, ...xmul(by, g)), f = f0 || { rd: 2, rs: srs(m), q: mv.map((k) => ({ k, v: sbase(k) })) }, ed = Object.keys(vs).length, rd = vs.rd || f.rd;
   let q = f.q, rs = f.rs, M = m;
-  if (ed || S.hl) {
+  // 동작이나 횟수를 고친 것(xfix): 세트와 쉬는 시간은 적힌 그대로, 분만 다시 센다
+  if (vs.rs) {
+    q = q.map((z) => ({ k: z.k, v: vs[z.k] || z.v }));
+    rs = vs.rs;
+    M = Math.max(1, Math.round(xsec(q, rd, rs) / 60));
+  } else if (ed || S.hl) {
     const g0 = rd * mv.length - 1, ws = (q2) => xsec(q2, rd, 0) - 4;
     q = q.map((z) => ({ k: z.k, v: vs[z.k] && !(vs.rd && S.hl) ? vs[z.k] : (z.v = vs[z.k] || z.v, S.hl ? Math.max(hd_(z.k) ? 15 : 4, Math.min(hd_(z.k) ? 60 : 30, z.v + S.hl * (hd_(z.k) ? 5 : 2))) : z.v) }));
     rs = Math.max(15, Math.min(75, Math.round((m * 60 - 4 - ws(q)) / Math.max(1, g0))));
@@ -240,10 +245,15 @@ function xset(id) {
       } else M = Math.max(1, Math.round(e));
     }
   }
-  if (!f0) M = Math.max(1, Math.round(xsec(q, rd, rs) / 60));
+  if (!f0 && !vs.rs) M = Math.max(1, Math.round(xsec(q, rd, rs) / 60));
   return XC[id] = { id, n: xnm(by, g), g: "맞춤", m: M, mv, rd, rs, q, x: 1 };
 }
 const xsec = (q, rd, rs) => 4 + rd * q.reduce((s, z) => s + wsec(z.k, z.v) * (MOVES[z.k].side ? 2 : 1) + rs + (MOVES[z.k].side ? 6 : 0), 0) - rs;
+/** 동작이나 횟수를 고친 새 id(571). 손대지 않은 횟수, 세트, 쉬는 시간은 그대로이고 분만 다시 센다. 휴대폰, 태블릿, PC가 모두 이것을 쓴다 */
+const xfix = (id, q, rd, rest) => {
+  const rs = Math.round(rest), p = xpar(id), vs = { ...Object.fromEntries(q.map((z) => [z.k, z.v])), rd }, mk = (v) => xstr(Math.max(1, Math.round(xsec(q, rd, rs) / 60)), p.by, p.g, q.map((z) => z.k), v), s = mk(vs), x = SET(s);
+  return x.rs === rs && x.rd === rd && x.m === xpar(s).m && x.q.every((z, i) => z.v === q[i].v) ? s : mk({ ...vs, rs });
+};
 const hfk = (id) => {
   if (!/^x\d/.test(id)) return id;
   const z = xpar(id);
@@ -257,7 +267,7 @@ const hfk = (id) => {
     return "x" + SET(id).m + "." + k;
   }
   return z.mv.length && sfit(m, z.mv, ...xmul(z.by, z.g)) ? "x" + m + "." + k : xpl(m, z.by, z.g);
-}, xre = (id, m) => hfi(hfk(/\.rd:/.test(id) ? GS.home(id).replace(/\.rd:\d+|:\d+/g, "") : id), m);
+}, xre = (id, m) => hfi(hfk(/\.rd:/.test(id) ? GS.home(id).replace(/\.r[ds]:\d+|:\d+/g, "") : id), m);
 if (!S.hfav) S.hfav = [];
 const hstar = (id, s = 22) => {
   const on = S.hfav.includes(hfk(id));
