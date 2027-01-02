@@ -92,6 +92,25 @@ const CORE8 = /* @__PURE__ */ (() => {
   Object.assign(IC, { c8w: "M2 8c2.500-3 5-3 7.500 0s5 3 7.500 0 4-2.500 5-1M2 15c2.500-3 5-3 7.500 0s5 3 7.500 0 4-2.500 5-1", c8l: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM6 13c2-2 4-2 6 0s4 2 6 0", c8s: "M2 18c2.500-3 5-3 7.500 0s5 3 7.500 0 4-2.500 5-1M7 11a5 5 0 0 1 10 0M12 2v1.500M4 5l1 1M20 5l-1 1", c8p: "M12 21v-7M12 14c-4 0-6-2-6-5a6 6 0 0 1 12 0c0 3-2 5-6 5zM8 21h8", c8t: "M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6zM9 10h6a2 2 0 0 1 0 4H9a2 2 0 0 1 0-4z", c8d: "M12 4a8 8 0 1 1-7.500 5.200M12 4L8.500 1.500M12 4L9 7", c8m: "M8 4l5 9H3zM16 7l5 9h-9M8 13v7M16.500 16v4", c8h: "M2 19L9 7l4.500 7L16 10l6 9z", c8b: "M4 8h16v6H4zM8 8l-3 6M13 8l-3 6M18 8l-3 6M7 14v6M17 14v6", c8v: "M4 20l1-5L16 4l4 4L9 19z", locoff: "M12 3v3M12 18v3M3 12h3M18 12h3M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM4 4l16 16" });
   const KIC = { 강변: "c8w", 호수: "c8l", 해안: "c8s", 공원: "c8p", 트랙: "c8t", 둘레길: "c8d", 트레일: "c8m", 언덕: "c8h", "내 코스": "c8v" }, KND = ["강변", "호수", "해안", "공원", "트랙", "둘레길", "트레일", "언덕"];
   let J = null, err = 0, ready = null;
+  /** 대회 코스 묶음의 열쇠는 대회 이름인데 해와 회차, 따옴표, 빈칸이 목록과 다른 것이 있다. 그것만 뺀 이름이 하나뿐이면 같은 대회다(571). */
+  const ky8 = (n) => n.replace(/20\d\d년?|제\s*\d+\s*회|["“”\s]/g, "");
+  let K8 = null;
+  const rc8 = (x) => {
+    if (!J || !x) return null;
+    if (!K8) {
+      K8 = {};
+      for (const n in J.r) K8[ky8(n)] = ky8(n) in K8 ? null : J.r[n];
+    }
+    const d = J.r[x.n] || !x.own && K8[ky8(x.n)] || null, on = (z) => x.k.includes(z.n);
+    return d && d.c && d.c.some(on) && !d.c.every(on) ? { ...d, c: d.c.filter(on) } : d; // 지난해에만 있던 종목의 코스는 뺀다
+  };
+  /** 고른 코스의 출발점이 대회장에서 150m 넘게 떨어져 있으면 그 자리와 부를 말. 길찾기는 여기로 간다. 지난 대회의 코스면 해를 적는다. */
+  const st8 = (x, q) => {
+    const d = rc8(x), v = d && d.v || x && x.px && x.at;
+    if (!q || !q.p || !q.p.length || !v) return null;
+    const s = [q.p[0] / 1e5, q.p[1] / 1e5];
+    return kmp(v, s) > 0.15 ? [...s, (q.y && q.y !== +x.d.slice(0, 4) ? q.y + "년 " : "") + "출발"] : null;
+  };
   const c0 = M9.courses.bind(M9), byI = /* @__PURE__ */ new Map();
   const gI8 = (i) => {
     if (/^pl-/.test(i)) return MP10.pg(i);
@@ -129,7 +148,7 @@ const CORE8 = /* @__PURE__ */ (() => {
       if (hg) c.n = "한강 " + (hg[1] === "north" ? "북쪽 " : "남쪽 ") + c.n.replace(/^한강\s*(강북|강남)?\s*/, "");
       c.n = c.n.replace("4 3 평화", "4.3 평화");
       byI.set(c.i, c);
-      prep(c, H[c.i], j.k[c.i]);
+      prep(c, H[c.i], c.mv ? null : j.k[c.i]);
     });
     (j.j || []).forEach(([n, G], q) => {
       const P = G.map(([i, r]) => [byI.get(i), r, H[i], j.k[i]]);
@@ -215,6 +234,8 @@ const CORE8 = /* @__PURE__ */ (() => {
     join(L, j, H);
     nam8(L);
     eng8(L);
+    const t8 = new Set(L.map((c) => c.mv)); // 옮긴 곳과 같은 공원이 다른 이름으로 또 있으면 하나만 보인다(저장해 둔 것은 byI 로 그대로 열린다)
+    for (let i = L.length - 1; i >= 0; i--) if (t8.has(L[i].i)) L.splice(i, 1);
     J = j;
     err = 0;
     S.cmy.forEach(my8);
@@ -328,7 +349,7 @@ const CORE8 = /* @__PURE__ */ (() => {
   };
   let AT = null;
   const me8 = () => AT != null ? at8() : X().me(), at8 = () => {
-    const x = RACES[AT], v = J && J.r[x.n] && J.r[x.n].v;
+    const d = rc8(RACES[AT]), v = d && d.v;
     if (!v) return null;
     const [a2, b] = M9.pj(v[0], v[1]);
     return { x: a2, y: b };
@@ -1820,7 +1841,7 @@ ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m<
   };
   let rk = 0;
   const rcD = (i) => {
-    const d = J && RACES[i] && J.r[RACES[i].n];
+    const d = rc8(RACES[i]);
     if (d && !d.c) d.c = [];
     if (d && !d.o8) {
       d.o8 = 1;
@@ -1843,10 +1864,11 @@ ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m<
     for (let i = 0; i < q.p.length; i += 2) p.push([q.p[i] / 1e5, q.p[i + 1] / 1e5]);
     return q.C = M9.cu({ p, km: q.km, l: false, ty: "강변", n: q.n });
   };
+  const kq8 = (d, k) => d.c.findIndex((z) => z.n === k || RN8(z) === kch({ k: [k] })[0]);
   A.rcs8 = (i) => {
     stash("race");
     const x = RACES[+i], k = cur().n === "race" && x.k[cur().p.k == null && window.RC8 ? window.RC8.def(x) : cur().p.k || 0], d = rcD(+i);
-    rk = k && d ? Math.max(0, d.c.findIndex((z) => RN8(z) === kch({ k: [k] })[0])) : 0;
+    rk = k && d ? Math.max(0, kq8(d, k)) : 0;
     go("rcs", { i: +i }, { full: 1 });
   };
   R.rcs = (p) => {
@@ -2339,5 +2361,8 @@ ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m<
     };
   }
   window.COURSES = window.COURSES || COURSES;
-  window.CS8 = { up: up8, PL, atk, nearS, sub, best: best8, day: day8, J: () => J, bad: () => err, again: again8, has, plan8, one8, nearR, kp };
+  window.CS8 = { up: up8, PL, atk, nearS, sub, best: best8, day: day8, J: () => J, bad: () => err, again: again8, has, plan8, one8, nearR, kp, race: rc8, start: (i, k) => {
+    const d = rcD(i);
+    return d && st8(RACES[i], d.c[kq8(d, k)]);
+  }, st8 };
 })();
