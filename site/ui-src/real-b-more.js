@@ -178,15 +178,15 @@ export function done(m0) {
   if (f) onward(m0, ran[0], f[2], day, kept);
 }
 /** 근력을 기록에. 적었거나 적을 것이 없으면 참, 못 적었으면 거짓. */
-const strec = (u, sec, moves, sets, day = TODAY) => {
-  return !(sec >= 60) || B.log.read().some((r) => r.blockId === u) || !!X.addRun({ date: day, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, ...(u ? { blockId: u } : {}) });
+const strec = (u, sec, moves, sets, day = TODAY, was = "") => {
+  return !(sec >= 60) || A.gyjn(u, was, sec, moves, sets) || !!X.addRun({ date: day, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, ...(u ? { blockId: u } : {}) });
 };
 /** 휴대폰 화면에서 끝낸 근력도 기록에. */
 const keep = () => {
   for (const o of QU.log) if (o.k === "str" && !o._b) {
     o._b = 1;
-    const f = o.u && Plan.find(o.u);
-    if (o.c && o.s >= 60 && !strec(o.u, o.s, o.c, o.rd || (f && f[2].rd) || SRD(o.id))) toast(FULL);
+    const f = o.u && Plan.find(o.u), q = { s: o.s, c: o.c, rd: o.rd || (f && f[2].rd) || SRD(o.id), ...o.all };
+    if (o.c && !strec(o.u, q.s, q.c, q.rd, TODAY, q.was)) toast(FULL);
   }
 };
 

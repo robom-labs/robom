@@ -269,17 +269,26 @@ A.gywm = () => B.more().then((m) => (gym9 = m[1]));
 RB.undone = (id) => {
   const L = B.log.read(), r = L.find((q) => q.id === id), u = r && r.blockId, f = u && !L.some((q) => q.id !== id && q.blockId === u) && Plan.find(u);
   if (f) {
-    const x = f[2];
-    if (x.id === FREE_) Plan.d[f[0]] = Plan.d[f[0]].filter((y) => y !== x);
+    const x = f[2], p = x.pf && Plan.find(x.pf);
+    // 나눠 한 헬스의 앞부분이면 그 줄을 빼고 남은 것을 처음 분으로(571)
+    if (x.pf) {
+      Plan.d[f[0]] = Plan.d[f[0]].filter((y) => y !== x);
+      if (p && !p[2].done && p[2].m0) { p[2].m = p[2].m0; delete p[2].m0; delete p[2].at; }
+    } else if (x.id === FREE_) Plan.d[f[0]] = Plan.d[f[0]].filter((y) => y !== x);
     else for (const k of ["done", "did", "dk", "fl"]) delete x[k];
     Plan.save();
   }
   B.log.remove(id);
 };
 A.gylx = (u) => B.log.read().filter((r) => r.blockId === u).forEach((r) => B.log.remove(r.id));
-A.gylg = (u, sec, moves, sets) => {
+/** 나눠 한 헬스는 기록 하나로(571): 앞에 남긴 기록이 있으면 한 것 모두로 늘린다. was: 합칠 앞 기록의 번호 */
+A.gyjn = (u, was, sec, moves, sets) => {
+  const r = B.log.read().find((q) => q.blockId && (q.blockId === u || q.blockId === was)), g = r && r.strength || {};
+  return !!r && !!B.log.patch(r.id, { blockId: u, sec: Math.max(r.sec, Math.round(sec)), strength: { moves: Math.max(g.moves || 0, moves), sets: Math.max(g.sets || 0, sets) } });
+};
+A.gylg = (u, sec, moves, sets, was) => {
   if (!(sec >= 60)) return;
-  const put = (m) => B.log.read().some((r) => r.blockId === u) || m.addRun({ date: TODAY, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, blockId: u });
+  const put = (m) => A.gyjn(u, was, sec, moves, sets) || m.addRun({ date: TODAY, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, blockId: u });
   return gym9 ? put(gym9) : A.gywm().then(() => put(gym9));
 };
 /** 547: 방금 끝난 달리기 하나가 새로 들어왔으면 받은 배지를 보인다. 손으로 적은 것, 오래된 것, 한꺼번에 들어온 것은 조용히 둔다. */

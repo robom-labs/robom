@@ -83,6 +83,22 @@ const GS = (() => {
     const r = [...new Set(R)].filter(Boolean), w = b.filter((z) => z.t === "work").at(-1);
     return Math.max(1, r.length - (w && r[0] === w.r ? 1 : 0));
   };
+  const len = (L) => L.reduce((t, z) => t + z.s, 0);
+  /** 멈춘 자리에서 이어 할 차례(571). i: 하던 차례, e: 그 차례에서 지난 초. 반 넘게 한 동작은 그다음부터, 덜 했으면 그 동작 앞의 쉼부터. 남은 것이 1분도 안 되면 0 */
+  const stop = (st, i, e) => {
+    const s = st[i], at = s ? Math.max(0, s.t === "rest" ? i : e >= s.s / 2 ? i + 1 : i - 1) : 0;
+    return len(st.slice(at)) < 60 ? 0 : at;
+  };
+  /** 그 차례부터 남은 분 */
+  const left = (st, at) => Math.max(1, Math.round(len(st.slice(at)) / 60));
+  /** 하다가 쉬운 동작으로 바꾼 차례표. i: 바꾼 차례(그 앞은 그대로), ez: { 처음 동작: 쉬운 동작 }. 칸 수가 줄어도 이어 할 자리를 찾게 처음 차례(o)를 달아 둔다 */
+  const ease = (st, i, ez) => st.flatMap((z, j) => {
+    const k = j < i ? "" : ez[z.k.replace("_R", "")], o = z.o ?? j;
+    if (!k) return [{ ...z, o }];
+    if (/_R$/.test(z.k) && j > i + 1) return [];
+    const v = sbase(k);
+    return [{ ...z, o, k, v, s: z.t === "rest" ? z.s : hold(k) ? v : v * Stage.rep(k) }];
+  });
   const range = (L, f) => { const a = L.map((z) => z[f]), lo = Math.min(...a), hi = Math.max(...a); return lo === hi ? `${lo}` : `${lo}~${hi}`; };
   /** 한 칸에 보일 값: [글, 단위][] */
   const val = (L, f) => {
@@ -104,6 +120,6 @@ const GS = (() => {
   };
   const sets = (c) => `${range(c.L, "n")}세트`;
   const say = (c) => { const R = ["s", "m"].flatMap((f) => who(c, [], f).map((z) => z[f])), a = Math.min(...R), b = Math.max(...R); return sets(c) + (R.length ? `, 휴식 ${a === b ? a : a + "~" + b}초` : ""); };
-  return { F, PK, hold, copy, base, read, of, home, same: (c) => body(c) === body(base(home(c.id))), steps, sec, min, id, moves, step, did, range, val, who, rest, sets, say, ms: (t) => [Math.floor(t / 60), t % 60] };
+  return { F, PK, hold, copy, base, read, of, home, same: (c) => body(c) === body(base(home(c.id))), steps, sec, min, id, moves, step, did, stop, left, ease, range, val, who, rest, sets, say, ms: (t) => [Math.floor(t / 60), t % 60] };
 })();
 window.GS = GS;

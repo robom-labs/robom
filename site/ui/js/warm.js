@@ -171,7 +171,7 @@ const _cs = closeSheet;
 const QU = { on: 0, log: [], c: 0, ask: null, fr: 0 };
 const qrun = (u) => {
   const x = Plan.find(u)[2];
-  x.k === "str" ? go("player", { id: x.id, m: x.m, mv: x.mv, rd: x.rd, u, cl: QU.c, at: x.at && x.at.id === x.id ? x.at.i : 0 }, { full: 1, up: 1 }) : _bg({ n: x.id, m: x.m, u });
+  x.k === "str" ? go("player", { id: x.id, m: x.m, mv: x.mv, rd: x.rd, u, cl: QU.c, ...(x.at && x.at.id === x.id ? { at: x.at.i, ez: x.at.ez } : {}) }, { full: 1, up: 1 }) : _bg({ n: x.id, m: x.m, u });
 };
 function qgo() {
   const x = lft()[0], sm = qsm();
@@ -247,7 +247,7 @@ const qend = () => {
   if (!o) return;
   if (qapp()) return $(".pl9,.qn25") ? paint("up") : void 0;
   QU.fd = 0;
-  L.length > 1 ? qpush("qdone", { L: L.slice() }) : o.k === "run" ? qpush("rdone", {}) : qpush("pdone", { s: o.s, m: o.m, n: o.c, id: o.id });
+  L.length > 1 ? qpush("qdone", { L: L.slice() }) : o.k === "run" ? qpush("rdone", {}) : qpush("pdone", { s: o.s, m: o.m, n: o.c, id: o.id, add: o.all && o.all.s >= 60 });
 };
 A.pagn = () => {
   const r = QU.re;
@@ -313,11 +313,13 @@ A.rend = () => {
   stack.pop();
   qstep({ k: "run", u: cut ? "" : Run.lu, id: n, n: document.querySelector("#app.wide") ? n === FREE_ && o.g ? o.g[0] + " 달리기" : n : nm7(o).n, m: Math.round(e / 60), km: Run.km, cut: cut || e <= 120 && !QU.on });
 };
-const slog = (id, m, u, e, at) => {
+/** 헬스 하나를 적는다. at: 멈춘 자리(이어 할 차례), w: 지금 한 것 { st: 차례표, a0: 시작한 차례, dm: 동작들, rn: 세트 번호들, ez: 쉬운 동작으로 바꾼 것 }.
+ *  나눠 해도 기록은 하나(571). sum: 오늘 이 운동에서 한 것 모두, was: 합칠 앞 기록의 번호. 휴대폰과 PC가 같이 쓴다 */
+const slog = (id, m, u, e, at, w) => {
   const y = tfind("str", id);
   let f = u && Plan.find(u);
   if (!f || f[2].done) f = y && Plan.find(y.u);
-  const p = f && !f[2].done && f[2], o = p && tdl().find((x) => x.pf === p.u && x.done), s = e + (o ? o.ss || 0 : 0), T = Math.max(1, Math.round(s / 60)), put = (x) => {
+  const p = f && !f[2].done && f[2], o = p && tdl().find((x) => x.pf === p.u && x.done), s = e + (o ? o.ss || 0 : 0), T = Math.max(1, Math.round(s / 60)), all = (k) => [...new Set([...(o && o[k] || []), ...w[k]])], dm = all("dm"), rn = all("rn"), sum = { s: Math.round(s), c: dm.length, rd: o ? Math.max(1, rn.length) : GS.did(rn, w.st.slice(0, w.a0)) }, put = (x) => {
     x.did = T;
     x.ss = s;
     if (s < 60) x.sc = Math.round(s);
@@ -329,16 +331,17 @@ const slog = (id, m, u, e, at) => {
     x.pf = p.u;
     if (p.nn) x.n = x.nn = p.nn;
     put(x);
+    Object.assign(x, { dm, rn });
     if (!o) (Plan.d[TODAY] = tdl()).push(x);
     if (at) {
       p.m0 = p.at && p.at.id === p.id && p.m0 || p.m;
-      p.at = { id: p.id, i: at };
-      p.m = Math.max(1, p.m0 - T);
+      p.at = { id: p.id, i: w.st[at].o ?? at, ...(w.ez && Object.keys(w.ez).length ? { ez: w.ez } : {}) };
+      p.m = GS.left(w.st, at);
       if (p.src === "p9") p.hd = 1;
     }
     dsrt(TODAY);
     Plan.save();
-    return { z: x, left: p.u };
+    return { z: x, left: p.u, sum };
   }
   const z = dlog("str", id, m, u);
   if (o) Plan.d[TODAY] = Plan.d[TODAY].filter((x) => x !== o);
@@ -347,22 +350,16 @@ const slog = (id, m, u, e, at) => {
   delete z.m0;
   put(z);
   Plan.save();
-  return { z };
-};
-const plat = () => {
-  const S_ = PL.st, s = S_[PL.i];
-  if (!s) return 0;
-  let i = s.t === "rest" ? PL.i : PL.el() >= s.s / 2 ? PL.i + 1 : PL.i - 1;
-  i = Math.max(0, i);
-  return S_.slice(i).reduce((a2, z) => a2 + z.s, 0) < 60 ? 0 : i;
+  return { z, sum, was: o && o.u };
 };
 const pdone = (at) => {
   const e = PL.sec, c = PL.dm.size, cut = !c, m = Math.max(1, Math.round(e / 60)), id = cur().p.id;
-  let lu = "", pu = "";
+  let lu = "", pu = "", all;
   if (PL.snd && c) Snd.play("g_done");
   QU.re = { p: cur().p, on: QU.on };
   if (id && !cut) {
-    const { z, left } = slog(id, m, PL.u, e, at);
+    const { z, left, sum, was } = slog(id, m, PL.u, e, at, PL);
+    all = { ...sum, was };
     lu = z.u;
     pu = left || "";
     qas("str", m, z.src === "p" || PL.u || left);
@@ -371,13 +368,13 @@ const pdone = (at) => {
   if (at && e < 120) QU.c = 0;
   PL.key = null;
   stack.pop();
-  qstep({ k: "str", u: lu, pu, id, n: id ? SET(id).n : "", m, c, rd: GS.did(PL.rn, PL.st.slice(0, PL.a0)), s: Math.round(e), cut });
+  qstep({ k: "str", u: lu, pu, id, n: id ? SET(id).n : "", m, c, rd: GS.did(PL.rn, PL.st.slice(0, PL.a0)), s: Math.round(e), cut, all });
 };
 A.plst = () => {
   closeSheet();
   Snd.stop();
   if (!PL.wc && PL.st[PL.i]) {
-    const at = plat();
+    const at = GS.stop(PL.st, PL.i, PL.el());
     pltk();
     if (PL.dm.size) return pdone(at);
   }

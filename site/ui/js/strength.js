@@ -796,7 +796,8 @@ R.player = (p) => {
     st.push(...GS.steps(L));
   }
   if (PL.key !== cur()) {
-    Object.assign(PL, { key: cur(), st, i: p.at && st[p.at] ? p.at : 0, b: 0, run: true, t0: performance.now(), snd: !S.snoff, said: -1, wt: 0, sec: 0, dm: /* @__PURE__ */ new Set(), rn: /* @__PURE__ */ new Set(), a0: p.at && st[p.at] ? p.at : 0, wc: p.wc, u: p.u, cl: p.cl });
+    const at = p.at && st[p.at] ? p.at : 0, ez = at && p.ez;
+    Object.assign(PL, { key: cur(), st: ez ? GS.ease(st, at, ez) : st, ez: { ...ez }, i: at, b: 0, run: true, t0: performance.now(), snd: !S.snoff, said: -1, wt: 0, sec: 0, dm: /* @__PURE__ */ new Set(), rn: /* @__PURE__ */ new Set(), a0: at, wc: p.wc, u: p.u, cl: p.cl });
   }
   if (nw5()) return `<div class="pl9 pl5 k5 st5 wk5 q61pl">${PG5.bk(1, { dist: 10 })}<div class="pl9t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><div id="plr"></div><span class="f1"></span>${p.wc ? "" : `<button class="pl9s ${PL.sl ? "on" : ""}" id="plw" aria-pressed="${!!PL.sl}" ${a("plsl")}>0.5배속</button>`}<button class="ib" id="pls" aria-label="구령" ${a("plsn")} style="opacity:${PL.snd ? 1 : 0.35}">${ic("voice", 24)}</button>${p.wc ? `<button class="pl9s" ${a("wskip")}>건너뛰기</button>` : ""}</div><div class="pl5h"><h1 id="pln"></h1><p id="plq2"></p></div><div id="plb">${plcv((PL.st[PL.i] || st[0]).k)}</div><div class="pl9b"><div class="zst3 q61st"><button class="zsp3 pv" ${a("plm", -1)}></button><div id="plk"></div><button class="zsp3 nx" ${a("plm", 1)}></button></div><div class="q61bt"><div id="plx"></div><button class="k5go" id="plp" ${a("plp")}></button></div></div></div>`;
   return `<div class="pl9"><div class="pl9t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><div id="plr"></div><span class="f1"></span>${p.wc ? `<button class="pl9s" ${a("wskip")}>건너뛰기</button>` : ""}<button class="pl9s ${PL.sl ? "on" : ""}" id="plw" aria-pressed="${!!PL.sl}" ${a("plsl")}>느리게</button><button class="ib" id="pls" aria-label="구령" ${a("plsn")} style="opacity:${PL.snd ? 1 : 0.35}">${ic("voice", 24)}</button></div><div id="plb">${plcv((PL.st[PL.i] || st[0]).k)}</div><div class="pl9b"><h1 id="pln" class="d"></h1><p id="plq2"></p><div id="plk"></div><div id="plx"></div><div class="pl9c"><button class="ib" aria-label="앞 동작" ${a("plm", -1)}><span style="transform:scaleX(-1);display:grid">${ic("skip", 22, 1)}</span></button><button class="btn go" id="plp" ${a("plp")}></button><button class="ib" aria-label="다음 동작" ${a("plm", 1)}>${ic("skip", 22, 1)}</button></div></div></div>`;
@@ -961,13 +962,8 @@ const PEZ = { lunge: "squat", calfb: "calf", slbr: "bridge", sldl: "goodm", side
 A.plez = () => {
   const s = PL.st[PL.i], o = s && s.k.replace("_R", ""), k = PEZ[o];
   if (!k || PL.wc) return;
-  const v = sbase(k), L = [];
-  PL.st.forEach((z, i) => {
-    if (i < PL.i - (s.t === "work" ? 1 : 0) || z.k.replace("_R", "") !== o) return L.push(z);
-    if (/_R$/.test(z.k) && i > PL.i) return;
-    L.push({ ...z, k, v, s: z.t === "rest" ? z.s : MOVES[k].hold ? v : v * Stage.rep(k) });
-  });
-  PL.st = L;
+  PL.st = GS.ease(PL.st, PL.i - (s.t === "work" ? 1 : 0), { [o]: k });
+  PL.ez[o] = k;
   PL.b = 0;
   PL.said = -1;
   PL.wt = performance.now() + 3e3;
