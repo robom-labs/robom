@@ -1736,11 +1736,7 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 용인시 기흥구 기흥동",
-   "nearParking": {
-    "name": "공세동 공영",
-    "meters": 720
-   }
+   "area": "경기 용인시 기흥구 기흥동"
   },
   "sangdong-lake": {
    "found": true,
@@ -2284,11 +2280,7 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전북 군산시 나운3동",
-   "nearParking": {
-    "name": "나운3",
-    "meters": 280
-   }
+   "area": "전북 군산시 나운3동"
   },
   "iksan-central-park": {
    "found": true,
@@ -2371,14 +2363,6 @@
    "closed": "연중무휴",
    "checked": "2026-12-07",
    "area": "전남광주 여수시 중앙동",
-   "nearToilet": {
-    "name": "해양공원 A",
-    "meters": 210
-   },
-   "nearParking": {
-    "name": "이순신광장로(2)",
-    "meters": 270
-   },
    "fee": "무료",
    "official": {
     "fee": "https://www.yeosu.go.kr/tour/travel/info_each_area?mode=view&idx=409"
@@ -2878,15 +2862,7 @@
    "official": {
     "address": "https://bangjae.jeju.go.kr/ctrltower/state/ees.htm"
    },
-   "area": "제주 제주시 이도2동",
-   "nearToilet": {
-    "name": "제주시청시민화장실",
-    "meters": 250
-   },
-   "nearParking": {
-    "name": "중앙로 217",
-    "meters": 150
-   }
+   "area": "제주 제주시 이도2동"
   },
   "tapdong": {
    "found": false,
@@ -6380,15 +6356,7 @@
    "parking": "가능 · 요금 (10분 당 100원 / 1일 최대 2,400원)",
    "toilet": "있음",
    "checked": "2026-12-08",
-   "area": "부산 사하구 하단1동",
-   "nearToilet": {
-    "name": "을숙도철새공원(일웅도)펌프장",
-    "meters": 10
-   },
-   "nearParking": {
-    "name": "을숙도 공영주차장",
-    "meters": 560
-   }
+   "area": "부산 사하구 하단1동"
   },
   "songjeong-beach-busan": {
    "found": true,

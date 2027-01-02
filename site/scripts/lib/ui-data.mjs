@@ -133,11 +133,11 @@ export function uiCourses(site) {
 }
 
 /**
- * 전국 얇은 코스 목록(ui/data/m90/c.json)은 그림 저장소에 따로 있어 여기서 못 고친다. 자리가 틀려 옮긴 일곱 곳(571)의 선만 지금 것(places-courses.json)으로 덮는다.
+ * 전국 얇은 코스 목록(ui/data/m90/c.json)은 그림 저장소에 따로 있어 여기서 못 고친다. 자리가 틀려 옮긴 아홉 곳(571)의 선만 지금 것(places-courses.json)으로 덮는다.
  * 뒤의 번호는 OpenStreetMap 의 같은 공원: 목록에 그 번호로도 있으면 화면이 하나만 보인다.
  */
-export const MOVED = { "cheongna-lake": "w471354953", "ansan-lake": "w367535807", "sangdong-lake": "w221003961", "misa-regatta": "w907615013", "sangmu-park": "w488385737", "iksan-central-park": "w514518436", "gumi-nakdonggang": "w899193999" };
-export const uiMoved = (courses) => Object.fromEntries(Object.entries(MOVED).map(([id, way]) => [id, [`d2-osm-pk-${way}`, +courses[id].km.toFixed(1), courses[id].loop ? 1 : 0, points(courses[id].path)]]));
+export const MOVED = { "cheongna-lake": "w471354953", "ansan-lake": "w367535807", "sangdong-lake": "w221003961", "misa-regatta": "w907615013", "sangmu-park": "w488385737", "iksan-central-park": "w514518436", "gumi-nakdonggang": "w899193999", "giheung-lake": "w1163757335", "jeju-stadium": "tr-r15015441" };
+export const uiMoved = (courses) => Object.fromEntries(Object.entries(MOVED).map(([id, way]) => [id, [`d2-osm-${way[0] === "w" ? "pk-" : ""}${way}`, +courses[id].km.toFixed(1), courses[id].loop ? 1 : 0, points(courses[id].path)]]));
 
 export async function writeUiData(site, outDir) {
   const json = (path) => JSON.parse(readFileSync(join(site, "data", path), "utf8"));

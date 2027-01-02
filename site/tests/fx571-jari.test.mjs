@@ -33,7 +33,17 @@ for (const name of readdirSync(new URL("../data/osm-places/lines/", import.meta.
 const PARKS = {
   "iksan-central-park": "w514518436", gyeongcheonseom: "w580875300", "samcheok-rose-park": "w1011487089", "cheongna-lake": "w471354953", "sangdong-lake": "w221003961",
   "ansan-lake": "w367535807", "gumi-nakdonggang": "w899193999", "sangmu-park": "w488385737", "misa-regatta": "w907615013", "sinjeong-lake-park": "w817548737",
+  "giheung-lake": "w1163757335", "yeonji-park": "w410390692", "jungchonsimin-park": "w779008380", "yuldong-park": "w277795948", "ochang-lake": "w471823464",
 };
+// 공원 선은 없고 가까운 곳 조각(public/geo/near)의 이름 있는 면만 있는 곳
+const GREENS = {
+  "jeju-stadium": "제주종합경기장", "eunpa-lake": "은파호수공원", "ungcheon-park": "웅천친수공원", "eulsukdo-park": "을숙도 공원", "gongju-geumgang": "금강신관공원", "yeosu-marine-park": "여수해양공원",
+  "seokchon-lake": "송파나루공원", gungnamji: "부여 궁남지", "manseok-park": "만석공원", "jangja-lake-park": "장자호수공원", "seoseoul-lake-park": "서서울호수공원", "busan-childrens-grand-park": "부산어린이대공원",
+  "sejong-central-park": "세종중앙공원", "gukchae-bosang-park": "국채보상운동기념공원", "haedoji-park": "해돋이공원", "michuhol-park": "미추홀공원", "bucheon-central-park": "중앙공원", "galma-park": "갈마공원",
+};
+const LAKES = ["hoedongsuwonji", "yeongnangho", "okyeonji-songhae-park", "gangneung-hyangho", "cheonhoji", "cheongchoho", "ajung-lake", "nammaeji", "uirimji", "wonju-maeji-lake-trail", "bangdong-reservoir",
+  "bongmu-park-dansanji", "baegun-lake", "tapjeongho", "wolmyeong-lake", "deulseong-eco-park", "seokchon-lake", "gungnamji", "duhyeon-reservoir", "manseok-park", "mageun-reservoir", "seongdangmot", "sebyeongho",
+  "jangja-lake-park", "seoul-grand-park-lake", "geonjisan-masil-gil", "wangbeodeunamugullakji", "seoseoul-lake-park"];
 test("정모 장소의 핀은 그 공원 안(또는 공원 선에서 20m 안)", () => {
   for (const [id, way] of Object.entries(PARKS)) {
     const at = [byId.get(id).lat, byId.get(id).lng], ring = lines[`d2-osm-pk-${way}`].path;
@@ -41,11 +51,20 @@ test("정모 장소의 핀은 그 공원 안(또는 공원 선에서 20m 안)", 
   }
 });
 
-test("옮긴 핀은 건물 안이나 바로 옆이 아니다: 정모 이름이 도서관이나 안내센터로 바뀌지 않게", () => {
-  const tiles = new Set(readdirSync(new URL("../public/geo/near/", import.meta.url)).map((name) => name.replace(".json", "")));
-  for (const id of [...Object.keys(PARKS), "gyeongpoho", "bomunho", "ilsan-lake", "suseongmot", "ilwol-lake-park"]) {
+const tiles = new Set(readdirSync(new URL("../public/geo/near/", import.meta.url)).map((name) => name.replace(".json", "")));
+const tileAt = (at) => openTile(json(`public/geo/near/${tileOf(tiles, at)}.json`));
+const greens = (at) => { const t = tileAt(at), p = [Math.round(at[0] * 1e5) - t.o[0], Math.round(at[1] * 1e5) - t.o[1]]; return t.F.filter((f) => f.k === "g" && inside(p, f.R.reduce((a, v, i) => (i % 2 ? a[a.length - 1].push(v) : a.push([v]), a), []))).map((f) => f.n); };
+test("공원 선이 없는 곳은 가까운 곳 조각의 같은 이름 면 안", () => {
+  for (const [id, name] of Object.entries(GREENS)) {
     const at = [byId.get(id).lat, byId.get(id).lng];
-    assert.equal(nameIn(openTile(json(`public/geo/near/${tileOf(tiles, at)}.json`)), at).sure, undefined, id);
+    assert.ok(greens(at).includes(name), `${id}: ${greens(at)}`);
+  }
+});
+
+test("옮긴 핀은 건물 안이나 바로 옆이 아니다: 정모 이름이 도서관이나 안내센터로 바뀌지 않게", () => {
+  for (const id of [...Object.keys(PARKS), ...Object.keys(GREENS), ...LAKES, "gyeongpoho", "bomunho", "ilsan-lake", "suseongmot", "ilwol-lake-park"]) {
+    const at = [byId.get(id).lat, byId.get(id).lng];
+    assert.equal(nameIn(tileAt(at), at).sure, undefined, id);
   }
 });
 
@@ -56,11 +75,12 @@ test("코스 선도 그 공원 것이다: 공원에서 300m 안을 지난다", (
   }
 });
 
-test("전국 얇은 목록의 옛 선을 덮는 일곱 곳: 지금 선이 핀 300m 안을 지나고, 코스 화면이 그것을 쓴다", () => {
+test("전국 얇은 목록의 옛 선을 덮는 아홉 곳: 지금 선이 핀 300m 안을 지나고, 코스 화면이 그것을 쓴다", () => {
   const rows = uiMoved(courses);
   assert.deepEqual(Object.keys(rows).sort(), Object.keys(MOVED).sort());
   for (const [id, [osm, km, loop, path]] of Object.entries(rows)) {
-    assert.equal(osm, `d2-osm-pk-${PARKS[id]}`);
+    assert.equal(osm, id === "jeju-stadium" ? "d2-osm-tr-r15015441" : `d2-osm-pk-${PARKS[id]}`);
+    assert.ok(lines[osm], `${id}: 자료에 있는 선`);
     assert.ok(toLine([byId.get(id).lat, byId.get(id).lng], path) <= 300, id);
     assert.ok(Math.abs(km - courses[id].km) <= 0.05 && loop === (courses[id].loop ? 1 : 0), id);
   }
@@ -70,10 +90,40 @@ test("전국 얇은 목록의 옛 선을 덮는 일곱 곳: 지금 선이 핀 30
 });
 
 test("호수의 핀은 물 위가 아니라 호수 길 위", () => {
-  for (const id of ["gyeongpoho", "bomunho", "ilsan-lake", "suseongmot", "ilwol-lake-park", "sinjeong-lake-park"]) {
+  for (const id of [...LAKES, "gyeongpoho", "bomunho", "ilsan-lake", "suseongmot", "ilwol-lake-park", "sinjeong-lake-park"]) {
     const d = toLine([byId.get(id).lat, byId.get(id).lng], courses[id].path);
     assert.ok(d <= 5, `${id}: 길에서 ${Math.round(d)}m`);
   }
+});
+
+// 서버의 정모 장소 표: 씨앗(있는 줄은 그대로) 다음에 자리를 옮기는 파일이 있어야 화면과 같은 자리가 된다.
+test("서버 씨앗과 옮김 파일을 차례로 넣으면 모든 정모 장소가 사이트 자료의 자리", () => {
+  const dir = new URL("../../supabase/migrations/", import.meta.url), at = new Map();
+  for (const name of readdirSync(dir).filter((f) => /meet_places/.test(f)).sort()) {
+    const sql = readFileSync(new URL(name, dir), "utf8");
+    for (const m of sql.matchAll(/^ {2}\('robom', '([^']+)', '(?:[^']|'')*', '[a-z]+', ([\d.]+), ([\d.]+), /gm)) if (!at.has(m[1])) at.set(m[1], `${+m[2]},${+m[3]}`);
+    for (const [, id, a, b, c, d] of sql.matchAll(/^ {4}\('([^']+)', ([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\)/gm)) {
+      assert.equal(at.get(id), `${+a},${+b}`, `${id}: 옮기기 앞 자리`);
+      at.set(id, `${+c},${+d}`);
+    }
+  }
+  assert.deepEqual(places.filter((p) => at.get(p.id) !== `${p.lat},${p.lng}`).map((p) => p.id), [], "supabase/scripts/gen_meet_places_moved.mjs 로 새 옮김 파일을 만든다");
+});
+
+// 바탕 지도의 물 면(ui/data/m90)과 견준다. 그림 저장소가 없는 곳에서는 건너뛴다.
+test("정모 장소의 핀이 물가에서 20m 넘게 물 안인 곳은 다리와 보, 하굿둑뿐", { skip: !existsSync(new URL("../ui/data/m90/base.json", import.meta.url)) && "화면 자료가 없는 곳" }, () => {
+  const AL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", U = 2 ** 23, E = 8192, base = json("ui/data/m90/base.json");
+  const dec = (s, k) => { const o = []; let v = 0, h = 0, x = 0, y = 0, q = 0; for (const c of s) { const n = AL.indexOf(c); v |= (n & 31) << h; if (n & 32) { h += 5; continue; } const d = v & 1 ? -((v + 1) >> 1) : v >> 1; v = h = 0; if (q ^= 1) x += d; else { y += d; o.push([x * k, y * k]); } } return o; };
+  const polys = (s, k) => (s ? s.split(" ").map((f) => f.split(".").map((r) => dec(r, k))) : []), L = new Set(base.l), W = polys(base.w, base.k), T = {};
+  const wet = ({ lat, lng }) => {
+    const x = ((lng + 180) / 360) * U, y = ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * U, i = Math.floor(x / E), j = Math.floor(y / E), id = `${i}_${j}`, m = (40_075_017 * Math.cos((lat * Math.PI) / 180)) / U;
+    const [P, p] = L.has(id) ? [(T[id] ??= polys(json(`ui/data/m90/${id}.json`).w, 1)), [x - i * E, y - j * E]] : [W, [x - base.o[0] * E, y - base.o[1] * E]];
+    const f = P.find((R) => R.filter((r) => inside(p, r)).length % 2);
+    if (!f) return 0;
+    return m * Math.min(...f.flatMap((r) => r.map((b, n) => { const a = r[(n || r.length) - 1], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]); })));
+  };
+  assert.deepEqual(places.filter((p) => wet(p) > 20).map((p) => p.id).sort(), ["gangjeong-goryeong-weir", "geumgang-estuary-gunsan", "woryeonggyo"]);
+  assert.ok(wet({ lat: 37.509, lng: 127.102 }) > 50, "옛 석촌호수 핀은 물 안으로 센다");
 });
 
 // ── 대회 ──
