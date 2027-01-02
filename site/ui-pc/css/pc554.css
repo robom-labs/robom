@@ -16,3 +16,9 @@
 /* 노트북(1366x768, 1280x720): 헬스 단추가 아래 부위 칸과, 자세 설명이 앞, 옆, 뒤 단추와 겹치던 것. 다 들어갈 높이를 먼저 잡는다 */
 @media(min-width:1180px) and (max-height:799px){#pc .gy_g{min-height:480px}}
 @media(min-width:1000px) and (max-width:1179px) and (max-height:799px){#pc .gy_g{min-height:520px}}
+/* 1920 크기의 모니터(창 높이 940~1060): 글이 보기 단추에, 왼쪽 단추가 부위 줄에, 횟수 칸이 순서 칸에 겹치던 것 */
+@media(min-width:1800px) and (max-width:2399px) and (min-height:940px){#pc .gy_mv.gp{width:auto;right:0;zoom:1.12}}
+@media(min-width:1700px) and (min-height:940px) and (max-height:1059px),(min-width:2300px) and (min-height:940px) and (max-height:1125px){#pc[data-s=gym]{--gy_h1:92px;--gy_n:168px}#pc [data-pn="gym.mid"]>.fm{zoom:.84}#pc:has(.gp_h) .gy_vs{bottom:182px}#pc [data-pn="gym.left"]{padding-top:20px}}
+/* 아주 넓고 낮은 창: 글자 배율이 커서 한 번 더 줄인다 */
+@media(min-width:2300px) and (min-height:940px) and (max-height:1125px){#pc .gy_mv.gp{zoom:1.15}}
+@media(min-width:2300px) and (min-height:940px) and (max-height:1059px){#pc [data-pn="gym.mid"]>.fm{zoom:.67}}

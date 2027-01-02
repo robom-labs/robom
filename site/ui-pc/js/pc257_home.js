@@ -4,8 +4,8 @@ const P=window.pc_,A=P.api,TR=P.F.train,TD=P.F.today,WR=P.F.wear,ic=A.ic,esc=A.e
 let T=A.today;(P.dys=P.dys||[]).push(()=>{T=A.today});
 const nm=x=>x.k==='gym'?x.n.replace(/ 기본$/,''):x.n;
 /* ── 비와 옷차림 */
-// 다음에 뛸 시각. 안 정했으면 19시, 지났으면 내일
-const hour=()=>{const n=TD.now().h,at=k=>{const r=TD.run(k);return r.time?+r.time.split(':')[0]:19},r=TD.run(),h=at(T);return h>=n&&!(r.item&&done(r.item))?h:24+at(A.d(T,1))};
+// 처음에 보이는 시각은 지금(휴대폰과 같음). 오늘 뛸 시각을 정해 두었으면 그 시각
+const hour=()=>{const n=TD.now().h,r=TD.run(),h=r.item&&r.time&&!done(r.item)?+r.time.split(':')[0]:n;return h>=n?h:n};
 /* 하늘 카드(말씀 352): 확정된 휴대폰 하늘 그림이 카드 전체, 그 아래 뛸 시각의 사람과 옷. 자리는 그대로 두고 값만 바꾼다 */
 const cols=h=>{const n=TD.now().h,w=innerWidth,mx=w>=1700?15:w>=1160||w<1000?11:9;return TD.hours(n,Math.min(n+mx,Math.max(n+8,h+1)))};
 const bits=h=>{const q=WR.look(h),x=TD.at(h),n=TD.now().h,wet=x.rain.cm?`${x.rain.cm}cm`:x.rain.mm?`${x.rain.mm}mm`:x.rain.pp+'%';return{
