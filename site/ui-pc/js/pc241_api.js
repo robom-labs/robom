@@ -87,6 +87,8 @@ const put_=(b,c,f)=>{let pl=0,n=0;for(const k of new Set([...Object.keys(b),...O
   if(n){Plan.save();save();if(pl){T9.redo();const v=f(b.plan,'plan'),w=f(b['S.p9'],'S.p9');let g=0;if(v&&J(Plan.d)!==v){into(Plan.d,JSON.parse(v));g=1}if(w&&J(S.p9)!==w){into(S.p9,JSON.parse(w));g=1}if(g){Plan.save();save()}}}return n}; // 휴대폰이 다시 채우며 번호를 새로 매기면 처음 것으로
 const back0=b=>calm(()=>put_(b,grab(),v=>v));
 api.tx=f=>{const b=grab();let r;try{r=f()}catch(e){back0(b);throw e}if(r===false){back0(b);return null}const a=grab(),d={};for(const k of new Set([...Object.keys(b),...Object.keys(a)]))if(b[k]!==a[k])d[k]=[b[k],a[k]];return{r,d}}; // 바뀐 것만 남긴다
+// 숫자만 보려고 진짜로 해 보고 되돌린다. 그사이 저장도 보내기도 안 한다: 다른 창이 중간 값을 집어 가면 계획이 저절로 바뀐다
+api.peek=f=>{const ls=Storage.prototype.setItem,ps=Plan.save;let v;Storage.prototype.setItem=()=>{};Plan.save=()=>true;try{api.tx(()=>{v=f();return false})}finally{Storage.prototype.setItem=ls;Plan.save=ps}return v};
 api.undo=x=>calm(()=>{const c=grab(),b={...c};for(const k in x.d){const[B,A]=x.d[k],P=t=>t===undefined||t===''?undefined:JSON.parse(t),v=c[k]===A?P(B):m3(P(B),P(A),P(c[k]));if(v===undefined)b[k]='';else b[k]=J(v)}return put_(b,c,v=>v)});
 const weekNo=k=>{const p=on();if(!p)return -1;const d0=sun(k);for(let i=0;i<p.W.length+30;i++){if(T9.ks7(p,i)[0]===d0||T9.ks7(p,i).includes(api.d(d0,3)))return i}return -1};
 api.weekNo=weekNo;pc_.ic=api.ic;pc_.esc=api.esc;
