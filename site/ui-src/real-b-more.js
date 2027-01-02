@@ -524,7 +524,7 @@ export function start(b, x) {
   REAL.hand = hand;
   document.addEventListener("visibilitychange", () => { if ($("#lv")) awake(1); });
   // 기록
-  R.rec = phone ? ((f) => (p) => (RC.length ? f(p) + rgs() : RGY.length ? top_("기록") + rgs() : `${top_("기록")}${e0("첫 기록", "러닝 시작", a("hub"))}`))(BX.raw.rec) : recView;
+  R.rec = phone ? ((f) => (p) => (RC.length || RGY.length ? f(p) : `${top_("기록")}${e0("첫 기록", "러닝 시작", a("hub"))}`))(BX.raw.rec) : recView;
   R.recd = phone ? recdNew(noFeed(BX.raw.recd)) : recdView(BX.raw.recd);
   A.bmr = () => { BX.rmax = (BX.rmax || 60) + 60; re(); };
   A.brm = (id) => { A.brm2 = () => { closeSheet(); B.log.remove(id); back(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("brm2")]]); };
