@@ -15,7 +15,7 @@ const sub=x=>[x.place,kn(x)].filter(Boolean).join(', ');
 const months=()=>{const A=R().months().filter(m=>m.n),F=R().months(q0());return A.map(m=>({...m,all:m.n,n:(F.find(f=>f.month===m.month)||{n:0}).n}))};
 const row=i=>{const x=info(i),w=api.wd(x.day);return`<button class="x_li ${x.status==='end'?'of':''}" data-row data-do="r_o|${i}">${x.nd?'<b class="rc_nd">날짜<br>미정</b>':`<b class="rc_dt"><small class="rc_k6">대회일</small><span class="x_n">${+x.day.slice(8)}<small>일</small></span><i class="${w===0||w===6||w==='일'||w==='토'?'we':''}">${api.wn(x.day)}요일</i></b>`}<span><b class="x_1">${br(x.name)}</b><small class="x_mu x_1">${esc(sub(x))}</small></span>${st_(x)}</button>`};
 /* ── 큰 것: 이름과 D-day, 신청. 대회와 대회 하나가 함께 쓴다 */
-const act_=x=>x.status==='open'?x.apply?`<button class="x_cta" data-do="r_go|${x.id}">참가 신청</button>`:'':x.status==='tbd'?'':x.status==='end'?`<span class="x_ob b" aria-disabled="true">접수 마감</span>`:`<button class="x_ob b" data-do="r_al|${x.id}" aria-pressed="${!!x.alarm}">${x.alarm?'알림 켬':'알림'}</button>`;
+const act_=x=>x.status==='open'?x.apply?`<button class="x_cta" data-do="r_go|${x.id}">참가 신청</button>`:'':x.status==='end'?`<span class="x_ob b" aria-disabled="true">접수 마감</span>`:'';/* 접수 알림은 보내는 곳이 생길 때까지 숨긴다(571). 누르는 일 r_al과 저장된 것은 그대로 */
 const wh=x=>x.nd?x.when:X.day(x.day)+(x.time?' '+X.clock(x.time):'');
 const dd=x=>x.nd||x.past?`<b class="x_d rc_dd nd">${x.past?'지난 대회':'날짜 미정'}</b>`:`<b class="x_n rc_dd">${x.dday?'D-'+x.dday:'오늘'}</b>`;
 /* 낮은 화면에서 지도와 달력을 고르면 큰 대회를 접어 지도와 달력이 바로 보이게 */
