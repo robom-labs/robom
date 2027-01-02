@@ -1,5 +1,5 @@
 (() => {
-  const { CAT, cat, GS, SC, ST, sid, snm, man, fit, px, spx, sg, mn } = R9, wide = () => !!document.querySelector("#app.wide"), TM = (g) => TERM9({ g }), BK = () => PG5.bk(1, (T9.on9() || { p: { dist: 10 } }).p), tq = (v) => v < 100 ? `<b>${v}</b><small>분</small>` : `<b>${Math.floor(v / 60)}</b><small>시간</small>${v % 60 ? `<b>${v % 60}</b><small>분</small>` : ""}`, adb = () => S.ad9 ? `<p class="t5ad">${T9.dfull(S.ad9)}에 추가<button class="ib" aria-label="취소" ${a("adx9")}>${ic("x", 18)}</button></p>` : "", big = (v, f) => `<div class="gh5m t5m">${tq(v)}<span class="f1"></span><button class="ib" aria-label="5분 줄이기" ${a(f, -5)}>${ic("minus", 24)}</button><button class="ib" aria-label="5분 늘리기" ${a(f, 5)}>${ic("plus", 24)}</button></div>`, qk = (L, v, f) => `<div class="k5v t5q">${L.map((m) => `<button class="${v === m ? "on" : ""}" aria-pressed="${v === m}" ${a(f, m)}>${m < 120 ? m + "분" : m / 60 + "시간"}</button>`).join("")}</div>`;
+  const { CAT, cat, GS, SC, ST, sidb, snm, man, fit, px, spx, sg, mn } = R9, wide = () => !!document.querySelector("#app.wide"), TM = (g) => TERM9({ g }), BK = () => PG5.bk(1, (T9.on9() || { p: { dist: 10 } }).p), tq = (v) => v < 100 ? `<b>${v}</b><small>분</small>` : `<b>${Math.floor(v / 60)}</b><small>시간</small>${v % 60 ? `<b>${v % 60}</b><small>분</small>` : ""}`, adb = () => S.ad9 ? `<p class="t5ad">${T9.dfull(S.ad9)}에 추가<button class="ib" aria-label="취소" ${a("adx9")}>${ic("x", 18)}</button></p>` : "", big = (v, f) => `<div class="gh5m t5m">${tq(v)}<span class="f1"></span><button class="ib" aria-label="5분 줄이기" ${a(f, -5)}>${ic("minus", 24)}</button><button class="ib" aria-label="5분 늘리기" ${a(f, 5)}>${ic("plus", 24)}</button></div>`, qk = (L, v, f) => `<div class="k5v t5q">${L.map((m) => `<button class="${v === m ? "on" : ""}" aria-pressed="${v === m}" ${a(f, m)}>${m < 120 ? m + "분" : m / 60 + "시간"}</button>`).join("")}</div>`;
   const cols = (x) => {
     let s;
     try {
@@ -142,27 +142,18 @@
     const m = smn();
     return `<section class="k5 st5 wk5 t5 s">${BK()}<div class="k5t">${T9.tabs("str")}</div>${adb()}<div class="t5h">${wide() ? "" : '<p class="t5a">전체 시간</p>'}${big(m, "smn9")}${document.querySelector("#app.wide") ? qk([10, 15, 20, 30, 40, 60], m, "sm98") : ""}</div>${sdb()}<ul class="t5l">${SC.map((q) => row(q[1], q[2], a("t5s", q[0]), ((n) => n ? `눕는 동작 ${n}개` : "서서 하는 동작")(fln(SET(R9.bs(q[0], m)))), `<i class="t5p">${window.M90 && M90.part ? M90.part(q[0]) : man(q[4], 60)}</i>`)).join("")}${window.M90 ? row("부위 선택", "원하는 근육만", a("bd9"), "", `<i class="t5p t5i">${ic("tune", 26)}</i>`) : ""}</ul>${mine("str")}</section>`;
   };
-  const sfit = (c, m) => ST.filter((e) => e.c === c && sid(e, m));
-  A.t5s = (c) => {
-    let m = smn(), L = sfit(c, m);
-    for (let d = 5; !L.length && d < 60; d += 5) {
-      for (const v of [m - d, m + d]) if (v >= 5 && v <= 60 && !L.length) {
-        L = sfit(c, v);
-        if (L.length) m = v;
-      }
+  // 목록에 적힌 시간과 눕는 동작 수는 R9.bs로 센 것. 누르면 바로 그 운동이 열린다(571)
+  A.t5s = (c) => go("sn9", { e: ST.find((e) => e.c === c).id, m: smn() });
+  // 다른 구성으로 바꿀 때 열릴 분. 그 시간이 없는 구성은 가장 가까운 시간
+  const nr5 = (q, m) => {
+    for (let d = 0; d < 60; d += 5) {
+      const v = [m - d, m + d].find((v2) => v2 >= 5 && v2 <= 60 && sidb(q, v2));
+      if (v) return v;
     }
-    L.length && go("sn9", { e: L[0].id, m });
+    return m;
   };
   A.t5e = (e) => {
-    const p = cur().p, q = ST.find((z) => z.id === e);
-    let m = spx(p).x.m;
-    if (!sid(q, m)) for (let d = 5; d < 60; d += 5) {
-      const v = [m - d, m + d].find((v2) => v2 >= 5 && v2 <= 60 && sid(q, v2));
-      if (v) {
-        m = v;
-        break;
-      }
-    }
+    const m = nr5(ST.find((z) => z.id === e), P9.r5(spx(cur().p).x.m));
     stack[stack.length - 1].p = { e, m };
     re();
     view().scrollTop = 0;

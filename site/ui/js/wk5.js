@@ -3380,6 +3380,12 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     }
     re();
   };
+  // 그 시간에 맞는 동작이 모자라면 짧은 운동이 나온다(서서 하는 동작만의 상체, 코어). 그런 날은 시간이 맞는 부위의 「기본」으로(571).
+  // 아픈 곳을 골라 뺀 동작이 있는 사람은 그대로 두고 진짜 분을 적는다
+  const HP = { rn: "all", "glute+thigh": "low", "up+core": "up", core: "cor", up: "up" }, hmin = (id) => window.GS.min(window.GS.of(id)), hday = (n, m) => {
+    const g = HK[n % HK.length], id = hrun(m, g, n % 3, n > 0).id;
+    return hmin(id) === m || bno().length ? id : R9.bs(HP[g], m);
+  };
   A.ho7g = () => {
     const s = T9.snap();
     for (const k in Plan.d) if (k >= TODAY) Plan.d[k] = Plan.d[k].filter((x) => !x.ho7 || x.done);
@@ -3388,7 +3394,8 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     for (let i = 0; i < 182; i++) {
       const k = T9.kn(TODAY, i);
       if (!H8.days.includes(T9.dw(k))) continue;
-      (Plan.d[k] = Plan.d[k] || []).push({ ...Plan.mk("str", hrun(H8.m, HK[n % HK.length], n % 3, n > 0).id, H8.m, "own"), ho7: 1 });
+      const id = hday(n, H8.m);
+      (Plan.d[k] = Plan.d[k] || []).push({ ...Plan.mk("str", id, hmin(id), "own"), ho7: 1 });
       n++;
     }
     S.ho7 = { m: H8.m, days: H8.days.slice() };
