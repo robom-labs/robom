@@ -39,7 +39,8 @@ test("PC와 태블릿의 따라 하기도 기록에 남고, 1분 미만은 안 �
 test("기록 화면에 헬스가 있고, 러닝의 목록과는 안 섞인다", () => {
   assert.match(src("ui-src/real-b.js"), /B\.log\.read\(\)\.filter\(\(r\) => B\.log\.kind\(r\) !== "strength"\)/);
   assert.match(src("ui-src/real-b.js"), /RGY\.splice\(0, RGY\.length/);
-  assert.match(src("ui-src/real-b-more.js"), /RC\.length \? f\(p\) \+ rgs\(\) : RGY\.length/);
+  // 564: 목록 밑에 붙이던 헬스는 기록 위의 「헬스」 탭으로(new-ui-rec-gym-564). 헬스만 한 사람도 기록 화면을 연다
+  assert.match(src("ui-src/real-b-more.js"), /RC\.length \|\| RGY\.length \? f\(p\) :/);
   assert.match(src("ui-pc/js/pc257_rec.js"), /list:\{body:s=>runs\(s\)\+gyms\(s\)\}/);
 });
 

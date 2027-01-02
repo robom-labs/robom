@@ -158,7 +158,7 @@ test("앱이 잰 거리를 계획에도 적는다. 1km 아래는 소수 한 자�
   const w2 = world(plan("2026-12-28"));
   w2.done(msg({}, { km: 0 }));
   assert.equal("dk" in w2.d["2026-12-28"][0], false, "못 쟀으면 0km 라고 적지 않는다");
-  assert.match(read("../ui-pc/js/pc241_api.js"), /km:run\?RN\(\)\.r1\(RN\(\)\.kv\(x\)\):0/, "PC 묶음도 같은 셈");
+  assert.match(read("../ui-pc/js/pc241_api.js"), /km:run\?x\.rk&&!nv\(\)\?\+x\.dk\.toFixed\(1\):RN\(\)\.r1\(RN\(\)\.kv\(x\)\):0/, "PC 묶음도 같은 셈. 실제로 뛴 기록은 그 거리 그대로(564)");
   const r1 = new Function(`${/const r1 = .*;/.exec(read("../ui/js/pg5.js"))[0]}\nreturn r1;`)();
   assert.deepEqual([0, 0.04, 0.42, 0.84, 0.95, 0.99, 1.4, 5.04].map(r1), [0, 0, 0.4, 0.8, 1, 1, 1, 5]);
 });
