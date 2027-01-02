@@ -384,9 +384,10 @@
     const x = v.L.find((x2) => x2.k === "run"), rc = v.c ? { n: v.c.r ? v.c.r.n : "대회", km: v.c.km } : null, xr = x && x.race, O = v.L.filter((y) => y !== x), fk = x && x.fg && +x.fg[1] || 0, nv = z.lv.nv, km = rc ? Math.round(rc.km) : fk || (x && !nv ? PG5.r1(kmo(z, x)) : 0), min = x ? x.done ? x.did || x.m : x.m : 0, t = v.k === TODAY, h = v.L.length ? v.L.some((y) => y.done) : 0;
     let q = "";
     try {
-      if (x && !xr && !x.fg) q = Q5(x) || "";
+      const vd = nv ? 0 : P9.v0(P9.DM[z.lv.d], z.lv.sec); // 횟수도 거리와 페이스처럼 QR의 수준으로(571)
+      if (x && !xr && !x.fg) q = Q5(x, vd) || "";
       if (x && !xr && !x.fg && !x.lb && !nv && x.g !== "w") {
-        const b = P9.band(P9.v0(P9.DM[z.lv.d], z.lv.sec), x.g, z.lv.d);
+        const b = P9.band(vd, x.g, z.lv.d);
         q = [q && `<i class="q5">${q}</i>`, x.done || x.t && (x.tu || !("u" in x)) ? "" : `${N5.pf(Math.min(...b))}~${N5.pf(Math.max(...b))}`].filter(Boolean).join(" ");
       }
     } catch (e) {

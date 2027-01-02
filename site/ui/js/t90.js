@@ -24,7 +24,7 @@ const T9 = (() => {
     const m = { r: "flag", z: "timer", y: "cup", w: "walk" };
     return m[g] ? `<span class="ztl" style="--c:${cv(g)};width:${w}px;height:${w}px">${ic(m[g], Math.round(w * 0.54))}</span>` : EZ.til(g === "x" ? "e" : g, w);
   };
-  const sg9 = (x) => P9.segs(x.g, x.m, x.p0 ? 0 : vd9(), { i: x.i, d: x.dd || (pr9(x.pid) || { p: { dist: 10 } }).p.dist, run: x.run, fin: x.fin, rw: x.rw }) || (x.g === "t" && x.m > 14 && x.m < 20 && !document.querySelector("#app.wide") ? P9.segs("t", x.m, vd9(), { i: { v: "t1" }, d: x.dd || 10 }) : null);
+  const sg9 = (x, vd = vd9()) => P9.segs(x.g, x.m, x.p0 ? 0 : vd, { i: x.i, d: x.dd || (pr9(x.pid) || { p: { dist: 10 } }).p.dist, run: x.run, fin: x.fin, rw: x.rw }) || (x.g === "t" && x.m > 14 && x.m < 20 && !document.querySelector("#app.wide") ? P9.segs("t", x.m, vd, { i: { v: "t1" }, d: x.dd || 10 }) : null);
   const tl = (t) => {
     if (N5.ph()) return N5.ck(t);
     const [h, m] = t.split(":").map(Number), w = h < 5 ? "밤" : h < 7 ? "새벽" : h < 11 ? "아침" : h < 14 ? "낮" : h < 18 ? "오후" : h < 21 ? "저녁" : "밤", q = h % 12 || 12;
@@ -1999,14 +1999,16 @@ const T9 = (() => {
     sheet(`<div class="p s9"><h2 class="h2">${dfull(k)}</h2><div class="n9 ctr"><button class="ib" aria-label="5분 줄이기" ${a("pd9", k, Math.max(5, m - 5))}>${ic("minus", 22)}</button><b class="n9m">${m}<small>분</small></b><button class="ib" aria-label="5분 늘리기" ${a("pd9", k, m + 5)}>${ic("plus", 22)}</button></div>${own9(m) ? `<p class="ow9"><b>${own9(m)}</b>km</p>` : ""}<button class="btn mt" ${a("ps90", k, m)}>${$(".wide") ? "달렸어요" : "기록 추가"}</button></div>`);
   };
   A.ps90 = (k, m) => {
-    const s = snap();
-    (Plan.d[k] = Plan.d[k] || []).push({ ...Plan.mk("run", "이지런", +m, "own"), g: "e", n: P9.NM.e, done: 1, did: +m, ...own9(m) ? { dk: own9(m), smp: 1, hnd: 1 } : {} });
+    const s = snap(), x = { ...Plan.mk("run", "이지런", +m, "own"), g: "e", n: P9.NM.e, done: 1, did: +m, hnd: 1, ...own9(m) ? { dk: own9(m), smp: 1 } : {} };
+    (Plan.d[k] = Plan.d[k] || []).push(x);
     if (own9(m)) rcy();
     closeSheet();
     guard();
     redo();
+    if (A.rnlg) A.rnlg(k, x); // 기록에도 같은 것을(571)
     say9($(".wide") ? `${dl(k)} ${m}분, 적었어요` : `${own9(m) ? own9(m) + "km" : m + "분"} 추가했어요`, () => {
       undo(s)();
+      if (A.gylx) A.gylx(x.u);
       if (own9(m)) {
         rcy();
         re();
