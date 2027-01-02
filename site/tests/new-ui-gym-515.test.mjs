@@ -32,7 +32,8 @@ test("PC와 태블릿의 따라 하기도 기록에 남고, 1분 미만은 안 �
   assert.match(b, /A\.gylg = [\s\S]{0,60}if \(!\(sec >= 60\)\) return;/);
   assert.match(b, /kind: "strength", strength: \{ moves, sets \}, blockId: u/);
   assert.match(src("ui-src/real-pc.js"), /api\.gyLog = .*A\.gylg\(u, r\.sec, r\.moves\.length, sets\)/);
-  assert.match(src("ui/js/w90.js"), /A\.gylg && A\.gylg\(z\.u, sec, dm\.size, x\.rd\)/);
+  // 571: 정해 둔 세트(x.rd)가 아니라 실제로 한 세트를 적는다. 한 세트만 해도 3세트로 남던 것을 이 시험이 지키고 있었다
+  assert.match(src("ui/js/w90.js"), /A\.gylg && A\.gylg\(z\.u, sec, dm\.size, window\.GS\.did\(rn\)\)/);
   assert.match(src("ui/js/fin207.js"), /p\.s < 60 \? "1분 미만, 기록 안 됨" : "기록 저장됨"/);
 });
 

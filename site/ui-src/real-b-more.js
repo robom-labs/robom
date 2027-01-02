@@ -186,7 +186,7 @@ const keep = () => {
   for (const o of QU.log) if (o.k === "str" && !o._b) {
     o._b = 1;
     const f = o.u && Plan.find(o.u);
-    if (o.c && o.s >= 60 && !strec(o.u, o.s, o.c, (f && f[2].rd) || SRD(o.id))) toast(FULL);
+    if (o.c && o.s >= 60 && !strec(o.u, o.s, o.c, o.rd || (f && f[2].rd) || SRD(o.id))) toast(FULL);
   }
 };
 

@@ -94,7 +94,7 @@ const xnew = (T) => {
 };
 const LOWT = ["quads", "glutes", "hams", "calves", "hipside", "shin"], lowm = () => Object.keys(MOVES).filter((k) => MOVES[k].tint && LOWT.includes(MOVES[k].tint[0]));
 // 말씀 526: 눕거나 엎드리는 동작. 「서서만」이면 새로 만드는 헬스에 넣지 않는다(이미 담은 것은 그대로)
-const FLR = "bridge deadbug plank sideplank birddog pushup sideleg slbr superm crunch".split(" "), flr = (k) => FLR.includes(k.replace(/_R$/, "")), sdo = () => !!(S.st2 && S.st2.sd), fln = (x) => x.q.filter((z) => flr(z.k)).length;
+const FLR = "bridge deadbug plank sideplank birddog pushup slbr superm crunch".split(" "), flr = (k) => FLR.includes(k.replace(/_R$/, "")), sdo = () => !!(S.st2 && S.st2.sd), fln = (x) => x.q.filter((z) => flr(z.k)).length;
 const SDL = { rn: "squat calf goodm bandw lunge kneeup toe sldl armdrv calfb", low: "squat lunge goodm calf sldl bandw toe", glute: "bandw sldl lunge squat goodm kneeup", calf: "calf toe calfb sldl", core: "kneeup goodm sldl armdrv bandw squat", up: "armdrv goodm kneeup squat bandw", safe: "bandw toe sldl kneeup calfb calf lunge" };
 for (const k in SDL) SDL[k] = SDL[k].split(" ");
 const sdl = (g) => SDL[g] || SDL[/thigh/.test(g) ? "low" : "rn"];
@@ -787,7 +787,7 @@ R.player = (p) => {
     st.push(...GS.steps(L));
   }
   if (PL.key !== cur()) {
-    Object.assign(PL, { key: cur(), st, i: p.at && st[p.at] ? p.at : 0, b: 0, run: true, t0: performance.now(), snd: !S.snoff, said: -1, wt: 0, sec: 0, dm: /* @__PURE__ */ new Set(), wc: p.wc, u: p.u, cl: p.cl });
+    Object.assign(PL, { key: cur(), st, i: p.at && st[p.at] ? p.at : 0, b: 0, run: true, t0: performance.now(), snd: !S.snoff, said: -1, wt: 0, sec: 0, dm: /* @__PURE__ */ new Set(), rn: /* @__PURE__ */ new Set(), a0: p.at && st[p.at] ? p.at : 0, wc: p.wc, u: p.u, cl: p.cl });
   }
   if (nw5()) return `<div class="pl9 pl5 k5 st5 wk5 q61pl">${PG5.bk(1, { dist: 10 })}<div class="pl9t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><div id="plr"></div><span class="f1"></span>${p.wc ? "" : `<button class="pl9s ${PL.sl ? "on" : ""}" id="plw" aria-pressed="${!!PL.sl}" ${a("plsl")}>0.5배속</button>`}<button class="ib" id="pls" aria-label="구령" ${a("plsn")} style="opacity:${PL.snd ? 1 : 0.35}">${ic("voice", 24)}</button>${p.wc ? `<button class="pl9s" ${a("wskip")}>건너뛰기</button>` : ""}</div><div class="pl5h"><h1 id="pln"></h1><p id="plq2"></p></div><div id="plb">${plcv((PL.st[PL.i] || st[0]).k)}</div><div class="pl9b"><div class="zst3 q61st"><button class="zsp3 pv" ${a("plm", -1)}></button><div id="plk"></div><button class="zsp3 nx" ${a("plm", 1)}></button></div><div class="q61bt"><div id="plx"></div><button class="k5go" id="plp" ${a("plp")}></button></div></div></div>`;
   return `<div class="pl9"><div class="pl9t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><div id="plr"></div><span class="f1"></span>${p.wc ? `<button class="pl9s" ${a("wskip")}>건너뛰기</button>` : ""}<button class="pl9s ${PL.sl ? "on" : ""}" id="plw" aria-pressed="${!!PL.sl}" ${a("plsl")}>느리게</button><button class="ib" id="pls" aria-label="구령" ${a("plsn")} style="opacity:${PL.snd ? 1 : 0.35}">${ic("voice", 24)}</button></div><div id="plb">${plcv((PL.st[PL.i] || st[0]).k)}</div><div class="pl9b"><h1 id="pln" class="d"></h1><p id="plq2"></p><div id="plk"></div><div id="plx"></div><div class="pl9c"><button class="ib" aria-label="앞 동작" ${a("plm", -1)}><span style="transform:scaleX(-1);display:grid">${ic("skip", 22, 1)}</span></button><button class="btn go" id="plp" ${a("plp")}></button><button class="ib" aria-label="다음 동작" ${a("plm", 1)}>${ic("skip", 22, 1)}</button></div></div></div>`;
@@ -969,7 +969,10 @@ const pltk = () => {
   if (!s) return;
   const e = Math.min(s.s, Math.max(0, PL.el()));
   PL.sec += e / PL.v();
-  if (s.t === "work" && e >= s.s / 2) PL.dm.add(s.k.replace("_R", ""));
+  if (s.t === "work" && e >= s.s / 2) {
+    PL.dm.add(s.k.replace("_R", ""));
+    PL.rn.add(s.r);
+  }
 }, plend = () => PL.wc ? wend() : pdone();
 const stp6 = (box, s, wk) => {
   const b0 = (k) => k.replace("_R", ""), nm = (z) => z.k !== s.k && b0(z.k) === b0(s.k) ? "반대쪽" : MOVES[z.k].n, p = PL.st.slice(0, PL.i).filter((z) => z.t === "work").at(-1), x = wk ? plnx() : 0, L = [["이전", "n9sk", "이전 동작"], ["다음", "n9sk", "다음 동작"]];

@@ -78,6 +78,11 @@ const GS = (() => {
     const v = z[f], u = d > 0 ? v < 60 ? 5 : 15 : v <= 60 ? 5 : 15;
     return clamp((d > 0 ? Math.floor(v / u) : Math.ceil(v / u)) * u + d * u, 0, 300);
   };
+  /** 실제로 한 세트 수(571). R: 반 넘게 한 동작의 세트 번호(한 차례대로), b: 이어 하기 전에 지나간 차례. 그때 이미 센 세트의 나머지는 다시 안 센다 */
+  const did = (R, b = []) => {
+    const r = [...new Set(R)].filter(Boolean), w = b.filter((z) => z.t === "work").at(-1);
+    return Math.max(1, r.length - (w && r[0] === w.r ? 1 : 0));
+  };
   const range = (L, f) => { const a = L.map((z) => z[f]), lo = Math.min(...a), hi = Math.max(...a); return lo === hi ? `${lo}` : `${lo}~${hi}`; };
   /** 한 칸에 보일 값: [글, 단위][] */
   const val = (L, f) => {
@@ -99,6 +104,6 @@ const GS = (() => {
   };
   const sets = (c) => `${range(c.L, "n")}세트`;
   const say = (c) => { const R = ["s", "m"].flatMap((f) => who(c, [], f).map((z) => z[f])), a = Math.min(...R), b = Math.max(...R); return sets(c) + (R.length ? `, 휴식 ${a === b ? a : a + "~" + b}초` : ""); };
-  return { F, PK, hold, copy, base, read, of, home, same: (c) => body(c) === body(base(home(c.id))), steps, sec, min, id, moves, step, range, val, who, rest, sets, say, ms: (t) => [Math.floor(t / 60), t % 60] };
+  return { F, PK, hold, copy, base, read, of, home, same: (c) => body(c) === body(base(home(c.id))), steps, sec, min, id, moves, step, did, range, val, who, rest, sets, say, ms: (t) => [Math.floor(t / 60), t % 60] };
 })();
 window.GS = GS;

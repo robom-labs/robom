@@ -11,7 +11,7 @@ Object.assign(X,{
  gyPut:(k,x)=>X.calm(()=>{(Plan.d[k]=Plan.d[k]||[]).push(x);Plan.save();T9.redo();return true}),
  gyEdit:(u,id,m,n,p)=>X.calm(()=>{const f=Plan.find(u);if(!f||f[2].k!=='str'||f[2].done)return false;Object.assign(f[2],{id,m,n,nn:n,pt:p});delete f[2].mv;delete f[2].rd;Plan.save();T9.redo();return true}),
  gyFind:u=>{const f=Plan.find(u);return f&&f[2].k==='str'?{k:f[0],id:f[2].id,m:f[2].m,done:!!f[2].done}:null},
- gyDone:(id,m,u,r)=>X.calm(()=>{const z=dlog('str',id,m,u);if(r&&X.gyLog)X.gyLog(z.u,r,X.gySet(id).rd);T9.redo();return true}),
+ gyDone:(id,m,u,r)=>X.calm(()=>{const z=dlog('str',id,m,u);if(r&&X.gyLog)X.gyLog(z.u,r,r.sets||X.gySet(id).rd);T9.redo();return true}),
  gyPlan:()=>S.ho7?{m:S.ho7.m,days:S.ho7.days.slice()}:null,
  gyPlanSet:(m,d)=>X.calm(()=>{A.ho7();A.ho7m(m);const now=S.ho7?S.ho7.days.slice():[0,2,4];d.filter(x=>!now.includes(x)).forEach(x=>A.ho7d(x));now.filter(x=>!d.includes(x)).forEach(x=>A.ho7d(x));A.ho7g();return true}),
  gyPlanOff:()=>X.calm(()=>{if(!S.ho7)return false;for(const k in Plan.d)if(k>=TODAY)Plan.d[k]=Plan.d[k].filter(x=>!x.ho7||x.done);delete S.ho7;save();T9.redo();return true}),
@@ -69,9 +69,9 @@ const G=F.gym={
  steps:id=>{const g=X.gyGs();return g.steps(g.of(id)).map(x=>({t:x.t,k:x.k,s:x.s,v:x.v,hold:g.hold(base(x.k)),round:x.r,rounds:x.N}))},
  prepSteps:(k,m,fast)=>G.prepMoves(k,m,fast).flatMap((z,i)=>[{t:'rest',k:z.k,s:i?4:3,v:z.sec,hold:true,prep:1},{t:'work',k:z.k,s:Math.max(10,z.sec-(i?4:3)),v:z.sec,hold:true,prep:1}]),
  // 진행기: 그림은 안 그린다. onTick(지금)과 onEnd(결과)만 부른다. 창이 숨으면 저절로 멈춘다
- player:(st,{onTick,onStep,onEnd,auto=true}={})=>{let i=0,b=0,t0=0,run=false,slow=false,sec=0,tm=0,over=false;const did=new Set(),now=()=>performance.now(),rate=()=>slow&&st[i].t==='work'&&!st[i].hold?.5:1,el=()=>run?b+(now()-t0)/1000*rate():b,mark=()=>{if(over)return;const s=st[i],e=el();if(s.t==='work'){sec+=Math.min(e,s.s)/(slow&&!s.hold?.5:1);if(e>=s.s/2)did.add(base(s.k))}};
+ player:(st,{onTick,onStep,onEnd,auto=true}={})=>{let i=0,b=0,t0=0,run=false,slow=false,sec=0,tm=0,over=false;const did=new Set(),rn=new Set(),now=()=>performance.now(),rate=()=>slow&&st[i].t==='work'&&!st[i].hold?.5:1,el=()=>run?b+(now()-t0)/1000*rate():b,mark=()=>{if(over)return;const s=st[i],e=el();if(s.t==='work'){sec+=Math.min(e,s.s)/(slow&&!s.hold?.5:1);if(e>=s.s/2){did.add(base(s.k));rn.add(s.round)}}};
   const see=()=>{const s=st[Math.min(i,st.length-1)],e=Math.min(el(),s.s),nx=st.slice(i+1).find(x=>x.t==='work');return{i,step:s,moving:s.t==='work',move:G.move(base(s.k)),other:s.k!==base(s.k),left:Math.max(0,Math.ceil(s.s-e)),part:s.s?e/s.s:1,rep:s.hold?0:Math.min(s.v,Math.floor(e/(s.s/s.v))+(s.t==='work'?1:0)),next:nx?G.move(base(nx.k)):null,run,slow,sec,done:did.size,total:st.reduce((t,x)=>t+x.s,0),passed:st.slice(0,i).reduce((t,x)=>t+x.s,0)+e}};
-  const tell=()=>onTick&&onTick(see()),stop=()=>{clearInterval(tm);tm=0},go=n=>{i=n;b=0;t0=now();if(onStep)onStep(see())},end=()=>{if(over)return;stop();run=false;over=true;document.removeEventListener('visibilitychange',hid);if(onEnd)onEnd({sec:Math.round(sec),min:Math.max(1,Math.round(sec/60)),moves:[...did]})};
+  const tell=()=>onTick&&onTick(see()),stop=()=>{clearInterval(tm);tm=0},go=n=>{i=n;b=0;t0=now();if(onStep)onStep(see())},end=()=>{if(over)return;stop();run=false;over=true;document.removeEventListener('visibilitychange',hid);if(onEnd)onEnd({sec:Math.round(sec),min:Math.max(1,Math.round(sec/60)),moves:[...did],sets:X.gyGs().did(rn)})};
   const step=()=>{if(!run)return;if(el()>=st[i].s){mark();if(i+1>=st.length)return end();go(i+1)}tell()},play=()=>{if(over||run)return;run=true;t0=now();if(!tm)tm=setInterval(step,100);tell()},pause=()=>{if(!run)return;b=el();run=false;stop();tell()},hid=()=>{if(document.hidden)pause()};
   document.addEventListener('visibilitychange',hid);
   const H={see,play,pause,toggle:()=>run?pause():play(),slow:v=>{b=el();t0=now();slow=v==null?!slow:!!v;tell()},

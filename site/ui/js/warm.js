@@ -371,7 +371,7 @@ const pdone = (at) => {
   if (at && e < 120) QU.c = 0;
   PL.key = null;
   stack.pop();
-  qstep({ k: "str", u: lu, pu, id, n: id ? SET(id).n : "", m, c, s: Math.round(e), cut });
+  qstep({ k: "str", u: lu, pu, id, n: id ? SET(id).n : "", m, c, rd: GS.did(PL.rn, PL.st.slice(0, PL.a0)), s: Math.round(e), cut });
 };
 A.plst = () => {
   closeSheet();

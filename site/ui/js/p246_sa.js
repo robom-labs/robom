@@ -177,7 +177,7 @@
       if (c.n === "player" && !PL.wc && PL.key === c && PL.st[PL.i] && (PL.i || PL.sec || PL.dm.size || PL.el() >= 5)) {
         g1 = 1;
         try {
-          localStorage.setItem(GK, JSON.stringify({ p: c.p, i: PL.i, b: PL.el(), sec: PL.sec, dm: [...PL.dm], d: TODAY, at: Date.now() }));
+          localStorage.setItem(GK, JSON.stringify({ p: c.p, i: PL.i, b: PL.el(), sec: PL.sec, dm: [...PL.dm], rn: [...PL.rn], a0: PL.a0, d: TODAY, at: Date.now() }));
         } catch {
         }
       } else if (g1 && c.n !== "player") {
@@ -202,7 +202,7 @@
       const { at, ...p } = w.p;
       go("player", p, { full: 1, up: 1 });
       if (!PL.st[w.i]) return;
-      Object.assign(PL, { i: w.i, sec: w.sec || 0, dm: new Set(w.dm), run: false, b: w.b || 0, said: 99, dr: "" });
+      Object.assign(PL, { i: w.i, sec: w.sec || 0, dm: new Set(w.dm), rn: new Set(w.rn || PL.st.slice(0, w.i).filter((z) => z.t === "work").map((z) => z.r)), a0: w.a0 || 0, run: false, b: w.b || 0, said: 99, dr: "" });
       g1 = 1;
       A.plq();
     };

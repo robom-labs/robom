@@ -4365,7 +4365,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
   const GK8 = "robom:ui:gym:v1", fkp = () => {
     if (!F || F.sec < 5) return;
     try {
-      localStorage.setItem(GK8, JSON.stringify({ w8: 1, x: F.x, n: F.n, u: F.u, i: F.i, sec: F.sec, dm: [...F.dm], d: TODAY, at: Date.now() }));
+      localStorage.setItem(GK8, JSON.stringify({ w8: 1, x: F.x, n: F.n, u: F.u, i: F.i, sec: F.sec, dm: [...F.dm], rn: [...F.rn], d: TODAY, at: Date.now() }));
     } catch {
     }
   };
@@ -4379,8 +4379,8 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     const p = cp(), { x, n } = w && w.x ? w : cu(p);
     if (F) return;
     const L = seq(x), r0 = L[0].rs, B9 = w && w.x;
-    F = { x, n, u: B9 ? w.u : p.u, L, i: 0, ph: "rdy", t: r0, ps: 0, ac: 0, sec: 0, dm: /* @__PURE__ */ new Set(), at: performance.now(), gc: {}, tt: r0 };
-    if (B9) Object.assign(F, { i: w.i, sec: w.sec, dm: new Set(w.dm), ph: "go", ps: 1, pr: Math.max(1, Stage.rep(F.L[w.i].z.k) || 2.5) });
+    F = { x, n, u: B9 ? w.u : p.u, L, i: 0, ph: "rdy", t: r0, ps: 0, ac: 0, sec: 0, dm: /* @__PURE__ */ new Set(), rn: /* @__PURE__ */ new Set(), at: performance.now(), gc: {}, tt: r0 };
+    if (B9) Object.assign(F, { i: w.i, sec: w.sec, dm: new Set(w.dm), rn: new Set(w.rn || L.slice(0, w.i).map((z) => z.r)), ph: "go", ps: 1, pr: Math.max(1, Stage.rep(F.L[w.i].z.k) || 2.5) });
     GC.load();
     A.gywm && A.gywm();
     N.fo = 1;
@@ -4453,7 +4453,10 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
   };
   const fhf = () => {
     const s = F.L[F.i];
-    if (F.ph === "go" && F.ac >= s.z.v * (MOVES[s.z.k].hold ? 1 : F.pr || 2.5) / 2) F.dm.add(s.z.k);
+    if (F.ph === "go" && F.ac >= s.z.v * (MOVES[s.z.k].hold ? 1 : F.pr || 2.5) / 2) {
+      F.dm.add(s.z.k);
+      F.rn.add(s.r);
+    }
   };
   const ftk = () => {
     if (!F) return;
@@ -4479,6 +4482,7 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     F.ac += dt;
     if (F.ac >= (h ? s.z.v : s.z.v * F.pr)) {
       F.dm.add(s.z.k);
+      F.rn.add(s.r);
       if (F.i >= F.L.length - 1) return fend(1);
       const nx = F.L[F.i + 1];
       F.i++;
@@ -4535,14 +4539,14 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
     closeSheet();
     m = +m;
     if (!lf) return;
-    const { x, n, u, sec, dm } = lf, s = snap(), y = dayL(TODAY).find((q) => q.k === "str" && !q.done && (q.id === x.id || u && u === q.u)), z = y || { ...Plan.mk("str", x.id, x.m, "own"), n, t: W90.h5(SK.n0 * 60) };
+    const { x, n, u, sec, dm, rn } = lf, s = snap(), y = dayL(TODAY).find((q) => q.k === "str" && !q.done && (q.id === x.id || u && u === q.u)), z = y || { ...Plan.mk("str", x.id, x.m, "own"), n, t: W90.h5(SK.n0 * 60) };
     lf = null;
     z.done = 1;
     z.did = m;
     if (!y) (Plan.d[TODAY] = Plan.d[TODAY] || []).push(z);
     tsort();
     redo();
-    A.gylg && A.gylg(z.u, sec, dm.size, x.rd);
+    A.gylg && A.gylg(z.u, sec, dm.size, window.GS.did(rn));
     const ud = undo(s);
     say9(`${n} ${m}분 했어요`, () => {
       ud();

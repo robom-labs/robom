@@ -28,7 +28,9 @@ test("시도를 여러 곳 고르면 목록과 지도가 함께 거르고, 코�
 
 test("서서만에는 눕거나 엎드리는 동작이 없다", () => {
   const s = R("ui/js/strength.js"), L = new Function(`${cut(s, "const FLR = ", ", flr = ")}; ${cut(s, "const SDL = ", "const sdl = ")}; return [FLR, SDL];`)();
-  assert.equal(L[0].length, 10);
+  // 571: 사이드 레그 레이즈는 그림도 말도 서서 하는 동작이라 눕는 동작에서 뺐다(10 -> 9)
+  assert.equal(L[0].length, 9);
+  assert.ok(!L[0].includes("sideleg"));
   for (const [k, v] of Object.entries(L[1])) { assert.ok(v.length > 3, k); assert.deepEqual(v.filter((m) => L[0].includes(m)), [], k); }
   for (const f of ["ui/js/st222.js", "ui/js/r90.js", "ui/js/tr5.js"]) assert.match(R(f), /sdb\(\)/, f);
   assert.match(R("ui-pc/js/pc257_gym.js"), /gy_fs\|/);
