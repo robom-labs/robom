@@ -17,7 +17,7 @@
   /** 계획의 합보다 얼마나 더 뛰었나. 계획 엔진에 숫자를 넘길 때는 이만큼 뺀다 */
   const more = (K) => K.reduce((t, k) => t + (k <= TODAY ? sumDay(k) - kmDay(L_(k), k) : 0), 0);
   /** 그 날들에 실제로 뛴 합 */
-  const ran = (K) => PG5.r1(K.reduce((t, k) => t + (k > TODAY ? 0 : seen(k).filter((x) => x.k === "run" && x.done).reduce((q, x) => q + (nv() ? x.did || x.m : x.rk ? x.dk : PG5.r1(PG5.kv(x))), 0)), 0));
+  const ran = (K) => +(K.reduce((t, k) => t + (k > TODAY ? 0 : seen(k).filter((x) => x.k === "run" && x.done).reduce((q, x) => q + (nv() ? x.did || x.m : x.rk ? x.dk : PG5.r1(PG5.kv(x))), 0)), 0)).toFixed(1);
   const went = (k) => k <= TODAY && seen(k).some((x) => x.rx);
   const sum = (K) => PG5.r1(K.reduce((t, k) => t + sumDay(k), 0));
   /* 분과 횟수: 설명(「10분 3회, 약 1시간 30분」)에만 쓴다. 거리는 kx가 정한다 */

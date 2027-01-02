@@ -99,7 +99,7 @@ const rgs = () => !RGY.length ? "" : `${RC.length ? `<div class="p row rgh" styl
 /** 헬스 기록 하나. */
 A.gr9 = (id) => {
   const x = RGY.find((q) => q.id === id);
-  x && sheet(`<div class="p rg9"><h2 class="h2">${x.n}</h2><p class="b mut">${T9.dfull(x.d)}</p><div class="row" style="align-items:flex-end;gap:8px"><span class="n" style="font-size:72px">${Math.max(1, Math.round(x.s / 60))}</span><b class="s20" style="padding-bottom:10px">분</b></div>${rgx(x) ? `<p class="b">${rgx(x)}</p>` : ""}${A.grx ? `<button class="btn gh" style="margin-top:20px" ${a("grx", x.id)}>지우기</button>` : ""}</div>`);
+  x && sheet(`<div class="p"><h2 class="h2">${x.n}</h2><p class="b mut">${T9.dfull(x.d)}</p><div class="row" style="align-items:flex-end;gap:8px"><span class="n" style="font-size:72px">${Math.max(1, Math.round(x.s / 60))}</span><b class="s20" style="padding-bottom:10px">분</b></div>${rgx(x) ? `<p class="b">${rgx(x)}</p>` : ""}${A.grx ? `<button class="btn gh" style="margin-top:20px" ${a("grx", x.id)}>지우기</button>` : ""}</div>`);
 };
 RC.unshift(...(S.rcx || []).filter((x) => x[5]));
 const rpn = (n) => n;

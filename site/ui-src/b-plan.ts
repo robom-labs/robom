@@ -205,7 +205,7 @@ export function itemOfBlock(block: UiBlock, env: PlanEnv): UiItem {
 }
 
 // ── 전체 읽기 ──
-export type DoneFacts = { ids: ReadonlySet<string>; runs: ReadonlyMap<string, { min: number; km?: number; blockId?: string }[]>; gyms: ReadonlySet<string> };
+export type DoneFacts = { ids: ReadonlySet<string>; runs: ReadonlyMap<string, { min: number; km?: number; blockId?: string; walk?: boolean }[]>; gyms: ReadonlySet<string> };
 
 /** 블록 줄 → 날짜마다 할 것. 끝낸 표시는 새 화면이 적은 것, 오늘 끝낸 블록, 그날 기록에서 와요(옛 화면과 같은 셈). */
 export function readUi(days: Pick<Days, "lines">, env: PlanEnv, facts: DoneFacts): UiDays {
@@ -225,8 +225,9 @@ export function markDone(date: string, items: UiItem[], facts: DoneFacts) {
     const at = item.k === "run" ? runs.findIndex((run) => run.blockId === item.u) : -1;
     if (facts.ids.has(item.u) || at >= 0) take(item, at);
   }
-  const plain = runs.findIndex((run) => !run.blockId);
   const first = items.find((item) => item.k === "run" && !item.sk);
+  // 걷기 기록은 걷기가 든 훈련(입문의 달리기와 걷기)만 끝낸 것으로 한다(566)
+  const plain = runs.findIndex((run) => !run.blockId && (!run.walk || /걷뛰기/.test(first?.id ?? "")));
   if (first && !first.done && plain >= 0) take(first, plain);
   const gym = items.find((item) => item.k === "str" && !item.sk);
   if (gym && !gym.done && facts.gyms.has(date)) gym.done = 1;

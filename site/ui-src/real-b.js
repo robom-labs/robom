@@ -40,12 +40,22 @@ const ENV = {
   anyStr: (m) => hrun(Math.max(5, Math.min(60, m))).id,
 };
 /**
- * 오늘 이미 뛴 뒤에 계획을 짜면, 그 계획의 오늘 러닝은 뛴 것이다(564). 전에는 앱을 다시 열어야 이어져서(b-plan.ts 의 markDone)
- * 그때까지 오늘이 뛴 8km와 계획 5km로 따로 더해졌다. 직접 넣거나 고친 훈련은 더 뛸 것일 수 있어 그대로 둔다.
+ * 오늘 이미 뛴 뒤에 계획을 짜면, 그 계획의 오늘 러닝은 뛴 것이다(564). 계획 하나에 한 번만 본다: 짠 뒤에 넣는 훈련은 더 뛸 것이다(566).
+ * 앱이나 「자유 러닝」으로 뛴 것은 이미 끝낸 줄로 있다. 그 줄의 번호를 새 훈련에 옮기고 줄은 뺀다: 기록은 번호로 이어져 있어 그대로 따라온다.
  */
 const met8 = () => {
-  const L = Plan.d[TODAY] || [], x = L.find((q) => q.k === "run" && !q.sk);
-  if (!x || x.done || x.src !== "p9" || x.hd || x.dx || x.race) return;
+  const p = T9.on9(), L = Plan.d[TODAY] || [];
+  if (!p || p.mt8 || p.start !== TODAY || !Object.values(Plan.d).some((z) => z.some((q) => q.src === "p9" && q.pid === p.id))) return;
+  p.mt8 = 1;
+  const x = L.find((q) => q.k === "run" && !q.sk && !q.done && q.src === "p9" && !q.hd && !q.dx && !q.race);
+  if (!x) return;
+  const f = L.find((q) => q.k === "run" && q.done && q.id === FREE_ && q.n === "자유 러닝");
+  if (f) {
+    Object.assign(x, { u: f.u, done: 1, did: f.did, dk: f.dk });
+    Plan.d[TODAY] = L.filter((q) => q !== f);
+    return;
+  }
+  if (L.some((q) => q.k === "run" && q.done && !q.sk)) return;
   const r = B.log.read().find((q) => q.date === TODAY && !q.blockId && B.log.kind(q) === "run" && q.km >= 0.05);
   if (!r) return;
   x.done = 1;
@@ -225,7 +235,7 @@ const recs = () => {
   LINES.clear();
   const L = B.log.read().filter((r) => B.log.kind(r) !== "strength").sort((p, q) => (p.date < q.date ? 1 : p.date > q.date ? -1 : (q.startAt || q.at) - (p.startAt || p.at)));
   RC.splice(0, RC.length, ...L.map((r) => {
-    const i = r.line && r.line.length > 1 ? "r" + r.id : null, n = safe(by.get(r.blockId)) || (B.log.kind(r) === "walk" ? "걷기" : "달리기");
+    const i = r.line && r.line.length > 1 ? "r" + r.id : null, n = safe(by.get(r.blockId)) || (B.log.kind(r) === "walk" ? "걷기" : "러닝");
     if (i) LINES.set(i, { i, n, p: r.line, ph: "", k: "", far: 1 });
     return [+r.date.slice(8), n, +r.km.toFixed(2), mmss(r.sec), 1, { ind: i ? 0 : 1, dt: r.date, ci: i, sp: (r.splits || []).map((s) => s.sec), id: r.id, r }];
   }));
@@ -238,11 +248,14 @@ const recs = () => {
  */
 window.RX8 = (k, L) => {
   const left = RC.filter((q) => q[5].dt === k).map((q) => q[5].r), runs = L.filter((x) => x.k === "run" && x.done), got = new Map();
-  const real = (r) => ({ dk: +r.km.toFixed(2), did: Math.max(1, Math.round(r.sec / 60)), rk: 1, pb8: r.km > 0 && r.sec > 0 ? N5.pf(r.sec / r.km) : "" });
+  const real = (r) => ({ ri: r.id, dk: +r.km.toFixed(2), did: Math.max(1, Math.round(r.sec / 60)), rk: 1, pb8: r.km > 0 && r.sec > 0 ? N5.pf(r.sec / r.km) : "" });
   const pair = (x, i) => { if (i < 0) return false; if (left[i].km >= 0.05) got.set(x, { ...x, ...real(left[i]) }); left.splice(i, 1); return true; };
   const rest = runs.filter((x) => !pair(x, left.findIndex((r) => r.blockId === x.u)));
   // 손으로 「완료」를 누른 날: 거리가 가장 가까운 기록이 그 훈련이다. 두 번 세지 않는다
-  for (const x of rest) if (left.length) pair(x, left.reduce((b, r, i) => (Math.abs(r.km - (x.dk ?? PG5.kv(x))) < Math.abs(left[b].km - (x.dk ?? PG5.kv(x))) ? i : b), 0));
+  for (const x of rest) {
+    const far = (r) => Math.abs(r.km - (x.dk ?? PG5.kv(x)));
+    pair(x, left.reduce((b, r, i) => (B.log.kind(r) !== "run" && x.g !== "w" ? b : b < 0 || far(r) < far(left[b]) ? i : b), -1));
+  }
   return L.map((x) => got.get(x) || x).concat(left.filter((r) => B.log.kind(r) === "run" && r.km >= 0.05).map((r) => ({ u: "r:" + r.id, k: "run", id: FREE_, src: "own", n: "러닝", m: Math.max(1, Math.round(r.sec / 60)), done: 1, rx: r.id, ...real(r) })));
 };
 /** 그 기록이 기록 화면의 몇 번째인지 */

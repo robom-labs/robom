@@ -210,5 +210,7 @@
 /* 계획에 없던 러닝: 훈련 색이 아니라 글자 색(564) */
 #pc .x_c[data-g=n]{color:inherit!important}
 /* 뛴 거리와 계획을 같이 적으면(564) 자릿수만큼 글자를 줄여 - 와 + 단추에 닿지 않게 */
-@media(min-width:1000px){#pc .tn_s .x_n[data-n="5"]{font-size:calc(var(--tn_wn)*.86)}#pc .tn_s .x_n[data-n="6"]{font-size:calc(var(--tn_wn)*.74)}}
-@media(min-width:1000px) and (max-width:1279px){#pc .tn_s .x_n[data-n="4"]{font-size:calc(var(--tn_wn)*.8)}#pc .tn_s .x_n[data-n="5"]{font-size:calc(var(--tn_wn)*.7)}#pc .tn_s .x_n[data-n="6"]{font-size:calc(var(--tn_wn)*.6)}}
+@media(min-width:1000px){#pc .tn_s .x_n[data-n="5"]{font-size:calc(var(--tn_wn)*.86)}#pc .tn_s .x_n[data-n="6"]{font-size:calc(var(--tn_wn)*.74)}#pc .tn_s .x_n:is([data-n="7"],[data-n="8"]){font-size:calc(var(--tn_wn)*.64)}}
+@media(min-width:1000px) and (max-width:1279px){#pc .tn_s .x_n[data-n="4"]{font-size:calc(var(--tn_wn)*.8)}#pc .tn_s .x_n[data-n="5"]{font-size:calc(var(--tn_wn)*.7)}#pc .tn_s .x_n[data-n="6"]{font-size:calc(var(--tn_wn)*.6)}#pc .tn_s .x_n:is([data-n="7"],[data-n="8"]){font-size:calc(var(--tn_wn)*.52)}}
+/* 좁은 칸의 오늘: 완료 표시는 이름 줄 오른쪽으로(566) */
+@media(min-width:1000px) and (max-width:1279px){#pc .tn_d.td.dn{position:relative}#pc .tn_d.td.dn .tn_w .x_ok{position:absolute;right:8px;top:46px}}

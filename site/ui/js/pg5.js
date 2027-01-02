@@ -1174,7 +1174,7 @@
   const bK = (pr, i) => {
     for (let j = i - 1; j >= 0; j--) {
       const o = (pr.wk || {})[j];
-      if (o && o.ks) return o.ks;
+      if (o && o.ks) return (pr.kn9 || {})[j] || o.ks; // kn9: 사람이 정한 숫자. ks 는 이미 더 뛴 만큼 뺀 것이라 다음 주들이 물려받으면 안 된다(566)
     }
     return pr.p.km;
   }, rcw = (pr, i) => pr.p.nv ? 0 : ((ks) => rcs().filter((r) => ks.includes(r.d)).reduce((t, r) => t + Math.round(r.k.includes(pr.p.dist) ? pr.p.dist : Math.max(...r.k)) || 0, 0))(T9.ks7(pr, i)), rx7 = (pr, i, o, rc) => {

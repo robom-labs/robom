@@ -47,7 +47,7 @@ const md=()=>{pc_.draw('course.list');M.ask()};
 const hot=i=>{D.querySelectorAll('#pc .cs_n_.hv').forEach(e=>e.classList.remove('hv'));if(i){const e=D.querySelector(`#pc .cs_n_[data-p="${i}"]`);e&&e.classList.add('hv')}};
 /* ── 화면 */
 const tool=s=>{const T=P().marks;return`<button class="x_ob" data-do="cs_rg" aria-pressed="${!!s.rg}">${esc(s.rg?P().regionName(s.rg):'내 주변')}${ic('down',18)}</button><button class="x_ob cs_kb" data-do="cs_kw" aria-pressed="${!!s.k}">${s.k||'종류'}${ic('down',18)}</button><button class="x_ob" data-do="cs_m|toilet" aria-pressed="${T.on('toilet')}">화장실</button><button class="x_ob" data-do="cs_m|hill" aria-pressed="${T.on('hill')}">오르막</button>`};
-pc_.look('course',{m:'race',d:'thin',foot:0,tool:'course.tool',put:(s,i)=>{s.o=s.sel=+i;s.want=1},html:()=>'<section class="cs"><div data-pn="course.map" class="cs_M"></div><aside data-pn="course.list" class="cs_p"></aside></section>'});
+pc_.look('course',{m:'race',d:'thin',foot:0,tool:'course.tool',shut:s=>s.o!=null&&(O.cs_bk0(),true),put:(s,i)=>{s.o=s.sel=+i;s.want=1},html:()=>'<section class="cs"><div data-pn="course.map" class="cs_M"></div><aside data-pn="course.list" class="cs_p"></aside></section>'});
 pc_.reg('course',{init(s){Object.assign(s,{tab:'near',k:'',rv:null,rg:null,at:null,o:s.o??null,sel:s.sel??null,mk:null,v:{x:0,y:0,z:13}})},
  enter(s){if(!P().isReady())P().ready().then(()=>{if(pc_.cur()!=='course')return;s.v.ok=1;go0();pc_.draw('course.list','course.tool');if(s.o!=null){home();setTimeout(()=>show(s.o),60)}else home()});else go0()},
  open(i){const s=S();Object.assign(s,{mk:null,rv:null,at:null,from:null,rg:null,k:'',tab:'near'});const g=()=>{if(inf(+i).river)O.cs_rv(i);else O.cs_o(i)};P().isReady()&&M?g():P().ready().then(()=>setTimeout(g,80))},
@@ -60,8 +60,9 @@ addEventListener('keydown',e=>{const s=S();if(pc_.cur&&pc_.cur()==='course'&&s&&
 const top0=()=>{const l=D.querySelector('#pc .cs_l,#pc .cs_o');if(l)l.scrollTop=0},str=v=>typeof v==='string'?v:'';
 Object.assign(O,{
  cs_t:t=>{Object.assign(S(),{tab:t,rv:null,o:null,sel:null,from:null,at:null});if(t==='my')S().k='';pc_.draw('course.tool');upd(1);top0()},
- cs_o:i=>{const s=S(),l=D.querySelector('#pc .cs_l');if(s.o==null&&l)s.sy=l.scrollTop;s.o=s.sel=+i;s.dg=0;pc_.draw('course.list');here();top0();if(M)show(+i)},
- cs_bk:()=>{const s=S();s.o=null;go0();pc_.draw('course.list');const l=D.querySelector('#pc .cs_l');if(l)l.scrollTop=s.sy||0;M&&M.ask()},
+ cs_o:i=>{const s=S(),l=D.querySelector('#pc .cs_l');if(s.o==null&&l)s.sy=l.scrollTop;if(s.o==null)history.pushState({y:scrollY,cs:1},'',location.hash||'#course');s.o=s.sel=+i;s.dg=0;pc_.draw('course.list');here();top0();if(M)show(+i)},
+ cs_bk:()=>{if((history.state||{}).cs)return history.back();O.cs_bk0()},
+ cs_bk0:()=>{const s=S();s.o=null;go0();pc_.draw('course.list');const l=D.querySelector('#pc .cs_l');if(l)l.scrollTop=s.sy||0;M&&M.ask()},
  cs_rv:i=>P().river(+i).then(()=>{Object.assign(S(),{rv:+i,o:null,sel:null,k:'',from:null});pc_.draw('course.tool');upd(1);top0()}),
  cs_rx:()=>{const s=S();if(s.rv!=null)s.rv=null;else s.at=null;s.sel=null;upd(1);top0()},
  cs_rg:ev=>X.region(S().rg,ev.target.closest('button'),r=>P().region(r).then(()=>{Object.assign(S(),{rg:r,rv:null,at:null,o:null,sel:null,from:null,tab:'near'});pc_.draw('course.tool');upd(1);top0()})),

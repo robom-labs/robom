@@ -2,7 +2,7 @@
 (()=>{
 const P=pc_,X=P.api,N=NM7,TR=P.F.train,T=()=>X.today,nv=()=>X.nv(),plan=(say,run)=>({say,run}),NAME={e:'이지런',l:'롱런',t:'템포런',f:'인터벌',h:'힐',r:'레이스페이스',w:'걷기',x:'휴식'},wdn=k=>X.wn(k)+'요일',sum=k=>N.sum(N.week(k)),mdays=(y,m)=>[...Array(new Date(y,m,0).getDate())].map((_,i)=>`${y}-${String(m).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`),days=n=>n+'일';
 // 합계는 언제나 칸의 합
-{const w=X.week,m=X.month;X.week=k=>{const r=w(k);if(!nv())r.km=N.sum(r.days);return r};X.month=(y,q)=>{const r=m(y,q);if(!nv())r.km=N.sum(mdays(y,q));return r}}
+{const w=X.week,m=X.month;X.week=k=>{const r=w(k);if(!nv())r.km=Math.max(r.done,N.sum(r.days));return r};X.month=(y,q)=>{const r=m(y,q);if(!nv())r.km=Math.max(r.done,N.sum(mdays(y,q)));return r}}
 const old={fill:TR.weekFill,mfill:TR.monthFill,blank:TR.isBlank,kind:TR.dayKind,rest:TR.rest,rec:TR.recSave};
 // 분을 거리로: 담은 뒤 거리에서 분을 셈하는 식(nm374 fit)과 같은 속도로. 모두 6분/km로 세면 「걷기 30분」이 5km 45분으로 담긴다
 const kmOf=(g,min)=>{if(nv())return min;const o=T9.on9(),p=o&&o.p&&o.p.dist?o.p:{dist:10,goal:3600,now:3600};let v;try{v=g==='w'?min/9:PG5.kmr(p,'tfhr'.includes(g)&&window.HDM5?HDM5(p,g,min):{g,m:min})}catch(e){v=min/7}return Math.max(1,Math.round(v))};

@@ -295,7 +295,7 @@
       const c = (Z.G[id] || []).length, q = Math.ceil(+Z.t.slice(5, 7) / 3);
       return [c / 3, n > q ? "월 메달 3개" : `월 메달 ${c}/3`];
     }
-    if (g === "z") return [(Z.CT.c || 0) / 12, `월 메달 ${Z.CT.c || 0}/12`];
+    if (g === "z") return ((c, n) => [c / n, `월 메달 ${c}/${n}`])(Z.CT.c || 0, [4, 8, 12].find((n) => (Z.CT.c || 0) < n) || 12);
     if (g === "h") return [o.h / n, o.h >= n ? "이번 달 채움" : n - o.h + "회 남음"];
     if (g === "o") return o.g ? [o.v / o.g, o.ok ? "이번 달 채움" : v5(Math.max(0.1, o.g - o.v), o.u) + " 남음"] : [0, "목표 없음"];
     if (g === "t") return [Z.tot / n, k1(n - Z.tot) + "km 남음"];

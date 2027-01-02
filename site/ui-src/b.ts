@@ -45,11 +45,11 @@ const loadProgram = async (): Promise<boolean> => {
 };
 
 const facts = (today: string): DoneFacts => {
-  const runs = new Map<string, { min: number; km?: number; blockId?: string }[]>();
+  const runs = new Map<string, { min: number; km?: number; blockId?: string; walk?: boolean }[]>();
   const gyms = new Set<string>();
   for (const run of readLog()) {
     if (kindOf(run) === "strength") { gyms.add(run.date); continue; }
-    runs.set(run.date, [...(runs.get(run.date) ?? []), { min: Math.round(run.sec / 60), km: run.km, ...(run.blockId ? { blockId: run.blockId } : {}) }]);
+    runs.set(run.date, [...(runs.get(run.date) ?? []), { min: Math.round(run.sec / 60), km: run.km, ...(kindOf(run) === "walk" ? { walk: true } : {}), ...(run.blockId ? { blockId: run.blockId } : {}) }]);
   }
   return { ids: new Set(readDone(today).ids), runs, gyms };
 };

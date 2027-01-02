@@ -100,7 +100,21 @@
   const cut = (h) => [h.indexOf('<div class="c5d'), h.lastIndexOf("</section>")];
   const day6 = () => {
     const pr = T9.on9(), wk = pr && pr.lv ? Math.floor((Date.parse(TS.cd) - Date.parse(T9.w0(pr))) / 6048e5) : -1, h = wk >= 0 && W.pl(pr, wk) ? raw().replace(">주간 계획<", ">주간 계획<") : raw(), [i, j] = cut(h);
-    if (i >= 0) sheet(`<div class="p s9 c6sh"><h2 class="h2">${T9.dfull(TS.cd)}</h2>${h.slice(i, j).replace(/<b class="dl">[^<]*<\/b>/, "").replace(/<h2>[^<]*<\/h2>/, "")}${G.rcs().filter((r) => r.d === TS.cd && r.d >= TODAY).map((r) => `<button class="k5x rx6" ${a("rx6", r.i)}>${r.n} 삭제</button>`).join("")}</div>`);
+    if (i >= 0) sheet(`<div class="p s9 c6sh"><h2 class="h2">${T9.dfull(TS.cd)}</h2>${h.slice(i, j).replace(/<b class="dl">[^<]*<\/b>/, "").replace(/<h2>[^<]*<\/h2>/, "")}${G.rcs().filter((r) => r.d === TS.cd && r.d >= TODAY).map((r) => `<button class="k5x rx6" ${a("rx6", r.i)}>${r.n} 삭제</button>`).join("")}${ran6(TS.cd)}</div>`);
+  };
+  /** 끝난 날의 창(566): 기록이 있는 러닝은 그 기록으로, 손으로 넣은 러닝(기록이 없음)은 지울 수 있게 */
+  const ran6 = (k) => k > TODAY || !window.RX8 ? "" : ((L) => L.map((x) => {
+    const n = L.length > 1 ? ` ${+PG5.kv(x).toFixed(1)}km` : "";
+    return x.ri != null && RX8.i(x.ri) >= 0 ? `<button class="k5x rx6" ${a("go", "recd", JSON.stringify({ i: RX8.i(x.ri) }))}>기록 보기${n}</button>` : x.src === "own" && !x.rk ? `<button class="k5x rx6" ${a("ow6", x.u)}>러닝 삭제${n}</button>` : "";
+  }).join(""))(RX8(k, (Plan.d[k] || []).filter((x) => !x.sk)).filter((x) => x.k === "run" && x.done));
+  A.ow6 = (u) => {
+    const f = Plan.find(u), s = T9.snap();
+    if (!f) return;
+    closeSheet();
+    for (const k in Plan.d) if (Plan.d[k].some((x) => x.u === u)) Plan.d[k] = Plan.d[k].filter((x) => x.u !== u);
+    T9.redo();
+    re();
+    T9.say9("러닝을 삭제했어요", T9.undo(s));
   };
   A.rx6 = (i) => {
     const n = RACES[+i].n, b = S.races.slice(), s = T9.snap(), pr = T9.on9();
