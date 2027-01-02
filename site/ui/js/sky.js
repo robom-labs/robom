@@ -57,7 +57,7 @@ function skt0() {
   if (i >= 0 && i <= 8) {
     let e = i;
     while (L[e + 1] && wet(L[e + 1])) e++;
-    const Z = L.slice(i, e + 1), pk = Z.reduce((a2, b) => wet(b) > wet(a2) ? b : a2), sum = Math.round(Z.reduce((s, x) => s + wet(x), 0) * 10) / 10, u = isn(pk) ? "cm" : "mm", end = dayw(L[e].h + 1) + hh24(L[e].h + 1);
+    const Z = L.slice(i, e + 1), pk = Z.reduce((a2, b) => wet(b) > wet(a2) ? b : a2), sum = Math.round(Z.reduce((s, x) => s + (isn(x) === isn(pk) ? wet(x) : 0), 0) * 10) / 10, u = isn(pk) ? "cm" : "mm", end = dayw(L[e].h + 1) + hh24(L[e].h + 1);
     if (td10()) {
       const sum2 = Math.round(L.slice(0, 9).reduce((s, x) => s + (isn(x) === isn(pk) ? wet(x) : 0), 0) * 10) / 10;
       return i === 0 ? [`${end}까지 ${rn(pk)}`, `총 ${sum2}${u}`] : [`${dayw(L[i].h)}${hh24(L[i].h)}부터 ${rn(pk)}`, `총 ${sum2}${u}`];
@@ -473,7 +473,7 @@ const lvs = (k, v) => k === "uv" ? v < 3 ? ["낮음", 1] : v < 6 ? ["보통", 2]
   return `rgb(${x.map((c, j) => Math.round(c + (y[j] - c) * k))})`;
 };
 const skval = () => {
-  const x = W.find((q) => q.h === SK.h) || W[0], D = W.filter((q) => q.day === x.day && q.h >= SK.n0).map((q) => q.t), lo = Math.min(...D), hi = Math.max(...D);
+  const x = W.find((q) => q.h === SK.h) || W[0], D = W.filter((q) => q.day === x.day).map((q) => q.t), lo = Math.min(...D), hi = Math.max(...D);
   return { x, lo, hi, f: Math.round(chill(x.t, x.w)), k: (x.t - lo) / Math.max(1, hi - lo) };
 };
 const thead = (x) => {
@@ -583,7 +583,7 @@ function dayln(d) {
     else Z.push([x]);
   });
   if (Z.length) {
-    const z = Z.reduce((p, q) => q.reduce((v, x) => v + wet(x), 0) > p.reduce((v, x) => v + wet(x), 0) ? q : p), sn = isn(z[0]), sum = Math.round(z.reduce((v, x) => v + wet(x), 0) * 10) / 10, n = sn ? "눈" : "비", u = sn ? "cm" : "mm";
+    const z = Z.reduce((p, q) => q.reduce((v, x) => v + wet(x), 0) > p.reduce((v, x) => v + wet(x), 0) ? q : p), sn = isn(z[0]), sum = Math.round(z.reduce((v, x) => v + (isn(x) === sn ? wet(x) : 0), 0) * 10) / 10, n = sn ? "눈" : "비", u = sn ? "cm" : "mm";
     return z[0].h === SK.n0 ? `${hh24(z.at(-1).h + 1)}까지 ${n}, 총 ${sum}${u}` : `${hh24(z[0].h)}부터 ${n}, 총 ${sum}${u}`;
   }
   if (L.some((x) => x.pm > 80 || x.pf > 35)) return "비 없음, 미세먼지 나쁨";
@@ -634,7 +634,7 @@ const dry12 = (run, X, d, n) => {
 };
 function twoday() {
   return [0, 1].map((d) => {
-    const P = dparts(d), L = W.filter((x) => x.day === d && x.h >= SK.n0), t = L.map((x) => x.t), D = dadd(T0, d), run = (f) => {
+    const P = dparts(d), L = W.filter((x) => x.day === d && x.h >= SK.n0), t = W.filter((x) => x.day === d).map((x) => x.t), D = dadd(T0, d), run = (f) => {
       const G = [];
       L.forEach((x) => {
         if (!f(x)) return;

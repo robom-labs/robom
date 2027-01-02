@@ -30,6 +30,8 @@
     const d = pd(x.d);
     return `${d.getMonth() + 1}<small>월</small> ${d.getDate()}<small>일</small>`;
   }, nmr = (x) => x.n.replace(/["“”]/g, "").replace(/^(20\d\d년?|제\s*\d+\s*회)\s*/g, "").replace(/^(20\d\d년?|제\s*\d+\s*회)\s*/g, "").replace(/제\s*\d+\s*회\s*/, "").replace(/ ?\((?!토|일)[^)]*\)/, "").trim(), my = (x) => S.races.includes(x.n);
+  /** 대회장 자리를 모르는 대회(시청이나 구청 자리에 꽂힌 핀)는 날짜 대신 시군구를 적는다. 대회장을 아는 핀과 같아 보이지 않게(571). */
+  const gu = (x) => x.at && !x.px && !(CS8.race(x) || {}).v ? x.c || x.s : "";
   let RK = "", RG = [];
   const race = (o) => {
     const { k, W, H, PD, sel } = o, SX = (x) => (x - o.x) * k + W / 2, SY = (y) => (y - o.y) * k + H / 2, B = [[0, 0, W, o.top], [0, o.bot, W, H]], G = [], on2 = sel != null ? RACES[sel] : null, zq = Math.round(o.z * 4) / 4, kq = 2 ** (zq - 15), id = [o.key, zq, sel, S.races.length, big()].join();
@@ -56,12 +58,12 @@
         act = a("mxg", G.length);
         G.push(g);
       }
-      h += `<button class="mpr" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" ${act} aria-label="${n > 1 ? `대회 ${n}개, 가장 빠른 날 ` : esc(nmr(c)) + " "}${dt(c).replace(/<[^>]+>/g, "")}"><b>${g.L.some(my) ? ic("heart", 13, 1) : ""}<span>${n > 1 ? `${n}<small>개</small>` : dt(c)}</span></b></button>`;
+      h += `<button class="mpr" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" ${act} aria-label="${n > 1 ? `대회 ${n}개, 가장 빠른 날 ` : esc(nmr(c)) + " "}${dt(c).replace(/<[^>]+>/g, "")}${n < 2 && gu(c) ? ", " + gu(c) : ""}"><b>${g.L.some(my) ? ic("heart", 13, 1) : ""}<span>${n > 1 ? `${n}<small>개</small>` : gu(c) || dt(c)}</span></b></button>`;
       B.push([x - 34, y - 36, x + 34, y + 4]);
     }
     if (on2 && on2.u9) {
       const x = SX(on2.u9[0]), y = SY(on2.u9[1]);
-      h += `<span class="mpr on" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><b><span>${dt(on2)}</span><u class="nofit">${esc(nmr(on2))}</u></b></span>`;
+      h += `<span class="mpr on" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><b><span>${gu(on2) || dt(on2)}</span><u class="nofit">${esc(nmr(on2))}</u></b></span>`;
       B.push([x - 104, y - 90, x + 104, y + 6]);
     }
     return { B, G, html: h, paint() {
@@ -75,7 +77,7 @@
   const vn = () => {
     const i = at(), j = CS8.J();
     if (i == null || !j) return null;
-    const r = j.r[RACES[i].n];
+    const r = CS8.race(RACES[i]);
     if (!r || !r.v) return null;
     const [x, y] = M9.pj(r.v[0], r.v[1]);
     return { x, y };
@@ -1188,6 +1190,7 @@
   let VS = [], LB = [];
   const wcOf = (c) => {
     if (c.w12) return c.w12;
+    if (c.pl ? c.R.rv && !c.R.ml : c.rv && !c.ml) return []; // 강의 선을 아직 안 받음: PC 모일 곳 찾기에서 「경포호」를 적으면 멎었다(571)
     if (c.pl) {
       const k = 0.8 * M9.kmu(37.5);
       return c.w12 = wcOf(c.R).filter((q) => hyp(q[2] - c.u9[0], q[3] - c.u9[1]) < k);

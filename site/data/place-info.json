@@ -1143,14 +1143,6 @@
    "toilet": "있음",
    "checked": "2026-12-07",
    "area": "전남광주 서구 치평동",
-   "nearToilet": {
-    "name": "치평어린이공원",
-    "meters": 200
-   },
-   "nearParking": {
-    "name": "치평동주민센터",
-    "meters": 260
-   },
    "fee": "무료 (이용요금 없음 · 체육시설 이용 시 사전허가·사용료)",
    "official": {
     "fee": "https://tour.gwangju.go.kr/home/tour/info/park/003.cs?act=view&infoId=1168&category=003"
@@ -1631,11 +1623,7 @@
    "address": "경기도 하남시 미사대로 505",
    "homepage": "https://www.ksponco.or.kr",
    "checked": "2026-12-07",
-   "area": "경기 하남시 미사1동",
-   "nearToilet": {
-    "name": "하남종합운동장 화장실(테니스장)",
-    "meters": 350
-   }
+   "area": "경기 하남시 미사1동"
   },
   "dongtan-lake": {
    "found": true,
@@ -1735,15 +1723,7 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 안산시 단원구 초지동",
-   "nearToilet": {
-    "name": "메디프라자",
-    "meters": 300
-   },
-   "nearParking": {
-    "name": "무료노상 1586호",
-    "meters": 340
-   }
+   "area": "경기 안산시 단원구 초지동"
   },
   "giheung-lake": {
    "found": true,
@@ -1756,11 +1736,7 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 용인시 기흥구 기흥동",
-   "nearParking": {
-    "name": "공세동 공영",
-    "meters": 720
-   }
+   "area": "경기 용인시 기흥구 기흥동"
   },
   "sangdong-lake": {
    "found": true,
@@ -1775,15 +1751,7 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 부천시 원미구 상2동",
-   "nearToilet": {
-    "name": "중동대우마이빌2",
-    "meters": 120
-   },
-   "nearParking": {
-    "name": "상2동행정복지센터",
-    "meters": 180
-   }
+   "area": "경기 부천시 원미구 상2동"
   },
   "sampae-hangang": {
    "found": false,
@@ -2312,11 +2280,7 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전북 군산시 나운3동",
-   "nearParking": {
-    "name": "나운3",
-    "meters": 280
-   }
+   "area": "전북 군산시 나운3동"
   },
   "iksan-central-park": {
    "found": true,
@@ -2399,14 +2363,6 @@
    "closed": "연중무휴",
    "checked": "2026-12-07",
    "area": "전남광주 여수시 중앙동",
-   "nearToilet": {
-    "name": "해양공원 A",
-    "meters": 210
-   },
-   "nearParking": {
-    "name": "이순신광장로(2)",
-    "meters": 270
-   },
    "fee": "무료",
    "official": {
     "fee": "https://www.yeosu.go.kr/tour/travel/info_each_area?mode=view&idx=409"
@@ -2604,15 +2560,7 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경북 구미시 비산동",
-   "nearToilet": {
-    "name": "상하수도사업소 정수과 화장실",
-    "meters": 280
-   },
-   "nearParking": {
-    "name": "시민행복주차장(신기초등학교 인근)",
-    "meters": 190
-   }
+   "area": "경북 구미시 비산동"
   },
   "andong-nakdonggang": {
    "found": false,
@@ -2914,15 +2862,7 @@
    "official": {
     "address": "https://bangjae.jeju.go.kr/ctrltower/state/ees.htm"
    },
-   "area": "제주 제주시 이도2동",
-   "nearToilet": {
-    "name": "제주시청시민화장실",
-    "meters": 250
-   },
-   "nearParking": {
-    "name": "중앙로 217",
-    "meters": 150
-   }
+   "area": "제주 제주시 이도2동"
   },
   "tapdong": {
    "found": false,
@@ -3888,15 +3828,7 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "강원 삼척시 성내동",
-   "nearToilet": {
-    "name": "동굴신비관 화장실",
-    "meters": 10
-   },
-   "nearParking": {
-    "name": "성내지구 제2주차장",
-    "meters": 630
-   }
+   "area": "강원 삼척시 성내동"
   },
   "wonju-maeji-lake-trail": {
    "found": false,
@@ -6424,15 +6356,7 @@
    "parking": "가능 · 요금 (10분 당 100원 / 1일 최대 2,400원)",
    "toilet": "있음",
    "checked": "2026-12-08",
-   "area": "부산 사하구 하단1동",
-   "nearToilet": {
-    "name": "을숙도철새공원(일웅도)펌프장",
-    "meters": 10
-   },
-   "nearParking": {
-    "name": "을숙도 공영주차장",
-    "meters": 560
-   }
+   "area": "부산 사하구 하단1동"
   },
   "songjeong-beach-busan": {
    "found": true,
@@ -8162,11 +8086,7 @@
    "parking": "가능",
    "toilet": "가능",
    "checked": "2026-12-09",
-   "area": "경북 상주시 동문동",
-   "nearToilet": {
-    "name": "중동면 개암정",
-    "meters": 390
-   }
+   "area": "경북 상주시 동문동"
   },
   "chilgok-weir-park": {
    "found": true,
@@ -8885,11 +8805,7 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-10",
-   "area": "충남 아산시 온양4동",
-   "nearParking": {
-    "name": "방축동 제2공영주차장",
-    "meters": 130
-   }
+   "area": "충남 아산시 온양4동"
   },
   "cheongsu-lake-park": {
    "found": true,

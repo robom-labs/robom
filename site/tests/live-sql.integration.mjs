@@ -286,6 +286,12 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     await ageMessages();
   });
 
+  await t.test("정모 장소의 자리는 사이트 자료(data/places.json)와 같다", async () => {
+    const site = JSON.parse(readFileSync(repo("site/data/places.json"), "utf8")).places.map((p) => [p.id, p.lat, p.lng]).sort();
+    const rows = (await pg.query("select source_ref, lat::float8 as lat, lon::float8 as lon from public.meet_places where source = 'robom' and verified_by = 'site_data'")).rows;
+    assert.deepEqual(rows.map((r) => [r.source_ref, r.lat, r.lon]).sort(), site);
+  });
+
   let meetup;
   await t.test("러닝 온도: 정모 열기 → 참석 → 출석 확인(+0.2 · 연 사람 +0.3 · 노쇼 −1.0) → 칭찬(+0.1, 한 번) → 이의 신청 1번", async () => {
     // 정모 열기 장소 = 사이트 장소 목록의 id 로 서버 장소 찾기(씨앗 파일이 없으면 같은 모양으로 한 곳 넣음).

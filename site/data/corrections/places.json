@@ -24,14 +24,14 @@
   "id": "nammaeji",
   "field": "lat",
   "current": 35.82,
-  "correct": 35.828,
+  "correct": 35.82706,
   "source_url": "https://nominatim.openstreetmap.org/search?q=남매지&format=json"
  },
  {
   "id": "nammaeji",
   "field": "lng",
   "current": 128.735,
-  "correct": 128.745,
+  "correct": 128.74622,
   "source_url": "https://nominatim.openstreetmap.org/search?q=남매지&format=json"
  },
  {
@@ -47,5 +47,957 @@
   "current": 129.322,
   "correct": 129.327,
   "source_url": "https://ko.wikipedia.org/wiki/선암호수공원"
+ },
+ {
+  "id": "cheongna-lake",
+  "field": "lat",
+  "current": 37.53,
+  "correct": 37.53092,
+  "source_url": "https://www.openstreetmap.org/way/471354953"
+ },
+ {
+  "id": "cheongna-lake",
+  "field": "lng",
+  "current": 126.646,
+  "correct": 126.6361,
+  "source_url": "https://www.openstreetmap.org/way/471354953"
+ },
+ {
+  "id": "ansan-lake",
+  "field": "lat",
+  "current": 37.308,
+  "correct": 37.302109,
+  "source_url": "https://www.openstreetmap.org/way/367535807"
+ },
+ {
+  "id": "ansan-lake",
+  "field": "lng",
+  "current": 126.82,
+  "correct": 126.830073,
+  "source_url": "https://www.openstreetmap.org/way/367535807"
+ },
+ {
+  "id": "sangdong-lake",
+  "field": "lat",
+  "current": 37.5,
+  "correct": 37.506124,
+  "source_url": "https://www.openstreetmap.org/way/221003961"
+ },
+ {
+  "id": "sangdong-lake",
+  "field": "lng",
+  "current": 126.753,
+  "correct": 126.74415,
+  "source_url": "https://www.openstreetmap.org/way/221003961"
+ },
+ {
+  "id": "misa-regatta",
+  "field": "lat",
+  "current": 37.563,
+  "correct": 37.55333,
+  "source_url": "https://www.openstreetmap.org/way/907615013"
+ },
+ {
+  "id": "misa-regatta",
+  "field": "lng",
+  "current": 127.196,
+  "correct": 127.21253,
+  "source_url": "https://www.openstreetmap.org/way/907615013"
+ },
+ {
+  "id": "sangmu-park",
+  "field": "lat",
+  "current": 35.149,
+  "correct": 35.15261,
+  "source_url": "https://www.openstreetmap.org/way/488385737"
+ },
+ {
+  "id": "sangmu-park",
+  "field": "lng",
+  "current": 126.846,
+  "correct": 126.84222,
+  "source_url": "https://www.openstreetmap.org/way/488385737"
+ },
+ {
+  "id": "iksan-central-park",
+  "field": "lat",
+  "current": 35.958,
+  "correct": 35.949476,
+  "source_url": "https://www.openstreetmap.org/way/514518436"
+ },
+ {
+  "id": "iksan-central-park",
+  "field": "lng",
+  "current": 126.96,
+  "correct": 126.985975,
+  "source_url": "https://www.openstreetmap.org/way/514518436"
+ },
+ {
+  "id": "samcheok-rose-park",
+  "field": "lat",
+  "current": 37.43807,
+  "correct": 37.435877,
+  "source_url": "https://www.openstreetmap.org/way/1011487089"
+ },
+ {
+  "id": "samcheok-rose-park",
+  "field": "lng",
+  "current": 129.15825,
+  "correct": 129.172844,
+  "source_url": "https://www.openstreetmap.org/way/1011487089"
+ },
+ {
+  "id": "gumi-nakdonggang",
+  "field": "lat",
+  "current": 36.125,
+  "correct": 36.144512,
+  "source_url": "https://www.openstreetmap.org/way/899193999"
+ },
+ {
+  "id": "gumi-nakdonggang",
+  "field": "lng",
+  "current": 128.37,
+  "correct": 128.373138,
+  "source_url": "https://www.openstreetmap.org/way/899193999"
+ },
+ {
+  "id": "gyeongcheonseom",
+  "field": "lat",
+  "current": 36.45323,
+  "correct": 36.440124,
+  "source_url": "https://www.openstreetmap.org/way/580875300"
+ },
+ {
+  "id": "gyeongcheonseom",
+  "field": "lng",
+  "current": 128.25506,
+  "correct": 128.258392,
+  "source_url": "https://www.openstreetmap.org/way/580875300"
+ },
+ {
+  "id": "sinjeong-lake-park",
+  "field": "lat",
+  "current": 36.77534,
+  "correct": 36.77238,
+  "source_url": "https://www.openstreetmap.org/way/817548737"
+ },
+ {
+  "id": "sinjeong-lake-park",
+  "field": "lng",
+  "current": 126.9799,
+  "correct": 126.98125,
+  "source_url": "https://www.openstreetmap.org/way/817548737"
+ },
+ {
+  "id": "gyeongpoho",
+  "field": "lat",
+  "current": 37.796,
+  "correct": 37.79519,
+  "source_url": "https://www.openstreetmap.org/way/77738503"
+ },
+ {
+  "id": "gyeongpoho",
+  "field": "lng",
+  "current": 128.905,
+  "correct": 128.9072,
+  "source_url": "https://www.openstreetmap.org/way/77738503"
+ },
+ {
+  "id": "bomunho",
+  "field": "lat",
+  "current": 35.844,
+  "correct": 35.84526,
+  "source_url": "https://www.openstreetmap.org/way/229391840"
+ },
+ {
+  "id": "bomunho",
+  "field": "lng",
+  "current": 129.28,
+  "correct": 129.28114,
+  "source_url": "https://www.openstreetmap.org/way/229391840"
+ },
+ {
+  "id": "ilsan-lake",
+  "field": "lat",
+  "current": 37.656,
+  "correct": 37.65635,
+  "source_url": "https://www.openstreetmap.org/way/263497844"
+ },
+ {
+  "id": "ilsan-lake",
+  "field": "lng",
+  "current": 126.765,
+  "correct": 126.76608,
+  "source_url": "https://www.openstreetmap.org/way/263497844"
+ },
+ {
+  "id": "suseongmot",
+  "field": "lat",
+  "current": 35.827,
+  "correct": 35.8264,
+  "source_url": "https://www.openstreetmap.org/way/334274999"
+ },
+ {
+  "id": "suseongmot",
+  "field": "lng",
+  "current": 128.618,
+  "correct": 128.61791,
+  "source_url": "https://www.openstreetmap.org/way/334274999"
+ },
+ {
+  "id": "ilwol-lake-park",
+  "field": "lat",
+  "current": 37.28818,
+  "correct": 37.28791,
+  "source_url": "https://www.openstreetmap.org/way/70807149"
+ },
+ {
+  "id": "ilwol-lake-park",
+  "field": "lng",
+  "current": 126.97283,
+  "correct": 126.9714,
+  "source_url": "https://www.openstreetmap.org/way/70807149"
+ },
+ {
+  "id": "hoedongsuwonji",
+  "field": "lat",
+  "current": 35.2573,
+  "correct": 35.25634,
+  "source_url": "https://www.openstreetmap.org/way/1120951153"
+ },
+ {
+  "id": "hoedongsuwonji",
+  "field": "lng",
+  "current": 129.1108,
+  "correct": 129.11351,
+  "source_url": "https://www.openstreetmap.org/way/1120951153"
+ },
+ {
+  "id": "yeongnangho",
+  "field": "lat",
+  "current": 38.218,
+  "correct": 38.21543,
+  "source_url": "https://www.openstreetmap.org/way/255013624"
+ },
+ {
+  "id": "yeongnangho",
+  "field": "lng",
+  "current": 128.583,
+  "correct": 128.58278,
+  "source_url": "https://www.openstreetmap.org/way/255013624"
+ },
+ {
+  "id": "okyeonji-songhae-park",
+  "field": "lat",
+  "current": 35.77393,
+  "correct": 35.77301,
+  "source_url": "https://www.openstreetmap.org/way/1105114385"
+ },
+ {
+  "id": "okyeonji-songhae-park",
+  "field": "lng",
+  "current": 128.48554,
+  "correct": 128.48327,
+  "source_url": "https://www.openstreetmap.org/way/1105114385"
+ },
+ {
+  "id": "gangneung-hyangho",
+  "field": "lat",
+  "current": 37.91062,
+  "correct": 37.90899,
+  "source_url": "https://www.openstreetmap.org/way/547750343"
+ },
+ {
+  "id": "gangneung-hyangho",
+  "field": "lng",
+  "current": 128.80938,
+  "correct": 128.81079,
+  "source_url": "https://www.openstreetmap.org/way/547750343"
+ },
+ {
+  "id": "cheonhoji",
+  "field": "lat",
+  "current": 36.833,
+  "correct": 36.83198,
+  "source_url": "https://www.openstreetmap.org/way/122888670"
+ },
+ {
+  "id": "cheonhoji",
+  "field": "lng",
+  "current": 127.17,
+  "correct": 127.17226,
+  "source_url": "https://www.openstreetmap.org/way/122888670"
+ },
+ {
+  "id": "cheongchoho",
+  "field": "lat",
+  "current": 38.195,
+  "correct": 38.19545,
+  "source_url": "https://www.openstreetmap.org/way/104371228"
+ },
+ {
+  "id": "cheongchoho",
+  "field": "lng",
+  "current": 128.585,
+  "correct": 128.58297,
+  "source_url": "https://www.openstreetmap.org/way/104371228"
+ },
+ {
+  "id": "ajung-lake",
+  "field": "lat",
+  "current": 35.82184,
+  "correct": 35.82293,
+  "source_url": "https://www.openstreetmap.org/way/714130959"
+ },
+ {
+  "id": "ajung-lake",
+  "field": "lng",
+  "current": 127.17715,
+  "correct": 127.17897,
+  "source_url": "https://www.openstreetmap.org/way/714130959"
+ },
+ {
+  "id": "uirimji",
+  "field": "lat",
+  "current": 37.173,
+  "correct": 37.17167,
+  "source_url": "https://www.openstreetmap.org/way/1255162434"
+ },
+ {
+  "id": "uirimji",
+  "field": "lng",
+  "current": 128.211,
+  "correct": 128.21218,
+  "source_url": "https://www.openstreetmap.org/way/1255162434"
+ },
+ {
+  "id": "wonju-maeji-lake-trail",
+  "field": "lat",
+  "current": 37.28056,
+  "correct": 37.2808,
+  "source_url": "https://www.openstreetmap.org/way/478079137"
+ },
+ {
+  "id": "wonju-maeji-lake-trail",
+  "field": "lng",
+  "current": 127.90666,
+  "correct": 127.9094,
+  "source_url": "https://www.openstreetmap.org/way/478079137"
+ },
+ {
+  "id": "bangdong-reservoir",
+  "field": "lat",
+  "current": 36.28586,
+  "correct": 36.28593,
+  "source_url": "https://www.openstreetmap.org/way/1389885543"
+ },
+ {
+  "id": "bangdong-reservoir",
+  "field": "lng",
+  "current": 127.30626,
+  "correct": 127.3077,
+  "source_url": "https://www.openstreetmap.org/way/1389885543"
+ },
+ {
+  "id": "bongmu-park-dansanji",
+  "field": "lat",
+  "current": 35.92339,
+  "correct": 35.92194,
+  "source_url": "https://www.openstreetmap.org/way/469052150"
+ },
+ {
+  "id": "bongmu-park-dansanji",
+  "field": "lng",
+  "current": 128.64975,
+  "correct": 128.65001,
+  "source_url": "https://www.openstreetmap.org/way/469052150"
+ },
+ {
+  "id": "baegun-lake",
+  "field": "lat",
+  "current": 37.38029,
+  "correct": 37.38033,
+  "source_url": "https://www.openstreetmap.org/way/1237128095"
+ },
+ {
+  "id": "baegun-lake",
+  "field": "lng",
+  "current": 127.00293,
+  "correct": 127.00399,
+  "source_url": "https://www.openstreetmap.org/way/1237128095"
+ },
+ {
+  "id": "tapjeongho",
+  "field": "lat",
+  "current": 36.175,
+  "correct": 36.17274,
+  "source_url": "https://www.openstreetmap.org/way/137309253"
+ },
+ {
+  "id": "tapjeongho",
+  "field": "lng",
+  "current": 127.165,
+  "correct": 127.1655,
+  "source_url": "https://www.openstreetmap.org/way/137309253"
+ },
+ {
+  "id": "wolmyeong-lake",
+  "field": "lat",
+  "current": 35.97907,
+  "correct": 35.97978,
+  "source_url": "https://www.openstreetmap.org/way/37068823"
+ },
+ {
+  "id": "wolmyeong-lake",
+  "field": "lng",
+  "current": 126.69016,
+  "correct": 126.68974,
+  "source_url": "https://www.openstreetmap.org/way/37068823"
+ },
+ {
+  "id": "deulseong-eco-park",
+  "field": "lat",
+  "current": 36.1587,
+  "correct": 36.15944,
+  "source_url": "https://www.openstreetmap.org/way/472050005"
+ },
+ {
+  "id": "deulseong-eco-park",
+  "field": "lng",
+  "current": 128.3417,
+  "correct": 128.34171,
+  "source_url": "https://www.openstreetmap.org/way/472050005"
+ },
+ {
+  "id": "seokchon-lake",
+  "field": "lat",
+  "current": 37.509,
+  "correct": 37.50903,
+  "source_url": "https://www.openstreetmap.org/way/72105301"
+ },
+ {
+  "id": "seokchon-lake",
+  "field": "lng",
+  "current": 127.102,
+  "correct": 127.1029,
+  "source_url": "https://www.openstreetmap.org/way/72105301"
+ },
+ {
+  "id": "gungnamji",
+  "field": "lat",
+  "current": 36.2697,
+  "correct": 36.26978,
+  "source_url": "https://www.openstreetmap.org/way/366966596"
+ },
+ {
+  "id": "gungnamji",
+  "field": "lng",
+  "current": 126.91231,
+  "correct": 126.913,
+  "source_url": "https://www.openstreetmap.org/way/366966596"
+ },
+ {
+  "id": "duhyeon-reservoir",
+  "field": "lat",
+  "current": 35.52515,
+  "correct": 35.52604,
+  "source_url": "https://www.openstreetmap.org/way/1234532750"
+ },
+ {
+  "id": "duhyeon-reservoir",
+  "field": "lng",
+  "current": 129.25231,
+  "correct": 129.25214,
+  "source_url": "https://www.openstreetmap.org/way/1234532750"
+ },
+ {
+  "id": "manseok-park",
+  "field": "lat",
+  "current": 37.30065,
+  "correct": 37.30102,
+  "source_url": "https://www.openstreetmap.org/way/38147307"
+ },
+ {
+  "id": "manseok-park",
+  "field": "lng",
+  "current": 127.00087,
+  "correct": 127.00124,
+  "source_url": "https://www.openstreetmap.org/way/38147307"
+ },
+ {
+  "id": "mageun-reservoir",
+  "field": "lat",
+  "current": 35.375,
+  "correct": 35.37465,
+  "source_url": "https://www.openstreetmap.org/way/643392309"
+ },
+ {
+  "id": "mageun-reservoir",
+  "field": "lng",
+  "current": 129.276,
+  "correct": 129.2756,
+  "source_url": "https://www.openstreetmap.org/way/643392309"
+ },
+ {
+  "id": "seongdangmot",
+  "field": "lat",
+  "current": 35.84294,
+  "correct": 35.84374,
+  "source_url": "https://www.openstreetmap.org/way/157338486"
+ },
+ {
+  "id": "seongdangmot",
+  "field": "lng",
+  "current": 128.56035,
+  "correct": 128.55995,
+  "source_url": "https://www.openstreetmap.org/way/157338486"
+ },
+ {
+  "id": "sebyeongho",
+  "field": "lat",
+  "current": 35.87752,
+  "correct": 35.87803,
+  "source_url": "https://www.openstreetmap.org/way/814609871"
+ },
+ {
+  "id": "sebyeongho",
+  "field": "lng",
+  "current": 127.13052,
+  "correct": 127.13006,
+  "source_url": "https://www.openstreetmap.org/way/814609871"
+ },
+ {
+  "id": "jangja-lake-park",
+  "field": "lat",
+  "current": 37.5859,
+  "correct": 37.58588,
+  "source_url": "https://www.openstreetmap.org/way/469067075"
+ },
+ {
+  "id": "jangja-lake-park",
+  "field": "lng",
+  "current": 127.1412,
+  "correct": 127.14187,
+  "source_url": "https://www.openstreetmap.org/way/469067075"
+ },
+ {
+  "id": "seoul-grand-park-lake",
+  "field": "lat",
+  "current": 37.434,
+  "correct": 37.43501,
+  "source_url": "https://www.openstreetmap.org/way/383396080"
+ },
+ {
+  "id": "seoul-grand-park-lake",
+  "field": "lng",
+  "current": 127.015,
+  "correct": 127.01575,
+  "source_url": "https://www.openstreetmap.org/way/383396080"
+ },
+ {
+  "id": "geonjisan-masil-gil",
+  "field": "lat",
+  "current": 35.86157,
+  "correct": 35.8618,
+  "source_url": "https://www.openstreetmap.org/way/37933693"
+ },
+ {
+  "id": "geonjisan-masil-gil",
+  "field": "lng",
+  "current": 127.13691,
+  "correct": 127.13757,
+  "source_url": "https://www.openstreetmap.org/way/37933693"
+ },
+ {
+  "id": "mangyeonggang",
+  "field": "lat",
+  "current": 35.89351,
+  "correct": 35.895,
+  "source_url": "https://www.openstreetmap.org/way/1150719520"
+ },
+ {
+  "id": "mangyeonggang",
+  "field": "lng",
+  "current": 127.002,
+  "correct": 127.00188,
+  "source_url": "https://www.openstreetmap.org/way/1150719520"
+ },
+ {
+  "id": "gongju-geumgang",
+  "field": "lat",
+  "current": 36.468,
+  "correct": 36.46956,
+  "source_url": "https://www.openstreetmap.org/way/530253786"
+ },
+ {
+  "id": "gongju-geumgang",
+  "field": "lng",
+  "current": 127.125,
+  "correct": 127.1268,
+  "source_url": "https://www.openstreetmap.org/way/530253786"
+ },
+ {
+  "id": "busan-childrens-grand-park",
+  "field": "lat",
+  "current": 35.18596,
+  "correct": 35.18518,
+  "source_url": "https://www.openstreetmap.org/way/386916441"
+ },
+ {
+  "id": "busan-childrens-grand-park",
+  "field": "lng",
+  "current": 129.04188,
+  "correct": 129.04174,
+  "source_url": "https://www.openstreetmap.org/way/386916441"
+ },
+ {
+  "id": "wangbeodeunamugullakji",
+  "field": "lat",
+  "current": 36.46855,
+  "correct": 36.46844,
+  "source_url": "https://www.openstreetmap.org/way/55354132"
+ },
+ {
+  "id": "wangbeodeunamugullakji",
+  "field": "lng",
+  "current": 127.46691,
+  "correct": 127.46732,
+  "source_url": "https://www.openstreetmap.org/way/55354132"
+ },
+ {
+  "id": "seoseoul-lake-park",
+  "field": "lat",
+  "current": 37.52784,
+  "correct": 37.52782,
+  "source_url": "https://www.openstreetmap.org/way/253473274"
+ },
+ {
+  "id": "seoseoul-lake-park",
+  "field": "lng",
+  "current": 126.83048,
+  "correct": 126.8313,
+  "source_url": "https://www.openstreetmap.org/way/253473274"
+ },
+ {
+  "id": "sincheon-jung",
+  "field": "lat",
+  "current": 35.85818,
+  "correct": 35.8583,
+  "source_url": "https://www.openstreetmap.org/way/306234092"
+ },
+ {
+  "id": "sincheon-jung",
+  "field": "lng",
+  "current": 128.60751,
+  "correct": 128.60688,
+  "source_url": "https://www.openstreetmap.org/way/306234092"
+ },
+ {
+  "id": "jeju-stadium",
+  "field": "lat",
+  "current": 33.499,
+  "correct": 33.49758,
+  "source_url": "https://www.openstreetmap.org/relation/15015441"
+ },
+ {
+  "id": "jeju-stadium",
+  "field": "lng",
+  "current": 126.53,
+  "correct": 126.51458,
+  "source_url": "https://www.openstreetmap.org/relation/15015441"
+ },
+ {
+  "id": "eunpa-lake",
+  "field": "lat",
+  "current": 35.948,
+  "correct": 35.95539,
+  "source_url": "https://www.openstreetmap.org/way/1183610031"
+ },
+ {
+  "id": "eunpa-lake",
+  "field": "lng",
+  "current": 126.69,
+  "correct": 126.69,
+  "source_url": "https://www.openstreetmap.org/way/1183610031"
+ },
+ {
+  "id": "giheung-lake",
+  "field": "lat",
+  "current": 37.237,
+  "correct": 37.23818,
+  "source_url": "https://www.openstreetmap.org/way/1163757335"
+ },
+ {
+  "id": "giheung-lake",
+  "field": "lng",
+  "current": 127.108,
+  "correct": 127.09968,
+  "source_url": "https://www.openstreetmap.org/way/1163757335"
+ },
+ {
+  "id": "eulsukdo-park",
+  "field": "lat",
+  "current": 35.10449,
+  "correct": 35.10957,
+  "source_url": "https://www.openstreetmap.org/way/555129766"
+ },
+ {
+  "id": "eulsukdo-park",
+  "field": "lng",
+  "current": 128.94598,
+  "correct": 128.94367,
+  "source_url": "https://www.openstreetmap.org/way/555129766"
+ },
+ {
+  "id": "ungcheon-park",
+  "field": "lat",
+  "current": 34.745,
+  "correct": 34.74631,
+  "source_url": "https://www.openstreetmap.org/way/679260639"
+ },
+ {
+  "id": "ungcheon-park",
+  "field": "lng",
+  "current": 127.672,
+  "correct": 127.66926,
+  "source_url": "https://www.openstreetmap.org/way/679260639"
+ },
+ {
+  "id": "yeosu-marine-park",
+  "field": "lat",
+  "current": 34.739,
+  "correct": 34.73797,
+  "source_url": "https://www.durunubi.kr/"
+ },
+ {
+  "id": "yeosu-marine-park",
+  "field": "lng",
+  "current": 127.74,
+  "correct": 127.74433,
+  "source_url": "https://www.durunubi.kr/"
+ },
+ {
+  "id": "onsu-park",
+  "field": "lat",
+  "current": 37.50026,
+  "correct": 37.50191,
+  "source_url": "https://www.openstreetmap.org/way/1375529164"
+ },
+ {
+  "id": "onsu-park",
+  "field": "lng",
+  "current": 126.83695,
+  "correct": 126.83917,
+  "source_url": "https://www.openstreetmap.org/way/1375529164"
+ },
+ {
+  "id": "yeonji-park",
+  "field": "lat",
+  "current": 35.243,
+  "correct": 35.24494,
+  "source_url": "https://www.openstreetmap.org/way/410390692"
+ },
+ {
+  "id": "yeonji-park",
+  "field": "lng",
+  "current": 128.869,
+  "correct": 128.86948,
+  "source_url": "https://www.openstreetmap.org/way/410390692"
+ },
+ {
+  "id": "jungchonsimin-park",
+  "field": "lat",
+  "current": 36.3428,
+  "correct": 36.34127,
+  "source_url": "https://www.openstreetmap.org/way/779008380"
+ },
+ {
+  "id": "jungchonsimin-park",
+  "field": "lng",
+  "current": 127.40528,
+  "correct": 127.40495,
+  "source_url": "https://www.openstreetmap.org/way/779008380"
+ },
+ {
+  "id": "yuldong-park",
+  "field": "lat",
+  "current": 37.382,
+  "correct": 37.38,
+  "source_url": "https://www.openstreetmap.org/way/277795948"
+ },
+ {
+  "id": "yuldong-park",
+  "field": "lng",
+  "current": 127.149,
+  "correct": 127.15122,
+  "source_url": "https://www.openstreetmap.org/way/277795948"
+ },
+ {
+  "id": "sokcho-beach",
+  "field": "lat",
+  "current": 38.19055,
+  "correct": 38.19058,
+  "source_url": "https://www.durunubi.kr/"
+ },
+ {
+  "id": "sokcho-beach",
+  "field": "lng",
+  "current": 128.60193,
+  "correct": 128.60308,
+  "source_url": "https://www.durunubi.kr/"
+ },
+ {
+  "id": "sejong-central-park",
+  "field": "lat",
+  "current": 36.495,
+  "correct": 36.49611,
+  "source_url": "https://www.openstreetmap.org/way/799013763"
+ },
+ {
+  "id": "sejong-central-park",
+  "field": "lng",
+  "current": 127.28,
+  "correct": 127.27945,
+  "source_url": "https://www.openstreetmap.org/way/799013763"
+ },
+ {
+  "id": "jungmun-saekdal-beach",
+  "field": "lat",
+  "current": 33.24417,
+  "correct": 33.24479,
+  "source_url": "https://www.openstreetmap.org/way/242444683"
+ },
+ {
+  "id": "jungmun-saekdal-beach",
+  "field": "lng",
+  "current": 126.40557,
+  "correct": 126.4074,
+  "source_url": "https://www.openstreetmap.org/way/242444683"
+ },
+ {
+  "id": "ochang-lake",
+  "field": "lat",
+  "current": 36.713,
+  "correct": 36.71284,
+  "source_url": "https://www.openstreetmap.org/way/471823464"
+ },
+ {
+  "id": "ochang-lake",
+  "field": "lng",
+  "current": 127.428,
+  "correct": 127.42681,
+  "source_url": "https://www.openstreetmap.org/way/471823464"
+ },
+ {
+  "id": "bundang-tancheon",
+  "field": "lat",
+  "current": 37.38,
+  "correct": 37.38086,
+  "source_url": "https://www.openstreetmap.org/way/361656542"
+ },
+ {
+  "id": "bundang-tancheon",
+  "field": "lng",
+  "current": 127.115,
+  "correct": 127.11392,
+  "source_url": "https://www.openstreetmap.org/way/361656542"
+ },
+ {
+  "id": "gulpocheon",
+  "field": "lat",
+  "current": 37.51186,
+  "correct": 37.51223,
+  "source_url": "https://www.openstreetmap.org/way/361730369"
+ },
+ {
+  "id": "gulpocheon",
+  "field": "lng",
+  "current": 126.73664,
+  "correct": 126.73653,
+  "source_url": "https://www.openstreetmap.org/way/361730369"
+ },
+ {
+  "id": "walkerhill-forest-trail",
+  "field": "lat",
+  "current": 37.55517,
+  "correct": 37.55585,
+  "source_url": "https://www.openstreetmap.org/way/596546874"
+ },
+ {
+  "id": "walkerhill-forest-trail",
+  "field": "lng",
+  "current": 127.11077,
+  "correct": 127.11217,
+  "source_url": "https://www.openstreetmap.org/way/596546874"
+ },
+ {
+  "id": "gukchae-bosang-park",
+  "field": "lat",
+  "current": 35.8686,
+  "correct": 35.86884,
+  "source_url": "https://www.openstreetmap.org/way/498807332"
+ },
+ {
+  "id": "gukchae-bosang-park",
+  "field": "lng",
+  "current": 128.6016,
+  "correct": 128.60166,
+  "source_url": "https://www.openstreetmap.org/way/498807332"
+ },
+ {
+  "id": "haedoji-park",
+  "field": "lat",
+  "current": 37.38852,
+  "correct": 37.38828,
+  "source_url": "https://www.openstreetmap.org/way/314950375"
+ },
+ {
+  "id": "haedoji-park",
+  "field": "lng",
+  "current": 126.65483,
+  "correct": 126.65472,
+  "source_url": "https://www.openstreetmap.org/way/314950375"
+ },
+ {
+  "id": "michuhol-park",
+  "field": "lat",
+  "current": 37.38236,
+  "correct": 37.38203,
+  "source_url": "https://www.openstreetmap.org/way/313804350"
+ },
+ {
+  "id": "michuhol-park",
+  "field": "lng",
+  "current": 126.6495,
+  "correct": 126.6492,
+  "source_url": "https://www.openstreetmap.org/way/313804350"
+ },
+ {
+  "id": "bucheon-central-park",
+  "field": "lat",
+  "current": 37.5006,
+  "correct": 37.50094,
+  "source_url": "https://www.openstreetmap.org/way/293605954"
+ },
+ {
+  "id": "bucheon-central-park",
+  "field": "lng",
+  "current": 126.76372,
+  "correct": 126.76399,
+  "source_url": "https://www.openstreetmap.org/way/293605954"
+ },
+ {
+  "id": "galma-park",
+  "field": "lat",
+  "current": 36.35709,
+  "correct": 36.35678,
+  "source_url": "https://www.openstreetmap.org/way/162156263"
+ },
+ {
+  "id": "galma-park",
+  "field": "lng",
+  "current": 127.37217,
+  "correct": 127.37224,
+  "source_url": "https://www.openstreetmap.org/way/162156263"
  }
 ]

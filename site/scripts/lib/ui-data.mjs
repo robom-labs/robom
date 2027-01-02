@@ -3,6 +3,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { migrateRegionKey } from "../../data/regions.ts";
+import { decodeShapes, regionAt } from "../../lib/region-shape.ts";
 
 /** 화면의 지역 17개(광주와 전남은 자료에서 "전남광주"라 시·군·구로 나눈다). */
 const SLUG = { 서울: "seoul", 경기: "gyeonggi", 인천: "incheon", 강원: "gangwon", 대전: "daejeon", 세종: "sejong", 충북: "chungbuk", 충남: "chungnam", 부산: "busan", 대구: "daegu", 울산: "ulsan", 경북: "gyeongbuk", 경남: "gyeongnam", 광주: "gwangju", 전북: "jeonbuk", 전남: "jeonnam", 제주: "jeju" };
@@ -28,15 +30,32 @@ function undated(race) {
   return month ? { d: new Date(Date.UTC(race.year, +month, 0)).toISOString().slice(0, 10), nd: 1 } : { d: `${race.year}-12-31`, nd: 2 };
 }
 
+/** 인천의 옛 구(중구, 동구, 서구)는 2026-07-01에 제물포구, 영종구, 서해구, 검단구가 됐다. 대회장이 든 구로 적고, 자리를 모르면 다른 곳과 같은 규칙으로(571). */
+let shapes = null;
+const cityOf = (race, at) => {
+  if (race.sido !== "인천" || !/^(중구|동구|서구)$/.test(race.city ?? "")) return race.city;
+  shapes ??= decodeShapes(JSON.parse(readFileSync(new URL("../../public/geo/region-shapes-v1.json", import.meta.url), "utf8")));
+  const key = at ? regionAt(shapes, ...at) : null;
+  return (key?.startsWith("인천 ") ? key : migrateRegionKey(`인천 ${race.city}`)).split(" ")[1];
+};
+
+/** 두 장소 이름에 세 글자가 이어서 같은 데가 있나(「성주별고을체육공원」과 「성주별고을운동장」은 같은 곳, 「여의도 한강공원」과 「목동종합운동장」은 아님). */
+const sameSpot = (a, b) => {
+  const [x, y] = [a, b].map((v) => v.replace(/[\s,()·/]/g, ""));
+  return y.length < 3 || Array.from({ length: Math.max(1, x.length - 2) }, (_, i) => x.slice(i, i + 3)).some((part) => y.includes(part));
+};
+
 export function uiRaces(races, venues, locateAt, last = {}) {
   const names = new Map();
-  return races.map((race) => {
+  return races.map((source) => {
+    const spot = venues[source.id];
+    // 지난 대회의 자리인데 올해 장소 이름이 아주 다르면 대회장을 모르는 것으로 둔다(이름은 새 곳, 핀은 옛 곳이 되지 않게, 571).
+    const exact = Number.isFinite(spot?.lat) && Number.isFinite(spot?.lng) && !(source.venue && spot.basis === "last-year" && !sameSpot(source.venue, spot.name));
+    const race = { ...source, city: cityOf(source, exact ? [spot.lat, spot.lng] : null) };
     let n = raceName(race.name);
     const again = names.get(n) ?? 0;
     names.set(n, again + 1);
     if (again) n = `${n} ${race.city ?? race.sido}${again > 1 ? ` ${again}` : ""}`;
-    const spot = venues[race.id];
-    const exact = Number.isFinite(spot?.lat) && Number.isFinite(spot?.lng);
     const at = exact ? [spot.lat, spot.lng] : locateAt(race.sido, race.city);
     return {
       i: race.id, n, s: sidoOf(race.sido, race.city), c: race.city ?? "", k: race.distances.map((item) => item.label),
@@ -113,6 +132,13 @@ export function uiCourses(site) {
   return { regions: out, credits };
 }
 
+/**
+ * 전국 얇은 코스 목록(ui/data/m90/c.json)은 그림 저장소에 따로 있어 여기서 못 고친다. 자리가 틀려 옮긴 아홉 곳(571)의 선만 지금 것(places-courses.json)으로 덮는다.
+ * 뒤의 번호는 OpenStreetMap 의 같은 공원: 목록에 그 번호로도 있으면 화면이 하나만 보인다.
+ */
+export const MOVED = { "cheongna-lake": "w471354953", "ansan-lake": "w367535807", "sangdong-lake": "w221003961", "misa-regatta": "w907615013", "sangmu-park": "w488385737", "iksan-central-park": "w514518436", "gumi-nakdonggang": "w899193999", "giheung-lake": "w1163757335", "jeju-stadium": "tr-r15015441" };
+export const uiMoved = (courses) => Object.fromEntries(Object.entries(MOVED).map(([id, way]) => [id, [`d2-osm-${way[0] === "w" ? "pk-" : ""}${way}`, +courses[id].km.toFixed(1), courses[id].loop ? 1 : 0, points(courses[id].path)]]));
+
 export async function writeUiData(site, outDir) {
   const json = (path) => JSON.parse(readFileSync(join(site, "data", path), "utf8"));
   mkdirSync(join(outDir, "data"), { recursive: true });
@@ -133,5 +159,5 @@ export async function writeUiData(site, outDir) {
   }
   // 정모를 짜 볼 때의 모일 곳(로그인 전에도 보임): 서버의 정모 장소와 같은 목록(places.json).
   const spots = json("places.json").places.map((place) => [place.id, place.name.replace(/ ?· ?/g, ", "), +place.lat.toFixed(5), +place.lng.toFixed(5)]);
-  return { spots: put("spots", spots), races: put("races", uiRaces(json("races.json").races, json("race-venues.json"), at, json("race-last.json"))), credits: put("credits", credits), cx };
+  return { spots: put("spots", spots), races: put("races", uiRaces(json("races.json").races, json("race-venues.json"), at, json("race-last.json"))), credits: put("credits", credits), mv: put("mv", uiMoved(json("places-courses.json").courses)), cx };
 }
