@@ -353,12 +353,23 @@ const cneed = (k = near_() ? "near" : RGK[FT.reg]) => {
     toast("코스를 못 받았어요", null, ["다시", () => { cneed(k); }]);
   });
 };
+/** 대회를 보는 동안 코스를 조용히 먼저 받아 둔다(565): 코스를 누르면 자료가 온 뒤 화면을 한 번 더 그리느라 끊겼다. */
+let cpt = 0;
+const cpre = () => {
+  clearTimeout(cpt);
+  cpt = setTimeout(() => {
+    const k = near_() ? "near" : RGK[FT.reg], on = () => (tab === "find" && FT.t === "course") || ["pinm", "mkjm", "lib1", "item"].includes(cur().n);
+    if (tab !== "find" || !k || CLD[k] || COL[k] || (k === "near" && !PLC.on) || (navigator.connection && navigator.connection.saveData)) return;
+    COL[k] = 1;
+    cload(k).then(() => { COL[k] = 0; if (on()) wre_(); }, () => { COL[k] = 0; if (on()) cneed(k); });
+  }, 700);
+};
 const cwait = (h) => (CLD[near_() ? "near" : RGK[FT.reg]] ? h : h.replace(/ 코스 0곳</, " 코스<").replace(/<b>0곳<\/b>/, "<b></b>").replace(/<div class="(ra1|wemp in)">[\s\S]*?<\/div>/, ""));
 const wfind = (o) => {
   const f = o.find;
   o.find = (p = {}, ...q) => {
     if (p.t) FT.t = p.t;
-    if (FT.t !== "course") return rwait(f(p, ...q));
+    if (FT.t !== "course") { cpre(); return rwait(f(p, ...q)); }
     if (near_() && !PLC.on) FT.reg = rgn();
     cneed();
     return cwait(f(p, ...q));
