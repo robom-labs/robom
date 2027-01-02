@@ -66,7 +66,7 @@
     const L = rows(s, q), H = s.clientHeight; if (!L.length || !H) return;
     if (k === 2) {
       const c = Object.keys(MH).find((z) => s.parentElement.classList.contains(z)), w = getComputedStyle(s).gridTemplateColumns.split(" ").length, m = Math.ceil(L.length / w), hi = c ? MH[c] : 120; let n = Math.max(1, Math.min(Math.max(m, c ? 1 : 3), Math.floor(H / hi))), R = 0;
-      if (m > n && !wide()) { R = 40; n = Math.max(1, Math.floor((H - R) / (hi - 12))); if (n >= m) n = m, R = 0; }
+      if (m > n && !wide()) { R = 40; n = Math.max(1, Math.min(n, Math.floor((H - R) / (hi - 12)))); if (n >= m) n = m, R = 0; }
       const h = ((H - R) / n).toFixed(2) + "px"; if (s.style.getPropertyValue("--rh") !== h) s.style.setProperty("--rh", h);
     }
     if (k) {
