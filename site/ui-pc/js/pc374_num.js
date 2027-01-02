@@ -1,8 +1,8 @@
 // 훈련을 고치는 셈은 모두 여기로(말씀 374): 누른 날만 바뀌고, 합계는 보이는 칸의 합. 숫자는 ui/js/nm374.js가 그대로 적는다
 (()=>{
 const P=pc_,X=P.api,N=NM7,TR=P.F.train,T=()=>X.today,nv=()=>X.nv(),plan=(say,run)=>({say,run}),NAME={e:'이지런',l:'롱런',t:'템포런',f:'인터벌',h:'힐',r:'레이스페이스',w:'걷기',x:'휴식'},wdn=k=>X.wn(k)+'요일',sum=k=>N.sum(N.week(k)),mdays=(y,m)=>[...Array(new Date(y,m,0).getDate())].map((_,i)=>`${y}-${String(m).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`),days=n=>n+'일';
-// 합계는 언제나 칸의 합
-{const w=X.week,m=X.month;X.week=k=>{const r=w(k);if(!nv())r.km=Math.max(r.done,N.sum(r.days));return r};X.month=(y,q)=>{const r=m(y,q);if(!nv())r.km=Math.max(r.done,N.sum(mdays(y,q)));return r}}
+// 합계는 언제나 칸의 합. 더 뛸 것이 없으면 뛴 거리 그대로(571): 기록과 같은 숫자
+{const w=X.week,m=X.month,km=(r,K)=>N.left(K)?Math.max(r.done,N.sum(K)):r.done;X.week=k=>{const r=w(k);if(!nv())r.km=km(r,r.days);return r};X.month=(y,q)=>{const r=m(y,q);if(!nv())r.km=km(r,mdays(y,q));return r}}
 const old={fill:TR.weekFill,mfill:TR.monthFill,blank:TR.isBlank,kind:TR.dayKind,rest:TR.rest,rec:TR.recSave};
 // 분을 거리로: 담은 뒤 거리에서 분을 셈하는 식(nm374 fit)과 같은 속도로. 모두 6분/km로 세면 「걷기 30분」이 5km 45분으로 담긴다
 const kmOf=(g,min)=>{if(nv())return min;const o=T9.on9(),p=o&&o.p&&o.p.dist?o.p:{dist:10,goal:3600,now:3600};let v;try{v=g==='w'?min/9:PG5.kmr(p,'tfhr'.includes(g)&&window.HDM5?HDM5(p,g,min):{g,m:min})}catch(e){v=min/7}return Math.max(1,Math.round(v))};
@@ -49,7 +49,7 @@ Object.assign(TR,{
  weekFill:k=>{const o=old.fill(k);return plan(`${TR.weekName(k)} 훈련을 짰어요`,()=>!cut(k)&&N.like(k)||o.run())},
  monthFill:(y,m)=>{const o=old.mfill(y,m);return plan(`${m}월 빈 주를 채웠어요`,()=>{const W=X.month(y,m).weeks.filter(w=>w[6]>=T()&&w.some(k=>+k.slice(5,7)===m)&&TR.isBlank(w[0]));if(W.length&&cut(W[0][0]))return o.run();const r=W.map(w=>N.like(w[0])).some(Boolean);return r||o.run()})},
  weekEven:k=>N.even(k),weekShape:(k,ev)=>plan(ev?'똑같이 나눴어요':'롱런을 길게 바꿨어요',()=>N.shape(k,ev)),
- rest:(k,n)=>{const o=old.rest(k,n),K=[...Array(+n)].map((_,i)=>X.d(k,i));return plan(`${n}일 쉬어요`,()=>{const r=X.first()?false:o.run();return N.wipe(K)||r})},
+ rest:(k,n)=>{const o=old.rest(k,n),K=[...Array(+n)].map((_,i)=>X.d(k,i));return plan(`${n}일 쉬어요`,()=>{const r=X.first()?false:o.run();return N.wipe(r?K.filter(N.on):K)||r})/* 손으로 고친 주만 여기서 비운다. 나머지는 계획이 비우고, 재개하면 계획이 되돌린다(571) */},
  /* 빠른 날 몇 일: 이지런인 날 가운데 서로, 그리고 롱런과 대회에서 가장 먼 날부터 인터벌, 템포런, 힐. 한 주 거리는 그대로 */
  fast:(k,n)=>{if(nv())return null;const D=N.week(k),I=D.map((d,i)=>{const x=N.main(d);return{d,i,x,race:!!X.race(d),lk:d<T()||!free(d)}}),H=z=>!!z.x&&N.fast(z.x)&&!z.race,F=I.filter(H),L=F.filter(z=>z.lk),E=I.filter(z=>!z.lk&&z.x&&N.kind(z.x)==='e'),past=D[6]<T(),mx=Math.max(F.length,Math.min(3,F.length+E.length));
   if(n==null)return{on:F.length,days:F.map(z=>z.d),list:[...Array(Math.max(3,F.length)+1).keys()].map(v=>({v,n:v?v+'일':'없음',on:v===F.length,ok:!past&&v>=L.length&&v<=mx}))};

@@ -20,6 +20,8 @@
   const ran = (K) => +(K.reduce((t, k) => t + (k > TODAY ? 0 : seen(k).filter((x) => x.k === "run" && x.done).reduce((q, x) => q + (nv() ? x.did || x.m : x.rk ? x.dk : PG5.r1(PG5.kv(x))), 0)), 0)).toFixed(1);
   const went = (k) => k <= TODAY && seen(k).some((x) => x.rx);
   const sum = (K) => PG5.r1(K.reduce((t, k) => t + sumDay(k), 0));
+  /** 그 날들에 안 뛴 러닝이나 대회가 남았나 */
+  const left = (K) => K.some((k) => seen(k).some((x) => x.k === "run" && !x.done && !x.race) || PG5.rkm(k) > 0);
   /* 분과 횟수: 설명(「10분 3회, 약 1시간 30분」)에만 쓴다. 거리는 kx가 정한다 */
   const prm = () => { const p = pr_(); return p && p.p && p.p.dist ? p.p : { dist: 10, goal: 3600, now: 3600 }; };
   const fit = (x) => {
@@ -84,7 +86,7 @@
   const N = window.NM7 = {
     /** 내 기록이 바뀌면 km는 그대로, 걸리는 분과 횟수만 새 페이스로 다시 잰다(386) */
     repace: () => { if (nv()) return; for (const k in Plan.d) if (k >= TODAY) for (const x of L_(k)) if (open(x) && x.kx && x.dx) { x.kx = val(x, k); fit(x); } T9.redo(); },
-    on, sum, sumDay, more, ran, main, kind, fast, val, week, sun, race, hold, MAX,
+    on, sum, left, sumDay, more, ran, main, kind, fast, val, week, sun, race, hold, MAX,
     /** 하루: v로 */
     day: (k, v) => { hold(k); const x = main(k); if (!x || !can(k) && k >= TODAY) return false; if (val(x) === Math.round(v) || v < 1 || !nv() && v > MAX) return false; set(x, v); SH = null; return end(); },
     /** 하루의 종류. x는 휴식. 길게 뛰던 날을 빠른 날로 바꾸면 10km로 줄이고 나머지는 쉬운 날이 나눠 갖는다 */
