@@ -74,7 +74,7 @@
 #app#app:not(.wide)[data-th=neon] :is(.mo5.rt,.mo5o) .k5s.bl::before{opacity:.32}
 #app#app#app:not(.wide)[data-th=neon] .t5l em u{color:var(--wi)}
 #app#app:not(.wide)[data-th=white] .ml5.mile .m5w{position:relative;isolation:isolate}#app#app:not(.wide)[data-th=white] .ml5.mile .m5w::before{content:"";position:absolute;inset:-4px 18%;z-index:-1;background:color-mix(in srgb,var(--s4) 78%,transparent);filter:blur(10px)}
-#app#app:not(.wide) :is(.pl5 #plb,.mv5 .mv9){clip-path:inset(8px 0 0 round min(var(--r),24px))}#app#app:not(.wide) .pl5 #plx button{border-radius:var(--rp)}
+#app#app:not(.wide) :is(.pl5 #plb,.mv5 .mv9){margin-top:8px}#app#app:not(.wide) .pl5 #plb{min-height:192px}#app#app:not(.wide) .mv5 .mv9{height:calc(clamp(176px,100vh - 536px,400px) - 8px)}@media(max-height:700px){#app#app:not(.wide) .pl5 #plb{min-height:142px}#app#app:not(.wide) .mv5 .mv9{height:168px}}#app#app:not(.wide) .pl5 #plx button{border-radius:var(--rp)}
 #app#app:not(.wide) .os8{position:absolute;left:20px;bottom:6px;font:500 13px/1.3 "Noto Sans KR",sans-serif;color:var(--wi);text-shadow:0 0 3px var(--s4,var(--bg)),0 0 3px var(--s4,var(--bg)),0 0 5px var(--s4,var(--bg));pointer-events:none;z-index:1}
 #app#app#app:not(.wide) :is(.k5w7,.c5g) :is(.pa,.c-x){opacity:1}
 #app#app#app:not(.wide) .k5w7 button:is(.pa,.c-x):not(.sel)>:is(span,small){color:var(--w7);opacity:1}
