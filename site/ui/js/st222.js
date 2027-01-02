@@ -166,13 +166,15 @@ window.GO222 = (() => {
     return t + (/걷|걸/.test(q.n) ? " 걷기" : " 조깅");
   }, how = (x, d) => {
     const t = how0(x, d);
-    if (document.querySelector("#app.wide") || !x.m || !/조깅( 반복| 회복)?$/.test(t) || /(\d(초|분|m)|곡선|시간) 조깅/.test(t)) return t;
+    if (document.querySelector("#app.wide") || !x.m || !/조깅( 반복| 회복)?$/.test(t)) return t;
     let s;
     try {
       s = x.g ? P9.flat(T9.sg9(x)).map((z) => ({ c: z.n === "rest" || z.n === "walk" ? "x" : z.n, n: z.t, m: z.m })) : segs(x.id, x.m);
     } catch {
       return t;
     }
+    if (s && s.filter((z) => "fhtr".includes(z.c)).length === 1) return t.replace(/, [^,]*조깅( 반복| 회복)?$/, ""); // 한 번뿐이면 사이에 쉬는 조깅이 없다(571)
+    if (/(\d(초|분|m)|곡선|시간) 조깅/.test(t)) return t;
     const g = s && ["f", "h", "t", "r"].find((k) => s.some((z) => z.c === k)), r = g && rs6(s, g);
     return r ? t.replace(/조깅( 반복| 회복)?$/, r) : t;
   }, how0 = (x, d) => {

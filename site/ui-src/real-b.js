@@ -249,14 +249,15 @@ const recs = () => {
 window.RX8 = (k, L) => {
   const left = RC.filter((q) => q[5].dt === k).map((q) => q[5].r), runs = L.filter((x) => x.k === "run" && x.done), got = new Map();
   const real = (r) => ({ ri: r.id, dk: +r.km.toFixed(2), did: Math.max(1, Math.round(r.sec / 60)), rk: 1, pb8: r.km > 0 && r.sec > 0 ? N5.pf(r.sec / r.km) : "" });
-  const pair = (x, i) => { if (i < 0) return false; if (left[i].km >= 0.05) got.set(x, { ...x, ...real(left[i]) }); left.splice(i, 1); return true; };
-  const rest = runs.filter((x) => !pair(x, left.findIndex((r) => r.blockId === x.u)));
+  const pair = (x, i, o) => { if (i < 0) return false; if (left[i].km >= 0.05) got.set(x, { ...x, ...real(left[i]) }); else if (o) got.set(x, { ...x, nk: 1 }); left.splice(i, 1); return true; };
+  const rest = runs.filter((x) => !pair(x, left.findIndex((r) => r.blockId === x.u), 1));
   // 손으로 「완료」를 누른 날: 거리가 가장 가까운 기록이 그 훈련이다. 두 번 세지 않는다
   for (const x of rest) {
     const far = (r) => Math.abs(r.km - (x.dk ?? PG5.kv(x)));
     pair(x, left.reduce((b, r, i) => (B.log.kind(r) !== "run" && x.g !== "w" ? b : b < 0 || far(r) < far(left[b]) ? i : b), -1));
   }
-  return L.map((x) => got.get(x) || x).concat(left.filter((r) => B.log.kind(r) === "run" && r.km >= 0.05).map((r) => ({ u: "r:" + r.id, k: "run", id: FREE_, src: "own", n: "러닝", m: Math.max(1, Math.round(r.sec / 60)), done: 1, rx: r.id, ...real(r) })));
+  // nk: 위치 없이 시간만 잰 러닝. 뛴 거리를 지어내지 않는다(571)
+  return L.map((x) => got.get(x) || (x.k === "run" && x.done && x.dk === 0 ? { ...x, nk: 1 } : x)).concat(left.filter((r) => B.log.kind(r) === "run" && r.km >= 0.05).map((r) => ({ u: "r:" + r.id, k: "run", id: FREE_, src: "own", n: "러닝", m: Math.max(1, Math.round(r.sec / 60)), done: 1, rx: r.id, ...real(r) })));
 };
 /** 그 기록이 기록 화면의 몇 번째인지 */
 RX8.i = (id) => RC.findIndex((q) => q[5].id === id);

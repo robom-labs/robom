@@ -1,6 +1,6 @@
 // 훈련을 고치는 셈은 모두 여기로(말씀 374): 누른 날만 바뀌고, 합계는 보이는 칸의 합. 숫자는 ui/js/nm374.js가 그대로 적는다
 (()=>{
-const P=pc_,X=P.api,N=NM7,TR=P.F.train,T=()=>X.today,nv=()=>X.nv(),plan=(say,run)=>({say,run}),NAME={e:'이지런',l:'롱런',t:'템포런',f:'인터벌',h:'힐',r:'레이스페이스',w:'걷기',x:'휴식'},wdn=k=>X.wn(k)+'요일',sum=k=>N.sum(N.week(k)),mdays=(y,m)=>[...Array(new Date(y,m,0).getDate())].map((_,i)=>`${y}-${String(m).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`),days=n=>n+'일';
+const P=pc_,X=P.api,N=NM7,TR=P.F.train,T=()=>X.today,nv=()=>X.nv(),plan=(say,run)=>({say,run}),NAME={e:'이지런',l:'롱런',t:'템포런',f:'인터벌',h:'힐',r:'레이스페이스',w:'달리기와 걷기',x:'휴식'},wdn=k=>X.wn(k)+'요일',sum=k=>N.sum(N.week(k)),mdays=(y,m)=>[...Array(new Date(y,m,0).getDate())].map((_,i)=>`${y}-${String(m).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`),days=n=>n+'일';
 // 합계는 언제나 칸의 합
 {const w=X.week,m=X.month;X.week=k=>{const r=w(k);if(!nv())r.km=Math.max(r.done,N.sum(r.days));return r};X.month=(y,q)=>{const r=m(y,q);if(!nv())r.km=Math.max(r.done,N.sum(mdays(y,q)));return r}}
 const old={fill:TR.weekFill,mfill:TR.monthFill,blank:TR.isBlank,kind:TR.dayKind,rest:TR.rest,rec:TR.recSave};

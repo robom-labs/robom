@@ -34,7 +34,10 @@ const G9 = (() => {
   };
   const tOf = (x) => x.jm != null && JM[x.jm] ? JM[x.jm].t : x.t || "19:00", jm = (x) => x.jm != null && JM[x.jm];
   const mine9 = (x) => x.src !== "p9" || x.pid == null || (T9.pr9(x.pid) || {}).st !== "wait";
-  const todo = () => (Plan.d[TODAY] || []).filter((x) => !x.done && !x.sk && x.src !== "one" && mine9(x)).sort((p, q) => mt(tOf(p)) - mt(tOf(q)) || (p.k === "str") - (q.k === "str")), donel = () => (Plan.d[TODAY] || []).filter((x) => x.done);
+  const todo = () => (Plan.d[TODAY] || []).filter((x) => !x.done && !x.sk && x.src !== "one" && mine9(x)).sort((p, q) => mt(tOf(p)) - mt(tOf(q)) || (p.k === "str") - (q.k === "str")), donel = () => {
+    const L = (Plan.d[TODAY] || []).filter((x) => x.done);
+    return window.RX8 ? RX8(TODAY, L).slice(0, L.length) : L;
+  };
   const miss = () => !wide9() && on9() && window.WK7 && WK7.brk && WK7.brk(on9()) ? [] : [-1, -2].flatMap((n) => (Plan.d[kd(n)] || []).filter((x) => x.jm == null && missed(kd(n), x)).map((x) => ({ k: kd(n), x })));
   function first(L) {
     const n = now(), U = L.filter((x) => !T9.tv(x));
@@ -230,7 +233,7 @@ const G9 = (() => {
     };
   }
   const doneV = () => {
-    const n = nx9(), nvd = (x) => !wide9() && x.k === "run" && (nov() || x.g === "w") && !(x.dk >= 0.1), K = (x) => nvd(x) ? [x.did || x.m, "분"] : !wide9() && x.k === "run" && (nov() || x.g === "w") ? [x.dk < 10 ? x.dk.toFixed(1) : Math.round(x.dk), "km"] : x.k === "run" ? ((v) => v >= 0.1 ? [!wide9() && v >= 1 ? Math.round(v) : v < 10 && v % 1 ? v.toFixed(1) : Math.round(v), "km"] : [x.did || x.m, "분"])(WK7.kv ? WK7.kv(x) : PG5.kv(x)) : [x.did || x.m, "분"];
+    const n = nx9(), nvd = (x) => !wide9() && x.k === "run" && (nov() || x.g === "w" || x.nk) && !(x.dk >= 0.1), K = (x) => nvd(x) ? [x.did || x.m, "분"] : !wide9() && x.k === "run" && (nov() || x.g === "w") ? [x.dk < 10 ? x.dk.toFixed(1) : Math.round(x.dk), "km"] : x.k === "run" ? ((v) => v >= 0.1 ? [!wide9() && v >= 1 ? Math.round(v) : v < 10 && v % 1 ? v.toFixed(1) : Math.round(v), "km"] : [x.did || x.m, "분"])(WK7.kv ? WK7.kv(x) : PG5.kv(x)) : [x.did || x.m, "분"];
     return `<div class="gh5 dn8"><h1>오늘 <em>완료</em></h1><div class="dn8l">${donel().map((x) => {
       const [v, u] = K(x);
       return `<div><span><b${x.k === "run" ? ` data-g="${x.g}"` : ""}>${nm9(x)}</b>${x.k === "run" && !nvd(x) ? `<small>${x.did || x.m}분</small>` : ""}</span><em>${v}<i>${u}</i></em></div>`;
