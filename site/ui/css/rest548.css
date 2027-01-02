@@ -20,4 +20,4 @@
 #app#app:not(.wide) :is(#mxfr>button.li,#srows .srw){transition:opacity .12s}
 @media(max-height:430px) and (orientation:landscape){#app#app:not(.wide) .ml5.bdg1{height:auto;min-height:100%;overflow:visible}#app#app:not(.wide) .ml5.bdg1>.m5x{flex:0 0 190px!important}}
 /* 옷차림: 비, 눈 단추를 없앤 자리(말씀 556). 글과 사람 그림 사이 */
-#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #wearb .owt{padding-bottom:14px!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #wearb .owt{height:auto!important;min-height:0!important;padding-top:16px!important;padding-bottom:14px!important}
