@@ -446,8 +446,11 @@ window.C90 = (() => {
       P2 = old(!p.length || g.length && Math.random() < 0.5 ? g : p, 0.35);
     }
     if (!B.length || snd && !see) {
-      const c = st + B.length * R2 / 600;
+      const c = st + B.length * R2 / 600, l = T2.filter((i2) => since(i2) === 1e9).length;
       UT.sg = Math.min(120, Math.ceil(R2 / Math.max(1, c)));
+      // 이번 달리기에서 아직 안 한 말(l)이 처음의 열에 셋, 많아야 스무 개도 안 남으면 그때만 남은 시간에 나눠 쓴다
+      UT.p0 = Math.max(UT.p0 || 0, l);
+      UT.lw = l < Math.min(20, UT.p0 * 0.3) ? Math.min(300, Math.max(UT.sg, Math.ceil(R2 / (l + 1)))) : 0;
     }
     if (!P2.length) P2 = [2, 1].map((q) => by2(q)(N)).find((q) => q.length) || [];
     if (!P2.length && Run.e < 60 && !UT.n) P2 = N.filter((i2) => {
@@ -528,7 +531,7 @@ window.C90 = (() => {
     if (!A2.length) return null;
     const w5 = !!document.querySelector("#app.wide"), B_ = w5 ? A2 : A2.concat((d.R || d.L).filter((x2) => !x2[4] && !no.test(x2[3]) && !A2.includes(x2) && zok(x2[0]))), u = used(), x = w5 ? A2[Math.max(0, Run.li) % A2.length] : B_.find((y) => !u.s.has(y[3])) || B_[0];
     return [`c90|${k}_${S.cg}|${x[1]}|${x[2]}`, x[3], L];
-  }, gap = () => UT.sg && UT.o === Run.o && !UT.Q.length ? Math.max(UT.sg, [1e9, 300, 55, 9][tv()] || 55) : UT.on && tv() === 3 && UT.g ? UT.g : [1e9, 300, 55, 9][tv()] || 55;
+  }, gp3 = (v, s, w) => v === 3 ? w ? Math.min(240, Math.max(20, w * 0.7)) : s > 20 ? Math.max(20, Math.round(s / 3)) : Math.max(9, s) : v === 2 ? w ? Math.max(60, w) : Math.min(60, Math.max(55, s)) : Math.max(s, [1e9, 300][v] || 55), gap = () => UT.sg && UT.o === Run.o && !UT.Q.length ? gp3(tv(), UT.sg, UT.lw) : UT.on && tv() === 3 && UT.g ? UT.g : [1e9, 300, 55, 9][tv()] || 55;
   let H = { p: 0, x: "" };
   const stop = () => {
     H.p = 0;

@@ -347,26 +347,41 @@ const N90 = (() => {
       b += L[i].m * 60;
     }
     const s = L[i], nx = L[i + 1], PL = P3(), qi = s.q3 === void 0 ? i : s.q3, s0 = PL[qi] || s, lf = Math.max(0, b + s.m * 60 - e), rest = wlk(s) || s.c === "x", b9 = bnd9(s), pe = Math.floor(e / 3) * 3, pa = REAL.pn && REAL.pn() || 999, s1 = nw7() && rest ? PL.slice(0, qi).reverse().find((z) => !wlk(z) && z.c !== "x") || s0 : s0, same = PL.filter((z) => z.n === s1.n && z.c === s1.c), k = same.length > 1 && !(same.length === 2 && same[0] === PL[0] && same[1] === PL.at(-1)) ? nw7() ? rest && s1 === s0 ? "" : N5.nth(same.indexOf(s1) + 1, same.length) + (rest ? " 끝" : "") : `${same.indexOf(s0) + 1}/${same.length}` : "";
-    const free = !!o.free, km = Run.km, tk = tkm(), sd = free ? 0 : tk ? 0 : rest ? 0 : dst(s), left = tk ? Math.max(0, tk - km) : sd ? sd * lf / (s.m * 60) : null, l1 = (tk > 1 || sd > 3) && left <= 1, end = !free && (left === null ? lf <= 10 : left <= 0.1);
+    const free = !!o.free, km = Run.km, tk = tkm(), gk = !free && !tk && i && i === L.length - 1 ? gkm() : 0, sd = free || tk || gk || !gp9() ? 0 : dst(s), left = tk ? Math.max(0, tk - km) : gk ? Math.max(0, gk - km) : sd ? Math.max(0, sd - (km - KT.k(b))) : null, l1 = (tk > 1 || sd > 3) && left <= 1, end = !free && (left === null ? lf <= 10 : left <= 0.1);
     return { PL, qi, se: e - b, tg: b9 ? N5.pr(b9[0], b9[1]) : "", fe: fel9(s, b9), e, i, s, nx, lf, rest, pa, st: !b9 || pa > 900 ? "" : Math.round(pa) < Math.round(b9[0]) ? "fa" : Math.round(pa) > Math.round(b9[1]) ? "sl" : "ok", k, free, G, km, l1, end, n: free ? "한 바퀴 1km" : l1 ? "마지막 1km" : G ? G[0] + (/달리기|롭게/.test(G[0]) ? "" : " 달리기") : nam(s), at: free ? km % 1 : tk ? Math.min(0.9999, km / tk) : at3(PL, qi, s.m ? (e - b) / (s.m * 60) : 0), sat: free ? km % 1 : tk ? Math.min(1, km / tk) : s.m ? 1 - lf / (s.m * 60) : 0, left, z: zk(s), avg: km > 0.05 ? e / km : 0, hr: "-" };
   }
   const one1 = () => Run.sg.length === 1, tkm = () => {
     if (Run.nl || Run.ind) return 0;
     const g = Run.o.g;
     return one1() ? g && g.length > 1 ? g[1] || 0 : X.tk || 0 : 0;
-  }, gkm = () => tkm() || (Run.nl || Run.ind || one1() || Run.sg.some((s) => s.c === "w" || s.c === "c") ? 0 : X.tk || 0), fit9 = (K) => {
+  }, gp9 = () => !Run.nl && !Run.ind && (Run.km > 0 || Run.e < 60), cl9 = () => {
+    // 마무리 조깅에 들어섰고 아직 온 거리를 못 채웠나. 앞 구간에서는 온 거리를 넘어도 끝나지 않고, 이미 넘었으면 마무리 조깅은 적힌 시간만큼만
+    const b = (Run.sg.reduce((a, s) => a + s.m, 0) - Run.sg.at(-1).m) * 60;
+    return Run.e >= b && KT.k(b) < X.tk;
+  }, gkm = () => tkm() || (!X.tk || !gp9() || one1() || Run.sg.some((s) => s.c === "w" || s.c === "c") || NM7.cool(Run.sg) && !cl9() ? 0 : X.tk), seg9 = () => {
+    // 「1km 레이스페이스」처럼 거리로 적힌 구간은 잰 거리가 그만큼 될 때 끝난다(앱의 advanceCursor와 같은 셈). 위치를 못 재면 적힌 시간에
+    if (!gp9() || Run.o.free || one1()) return;
+    let b = 0;
+    for (let j = 0; j < Run.sg.length && Run.e >= b; j++) {
+      const s = Run.sg[j], v = s.dn ? 0 : dst(s), t = Run.e - b;
+      if (v) {
+        const k = KT.k(b), g = Run.km - k, dn = g >= v, m = (dn ? Math.max(0.5, KT.e(k + v) - b) : Math.max(t + 1, g > 0.03 && t > 10 ? t * v / g : (s.m9 || s.m) * 60)) / 60;
+        if (dn || Math.abs(m - s.m) > 1e-4) {
+          P3();
+          Run.sg = X.p3.s = Run.sg.map((z, i) => i === j ? { ...z, m9: z.m9 || z.m, m, ...dn ? { dn: 1 } : {} } : z);
+          Run.T = Run.sg.reduce((a, z) => a + z.m, 0) * 60;
+        }
+      }
+      b += Run.sg[j].m * 60;
+    }
+  }, fit9 = (K) => {
     // 구간이 여럿인 「10km 대회처럼」도 그 거리에서 끝난다(PC의 fit 과 같은 셈). 마지막 구간이 남은 거리만큼 이어진다
     const z = Run.sg.at(-1), b = (Run.sg.reduce((a, s) => a + s.m, 0) - z.m) * 60;
     if (Run.e < b || !(Run.km > 0.1)) return;
     Run.T = Math.max(Run.e + 1, Run.e * K / Run.km);
     z.m9 = z.m9 || z.m;
     z.m = (Run.T - b) / 60;
-  }, dst = (s) => {
-    if (s.d > 0) return s.d;
-    if (/페이스|속도|언덕|오르막/.test(s.n || "")) return 0;
-    const m = /(\d+(?:\.\d+)?)\s*(km|m)(?![a-z])/i.exec(s.n || ""), v = m ? +m[1] / (m[2].toLowerCase() === "m" ? 1e3 : 1) : /풀코스/.test(s.n || "") ? 42.195 : /하프/.test(s.n || "") ? 21.0975 : 0, p = v ? s.m * 60 / v : 0;
-    return p >= 140 && p <= 720 ? v : 0;
-  }, dfm = (v) => v < 0.995 ? ["남은 거리", String(Math.ceil(v * 100 - 1e-3) * 10), "m"] : ["남은 거리", v.toFixed(2), "km"];
+  }, dst = (s) => s.d > 0 ? s.d : NM7.named(X.jf && s.c === "x" && /^(천천히|조깅)$/.test(s.n || "") ? X.jf + " 조깅" : s.n, (s.m9 || s.m) * 60), dfm = (v) => v < 0.995 ? ["남은 거리", String(Math.ceil(v * 100 - 1e-3) * 10), "m"] : ["남은 거리", v.toFixed(2), "km"];
   // 기록 화면의 네 칸. 위치 없이 달리면 거리와 페이스가 없어 시간 둘만
   const rk5 = () => Run.ind ? ["el", "al"] : ["km", "el", "avg", "now"], rec5 = (d) => rk5().forEach((k, i) => {
     const I = k === "now" ? itv7(d) : null, c = I && (I.on || (I.mid ? I.last : null)), q = k === "now" && !c ? lap7(d) : null, [l, v, u] = c ? [c.n + " 페이스", c.p ? ps(c.p) : I.on ? ps(d.pa) : "-"] : q ? ["현재 1km", q.p ? ps(q.p) : "-"] : hv(k, d);
@@ -494,10 +509,10 @@ const N90 = (() => {
     return `<div class="zct9">${hld("lock", "s", ic("lock", 24), "길게 눌러 잠금", "화면 잠금, 길게 누르기")}${hld("pause", "m", ic("pause", 36), "일시정지")}${cbt()}</div>`;
   }
   const cbt = () => `<div class="zhb9 s ${S.cd9.on ? "on" : ""}"><button aria-label="${nw7() ? "메트로놈" : "케이던스"} ${S.cd9.on ? cn() : "꺼짐"}" ${a("n9cad")}>${S.cd9.on ? `<b class="n">${cn()}</b>` : ic("n9no", 24)}</button><small>${nw7() ? "메트로놈" : S.cd9.on ? "케이던스" : "케이던스 꺼짐"}</small></div>`;
-  const N3 = { trk: "타이머", map: "지도", lap: "기록", say: "코치" }, sc3 = () => {
+  const nom9 = () => !!window.NOG9 && NOG9(), N3 = { trk: "타이머", map: "지도", lap: "기록", say: "코치" }, sc3 = () => {
     let L = Array.isArray(S.sc3) ? S.sc3.filter((x) => N3[x[0]]) : [];
     // 순서를 직접 바꾼 적이 없으면 새 순서로(타이머, 지도, 기록, 코치)
-    if (L.map((x) => x[0]).join() === "trk,lap,map,say") L = [L[0], L[2], L[1], L[3]];
+    if (!S.sc3m && L.map((x) => x[0]).join() === "trk,lap,map,say") L = [L[0], L[2], L[1], L[3]];
     Object.keys(N3).forEach((k) => L.some((x) => x[0] === k) || L.push([k, 1]));
     if (!L.some((x) => x[1] && x[0] !== "map")) L.find((x) => x[0] === "trk")[1] = 1;
     return S.sc3 = L;
@@ -701,7 +716,12 @@ const N90 = (() => {
     if (k === "s") {
       if (L[i][1] && !L.some((x, j) => j !== i && x[1] && x[0] !== "map")) return toast("화면 하나는 켜 두어야 해요");
       L[i][1] = L[i][1] ? 0 : 1;
-    } else if (i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    } else {
+      const j = i - 1 - (L[i - 1] && L[i - 1][0] === "map" && nom9() ? 1 : 0); // 숨긴 지도 줄은 건너뛴다
+      if (j < 0) return;
+      L.splice(j, 0, ...L.splice(i, 1));
+      S.sc3m = 1;
+    }
     S.sc3 = L;
     S.tm9 = S.fp9 = (pg3()[0] || ["trk"])[0];
     save();
@@ -1425,14 +1445,15 @@ const N90 = (() => {
     }
     if (Run.p || Run.st) return;
     Run.e += d * Run.sp;
+    if (REAL.km) REAL.km();
+    KT.go();
+    seg9();
     let b = 0, s = Run.sg[0];
     for (const x of Run.sg) {
       s = x;
       if (b + x.m * 60 > Run.e) break;
       b += x.m * 60;
     }
-    if (REAL.km) REAL.km();
-    KT.go();
     Run.lt += d;
     const K = gkm();
     if (K && !tkm()) fit9(K);
@@ -1454,7 +1475,8 @@ const N90 = (() => {
       return A.rend();
     }
     const l = Math.ceil(b + s.m * 60 - Run.e);
-    if (Run.sp === 1 && !Run.o.free && l <= 3 && l > 0 && b3 !== l) {
+    if (l > 9) b3 = "";
+    if (Run.sp === 1 && !Run.o.free && l <= 3 && l > 0 && !(b3 && l >= b3)) {
       b3 = l;
       beep(660);
     }
@@ -1487,6 +1509,10 @@ const N90 = (() => {
       same9();
       const x = LIB.find((z) => z.n === Run.o.n);
       if (!Run.o.g) X.tk = NM7.far(Run.o.x || Run.o.u && (Plan.find(Run.o.u) || [])[2], Run.o.m) || x && x.km || 0;
+      X.jf = REAL.jog ? REAL.jog(Run.o.n) : "";
+      // 온 거리가 있는데 거리를 모르는 구간이 하나면 남은 거리가 그 구간의 것(「10km 후반 빠르게」의 앞 7km)
+      const L = X.tk && !window.NOTRK9 && !Run.ind && Run.sg.length > 1 && !NM7.cool(Run.sg) ? Run.sg : [], q = L.filter((z) => !dst(z)), v = X.tk - L.reduce((a2, z) => a2 + dst(z), 0);
+      if (q.length === 1 && v > 0.05) Run.sg = L.map((z) => z === q[0] ? { ...z, d: v } : z);
     }
     cur().stay = () => {
       bk();
@@ -1810,9 +1836,9 @@ const N90 = (() => {
       J.push({ n, q, e: d.e, sg: Run.sg, T: Run.T });
       if (J.length > 20) J.shift();
       const D = Run.sg.slice(0, d.i).map((z, j) => z.q3 === void 0 ? { ...z, q3: j } : z), w = (d.se - 1e-4) / 60;
-      if (d.se >= 1) D.push({ ...d.s, q3: d.qi, m9: d.s.m9 || d.s.m, m: w, ...d.s.km ? { km: d.s.km * w / d.s.m } : {} });
+      if (d.se >= 1) D.push({ ...d.s, q3: d.qi, m9: d.s.m9 || d.s.m, m: w, dn: 1, ...d.s.km ? { km: d.s.km * w / d.s.m } : {} });
       else if (D.length && w > 0) D.push({ ...D.pop() }), D.at(-1).m += w;
-      Run.sg = [...D, ...L.slice(q).map((z, j) => ({ ...z, q3: q + j }))];
+      Run.sg = [...D, ...L.slice(q).map(({ m9, dn, ...z }, j) => ({ ...z, m: m9 || z.m, q3: q + j }))];
       Run.T = Run.sg.reduce((x, z) => x + z.m, 0) * 60;
     }
     X.p3.s = Run.sg;
@@ -1831,7 +1857,7 @@ const N90 = (() => {
         live();
       }
     }, 5e3);
-    Run.sg = Run.sg.map((z, j) => j === d.i ? { ...z, m9: z.m9 || z.m, m: Math.max(0.02, z.m - d.lf / 60) } : z);
+    Run.sg = Run.sg.map((z, j) => j === d.i ? { ...z, m9: z.m9 || z.m, m: Math.max(0.02, z.m - d.lf / 60), dn: 1 } : z);
     Run.T = Run.sg.reduce((x, z) => x + z.m, 0) * 60;
     live();
   };
@@ -1995,7 +2021,7 @@ const N90 = (() => {
       return `<div class="vf500">${F5.map(([id, n]) => `<button class="${id === lk5() ? "on" : ""}" aria-pressed="${id === lk5()}" ${a("n9f5", id)}>${th5(id, c0)}<b>${n}</b></button>`).join("")}</div><div class="vc500">${C5.map(([id, n]) => `<button class="${id === c0 ? "on" : ""}" aria-pressed="${id === c0}" ${a("n9c5", id)}><i class="c9-${id}"><u></u></i><b>${n}</b></button>`).join("")}</div>`;
     };
     if (k === "v5") return sheet(`<div class="p zq9 v5s"><h2>타이머 모양</h2>${pk5()}</div>`);
-    if (k === "mode" && nw7()) return sheet(`<div class="p zq9 od3 v5s"><h2>타이머 모양</h2>${pk5()}<h2>러닝 화면</h2>${sc3().map(([id, on], i) => `<div class="row"><button class="f1" role="switch" aria-checked="${!!on}" ${a("n9o3", "s", i)}>${th9(id)}<b>${N3[id]}</b><span class="sw ${on ? "on" : ""}" aria-hidden="true"></span></button><button class="up" ${i ? "" : 'aria-disabled="true"'} aria-label="${N3[id]} 위로" ${a("n9o3", "u", i)}>${ic("up3", 22)}</button></div>`).join("")}</div>`);
+    if (k === "mode" && nw7()) return sheet(`<div class="p zq9 od3 v5s"><h2>타이머 모양</h2>${pk5()}<h2>러닝 화면</h2>${sc3().map((x, i) => [...x, i]).filter((x) => x[0] !== "map" || !nom9()).map(([id, on, i], n) => `<div class="row"><button class="f1" role="switch" aria-checked="${!!on}" ${a("n9o3", "s", i)}>${th9(id)}<b>${N3[id]}</b><span class="sw ${on ? "on" : ""}" aria-hidden="true"></span></button><button class="up" ${n ? "" : 'aria-disabled="true"'} aria-label="${N3[id]} 위로" ${a("n9o3", "u", i)}>${ic("up3", 22)}</button></div>`).join("")}</div>`);
     if (k === "cad") {
       const c = S.cd9;
       sheet(`<div class="p zq9">${nw7() ? `<button class="row cdr" role="switch" aria-checked="${!!c.on}" ${a("n9c", "on")}><h2 class="f1">메트로놈</h2><span class="sw ${c.on ? "on" : ""}" aria-hidden="true"></span></button>` : `<div class="row"><h2 class="f1">케이던스</h2>${sw(c.on, "n9c", "on")}</div>`}${lv() ? "" : `<div class="zg9 zg2">${[[0, "달리기"], [1, "걷기"]].map(([k2, n]) => `<button class="${!!X.cw === !!k2 ? "on" : ""}" ${a("n9c", "w", k2)}>${n}</button>`).join("")}</div>`}<div class="zcv9"><button class="ib" aria-label="느리게" ${a("n9c", "v", -1)}>${ic("minus", 26)}</button><b class="n">${cn()}</b><button class="ib" aria-label="빠르게" ${a("n9c", "v", 1)}>${ic("plus", 26)}</button></div><div class="zg9 g4">${(cv() === "w" ? cad.walk : cad.vals).map((v) => `<button class="${v === cn() ? "on" : ""}" ${a("n9c", "V", v)}><b class="n">${v}</b></button>`).join("")}</div><div class="zg9 g4">${cad.sounds.map(([s, n]) => `<button class="${s === c.s ? "on" : ""}" ${a("n9c", "s", s)}>${n}</button>`).join("")}</div></div>`);

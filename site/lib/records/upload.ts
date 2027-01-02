@@ -1,5 +1,5 @@
 // 앱 기록 → 계정 올리기(⑱-4, 서버 log_run · supabase/migrations/20261212110000_v2s_log_run_app.sql).
-// 올리는 것은 요약 숫자뿐: GPS 길 · 워치 원자료 · 심박은 기기에만(심박 칸은 처음부터 싣지 않고, 서버도 거절).
+// 올리는 것은 요약 숫자뿐: GPS 길 · 워치 원자료 · 심박 · 오르막은 기기에만(심박 칸은 처음부터 싣지 않고, 서버도 거절).
 // 출처: 로봄 앱 타이머 = APP_TIMER · 헬스 커넥트(워치) = HEALTH_CONNECT. 옛 HEALTH_LINKED(앱 0.23.8)는 쓰지 않아요.
 // 운영 서버는 피리님 DB 백업 뒤에야 이 migration 을 받아요 → 그 전에는 서버가 새 값을 거절해요.
 //   그래서 올리기는 **조용히 실패**해요: 오류를 던지지 않고, 기기 기록은 그대로 두고(지우거나 바꾸지 않음), 다음에 다시 올리면 돼요.
@@ -84,7 +84,7 @@ export async function appRunUuid(userId: string, runId: string): Promise<string>
 /**
  * 앱 기록 한 줄 → log_run 입력. 서버가 받지 않을 모양이면 null(올리지 않음).
  * 종류: 블록 결과가 둘 이상 = mixed · 하나면 그 블록 종류(쉬기 블록은 기록 아님) · 없으면 기록 종류(run · walk · strength).
- * 심박 · 길 · 구간(splits)은 싣지 않아요. 느낌(feeling)은 FEELING_SCORE 눈금(1~5)으로 실어요(총괄 12/12).
+ * 심박 · 길 · 구간(splits) · 오르막(up, elevGainM)은 싣지 않아요. 느낌(feeling)은 FEELING_SCORE 눈금(1~5)으로 실어요(총괄 12/12).
  */
 export function appRunInput(run: DeviceRun, id: string, blockResults?: readonly BlockResult[] | null, nowMs: number = Date.now()): LogRunInput | null {
   const source = appSourceOf(run);
@@ -109,7 +109,6 @@ export function appRunInput(run: DeviceRun, id: string, blockResults?: readonly 
   const feel = run.feeling ? FEELING_SCORE[run.feeling] : undefined;
   if (feel) input.feel = feel;
   if (typeof run.cadence === "number" && run.cadence >= 60 && run.cadence <= 260) input.cadence_spm = Math.round(run.cadence);
-  if (typeof run.elevGainM === "number" && run.elevGainM >= 0 && run.elevGainM <= 10_000) input.elevation_gain_m = Math.round(run.elevGainM);
   if (blocks) input.block_results = blocks.map(({ id: blockId, kind: blockKind, planned_sec, actual_sec, done }) => ({ id: blockId, kind: blockKind, planned_sec, actual_sec, done }));
   return input;
 }

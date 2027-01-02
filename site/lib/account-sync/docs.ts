@@ -31,7 +31,7 @@ export const newBase = (user: string): SyncBase => ({ v: 1, user, since: null, i
 // ── 기기 값 ↔ 보내는 모양 ──
 
 /** 기기에만 두는 칸(심박 · 길 · 구간 · 오르막). */
-const DEVICE_ONLY = ["hrAvg", "hrMax", "line", "splits", "up"] as const;
+const DEVICE_ONLY = ["hrAvg", "hrMax", "line", "splits", "up", "elevGainM"] as const;
 export function shareRun(run: DeviceRun): DeviceRun {
   const out = { ...run };
   for (const key of DEVICE_ONLY) delete out[key];
