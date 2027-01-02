@@ -1486,7 +1486,7 @@ const N90 = (() => {
       if (nw7()) S.tm9 = S.fp9 = PG()[0][0];
       same9();
       const x = LIB.find((z) => z.n === Run.o.n);
-      if (x && x.km && !Run.o.g) X.tk = x.km;
+      if (!Run.o.g) X.tk = NM7.far(Run.o.x || Run.o.u && (Plan.find(Run.o.u) || [])[2], Run.o.m) || x && x.km || 0;
     }
     cur().stay = () => {
       bk();

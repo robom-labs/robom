@@ -203,6 +203,21 @@ export function putRecords(runs: readonly DeviceRun[], store: Store | null = bro
   return writeLog([...fresh, ...all], store) ? fresh.map((run) => run.id) : null;
 }
 
+/** 이미 있는 기록에 비어 있는 칸만 채우기(571). 「끝남」이 먼저 와서 적힌 기록에 뒤이어 온 앱 기록의 발걸음 · 시작 시각을 잇는다. 있는 값은 안 바꿔요. */
+const FILL = ["startAt", "elapsedSec", "nonstopMin", "cadence", "blockResults"] as const;
+export function fillRecords(runs: readonly DeviceRun[], store: Store | null = browserStore()): number {
+  const came = new Map(runs.map((run) => [run.id, run]));
+  let filled = 0;
+  const next = readLog(store).map((own) => {
+    const from = came.get(own.id);
+    const add = from ? FILL.filter((key) => own[key] == null && from[key] != null) : [];
+    if (!add.length) return own;
+    filled += 1;
+    return { ...own, ...Object.fromEntries(add.map((key) => [key, from![key]])) };
+  });
+  return filled && writeLog(next, store) ? filled : 0;
+}
+
 /** 기록 한 줄 고치기(id · 적은 때는 그대로). */
 export function patchRun(id: string, patch: Partial<Omit<DeviceRun, "id" | "at">>, store: Store | null = browserStore()): DeviceRun | null {
   const all = readLog(store);

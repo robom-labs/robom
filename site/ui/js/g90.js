@@ -908,7 +908,7 @@ ${x.k === "str" ? fig(x) : x.g ? (TR5.cols(x) || "") + (k5 ? `<p class="gh5k"><b
           Run.ln = x.n;
         } else if (x.g && sg9(x)) {
           Run.sg = P9.flat(sg9(x)).map((s) => ({ c: CM[s.n] || "e", m: s.m, n: s.t.replace(/ [\d.]+분( \d+초)?$/, "") || s.t, k9: s.n }));
-          Run.ln = `${nm9(x)} ${x.m}분`;
+          Run.ln = `${nm9(x)} ${!wide9() && !Run.ind && !window.NOTRK9 && NM7.far(x) ? NM7.far(x) + "km" : x.m + "분"}`;
         }
         if (x.lk && !x.g) Run.ln = nm9(x);
         if (x.fg || x.g) {

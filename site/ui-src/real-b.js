@@ -501,6 +501,7 @@ if (REAL.msgs) {
       if (first) signGo();
       else login().catch(none);
     } else if (m.t === "done") BX.more().then((x) => x.done(m)).catch(none);
+    else if (m.t === "run") BX.busy = m.on === true || m.busy === true; // 앱이 달리는 중(1초마다, 끝나면 on: false)
     else if (m.t === "loc") BX.onLoc?.(m);
     else if (m.t === "kept") BX.kept = new Set(Array.isArray(m.ids) ? m.ids : []);
     else if (m.t === "run-gone") { RB.undone(m.id); re(); toast("지웠어요"); }

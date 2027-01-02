@@ -85,6 +85,8 @@
     /** 내 기록이 바뀌면 km는 그대로, 걸리는 분과 횟수만 새 페이스로 다시 잰다(386) */
     repace: () => { if (nv()) return; for (const k in Plan.d) if (k >= TODAY) for (const x of L_(k)) if (open(x) && x.kx && x.dx) { x.kx = val(x, k); fit(x); } T9.redo(); },
     on, sum, sumDay, more, ran, main, kind, fast, val, week, sun, race, hold, MAX,
+    /** 달리기를 끝낼 거리(571): 쉬지 않고 달리는 계획의 이지런과 롱런은 하루 창에 보이던 그 km. 나머지(빠른 훈련, 걷기를 섞은 것, 시간으로 짠 계획, 시작하면서 분을 바꾼 것)는 0 */
+    far: (x, m = x && x.m) => x && x.m === m && open(x) && !x.fg && "el".includes(x.g || "-") && (x.src === "p9" || x.kx && x.kq === x.m) && !nv() && !P9.flat(T9.sg9(x) || []).some((s) => s.n === "rest" || s.n === "walk") ? val(x) : 0,
     /** 하루: v로 */
     day: (k, v) => { hold(k); const x = main(k); if (!x || !can(k) && k >= TODAY) return false; if (val(x) === Math.round(v) || v < 1 || !nv() && v > MAX) return false; set(x, v); SH = null; return end(); },
     /** 하루의 종류. x는 휴식. 길게 뛰던 날을 빠른 날로 바꾸면 10km로 줄이고 나머지는 쉬운 날이 나눠 갖는다 */

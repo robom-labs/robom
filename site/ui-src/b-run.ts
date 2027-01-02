@@ -27,6 +27,11 @@ export function runRecord(done: RunDone, min = 60): Omit<DeviceRun, "id" | "at">
     ...(line ? { line } : {}),
   };
 }
+/** 이미 적힌 기록에 없는 1km마다와 길만(571). 앱 기록함으로 먼저 온 기록에는 둘 다 안 실려 온다. 둘 다 이 기기에만 남아요. */
+export function lacks(old: Pick<DeviceRun, "splits" | "line">, done: RunDone): Pick<DeviceRun, "splits" | "line"> {
+  const run = runRecord(done);
+  return { ...(run?.splits && !old.splits?.length ? { splits: run.splits } : {}), ...(run?.line && !old.line?.length ? { line: run.line } : {}) };
+}
 /** 새 화면의 느낌 0 가뿐, 1 적당, 2 힘듦. */
 export const FEEL = ["easy", "right", "hard"] as const;
 export const SCORE = [2, 3, 4] as const;

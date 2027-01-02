@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { lacks } from "../ui-src/b-run.ts";
 
 const src = readFileSync(new URL("../ui-src/real-b-more.js", import.meta.url), "utf8");
 const part = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a); assert.ok(a >= 0 && b > a, `${from} 자리를 못 찾음`); return src.slice(a, b).replace(/^export /gm, ""); };
@@ -13,7 +14,7 @@ const world = (S = {}) => {
   const env = {
     A: w.A, S, TODAY: "2026-12-28", KIND: "phone", FREE_: "자유 달리기", SENT: [], T: { trk: null, t0: 1 }, Run: { o: { n: "이지런", m: 30, u: "p1", g: "e" }, km: 5, e: 1800, lu: null }, BX: {},
     B: { log: { read: () => w.log, patch: (id, v) => (w.full ? null : Object.assign(w.log.find((r) => r.id === id), v)) } },
-    X: { saveRun: add, addRun: add },
+    X: { lacks, saveRun: add, addRun: add },
     Plan: { get d() { return w.d; }, find: (u) => { for (const [k, L] of Object.entries(w.d)) { const i = L.findIndex((x) => x.u === u); if (i >= 0) return [k, i, L[i]]; } return null; }, mk: (k, n, m) => ({ u: `n${++w.n}`, k, n, id: n, m }), save: () => !w.full },
     dlog: (k, id, m, u) => { const x = Object.values(w.d).flat().find((y) => y.u === u) || { u: `n${++w.n}`, k, id }; x.done = 1; x.did = m; return x; },
     toast: (t, _, mo) => { w.said.push(t); w.more = mo || null; },

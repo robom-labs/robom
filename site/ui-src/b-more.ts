@@ -5,7 +5,7 @@ import { personalBests } from "@/lib/records/bests";
 import { addRecord, kindOf, patchRun, putRecords, readLog, type DeviceRun } from "@/lib/records/quick";
 import { WEB_RUN_TRACK_ON } from "@/lib/site";
 import { makeTracker } from "./b-gps";
-import { FEEL, SCORE, runRecord, type RunDone } from "./b-run";
+import { FEEL, SCORE, lacks, runRecord, type RunDone } from "./b-run";
 import { PHOTO_KEY } from "./b-photo";
 
 const PHOTO_SIDE = 256;
@@ -35,6 +35,7 @@ export const saveRun = (done: RunDone, id = "", min = 60) => {
   const saved: DeviceRun = { ...run, id, at: Date.now() };
   return putRecords([saved]) ? saved : null;
 };
+export { lacks };
 export const feel = (id: string, at: number) => (FEEL[at] ? patchRun(id, { feeling: FEEL[at], feel: SCORE[at] }) : null);
 export async function health(action: "connect" | "import") {
   const result = await callHealth(action);

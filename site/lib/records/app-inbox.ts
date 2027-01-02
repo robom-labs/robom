@@ -8,7 +8,7 @@
 import { handoffAllowed, type HandoffWindow } from "../auth/app-handoff";
 import { addDaysIso, todayInKorea } from "../dates";
 import { mergeLog } from "./merge";
-import { putRecords, readLog, type DeviceRun, type RecordKind } from "./quick";
+import { fillRecords, putRecords, readLog, type DeviceRun, type RecordKind } from "./quick";
 import { blockResultsOk, type BlockResult } from "./upload";
 
 export const RECORDS_FN = "robomAppRecords";
@@ -133,6 +133,7 @@ export function receiveAppRecords(input: unknown, store: Store | null, today: st
   const before = new Set(readLog(store).map((run) => run.id));
   const fresh = good.filter((run) => !before.has(run.id));
   duplicate += good.length - fresh.length;
+  if (good.length > fresh.length) fillRecords(good, store);
   const added = fresh.length ? putRecords(fresh, store) : [];
   if (added === null) return { ok: false, reason: "unavailable" };
   const addedSet = new Set(added);

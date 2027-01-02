@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { lacks } from "../ui-src/b-run.ts";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8"), src = read("../ui-src/real-b-more.js");
 const part = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a); assert.ok(a >= 0 && b > a, `${from} 자리를 못 찾음`); return src.slice(a, b).replace(/^export /gm, ""); };
@@ -13,7 +14,7 @@ const world = (d = {}) => {
     S: w.S, TODAY: "2026-12-28", T0: "2026-12-28", FREE_: "자유 러닝", SENT: [], LEFT: [],
     dadd: (t, n) => new Date(Date.parse(t) + n * 864e5), iso: (t) => t.toISOString().slice(0, 10),
     B: { log: { read: () => w.log, patch: (id, v) => Object.assign(w.log.find((r) => r.id === id), v) } },
-    X: { saveRun: (r, id) => { const q = { id: id || `r${w.log.length}`, ...r }; w.log.push(q); return q; }, addRun: (r) => { w.log.push(r); return r; }, feel: (id, v) => Object.assign(w.log.find((r) => r.id === id), { feel: v }) },
+    X: { lacks, saveRun: (r, id) => { const q = { id: id || `r${w.log.length}`, ...r }; w.log.push(q); return q; }, addRun: (r) => { w.log.push(r); return r; }, feel: (id, v) => Object.assign(w.log.find((r) => r.id === id), { feel: v }) },
     Plan: { get d() { return w.d; }, find, mk: (k, id, m) => ({ u: `n${++w.n}`, k, id, n: id, m }), save: () => true },
     tfind: (k, id, day) => (w.d[day] || []).find((x) => !x.done && x.k === k && x.id === id), dsrt() {},
     dlog: (k, id, m, u) => { const f = u && find(u), x = f && !f[2].done ? f[2] : { u: `n${++w.n}`, k, id, n: id, m }; if (!(w.d["2026-12-28"] ||= []).includes(x) && (!f || f[2].done)) w.d["2026-12-28"].push(x); x.done = 1; x.did = m; return x; },
@@ -140,7 +141,7 @@ test("오래된 결과, 다른 날, 다른 달리기, 동작을 하는 중에는
 });
 
 test("태블릿 앱에는 start 를 보내지 않는다(달리기 화면이 없어 눌러도 아무 일이 없다)", () => {
-  const go = (app, own = true) => { let ran = 0, sent = 0; new Function("BX", "X", "Run", "lft", "native", "sheet", "A", "closeSheet", "f", `${part("export function go(f, o, Q)", "// ── 앱의 달리기 ──")}\ngo(f, { n: "이지런" });`)({ app, own: () => own }, { gpsOn: false, terms: { has: () => true } }, {}, () => [], () => sent++, () => {}, {}, () => {}, () => ran++); return [ran, sent]; };
+  const go = (app, own = true) => { let ran = 0, sent = 0; new Function("BX", "X", "Run", "lft", "native", "sheet", "A", "closeSheet", "f", `${part("export function go(f, o, Q)", "// ── 앱의 달리기 ──")}\n${part("const inRun =", "/** 앱의 달리기가 끝났다")}\ngo(f, { n: "이지런" });`)({ app, own: () => own }, { gpsOn: false, terms: { has: () => true } }, {}, () => [], () => sent++, () => {}, {}, () => {}, () => ran++); return [ran, sent]; };
   assert.deepEqual(go({ build: 116, tablet: true }, false), [1, 0]);
   assert.deepEqual(go({ build: 117, tablet: true }), [1, 0]);
   assert.deepEqual(go({ build: 116 }, false), [0, 1], "휴대폰 옛 앱은 그대로 앱이 달린다");
