@@ -6,7 +6,7 @@ import type { PlaceKind } from "@/data/places";
 import { courseLine, lengthLine, type CourseLen } from "./card-types";
 
 /** "4.2km · 한 바퀴" / "2.6mi · 편도" */
-export function CourseLenText({ len }: { len: { km: number; loop: boolean } }) {
+export function CourseLenText({ len }: { len: { km: number; loop: boolean; open?: boolean } }) {
   const { prefs } = useUnits();
   return <>{courseLine(len, prefs.unit)}</>;
 }

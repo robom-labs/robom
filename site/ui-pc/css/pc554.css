@@ -1,0 +1,24 @@
+/* 말씀 554: 탭 크기마다. 태블릿 세로와 펼친 폴드 */
+/* 펼친 폴드(673)도 밀리지 않게 바닥 너비를 640으로 */
+@media(max-width:699px){.pcx>#pc:not(.pl):not(.biz){width:100%;min-width:640px}}
+@media(max-width:639px){.pcx>#pc:not(.pl):not(.biz){width:640px}}
+/* 좁은 위쪽 줄: 동네 이름이 잘리지 않게 날씨를 뺀다(오늘 화면에 크게 있다). 손에 든 기기에서는 「훈련을 휴대폰으로」도 뺀다 */
+@media(max-width:740px){#pc .x_lw>:not(.x_lp){display:none}#pc .x_lw .x_lp{flex:none}}
+@media(max-width:740px) and (pointer:coarse){#pc .x_ph0{display:none}}
+/* 헬스, 태블릿 세로: 사람과 설명이 들어갈 높이를 먼저 잡고 앞, 옆, 뒤, 느리게와 횟수 줄은 그 아래로 */
+@media(max-width:999px){
+#pc .gy_g{height:auto;min-height:calc(100vh - var(--x_top) - var(--gy_rh) - 88px);grid-template-rows:auto minmax(456px,1fr)}
+#pc .gy_vs{left:0;right:0;top:auto;display:flex;justify-content:center;gap:6px;z-index:2}
+#pc:has(.gp_t) .gy_vs{bottom:66px}#pc:has(.gp_h) .gy_vs{bottom:152px}
+#pc:has(.gp_t) .gy_md{bottom:116px}#pc:has(.gp_h) .gy_md{bottom:200px}
+}
+@media(max-width:740px){#pc .gy_ms button{width:40px;font-size:21px}#pc [data-pn="gym.left"]{gap:14px 12px}#pc .gy_st{width:300px}#pc .sdo button{padding-left:12px;padding-right:12px}#pc[data-s=gym]{--gy_h1:70px;--gy_n:124px}#pc .gy_g{grid-template-columns:minmax(0,1fr) 284px}#pc .gy_pl{width:284px}}
+/* 노트북(1366x768, 1280x720): 헬스 단추가 아래 부위 칸과, 자세 설명이 앞, 옆, 뒤 단추와 겹치던 것. 다 들어갈 높이를 먼저 잡는다 */
+@media(min-width:1180px) and (max-height:799px){#pc .gy_g{min-height:480px}}
+@media(min-width:1000px) and (max-width:1179px) and (max-height:799px){#pc .gy_g{min-height:520px}}
+/* 1920 크기의 모니터(창 높이 940~1060): 글이 보기 단추에, 왼쪽 단추가 부위 줄에, 횟수 칸이 순서 칸에 겹치던 것 */
+@media(min-width:1800px) and (max-width:2399px) and (min-height:940px){#pc .gy_mv.gp{width:auto;right:0;zoom:1.12}}
+@media(min-width:1700px) and (min-height:940px) and (max-height:1059px),(min-width:2300px) and (min-height:940px) and (max-height:1125px){#pc[data-s=gym]{--gy_h1:92px;--gy_n:168px}#pc [data-pn="gym.mid"]>.fm{zoom:.84}#pc:has(.gp_h) .gy_vs{bottom:182px}#pc [data-pn="gym.left"]{padding-top:20px}}
+/* 아주 넓고 낮은 창: 글자 배율이 커서 한 번 더 줄인다 */
+@media(min-width:2300px) and (min-height:940px) and (max-height:1125px){#pc .gy_mv.gp{zoom:1.15}}
+@media(min-width:2300px) and (min-height:940px) and (max-height:1059px){#pc [data-pn="gym.mid"]>.fm{zoom:.67}}

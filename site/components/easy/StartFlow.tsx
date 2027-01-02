@@ -238,7 +238,8 @@ export function StartFlow() {
   const session = progress?.session ?? null;
   const end = useCallback((sec: number) => setView({ at: "done", sec }), []);
 
-  if (state === undefined) return <div className="ez-wait" role="status" aria-busy="true"><h1 className="sr-only">처음 달리기</h1></div>;
+  // 붙기 전(서버가 만든 쪽)에도 고를 것을 그대로 보인다: 전에는 빈 화면이라 검색 로봇과 느린 폰이 아무것도 못 봤다(546)
+  if (state === undefined) return <Pick initial="walkrun" onDone={() => {}} />;
 
   if (at.at === "pick" || !state || state.pick === "record") {
     return (

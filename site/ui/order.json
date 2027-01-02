@@ -71,7 +71,9 @@
   "css/p502.css",
   "css/p496c.css",
   "css/p519.css",
-  "css/p526.css"
+  "css/p526.css",
+  "css/rw547.css",
+  "css/rest548.css"
  ],
  "js": [
   "moves",
@@ -158,11 +160,15 @@
   "p225_da",
   "p273",
   "fit1",
+  "lim551",
   "p246_sa",
   "w1_talk",
   "w1_read",
   "fx294",
   "p300",
-  "nm374"
+  "nm374",
+  "rw547",
+  "rest548",
+  "gl549"
  ]
 }

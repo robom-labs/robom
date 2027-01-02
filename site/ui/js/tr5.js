@@ -66,7 +66,7 @@
       return "";
     }
   };
-  const NX = { e0: "회복런", t7: "파틀렉", e2: "스트라이드" }, L12 = [["편하게", [["e", "이지런", "대화하며 편하게"], ["l", "롱런", "편하게 오래"], ["e0", "회복런", "아주 천천히"], ["w", "달리기와 걷기", "번갈아 반복"]]], ["빠르게", [["t", "템포런", "숨차게 유지"], ["f", "인터벌", "빠르게 반복"], ["h", "힐", "오르막 반복"], ["r", "레이스페이스", "대회 페이스"], ["t7", "파틀렉", "속도 바꾸며"], ["e2", "스트라이드", "끝에 20초씩 빠르게"]]]];
+  const NX = { e0: "회복런", t7: "파틀렉", e2: "스트라이드" }, L12 = [["편하게", [["e", "이지런", "대화하며 편하게"], ["l", "롱런", "편하게 오래"], ["e0", "회복런", "아주 천천히"], ["w", "달리기와 걷기", "번갈아 반복"]]], ["빠르게", [["t", "템포런", "숨차게 유지"], ["f", "인터벌", "빠르게 반복"], ["h", "힐 트레이닝", "오르막 반복"], ["r", "레이스페이스", "대회 페이스"], ["t7", "파틀렉", "속도 바꾸며"], ["e2", "스트라이드", "끝에 20초씩 빠르게"]]]];
   const ms12 = (k) => {
     if (k.length === 1) return rg(k);
     const e = cat(k), M = [];
@@ -140,7 +140,7 @@
   };
   const str5 = () => {
     const m = smn();
-    return `<section class="k5 st5 wk5 t5 s">${BK()}<div class="k5t">${T9.tabs("str")}</div>${adb()}<div class="t5h">${wide() ? "" : '<p class="t5a">전체 시간</p>'}${big(m, "smn9")}${document.querySelector("#app.wide") ? qk([10, 15, 20, 30, 40, 60], m, "sm98") : ""}</div>${sdb()}<ul class="t5l">${SC.map((q) => row(q[1], q[2], a("t5s", q[0]), ((n) => n ? `바닥 ${n}개` : "모두 서서")(fln(SET(R9.bs(q[0], m)))), `<i class="t5p">${window.M90 && M90.part ? M90.part(q[0]) : man(q[4], 60)}</i>`)).join("")}${window.M90 ? row("부위 선택", "원하는 근육만", a("bd9"), "", `<i class="t5p t5i">${ic("tune", 26)}</i>`) : ""}</ul>${mine("str")}</section>`;
+    return `<section class="k5 st5 wk5 t5 s">${BK()}<div class="k5t">${T9.tabs("str")}</div>${adb()}<div class="t5h">${wide() ? "" : '<p class="t5a">전체 시간</p>'}${big(m, "smn9")}${document.querySelector("#app.wide") ? qk([10, 15, 20, 30, 40, 60], m, "sm98") : ""}</div>${sdb()}<ul class="t5l">${SC.map((q) => row(q[1], q[2], a("t5s", q[0]), ((n) => n ? `눕는 동작 ${n}개` : "서서 하는 동작")(fln(SET(R9.bs(q[0], m)))), `<i class="t5p">${window.M90 && M90.part ? M90.part(q[0]) : man(q[4], 60)}</i>`)).join("")}${window.M90 ? row("부위 선택", "원하는 근육만", a("bd9"), "", `<i class="t5p t5i">${ic("tune", 26)}</i>`) : ""}</ul>${mine("str")}</section>`;
   };
   const sfit = (c, m) => ST.filter((e) => e.c === c && sid(e, m));
   A.t5s = (c) => {

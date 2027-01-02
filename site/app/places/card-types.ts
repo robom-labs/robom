@@ -2,7 +2,7 @@
 import type { Place, PlaceKind } from "@/data/places";
 
 /** 코스 길이: 선 길이(km)와 한 바퀴인지. 선이 없으면(실내 등) null. */
-export type CourseLen = { km: number; loop: boolean } | null;
+export type CourseLen = { km: number; loop: boolean; open?: boolean } | null;
 
 /** 목록 작은 사진: 사진 · 코스 그림(76px 틀에 맞춘 선) · 없음(종류 그림). */
 export type PlaceThumbData =
@@ -40,12 +40,14 @@ export function lengthText(km: number, unit: "km" | "mile" = "km") {
 /** 카드의 코스 줄: "코스 2.3km · 왕복 4.6km" / "한 바퀴 2.4km" / "트랙 한 바퀴 400m" / "실내 · 바깥 코스 없음". (data/place-summary.ts placeLengthText 와 같은 글, 단위만 설정대로) */
 export function lengthLine(len: CourseLen, kind: PlaceKind, unit: "km" | "mile" = "km") {
   if (!len) return kind === "실내" ? "실내, 바깥 코스 없음" : "코스 선 없음";
+  if (len.open) return "왕복으로 달리는 길"; // 길이를 모르는 길(546)
   if (len.loop) return `${kind === "운동장" ? "트랙 " : ""}한 바퀴 ${lengthText(len.km, unit)}`;
   return `코스 ${lengthText(len.km, unit)}, 왕복 ${lengthText(len.km * 2, unit)}`;
 }
 
 /** 코스 칸 글: "4.2km · 한 바퀴" / "2.3km · 편도"(data/places-courses.ts courseText 와 같은 글, 단위만 설정대로). */
-export function courseLine(len: { km: number; loop: boolean }, unit: "km" | "mile" = "km") {
+export function courseLine(len: { km: number; loop: boolean; open?: boolean }, unit: "km" | "mile" = "km") {
+  if (len.open) return "왕복";
   return `${lengthText(len.km, unit)}, ${len.loop ? "한 바퀴" : "편도"}`;
 }
 

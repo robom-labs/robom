@@ -33,7 +33,7 @@ export function ToolPage({ id, children, after }: { id: string; children: ReactN
   const tool = need(id);
   return (
     <AppShell active="tools">
-      <PageHeader breadcrumb={[{ label: "러닝 도구", href: "/tools/" }, { label: tool.title }]} title={tool.title} meta="가입 없이 무료, 넣은 값은 이 브라우저에 기억해요" />
+      <PageHeader breadcrumb={[{ label: "러닝 도구", href: "/tools/" }, { label: tool.title }]} title={tool.title} meta="넣은 값은 이 브라우저에 기억해요" />
       <p className="tl-about">{tool.about}</p>
       {children}
       <details className="tl-how">

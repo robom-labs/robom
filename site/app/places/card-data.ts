@@ -22,7 +22,7 @@ export function thumbOf(place: Pick<Place, "id">): PlaceThumbData {
 /** 코스 길이(숫자만 — 글은 화면에서 단위 설정에 맞춰 만든다). */
 export function lenOf(place: Pick<Place, "id" | "kind" | "course">): CourseLen {
   const course = placeCourse(place.id);
-  if (course) return { km: course.km, loop: course.loop };
+  if (course) return { km: course.km, loop: course.loop, ...(course.open ? { open: true } : {}) };
   return null;
 }
 

@@ -64,6 +64,8 @@ ckey = (c) => (c.rs ? Object.keys(c.rs)[0] : 14);
 /** 지도 한 칸(코스 자세히 · 기록 · 대회 자리): 길이나 핀에 맞춘 자리 하나를 따로 만든다. */
 const mbox = (k, P, w, h, inner, z = 15) => {
   const W0 = Math.max(w, 560), b = bbox(P), p = pj(k, bmid(b), zfit(b, Math.min(w, 390) - 44, h - 44, z), W0, h);
+  // 지도마다 제 이름: 한 화면에 여럿이면 뒤에 그린 것의 자리로 앞 지도가 깔렸다(새 정모 지도에 다른 정모의 동네가 나옴)
+  PJ[(p.id = [k, ...p.at, p.z, W0, h].join("_"))] = p;
   return `<span style="position:absolute;left:50%;top:50%;width:${W0}px;height:${h}px;transform:translate(-50%,-50%);display:block"><img src="${mimg(k)}" width="${W0}" height="${h}" alt="네이버 지도" style="max-width:none;display:block">${inner(pxy(P, k), p)}</span>`;
 };
 const mline = (Q, wd) => { const d = "M" + Q.map((q) => q.join(" ")).join("L"), s = (c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`; return `${s("#fff", wd * 1.8)}${s("#ff3d26", wd)}<circle cx="${Q[0][0]}" cy="${Q[0][1]}" r="${wd * 1.1}" fill="#fff" stroke="#ff3d26" stroke-width="${wd * 0.7}"/>`; };
@@ -82,7 +84,11 @@ jmap = (p, w, h, z) => mp8() ? MP8.j(p, w, h, z) : mbox("jm", [p], w, h, (Q) => 
 // ── 네이버 지도 끼우기: "네이버 지도" 그림 자리를 찾아 같은 자리 · 같은 배율의 지도를 깐다(움직임은 화면이 한다) ──
 const NMS = new Map(), NMX = { bad: 0 };
 function nmap(maps, im, P) {
-  const box = im.closest("[id]")?.id || "", key = `${box}/${P.w}`;
+  const box = im.closest("[id]")?.id || "", keys = (n) => `${box}/${P.w}x${P.h}/${n}`;
+  // 다른 그림이 쓰고 있는 지도는 빼앗지 않는다
+  let n_ = 0;
+  while ((({ im: o } = {}) => o && o !== im && o.isConnected)(NMS.get(keys(n_)))) n_++;
+  const key = keys(n_);
   let m = NMS.get(key);
   if (!m) {
     const el = document.createElement("div");
@@ -90,6 +96,7 @@ function nmap(maps, im, P) {
     el.style.cssText = `width:${P.w}px;height:${P.h}px`;
     NMS.set(key, (m = { el, n: 0 }));
   }
+  m.im = im;
   im.after(m.el);
   const at = P.at.join() + P.z;
   if (!m.map) m.map = new maps.Map(m.el, { center: new maps.LatLng(...P.at), zoom: P.z, draggable: false, pinchZoom: false, scrollWheel: false, keyboardShortcuts: false, disableDoubleClickZoom: true, disableDoubleTapZoom: true, disableTwoFingerTapZoom: true, disableKineticPan: true, tileTransition: false, scaleControl: false, zoomControl: false, mapDataControl: false, mapTypeControl: false });
@@ -363,7 +370,16 @@ for (const k of ["pinm", "mkjm"]) { const f = R[k]; R[k] = (...q) => { cneed("ne
 {
   const r0 = A.regs, h0 = A.mhome, f0 = A.cfor, r1 = rcrs;
   A.regs = (r) => (r === "내 주변" && !PLC.on ? A.place() : (PLC.pick = r !== "내 주변", r0(r)));
-  A.mhome = () => (PLC.on ? h0() : A.place());
+  A.mhome = () => REAL.findFor(h0);
+  A.mhome2 = ((f) => () => REAL.findFor(f))(A.mhome2);
+  // 대회장에서 보는 중이어도 내 자리로(위치 단추는 모두 같은 일)
+  A.mxme = ((f) => (...z) => REAL.findFor(() => {
+    PLC.go = Date.now() + 1500;
+    if (cur().p?.at == null) f(...z);
+    // 내가 선 건물이 보일 만큼 가까이. 대회 지도는 가까운 대회가 보이는 원래 배율 그대로
+    const X = window.MX9, p = !X?.isR() && X?.me();
+    if (p) X.fly({ x: p.x, y: p.y, z: Math.max(X.M.z, 16) });
+  }))(A.mxme);
   A.cfor = (g) => { f0(g); if (!PLC.on) A.place(); };
   rcrs = (x) => { cneed("near"); return r1(x); };
 }

@@ -971,7 +971,7 @@ window.MK99 = (() => {
       }
     }
     if (o.ring && o.me) {
-      const R0 = o.rk * k, mx = X(o.me.x), my = Y(o.me.y), t = "여기서 " + o.ring + "km", hw = tw(t, "800 14px") / 2 * F + 5;
+      const R0 = o.rk * k, mx = X(o.me.x), my = Y(o.me.y), t = (S.gps8 ? place() + "에서 " : "여기서 ") + o.ring + "km", hw = tw(t, "800 14px") / 2 * F + 5;
       for (const [an, e9] of [0.5, 2, 4].flatMap((e) => [-90, -80, -100, -70, -110, 90, 80, 100, 70, 110, -60, -120, 60, 120, -50, -130, 50, 130, -40, -140, 40, 140, -30, -150, 30, 150, -15, -165, 15, 165, 0, 180].map((a2) => [a2, e]))) {
         const x = mx + R0 * Math.cos(an * Math.PI / 180), y = my + R0 * Math.sin(an * Math.PI / 180), b = [x - hw, y - 11, x + hw, y + 11];
         if (b[0] < I[0] || b[2] > I[2] || b[1] < I[1] || b[3] > I[3] || cross(b, -1) > e9 || B.concat(AV, NM).some((q) => hit(q, b, 3))) continue;

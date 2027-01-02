@@ -1,0 +1,46 @@
+/* 말씀 555: PC와 태블릿의 「오늘」은 하늘이 화면을 가득 채우고 기온, 옷, 사람이 먼저. 기획 PLAN_555 */
+#pc[data-s=today]>.x_bg{background:none;visibility:hidden}
+/* 하늘 위의 메뉴는 어느 테마에서나 흰 글자 */
+#pc[data-s=today]:not(.sc)>.x_top{--ink:#fff;--mut:#e3e9f7;--x_tab:#e3e9f7;--x_edge:#ffffffb0;color:#fff}
+#pc[data-s=today]:not(.sc)>.x_top::before{opacity:0}
+#pc[data-s=today]:not(.sc)>.x_top .x_fc:not(:has(img)){background:#0f1d3f90;color:#fff}
+#pc[data-s=today]:not(.sc)>.x_top .x_bell>:not(svg){background:#fff;color:#101b36}
+#pc[data-s=today]:not(.sc)>.x_top :is(.x_nv button,.x_lg,.x_ph0,.x_ib){color:#fff}
+#pc[data-s=today] .hm_top{display:block;position:relative;z-index:0;height:clamp(560px,calc(100vh - var(--hm_wk) - 12px),1000px);min-height:0;margin:calc(var(--x_top)*-1) calc(var(--x_px)*-1) 0}
+#pc[data-s=today] .hm_top:has(+[data-pn="today.week"]:empty){height:clamp(560px,calc(100vh - 64px),1000px)}
+#pc[data-s=today] [data-pn="today.week"]:empty{display:none}
+#pc[data-s=today] .hm_top>[data-pn="today.wx"]{position:absolute;inset:0;width:auto;margin:0;padding:0}
+#pc[data-s=today] .hm_sk{width:100%;height:100%;border-radius:0;--pd:max(var(--x_px),22px);--st:clamp(98px,13.5cqh,122px);--tp:calc(var(--x_top) + 20px);--pw:clamp(180px,min(45cqh,33cqw),440px);--lw:clamp(244px,23.6cqw,380px)}
+#pc[data-s=today][data-th=band] .hm_sk{border-radius:0 0 48px 48px}
+#pc[data-s=today] .hm_sk::before{background:linear-gradient(90deg,#08133070,#08133045 40%,#08133014 70%,#0000),linear-gradient(#08133066,#0813301f calc(var(--x_top) + 10px),#0000 calc(var(--x_top) + 70px))}
+#pc[data-s=today] .hm_sk .hm_ps{right:calc(var(--pd) + 1cqw);top:calc(var(--x_top) + 8px);bottom:calc(var(--st) + 10px);width:var(--pw)}
+#pc[data-s=today] .hm_sk .hm_wr{inset:0 calc(var(--pd) + var(--pw) + var(--lw) + max(4cqw,48px)) var(--st) 0;padding:var(--tp) 0 clamp(14px,3cqh,30px) var(--pd);gap:10px}
+#pc[data-s=today] .hm_sk .hm_wh em{display:block;font-style:normal;font-weight:700;font-size:clamp(16px,2.6cqh,22px);margin-bottom:.35em}
+#pc[data-s=today] .hm_sk h2{font-size:clamp(34px,min(9.8cqh,5cqw),96px)}
+#pc[data-s=today] .hm_sk .hm_wh>b{font-size:clamp(17px,3.1cqh,26px)}
+#pc[data-s=today] .hm_sk .hm_wt_>span{font-size:clamp(17px,3.2cqh,28px)}
+#pc[data-s=today] .hm_sk .hm_wt_>.x_n{font-size:clamp(100px,min(calc(44cqh - 110px),16cqw),350px);line-height:.9}
+#pc[data-s=today] .hm_sk .hm_wm{font-size:clamp(15px,min(2.7cqh,1.75cqw),23px)}
+#pc[data-s=today] .hm_sk .hm_wo{right:calc(var(--pd) + var(--pw) + max(2.4cqw,36px));bottom:calc(var(--st) + clamp(14px,3cqh,30px));width:var(--lw);grid-template-rows:none;grid-auto-rows:2.5em;gap:clamp(7px,1.3cqh,12px);font-size:clamp(16px,2.5cqh,22px)}
+.hm_sk .hm_wo i{display:inline-flex;align-items:center;gap:3px}
+.hm_sk .hm_wo i u{width:.72em;height:.5em;border-radius:3px;background:#ffffff38}
+.hm_sk .hm_wo i u:last-of-type{margin-right:.35em}
+.hm_sk .hm_wo i:is([data-t="1"],[data-t="2"],[data-t="3"]) u:nth-child(1),.hm_sk .hm_wo i:is([data-t="2"],[data-t="3"]) u:nth-child(2),.hm_sk .hm_wo i[data-t="3"] u:nth-child(3){background:#fff}
+/* 눈이 쌓여 바닥이 희어도 습도와 바람이 읽히게 옷 목록과 같은 바탕 */
+@media(min-width:1000px){#pc[data-s=today] .hm_sk .hm_wm{align-self:flex-start;justify-self:start;margin-top:auto;width:max-content;background:#0f1d3f8c;border-radius:14px;padding:.55em .9em;margin-left:-.1em}}
+#pc[data-s=today] .hm_wk::before{display:none}
+#pc[data-s=today] .hm_sk .hm_hs{padding:0 calc(var(--pd) - 8px)}#pc[data-s=today] .hm_sk .hm_hs button{padding:10px 0 12px;margin:5px 1px}
+/* 태블릿 세로, 펼친 폴드, 좁힌 창: 왼쪽에 기온과 옷, 오른쪽에 사람 */
+@media(max-width:999px){
+#pc[data-s=today] .hm_top{height:clamp(812px,calc(100vh - var(--hm_wk) - 12px),1040px)}
+#pc[data-s=today] .hm_top:has(+[data-pn="today.week"]:empty){height:clamp(812px,calc(100vh - 64px),1040px)}
+#pc[data-s=today] .hm_sk{--st:100px;--pw:clamp(220px,min(44cqh,42cqw),400px);--lw:min(calc(100cqw - var(--pd)*2 - var(--pw) - 1cqw),380px)}
+#pc[data-s=today] .hm_sk .hm_wr{inset:0 var(--pd) auto 0;padding-bottom:0;display:block}
+#pc[data-s=today] .hm_sk h2{font-size:clamp(36px,6.6cqw,56px)}
+#pc[data-s=today] .hm_sk .hm_wh>b{font-size:clamp(16px,2.4cqw,20px)}
+#pc[data-s=today] .hm_sk .hm_wt_{margin-top:clamp(12px,calc((100cqh - 812px)*.18 + 12px),44px)}
+#pc[data-s=today] .hm_sk .hm_wt_>span{font-size:clamp(17px,2.5cqw,21px)}
+#pc[data-s=today] .hm_sk .hm_wt_>.x_n{font-size:clamp(116px,calc(100cqh*.15),170px)}
+#pc[data-s=today] .hm_sk .hm_wm{margin-top:10px;font-size:clamp(15px,2.2cqw,18px)}
+#pc[data-s=today] .hm_sk .hm_wo{right:auto;left:var(--pd);bottom:calc(var(--st) + 16px);grid-auto-rows:36px;gap:6px;font-size:16px}
+}

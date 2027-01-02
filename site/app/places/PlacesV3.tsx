@@ -55,7 +55,7 @@ export function PlacesV3({ cards, children }: { cards: Readonly<Record<string, P
           {rows.slice(0, shown).map(({ place }) => {
             const card = cards[place.id];
             const slug = sidoByName(place.sido)?.slug;
-            const len = card?.len ? lengthText(card.len.km) : null;
+            const len = card?.len && !card.len.open ? lengthText(card.len.km) : null;
             const thumb = card?.thumb;
             return (
               <li key={place.id}>

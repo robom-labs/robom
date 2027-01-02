@@ -1,0 +1,23 @@
+/* 줄 맞춤(548) */
+#app .rsn{scroll-snap-type:y mandatory;overscroll-behavior:contain}
+#app .rsn>li,#app .rsn>ul>li,#app .rsn>.t5e,#app .rsn>.m5rr,#app .rsn.m5g3>button{scroll-snap-align:start}
+#app .rsh,#pc .rsh{opacity:0!important;pointer-events:none}
+#app :is(.t5l>li,.rn12>li,.j7c,.m5rr,.qk9>button){transition:opacity .12s}
+#app .thp .thf{height:var(--th,544px)}
+#app .r5s.rsn{scroll-padding-top:8px;-webkit-mask-image:none;mask-image:none}
+/* 테마 미리 보기가 전화기 그림을 끝까지 채운다(높이가 줄어들어 아래가 비던 것) */
+#app#app:not(.wide) .thp .app.thm{height:calc(100%/.6616)!important;max-height:none!important;min-height:0!important}
+/* 배지 칸: 줄 높이에 맞춰 메달이 줄어든다. 글이 아래 줄에 닿지 않게 */
+#app#app:not(.wide) .bdgs .m5v[data-rest]>button>img{width:min(calc(var(--rh,144px) - 52px),104px);height:min(calc(var(--rh,144px) - 52px),104px)}
+
+#app:not(.wide) #hubx .s2l{scroll-snap-type:y proximity}#app:not(.wide) #hubx .s2l>.s2r{scroll-snap-align:start}#app:not(.wide) #hubx .s2r{transition:opacity .12s}
+
+/* 운동 설정 목록: 반만 보이는 줄을 감추므로 아래 흐림은 뺀다. 작은 폰(344~389)에서 달력 메달의 작은 메달이 오른쪽에서 잘리던 것(말씀 554) */
+#app#app:not(.wide) #gs9 .gs_l{-webkit-mask:none;mask:none;padding-bottom:8px}#gs9 .gs_l>*{transition:opacity .12s}
+@media(max-width:389px){#app#app:not(.wide) .rwx{right:-1px}}
+
+/* 대회 찾기와 운동 하나: 아래에 반만 걸린 줄을 감춘다. 가로로 눕힌 폰에서 배지 그림이 점만 하게 줄던 것(말씀 554) */
+#app#app:not(.wide) :is(#mxfr>button.li,#srows .srw,#swm>.wmi){transition:opacity .12s}
+@media(max-height:430px) and (orientation:landscape){#app#app:not(.wide) .ml5.bdg1{height:auto;min-height:100%;overflow:visible}#app#app:not(.wide) .ml5.bdg1>.m5x{flex:0 0 190px!important}}
+/* 옷차림: 비, 눈 단추를 없앤 자리(말씀 556). 글과 사람 그림 사이 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #wearb .owt{height:auto!important;min-height:0!important;padding-top:16px!important;padding-bottom:14px!important}

@@ -154,3 +154,11 @@ test("동작 그림마다 목록에 쓸 한 장면이 있음", () => {
     assert.ok(statSync(new URL(`still/${k}.webp`, ui)).size < 40_000, `${k} 한 장면은 작게`);
   }
 });
+
+test("끝낸 훈련의 거리는 기록에 적힌 거리예요. 분과 페이스로 어림하지 않아요", () => {
+  const day = "2027-01-02", run = (km) => ({ ...NONE, runs: new Map([[day, [{ min: 31, km }]]]) });
+  const one = (km) => { const x = { u: "a", k: "run", m: 30 }; P.markDone(day, [x], run(km)); return x; };
+  assert.deepEqual([one(5).done, one(5).did, one(5).dk], [1, 31, 5]);
+  assert.equal(one(5.018).dk, 5.02);
+  assert.equal(one(0).dk, undefined); // 거리 없이 시간만 적은 기록
+});

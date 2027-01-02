@@ -362,7 +362,11 @@ test("자료로 만드는 새 쪽(러닝 코스 곳마다·대회 모아 보기�
   assert.ok(marathon.includes('href="/races/region/seoul/"') && marathon.includes('href="/races/distance/full/"'), "대회 → 모아 보기");
   const beach = await (await render("/places/busan/gwangalli-beach/")).text();
   const beachVisible = visibleHtml(beach);
-  assert.match(metadataOf(beach).title, /^광안리 해변 러닝 코스 2\.1km, 부산 수영구 \| 로봄$/);
+  // 길이를 아는 코스만 제목에 길이를 적는다. 모르는 길(open)은 그려진 선의 일부 길이를 코스 길이처럼 적지 않는다(546)
+  assert.match(metadataOf(beach).title, /^광안리 해변 러닝 코스, 부산 수영구 \| 로봄$/);
+  assert.doesNotMatch(metadataOf(beach).description, /\d(?:\.\d)?\s?km/, "모르는 길이는 설명에도 없음");
+  const lake = metadataOf(await (await render("/places/seoul/seokchon-lake/")).text());
+  assert.match(lake.title, /^석촌호수 러닝 코스 2\.6km, 서울 송파구 \| 로봄$/);
   assert.ok(beachVisible.includes('href="/places/busan/"') && beachVisible.includes('href="/races/region/busan/"'));
   assert.ok(/href="\/races\/[a-z0-9-]+\/"/.test(beachVisible), "코스 → 가까운 대회");
   assert.ok(jsonLdNodes(beach).some((node) => node["@type"] === "Place" && node.geo?.latitude), "Place 구조화 자료");
@@ -882,7 +886,7 @@ test("초보 길(/start/)은 앱 틀 안의 한 화면이고, 첫 HTML 은 기�
   assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/start\/"/);
   const visible = visibleHtml(html);
   assert.match(visible, /class="sh-nav"/);
-  assert.match(visible, /class="ez-wait"/);
+  assert.match(visible, /쉬지 않고 달릴 수 있는 시간/);
   for (const forbidden of ["결제", "D-day", "실패"]) assert.doesNotMatch(visible.slice(visible.indexOf("<main"), visible.indexOf("</main>")), new RegExp(forbidden), forbidden);
 });
 

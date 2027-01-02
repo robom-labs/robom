@@ -33,7 +33,7 @@ const html=k=>{const f=of(k);if(!f)return'';return`<div class="fm_br">${f[0].map
 // host: 모델 칸, H: 모델. 목록은 box에 그린다
 const on=(host,H,box)=>{let k='',S=[],ph=-1,last={};const sv=document.createElementNS(NS,'svg');sv.setAttribute('class','fm_sv');sv.setAttribute('aria-hidden','true');host.append(sv);
  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const x in a)e.setAttribute(x,a[x]);p.append(e);return e};
- let fy=0,z0=1;const make=()=>{z0=+getComputedStyle(host).getPropertyValue('--fm_k')||1;k=H.k;ph=-1;last={};fy=0;host.classList.toggle('fm_ly',LY.test(k));const f=of(k);box.innerHTML=html(k);sv.replaceChildren();S=[];if(!f)return;const g=el('g',{class:'fm_ey'},sv);S.ray=[el('path',{class:'w'},g),el('path',{},g)];const e=el('g',{class:'e'},g);el('circle',{r:13},e);const n=el('svg',{x:-9,y:-9,width:18,height:18,viewBox:'0 0 24 24'},e);n.innerHTML=EYE.replace(/<\/?svg[^>]*>/g,'');S.eye=e;f[2].forEach((q,i)=>{const d=el('g',{class:'fm_d'},sv);el('circle',{r:12},d);const t=el('text',{y:.5},d);t.textContent=i+1;S.push(d)})};
+ let fy=0,z0=1,nf=0;const make=()=>{nf=0;sv.style.visibility='hidden';z0=+getComputedStyle(host).getPropertyValue('--fm_k')||1;k=H.k;ph=-1;last={};fy=0;host.classList.toggle('fm_ly',LY.test(k));const f=of(k);box.innerHTML=html(k);sv.replaceChildren();S=[];if(!f)return;const g=el('g',{class:'fm_ey'},sv);S.ray=[el('path',{class:'w'},g),el('path',{},g)];const e=el('g',{class:'e'},g);el('circle',{r:13},e);const n=el('svg',{x:-9,y:-9,width:18,height:18,viewBox:'0 0 24 24'},e);n.innerHTML=EYE.replace(/<\/?svg[^>]*>/g,'');S.eye=e;f[2].forEach((q,i)=>{const d=el('g',{class:'fm_d'},sv);el('circle',{r:12},d);const t=el('text',{y:.5},d);t.textContent=i+1;S.push(d)})};
  const c=H.el;if(!c||!c._m)return{off(){sv.remove()}};
  c._m.pts=(at,K)=>{if(H.k!==k)make();const f=of(k);if(!f)return;const w=c.clientWidth,h=c.clientHeight;if(fy!==w+h){fy=w+h;const q=at('floor');if(q)host.style.setProperty('--fy',`${Math.round((1-q[1])*h)}px`)}const R=/_R$/.test(k),fl=a=>R?a.replace(/_([LR])$/,(m,q)=>q==='L'?'_R':'_L'):a;
   // 순간이 바뀔 때만 목록을 고친다
@@ -46,6 +46,8 @@ const on=(host,H,box)=>{let k='',S=[],ph=-1,last={};const sv=document.createElem
   for(let t=0;t<4;t++)for(let i=0;i<D.length;i++)for(let j=i+1;j<D.length;j++){const x=D[j][0]-D[i][0],y=D[j][1]-D[i][1],l=Math.hypot(x,y)||1;if(l<G){const m=(G-l)/2;D[i]=[D[i][0]-x/l*m,D[i][1]-y/l*m];D[j]=[D[j][0]+x/l*m,D[j][1]+y/l*m]}}
   D.forEach((q,i)=>{const out=q[1]<4||q[1]>h-4;S[i].style.display=out?'none':'';S[i].setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`)});
   const no=a[1]<2||a[1]>h;sv.firstChild.style.display=no?'none':'';if(!no){const u=Math.min(1,...[[a[0],b[0],w],[a[1],b[1],h]].map(([m,n,z])=>n>z-16?(z-16-m)/(n-m):n<16?(m-16)/(m-n):1));if(u<1&&u>0)[0,1].forEach(j=>{b[j]=a[j]+(b[j]-a[j])*u});const s=`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`;S.ray.forEach(r=>r.setAttribute('d',s));S.eye.setAttribute('transform',`translate(${b[0].toFixed(1)} ${b[1].toFixed(1)}) scale(${z0})`)}
+  // 처음 두 그림은 자리가 아직 안 잡혀 번호가 엉뚱한 데 뜬다. 자리를 잡은 뒤에 보인다
+  if(++nf===3)sv.style.visibility='';
  };make();return{off(){if(c._m)c._m.pts=null;sv.remove()}}};
 P.form={on,of,all:F};
 })();

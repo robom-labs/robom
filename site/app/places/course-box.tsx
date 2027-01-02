@@ -13,7 +13,7 @@ export function CourseBox({ card, onFitCourse, onBig }: { card: CourseBoxCard | 
   return (
     <section className="pl-coursebox" aria-label="코스" data-kind={card.kind}>
       {line
-        ? <p className="pl-course" data-loop={line.loop || undefined}><i aria-hidden="true" />코스 <CourseLenText len={{ km: line.km, loop: line.loop }} /></p>
+        ? <p className="pl-course" data-loop={line.loop || undefined}><i aria-hidden="true" />코스 <CourseLenText len={{ km: line.km, loop: line.loop, open: line.open }} /></p>
         : <p className="pl-course" data-indoor=""><i aria-hidden="true" />{card.kind === "indoor" && card.text}</p>}
       <p className="pl-course-src">{line ? courseSourceText(line) : card.kind === "indoor" && card.note}</p>
       {onFitCourse && onBig && (

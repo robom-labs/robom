@@ -7,11 +7,10 @@ const M90 = (() => {
     return x * x * x * (x * (6 * x - 15) + 10);
   };
   const mm = (a, b) => {
-    const r = new Array(9);
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j];
-    return r;
+    const [a0, a1, a2, a3, a4, a5, a6, a7, a8] = a, [b0, b1, b2, b3, b4, b5, b6, b7, b8] = b;
+    return [a0 * b0 + a1 * b3 + a2 * b6, a0 * b1 + a1 * b4 + a2 * b7, a0 * b2 + a1 * b5 + a2 * b8, a3 * b0 + a4 * b3 + a5 * b6, a3 * b1 + a4 * b4 + a5 * b7, a3 * b2 + a4 * b5 + a5 * b8, a6 * b0 + a7 * b3 + a8 * b6, a6 * b1 + a7 * b4 + a8 * b7, a6 * b2 + a7 * b5 + a8 * b8];
   }, mv = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]], tr = (m) => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]], ad = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sb = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], un = (a) => {
-    const n = hypot(...a) || 1;
+    const n = hypot(a[0], a[1], a[2]) || 1;
     return [a[0] / n, a[1] / n, a[2] / n];
   };
   const q4 = (m) => {
@@ -32,19 +31,19 @@ const M90 = (() => {
     s = sqrt(1 + m[8] - m[0] - m[4]) * 2;
     return [(m[3] - m[1]) / s, (m[2] + m[6]) / s, (m[5] + m[7]) / s, s / 4];
   }, m9 = (q) => {
-    const n = hypot(...q), [w, x, y, z] = q.map((v) => v / n);
+    const n = hypot(q[0], q[1], q[2], q[3]), w = q[0] / n, x = q[1] / n, y = q[2] / n, z = q[3] / n;
     return [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y), 2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x), 2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)];
   }, mx = (a, b, k) => {
     const u = q4(a);
     let v = q4(b);
     if (u[0] * v[0] + u[1] * v[1] + u[2] * v[2] + u[3] * v[3] < 0) v = v.map((x) => -x);
-    return m9(u.map((x, i) => x * (1 - k) + v[i] * k));
+    return m9([u[0] * (1 - k) + v[0] * k, u[1] * (1 - k) + v[1] * k, u[2] * (1 - k) + v[2] * k, u[3] * (1 - k) + v[3] * k]);
   }, rz = (a) => [cos(a), -sin(a), 0, sin(a), cos(a), 0, 0, 0, 1], ra = (u, v) => {
     const c = dt(u, v), w = cr(u, v), k = 1 / (1 + max(c, -0.99)), [x, y, z] = w;
     return [c + k * x * x, k * x * y - z, k * x * z + y, k * x * y + z, c + k * y * y, k * y * z - x, k * x * z - y, k * y * z + x, c + k * z * z];
   };
   const B = window.RBody;
-  let D, T, rn, scene, cam, geo, mesh, sk, uni, bb, BN, HF, TW, ALL, mid, mbl, HT, HB, CV, nT, pos, si, sw, arw = [], floor_, mat_, grp, LOW, ready = 0, post_;
+  let D, T, rn, scene, cam, geo, mesh, sk, uni, bb, BN, HF, TW, ALL, mid, mbl, HT, HB, CV, nT, pos, si, sw, arw = [], floor_, mat_, grp, LOW, ready = 0, post_, SHR = 2048;
   const dec = (k) => {
     const s = atob(D[k]), a = new Uint8Array(s.length);
     for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i);
@@ -150,30 +149,71 @@ const M90 = (() => {
     }
     return out;
   }
-  const vz = (M, i) => {
+  // 뼈 자리를 한 줄로 편 표. 점마다 이름으로 찾던 것을 번호로 찾는다(값은 그대로)
+  const flt = (M) => {
+    const n = ALL.length, t = new Float64Array(n * 12);
+    for (let i = 0, j = 0; i < n; i++, j += 12) {
+      const m = M[ALL[i]], L = m[0], p = m[1];
+      t[j] = L[0];
+      t[j + 1] = L[1];
+      t[j + 2] = L[2];
+      t[j + 3] = p[0];
+      t[j + 4] = L[3];
+      t[j + 5] = L[4];
+      t[j + 6] = L[5];
+      t[j + 7] = p[1];
+      t[j + 8] = L[6];
+      t[j + 9] = L[7];
+      t[j + 10] = L[8];
+      t[j + 11] = p[2];
+    }
+    M.$t = t;
+    return t;
+  }, vz = (M, i) => {
+    const T2 = M.$t || flt(M), a = i * 3, c = i * 4, x = pos[a], y = pos[a + 1], h = pos[a + 2];
     let z = 0;
-    const a = i * 3, c = i * 4, x = pos[a], y = pos[a + 1], h = pos[a + 2];
     for (let k = 0; k < 4; k++) {
       const w = sw[c + k];
       if (w) {
-        const m = M[ALL[si[c + k]]], L = m[0];
-        z += w * (L[6] * x + L[7] * y + L[8] * h + m[1][2]);
+        const j = si[c + k] * 12 + 8;
+        z += w * (T2[j] * x + T2[j + 1] * y + T2[j + 2] * h + T2[j + 3]);
       }
     }
     return z;
   };
   const vert = (M, i) => {
+    const T2 = M.$t || flt(M), a = i * 3, c = i * 4, p = pos[a], q = pos[a + 1], r = pos[a + 2];
     let x = 0, y = 0, z = 0;
-    const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
     for (let k = 0; k < 4; k++) {
-      const w = sw[i * 4 + k];
+      const w = sw[c + k];
       if (!w) continue;
-      const [L, t] = M[ALL[si[i * 4 + k]]];
-      x += w * (L[0] * p[0] + L[1] * p[1] + L[2] * p[2] + t[0]);
-      y += w * (L[3] * p[0] + L[4] * p[1] + L[5] * p[2] + t[1]);
-      z += w * (L[6] * p[0] + L[7] * p[1] + L[8] * p[2] + t[2]);
+      const j = si[c + k] * 12;
+      x += w * (T2[j] * p + T2[j + 1] * q + T2[j + 2] * r + T2[j + 3]);
+      y += w * (T2[j + 4] * p + T2[j + 5] * q + T2[j + 6] * r + T2[j + 7]);
+      z += w * (T2[j + 8] * p + T2[j + 9] * q + T2[j + 10] * r + T2[j + 11]);
     }
     return [x, y, z];
+  };
+  // 점이 가장 많이 따르는 뼈
+  let dm_ = {};
+  const dom = (v) => {
+    if (dm_.s !== sw) {
+      const n = sw.length / 4, d = new Uint8Array(n);
+      for (let j = 0; j < n; j++) {
+        let k = 0;
+        for (let i = 1; i < 4; i++) if (sw[j * 4 + i] > sw[j * 4 + k]) k = i;
+        d[j] = si[j * 4 + k];
+      }
+      dm_ = { s: sw, d, n: ALL.map((n2) => /foot|toe/.test(n2) ? n2.slice(-1) : "") };
+    }
+    return dm_.d[v];
+  };
+  // 이름이 맞는 뼈들, 그 뼈들을 따르는 만큼
+  const ON = {}, onb = (re) => ON[re.source] || (ON[re.source] = ALL.map((n) => re.test(n))), wsum = (re, v) => {
+    const on = onb(re), c = v * 4;
+    let w = 0;
+    for (let k = 0; k < 4; k++) if (on[si[c + k]]) w += sw[c + k];
+    return w;
   };
   const VW = { stand: { y: 0, e: 3, a: [] }, crunch: { y: 60, e: 30, a: ["head"], mat: 1 }, squat: { y: 70, e: 7, a: ["hip"] }, lunge: { y: 70, e: 7, a: ["hip"] }, sldl: { y: -128, e: 7, a: ["head", "foot_R"] }, calf: { y: 150, e: 5, lo: 0.82, a: ["heel_L"] }, bridge: { y: 58, e: 3, a: ["belly"] }, deadbug: { y: 62, e: 17, a: ["foot", "hand"], mat: 1 }, plank: { y: 62, e: 1, a: [] }, sideplank: { y: -24, e: 12, a: ["side_L"], mat: 1 }, birddog: { y: 68, e: 11, a: ["foot", "hand"], mat: 1 }, pushup: { y: 48, e: 2, a: ["chestb"], mat: 1 }, sideleg: { y: 206, e: 6, a: ["foot_L"] }, toe: { y: 52, e: 7, lo: 0.82, a: ["toe_L"] }, calfb: { y: 112, e: 6, lo: 0.82, a: ["heel_L"] }, slbr: { y: -58, e: 3, a: ["belly"] }, kneeup: { y: 40, e: 6, a: ["knee_L"] }, armdrv: { y: 48, e: 6, a: ["elb_L", "elb_R"] }, goodm: { y: 109, e: 7, a: ["head"] }, superm: { y: 66, e: 24, a: ["hand_L", "foot_R"] }, bandw: { y: 150, e: 7, a: ["side_L"] }, march: { y: 44, e: 6, a: ["knee"] }, highk: { y: 58, e: 6, a: ["knee"] }, buttk: { y: 116, e: 6, a: ["foot"] }, legswing: { y: -66, e: 6, a: ["foot_L"] }, legsd: { y: -24, e: 6, a: ["foot_L"] }, armsw: { y: 58, e: 6, a: ["hand_L"] }, openarm: { y: 26, e: 10, a: ["hand"] }, twist: { y: 14, e: 14, a: ["elb_L"] }, hipcir: { y: 26, e: 15, a: ["hipo"] }, ankle: { y: 66, e: 8, a: ["toe_L"] }, lungetw: { y: 44, e: 12, a: ["elb_L"] }, sidelg: { y: 10, e: 7, a: ["side_L", "side_R"] }, hipopen: { y: 4, e: 9, a: ["knee_L"] }, hamsw: { y: -122, e: 7, a: ["hand_L"] }, walk: { y: 56, e: 6, a: [] }, calfst: { y: 74, e: 7, a: ["hipf"] }, soleus: { y: 74, e: 7, a: ["hipd"] }, hamst: { y: -122, e: 7, a: ["hip"] }, quadst: { y: 74, e: 6, a: ["foot_R"] }, hipflx: { y: 58, e: 7, a: ["hipd"] }, fig4: { y: 112, e: 8, a: ["hipd"] }, sidebd: { y: 6, e: 6, a: ["hand_R"] }, chestst: { y: 66, e: 7, a: ["hand_L"] }, fold: { y: 126, e: 20, a: ["hand_L"] }, innst: { y: -20, e: 7, a: ["hipd"] }, breath: { y: 28, e: 5, a: ["hand"] }, run: { y: 58, e: 6, a: [] } };
   const STY = { bridge: 1.4, slbr: 1.1, toe: 1.1, superm: 1.2, birddog: 2.2, deadbug: 0.4, calf: 0.5, calfb: 0.5, sideleg: 0.6, kneeup: 0.6, hipopen: 0 };
@@ -261,10 +301,8 @@ const M90 = (() => {
     return b;
   }, grab = (z, n) => ({ p: z.P[n], r: z.R[n] });
   const M9n = (v) => {
-    let k = 0;
-    for (let i = 1; i < 4; i++) if (sw[v * 4 + i] > sw[v * 4 + k]) k = i;
-    const n = ALL[si[v * 4 + k]];
-    return /foot|toe/.test(n) ? n.slice(-1) : "";
+    const k = dom(v);
+    return dm_.n[k];
   };
   const flat = (b, s, p) => {
     const R = b.R["hand_" + s], g = s === "L" ? 1 : -1;
@@ -363,11 +401,8 @@ const M90 = (() => {
   const lowOf = (b, re, V) => {
     const M = mats(b);
     let m = 9;
-    for (const v of V || LOW) {
-      let k = 0;
-      for (let i = 1; i < 4; i++) if (sw[v * 4 + i] > sw[v * 4 + k]) k = i;
-      if (re.test(ALL[si[v * 4 + k]])) m = min(m, vz(M, v));
-    }
+    const on = onb(re);
+    for (const v of V || LOW) if (on[dom(v)]) m = min(m, vz(M, v));
     return m;
   };
   const relj = (b, c, p, k, kids) => {
@@ -409,9 +444,7 @@ const M90 = (() => {
       const b = lay(f(0)), M = mats(b);
       let m = 9;
       for (const v of LOW) {
-        let k = 0;
-        for (let i = 1; i < 4; i++) if (sw[v * 4 + i] > sw[v * 4 + k]) k = i;
-        if (/farm_L/.test(ALL[si[v * 4 + k]])) m = min(m, vz(M, v));
+        if (onb(/farm_L/)[dom(v)]) m = min(m, vz(M, v));
       }
       ze = b.P.farm_L[2] - m;
     }
@@ -421,9 +454,7 @@ const M90 = (() => {
       const M = mats(b);
       let m = null;
       for (const v of LOW) {
-        let k = 0;
-        for (let i = 1; i < 4; i++) if (sw[v * 4 + i] > sw[v * 4 + k]) k = i;
-        if (!re.test(ALL[si[v * 4 + k]])) continue;
+        if (!onb(re)[dom(v)]) continue;
         const p = vert(M, v);
         if (!m || p[2] < m[2]) m = p;
       }
@@ -510,8 +541,7 @@ const M90 = (() => {
       const M = mats(raw(i / 12));
       let m = 9;
       for (const v of LOW) {
-        let w = 0;
-        for (let k = 0; k < 4; k++) if (/shank|foot|toe|hand|farm|uarm/.test(ALL[si[v * 4 + k]])) w += sw[v * 4 + k];
+        const w = wsum(/shank|foot|toe|hand|farm|uarm/, v);
         if (w < 0.15) m = min(m, vz(M, v));
       }
       tb.push(-m);
@@ -548,8 +578,7 @@ const M90 = (() => {
       const M = mats(run(0));
       let m = 9;
       for (const v of LOW) {
-        let w = 0;
-        for (let k = 0; k < 4; k++) if (/hand/.test(ALL[si[v * 4 + k]])) w += sw[v * 4 + k];
+        const w = wsum(/hand/, v);
         if (w > 0.4) m = min(m, vz(M, v));
       }
       hz = -m;
@@ -567,8 +596,7 @@ const M90 = (() => {
       const M = mats(b);
       let m = 9;
       for (const v of LOW) {
-        let w = 0;
-        for (let k = 0; k < 4; k++) if (/shank|foot|toe|hand|farm|uarm|head/.test(ALL[si[v * 4 + k]])) w += sw[v * 4 + k];
+        const w = wsum(/shank|foot|toe|hand|farm|uarm|head/, v);
         if (w < 0.15) m = min(m, vz(M, v));
       }
       return m;
@@ -812,8 +840,12 @@ const M90 = (() => {
     const m = MOVES[id];
     return m.K.some((k) => k.root && abs([].concat(k.root)[0]) >= 60) && !/sldl|goodm|fold|hamst|hamsw/.test(id);
   };
-  function slv(id) {
-    if (SV[id]) return SV[id];
+  const slv = (id) => {
+    if (!SV[id]) for (const _ of slvG(id)) ;
+    return SV[id];
+  };
+  function* slvG(id) {
+    if (SV[id]) return;
     const m = MOVES[id], f0 = B.solver(m), fx = FX[id.replace(/_R$/, "")], n = m.loop ? m.K.length : m.K.length - 1;
     let f = f0;
     if (fx) {
@@ -821,8 +853,7 @@ const M90 = (() => {
       let g = f0;
       if (/^(pushup|birddog)/.test(id)) {
         const NA = LOW.filter((v) => {
-          let w = 0;
-          for (let k = 0; k < 4; k++) if (/hand|farm|uarm/.test(ALL[si[v * 4 + k]])) w += sw[v * 4 + k];
+          const w = wsum(/hand|farm|uarm/, v);
           return w < 0.05;
         }), N = n * 12, dz = [];
         for (let i = 0; i <= N; i++) {
@@ -830,6 +861,7 @@ const M90 = (() => {
           let z = 9;
           for (const v of NA) z = min(z, vz(M, v));
           dz.push(-z);
+          yield;
         }
         g = (s) => {
           const b = f0(s), x = cl((m.loop ? (s % n + n) % n : s) / n, 0, 1) * N, i = min(N - 1, floor(x)), d = dz[i] + (dz[i + 1] - dz[i]) * (x - i);
@@ -838,6 +870,7 @@ const M90 = (() => {
         };
       }
       f = fx(g, id);
+      yield;
     }
     const o = { f, n, m, dz: null };
     if (lying(id) && !/bridge|slbr|crunch|pushup|birddog/.test(id)) {
@@ -848,6 +881,7 @@ const M90 = (() => {
         let z = 9;
         for (const v of LOW) z = min(z, vz(M, v));
         o.dz.push(-z);
+        if (i % 3 === 2) yield;
       }
       if (id === "superm") {
         const Z = o.dz.map((d, i) => f(i / N * n).P.root[2]), H = Z.map((z, i) => z + o.dz[i]), a = H[0], e = H[N], c = (i, p2) => e + (a - e) * (1 - i / N) ** p2;
@@ -856,7 +890,7 @@ const M90 = (() => {
         o.dz = Z.map((z, i) => c(i, p) - z);
       }
     }
-    return SV[id] = o;
+    SV[id] = o;
   }
   const late = (b, c) => {
     for (const [ch, p] of [[["head"], "spine2"], [["uarm_L", "farm_L", "hand_L"], "spine2"], [["uarm_R", "farm_R", "hand_R"], "spine2"]]) {
@@ -868,23 +902,44 @@ const M90 = (() => {
     }
     return b;
   };
+  // 동작이 처음 나올 때 드는 큰 셈. 한꺼번에 하면 화면이 멈추므로 잘게 나누어, 장과 장 사이에 조금씩 한다
+  const RD = {}, JB = {};
+  function* prep(id) {
+    yield* slvG(id);
+    const o_ = slv(id), f_ = o_.f, mo = {};
+    o_.f = (s3) => {
+      const k = s3.toFixed(6), b2 = mo[k] || (mo[k] = f_(s3));
+      return { ...b2, R: { ...b2.R }, P: { ...b2.P } };
+    };
+    yield;
+    if (/^(stand|crunch)/.test(id)) LK[id] = 1;
+    else {
+      yield* lockG(id);
+      BK[id] = yield* bake(id);
+    }
+    o_.f = f_;
+    RD[id] = 1;
+  }
+  // 한 조각. 다 했으면 1
+  const bit = (id) => {
+    if (RD[id]) return 1;
+    geom();
+    const g = JB[id] || (JB[id] = prep(id)), f = palm.d === D ? palm.f : 0;
+    palm(pmo(id));
+    try {
+      if (!g.next().done) return 0;
+      delete JB[id];
+      return 1;
+    } catch (e) {
+      delete JB[id];
+      throw e;
+    } finally {
+      palm(f);
+    }
+  };
   const SPH = {}, FRH = { openarm: "LR", breath: "LR", armsw: "LR", hipopen: "L", sidebd: "R" };
   function pose(id, s, s2) {
-    if (!LK[id] && !lkb) {
-      geom();
-      const f = palm.d === D ? palm.f : 0;
-      palm(pmo(id));
-      const o_ = slv(id), f_ = o_.f, mo = {};
-      o_.f = (s3) => {
-        const k = s3.toFixed(6), b2 = mo[k] || (mo[k] = f_(s3));
-        return { ...b2, R: { ...b2.R }, P: { ...b2.P } };
-      };
-      if (!/^(stand|crunch)/.test(id)) lockT(id);
-      else LK[id] = 1;
-      palm(f);
-      if (!/^(stand|crunch)/.test(id)) BK[id] = bake(id);
-      o_.f = f_;
-    }
+    if (!RD[id] && !lkb) while (!bit(id)) ;
     const o = slv(id), m = o.m;
     if (!m.loop) s = cl(s, 0, o.n);
     const K_ = !lkb && BK[id];
@@ -957,6 +1012,7 @@ const M90 = (() => {
     lkg = { d: D, g };
     return g;
   };
+  const GK = ["fL", "fR", "hL", "hR", "b", "aL", "aR"];
   const DIR = (() => {
     const a = [];
     for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) a.push([x, y, z]);
@@ -1035,33 +1091,45 @@ const M90 = (() => {
     }
     return b;
   };
-  function lockT(id) {
-    if (LK[id]) return LK[id];
-    const o = slv(id), n = o.n, N = n > 4 ? n * 6 : id === "walk" ? n * 8 : n > 2 ? n * 16 : n * 24, g = lkG(), m = o.m, dy = /^(run|walk|march|highk|buttk|bandw)/.test(id), ly = lying(id) || /sideplank/.test(id), arm = /plank/.test(id), raw = [], NX = /* @__PURE__ */ new Set();
+  const lockT = (id) => {
+    if (!LK[id]) for (const _ of lockG(id)) ;
+    return LK[id];
+  };
+  function* lockG(id) {
+    if (LK[id]) return;
+    const o = slv(id), n = o.n, N = n > 4 ? n * 6 : id === "walk" ? n * 8 : n > 2 ? n * 16 : n * 24, g = lkG(), m = o.m, dy = /^(run|walk|march|highk|buttk|bandw)/.test(id), ly = lying(id) || /sideplank/.test(id), arm = /plank/.test(id), raw = [], NX = /* @__PURE__ */ new Set(), gi = Uint8Array.from(g, (k) => GK.indexOf(k)), H_ = new Float64Array(LOW.length);
     let US = null;
-    lkb = 1;
-    for (let i = 0; i <= N; i++) raw.push(pose(id, n * i / N));
-    lkb = 0;
+    for (let i = 0; i <= N; i++) {
+      lkb = 1;
+      try {
+        raw.push(pose(id, n * i / N));
+      } finally {
+        lkb = 0;
+      }
+      yield;
+    }
     const cp = (b) => ({ R: { ...b.R }, P: { ...b.P } }), lows = (b) => {
-      const M = mats(b), z = { fL: 9, fR: 9, hL: 9, hR: 9, b: 9, aL: 9, aR: 9 };
+      const M = mats(b), q = new Float64Array(7).fill(9), LN = LOW.length;
       if (US) for (const j of US) {
-        const h = vz(M, LOW[j]);
-        if (h < z[g[j]]) z[g[j]] = h;
+        const h = vz(M, LOW[j]), k = gi[j];
+        if (h < q[k]) q[k] = h;
       }
       else {
-        const H = LOW.map((v, j) => {
-          const h = vz(M, v);
-          if (h < z[g[j]]) z[g[j]] = h;
-          return h;
-        });
-        H.forEach((h, j) => {
-          if (h < z[g[j]] + 0.012 && h < 0.12) NX.add(j);
-        });
+        for (let j = 0; j < LN; j++) {
+          const h = H_[j] = vz(M, LOW[j]), k = gi[j];
+          if (h < q[k]) q[k] = h;
+        }
+        for (let j = 0; j < LN; j++) if (H_[j] < q[gi[j]] + 0.012 && H_[j] < 0.12) NX.add(j);
       }
+      const z = { fL: q[0], fR: q[1], hL: q[2], hR: q[3], b: q[4], aL: q[5], aR: q[6] };
       if (arm) z.b = min(z.b, z.aL, z.aR);
       return z;
     }, hR = raw[0].R;
-    const Z0 = raw.map(lows), M0 = mats(raw[0]);
+    const Z0 = [], M0 = mats(raw[0]);
+    for (const b of raw) {
+      Z0.push(lows(b));
+      yield;
+    }
     US = [...NX];
     const L = { N, n, dy, ly, bd: /^birddog/.test(id), hr: ly ? hR : null, G: raw.map(() => 0), F: {} };
     L.G = Z0.map((q) => L.bd ? -q.b : ly ? -min(q.b, q.fL, q.fR, q.hL, q.hR, q.aL, q.aR) : /^walk/.test(id) ? 0 : max(0, -q.b));
@@ -1069,6 +1137,7 @@ const M90 = (() => {
       const f = k[0] === "f", nm = (f ? "toe_" : "hand_") + k[1], Z = Z0.map((q, i) => q[k] + L.G[i]), P = raw.map((b) => b.P[nm]), mv2 = max(...P.map((p) => hypot(p[0] - P[0][0], p[1] - P[0][1]))), lo = min(...Z), on = !dy && !(/^sidepl/.test(id) && k !== (/_R$/.test(id) ? "fR" : "fL")) && max(...Z) < (ly ? 0.06 : 0.045) && mv2 < 0.12;
       if (lo > 0.05) continue;
       const rg = rgP(raw[0], M0, k, g);
+      yield;
       L.F[k] = { on, rg, lo: Z0.map((q, i) => q[k] - rgZ(raw[i], rg)), z: raw.map(() => 0), x: P.map((p) => P[0][0] - p[0]), y: P.map((p) => P[0][1] - p[1]), r: P[Z.indexOf(lo)], sw: f && /^(legswing|legsd)/.test(id) };
     }
     {
@@ -1086,6 +1155,7 @@ const M90 = (() => {
       }
     }
     for (let t = 0; t < 3; t++) for (let i = 0; i <= N; i++) {
+      yield;
       const z = lows(lkA(cp(raw[i]), L, i));
       for (const k in L.F) {
         const q = L.F[k];
@@ -1100,6 +1170,7 @@ const M90 = (() => {
     if (!dy && !ly && !sup(id)) {
       const X = [], Y = [];
       for (let i = 0; i <= N; i++) {
+        yield;
         const b = lkA(cp(raw[i]), L, i), M = mats(b), c = B.com(b), q = [];
         LOW.forEach((v, j) => {
           if (g[j][0] !== "f" || !L.F[g[j]] || !L.F[g[j]].on) return;
@@ -1123,6 +1194,7 @@ const M90 = (() => {
         L.ex = sm(X);
         L.ey = sm(Y);
         for (let t = 0; t < 2; t++) for (let i = 0; i <= N; i++) {
+          yield;
           const z = lows(lkA(cp(raw[i]), L, i, 1));
           for (const k in L.F) if (L.F[k].on) L.F[k].z[i] -= z[k];
         }
@@ -1142,7 +1214,10 @@ const M90 = (() => {
         for (let j = -w2; j <= w2; j++) v = max(v, at2(A, i + j));
         return v;
       }), w = max(1, Math.round(N / n / (n > 4 ? 6 : 10))), rec = raw.map(() => ({}));
-      for (let i = 0; i <= N; i++) lkA(cp(raw[i]), L, i, 1, rec[i]);
+      for (let i = 0; i <= N; i++) {
+        lkA(cp(raw[i]), L, i, 1, rec[i]);
+        if (i % 4 === 3) yield;
+      }
       const up = (A) => max(...A) > 5e-4 ? dy ? gs(A, 1.5) : gs(dl(A, Math.round(w / 3)), w * 0.7) : null;
       {
         const d = rec.map((r) => r.dn || 0), z = /^lunge/.test(id);
@@ -1159,6 +1234,7 @@ const M90 = (() => {
       for (let t = 0; t < 2; t++) {
         const e = {};
         for (let i = 0; i <= N; i++) {
+          yield;
           const z = lows(lkA(cp(raw[i]), L, i, 1));
           for (const k in L.F) (e[k] = e[k] || []).push(z[k]);
         }
@@ -1174,7 +1250,7 @@ const M90 = (() => {
         }
       }
     }
-    return LK[id] = L;
+    LK[id] = L;
   }
   function lock(id, s, b) {
     if (/^(stand|crunch)/.test(id)) return b;
@@ -1182,7 +1258,7 @@ const M90 = (() => {
     return lkA(b, L, min(x, L.N - 1e-6), 1);
   }
   const BK = {}, CH = [["root"], ["spine1", "root"], ["spine2", "spine1"], ["head", "spine2"], ...["L", "R"].flatMap((q) => [["uarm_" + q, "spine2"], ["farm_" + q, "uarm_" + q], ["hand_" + q, "farm_" + q], ["thigh_" + q, "root"], ["shank_" + q, "thigh_" + q], ["foot_" + q, "shank_" + q], ["toe_" + q, "foot_" + q]])];
-  function bake(id) {
+  function* bake(id) {
     const o = slv(id), m = o.m, n = o.n, lp = !!m.loop, N = n > 4 ? n * 8 : n * (id === "hipcir" ? 64 : n > 2 ? 32 : 24), w = id === "hipcir" ? 26 : max(1, 0.026 / min(...m.T) * N / n), raw = [], W = Math.ceil(w * 3), G = [];
     let g0 = 0;
     for (let j = -W; j <= W; j++) {
@@ -1198,6 +1274,7 @@ const M90 = (() => {
         for (const q in b.P) b.P[q] = ad(b.P[q], [0, 0, d]);
       }
       raw.push(lock(id, lp ? s % n : s, b));
+      yield;
     }
     if (/^lunge/.test(id)) {
       const h = lp ? N / 4 : N, A = raw[0].P.root, C = raw[h].P.root;
@@ -1217,6 +1294,7 @@ const M90 = (() => {
     }), T2 = {};
     for (const [k, p] of CH) {
       if (!raw[0].R[k]) continue;
+      yield;
       const Q = raw.map((b) => q4(p ? mm(tr(b.R[p]), b.R[k]) : b.R[k]));
       for (let i = 1; i <= N; i++) {
         let d2 = 0;
@@ -1264,6 +1342,7 @@ const M90 = (() => {
       {
         const S2 = /* @__PURE__ */ new Set();
         for (let i = 0; i < N; i += st * 2) {
+          yield;
           const M = mt(i), LW = FV(), h = LW.map((v) => vz(M, v));
           for (const q of "LR") {
             let z = 9;
@@ -1280,6 +1359,7 @@ const M90 = (() => {
       for (let t = 0; t < (id === "walk" ? 2 : 3); t++) {
         const e = [];
         for (let i = 0; i <= N; i += st) {
+          yield;
           const M = mt(i);
           let z = 9;
           for (const v of V) z = min(z, vz(M, v));
@@ -1374,21 +1454,36 @@ const M90 = (() => {
     const u = i ? ej(x / 0.8) : ej(Math.pow(cl(x / 0.88), 0.94));
     return { s: i ? 1 - u : u, i, x: u, e: i ? cl((1 - u) * 1.05 + 0.28 * sin(PI * u)) : u, p: t / P };
   }
-  function init() {
-    if (ready) return ready > 0;
-    D = window.M9BODY;
+  const libs = () => {
     if (!window.THREE && !init.t) {
       init.t = 1;
-      for (const src2 of ["m9/three.min.js", "m9/bodylow.js"]) document.head.append(Object.assign(document.createElement("script"), { src: src2, onload: () => kick() }));
+      for (const src2 of ["m9/three.min.js", "m9/bodylow.js"]) document.head.append(Object.assign(document.createElement("script"), { src: src2, onload: () => pump() }));
     }
-    if (!window.THREE || !window.BODYLOW || !D || !D.img || !B) return 0;
+    return window.THREE && window.BODYLOW && window.M9BODY && window.M9BODY.img && B;
+  };
+  function init() {
+    if (ready) return ready > 0;
+    if (!libs()) return 0;
+    for (const _ of init.g || (init.g = initG())) ;
+    return ready > 0;
+  }
+  function* initG() {
+    D = window.M9BODY;
     T = THREE;
+    if (!BN) rig();
+    if (!B.pos) B.build();
+    yield;
+    if (!pos) pts();
+    yield;
+    geom();
+    yield;
     try {
-      rn = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power", preserveDrawingBuffer: true });
+      rn = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
     } catch (e) {
       ready = -1;
-      return 0;
+      return;
     }
+    yield;
     rn.outputEncoding = T.sRGBEncoding;
     rn.toneMapping = T.ACESFilmicToneMapping;
     rn.toneMappingExposure = 0.95;
@@ -1409,11 +1504,15 @@ const M90 = (() => {
     box("#aebdf0", 1.6, -4.2, 1.4, -2.6, 0.1, 3, 2.2);
     box("#c3cae6", 0.62, 0, -2.4, 0, 9, 0.1, 9);
     const pm = new T.PMREMGenerator(rn);
+    yield;
     scene.environment = pm.fromScene(es, 0.038).texture;
+    yield;
     const key = new T.DirectionalLight("#fffaf4", 1.26);
     key.position.set(-3.7, 4, 1.9);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    // 휴대폰은 그림이 작아 그늘도 반 크기면 같은 곱기다
+    SHR = min(innerWidth, innerHeight) < 600 ? 1024 : 2048;
+    key.shadow.mapSize.set(SHR, SHR);
     const c = key.shadow.camera;
     c.left = c.bottom = -1.35;
     c.right = c.top = 1.35;
@@ -1421,7 +1520,7 @@ const M90 = (() => {
     c.far = 9;
     key.shadow.bias = -3e-4;
     key.shadow.normalBias = 4e-3;
-    key.shadow.radius = 3;
+    key.shadow.radius = 3 * SHR / 2048;
     scene.add(key, key.target);
     draw.key = key;
     key.target.position.set(0, 0.7, 0);
@@ -1437,14 +1536,14 @@ const M90 = (() => {
     const low = new T.DirectionalLight("#e6ecff", 0.24);
     low.position.set(1.2, -1.6, 2.6);
     scene.add(low);
-    fillGeo();
-    uni = { uC: { value: 1 }, uE: { value: 1 }, uL: { value: new T.Vector2(1, 1) }, uH: { value: HT }, uS: { value: 0 } };
+    yield* fillGeo();
+    uni = { uT: { value: null }, uC: { value: 1 }, uE: { value: 1 }, uL: { value: new T.Vector2(1, 1) }, uH: { value: HT }, uS: { value: 0 } };
     const mat = new T.MeshStandardMaterial({ color: "#f3f4f7", roughness: 0.46, metalness: 0, envMapIntensity: 0.4, skinning: true, normalMap: nT, normalScale: new T.Vector2(1.95, 1.95) });
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uni);
       s.vertexShader = "attribute float aO,aT,aK;varying float vO,vK;varying vec3 vR;uniform float uE,uS;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvO=aO;vK=aK;vR=position;transformed+=objectNormal*aT*uE*.0088;if(uS>.5&&abs(position.x)<.34&&position.z>.80&&position.z<1.092)transformed+=objectNormal*.004;");
-      s.fragmentShader = "varying float vO,vK;varying vec3 vR;uniform float uC,uE,uS;uniform vec2 uL;uniform sampler2D uH;\n" + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
-vec4 hh=texture2D(uH,vUv);float bl=hh.b,sq=hh.a,sk=clamp((sq-.3)/.7,0.,1.),kf=smoothstep(.46,.54,hh.g),cv=clamp((hh.g-.549*kf)/.447,0.,1.),ed=smoothstep(.0,.46,bl),lv=hh.r,ac=lv*uE*mix(1.,vR.x>0.?uL.x:uL.y,smoothstep(.42,.50,vR.z)*(1.-smoothstep(1.03,1.09,vR.z))*(1.-smoothstep(.15,.5,vK))*step(abs(vR.x),.26));
+      s.fragmentShader = "varying float vO,vK;varying vec3 vR;uniform float uC,uE,uS;uniform vec2 uL;uniform sampler2D uH,uT;\n" + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+vec4 hh=texture2D(uH,vUv);float bl=hh.b,sq=hh.a,sk=clamp((sq-.3)/.7,0.,1.),kf=smoothstep(.46,.54,hh.g),cv=clamp((hh.g-.549*kf)/.447,0.,1.),ed=smoothstep(.0,.46,bl),lv=texture2D(uT,vUv).r,ac=lv*uE*mix(1.,vR.x>0.?uL.x:uL.y,smoothstep(.42,.50,vR.z)*(1.-smoothstep(1.03,1.09,vR.z))*(1.-smoothstep(.15,.5,vK))*step(abs(vR.x),.26));
 float co=smoothstep(.10,.78,bl)*(.70+.60*sk);float hi=clamp(co*ac*1.12,0.,1.15);
 vec3 cW=vec3(.84,.135,.115),cR=vec3(.87,.100,.075),cD=vec3(.42,.004,.014),cG=vec3(.40,.020,.028);
 vec3 mc=mix(cW,cR,smoothstep(.04,.50,hi));mc=mix(mc,cD,smoothstep(.56,1.16,hi)*.95);
@@ -1530,16 +1629,47 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
       scene.add(a);
       arw.push(a);
     }
+    yield* shd();
     ready = 1;
-    return 1;
   }
-  function fillGeo() {
+  // 셰이더를 먼저 맡겨 두고 다 될 때까지 기다린다. 그동안 화면은 멈추지 않는다
+  function* shd() {
+    const gl = rn.getContext(), K = gl.getExtension("KHR_parallel_shader_compile"), L = [];
+    if (!K || init.now) return;
+    rn.debug.checkShaderErrors = false;
+    uni.uT.value = HT;
+    scene.traverse((o) => o.material && L.push(o));
+    const gp = gl.getProgramParameter, at3 = Date.now();
+    for (const o of L) {
+      const own = Object.prototype.hasOwnProperty.call(scene, "traverse");
+      if (own) break;
+      scene.traverse = (f) => f(o);
+      // 맡기기만 하고, 다 됐는지 묻는 데서 멈추지 않게 그 물음에서 빠져나온다
+      gl.getProgramParameter = () => {
+        throw shd;
+      };
+      try {
+        rn.compile(scene, cam);
+      } catch (e) {
+        if (e !== shd) throw e;
+      } finally {
+        delete scene.traverse;
+        delete gl.getProgramParameter;
+      }
+      yield;
+    }
+    while (Date.now() - at3 < 3e3 && !rn.info.programs.every((q) => gp.call(gl, q.program, K.COMPLETION_STATUS_KHR))) yield 1;
+  }
+  function* fillGeo() {
     geom();
     const n = D.n, q = new Int16Array(dec("nor"));
     mid = new Uint8Array(dec("mi"));
     mbl = new Uint8Array(dec("mb"));
     geo = new T.BufferGeometry();
-    geo.setAttribute("position", new T.BufferAttribute(pos, 3));
+    palm(palm.d === D ? palm.f : 0);
+    geo.setAttribute("position", new T.BufferAttribute(PV[0].slice(), 3));
+    hand.f = 0;
+    hand.g = geo;
     geo.setAttribute("normal", new T.BufferAttribute(q, 3, true));
     geo.setAttribute("skinIndex", new T.Uint16BufferAttribute(Uint16Array.from(si), 4));
     geo.setAttribute("skinWeight", new T.BufferAttribute(sw, 4));
@@ -1551,30 +1681,41 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     geo.setAttribute("aT", new T.BufferAttribute(new Float32Array(n), 1));
     geo.setAttribute("aK", new T.BufferAttribute(Float32Array.from(mid, (b) => +((D.mus[(b & 63) - 1] || 0)[1] === "core")), 1));
     geo.setIndex(new T.BufferAttribute(new Uint16Array(dec("idx")), 1));
-    fillTex();
+    yield;
+    yield* fillTex();
   }
-  function fillTex() {
+  function* fillTex() {
     const I = D.img, c = document.createElement("canvas"), S2 = c.width = c.height = I.mus.naturalWidth, g = c.getContext("2d", { willReadFrequently: true });
     g.drawImage(I.mus, 0, 0);
+    yield;
     const q = g.getImageData(0, 0, S2, S2).data;
+    yield;
     HB = new Uint8Array(S2 * S2);
     CV = new Uint8Array(S2 * S2);
     const a = HT && HT.image.width === S2 ? HT.image.data : new Uint8Array(S2 * S2 * 4);
-    for (let y = 0; y < S2; y++) for (let x = 0; x < S2; x++) {
-      const i = (y * S2 + x) * 4, j = (S2 - 1 - y) * S2 + x;
-      HB[j] = q[i];
-      a[j * 4] = a[j * 4 + 1] = 0;
-      a[j * 4 + 2] = q[i + 1] - q[i + 1] % 6;
-      CV[j] = q[i + 1] % 6 * 38;
-      a[j * 4 + 3] = q[i + 2];
+    for (let y = 0; y < S2; y++) {
+      for (let x = 0; x < S2; x++) {
+        const i = (y * S2 + x) * 4, j = (S2 - 1 - y) * S2 + x;
+        HB[j] = q[i];
+        a[j * 4] = 0;
+        a[j * 4 + 2] = q[i + 1] - q[i + 1] % 6;
+        CV[j] = q[i + 1] % 6 * 38;
+        a[j * 4 + 3] = q[i + 2];
+      }
+      if (y % 128 === 127) yield;
     }
     for (let r = 0; r < 2; r++) {
       const c0 = CV.slice();
-      for (let y = 1; y < S2 - 1; y++) for (let j = y * S2 + 1, e = j + S2 - 2; j < e; j++) {
-        const v = c0[j - S2 - 1] + c0[j - S2 + 1] + c0[j + S2 - 1] + c0[j + S2 + 1] + 2 * (c0[j - 1] + c0[j + 1] + c0[j - S2] + c0[j + S2]) + 4 * c0[j];
-        CV[j] = v >> 4;
+      for (let y = 1; y < S2 - 1; y++) {
+        for (let j = y * S2 + 1, e = j + S2 - 2; j < e; j++) {
+          const v = c0[j - S2 - 1] + c0[j - S2 + 1] + c0[j + S2 - 1] + c0[j + S2 + 1] + 2 * (c0[j - 1] + c0[j + 1] + c0[j - S2] + c0[j + S2]) + 4 * c0[j];
+          CV[j] = v >> 4;
+        }
+        if (y % 128 === 127) yield;
       }
     }
+    for (let j = 0, k = 1; j < CV.length; j++, k += 4) a[k] = CV[j];
+    CV = null;
     if (!HT || HT.image.width !== S2) {
       HT = new T.DataTexture(a, S2, S2, T.RGBAFormat);
       HT.magFilter = T.LinearFilter;
@@ -1583,11 +1724,28 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
       HT.anisotropy = 4;
     }
     HT.needsUpdate = true;
+    for (const t of TX.values()) t.t.dispose();
+    TX.clear();
+    yield;
     if (nT) nT.dispose();
-    nT = new T.Texture(I.nor);
+    nT = new T.Texture(D.nb || I.nor);
+    nT.flipY = !D.nb;
     nT.anisotropy = 4;
     nT.needsUpdate = true;
     if (mesh) mesh.material.normalMap = nT;
+    if (rn) {
+      rn.initTexture(HT);
+      yield;
+      rn.initTexture(nT);
+      if (D.nb) {
+        // 넘긴 뒤에는 원래 그림으로 바꿔 두고 푼 것은 비운다
+        nT.image = I.nor;
+        nT.flipY = true;
+        D.nb.close();
+        D.nb = null;
+      }
+      yield;
+    }
   }
   function swapBody() {
     if (ready <= 0) return;
@@ -1596,16 +1754,17 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     LOW = null;
     for (const k in SV) delete SV[k];
     for (const k in LK) delete LK[k];
-    for (const k in BK) delete BK[k];
+    for (const o of [BK, RD, JB]) for (const k in o) delete o[k];
     lkg = null;
     for (const k in PC) delete PC[k];
     for (const k in FC) delete FC[k];
+    for (const q of WQ) q.g = null;
     cur = "";
     BN = null;
     geom();
     rig();
     const o = mesh.geometry;
-    fillGeo();
+    for (const _ of fillGeo()) ;
     mesh.geometry = geo;
     o.dispose();
   }
@@ -1751,40 +1910,42 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     D = window.M9BODY;
     if (!BN) rig();
     if (!B.pos) B.build();
-    if (!pos) {
-      const n = D.n, p = new Int16Array(dec("pos"));
-      pos = Float32Array.from(p, (v) => v / D.s);
-      si = new Uint8Array(dec("si"));
-      sw = Float32Array.from(new Uint8Array(dec("sw")));
-      for (let i = 0; i < n; i++) {
-        const s = sw[i * 4] + sw[i * 4 + 1] + sw[i * 4 + 2] + sw[i * 4 + 3];
-        for (let k = 0; k < 4; k++) sw[i * 4 + k] /= s;
-      }
-      const S_ = /* @__PURE__ */ new Set();
-      for (let i = 0; i < n; i += 9) S_.add(i);
-      {
-        const G = {};
-        for (let i = 0; i < n; i++) {
-          let k = 0;
-          for (let j = 1; j < 4; j++) if (sw[i * 4 + j] > sw[i * 4 + k]) k = j;
-          (G[si[i * 4 + k]] = G[si[i * 4 + k]] || []).push(i);
-        }
-        for (const k in G) {
-          const ft = /foot|toe/.test(ALL[k]), ds = DIR.map((d) => d);
-          if (ft) for (let a = 0; a < 12; a++) for (const e of [0.15, 0.35, 0.6]) ds.push([e * cos(a * PI / 6), e * sin(a * PI / 6), -1]);
-          const v = G[k], bw = ds.map(() => [-9, 0]);
-          for (const i of v) {
-            const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
-            for (let d = 0; d < ds.length; d++) {
-              const t = x * ds[d][0] + y * ds[d][1] + z * ds[d][2];
-              if (t > bw[d][0]) bw[d] = [t, i];
-            }
-          }
-          bw.forEach((q) => S_.add(q[1]));
-        }
-      }
-      LOW = [...S_];
+    if (!pos) pts();
+    if (!LOW) lowP();
+  }
+  function pts() {
+    const n = D.n, p = new Int16Array(dec("pos"));
+    pos = new Float32Array(p.length);
+    for (let i = 0; i < p.length; i++) pos[i] = p[i] / D.s;
+    si = new Uint8Array(dec("si"));
+    sw = new Float32Array(new Uint8Array(dec("sw")));
+    for (let i = 0; i < n * 4; i += 4) {
+      const s = sw[i] + sw[i + 1] + sw[i + 2] + sw[i + 3];
+      for (let k = 0; k < 4; k++) sw[i + k] /= s;
     }
+  }
+  // 바닥과 카메라를 맞출 때 보는 점들
+  function lowP() {
+    const n = D.n, S_ = /* @__PURE__ */ new Set(), G = ALL.map(() => []);
+    for (let i = 0; i < n; i += 9) S_.add(i);
+    for (let i = 0; i < n; i++) G[dom(i)].push(i);
+    G.forEach((v, k) => {
+      if (!v.length) return;
+      const ds = DIR.map((d) => d);
+      if (/foot|toe/.test(ALL[k])) for (let a = 0; a < 12; a++) for (const e of [0.15, 0.35, 0.6]) ds.push([e * cos(a * PI / 6), e * sin(a * PI / 6), -1]);
+      for (const [dx, dy, dz] of ds) {
+        let w = -9, c = 0;
+        for (const i of v) {
+          const t = pos[i * 3] * dx + pos[i * 3 + 1] * dy + pos[i * 3 + 2] * dz;
+          if (t > w) {
+            w = t;
+            c = i;
+          }
+        }
+        S_.add(c);
+      }
+    });
+    LOW = [...S_];
   }
   function sole() {
     const o = {};
@@ -1802,39 +1963,50 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     }
     return o;
   }
-  const FC = {};
-  function fit(id, asp, one) {
-    const k = id + asp.toFixed(2) + (one ?? "");
-    if (FC[k]) return FC[k];
-    const o = slv(id), v = vw(id), yaw = rad(v.y), pts = [], ns = one === void 0 ? o.m.loop ? o.n * 3 : 5 : 0;
+  const FC = {}, fk = (id, asp, one) => id + asp.toFixed(2) + (one ?? "");
+  const fit = (id, asp, one) => {
+    const k = fk(id, asp, one);
+    if (!FC[k]) for (const _ of fitG(id, asp, one)) ;
+    return FC[k];
+  };
+  function* fitG(id, asp, one) {
+    const o = slv(id), v = vw(id), yaw = rad(v.y), cy = cos(yaw), sy = sin(yaw), ns = one === void 0 ? o.m.loop ? o.n * 3 : 5 : 0, el = rad(v.e), ce = cos(el), se = sin(el), X = [], Y = [], Z = [];
+    // 점마다 화면 오른쪽, 위, 앞뒤로 펴 둔다
+    const put = (p) => {
+      const x = p[0] * cy - p[1] * sy, z = -p[1] * cy - p[0] * sy, y = p[2];
+      X.push(x);
+      Y.push(y * ce - z * se);
+      Z.push(y * se + z * ce);
+    };
     for (let i = 0; i <= ns; i++) {
       const M = mats(pose(id, one === void 0 ? i / max(1, ns) * o.n : one));
       for (let j = 0; j < LOW.length; j += 3) {
         const q = vert(M, LOW[j]);
-        if (!v.lo || q[2] < v.lo) pts.push(V3(q, yaw));
+        if (!v.lo || q[2] < v.lo) put(q);
       }
+      yield;
     }
-    if (one === void 0) for (const L of paths(id)) for (const a of L) for (const q of a.q) pts.push(V3(q, yaw));
+    if (one === void 0) for (const L of paths(id)) for (const a of L) for (const q of a.q) put(q);
     {
       const ps = post(id);
-      if (ps) for (const z of [0, 0.95]) pts.push(V3([ps[0] + (ps[0] > 0 ? 0.1 : -0.1), ps[1], z], yaw));
+      if (ps) for (const z of [0, 0.95]) put([ps[0] + (ps[0] > 0 ? 0.1 : -0.1), ps[1], z]);
     }
-    const el = rad(v.e), d = new T.Vector3(0, sin(el), cos(el)), up = new T.Vector3(0, cos(el), -sin(el)), rt = new T.Vector3(1, 0, 0), tv = tan(rad(10)), th = tv * asp;
-    let c = new T.Vector3(), D_ = 6;
+    const d = new T.Vector3(0, se, ce), up = new T.Vector3(0, ce, -se), rt = new T.Vector3(1, 0, 0), tv = tan(rad(10)), th = tv * asp, n = X.length;
+    let D_ = 6, cx = 0, cu = 0;
     for (let it = 0; it < 12; it++) {
-      let a = 9, b = -9, e = 9, f = -9, nd = 0;
-      for (const p of pts) {
-        const q = p.clone().sub(c), z = D_ - q.dot(d), x = q.dot(rt) / z, y = q.dot(up) / z;
-        a = min(a, x);
-        b = max(b, x);
-        e = min(e, y);
-        f = max(f, y);
+      let a = 9, b = -9, e = 9, f = -9;
+      for (let i = 0; i < n; i++) {
+        const z = D_ - Z[i], x = (X[i] - cx) / z, y = (Y[i] - cu) / z;
+        if (x < a) a = x;
+        if (x > b) b = x;
+        if (y < e) e = y;
+        if (y > f) f = y;
       }
-      c.addScaledVector(rt, (a + b) / 2 * D_).addScaledVector(up, (e + f) / 2 * D_);
-      nd = max((b - a) / 2 / th, (f - e) / 2 / tv);
-      D_ *= 1 + (nd / 0.88 - 1) * 0.8;
+      cx += (a + b) / 2 * D_;
+      cu += (e + f) / 2 * D_;
+      D_ *= 1 + (max((b - a) / 2 / th, (f - e) / 2 / tv) / 0.88 - 1) * 0.8;
     }
-    return FC[k] = { c, d, D: D_ };
+    FC[fk(id, asp, one)] = { c: new T.Vector3().addScaledVector(rt, cx).addScaledVector(up, cu), d, D: D_ };
   }
   const tintOf = (id) => MOVES[id].tint || [], TS = { calfst: "R", soleus: "R", hamst: "L", quadst: "R", hipflx: "R", fig4: "R", sidebd: "R", innst: "R", ankle: "L", legswing: "L", legsd: "L", hamsw: "L", sldl: "L", slbr: "L", sideplank: "L", hipopen: "L", sideleg: { hipside: "L", glutes: "L" }, kneeup: { hipflex: "L", quads: "L", hipside: "R" } }, tsd = (id, t) => {
     const v = /^sidelg/.test(id) ? { quads: tsd.b, glutes: tsd.b, inner: tsd.b === "L" ? "R" : "L" } : TS[id.replace(/_R$/, "")], q = typeof v === "string" ? v : v && v[t];
@@ -1846,14 +2018,20 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     const k = id.replace(/_R$/, ""), a = ACT[k], t = tintOf(id);
     return a || { p: t.slice(0, 1), s: t.slice(1), k: [] };
   };
-  function tint(id, hot) {
-    const ky = hot ? "#" + hot.join() : /^sidelg/.test(id) ? id + tsd.b : id;
-    if (cur === ky) return;
-    cur = ky;
-    const W = D.mus, n = W.length, V = new Float32Array(n), K = new Float32Array(n), A = hot ? { p: hot, s: [], k: [] } : acts(id), put = (L2, v, o) => L2.forEach((g) => {
+  const TX = /* @__PURE__ */ new Map(), tk = (id, hot) => hot ? "#" + hot.join() : /^sidelg/.test(id) ? id + tsd.b : id;
+  // 동작 하나의 빨간 근육. 여덟 장까지만 두고 오래된 것을 고쳐 쓴다
+  function tex(id, hot) {
+    const ky = tk(id, hot);
+    let o = TX.get(ky);
+    if (o) {
+      TX.delete(ky);
+      TX.set(ky, o);
+      return o;
+    }
+    const W = D.mus, n = W.length, V = new Float32Array(n), K = new Float32Array(n), A = hot ? { p: hot, s: [], k: [] } : acts(id), put = (L2, v, o2) => L2.forEach((g) => {
       const G = GR[g] || [g];
       W.forEach(([nm, gr], i) => {
-        if (G.includes(gr) || G.includes(nm) || nm === g) o[i] = max(o[i], v);
+        if (G.includes(gr) || G.includes(nm) || nm === g) o2[i] = max(o2[i], v);
       });
     });
     put(A.k, 1, K);
@@ -1861,36 +2039,70 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     put(A.s || [], 0.6, V);
     put(A.m || [], 0.82, V);
     put(A.p, 1, V);
-    const ly = new Uint8Array(256), lk = new Uint8Array(256), L = new Float32Array(256);
+    const ly = new Uint8Array(256), L = new Float32Array(256);
     for (let i = 0; i < n; i++) for (const q of [0, 1]) {
       const sd = hot ? 0 : tsd(id, W[i][1]) || tsd(id, W[i][1] === "tri" ? "arms" : W[i][1]), on = !sd || sd > 0 === (q === 0), c = i + 1 + 64 * q;
       L[c] = on ? V[i] : /^sideleg/.test(id) && W[i][1] === "hipside" && !hot ? 0.55 : 0;
       ly[c] = L[c] * 255;
-      lk[c] = V[i] ? 0 : K[i] * 255;
     }
-    const a = HT.image.data, N = HB.length;
-    for (let j = 0, k = 0; j < N; j++, k += 4) {
-      const b = HB[j];
-      a[k] = ly[b];
-      a[k + 1] = CV[j];
+    if (TX.size > 7) for (const [k, q] of TX) if (k !== cur) {
+      o = q;
+      TX.delete(k);
+      break;
     }
-    HT.needsUpdate = true;
-    const t = geo.attributes.aT;
-    for (let v = 0; v < D.n; v++) t.array[v] = L[mid[v]] * mbl[v] / 255;
+    const N = HB.length;
+    if (!o) {
+      const S2 = HT.image.width, t = new T.DataTexture(new Uint8Array(N), S2, S2, rn.capabilities.isWebGL2 ? T.RedFormat : T.LuminanceFormat);
+      t.magFilter = T.LinearFilter;
+      t.minFilter = T.LinearMipmapLinearFilter;
+      t.generateMipmaps = true;
+      t.anisotropy = 4;
+      o = { t, a: new Float32Array(D.n) };
+    }
+    const a = o.t.image.data;
+    for (let j = 0; j < N; j++) a[j] = ly[HB[j]];
+    for (let v = 0; v < D.n; v++) o.a[v] = L[mid[v]] * mbl[v] / 255;
+    o.t.needsUpdate = true;
+    TX.set(ky, o);
+    return o;
+  }
+  function tint(id, hot) {
+    const ky = tk(id, hot);
+    if (cur === ky) return;
+    const o = tex(id, hot), t = geo.attributes.aT;
+    cur = ky;
+    uni.uT.value = o.t;
+    t.array.set(o.a);
     t.needsUpdate = true;
-    palm(hot ? 0 : pmo(id));
+    hand(hot ? 0 : pmo(id));
   }
   const pmo = (id) => /^(plank|pushup|birddog|bridge|slbr|deadbug)/.test(id) ? 1 : /^(crunch|squat)/.test(id) ? 0.9 : 0;
+  // 손바닥 모양마다 점 자리를 따로 둔다. 셈할 때마다 고쳐 쓰고 그림 쪽에 다시 보내던 것을 없앤다
+  let PV = {};
   function palm(f) {
     if (palm.f === f && palm.d === D) return;
-    const I = new Uint16Array(dec("hi")), V = new Int16Array(dec("hd")), k = (f - (palm.d === D ? palm.f : 0)) / D.s;
+    if (palm.d !== D) {
+      PV = { 0: pos, I: new Uint16Array(dec("hi")), V: new Int16Array(dec("hd")) };
+      palm.d = D;
+    }
     palm.f = f;
-    palm.d = D;
-    for (let i = 0; i < I.length; i++) for (let j = 0; j < 3; j++) pos[I[i] * 3 + j] += V[i * 3 + j] * k;
-    if (!geo) return;
-    geo.attributes.position.needsUpdate = true;
+    if (!PV[f]) {
+      const p = PV[f] = PV[0].slice(), { I, V } = PV, k = f / D.s;
+      for (let i = 0; i < I.length; i++) for (let j = 0; j < 3; j++) p[I[i] * 3 + j] += V[i * 3 + j] * k;
+    }
+    pos = PV[f];
+  }
+  // 그리는 몸의 손바닥
+  function hand(f) {
+    palm(f);
+    if (!geo || hand.f === f && hand.g === geo) return;
+    hand.f = f;
+    hand.g = geo;
+    const { I } = PV, P = geo.attributes.position, p = PV[f];
+    for (let i = 0; i < I.length; i++) for (let j = I[i] * 3, e = j + 3; j < e; j++) P.array[j] = p[j];
+    P.needsUpdate = true;
     if (D.hn) {
-      const q = geo.attributes.normal, Z = new Int16Array(dec(f ? "hn" : "nor"));
+      const q = geo.attributes.normal, Z = PV[f ? "hn" : "nor"] || (PV[f ? "hn" : "nor"] = new Int16Array(dec(f ? "hn" : "nor")));
       for (let i = 0; i < I.length; i++) for (let j = 0; j < 3; j++) q.array[I[i] * 3 + j] = Z[(f ? i : I[i]) * 3 + j];
       q.needsUpdate = true;
     }
@@ -1933,7 +2145,15 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
       draw.h = h;
     }
     const v = vw(id), fl = 0, tm = o.t ?? 0, K = o.s === void 0 ? when(id, tm, o.dur) : { s: o.s, i: o.i || 0, x: o.x ?? 1, e: o.e ?? 1, p: 0 }, yaw = rad(v.y) + (o.turn || 0), lag = o.s === void 0 ? when(id, MOVES[id].loop ? tm - 0.07 : max(0, tm - 0.07), o.dur).s : K.s;
-    const br = o.still ? 0 : sin(2 * PI * tm / (K.h || MOVES[id].hold ? 3.6 : max(2.2, MOVES[id].T.reduce((a, b2) => a + b2, 0)))), b = pose(id, K.s, lag), M = mats(b, br);
+    let lg = lag;
+    if (o.mix) {
+      // 시각이 건너뛰면(쉬기에서 시작으로) 몸이 튀지 않게 그 동작의 길을 따라 이어 준다
+      const n = slv(id).n, m = MOVES[id].loop, d = o.mix.s - K.s, q = (m ? ((d + n / 2) % n + n) % n - n / 2 : d) * (1 - ej(o.mix.u));
+      K.s += q;
+      lg += q;
+      K.e += (o.mix.e - K.e) * (1 - ej(o.mix.u));
+    }
+    const br = o.still ? 0 : sin(2 * PI * tm / (K.h || MOVES[id].hold ? 3.6 : max(2.2, MOVES[id].T.reduce((a, b2) => a + b2, 0)))), b = pose(id, K.s, lg), M = mats(b, br);
     for (let i = 0; i < ALL.length; i++) {
       const [L2, t] = M[ALL[i]];
       bb[i].matrixWorld.set(L2[0], L2[1], L2[2], t[0], L2[3], L2[4], L2[5], t[1], L2[6], L2[7], L2[8], t[2], 0, 0, 0, 1);
@@ -1988,9 +2208,13 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
       return;
     }
     const b = who();
-    (need.q = need.q || []).push(f);
+    need.q = need.q || [];
+    if (!need.q.includes(f)) need.q.push(f);
+    libs();
     if (ld === b) return;
     ld = b;
+    // 살결 그림은 커서(2048) 풀고 넘기는 데 화면이 멈춘다. 옆에서 미리 풀어 둔다
+    const nu = `m9/${b}_nor.webp?${M90V}`, nb = window.createImageBitmap ? fetch(nu).then((r) => r.ok ? r.blob() : Promise.reject()).then((q) => createImageBitmap(q, { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" })).catch(() => 0) : Promise.resolve(0);
     const s = document.createElement("script");
     s.src = `m9/m9body_${b}.js?${M90V}`;
     s.onload = () => {
@@ -2009,7 +2233,10 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
         i.src = `m9/${b}_${x}?${M90V}`;
         return i;
       });
-      Promise.all(im.map((i) => i.decode())).then(ok).catch(() => {
+      nb.then((q) => {
+        Y.nb = q;
+        return Promise.all((q ? im.slice(1) : im).map((i) => i.decode()));
+      }).then(ok).catch(() => {
         ld = 0;
         need.q = [];
       });
@@ -2046,7 +2273,89 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     g.restore();
   };
   const LV = /* @__PURE__ */ new Set(), ST = /* @__PURE__ */ new Set();
-  let act = null, raf = 0, last = 0, cost = 6, skip = 0;
+  let act = null, raf = 0;
+  // 장과 장 사이의 짬에 조금씩 하는 일. 3D 켜기가 먼저, 그다음 지금 동작, 다음에 나올 동작들
+  const WQ = [], BT = [];
+  let pr = 0, asp_ = 1, bsy = 0;
+  const warm = (id, asp, lite) => RD[id] && PC[id] && FC[fk(id, asp)] && (lite || (/^sidelg/.test(id) ? TX.has(id + "L") && TX.has(id + "R") : TX.has(id)));
+  function* wantG(id, asp, lite) {
+    while (!bit(id)) yield;
+    yield;
+    paths(id);
+    yield;
+    yield* fitG(id, asp);
+    if (lite) return;
+    yield;
+    const b0 = tsd.b;
+    for (const q of /^sidelg/.test(id) ? ["L", "R"] : [b0]) {
+      tsd.b = q;
+      const k = TX.has(tk(id)), o = tex(id);
+      tsd.b = b0;
+      yield;
+      if (!k) rn.initTexture(o.t);
+      yield;
+    }
+  }
+  const want = (id, first, lite) => {
+    if (!MOVES[id] || ready > 0 && warm(id, asp_, lite)) return;
+    const i = WQ.findIndex((q) => q.id === id && (!q.lite || lite));
+    if (i >= 0) {
+      if (first && i) WQ.unshift(WQ.splice(i, 1)[0]);
+    } else WQ[first ? "unshift" : "push"]({ id, lite });
+    pump();
+  }, pre = (L) => {
+    for (const id of L) want(id, 0, 1);
+  };
+  const boot = (f) => {
+    if (f) BT.push(f);
+    pump();
+  };
+  const pump = () => {
+    if (!pr && !document.hidden) pr = requestAnimationFrame(work);
+  };
+  function work() {
+    pr = 0;
+    const end = performance.now() + (act && act._m.live ? 5 : 11);
+    if (!ready) {
+      if (!libs()) return;
+      const g = init.g || (init.g = initG());
+      while (performance.now() < end) {
+        const q = g.next();
+        if (q.done) break;
+        // 셰이더를 기다리는 동안 첫 동작을 셈해 둔다
+        if (q.value) {
+          const z = WQ.find((o) => MOVES[o.id] && !RD[o.id]);
+          if (!z) break;
+          while (performance.now() < end && !bit(z.id)) ;
+        }
+      }
+      if (!ready) return pump();
+      kick();
+    }
+    if (ready < 0) return void (WQ.length = BT.length = 0);
+    if (!window.M9BODY || M9BODY.b !== who()) return;
+    while (BT.length) BT.shift()();
+    while (WQ.length && performance.now() < end) {
+      const q = WQ[0];
+      try {
+        if ((q.g || (q.g = wantG(q.id, asp_, q.lite))).next().done) WQ.splice(WQ.indexOf(q), 1);
+      } catch (e) {
+        WQ.splice(WQ.indexOf(q), 1);
+        console.error(e);
+      }
+    }
+    if (WQ.length) pump();
+  }
+  // 곧 나올 동작. 헬스 재생이면 차례표에서, 아니면 같은 화면에 보이는 작은 그림들에서
+  const ahead = (c) => {
+    const P = typeof PL !== "undefined" && c.id === "plc" && PL.st;
+    if (P) {
+      const L = [];
+      for (let i = PL.i; i < P.length && L.length < 3; i++) if (!L.includes(P[i].k)) L.push(P[i].k);
+      return L;
+    }
+    return c._m.ax || c._m.nx || [];
+  };
   const big = (c) => min(c.clientWidth, c.clientHeight) >= 130;
   const clr = (c) => c._m.cr ?? (c._m.cr = c.isConnected ? !!c.closest(".mv5,.pl5,.t5p") : void 0);
   const fade = (g, c, W, H) => {
@@ -2108,41 +2417,113 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     }
     return b;
   }
-  const now = () => performance.now() / 1e3, clk = (c, t) => {
+  const clk = (c, t) => {
     const m = c._m;
     if (c._clock) return c._clock();
     if (m.off !== void 0 && m.stop) return m.off;
-    m.off = (m.off || 0) + (t - (m.lt || t)) * (m.slow ? 0.5 : 1);
+    m.off = (m.off || 0) + min(0.3, t - (m.lt || t)) * (m.slow ? 0.5 : 1);
     m.lt = t;
     return m.off;
   };
+  // 그리는 화소. 기기가 못 따라올 때만 한 칸씩 낮추고, 낮춰도 안 나아지면 되돌린다. 오르내리며 깜박이지 않게 한 번 낮춘 칸은 지킨다
+  const QL = [1, 0.85, 0.72, 0.6], pc = { q: 0, q0: 0, n: 0, s: 0, t: 0, hz: 16.7, l: 0, b: 0, stop: 0, half: 0, g: [] };
+  const pace = (ts) => {
+    const d = ts - pc.l;
+    pc.l = ts;
+    if (d <= 0 || d > 250) {
+      pc.g.length = 0;
+      return;
+    }
+    pc.g.push(d);
+    pc.t = pc.g.length < 2 ? d : pc.t + d;
+    if (pc.g.length < 50 && (pc.t < 1e3 || pc.g.length < 12)) return;
+    const g = pc.g.sort((a, b) => a - b), n = Math.ceil(g.length * 0.92), v = g.slice(0, n).reduce((a, b) => a + b, 0) / n;
+    pc.hz = g[g.length / 10 | 0];
+    pc.g = [];
+    if (bsy) {
+      bsy = 0;
+      return;
+    }
+    if (pc.b) {
+      if (v > pc.b * 0.93) {
+        pc.q = pc.q0;
+        pc.stop = 1;
+      }
+      pc.b = 0;
+      return;
+    }
+    if (v > 21 && !pc.stop && pc.q < 3) {
+      pc.b = v;
+      pc.q0 = pc.q;
+      pc.q = min(3, pc.q + (v > 32 ? 2 : 1));
+    } else if (v > 23 && !pc.half) pc.half = 1;
+    else if (v < 18 && (pc.half || pc.q) && pc.n < 2) {
+      if (++pc.s > 24) {
+        pc.s = 0;
+        pc.n++;
+        if (pc.half) pc.half = 0;
+        else pc.q--;
+      }
+      return;
+    }
+    pc.s = 0;
+  };
+  const dims = (c) => {
+    const W = min(1100, Math.round(c.clientWidth * DPR() * QL[pc.q]));
+    return [W, Math.round(W * c.clientHeight / c.clientWidth) || 0];
+  };
   function frame(c, t) {
-    const m = c._m, d = DPR(), q = cost > 13 ? 0.72 : 1, W = min(1100, Math.round(c.clientWidth * d * q)), H = Math.round(W * c.clientHeight / c.clientWidth);
+    const m = c._m, [W, H] = dims(c);
     if (!W || !H) return;
-    const a = performance.now();
-    m.vx = (m.vx || 0) * (m.drag ? 0 : 0.92);
-    if (!m.drag) m.turn = (m.turn || 0) + m.vx;
+    const asp = asp_ = W / H, k = min(6, (t - (m.ft || t)) * 60) || 1;
+    if (!m.hot && !warm(m.mv, asp)) {
+      // 셈이 덜 됐으면 방금 모습을 잠깐 두고, 길어지면 사진으로
+      bsy = 1;
+      want(m.mv, 1);
+      m.ws = m.ws || t;
+      if (!m.live || t - m.ws > 0.25) paintStill(c);
+      m.lt = 0;
+      return;
+    }
+    m.ws = 0;
+    m.live = 1;
+    m.ft = t;
+    m.vx = (m.vx || 0) * (m.drag ? 0 : 0.92 ** k);
+    if (!m.drag) m.turn = (m.turn || 0) + m.vx * k;
     if (m.home) {
-      m.turn *= 0.82;
+      m.turn *= 0.82 ** k;
       if (abs(m.turn) < 0.01) {
         m.turn = 0;
         m.home = 0;
       }
     }
-    if (!draw(m.mv, W, H, { t: clk(c, t), turn: m.turn || 0, hot: m.hot, glow: m.hot ? 0.62 + 0.38 * sin(t * 2.4) : 1, dur: c._dur ? c._dur() : 0, noarrow: m.na, clear: clr(c), zm: clr(c) ? 0.97 : 1 })) return;
+    const e = clk(c, t), cr2 = clr(c), dur = c._dur ? c._dur() : 0;
+    // 시각이 뒤로 가거나 껑충 뛰면 지금 몸에서 이어 간다
+    if (m.pm === m.mv && m.pt !== void 0 && (e < m.pt - 0.02 || e - m.pt > (t - m.pr) * 1.3 + 0.15) && m.K) m.mx = { s: m.K.s, e: m.K.e, t };
+    else if (m.pm !== m.mv) m.mx = null;
+    const u = m.mx ? (t - m.mx.t) / 0.42 : 1, ky = [m.mv, W, H, e, m.turn || 0, dur, m.na, cr2, who(), m.hot].join("|");
+    if (u >= 1) m.mx = null;
+    m.pm = m.mv;
+    m.pt = e;
+    m.pr = t;
+    // 멈춰 둔 동안은 같은 그림을 다시 그리지 않는다
+    if (ky === m.ky && !m.mx && !m.hot && m.done === 0 && c.width === W && m.pts === m.pp) return;
+    m.ky = ky;
+    m.pp = m.pts;
+    if (!draw(m.mv, W, H, { t: e, turn: m.turn || 0, hot: m.hot, glow: m.hot ? 0.62 + 0.38 * sin(t * 2.4) : 1, dur, noarrow: m.na, clear: cr2, zm: cr2 ? 0.97 : 1, mix: m.mx && { s: m.mx.s, e: m.mx.e, u } })) return;
+    m.K = draw.K;
     if (c.width !== W || c.height !== H) {
       c.width = W;
       c.height = H;
     }
     const g2 = c.getContext("2d");
-    if (clr(c)) g2.clearRect(0, 0, W, H);
+    if (cr2) g2.clearRect(0, 0, W, H);
     g2.drawImage(rn.domElement, 0, 0);
     fade(g2, c, W, H);
     if (m.pts) m.pts(seen, draw.K);
     m.done = 0;
-    const e = performance.now() - a;
-    cost = cost * 0.94 + e * 0.06;
   }
+  let skp = 0;
   function tick(ts) {
     raf = 0;
     const t = ts / 1e3;
@@ -2151,38 +2532,51 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
         ST.delete(c);
         continue;
       }
-      if (paintStill(c) && !LV.has(c)) ST.delete(c);
+      // 움직이는 그림에는 사진을 다시 깔지 않는다(장마다 두 번 그리던 까닭)
+      if (LV.has(c) && c._m.live || paintStill(c)) ST.delete(c);
     }
     if (document.hidden) return;
     if (t - (tick.p || 0) > 0.2 || !act || !act.isConnected) {
       tick.p = t;
       const n = pick();
       if (n !== act) {
-        if (act && act._m) act._m.lt = 0;
-        act = n;
-      }
-      for (const c of LV) if (c !== act && !c._m.live) paintStill(c);
-    }
-    if (act) {
-      const go = () => {
         if (act && act._m) {
-          act._m.live = 1;
-          frame(act, t);
+          act._m.lt = act._m.live = act._m.ft = 0;
+          act._m.pm = act._m.ky = "";
         }
-      };
-      if (ready > 0 && window.M9BODY && M9BODY.b === who()) go();
-      else {
-        if (!act._m.live) paintStill(act);
-        need(() => {
-          init();
-          kick();
-        });
+        act = n;
+        pc.l = 0;
+      }
+      for (const c of LV) if (c !== act) paintStill(c);
+      if (act && act._m && !act._m.hot) {
+        const [w, h] = dims(act);
+        if (h) asp_ = w / h;
+        want(act._m.mv, 1);
+        for (const k of ahead(act)) want(k, 0, act._m.ax || act.id === "plc" ? 0 : 1);
       }
     }
-    if (LV.size || ST.size) kick();
+    if (act && act._m) {
+      pace(ts);
+      // 120Hz 화면은 두 장에 한 번(고르게 60), 아주 느린 기기도 두 장에 한 번
+      skp = (pc.hz < 9.6 || pc.half) && !skp ? 1 : 0;
+      if (ready > 0 && window.M9BODY && M9BODY.b === who()) {
+        if (!skp) frame(act, t);
+      } else {
+        bsy = 1;
+        if (!act._m.live) paintStill(act);
+        need(boot);
+      }
+    }
+    // 보이는 것이 없으면 쉬엄쉬엄 살핀다
+    if (act || ST.size) kick();
+    else if (LV.size && !tick.w) tick.w = setTimeout(() => {
+      tick.w = 0;
+      kick();
+    }, 250);
   }
   const kick = () => {
     if (!raf && !document.hidden) raf = requestAnimationFrame(tick);
+    if (WQ.length || BT.length) pump();
   };
   function spin(c) {
     if (c._sp) return;
@@ -2256,6 +2650,9 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
         spin(c);
       }
     });
+    // 같은 화면의 작은 그림들은 곧 눌러 볼 동작이라, 짬이 날 때 미리 셈해 둔다
+    const L = [...document.querySelectorAll("canvas[data-mvp]:not([data-live])")].slice(0, 14).map((c) => c.dataset.mv);
+    for (const c of LV) if (c._m) c._m.nx = L;
     kick();
   }
   function set(c, id) {
@@ -2283,8 +2680,9 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
       set(c, id);
       c.setAttribute("aria-label", MOVES[id].n + " 동작");
     }, play: () => {
+      // 도는 중에 또 불러도 시각을 끊지 않는다(PC는 0.1초마다 부른다)
+      if (c._m.stop) c._m.lt = 0;
       c._m.stop = 0;
-      c._m.lt = 0;
       kick();
     }, pause: () => {
       c._m.off = c._m.off || 0;
@@ -2335,7 +2733,7 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
   }
   const part = (k) => `<img class="m9pt" alt="" src="${src("p_" + k)}">`;
   const still = (id, s) => `<canvas data-mvp="m9" data-mv="${id}" style="width:100%;height:100%;display:block" role="img" aria-label="${(MOVES[id] || {}).n || ""} 동작"></canvas>`;
-  const muscles = [["glutes", "엉덩이", "앞으로 미는 힘"], ["hipside", "옆엉덩이", "골반 균형"], ["quads", "허벅지 앞", "착지 충격 흡수"], ["hams", "허벅지 뒤", "뒤로 차는 힘"], ["inner", "안쪽 허벅지", "무릎이 안으로 무너지지 않게"], ["calves", "종아리", "땅을 튕기는 힘"], ["hipflex", "골반 앞", "무릎을 들어 올리는 힘"], ["shin", "정강이", "발끝 걸림 막기"], ["core", "배", "허리 버티기"], ["side", "옆구리", "몸통 흔들림 막기"], ["back", "등", "편한 숨"], ["chest", "가슴", "곧은 팔치기"], ["arms", "팔과 어깨", "팔치기 박자"]].map(([k, n, w]) => ({ k, n, w })), RAW = { arms: ["arms", "shoulders"], calves: ["calves", "ankle"] }, rawOf = (L) => L.flatMap((k) => k === "arms" ? RAW.arms : [k]);
+  const muscles = [["glutes", "엉덩이", "앞으로 미는 힘"], ["hipside", "옆엉덩이", "골반 균형"], ["quads", "허벅지 앞", "착지 충격 흡수"], ["hams", "허벅지 뒤", "뒤로 차는 힘"], ["inner", "안쪽 허벅지", "무릎이 안으로 무너지지 않게"], ["calves", "종아리", "땅을 튕기는 힘"], ["hipflex", "골반 앞", "무릎을 들어 올리는 힘"], ["shin", "정강이", "발끝 걸림 막기"], ["core", "배", "허리 버티기"], ["side", "옆구리", "몸통 흔들림 막기"], ["back", "등", "곧은 자세"], ["chest", "가슴", "곧은 팔치기"], ["arms", "팔과 어깨", "팔치기 박자"]].map(([k, n, w]) => ({ k, n, w })), RAW = { arms: ["arms", "shoulders"], calves: ["calves", "ankle"] }, rawOf = (L) => L.flatMap((k) => k === "arms" ? RAW.arms : [k]);
   const GP = { tri: "arms", farm: "arms" };
   function at(w, h, x, y, turn) {
     const id = "stand", v = vw(id), M = mats(pose(id, 0)), yaw = rad(v.y) + turn, F = fit(id, w / h);
@@ -2426,11 +2824,10 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
       };
       q.complete ? requestAnimationFrame(f) : q.addEventListener("load", f);
     }
-    need(() => {
-      if (!init()) return;
+    need(() => boot(() => {
       A.forEach((c) => c._ok = 1);
       requestAnimationFrame(go);
-    });
+    }));
     for (const c of A) {
       const hit = (e) => {
         if (ready <= 0) return null;
@@ -2475,14 +2872,12 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     kick();
   });
   addEventListener("scroll", () => kick(), true);
-  return { bone: (v) => {
+  return { pre, pace: pc, bone: (v) => {
     let k = 0;
     for (let i = 1; i < 4; i++) if (sw[v * 4 + i] > sw[v * 4 + k]) k = i;
     return ALL[si[v * 4 + k]];
   }, who, body, muscles, bodies: [["f", "여자"], ["m", "남자"]], scan, kick, set, mount, ctl, still, part, need, room, src, get act() {
     return act;
-  }, get cost() {
-    return cost;
   }, init, draw, when, post, pose, mats, slv, paths, fit, vw, VW, get cv() {
     return rn && rn.domElement;
   }, shot(id, w, h, o) {

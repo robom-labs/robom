@@ -556,7 +556,8 @@ A.mkjm = (pl) => {
   if (G.why) return toast(G.why);
   const n = typeof pl === "string" ? pl : "";
   BX.raw["mkjm@"](pl);
-  NJ.at = openAt(NJ.at, HERE, PLC.mid);
+  // 모일 곳을 아직 안 골랐으면 늘 지금 아는 자리에서: 내 자리를 알면 거기서, 모르면 동네 가운데에서(전에 열어 본 자리에 안 남게)
+  NJ.at = n ? openAt(NJ.at, HERE, S.gps8 ? PLC.mid : null) : (S.gps8 ? PLC.mid : HERE).slice(0, 2);
   if (!n) NJ.p = "";
   NJ.mx = meetCap(NJ.mx); // 쓰다 만 정모에 남은 옛 정원
   redo();
@@ -627,11 +628,14 @@ const addrOf = (at) => AR.name(at) || "";
 const soon_ = (p) => Promise.race([p, new Promise((done) => setTimeout(done, 3000))]);
 /** 정모 자리를 고르는 지도(톡의 「장소 보내기」도 같은 화면을 쓴다). */
 const meetPin = () => NEW9 && !wide() && !T9?.place();
+/** 지도의 「내 위치로」: 새로 잰 다음 그 자리로. 재는 사이 화면이 다시 그려지면 새로 그린 지도의 것을 부른다. */
+let toMe = null;
+const seekMe = () => { toMe = A.pmh; A.pmh = () => REAL.findFor(() => toMe()); };
 const pinPage = () => (meetPin() ? BX.raw.pinm().replace('class="ac-nm"', `class="ac-nm${live.pinAnywhere ? "" : " q8f"}"`).replace("</label>", '</label><p id="q8u" class="q8u"></p>').replace(">이 장소로 설정<", ">여기서 모이기<") : BX.raw.pinm());
 R.pinm = () => (G.k === "ok" ? pinPage().replace("역, 공원, 코스 이름", "공원, 코스 이름").replace(/(id="pmn">)(<)/, "$1지도를 밀어 고르기$2") : top_("") + gate());
 R.mkjm = () => (G.k === "ok" ? mkForm() : top_("새 정모") + gate());
 Mn.mkjm = (...q) => G.k === "ok" && BX.raw["Mn.mkjm"](...q);
-Mn.pinm = (...q) => { if (G.k !== "ok") return; const r = BX.raw["Mn.pinm"](...q), n = $("#pmn"); if (n && "value" in n) n.placeholder = "장소 이름"; if (meetPin()) Q9?.stick(); return r; };
+Mn.pinm = (...q) => { if (G.k !== "ok") return; const r = BX.raw["Mn.pinm"](...q), n = $("#pmn"); if (n && "value" in n) n.placeholder = "장소 이름"; if (meetPin() && Q9) Q9.stick(); else seekMe(); return r; };
 // 원본의 지도 화면은 「정했다」는 표시(ok)가 없으면 나갈 때 고른 자리를 되돌린다. 우리 것이 먼저 표시한 뒤 나간다.
 A.pmok = () => {
   const c = cur(), was = c.ok;
@@ -1040,14 +1044,18 @@ if (NEW9) {
       Promise.all([get(), M9.load(), M9.dongs()]).then(first, first);
     };
     /** 「내 위치로」가 옮긴 것은 네이버에 묻지 않는다. */
-    const mine = () => { const go_ = A.pmh; A.pmh = () => { s.me = 1; try { go_(); } finally { s.me = 0; } }; };
+    const mine = () => { const go_ = A.pmh; A.pmh = () => { s.me = 1; try { go_(); } finally { s.me = 0; } }; seekMe(); };
     A.q8h = () => A.pmh();
     const key = () => [S.th, S.fs, view().clientWidth, view().clientHeight].join();
     /** 지도 하나를 두 화면이 같이 쓴다. 다시 그려도 떼었다 붙이기만 한다. */
     const map = (v, two) => {
       const box = $("#q8m");
       if (!box) return;
-      const own = was && K && K.k === key();
+      // 아직 안 고른 핀(처음 놓인 자리 30m 안)은 아는 자리가 바뀌면 따라간다: 다른 지도에서 내 위치를 쟀거나 동네를 바꿨을 때
+      const b = (here() || HERE).slice(0, 2), stale = !two && s.b0 && far(b, s.b0) > 0.002 && far(NJ.at, s.b0) < 0.03 && !(PLC.stay > Date.now());
+      const own = was && K && K.k === key() && !(stale && S.gps8);
+      if (!own && stale) s.set = s.ok = 0;
+      if (!two) s.b0 = b;
       if (!own) {
         K = document.createElement("div");
         K.className = "q8k";
@@ -1056,7 +1064,7 @@ if (NEW9) {
       }
       box.append(K);
       if (!own) {
-        if (!s.set) { Object.assign(NJ, { p: "", at: (here() || HERE).slice(0, 2) }); s.set = 1; }
+        if (!s.set) { Object.assign(NJ, { p: "", at: b.slice() }); s.set = 1; }
         const n = $("#pmn", K) || K.querySelector("#pmn");
         let val = NJ.p;
         Object.defineProperty(n, "value", { get: () => val, set: (x) => { val = x; moved(); } });

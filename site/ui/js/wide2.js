@@ -108,7 +108,7 @@
     };
   }
   X.mz = (id, f) => VW[id + $("#" + id).dataset.z].zoom(+f);
-  X.mh = (id) => VW[id + $("#" + id).dataset.z].home();
+  X.mh = (id) => { const go = () => VW[id + $("#" + id).dataset.z].home(); PLC.find ? PLC.find(go) : go(); };
   const nof = (f) => `<div class="wemp in"><b class="mut">없음</b>${btn("", "x", "거르기 지우기", `data-w="${f}|"`)}</div>`;
   X.cclr = () => {
     WS.cl = "";
@@ -233,7 +233,7 @@
   function wrace() {
     const L = rf(), z = rmapz(), cal = WS.rv === "cal" || !FT.rg && !rq(), mk = cal ? [] : rmk(L, z), H = pxy([HERE], 12)[0];
     return `<div class="wrx"><aside class="wrl"><label class="wq">${ic("search", 18)}<input id="rq" placeholder="대회, 동네 이름" aria-label="대회 찾기" value="${esc(FT.q)}"></label><div class="wkd"><button class="${FT.rg ? "on" : ""}" data-w="rpk">${ic("pin", 16)}${FT.rg ? rgn() : "전국"}${ic("down", 14)}</button><button class="${FT.op ? "on" : ""}" aria-pressed="${!!FT.op}" data-w="rop">접수 중</button>${RKN.map(([k, n]) => `<button class="${FT.f === k ? "on" : ""}" aria-pressed="${FT.f === k}" data-w="rfl|${k}">${n}</button>`).join("")}</div><div class="wrn"><b>${L.length}개</b>${!FT.rg && !rq() ? "" : `<div class="wsg wrvw"><button class="${cal ? "" : "on"}" data-w="rv|map" ${!FT.rg && !rq() ? "hidden" : ""}>지도</button><button class="${cal ? "on" : ""}" data-w="rv|cal">달력</button></div>`}</div><div class="wll" id="rl" data-k="rl">${rlst(L)}</div></aside>
-<section class="wrm">${cal ? rcalx(L) : mapbox("rmx", z, `${z === 12 ? `<i class="wme" style="left:${H[0]}px;top:${H[1]}px"></i>` : ""}${mk.map((g) => {
+<section class="wrm">${cal ? rcalx(L) : mapbox("rmx", z, `${z === 12 ? medot(12) : ""}${mk.map((g) => {
       const x = g.L[0], on = g.L.some(ron);
       return `<button class="wmk ${ae(g.x)} ${g.L.some((q) => rst(q)[0] === "open") ? "op" : ""} ${on ? "on" : ""}" style="left:${g.x}px;top:${g.y}px" data-rs="${g.L.map((q) => RACES.indexOf(q)).join(",")}" ${g.L.length > 1 ? `data-w="rgp|${g.L.map((q) => RACES.indexOf(q)).join(",")}"` : a("go", "race", JSON.stringify({ i: RACES.indexOf(x) }))}><b class="n">${g.L.length > 1 ? g.L.length : "D-" + diff(x.d)}</b>${g.L.length > 1 ? "" : `<span class="el">${x.n}</span>`}</button>`;
     }).join("")}`)}</section></div>`;
@@ -255,7 +255,7 @@
   };
   function wcourse() {
     const L = cwl(), z = mz(), s = FT.sel != null ? COURSES[FT.sel] : null, H = near_() ? pxy([HERE], z)[0] : null;
-    return `<div class="wcx">${mapbox("cmx", z, `<svg width="1000" height="1300" class="wcs">${L.filter((c) => c !== s).slice(0, 60).map((c) => cln(c, z, 4, "")).join("")}${s ? cln(s, z, 7, "on") : ""}</svg>${H ? `<i class="wme" style="left:${H[0]}px;top:${H[1]}px"></i>` : ""}${s ? ((p) => `<span class="wck" style="left:${p[0]}px;top:${p[1]}px"><b>출발</b></span>`)(pxy([s.p[0]], z)[0]) : ""}`)}
+    return `<div class="wcx">${mapbox("cmx", z, `<svg width="1000" height="1300" class="wcs">${L.filter((c) => c !== s).slice(0, 60).map((c) => cln(c, z, 4, "")).join("")}${s ? cln(s, z, 7, "on") : ""}</svg>${H ? medot(z) : ""}${s ? ((p) => `<span class="wck" style="left:${p[0]}px;top:${p[1]}px"><b>출발</b></span>`)(pxy([s.p[0]], z)[0]) : ""}`)}
 <aside class="wcl"><label class="wq">${ic("search", 18)}<input id="cq" placeholder="코스, 동네 이름" aria-label="코스 찾기" value="${esc(FT.cq || "")}"></label><div class="wkd"><button class="on" ${a("reg")}>${ic("pin", 16)}${FT.reg}${ic("down", 14)}</button>${near_() ? [3, 5, 10].map((r) => `<button class="${FT.r === r ? "on" : ""}" ${a("rad", r)}>${r}km 안</button>`).join("") : ""}</div><div class="wkd">${CLN.map(([k, n]) => `<button class="${(WS.cl || "") === k ? "on" : ""}" aria-pressed="${(WS.cl || "") === k}" data-w="cln|${k}">${n}</button>`).join("")}</div><div class="wkd">${CPN.map(([k, n]) => `<button class="${FT.k === k ? "on" : ""}" data-w="ck|${k}">${n}</button>`).join("")}</div><div class="wkd">${CTG.map(([k, n]) => `<button class="${(WS.ct || []).includes(k) ? "on" : ""}" aria-pressed="${(WS.ct || []).includes(k)}" data-w="ctg|${k}">${n}</button>`).join("")}</div><div class="wrn"><b>${L.length}곳</b></div><div class="wll" data-k="cl">${L.map(crw).join("") || nof("cclr")}</div></aside></div>`;
   }
   X.ck = (k) => {
@@ -398,7 +398,7 @@
         const x = g.L.find((q) => jon(q.i)) || g.L[0], on = g.L.some((q) => jon(q.i));
         return `<button class="wmk j ${ae(g.x)} ${on ? "on" : ""} ${g.L.some((q) => MT.joined[q.i]) ? "op" : ""}" style="left:${g.x}px;top:${g.y}px" data-j="${g.L.map((q) => q.i).join(",")}" ${g.L.length > 1 && !on ? `data-w="jgp|${g.L.map((q) => q.i).join(",")}"` : `data-w="jm|${x.i}"`}><b class="n">${g.L.length > 1 && !on ? g.L.length + "개" : (x.d === 0 ? "오늘" : x.d === 1 ? "내일" : WD[dadd(T0, x.d).getDay()]) + " " + x.t}</b><span class="el">${g.L.length > 1 && !on ? x.p : x.n}</span></button>`;
       }).join("");
-    })()}<i class="wme" style="left:${pxy([HERE], 14)[0][0]}px;top:${pxy([HERE], 14)[0][1]}px"></i>${mk ? ((p) => `<span class="wpn" style="left:${p[0]}px;top:${p[1]}px">${pinS(46)}</span>`)(pxy([NJ.at], 14)[0]) : ""}`)}${mk ? `<b class="wmh">${ic("pin", 18)}지도를 눌러 모일 곳</b>` : ""}</section></div>`;
+    })()}${medot(14)}${mk ? ((p) => `<span class="wpn" style="left:${p[0]}px;top:${p[1]}px">${pinS(46)}</span>`)(pxy([NJ.at], 14)[0]) : ""}`)}${mk ? `<b class="wmh">${ic("pin", 18)}지도를 눌러 모일 곳</b>` : ""}</section></div>`;
   }
   X.jmo = (i) => {
     MT.t = "jm";

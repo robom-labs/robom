@@ -13,6 +13,7 @@ import { A } from "@/components/ui/A";
 import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/components/ui";
 import { WEEKDAYS, PLAN_ENGINE_VERSION } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, type MemberToday as MemberData } from "@/lib/auth";
+import { AUTH_CONFIGURED } from "@/lib/auth/config";
 import { PROVIDER_NAMES } from "@/lib/auth/providers";
 import { adoptRegion } from "@/lib/region-store";
 import { useLiveDb } from "@/components/meet/live-db";
@@ -50,7 +51,6 @@ function LoginFirst({ page }: { page: NavKey }) {
         icon={<IconMe size={28} />}
         action={<a className={buttonClass({ variant: "primary", size: "lg" })} href={`/login/?next=${encodeURIComponent(next)}`}>로그인·가입하기<IconArrowRight size={18} /></a>}
       >{`${LOGIN_COPY[page] ?? "내 자료는 로그인한 뒤에 보여요."} ${PROVIDER_NAMES}로 3초면 가입돼요.`}</EmptyState>
-      <p className="mb-login-open">로그인 없이도 <A href="/races/">대회 달력</A>·<A href="/places/">러닝 코스</A>·<A href="/meet/">모임</A>은 볼 수 있어요.</p>
     </div>
   );
 }
@@ -196,6 +196,10 @@ export function MemberGate({ page, children }: { page: NavKey; children: React.R
   }
   if (authAvailable && view.status === "guest" && rule.guest === "login") {
     return <div key="login-first" className="mb-view" data-page={page}><LoginFirst page={page} /></div>;
+  }
+  // 내 정보와 설정의 예시 러너(피리)는 시험 빌드에서만(546). 서버가 만든 쪽에도 안 넣는다: 검색 로봇과 AI 가 진짜 사람의 기록으로 읽었다.
+  if (AUTH_CONFIGURED && rule.guest === "login") {
+    return <div key="login-wait" className="mb-view" data-page={page}>{view.status === "loading" ? <LoginFirst page={page} /> : children}</div>;
   }
   // 손님(로그인 준비 중 빌드) 또는 확인 중: 미리 보기. 이 브라우저에 세션 표시가 있으면 확인이 끝날 때까지 예시 자료를 가린다(CSS .mb-preview).
   return <div key="preview" className="mb-preview" data-swap={rule.member === "mine" || undefined}>{children}</div>;

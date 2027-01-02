@@ -1,0 +1,84 @@
+/* 기록과 보상(547). 배지 화면과 같은 틀에 다섯 기간 */
+#app .rw5 .m5tt em{font-style:normal;font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:22px;letter-spacing:-.02em}
+#app .rw5 .m5tt b{font-size:64px}
+#app .rw5 .rwh{position:absolute;right:16px;top:calc(var(--tbh) + 40px);width:112px;height:112px;z-index:3;padding:0}
+#app .rw5 .rwh .m5d{filter:drop-shadow(0 8px 12px #0005)}
+#app .rw5 .rwt{margin:4px -20px 0;padding:0 8px;overflow:hidden}
+#app .rw5 .rwt button{flex:1;padding:0}
+#app .rw5 .rwt .on:after{left:10px;right:10px}
+/* 줄 높이를 칸에 꼭 맞춰 나눈다: 반만 보이는 줄이 없다 */
+#app#app#app#app#app#app#app#app#app:not(.wide) .m5v[data-rest]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--rh,144px);gap:0;align-content:start;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-mask:none;mask:none;padding:0;margin:10px -10px 4px;scrollbar-width:none}
+#app .m5v[data-rest]::-webkit-scrollbar{display:none}
+#app .m5v[data-rest]>button{scroll-snap-align:start;width:auto;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#app#app#app .rw5 .m5v>button:disabled{opacity:1}
+#app .rw5 .rwm{position:relative;display:block;height:min(calc(var(--rh,144px) - 46px),104px);aspect-ratio:1}
+#app#app#app .rw5 .rwm>img{width:100%;height:100%;filter:drop-shadow(0 7px 9px #0005)}
+#app .rw5 .rwx{position:absolute;right:-9px;bottom:-4px;display:flex;flex-direction:column-reverse}
+#app#app#app .rw5 .rwx img{width:38px;height:38px;margin-top:-8px;filter:drop-shadow(0 3px 4px #0006)}
+#app#app#app .rw5 .m5v b{font:italic 700 21px/1.15 "Barlow Condensed","Noto Sans KR",sans-serif;letter-spacing:0;margin-top:3px}
+#app#app#app .rw5 .m5v small{line-height:18px;font-variant-numeric:tabular-nums}
+#app#app#app#app#app#app#app#app#app:not(.wide) .rw5.c4 .m5v[data-rest]{grid-template-columns:repeat(4,minmax(0,1fr))}
+#app .rw5.c4 .rwm{height:min(calc(var(--rh) - 46px),82px)}
+#app#app#app .rw5.c4 .rwx img{width:36px;height:36px}
+#app#app#app#app#app#app#app#app#app:not(.wide) .rw5.c2 .m5v[data-rest]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .rw5.c2 .rwm{height:min(calc(var(--rh) - 92px),128px)}
+#app .rw5 .rw3{display:flex;gap:4px;margin-top:4px;height:34px}
+#app .rw5 .rw3 i{width:34px;height:34px;display:block;opacity:.42}
+#app .rw5 .rw3 i.on{opacity:1}
+#app#app#app .rw5 .rw3 img{width:34px;height:34px;filter:none;opacity:1}
+#app#app#app .rw5.c2 .m5v .d3k{right:26%}
+#app#app#app .rwl .rwi{width:38px;height:38px;flex:none}
+#app .rwl .rwi img{width:38px;height:38px;object-fit:contain;display:block}
+#app .rwl .m5rr{min-height:56px}
+/* 한 주 수정(547): 일곱 날을 한 화면에, 줄마다 바로 */
+#app .w8 .h8{display:grid;grid-template-columns:40px auto 40px 1fr;align-items:center;height:48px;margin:-4px 0 2px -10px}
+#app .w8 .h8 h2{margin:0;font:800 20px/1.15 "Noto Sans KR",sans-serif;letter-spacing:-.03em;text-align:center;white-space:nowrap;color:var(--ink);min-width:132px}
+#app .w8 .h8 h2 small{display:block;font:500 13px/1.3 "Noto Sans KR",sans-serif;letter-spacing:-.02em;color:var(--mut)}
+#app .w8 .h8 .ib{width:40px;height:48px;display:grid;place-items:center;background:none}
+#app .w8 .h8 .ib:disabled{opacity:.25}
+#app .w8 em{font:italic 700 24px/1 "Barlow Condensed","Noto Sans KR",sans-serif;color:var(--ink);white-space:nowrap;text-align:right}
+#app .w8 .h8 em{font-size:34px}
+#app .w8 em small{font:600 13px/1 "Noto Sans KR",sans-serif;margin-left:2px}
+#app .w8 .ed8{list-style:none;margin:0;padding:0}
+#app .w8 .ed8 li{position:relative;display:grid;grid-template-columns:56px 1fr 156px;align-items:center;height:45px;border-top:1px solid var(--line)}
+#app .w8 .ed8 li:first-child{border-top:0}
+#app .w8 .ed8 li>b{font-size:17px;font-weight:800;color:var(--ink);display:flex;align-items:baseline;gap:5px}
+#app .w8 .ed8 li>b small{font-size:14px;font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
+#app .w8 .ed8 .wkk{height:44px;display:flex;align-items:center;gap:4px;font-size:17px;font-weight:800;text-align:left;color:var(--kx,var(--ink));letter-spacing:-.02em;padding:0;white-space:nowrap}
+#app .w8 .ed8 .wkk svg{opacity:.55;color:var(--ink)}
+#app .w8 .ed8 .wkm{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+#app .w8 .ed8 .wkm em{text-align:center}
+#app .w8 .ed8 .wkm .ib{width:44px;height:44px;display:grid;place-items:center;background:none;color:var(--ink)}
+#app .w8 .ed8 .wkm .ib:disabled{opacity:.25}
+#app .w8 .ed8 .wkr .wkk,#app .w8 .ed8 .wkr .wkm em{color:var(--mut);font-weight:600}
+#app .w8 .ed8 .no .wkp{display:flex;align-items:center;gap:5px;font-size:16px;font-weight:600;color:var(--mut);white-space:nowrap}
+#app .w8 .ed8 .no[data-g=x] .wkp{font-weight:500}
+#app .w8 .ed8 .no>em{padding-right:54px;text-align:right;color:var(--mut)}
+#app .w8 .ed8 .no .wkp svg{color:var(--wg,#1f8a4c)}
+#app .w8 .wkq{position:absolute;left:48px;right:0;top:44px;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px;border-radius:18px;background:var(--bg,#fff);box-shadow:0 10px 34px #1b0d3b40,0 0 0 1px var(--line)}
+#app .w8 .wkq.up{top:auto;bottom:44px}
+#app .w8 .wkq.n2{grid-template-columns:1fr 1fr}
+#app#app#app .w8 .wkq button{height:44px;border-radius:12px;background:var(--sf);font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;padding:0;letter-spacing:-.04em;display:grid;place-items:center}
+#app#app#app .w8 .wkq button.on{background:var(--ink);color:var(--bg,#fff)}
+#app .w8 .ef12{margin-top:12px}
+@media(max-height:680px){#app .w8 .ed8 li{height:40px}#app .w8 .h8{height:44px;margin:-8px 0 0 -10px}#app#app#app .w8 .dy7 button{height:40px;min-height:0}#app .w8 .dy7{margin-bottom:4px}#app .w8 .sg12.eq7{margin-bottom:4px;height:44px}#app#app#app .w8 .sg12.eq7 button{height:38px;min-height:0}#app .w8 .ef12{margin-top:6px}#app .w8 .ef12 .btn{height:46px;min-height:0}}
+/* 다음에 받을 메달: 모은 만큼 아래부터 제 색이 찬다. 숫자를 가리는 자물쇠는 여기서는 뺀다 */
+#app#app#app#app:not(.wide) .rwh .m5d:not(.ok) .lt{display:block}
+#app#app#app#app:not(.wide) .rwh .m5d:not(.ok) .dm{opacity:.38}
+#app#app#app#app:not(.wide) .rwh .m5d>.d3k{display:none}
+#app#app#app#app:not(.wide) .rw5 .m5v .no .rw3 img,#app#app#app#app:not(.wide) .rw5 .m5v .rw3 img{opacity:1}
+#app .sh:has(.w8) .shb{display:none}
+#app .sh .w8{padding-top:14px}
+#app#app#app .rw5 .m5v b.k{font:800 17px/1.25 "Noto Sans KR",sans-serif;letter-spacing:-.03em}
+#app#app#app#app#app#app#app .rw5 .m5gn span.k{font:700 17px/30px "Noto Sans KR",sans-serif;letter-spacing:-.02em}
+#app .w8 .h8 em i{font:500 14px/1 "Noto Sans KR",sans-serif;color:var(--mut);margin-right:6px}
+/* 받는 순간: 가장 큰 것 하나와 함께 받은 것들 */
+#app .m5ex{display:flex;justify-content:center;gap:10px;min-height:96px;margin:-4px 0 10px}
+#app .m5ex span{width:78px;text-align:center}
+#app .m5ex img{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 5px 7px #0005)}
+#app .m5ex small{display:block;font:600 14px/1.3 "Noto Sans KR",sans-serif;letter-spacing:-.03em;white-space:nowrap}
+/* 주와 달의 셈 */
+#app .rwn{display:flex;justify-content:space-between;gap:8px;margin:2px 0 14px}
+#app .rwn dt{font:500 14px/1.3 "Noto Sans KR",sans-serif;color:var(--mut);letter-spacing:-.02em;white-space:nowrap}
+#app .rwn dd{margin:2px 0 0;font:italic 700 28px/1.05 "Barlow Condensed","Noto Sans KR",sans-serif;color:var(--ink);white-space:nowrap}
+#app .rwn dd small{font:600 14px/1 "Noto Sans KR",sans-serif;margin:0 3px 0 1px}

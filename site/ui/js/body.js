@@ -367,19 +367,35 @@
     for (const k in b.P) b.P[k] = add(b.P[k], d);
   };
   B.minz = (b) => {
-    let m = 9;
-    const T = BONES.map((n) => {
+    // 점 오천 개를 한 줄로 펴 둔 표에서 훑는다(값은 그대로)
+    let m = 9, F = B.fl_;
+    if (!F || F.p !== B.pos || F.l !== B.low) {
+      const q = new Float64Array(B.low.length * 3), s = new Uint8Array(B.low.length * 4), w = new Float64Array(B.low.length * 4);
+      B.low.forEach((i, a) => {
+        for (let k = 0; k < 3; k++) q[a * 3 + k] = B.pos[i][k];
+        for (let k = 0; k < 4; k++) {
+          s[a * 4 + k] = B.si[i * 4 + k];
+          w[a * 4 + k] = B.sw[i * 4 + k];
+        }
+      });
+      F = B.fl_ = { p: B.pos, l: B.low, q, s, w, n: B.low.length };
+    }
+    const T = new Float64Array(BONES.length * 4), { q: Q, s: I, w: W, n: N } = F;
+    BONES.forEach((n, a) => {
       const R = b.R[n], j = J[n], p = b.P[n];
-      return [R[6], R[7], R[8], p[2] - (R[6] * j[0] + R[7] * j[1] + R[8] * j[2])];
+      T[a * 4] = R[6];
+      T[a * 4 + 1] = R[7];
+      T[a * 4 + 2] = R[8];
+      T[a * 4 + 3] = p[2] - (R[6] * j[0] + R[7] * j[1] + R[8] * j[2]);
     });
-    for (const i of B.low) {
-      const p = B.pos[i];
+    for (let a = 0, c = 0, e = 0; a < N; a++, c += 3) {
+      const x = Q[c], y = Q[c + 1], h = Q[c + 2];
       let z = 0;
-      for (let k = 0; k < 4; k++) {
-        const w = B.sw[i * 4 + k];
+      for (const f = e + 4; e < f; e++) {
+        const w = W[e];
         if (w) {
-          const t = T[B.si[i * 4 + k]];
-          z += w * (t[0] * p[0] + t[1] * p[1] + t[2] * p[2] + t[3]);
+          const t = I[e] * 4;
+          z += w * (T[t] * x + T[t + 1] * y + T[t + 2] * h + T[t + 3]);
         }
       }
       if (z < m) m = z;

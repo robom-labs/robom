@@ -304,21 +304,31 @@ const M9 = (() => {
       dot(0, "#e8301a");
       if (!o.sel.l) dot(u.length - 2, "#1c1046");
     }
-    if (o.me) {
-      const x = X(o.me[0]), y = Y(o.me[1]);
-      g.beginPath();
-      g.arc(x, y, 19, 0, 7);
-      g.fillStyle = "rgba(47,91,234,.2)";
-      g.fill();
-      g.beginPath();
-      g.arc(x, y, 9, 0, 7);
-      g.fillStyle = "#2f5bea";
-      g.fill();
-      g.lineWidth = 3.5;
-      g.strokeStyle = "#fff";
-      g.stroke();
-    }
+    if (o.me && !S.gps8 && !o.nodot) dot9(g, X(o.me[0]), Y(o.me[1]), k);
   }
+  /** 내 자리의 파란 점. 기기가 알려 준 자리에만(모르면 안 그린다). 오차가 50m 를 넘으면 그만한 원을 같이 그린다. */
+  const dot9 = (g, x, y, k) => {
+    const ac = PLC.acc > 50 ? PLC.acc / 1e3 * kmu(HERE[0]) * k : 0;
+    g.beginPath();
+    g.arc(x, y, Math.max(19, ac), 0, 7);
+    g.fillStyle = ac > 19 ? "rgba(47,91,234,.14)" : "rgba(47,91,234,.2)";
+    g.fill();
+    if (ac > 19) {
+      // 어두운 지도에서도 보이게 흰 밑선을 먼저
+      for (const [lw, c] of [[4.5, "rgba(255,255,255,.8)"], [2, "rgba(47,91,234,.9)"]]) {
+        g.lineWidth = lw;
+        g.strokeStyle = c;
+        g.stroke();
+      }
+    }
+    g.beginPath();
+    g.arc(x, y, 9, 0, 7);
+    g.fillStyle = "#2f5bea";
+    g.fill();
+    g.lineWidth = 3.5;
+    g.strokeStyle = "#fff";
+    g.stroke();
+  };
   const need = (v) => {
     if (!BS || v.z < 10.2) return false;
     const k = 2 ** (v.z - 15);
@@ -400,7 +410,7 @@ const M9 = (() => {
     return CL;
   };
   const dongs = async () => DD || (DD = await fetch("data/m90/d.json").then((r) => r.json()));
-  return { U, pj, load, draw, need, courses, dongs, cu, kmu, get bs() {
+  return { U, pj, load, draw, dot: dot9, need, courses, dongs, cu, kmu, get bs() {
     return BS;
   }, get cl() {
     return CL;
@@ -434,16 +444,17 @@ const M9 = (() => {
   const me = () => {
     const n = place();
     const gu = plg();
-    if (ME9 && ME9.n === n && ME9.sd === sd0() && ME9.gu === gu) return ME9;
+    const hk = PLC.on ? HERE.join() : "";
+    if (ME9 && ME9.n === n && ME9.sd === sd0() && ME9.gu === gu && ME9.hk === hk) return ME9;
     if (PLC.on) {
       const [x, y] = M9.pj(...HERE);
       const X = M9.bs ? M9.bs.j.x : {}, k = `${sd0()} ${(PLC.gu || "").replace(/\s/g, "")}`;
-      const m = { n, gu, sd: sd0(), x, y, g: X[k] ? k : null };
+      const m = { n, gu, hk, sd: sd0(), x, y, g: X[k] ? k : null };
       if (M9.bs) ME9 = m;
       return m;
     }
     const p = pos(n === "여의도동" ? "여의동" : n);
-    if (p) return ME9 = { n, gu, sd: sd0(), ...p };
+    if (p) return ME9 = { n, gu, hk, sd: sd0(), ...p };
     const b = M9.bs && M9.bs.j.y[sd0()], B = M9.bs;
     return b ? { n, sd: sd0(), x: B.ox + (b[0] + b[2]) / 2 * B.k, y: B.oy + (b[1] + b[3]) / 2 * B.k, g: null } : null;
   };
@@ -462,7 +473,7 @@ const M9 = (() => {
   };
   const WL = () => {
     const s = sd0(), p = me(), g = GP[s];
-    return [["r5", "여기서 5km"], ["r10", "여기서 10km"], ...p && p.g && s !== "세종" ? [["gu", p.g.split(" ").slice(1).join(" ").replace(/시(?=.+구$)/, "시 ")]] : [], ["sd:" + s, s], ...g ? [["gr", g[0] + wa(g[0]) + " " + g[1]]] : [], ...NB[s].map((n) => ["sd:" + n, n]), ["all", "전국"]];
+    return [["r5", (S.gps8 ? place() + "에서" : "여기서") + " 5km"], ["r10", (S.gps8 ? place() + "에서" : "여기서") + " 10km"], ...p && p.g && s !== "세종" ? [["gu", p.g.split(" ").slice(1).join(" ").replace(/시(?=.+구$)/, "시 ")]] : [], ["sd:" + s, s], ...g ? [["gr", g[0] + wa(g[0]) + " " + g[1]]] : [], ...NB[s].map((n) => ["sd:" + n, n]), ["all", "전국"]];
   };
   const bb = (w) => {
     const b = M9.bs, j = b.j, U = (L) => L.reduce((a2, c) => [Math.min(a2[0], c[0]), Math.min(a2[1], c[1]), Math.max(a2[2], c[2]), Math.max(a2[3], c[3])]), A2 = (c) => [b.ox + c[0] * b.k, b.oy + c[1] * b.k, b.ox + c[2] * b.k, b.oy + c[3] * b.k], p = me();
@@ -505,7 +516,9 @@ const M9 = (() => {
     M.z = Math.max(5.6, Math.min(17, M.z));
     const b = M9.bs;
     if (!b) return;
-    const A2 = bb("all"), p = 0.12 * (A2[2] - A2[0]);
+    const B2 = bb("all"), c1 = M9.pj(33, 124.5), c2 = M9.pj(38.7, 131.95), p = 0.12 * (B2[2] - B2[0]);
+    // 울릉도, 독도, 백령도까지: 코스가 없는 섬이어도 내 자리로 갈 수 있게
+    const A2 = [Math.min(B2[0], c1[0]), Math.min(B2[1], c1[1], c2[1]), Math.max(B2[2], c2[0]), Math.max(B2[3], c1[1], c2[1])];
     M.x = Math.max(A2[0] - p, Math.min(A2[2] + p, M.x));
     M.y = Math.max(A2[1] - p, Math.min(A2[3] + p, M.y));
   };
@@ -913,7 +926,7 @@ const M9 = (() => {
   Mn.find = (v, ...z) => {
     if (!ph()) return oM && oM(v, ...z);
     v.scrollTop = 0;
-    const mx = E("mx");
+    const mx = E("mx"), at_ = M.w ? { x: M.x, y: M.y, z: M.z } : null;
     M.w = mx.clientWidth;
     M.h = mx.clientHeight;
     const cv = E("mxv"), l = E("mxl");
@@ -944,6 +957,9 @@ const M9 = (() => {
         window.FLZ = M.z;
         rowu();
       } else Object.assign(M, sv[k]);
+      if (PLC.stay > Date.now() && at_) Object.assign(M, at_); // 재는 동안 사람이 민 지도는 그대로(점만 새로)
+      // 「내 위치」를 눌러 동네가 바뀌면 화면이 새로 그려진다. 그래도 내 자리를 가까이 보여 준다.
+      if (PLC.go > Date.now() && !isR() && me()) Object.assign(M, { x: me().x, y: me().y, z: 16 });
       clampv();
       render();
       sv.nm = nm;

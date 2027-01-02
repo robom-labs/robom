@@ -1,5 +1,5 @@
 // 새 화면이 쓰는 사이트 기능 가운데 계획 · 기록 · 로그인 · 달리기(window.RB.b). 모임은 무거워서 부를 때 받아요.
-import { currentSession, forgetThisBrowser, signOut } from "@/lib/auth/session";
+import { onSession, currentSession, forgetThisBrowser, signOut } from "@/lib/auth/session";
 import { readDays, subscribeDays, undoDays, writeDays } from "@/lib/blocks/store";
 import { needsLogin, saveState, subscribeServerSave } from "@/lib/live/server-save";
 import { kindOf, patchRun, readLog, removeRun, subscribeLog } from "@/lib/records/quick";
@@ -45,11 +45,11 @@ const loadProgram = async (): Promise<boolean> => {
 };
 
 const facts = (today: string): DoneFacts => {
-  const runs = new Map<string, { min: number; blockId?: string }[]>();
+  const runs = new Map<string, { min: number; km?: number; blockId?: string }[]>();
   const gyms = new Set<string>();
   for (const run of readLog()) {
     if (kindOf(run) === "strength") { gyms.add(run.date); continue; }
-    runs.set(run.date, [...(runs.get(run.date) ?? []), { min: Math.round(run.sec / 60), ...(run.blockId ? { blockId: run.blockId } : {}) }]);
+    runs.set(run.date, [...(runs.get(run.date) ?? []), { min: Math.round(run.sec / 60), km: run.km, ...(run.blockId ? { blockId: run.blockId } : {}) }]);
   }
   return { ids: new Set(readDone(today).ids), runs, gyms };
 };
@@ -99,7 +99,7 @@ function savePlan(d: UiDays, env: PlanEnv, today: string, head: Record<string, u
     if (!was) continue;
     if (prog && stored && item.k === "run" && was.date === date && !!item.done !== !!was.done) stored = item.done ? prog.markDone(stored, date) : prog.unmark(stored, date);
     // 날짜(date)는 프로그램 쪽에만 붙인 칸이라 견줄 때 빼요. 안 빼면 저장 한 번에 옛 훈련이 모두 고친 것이 돼요.
-    const plain = (x: UiItem) => sigOf({ ...x, date: undefined, done: undefined, did: undefined } as UiItem);
+    const plain = (x: UiItem) => sigOf({ ...x, date: undefined, done: undefined, did: undefined, dk: undefined } as UiItem);
     if (was.date !== date || plain(was) !== plain(item)) { delete item.pg; hidden.add(item.u); programFirst.delete(item.u); } else if (item.done && item.k === "str") { delete item.pg; hidden.add(item.u); programFirst.delete(item.u); }
   }
   for (const id of programFirst.keys()) if (!seen.has(id)) { hidden.add(id); programFirst.delete(id); }
@@ -192,7 +192,9 @@ offer({
     plan: { load: loadPlan, from: newPlanFrom, save: savePlan, end: endProgram, bring: bringProgram, on: onPlan, ready: loadProgram, has: () => !!read(PLAN_KEY), undoSync, canUndoSync },
     log: { read: () => readLog(), on: subscribeLog, patch: patchRun, remove: removeRun, kind: kindOf },
     me: { read: readMe, save: saveMe, on: subscribeMe },
-    auth: { who: whoAmI, sync: startSync, out: () => signOut("local"), forget: forgetThisBrowser, needsLogin, onSave: subscribeServerSave,
+    auth: { who: whoAmI,
+      /** 로그인한 사람이 바뀌면 그 사람 번호(나갔으면 null). 아직 모를 때는 안 부른다. */
+      on: (put: (id: string | null) => void) => onSession((now) => { if (now.status === "signed-in" || now.status === "signed-out") put(now.user?.id ?? null); }), sync: startSync, out: () => signOut("local"), forget: forgetThisBrowser, needsLogin, onSave: subscribeServerSave,
       flush: async () => (saveState() === "local" ? 0 : (await runner()).flushAccount()), syncNow: async () => { if (saveState() !== "local") await (await runner()).syncNow(); } },
     inbox: appInbox,
     under: naverUnder,

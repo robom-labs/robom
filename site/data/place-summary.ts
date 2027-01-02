@@ -26,7 +26,7 @@ const lengthOf = (km: number) => (km < 1 ? `${Math.round(km * 100) * 10}m` : `${
 /** 한 번 달리는 거리(km): 한 바퀴면 그 길이, 편도 구간이면 왕복. 선이 없으면(실내) null. */
 export function placeRunKm(place: Pick<Place, "id">): number | null {
   const course = placeCourse(place.id);
-  if (!course) return null;
+  if (!course || course.open) return null;
   return course.loop ? course.km : course.km * 2;
 }
 
@@ -35,6 +35,7 @@ export function placeLengthText(place: Pick<Place, "id" | "kind">): string {
   const course = placeCourse(place.id);
   if (!course) return place.kind === "실내" ? "실내, 바깥 코스 없음" : "코스 선 없음";
   if (course.loop) return `${place.kind === "운동장" ? "트랙 " : ""}한 바퀴 ${lengthOf(course.km)}`;
+  if (course.open) return "왕복으로 달리는 길";
   return `코스 ${lengthOf(course.km)}, 왕복 ${lengthOf(course.km * 2)}`;
 }
 

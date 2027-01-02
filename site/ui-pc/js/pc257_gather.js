@@ -47,7 +47,7 @@ Object.assign(O,{
  gt_rm:i=>{pc_.act('정모를 삭제했어요',()=>{const r=M().remove(+i);if(r!==false){S().o=null;pick()}return r},['gather'])},
  gt_k:i=>O.open('talk',inf(+i).room),gt_e:i=>{const s=pc_.st.make=pc_.st.make||{};s.m=M().draftOf(+i);s.id=+i;pc_.show('make')},gt_mk:()=>{const s=pc_.st.make=pc_.st.make||{};if(s.id!=null||!s.m){s.m=null;s.id=null}pc_.show('make')},
  // 코스에서 「여기서 정모 만들기」
- meethere:id=>{const c=pc_.fn.place.info(+id),s=pc_.st.make=pc_.st.make||{};s.id=null;s.m=M().draft({la:c.at[0],lo:c.at[1],n:c.name});pc_.show('make')}
+ meethere:id=>{const c=pc_.fn.place.info(+id),s=pc_.st.make=pc_.st.make||{};s.id=null;s.m=M().draft({la:c.at[0],lo:c.at[1],n:c.name});s.m.fx=1;pc_.show('make')}
 });
 /* ══ 정모 만들기 ══ */
 const K=()=>pc_.st.make;let mm=null;
@@ -55,7 +55,7 @@ const K=()=>pc_.st.make;let mm=null;
 const pm=(k,g,v,a,b)=>`<div class="mk_n"><button class="x_pm" data-do="mk_s|${k}|-1|${g}" aria-label="${a} 줄이기" ${end_(k,-1,g)?'disabled':''}>${ic('minus',22)}</button><b class="x_n">${v}</b><button class="x_pm" data-do="mk_s|${k}|1|${g}" aria-label="${a} 늘리기" ${end_(k,1,g)?'disabled':''}>${ic('plus',22)}</button></div>`;
 pc_.look('make',{m:'meet',tab:'gather',foot:0,d:'thin',tool:'make.tool',html:()=>'<section class="mk_g"><div class="mk_l"><div data-pn="make.form"></div><div class="mk_f" data-pn="make.foot"></div></div><div data-pn="make.map" class="mk_M"></div></section>'});
 pc_.skin.screens.push('make');
-const at0=s=>{const P=pc_.fn.place;if(!s.m){s.m=M().draft()}};
+/* 자리를 아직 안 골랐으면 새로 잰 내 자리에서(535) */const at0=s=>{const P=pc_.fn.place;if(!s.m){s.m=M().draft()}else if(s.id==null&&!s.m.mv&&!s.m.pn&&!s.m.fx){const a=M().draft().at;if(a[0]!==s.m.at[0]||a[1]!==s.m.at[1])M().draftAt(s.m,...a)}};
 pc_.reg('make',{enter(s){at0(s);if(!s.w8){s.w8=1;pc_.fn.place.ready().then(()=>{at0(s);if(!s.m.pn)M().draftAt(s.m,...s.m.at);if(pc_.cur()==='make')pc_.draw('make')})}},
  panes:{tool:{body:()=>`<button class="x_ob" data-do="go|gather">${ic('back',18)}정모</button>`},
   form:{body:s=>{at0(s);const m=s.m,[h,n]=m.t.split(':');return`<label class="mk_h"><input class="x_ip mk_p" style="--n:${pc_.nw(m.p)}" aria-label="모이는 곳" maxlength="30" value="${esc(m.p)}" autocomplete="off" spellcheck="false"></label><p class="mk_ad"></p><input class="x_ip mk_sp" maxlength="40" value="${esc(m.sp||'')}" placeholder="자세한 자리" aria-label="자세한 자리" autocomplete="off">

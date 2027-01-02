@@ -155,3 +155,8 @@ html body.pcx{overflow:visible;height:auto;min-height:100vh;background:none;disp
 /* 말씀 350, 351 */
 #pc .x_now{height:1.75em;padding:0 .6em}
 /* 윈도우의 굴림 막대: 화면마다 늘 같은 자리에 있어 폭이 안 바뀌고 옆에 다른 색 띠가 안 생긴다(맨 위 html 줄) */
+
+/* 내 위치를 재는 동안 지도의 위치 단추가 돈다(536). 단추 크기와 자리는 그대로 */
+html[data-seek] :is(#pc [data-do="x_me"],#pc [data-do="here"]) svg{border-radius:50%;background:conic-gradient(transparent 20%,currentColor);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));animation:seek9 .8s linear infinite}
+html[data-seek] :is(#pc [data-do="x_me"],#pc [data-do="here"]) svg>*{opacity:0}
+@keyframes seek9{to{transform:rotate(1turn)}}

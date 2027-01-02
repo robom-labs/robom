@@ -22,7 +22,7 @@ const api=pc_.api={
   week:k=>{const d0=sun(k),days=[...Array(7)].map((_,i)=>api.d(d0,i));return{d0,days,km:wkm(d0,days),done:RN().r1(days.reduce((t,x)=>t+dn(x),0)),now:days.includes(TODAY)}},
   month:(y,m)=>{const a=iso(new Date(y,m-1,1)),d0=sun(a),weeks=[...Array(6)].map((_,w)=>[...Array(7)].map((_,i)=>api.d(d0,w*7+i))),mk=a.slice(0,7),L=weeks.flat().filter(k=>k.startsWith(mk));return{y,m,mk,weeks,km:(p=>p?Math.round(WK7.mt(p,mk)):RN().r1(L.reduce((t,k)=>t+dk(k),0)))(on()),done:RN().r1(L.reduce((t,k)=>t+dn(k),0))}},
   kinds:()=>'eltfhrw'.split('').filter(g=>P9.LID[g]).map(g=>({id:P9.LID[g],g,n:TERM9({k:'run',g}),gc:'--'+G2[g]})),
-  mean:n=>{try{const L=typeof WHY9!=='undefined'?WHY9:P9.WHY,g=Object.keys(P9.LID).find(g=>TERM9({k:'run',g})===n);const v=g&&L&&L[g];return v?String(Array.isArray(v)?v[0]:v.t||v):''}catch(e){return''}},
+  mean:n=>{try{const L=typeof WHY9!=='undefined'?WHY9:P9.WHY,g=Object.keys(P9.LID).find(g=>TERM9({k:'run',g})===n);const v=g&&L&&L[g];if(v)return String(Array.isArray(v)?v[0]:v.t||v);const z=window.GL549&&GL549.of(n);return z?z[1]+(z[2].trim()?'\n'+z[2]:''):''}catch(e){return''}},
   goal:()=>{const p=on();if(!p||!p.p||p.p.nv)return null;return{n:RN().NM[p.p.dist],d:p.p.dist,t:p.p.goal,s:RN().NM[p.p.dist]+' '+RN().clk(p.p.goal),aim:!!p.p.r}},
   nv,
   // 바꾸기. 못 했으면 false를 주고 까닭은 api.said()
@@ -62,10 +62,10 @@ const places=api.places={
 /* ── 검색 하나로 장소, 대회, 정모, 톡방. 고르면 open의 값을 그대로 data-do에 */
 api.find=q=>{const k=sq(q);if(!k)return[];const top=(L,f,n)=>L.map((x,i)=>[Math.min(...f(x).map(t=>rank(t,k))),i,x]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,n),o=[],C=api.crs;
   if(C&&C.ok)o.push({n:'장소',L:C.find(q).slice(0,6).map(c=>({t:C.n(c),s:C.rg(c),open:'open|course|'+C.i(c)}))});
-  o.push({n:'대회',L:top(RACES,x=>[x.n,x.v,x.c,...x.k],6).map(([,i,x])=>({t:x.n,s:api.md(x.d)+' '+x.c,open:'open|race|'+i}))},
-   {n:'정모',L:top(JM.filter(x=>!x.off),x=>[x.n,x.p],6).map(([,,x])=>({t:x.n,s:x.p,open:'open|gather|'+JM.indexOf(x)}))},{n:'톡방',L:top(TKR,x=>[x.n,x.ph],6).map(([,,x])=>({t:x.n,s:x.ph||'',open:'open|talk|'+x.id}))});return o.filter(x=>x.L.length)};
+  o.push({n:'대회',L:top(RACES.filter(x=>x.d>=TODAY),x=>[x.n,x.v,x.c,...x.k],6).map(([,,x])=>{const i=RACES.indexOf(x);return{t:x.n,s:pc_.fn.race.md(i)+' '+x.c,open:'open|race|'+i}})},
+   {n:'정모',L:top(JM.filter(x=>!x.off),x=>[x.n,x.p],6).map(([,,x])=>({t:x.n,s:x.p,open:'open|gather|'+JM.indexOf(x)}))},{n:'톡방',L:top(TKR,x=>[x.n,x.ph],6).map(([,,x])=>({t:x.n,s:x.ph===x.n?(pc_.fn.talk.room(x.id)||{}).sub||'':x.ph||'',open:'open|talk|'+x.id}))});return o.filter(x=>x.L.length)};
 /* ── 알림에 뜰 것. 지금 있는 자료에서만: 참가한 정모(내일까지), 안 읽은 톡, 가까운 내 대회 */
-api.news=()=>{const o=[],my=JM.map((x,i)=>[x,i]).filter(([x,i])=>(MT.joined[i]||x.mine)&&!x.off&&x.d>=0&&x.d<=1);my.sort((a,b)=>a[0].d-b[0].d||(a[0].t<b[0].t?-1:1)).forEach(([x,i])=>o.push({k:'gather',t:x.n,s:(x.d?'내일 ':'오늘 ')+N5.ck(x.t)+', '+x.p,open:'open|gather|'+i}));TKR.filter(x=>x.u).forEach(x=>o.push({k:'talk',t:x.n,s:x.s9??x.l,u:x.u,open:'open|talk|'+x.id}));(S.races||[]).map(n=>RACES.find(x=>x.n===n)).filter(x=>x&&diff(x.d)>=0&&diff(x.d)<=30).forEach(x=>o.push({k:'race',t:x.n,s:diff(x.d)?'D-'+diff(x.d):'오늘',open:'open|race|'+RACES.indexOf(x)}));return o};
+api.news=()=>{const o=[],my=JM.map((x,i)=>[x,i]).filter(([x,i])=>(MT.joined[i]||x.mine)&&!x.off&&x.d>=0&&x.d<=1);my.sort((a,b)=>a[0].d-b[0].d||(a[0].t<b[0].t?-1:1)).forEach(([x,i])=>o.push({k:'gather',t:x.n,s:(x.d?'내일 ':'오늘 ')+N5.ck(x.t)+', '+x.p,open:'open|gather|'+i}));TKR.filter(x=>x.u).forEach(x=>o.push({k:'talk',t:x.n,s:x.s9??x.l,u:x.u,open:'open|talk|'+x.id}));(S.races||[]).map(n=>RACES.find(x=>x.n===n)).filter(x=>x&&!x.nd&&diff(x.d)>=0&&diff(x.d)<=30).forEach(x=>o.push({k:'race',t:x.n,s:diff(x.d)?'D-'+diff(x.d):'오늘',open:'open|race|'+RACES.indexOf(x)}));return o};
 /* ── 한 일만 되돌리기
    일을 하기 전(B)과 한 뒤(A)를 견줘 그 일이 바꾼 것만 기억한다. 되돌릴 때는 지금 것(C)에서 그만큼만 뺀다.
    그래서 훈련을 되돌려도 그 사이에 쓴 톡, 만든 정모, 누른 하트는 그대로 남는다 */
@@ -87,6 +87,8 @@ const put_=(b,c,f)=>{let pl=0,n=0;for(const k of new Set([...Object.keys(b),...O
   if(n){Plan.save();save();if(pl){T9.redo();const v=f(b.plan,'plan'),w=f(b['S.p9'],'S.p9');let g=0;if(v&&J(Plan.d)!==v){into(Plan.d,JSON.parse(v));g=1}if(w&&J(S.p9)!==w){into(S.p9,JSON.parse(w));g=1}if(g){Plan.save();save()}}}return n}; // 휴대폰이 다시 채우며 번호를 새로 매기면 처음 것으로
 const back0=b=>calm(()=>put_(b,grab(),v=>v));
 api.tx=f=>{const b=grab();let r;try{r=f()}catch(e){back0(b);throw e}if(r===false){back0(b);return null}const a=grab(),d={};for(const k of new Set([...Object.keys(b),...Object.keys(a)]))if(b[k]!==a[k])d[k]=[b[k],a[k]];return{r,d}}; // 바뀐 것만 남긴다
+// 숫자만 보려고 진짜로 해 보고 되돌린다. 그사이 저장도 보내기도 안 한다: 다른 창이 중간 값을 집어 가면 계획이 저절로 바뀐다
+api.peek=f=>{const ls=Storage.prototype.setItem,ps=Plan.save;let v;Storage.prototype.setItem=()=>{};Plan.save=()=>true;try{api.tx(()=>{v=f();return false})}finally{Storage.prototype.setItem=ls;Plan.save=ps}return v};
 api.undo=x=>calm(()=>{const c=grab(),b={...c};for(const k in x.d){const[B,A]=x.d[k],P=t=>t===undefined||t===''?undefined:JSON.parse(t),v=c[k]===A?P(B):m3(P(B),P(A),P(c[k]));if(v===undefined)b[k]='';else b[k]=J(v)}return put_(b,c,v=>v)});
 const weekNo=k=>{const p=on();if(!p)return -1;const d0=sun(k);for(let i=0;i<p.W.length+30;i++){if(T9.ks7(p,i)[0]===d0||T9.ks7(p,i).includes(api.d(d0,3)))return i}return -1};
 api.weekNo=weekNo;pc_.ic=api.ic;pc_.esc=api.esc;

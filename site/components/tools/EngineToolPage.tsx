@@ -37,7 +37,7 @@ export function EngineToolPage({ slug, children }: { slug: string; children: Rea
   const nav = toolsOfTier(tool.tier).filter((item) => isOpenTool(item.slug));
   return (
     <AppShell active="tools">
-      <PageHeader breadcrumb={[{ label: "러닝 도구", href: `/tools/?tab=${tool.tier}` }, { label: tool.title }]} title={tool.title} meta={`${TOOL_TIER_NAME[tool.tier]}, 가입 없이 무료, 이 기기에만 저장`} />
+      <PageHeader breadcrumb={[{ label: "러닝 도구", href: `/tools/?tab=${tool.tier}` }, { label: tool.title }]} title={tool.title} meta={`${TOOL_TIER_NAME[tool.tier]}, 이 기기에만 저장`} />
       <div className="te-frame">
         {children}
         {(copy.how?.length || copy.basis?.length) ? (

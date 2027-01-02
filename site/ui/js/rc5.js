@@ -338,7 +338,7 @@
   const LN = [["0,11", "전체"], ["0,4", "3km 이하"], ["4,6", "3 ~ 5km"], ["6,9", "5 ~ 10km"], ["9,11", "10km 이상"]].map(([k, n]) => [k, n]);
   const LQ = { "0,11": [0, 11], "0,4": [0, 3], "4,6": [3, 5], "6,9": [5, 8], "9,11": [8, 11] };
   const flt = () => {
-    const s = Q(), W = X().WL(), K = new Set(W.map((z) => z[0])), wl = [...W.filter((z) => z[0] !== "all").map(([k, n]) => [k, n.replace("여기서 ", "") + (k[0] === "r" ? " 이내" : "")]), ...SDN.filter((k) => !K.has("sd:" + k)).map((k) => ["sd:" + k, k]), ["all", "전국"]];
+    const s = Q(), W = X().WL(), K = new Set(W.map((z) => z[0])), wl = [...W.filter((z) => z[0] !== "all").map(([k, n]) => [k, n.replace(/^.*에?서 (?=\d)/, "") + (k[0] === "r" ? " 이내" : "")]), ...SDN.filter((k) => !K.has("sd:" + k)).map((k) => ["sd:" + k, k]), ["all", "전국"]];
     if (!s.w) wl.unshift([null, "지금 화면"]);
     const g = (t, b) => `<div class="r5f"><small>${t}</small>${b}</div>`;
     if (R_() && !wide() && window.RG7) return g("접수", pv([[0, "전체"], [1, "접수 중"]], +s.op, ["set5c", "op"]));

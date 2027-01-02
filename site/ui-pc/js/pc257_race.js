@@ -4,7 +4,7 @@ const pc_=window.pc_,api=pc_.api,ic=api.ic,esc=api.esc,X=pc_.x,O=pc_.on,R=()=>pc
 const KD=['풀코스','하프','10km','5km','트레일','그 밖'];
 const q0=(s=S())=>({region:s.rg||null,kind:s.kd||null}),q=(s=S())=>({...q0(s),status:s.sf||null});
 // 긴 이름은 「마라톤」 앞에서 줄을 바꾼다
-const br=n=>esc(n).replace(/([가-힣])(마라톤|트레일|로드레이스|방송)/g,'$1<wbr>$2');
+const br=n=>esc(n).replace(/([가-힣])(마라톤|트레일|로드레이스|방송|완주대회|걷기대회|달리기대회|\()/g,'$1<wbr>$2');pc_.br=br;
 // 접수: 글과 모양으로 가른다. 접수 중은 꽉 찬 표와 남은 날, 접수 전은 테두리 표와 시작일, 미정은 글만, 마감은 줄이 옅다
 const TG={open:'접수 중',soon:'접수 전',tbd:'접수일 미정',end:'접수 마감'},gap_=k=>Math.round((Date.parse(k)-Date.parse(api.today))/864e5);
 const tag=x=>`<b class="rc_tg ${x.status}">${TG[x.status]||esc(x.statusText)}</b>`,dn=n=>n<1?'오늘':n===1?'내일':`${n}<small>일</small>`;
@@ -17,7 +17,7 @@ const row=i=>{const x=info(i),w=api.wd(x.day);return`<button class="x_li ${x.sta
 /* ── 큰 것: 이름과 D-day, 신청. 대회와 대회 하나가 함께 쓴다 */
 const act_=x=>x.status==='open'?x.apply?`<button class="x_cta" data-do="r_go|${x.id}">참가 신청</button>`:'':x.status==='tbd'?'':x.status==='end'?`<span class="x_ob b" aria-disabled="true">접수 마감</span>`:`<button class="x_ob b" data-do="r_al|${x.id}" aria-pressed="${!!x.alarm}">${x.alarm?'알림 켬':'알림'}</button>`;
 const wh=x=>x.nd?x.when:X.day(x.day)+(x.time?' '+X.clock(x.time):'');
-const dd=x=>x.nd?'<b class="x_d rc_dd nd">날짜 미정</b>':`<b class="x_n rc_dd">${x.dday?'D-'+x.dday:'오늘'}</b>`;
+const dd=x=>x.nd||x.past?`<b class="x_d rc_dd nd">${x.past?'지난 대회':'날짜 미정'}</b>`:`<b class="x_n rc_dd">${x.dday?'D-'+x.dday:'오늘'}</b>`;
 /* 낮은 화면에서 지도와 달력을 고르면 큰 대회를 접어 지도와 달력이 바로 보이게 */
 const low=()=>innerHeight<900;
 // 대회를 아직 못 받음: 0개로 읽히지 않게 달과 접수 줄을 두지 않는다
@@ -38,7 +38,7 @@ const mapIn=(e,s)=>{const el=e.querySelector('.rc_m');if(!el)return;const L=R().
  const v=s.mv||{x:0,y:0,z:7};M=pc_.fn.map(el,{v,first:m=>{if(!s.mv){const b=box();s.mv=v;if(b)Object.assign(v,m.fit(b,12,[70,90,60,90]));m.ask()}},ui:(W,H)=>[[0,H-34,170,H],[W-76,H-190,W,H]],
   pins:m=>R().pins(L,2**(m.z-15),62).map(g=>{const one=s.sel!=null&&g.ids.includes(s.sel),x=info(one?s.sel:g.ids[0]);return{id:g.ids.join(),x:g.x,y:g.y,b:[-38,-46,38,4],h:X.pin(g.ids,one?{on:1,do:'r_o|'+s.sel,label:R().md(s.sel),name:x.name}:{do:'r_p|'+g.ids.join('.'),label:g.label,say:g.ids.length>1?`대회 ${g.ids.length}개`:x.name+' '+g.label})}}),
   tap:()=>{if(s.sel!=null||s.gr){s.sel=null;s.gr=null;card();M.ask()}}});card()};
-const card=()=>{const s=S(),c=document.querySelector('#pc .rc_mc');if(!c)return;const L=s.gr||(s.sel!=null?[s.sel]:[]);c.hidden=!L.length;const p0=L.length&&M&&R().pins([L[0]],1e-9,0)[0];c.classList.toggle('rt',!!p0&&M.sx(p0.x)<M.W()/2);c.innerHTML=L.map(i=>{const x=info(i);return`<button data-do="r_o|${i}"><b class="x_1">${esc(x.name)}</b><small>${R().md(i)}${x.nd?'':' '+api.wn(x.day)}, ${esc(sub(x))}</small><span class="rc_zl">${tag(x)}<small>${x.status==='open'&&x.closes?'접수 '+api.md(x.closes)+'까지':x.status==='soon'&&x.opens?'접수 '+api.md(x.opens)+'부터':''}</small></span></button>`}).join('')};
+const card=()=>{const s=S(),c=document.querySelector('#pc .rc_mc');if(!c)return;const L=s.gr||(s.sel!=null?[s.sel]:[]);c.hidden=!L.length;const p0=L.length&&M&&R().pins([L[0]],1e-9,0)[0];c.classList.toggle('rt',!!p0&&M.sx(p0.x)<M.W()/2);c.innerHTML=L.map(i=>{const x=info(i);return`<button data-do="r_o|${i}"><b class="x_1">${br(x.name)}</b><small>${R().md(i)}${x.nd?'':' '+api.wn(x.day)}, ${esc(sub(x))}</small><span class="rc_zl">${tag(x)}<small>${x.status==='open'&&x.closes?'접수 '+api.md(x.closes)+'까지':x.status==='soon'&&x.opens?'접수 '+api.md(x.opens)+'부터':''}</small></span></button>`}).join('')};
 /* ── 접수로 거르기: 그 달의 개수. 다시 누르면 전체 */
 const stat=s=>{const L=R().list({...q0(s),month:s.mo}).map(i=>info(i).status),n=k=>L.filter(x=>x===k).length;return`<div class="rc_sf" role="group" aria-label="접수">${[['','전체',L.length],['open','접수 중',n('open')],['soon','접수 전',n('soon')],['tbd','접수일 미정',n('tbd')],['end','접수 마감',n('end')]].map(([k,t,c])=>`<button data-do="r_sf|${k}" aria-pressed="${(s.sf||'')===k}" ${c||(s.sf||'')===k?'':'disabled'}>${t}<b class="x_n">${c}</b></button>`).join('')}</div>`};
 /* ── 화면 */
@@ -59,18 +59,21 @@ function first(s){if(s.rg===undefined)s.rg=R().regionNow();if(s.big==null&&!s.rg
 const step=d=>{const L=months().filter(m=>m.n),i=L.findIndex(m=>m.month===S().mo)+d;if(L[i])O.r_m(L[i].month)};
 /* ── 대회 하나 */
 const C=()=>pc_.st.race1;
+// 주소의 표로 그 대회를 찾는다. 자료가 아직이거나 없는 대회면 null: 다른 대회를 대신 열지 않는다
+const I1=s=>{if(s.key!=null)s.id=R().at(s.key);return s.id!=null&&info(s.id)||null},un1=s=>{const t=pc_.raceState?pc_.raceState():'ok';return t==='err'?'<div class="r1_h"><h1 class="x_d">인터넷 연결 없음</h1><button class="x_ob b" data-do="r_ag">다시 시도</button></div>':t==='ok'?'<div class="r1_h"><h1 class="x_d">대회 없음</h1><button class="x_ob b" data-do="go|race">대회 보기</button></div>':'<div class="r1_h"><h1 class="x_d" role="status">불러오는 중</h1></div>'};
 const rdy=()=>pc_.fn.place.isReady();
-pc_.look('race1',{m:'race',tab:'race',d:'thin',id:s=>s.id,put:(s,i)=>{s.id=+i},tool:'race1.tool',html:()=>'<section data-pn="race1.map" class="r1_M"></section><section data-pn="race1.name"></section><section data-pn="race1.info"></section><section data-pn="race1.fee"></section><section data-pn="race1.more"></section>'});
+pc_.look('race1',{m:'race',tab:'race',d:'thin',id:s=>s.key==null?null:encodeURIComponent(s.key),put:(s,k)=>{s.key=k},tool:'race1.tool',html:()=>'<section data-pn="race1.map" class="r1_M"></section><section data-pn="race1.name"></section><section data-pn="race1.info"></section><section data-pn="race1.fee"></section><section data-pn="race1.more"></section>'});
 pc_.skin.screens.push('race1');
-pc_.reg('race1',{enter(s){if(s.id==null||!info(s.id)){s.id=R().near(1)[0]}s.w=0;R().ready().then(()=>{if(pc_.cur()==='race1')pc_.draw('race1.map')})},resize(){pc_.draw('race1.name')},open(i){O.r_o(i)},
+pc_.reg('race1',{enter(s){if(s.key==null&&s.id==null)s.id=R().near(1)[0]??null;s.w=0;R().ready().then(()=>{if(pc_.cur()==='race1')pc_.draw('race1.map')})},resize(){pc_.draw('race1.name')},open(i){O.r_o(i)},
  panes:{
   tool:{body:()=>`<button class="x_ob" data-do="r_bk">${ic('back',18)}목록</button>`},
   name:{body:s=>`<div class="r1_h"><h1 class="x_d">${br(info(s.id).name)}</h1></div>`,after:e=>X.fit(e.querySelector('h1'))},
-  info:{body:s=>{const x=info(s.id);return`<div class="r1_i">${dd(x)}<div><b class="r1_d">${x.nd?x.when:X.day(x.day)}${x.time?`<span>${X.clock(x.time)} 출발</span>`:x.old&&x.old.time?`<span>${x.old.y.replace(/ 대회$/,'')} 출발 ${X.clock(x.old.time)}</span>`:''}</b><span class="r1_v"><span class="x_1">${esc([...new Set([x.place,x.venue||x.old&&x.old.venue])].filter(Boolean).join(', '))}</span>${!x.venue&&x.old&&x.old.venue?`<small class="x_mu">${x.old.y} 장소</small>`:''}${x.status==='end'||x.nd&&x.status==='tbd'?'':/\d|오늘/.test(x.statusText)?`<b>${x.statusText}</b>`:tag(x)}</span></div><div class="r1_b">${act_(x)}${x.mine&&!x.nd?`<button class="x_ob b r1_a" data-do="open|train|${x.day}">계획 보기</button>`:x.nd?(x.url?`<a class="x_ob b r1_a" href="${esc(x.url)}" target="_blank" rel="noopener">공식 사이트</a>`:''):`<button class="x_ob b r1_a" data-do="r_ad|${x.id}">내 대회에 추가</button>`}<button class="x_ib r1_o" data-do="r_mo|${x.id}" aria-label="더 보기" ${x.mine?'':'disabled'}>${ic('more',24)}</button></div></div>`}},
+  info:{body:s=>{const x=info(s.id);return`<div class="r1_i">${dd(x)}<div><b class="r1_d">${x.nd?x.when:X.day(x.day)}${x.time?`<span>${X.clock(x.time)} 출발</span>`:x.old&&x.old.time?`<span>${x.old.y.replace(/ 대회$/,'')} 출발 ${X.clock(x.old.time)}</span>`:''}</b><span class="r1_v"><span class="x_1">${esc([...new Set([x.place,x.venue||x.old&&x.old.venue])].filter(Boolean).join(', '))}</span>${!x.venue&&x.old&&x.old.venue?`<small class="x_mu">${x.old.y} 장소</small>`:''}${x.status==='end'||x.nd&&x.status==='tbd'?'':/\d|오늘/.test(x.statusText)?`<b>${x.statusText}</b>`:tag(x)}</span></div><div class="r1_b">${act_(x)}${x.mine&&!x.nd?`<button class="x_ob b r1_a" data-do="open|train|${x.day}">계획 보기</button>`:x.nd?(x.url?`<a class="x_ob b r1_a" href="${esc(x.url)}" target="_blank" rel="noopener">공식 사이트</a>`:''):x.past&&!x.mine?'':`<button class="x_ob b r1_a" data-do="r_ad|${x.id}">내 대회에 추가</button>`}<button class="x_ib r1_o" data-do="r_mo|${x.id}" aria-label="더 보기" ${x.mine?'':'disabled'}>${ic('more',24)}</button></div></div>`}},
   fee:{body:s=>{const x=info(s.id),O_=!x.kinds.length&&x.old,K=O_?O_.kinds:x.kinds,L_=K.some(k=>k.limit);return K.length?`<div class="r1_k" style="--n:${K.length>4?3:Math.max(K.length,2)}">${K.map(k=>`<div class="${x.mine&&k.raw===x.myKind&&K.length>1?'x_on':''}"><span class="x_1">${esc(k.n)}${k.limit?`<small class="x_mu r1_lm">제한 ${k.limit}</small>`:''}</span>${k.fee?`<b class="x_n">${X.num(X.won(k.fee))}</b>`:''}</div>`).join('')}</div>${O_||L_&&x.limitY?`<p class="x_mu x_t6 r1_oy">${O_?O_.y+' 종목'+(L_?'과 제한 시간':''):'제한 시간은 '+x.limitY}</p>`:''}`:''}},
   map:{body:s=>{const x=info(s.id),W=rdy()?R().courses(s.id):[],u=rdy()?R().venueNav(s.id):'';return`<div class="x_mp r1_m">${W.length>1?`<div class="r1_w" data-nomap>${W.map((c,j)=>`<button class="x_mb" data-do="r_w|${j}" aria-pressed="${j===(s.w||0)}">${esc(c.name)}</button>`).join('')}</div>`:''}<div class="r1_n" data-nomap>${u?`<a class="x_mb" href="${esc(u)}" target="_blank" rel="noopener">${X.dir}${x.exact?'대회장 길찾기':'네이버 지도로 보기'}</a>`:''}</div>${X.zoom()}<span class="x_os">© OpenStreetMap</span></div>`},after:(e,s)=>map1(e,s)},
   more:{body:s=>{const x=info(s.id),L=R().list({month:x.day.slice(0,7)}).filter(i=>i!==x.id).map(info).sort((a,b)=>(b.status==='open')-(a.status==='open')||(a.nd-b.nd)||Math.abs(a.dday-x.dday)-Math.abs(b.dday-x.dday)).slice(0,4).sort((a,b)=>(a.nd-b.nd)||a.dday-b.dday);return L.length?`<div class="x_sec"><h2 class="x_d x_h2">${+x.day.slice(5,7)}월의 다른 대회</h2><div class="rc_4">${L.map(r4).join('')}</div></div>`:''}}
  }});
+for(const[k,p]of Object.entries(pc_.S.race1.panes))if(k!=='tool'){const b=p.body;p.body=s=>I1(s)?b(s):k==='name'?un1(s):''}
 const r4=pc_.x.race4=x=>`<button data-do="r_o|${x.id}">${x.nd?'<b class="x_d rc_n4">날짜 미정</b>':`<b class="x_n">${x.dday?'D-'+x.dday:'오늘'}</b>`}<b class="x_t4 rc_2">${br(x.name)}</b><span>${x.nd?x.when:`${X.day(x.day,0)} ${api.wn(x.day)}${x.time?' '+X.clock(x.time):''}`}</span><span class="x_mu">${esc(sub(x))}</span></button>`;
 const map1=(e,s)=>{const el=e.querySelector('.r1_m');if(!el||!rdy())return;const W=R().courses(s.id),c=W[Math.min(s.w||0,W.length-1)],P=R().point(s.id),p=P&&[P.x,P.y],u=c?c.path:[];if(!p&&!u.length){el.classList.add('no');return}
  const B=u.length?u:[p],b=[Math.min(...B.map(q=>q[0])),Math.min(...B.map(q=>q[1])),Math.max(...B.map(q=>q[0])),Math.max(...B.map(q=>q[1]))],v={x:B[0][0],y:B[0][1],z:14},px=parseFloat(getComputedStyle(document.querySelector('.x_pg')).paddingLeft);
@@ -81,7 +84,7 @@ const map1=(e,s)=>{const el=e.querySelector('.r1_m');if(!el||!rdy())return;const
 const kw=(i,at)=>{const x=info(i);pc_.win({id:'pk',w:380,at,title:'종목',body:()=>`<div class="x_ch" style="--c:2">${x.kinds.map(k=>`<button data-do="r_a2|${i}|${esc(k.raw)}" ${x.mine?`aria-pressed="${k.raw===x.myKind}"`:''}>${esc(k.n)}</button>`).join('')}</div>`})};
 Object.assign(O,{
  r_cm:n=>{const N=R().months(q()).map(x=>x.month),m=N[N.indexOf(S().mo)+ +n];m&&O.r_m(m)},r_m:m=>{S().mo=m;pc_.draw('race.row','race.stat','race.view')},r_sf:k=>{const s=S();s.sf=typeof k==='string'&&k!==s.sf?k:'';pc_.draw('race.tool','race.stat','race.view')},r_v:v=>{S().vw=v;pc_.draw('race.tool',...(low()?['race.big']:[]),'race.view')},
- r_o:i=>{const s=pc_.st.race1=pc_.st.race1||{};s.id=+i;s.w=0;pc_.show('race1')},r_bk:()=>{S().mo=info(C().id).day.slice(0,7);pc_.show('race')},
+ r_o:i=>{const s=pc_.st.race1=pc_.st.race1||{};s.id=+i;s.key=R().key(+i);s.w=0;pc_.show('race1')},r_bk:()=>{const x=I1(C());if(x&&!x.past)(pc_.st.race=pc_.st.race||{}).mo=x.day.slice(0,7);pc_.show('race')},
  r_go:i=>{const x=info(i);if(x.url)open(x.url,'_blank','noopener');else pc_.say('참가 신청 페이지로 이동해요')},
  r_al:i=>pc_.act(()=>info(i).alarm?'알림을 켰어요':'알림을 껐어요',()=>R().alarm(i),['race.big','race1.info']),
  r_x:()=>{S().sf='';const s=S();s.rg=s.kd=null;R().regionKeep(null);fill()},

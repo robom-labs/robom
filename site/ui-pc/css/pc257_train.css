@@ -41,7 +41,7 @@
 .tn_2{display:grid;gap:2px;line-height:1.2}.tn_2 i{font-size:var(--x_t7)}#pc .tn_c .x_n{font-size:var(--tn_mn);margin-left:2px}#pc .tn_c.x_on::after{inset:0;border-width:2.5px;border-radius:14px}
 /* 끌거나 집었을 때: 놓을 수 있는 곳에만 점선과 말 */
 #pc.pk .tn_d.dz::before,#pc .tn_d.dz.ov::before{content:attr(data-w);position:absolute;right:12px;top:14px;height:28px;padding:0 10px;border-radius:9px;background:var(--x_sel);color:var(--x_onsel);font-weight:800;font-size:var(--x_t7);line-height:28px;z-index:2}#pc.pk .tn_d.dz:not(.ov)::before{display:none}#pc.pk .tn_d.dz:hover::before{display:block}
-#pc .held{outline:3px solid var(--ink);outline-offset:-3px;border-radius:14px}#pc .pc_gh.tn_d{border:0;background:var(--x_win)}#pc .pc_gh.tn_c{background:var(--x_win)}
+#pc .held{outline:3px solid var(--ink);outline-offset:-3px;border-radius:14px}#pc .c7_c .held{outline:0;border-radius:8px;background:var(--x_ov);box-shadow:0 0 0 5px var(--x_ov)}#pc .pc_gh.tn_d{border:0;background:var(--x_win)}#pc .pc_gh.tn_c{background:var(--x_win)}
 /* 러닝 목록: 요일 칸과 같은 폭 */
 .tn_ls{padding-left:var(--tn_c1)}.tn_lh,.tn_lr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.tn_lh>div{padding:4px 6px 0 16px;height:52px}#pc .tn_lh .x_d{font-size:var(--x_t5);display:block;line-height:24px}.tn_lh small{font-size:14px;color:var(--mut);white-space:nowrap}
 #pc .tn_lr button{display:flex;align-items:baseline;gap:8px;height:calc(var(--tn_r)*.86);padding:calc(var(--tn_r)*.24) 6px 0 16px;border-top:1px solid var(--x_line);white-space:nowrap}#pc .tn_lr button:hover{background:var(--x_ov)}#pc .tn_lr .x_n{font-size:var(--tn_mn)}.tn_lr i{color:var(--mut);font-size:var(--x_t6)}

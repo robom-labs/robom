@@ -12,6 +12,33 @@
   document.body.classList.add("pcx");
   const { api, fn, on } = pc_, esc_ = api.esc, live = () => window.pc_ready, all = () => { if (live()) pc_.relay(); };
 
+  // 켜 둔 채 밤 12시를 넘기면: 화면이 쥔 「오늘」을 바꾸고 다시 그린다. 어제를 보고 있었으면 새 오늘로, 다른 날을 보고 있었으면 그대로.
+  let was = TODAY;
+  const typing = () => document.activeElement?.matches("#pc input, #pc textarea"), dayOn = () => (typing() ? setTimeout(dayOn, 3000) : all());
+  REAL.days.push(() => {
+    for (const f of pc_.dys || []) f();
+    const { train: t, rec: r } = pc_.st, old = was;
+    was = TODAY;
+    if (t?.k === old) Object.assign(t, { k: TODAY, u: "", y: +TODAY.slice(0, 4), m: +TODAY.slice(5, 7) });
+    if (r?.k === old) r.k = TODAY;
+    // 일요일이 되면 새 주. 새로 고칠 때처럼 빈 주(입문)를 저절로 채운다
+    const tr = pc_.F.train;
+    if (!tr.isFirst() && tr.isBlank(TODAY)) api.tx(tr.weekFill(TODAY).run);
+    dayOn();
+  });
+
+  // 다른 창이나 휴대폰에서 훈련과 기록이 바뀌면 보던 화면도 바로 바꾼다. 적는 중, 창을 연 중, 끌어 옮기는 중에는 끝난 뒤에.
+  let far = 0;
+  const farOn = () => {
+    clearTimeout(far);
+    far = setTimeout(() => {
+      if (typing() || pc_.win_.length || pc_.hold || pc.classList.contains("dg")) return farOn();
+      if (live() && ["today", "train", "rec", "badge", "prof", "myrace"].includes(pc_.cur())) pc_.draw(pc_.cur());
+    }, 300);
+  };
+  RB.b.plan.on(farOn);
+  RB.b.log.on(farOn);
+
   // ── 로그인: 누구인지는 진짜 로그인이 안다. 여기서는 로그인 화면으로 보내기만 한다. ──
   Object.assign(fn.login, {
     on: () => BX.who.status === "member",
@@ -41,7 +68,7 @@
   BX.onWho.push(all);
   // 대회 자료가 화면보다 늦게 오면 그 화면을 다시 그린다(안 그러면 「대회 없음」이나 빈 목록으로 남는다)
   pc_.raceState = () => (typeof RB.raceState === "function" ? RB.raceState() : "wait");
-  on.r_ag = () => { A.ragain?.(); pc_.draw(pc_.cur() === "myrace" ? "myrace" : "race"); };
+  on.r_ag = () => { A.ragain?.(); pc_.draw(["myrace", "race1"].includes(pc_.cur()) ? pc_.cur() : "race"); };
   // 코스 목록: 답이 없거나 못 받으면 빈 칸으로 두지 않는다
   const csl = () => { if (pc_.cur() === "course") pc_.draw("course.list"); };
   fn.place.late = () => CS8.bad() || REAL.slow("course", csl);
@@ -100,19 +127,30 @@
   // ── 현재 위치: 누를 때만 브라우저가 묻는다. 좌표는 이 브라우저를 안 떠난다 ──
   pc_.canHere = () => RB.place.canLocate();
   pc_.hereTerms = RB.place.terms;
-  pc_.isHere = () => !!RB.place.now()?.fromHere;
+  pc_.nameHere = () => !S.gps8 && !PLC.away; // 위쪽 줄의 동네가 지금 있는 곳인가
+  pc_.isHere = () => !S.gps8; // 기기가 알려 준 내 자리를 알 때만 「여기서」
   pc_.fromHere = () => (pc_.isHere() ? "여기서" : `${api.place()}에서`);
-  on.here = async () => {
-    if (on.here.w) return;
-    on.here.w = 1;
-    document.querySelectorAll('#pc [data-do="here"]').forEach((b) => { b.disabled = true; });
-    pc_.say("위치를 찾고 있어요");
-    try {
-      const r = await RB.place.locate();
-      if (r.ok) { RB.place.seeHere(); pc_.shut("place"); all(); return pc_.say("현재 위치로 변경했어요"); }
-      pc_.say({ denied: "브라우저의 위치 허용이 꺼져 있어요", far: "국내에서만 찾을 수 있어요" }[r.reason] || "위치를 찾지 못했어요");
-    } finally { on.here.w = 0; document.querySelectorAll('#pc [data-do="here"]').forEach((b) => { b.disabled = false; }); }
+  /** 새로 잰다. 찾으면 true. 못 찾으면 까닭만 알리고 지도는 그대로 둔다. */
+  const seek = async (pick) => {
+    const r = await REAL.seek(pick);
+    if (r.ok) { pc_.shut("place"); all(); return true; }
+    if (r.reason !== "busy") pc_.say({ denied: "브라우저의 위치 허용이 꺼져 있어요", far: "국내에서만 찾을 수 있어요" }[r.reason] || "위치를 찾지 못했어요");
+    return false;
   };
+  let then_ = null;
+  on.here = async () => {
+    const then = then_;
+    if (!(await seek(!then))) return;
+    if (then) then(); else pc_.say("현재 위치로 변경했어요");
+  };
+  on.place = ((f) => (...q) => { then_ = null; return f(...q); })(on.place);
+  // 지도의 「현재 위치」: 새로 잰 다음 그 자리로(재는 동안 지도를 밀었으면 점만). 위치 약관을 아직 안 본 사람에게는 약관이 적힌 단추를 먼저 보인다.
+  on.x_me = ((f) => async (ev) => {
+    const maps = () => [...document.querySelectorAll("#pc .x_mp")], i = maps().indexOf(ev.target.closest(".x_mp")), c = pc_.cur();
+    const go = () => { if (pc_.cur() === c && maps()[i] && !PLC.stay) f({ target: maps()[i] }); };
+    if (!RB.place.canLocate() || !RB.place.ready()) { on.place(); then_ = go; return; }
+    if (await seek()) go();
+  })(on.x_me);
 
   // ── 동네: 찾기와 바꾸기는 사이트의 동네와 한 곳에서 ──
   const found = new Map(), rows = new Map();
@@ -136,7 +174,8 @@
     if (!r) return;
     RB.place.set(r.key, r.dong);
     pc_.shut();
-    pc_.say(`${r.name} 변경했어요`);
+    const c = (r.name.charCodeAt(r.name.length - 1) - 44032) % 28;
+    pc_.say(`${r.name}${c > 0 && c !== 8 ? "으로" : "로"} 변경했어요`);
   };
 
   pc_.here = () => HERE;
@@ -299,7 +338,8 @@
     sido: () => M()?.sido || [], areas: () => M()?.areas || [],
     home: () => M()?.home || null, rooms: (o) => (M() ? M().rooms(o) : []), make: (n, c) => M().make(n, c),
   });
-  wrap("talk", "rooms", (b, s) => (gate() ? "" : b()));
+  // 방이 창으로 뜨는 넓은 PC에서는 가운데 대화 칸이 숨어 있다: 로그인 안내나 끊김은 목록 자리에
+  wrap("talk", "rooms", (b, s) => { const g = gate(); return g ? (document.querySelector("#pc .tk.li") ? g : "") : b(); });
   wrap("talk", "tool", (b) => (gate() ? "" : cut(b(), "tk_nw")));
   wrap("talk", "find", (b) => (gate() ? "" : b()));
   wrap("talk", "head", (b) => (gate() ? "" : b()));

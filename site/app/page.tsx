@@ -32,7 +32,7 @@ const TILES = [
   { href: "/today/", label: "오늘", line: "날씨·옷·훈련 한 장", icon: <IconToday size={28} /> },
   { href: "/races/", label: "대회", line: `전국 ${RACES.filter((race) => !race.date || race.date >= RACES_TODAY).length}개 일정`, icon: <IconRaces size={28} /> },
   { href: "/places/", label: "러닝 코스", line: `전국 ${PLACES.length}곳`, icon: <IconPlaces size={28} /> },
-  { href: "/plan/", label: "훈련", line: "목표만 고르면 플랜", icon: <IconTrain size={28} /> },
+  { href: "/plan/", label: "훈련", line: "주간 거리로 계획", icon: <IconTrain size={28} /> },
 ] as const;
 
 export default function Home() {

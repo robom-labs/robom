@@ -20,7 +20,7 @@ export function PlaceKey({ place }: { place: Place }) {
   const keys = (["toilet", "water", "light"] as const).filter((key) => has[key]);
   return (
     <div className="pl3-key">
-      {len && <p className="pl3-km"><b className="num">{len.km < 1 ? Math.round(len.km * 1000) : len.km.toFixed(1)}</b>{len.km < 1 ? "m" : "km"}</p>}
+      {len && !len.open && <p className="pl3-km"><b className="num">{len.km < 1 ? Math.round(len.km * 1000) : len.km.toFixed(1)}</b>{len.km < 1 ? "m" : "km"}</p>}
       {keys.length > 0 && (
         <ul className="pl3-amen" aria-label="편의 시설">
           {keys.map((key) => (

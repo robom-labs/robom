@@ -13,7 +13,8 @@ export function courseSourceText(course: { origin: CourseOrigin; routeName?: str
 }
 
 /** "4.2km · 한 바퀴" / "350m · 한 바퀴" / "2.3km · 편도". */
-export function courseText(course: { km: number; loop: boolean }) {
+export function courseText(course: { km: number; loop: boolean; open?: boolean }) {
+  if (course.open) return "왕복";
   const length = course.km < 1 ? `${Math.round(course.km * 100) * 10}m` : `${course.km.toFixed(1)}km`;
   return `${length}, ${course.loop ? "한 바퀴" : "편도"}`;
 }
@@ -28,5 +29,5 @@ export const INDOOR_NOTE = "바깥 코스 선 없음, 지도에 건물 위치";
 
 /** 코스 칸에 넘기는 값(서버는 places-courses placeCourseCard, 찾기 화면은 받은 선·카드 값으로 만든다). */
 export type CourseBoxCard =
-  | { kind: "line"; course: { km: number; loop: boolean; origin: CourseOrigin; routeName?: string } }
+  | { kind: "line"; course: { km: number; loop: boolean; open?: boolean; origin: CourseOrigin; routeName?: string } }
   | { kind: "indoor"; text: string; note: string };

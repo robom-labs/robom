@@ -7,7 +7,7 @@
 //     그래서 웹은 스스로 갱신하지 않고, 열쇠가 끝나 가면 조용히 손님 화면이 된다 → 앱이 새 열쇠로 다시 부르면 돌아온다.
 //   - 토큰은 주소(쿼리·#조각)·방문 기록·화면·console 어디에도 남기지 않는다. postMessage 도 듣지 않는다(다른 창이 못 부름).
 //   - 함수는 ① UA 가 RobomApp/<숫자> ② 이 사이트 주소(robom.kr) ③ 맨 위 창(iframe 아님)일 때만 생긴다. 보통 브라우저·다른 사이트에는 없다.
-//   - 실패하면 조용히 { ok: false } — 화면은 손님 모습 그대로, 오류 창 없음. 한 화면에서 20번까지 · 한 번에 하나만.
+//   - 실패하면 조용히 { ok: false } — 화면은 손님 모습 그대로, 오류 창 없음. 한 화면에서 200번까지(앱을 하루 내내 켜 두어도 시간마다 새 열쇠를 받게) · 한 번에 하나만.
 // 앱 쪽 부르는 법(웹 화면 injectJavaScript 등 · 주소가 https://robom.kr/ 일 때만):
 //   (window.robomAppHandoff ? Promise.resolve() : new Promise(r => addEventListener("robom:app-handoff-ready", r, { once: true })))
 //     .then(() => window.robomAppHandoff({ access_token: "…" }))
@@ -18,7 +18,7 @@ import type { AuthBackend } from "./backend";
 export const APP_UA = /\bRobomApp\/\d/;
 export const HANDOFF_FN = "robomAppHandoff";
 export const HANDOFF_READY_EVENT = "robom:app-handoff-ready";
-export const HANDOFF_MAX_CALLS = 20;
+export const HANDOFF_MAX_CALLS = 200;
 
 export type HandoffTokens = { access_token: string; userId: string };
 export type HandoffFailure = "bad-input" | "busy" | "too-many" | "unavailable" | "rejected";

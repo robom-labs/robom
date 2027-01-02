@@ -29,7 +29,7 @@ export const metadata: Metadata = pageMeta({
 export default function ToolsPage() {
   return (
     <AppShell active="tools">
-      <PageHeader title="러닝 도구" meta={`${ALL.length}가지, 가입 없이 무료`} />
+      <PageHeader title="러닝 도구" meta={`${ALL.length}가지`} />
       <ToolTabs tiles={TILES} />
       <JsonLd graph={[
         { "@type": "CollectionPage", "@id": `${SITE_ORIGIN}${PATH}#page`, name: "러닝 도구", url: `${SITE_ORIGIN}${PATH}`, inLanguage: "ko-KR", hasPart: ALL.map((tile) => ({ "@type": "WebPage", name: tile.title, url: `${SITE_ORIGIN}${tile.href}` })) },

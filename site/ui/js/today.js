@@ -267,7 +267,7 @@ function air(x) {
 }
 const scn = (x) => x.sn ? dark(x.H) ? ["#5a6a96", "#1f2c52"] : ["#d4dfec", "#7f95b4"] : x.pm > 80 && !x.mm ? ["#d8c49a", "#8f8368"] : dark(x.H) ? x.mm ? ["#55668f", "#18233f"] : x.H < 7 && x.H > 4 ? ["#f3b48c", "#4a5590"] : ["#4b5fa0", "#101b3c"] : x.mm ? ["#a3b3c6", "#566a82"] : x.H >= 17 ? ["#f0a071", "#54528f"] : x.t >= 20 ? ["#a9dcff", "#2473c8"] : ["#c3e0fb", "#3f80c4"];
 const sbt = (k, u, s) => `<span style="width:${s}px;height:${s}px;flex:none;border-radius:14px;background:${/rank/.test(k[0]) ? "#0c1226" : "rgba(255,255,255,.9)"};overflow:hidden"><canvas data-move="stand" data-item="${k.join()}" data-fit="${u}" data-yaw="${/shoe/.test(k[0]) ? 62 : 26}" style="width:100%;height:100%"></canvas></span>`;
-const TH3 = ["", "얇은 두께", "보통 두께", "두꺼운 두께"];
+const TH3 = ["", "얇은 옷감", "보통 두께", "두꺼운 옷감"];
 function stg(x, big_) {
   const big = big_;
   const o = outfit(x), n = o.L.length, [c1, c2] = scn(x), h = Math.max(big ? 440 : 396, 104 + n * 46 + (o.tip.length ? 16 + o.tip.length * 26 : 0) + 16);
