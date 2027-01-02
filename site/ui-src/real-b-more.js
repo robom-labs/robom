@@ -142,6 +142,8 @@ const dlogAt = (day, k, id, m, u) => {
 export function done(m0) {
   const L = Array.isArray(m0) ? m0 : Array.isArray(m0?.items) ? m0.items : [], key = Array.isArray(m0) || !m0?.id ? "" : String(m0.id), D = Array.isArray(m0) ? "" : m0?.date;
   const day = /^\d{4}-\d\d-\d\d$/.test(D || "") && D < TODAY && D >= iso(dadd(T0, -60)) ? D : TODAY, was = key && (S.apd || []).find((q) => q[0] === key), us = [];
+  // 앱 기록함의 같은 달리기는 번호가 이것이다. 번호로 먼저 찾고, 시간과 거리로 찾을 때는 번호가 다른 앱 달리기를 집지 않는다(571: 같은 날 거의 같은 달리기 둘)
+  const mine = key && L.filter((q) => q?.k === "run").length === 1 ? `app:t-${key}` : "", mate = (all, x, km, ok = () => true) => (mine && all.find((r) => r.id === mine && ok(r))) || all.find((r) => !(mine && /^app:t-/.test(r.id)) && r.date === day && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05 && ok(r));
   let n = 0, ran = null;
   L.slice(0, 20).forEach((x, i) => {
     // 1분이 안 되는 러닝: 앱이 물어서 「저장」을 누른 것만 온다. 기록에만 남기고 계획의 훈련은 그대로 둔다(568: 저장을 눌러도 안 남던 것)
@@ -164,9 +166,10 @@ export function done(m0) {
     if (!id) return;
     const m = Math.max(1, Math.round(x.sec / 60)), km = Math.min(300, Math.max(0, Number(x.km) || 0)), dk = x.k === "run" && km >= 0.01;
     // 같은 달리기가 기록함으로 먼저 왔으면 훈련 번호부터 잇는다. 안 이으면 그 기록이 계획의 다른 훈련을 끝낸 것으로 바꿔 두 번 들어간다(566)
-    const all = B.log.read(), came = x.k === "run" && all.find((r) => !r.blockId && r.date === day && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05), own = came && x.u && !all.some((r) => r.blockId === x.u);
+    const all = B.log.read(), came = x.k === "run" && mate(all, x, km, (r) => !r.blockId), own = came && x.u && !all.some((r) => r.blockId === x.u);
     if (came) B.log.patch(came.id, { blockId: own ? x.u : `run-${key || came.id}` });
-    const tied = own && Plan.find(x.u), z = tied && tied[2].done && tied[0] === day ? tied[2] : dlogAt(day, x.k, id, m, x.u);
+    const tied = own && Plan.find(x.u), kin = f || tfind(x.k, id, day), z = tied && tied[2].done && tied[0] === day ? tied[2] : dlogAt(day, x.k, id, m, x.u);
+    if (!kin && !tied && x.k === "run" && s?.n) z.n = s.n; // 계획에 없던 것(오늘만)은 화면이 새로 열리면 지워진다. 시작할 때의 이름 그대로 적는다(571: 자정을 넘긴 「30분 달리기」가 「자유 러닝」으로)
     z.did = m;
     if (dk) z.dk = +km.toFixed(2); // 잰 거리. 없으면 화면이 분으로 어림한다(웹의 달리기와 같게)
     if (ok) z.fl = fl;
@@ -177,9 +180,9 @@ export function done(m0) {
     ran = [i, z.u];
     const path = Array.isArray(x.path) ? x.path.filter((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]) : [], sp = Array.isArray(x.splits) ? x.splits.map((v) => (typeof v === "number" ? v : v?.sec)).filter(Number.isFinite) : [];
     LEFT.push(() => {
-      const old = B.log.read().find((r) => r.date === day && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05);
-      const ran1 = { date: day, km, sec: x.sec, path, splits: sp, blockId: z.u, feel: fl };
-      return old ? B.log.patch(old.id, { blockId: z.u, ...X.lacks(old, ran1) }) : X.saveRun(ran1, key && L.filter((q) => q?.k === "run").length === 1 ? `app:t-${key}` : "");
+      const all = B.log.read(), old = (came && all.find((r) => r.id === came.id)) || mate(all, x, km);
+      const ran1 = { date: day, km, sec: x.sec, path, splits: sp, blockId: z.u, feel: fl, up: x.up };
+      return old ? B.log.patch(old.id, { blockId: z.u, ...X.lacks(old, ran1) }) : X.saveRun(ran1, mine);
     });
   });
   if (!n) { if (was) re(); return; }

@@ -81,6 +81,8 @@ export type DeviceRun = RunLite & {
   cadence?: number | null;
   elevGainM?: number | null;
   splits?: { sec: number; elev: number }[];
+  /** 앱이 잰 오르막(m). 높이는 서버로 보내지 않아서 이 기기에만 있어요(계정 맞춤과 올리기에서 빠짐) */
+  up?: number;
   /** 파일 지문(같은 파일 두 번 막기) */
   hash?: string;
   /** 적은 때(ms) */

@@ -9,7 +9,7 @@ export function thin(path: readonly Point[], max = 80): Point[] {
   return Array.from({ length: max }, (_, i) => round(path[Math.round((i * (path.length - 1)) / (max - 1))]));
 }
 
-export type RunDone = { date: string; km: number; sec: number; path?: readonly Point[]; splits?: readonly number[]; blockId?: string; feel?: number | null; startAt?: number; elapsedSec?: number; indoor?: boolean };
+export type RunDone = { date: string; km: number; sec: number; path?: readonly Point[]; splits?: readonly number[]; /** 앱이 잰 오르막(m) */ up?: number; blockId?: string; feel?: number | null; startAt?: number; elapsedSec?: number; indoor?: boolean };
 /** 1분이 안 되거나 말이 안 되는 값이면 null(기록에 안 남겨요). 앱에서 「기록이 짧아요」에 「저장」을 누른 것만 더 짧아도 남겨요(min). */
 export function runRecord(done: RunDone, min = 60): Omit<DeviceRun, "id" | "at"> | null {
   const sec = Math.round(done.sec);
@@ -25,12 +25,13 @@ export function runRecord(done: RunDone, min = 60): Omit<DeviceRun, "id" | "at">
     ...(done.feel != null && FEEL[done.feel] ? { feeling: FEEL[done.feel], feel: SCORE[done.feel] } : {}),
     ...(splits.length ? { splits } : {}),
     ...(line ? { line } : {}),
+    ...(typeof done.up === "number" && done.up >= 0 && done.up <= 10_000 ? { up: Math.round(done.up) } : {}),
   };
 }
-/** 이미 적힌 기록에 없는 1km마다와 길만(571). 앱 기록함으로 먼저 온 기록에는 둘 다 안 실려 온다. 둘 다 이 기기에만 남아요. */
-export function lacks(old: Pick<DeviceRun, "splits" | "line">, done: RunDone): Pick<DeviceRun, "splits" | "line"> {
+/** 이미 적힌 기록에 없는 1km마다와 길, 오르막만(571). 앱 기록함으로 먼저 온 기록에는 셋 다 안 실려 온다. 셋 다 이 기기에만 남아요. */
+export function lacks(old: Pick<DeviceRun, "splits" | "line" | "up">, done: RunDone): Pick<DeviceRun, "splits" | "line" | "up"> {
   const run = runRecord(done);
-  return { ...(run?.splits && !old.splits?.length ? { splits: run.splits } : {}), ...(run?.line && !old.line?.length ? { line: run.line } : {}) };
+  return { ...(run?.splits && !old.splits?.length ? { splits: run.splits } : {}), ...(run?.line && !old.line?.length ? { line: run.line } : {}), ...(run?.up !== undefined && old.up == null ? { up: run.up } : {}) };
 }
 /** 새 화면의 느낌 0 가뿐, 1 적당, 2 힘듦. */
 export const FEEL = ["easy", "right", "hard"] as const;
