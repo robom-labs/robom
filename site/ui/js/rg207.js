@@ -138,6 +138,12 @@ window.RG7 = (() => {
     OP = s;
     const h2 = $q(".rg7w>.h2");
     if (h2) h2.innerHTML = OP ? `<button class="ib" aria-label="지역 목록으로" ${a("rg7o", "")}>${ic("back", 22)}</button>${OP}` : "지역";
+    // 머리줄이 창 위로 옮겨진 모습: 제목은 고른 시도, 뒤로는 시도 목록으로
+    const hb = $q("#layer .shb"), bb = hb && hb.querySelector("button");
+    if (!h2 && bb && hb.querySelector(".h2")) {
+      hb.querySelector(".h2").textContent = OP || "지역";
+      bb.dataset.a = OP ? "rg7o|" : "close";
+    }
     paint1();
     const b = $q("#rg7b");
     b && (b.scrollTop = 0);
