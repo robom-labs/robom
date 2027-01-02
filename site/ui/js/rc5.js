@@ -298,6 +298,9 @@
     if (b._h !== h) {
       b._h = h;
       b.innerHTML = h;
+      // 이름이 두 줄이면 글을 한 단계 줄여 카드 안에(551)
+      const n = b.querySelector(".r5nr>b");
+      if (n && n.offsetHeight > 30) n.parentElement.classList.add("l2");
     }
     {
       const e = mx.querySelector(".r7mm .rg7p span");
