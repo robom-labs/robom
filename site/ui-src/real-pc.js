@@ -88,7 +88,7 @@
   on.st_nm = async () => {
     const e = document.querySelector("#pc .st_n input"), n = e.value.replace(/\s+/g, " ").trim(), no = (t) => { pc_.say(esc_(t)); e.isConnected && e.focus(); };
     if (!n) return no("이름을 적어 주세요");
-    if (n === myName()) return pc_.shut("me");
+    if (n === myName()) return pc_.win_.some((w) => w.id === "me") ? pc_.shut("me") : pc_.say("지금과 같은 이름이에요");
     if (on.st_nm.w) return;
     on.st_nm.w = 1;
     try {
