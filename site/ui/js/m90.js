@@ -1537,7 +1537,7 @@ const M90 = (() => {
     low.position.set(1.2, -1.6, 2.6);
     scene.add(low);
     yield* fillGeo();
-    uni = { uT: { value: null }, uC: { value: 1 }, uE: { value: 1 }, uL: { value: new T.Vector2(1, 1) }, uH: { value: HT }, uS: { value: 0 } };
+    uni = { uT: { value: null }, uC: { value: 1 }, uE: { value: 1 }, uL: { value: new T.Vector2(1, 1) }, uH: { value: HT }, uS: { value: 0 }, uF: { value: new T.Vector3(1, 1, 0) } };
     const mat = new T.MeshStandardMaterial({ color: "#f3f4f7", roughness: 0.46, metalness: 0, envMapIntensity: 0.4, skinning: true, normalMap: nT, normalScale: new T.Vector2(1.95, 1.95) });
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uni);
@@ -1585,7 +1585,13 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     floor_.rotation.x = -PI / 2;
     floor_.position.y = -4e-3;
     scene.add(floor_);
-    const sh = new T.Mesh(new T.PlaneGeometry(8, 8), new T.ShadowMaterial({ opacity: 0.34 }));
+    // 바탕이 비치는 그림판에서는 그림자가 좌우와 아래 끝에서 잘려 보이지 않게, 끝으로 갈수록 옅게
+    const shm = new T.ShadowMaterial({ opacity: 0.34 });
+    shm.onBeforeCompile = (s) => {
+      s.uniforms.uF = uni.uF;
+      s.fragmentShader = "uniform vec3 uF;\n" + s.fragmentShader.replace(/\}\s*$/, "vec2 ef=gl_FragCoord.xy/uF.xy;gl_FragColor.a*=mix(1.,smoothstep(0.,.2,min(ef.x,1.-ef.x))*smoothstep(0.,.05,ef.y),uF.z);}");
+    };
+    const sh = new T.Mesh(new T.PlaneGeometry(8, 8), shm);
     sh.rotation.x = -PI / 2;
     sh.receiveShadow = true;
     scene.add(sh);
@@ -2006,8 +2012,70 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
       cu += (e + f) / 2 * D_;
       D_ *= 1 + (max((b - a) / 2 / th, (f - e) / 2 / tv) / 0.88 - 1) * 0.8;
     }
-    FC[fk(id, asp, one)] = { c: new T.Vector3().addScaledVector(rt, cx).addScaledVector(up, cu), d, D: D_ };
+    // 겉의 점과 매트의 네 귀만 골라 둔다. 돌려 볼 때 이것으로 다시 맞춘다
+    const h = [], ma = [], S = /* @__PURE__ */ new Set();
+    if (one === void 0) {
+      yield;
+      for (let a = 0; a < 12; a++) {
+        const dx = cos(a * PI / 6), dz = sin(a * PI / 6);
+        for (const e of [-3, 0, 3]) {
+          const ey = e * ce - dz * se, ez = e * se + dz * ce;
+          let m = -9, k = 0;
+          for (let i = 0; i < n; i++) {
+            const q = X[i] * dx + Y[i] * ey + Z[i] * ez;
+            if (q > m) {
+              m = q;
+              k = i;
+            }
+          }
+          S.add(k);
+        }
+        if (a % 3 === 2) yield;
+      }
+      for (const i of S) h.push(X[i], Y[i] * ce + Z[i] * se, Z[i] * ce - Y[i] * se);
+      if (v.mat) {
+        const sp = /^sideplank/.test(id), mx = sp ? midX(id) : 0, my = midY(id), a = sp ? 0.99 : 0.37, b = sp ? 0.37 : 0.99;
+        for (const i of [-a, a]) for (const j of [-b, b]) {
+          const x = mx + i, y = my + j;
+          ma.push(x * cy - y * sy, -0.02, -y * cy - x * sy);
+        }
+      }
+    }
+    FC[fk(id, asp, one)] = { c: new T.Vector3().addScaledVector(rt, cx).addScaledVector(up, cu), d, D: D_, h, ma, th, tv, y: yaw };
   }
+  // 돌려 볼 때의 카메라. 몸의 가운데를 보고, 몸이 그림판보다 넓어지면 물러난다(처음 방향보다 다가가지는 않는다).
+  // 안 그러면 누운 동작은 앞과 뒤에서 반쯤 잘린다. 앞과 뒤에서는 매트까지 담아서 매트도 네모나게 잘리지 않는다
+  const around = (F, a, L) => {
+    const { th, tv } = F, c = cos(a), s = sin(a), se = F.d.y, ce = F.d.z;
+    let D_ = F.D, cx = 0, cu = 0;
+    for (let it = 0; it < 12; it++) {
+      let l = 9, r = -9, e = 9, f = -9;
+      for (const h of L) for (let i = 0; i < h.length; i += 3) {
+        const w = h[i + 2] * c - h[i] * s, z = D_ - h[i + 1] * se - w * ce, x = (h[i] * c + h[i + 2] * s - cx) / z, y = (h[i + 1] * ce - w * se - cu) / z;
+        if (x < l) l = x;
+        if (x > r) r = x;
+        if (y < e) e = y;
+        if (y > f) f = y;
+      }
+      cx += (l + r) / 2 * D_;
+      cu += (e + f) / 2 * D_;
+      D_ = max(F.D, D_ * (1 + (max((r - l) / 2 / th, (f - e) / 2 / tv) / 0.88 - 1) * 0.8));
+    }
+    return [cx, cu, D_];
+  }, turned = (F, a) => {
+    if (!a || !F.h.length) return F;
+    if (F.ta === a) return F.t;
+    const t = F.t || (F.t = { c: new T.Vector3(), d: F.d });
+    let q = around(F, a, [F.h]);
+    if (F.ma.length) {
+      const k = ss(0, 0.8, abs(atan2(sin(a), cos(a)))) * ss(0.3, 0.95, abs(cos(F.y + a))), m = around(F, a, [F.h, F.ma]);
+      q = q.map((x, i) => x + (m[i] - x) * k);
+    }
+    t.c.set(q[0], q[1] * F.d.z, -q[1] * F.d.y);
+    t.D = q[2];
+    F.ta = a;
+    return t;
+  };
   const tintOf = (id) => MOVES[id].tint || [], TS = { calfst: "R", soleus: "R", hamst: "L", quadst: "R", hipflx: "R", fig4: "R", sidebd: "R", innst: "R", ankle: "L", legswing: "L", legsd: "L", hamsw: "L", sldl: "L", slbr: "L", sideplank: "L", hipopen: "L", sideleg: { hipside: "L", glutes: "L" }, kneeup: { hipflex: "L", quads: "L", hipside: "R" } }, tsd = (id, t) => {
     const v = /^sidelg/.test(id) ? { quads: tsd.b, glutes: tsd.b, inner: tsd.b === "L" ? "R" : "L" } : TS[id.replace(/_R$/, "")], q = typeof v === "string" ? v : v && v[t];
     return q ? (/_R$/.test(id) ? -1 : 1) * (q === "L" ? 1 : -1) : 0;
@@ -2137,6 +2205,7 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     if (!init()) return 0;
     uni.uC.value = D.b === "f" ? 1.4 : 1;
     uni.uS.value = o.shorts ? 1 : 0;
+    uni.uF.value.set(w, h, o.clear ? 1 : 0);
     if (draw.key) draw.key.castShadow = !o.nosh;
     if (draw.w !== w || draw.h !== h) {
       rn.setPixelRatio(1);
@@ -2176,9 +2245,10 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
     const ps = post(id);
     post_.visible = !!ps && !o.nopost;
     if (ps) post_.position.set(ps[0], 0, -ps[1]);
-    const F = fit(id, w / h, o.one);
+    const F0 = fit(id, w / h, o.one), F = turned(F0, o.turn || 0);
     cam.aspect = w / h;
     cam.position.copy(F.c).addScaledVector(F.d, F.D * (o.zm || 1));
+    floor_.position.x = F.c.x - F0.c.x;
     o.zm && o.zm < 1 ? cam.setViewOffset(w, h, 0, h * 0.012, w, h) : cam.clearViewOffset();
     cam.lookAt(F.c);
     cam.updateProjectionMatrix();
@@ -2736,7 +2806,7 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
   const muscles = [["glutes", "엉덩이", "앞으로 미는 힘"], ["hipside", "옆엉덩이", "골반 균형"], ["quads", "허벅지 앞", "착지 충격 흡수"], ["hams", "허벅지 뒤", "뒤로 차는 힘"], ["inner", "안쪽 허벅지", "무릎이 안으로 무너지지 않게"], ["calves", "종아리", "땅을 튕기는 힘"], ["hipflex", "골반 앞", "무릎을 들어 올리는 힘"], ["shin", "정강이", "발끝 걸림 막기"], ["core", "배", "허리 버티기"], ["side", "옆구리", "몸통 흔들림 막기"], ["back", "등", "곧은 자세"], ["chest", "가슴", "곧은 팔치기"], ["arms", "팔과 어깨", "팔치기 박자"]].map(([k, n, w]) => ({ k, n, w })), RAW = { arms: ["arms", "shoulders"], calves: ["calves", "ankle"] }, rawOf = (L) => L.flatMap((k) => k === "arms" ? RAW.arms : [k]);
   const GP = { tri: "arms", farm: "arms" };
   function at(w, h, x, y, turn) {
-    const id = "stand", v = vw(id), M = mats(pose(id, 0)), yaw = rad(v.y) + turn, F = fit(id, w / h);
+    const id = "stand", v = vw(id), M = mats(pose(id, 0)), yaw = rad(v.y) + turn, F = turned(fit(id, w / h), turn);
     cam.aspect = w / h;
     cam.position.copy(F.c).addScaledVector(F.d, F.D);
     cam.lookAt(F.c);

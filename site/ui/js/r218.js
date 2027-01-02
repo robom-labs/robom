@@ -179,7 +179,10 @@
     mid();
   }, mid = () => {
     const r = document.querySelector(".k218"), o = r && r.querySelector(".on");
-    if (o) r.scrollLeft = o.offsetLeft - (r.clientWidth - o.offsetWidth) / 2;
+    if (!o) return;
+    // 칸 단위로 멈춘다(564): 고른 달 앞에 두 칸
+    const i = [...r.children].indexOf(o), n = r.children.length, g = n > 1 ? r.children[1].offsetLeft - r.children[0].offsetLeft : 0;
+    r.scrollLeft = wide() ? o.offsetLeft - (r.clientWidth - o.offsetWidth) / 2 : Math.max(0, Math.min(i - 2, n - 6)) * g;
   };
   let ly = 0;
   const two = (l) => {
