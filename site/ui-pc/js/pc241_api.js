@@ -11,7 +11,7 @@ const G2={e:'ke',l:'kl',t:'kt',f:'kf',h:'khil',r:'race',w:'kwlk',s:'ks9',c:'race
 const nv=()=>{const p=on();return !!(p&&p.p&&p.p.nv)};
 const one=(k,x)=>{const g=x.rx?'n':gk(x),run=x.k==='run',p=on(),d=p&&p.p?p.p.dist:10;let pace='',seg='';
   if(run&&!x.race)try{pace=x.done&&x.pb8!=null?x.pb8:String(pbx(x,d)||'').replace(/<[^>]+>/g,'');seg=window.Q5?Q5(x):''}catch(e){}
-  return{u:x.u,k:run?'run':'gym',id:x.id,n:x.rx?'러닝':run?(x.jm!=null?'정모':og(x)?TERM9({k:'run',g:og(x)}):x.rk&&g==='w'?'러닝':cln(TERM9(x))||'러닝'):/~|^x\d/.test(T9.nm9(x)||'')?'헬스':cln(T9.nm9(x))||'헬스',jm:x.jm!=null,g,gc:'--'+G2[g],km:run?x.rk&&!nv()?+x.dk.toFixed(1):RN().r1(RN().kv(x)):0,min:x.done?x.did||x.m:x.m,pace:g==='w'?'':pace,seg,time:x.tu||x.race?x.t||'':'',done:!!x.done,rx:!!x.rx,rkm:run&&x.rk?+x.dk.toFixed(1):null,kmr:run&&x.rk&&!nv()?x.dk:null,past:k<TODAY,own:x.src!=='p9',race:!!x.race}};
+  return{u:x.u,k:run?'run':'gym',id:x.id,n:x.rx?'러닝':run?(x.jm!=null?'정모':og(x)?TERM9({k:'run',g:og(x)}):x.rk&&g==='w'?'러닝':cln(TERM9(x))||'러닝'):/~|^x\d/.test(T9.nm9(x)||'')?'헬스':cln(T9.nm9(x))||'헬스',jm:x.jm!=null,g,gc:'--'+G2[g],km:run?x.rk&&!nv()?+x.dk.toFixed(1):RN().r1(RN().kv(x)):0,min:x.done?x.did||x.m:x.m,pace:g==='w'?'':pace,seg,time:x.tu||x.race?x.t||'':'',done:!!x.done,rx:!!x.rx,nk:run&&!!x.nk&&!nv(),rkm:run&&x.rk?+x.dk.toFixed(1):null,kmr:run&&x.rk&&!nv()?x.dk:null,past:k<TODAY,own:x.src!=='p9',race:!!x.race}};
 const sorted=(k,L)=>L.map(x=>one(k,x)).sort((a,b)=>(a.k==='gym')-(b.k==='gym')),plan_=k=>(Plan.d[k]||[]).filter(x=>!x.sk),day=k=>sorted(k,plan_(k));
 // 보이는 하루: 그날 실제로 뛴 것까지(564). 계획에 없던 러닝은 「러닝」으로 보인다. 고치고 옮기는 판단은 day로만 한다
 const seen=k=>sorted(k,window.RX8&&k<=TODAY?RX8(k,plan_(k)):plan_(k));

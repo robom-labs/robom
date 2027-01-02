@@ -104,7 +104,7 @@
   };
   /** 끝난 날의 창(566): 기록이 있는 러닝은 그 기록으로, 손으로 넣은 러닝(기록이 없음)은 지울 수 있게 */
   const ran6 = (k) => k > TODAY || !window.RX8 ? "" : ((L) => L.map((x) => {
-    const n = L.length > 1 ? ` ${+PG5.kv(x).toFixed(1)}km` : "";
+    const n = L.length > 1 ? x.nk ? ` ${x.did || x.m}분` : ` ${+PG5.kv(x).toFixed(1)}km` : "";
     return x.ri != null && RX8.i(x.ri) >= 0 ? `<button class="k5x rx6" ${a("go", "recd", JSON.stringify({ i: RX8.i(x.ri) }))}>기록 보기${n}</button>` : x.src === "own" && !x.rk ? `<button class="k5x rx6" ${a("ow6", x.u)}>러닝 삭제${n}</button>` : "";
   }).join(""))(RX8(k, (Plan.d[k] || []).filter((x) => !x.sk)).filter((x) => x.k === "run" && x.done));
   A.ow6 = (u) => {

@@ -30,7 +30,7 @@
     if (!T9.vd9() || "hzy".includes(x.g)) return "";
     let p = "";
     try {
-      p = x.i && x.i.v === "e0" ? R9.pt(x, "e").replace(/ ~ /, "~") : T9.pb(x.g, x.dd ? Math.floor(x.dd) : void 0);
+      p = x.i && x.i.v === "e0" ? R9.pt(x, "e").replace(/ ~ /, "~") : x.i && x.i.pc ? pbx(x) : T9.pb(x.g, x.dd ? Math.floor(x.dd) : void 0);
     } catch {
     }
     if (!wide()) p = p.replace(" ~ ", "~");
