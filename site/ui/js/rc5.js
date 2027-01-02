@@ -298,6 +298,9 @@
     if (b._h !== h) {
       b._h = h;
       b.innerHTML = h;
+      // 이름이 두 줄이면 글을 한 단계 줄여 카드 안에(551)
+      const n = b.querySelector(".r5nr>b");
+      if (n && n.offsetHeight > 30) n.parentElement.classList.add("l2");
     }
     {
       const e = mx.querySelector(".r7mm .rg7p span");
@@ -426,7 +429,8 @@
         M = M.map((c) => [f(c), c]).sort((p2, q) => p2[0] - q[0]).map((z) => z[1]);
       }
       if (seg) n40 = 999;
-      e.innerHTML = (seg ? C218.head(L.length, wn(), 1) + C218.strip(M, s.only) : hd(L.length.toLocaleString(), wn(), "map", "지도 보기", a("pan5c", 0))) + (R2 && !wide() && window.RG7 && !seg ? bar7() : "") + `<div class="r5s ${seg ? "l218" : ""}"><ul class="t5l">${R2 && !wide() && !M.length ? C218.none() : ""}${M.slice(0, n40).map((c, i, z) => R2 ? (!wide() && (!i || z[i - 1].d.slice(0, 7) !== c.d.slice(0, 7)) ? `<li class="r7mh" data-m="${c.d.slice(0, 7)}">${c.d.slice(0, 4) !== String(T0.getFullYear()) ? c.d.slice(0, 4) + "년 " : ""}${+c.d.slice(5, 7)}월</li>` : "") + rrow(c, "r5go", c === nrx(M)) : crow(c, c === t)).join("")}</ul>${M.length > n40 ? `<button class="t5e" ${a("mor5c")}>더 보기</button>` : ""}</div>`;
+      const nr0 = R2 ? nrx(M) : null; // 한 번만 찾는다(줄마다 찾으면 290개 × 290번)
+      e.innerHTML = (seg ? C218.head(L.length, wn(), 1) + C218.strip(M, s.only) : hd(L.length.toLocaleString(), wn(), "map", "지도 보기", a("pan5c", 0))) + (R2 && !wide() && window.RG7 && !seg ? bar7() : "") + `<div class="r5s ${seg ? "l218" : ""}"><ul class="t5l">${R2 && !wide() && !M.length ? C218.none() : ""}${M.slice(0, n40).map((c, i, z) => R2 ? (!wide() && (!i || z[i - 1].d.slice(0, 7) !== c.d.slice(0, 7)) ? `<li class="r7mh" data-m="${c.d.slice(0, 7)}">${c.d.slice(0, 4) !== String(T0.getFullYear()) ? c.d.slice(0, 4) + "년 " : ""}${+c.d.slice(5, 7)}월</li>` : "") + rrow(c, "r5go", c === nr0) : crow(c, c === t)).join("")}</ul>${M.length > n40 ? `<button class="t5e" ${a("mor5c")}>더 보기</button>` : ""}</div>`;
     }
     const qs = [...e.querySelectorAll(".r5q")];
     qs.forEach((q, i) => {

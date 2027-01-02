@@ -11,5 +11,5 @@
 #app .s496b small{line-height:22px;font-size:17px;font-weight:600;opacity:.8}
 /* 시간만 잰 기록의 인증 그림 */
 #app#app .fn7k.tm b{letter-spacing:-.02em}
-/* 기록 하나: 지도도 사진도 없으면 신발 그림 칸을 뺀다 */
-#app:not(.wide) #view div[style*="overflow:hidden"]:has(>div[style*="inset:16px 0"]){display:none}
+/* 기록 하나: 지도도 사진도 없으면 신발 그림 칸을 뺀다. :has() 안에 [style]을 쓰면 style 을 바꿀 때마다 화면 전체를 다시 셈하니 쓰지 않는다(551) */
+#app:not(.wide) #view .nomap{display:none}

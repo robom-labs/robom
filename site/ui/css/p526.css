@@ -27,3 +27,5 @@
 #app .r5s.c218>.g218.hd{scroll-snap-align:start}
 /* 달력 아래의 카드는 반만 걸려도 감추지 않는다. 감추면 날짜를 눌러도 아무것도 안 나온 것처럼 보인다 */
 #app .r5s.c218 .rsh{opacity:1!important;pointer-events:auto}
+/* 지도 아래 카드: 대회 이름이 두 줄이어도 카드 안에 */
+#app#app#app:not(.wide) #mxhb .r5nr.l2{gap:2px}#app#app#app:not(.wide) #mxhb .r5nr.l2>b{font-size:16px;line-height:1.14}#app#app#app:not(.wide) #mxhb .r5nr.l2>span{font-size:13px;line-height:1.2}

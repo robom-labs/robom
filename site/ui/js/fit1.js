@@ -27,9 +27,12 @@
     }
     return null;
   };
+  // 화면 밖이라 브라우저가 그리지 않고 둔 카드(content-visibility:auto)는 재지 않는다. 재면 한 장씩 억지로 그려져 긴 목록이 멈춘다. 화면에 들어올 때 맞춘다(551)
+  const near = /* @__PURE__ */ new WeakSet();
+  const far = (x) => x.nodeType === 3 ? 1 : x.nodeType === 1 && !near.has(x) && getComputedStyle(x).contentVisibility === "auto" ? 2 : 3;
   const work = (root) => {
     if (typeof cur === "function" && cur() && cur().n === "room" && !root.closest("#layer")) return;
-    const w = document.createTreeWalker(root, 4), C = [];
+    const w = document.createTreeWalker(root, 5, far), C = [];
     let n;
     while (n = w.nextNode()) {
       const s = n.nodeValue.trim();
@@ -109,6 +112,11 @@
       }
     }
   }).observe(app, { childList: true, subtree: true });
+  app.addEventListener("contentvisibilityautostatechange", (e) => {
+    if (e.skipped || near.has(e.target)) return;
+    near.add(e.target);
+    push(e.target);
+  }, true);
   window.FIT1 = { work: () => work(app), run };
   push(app);
 })();
