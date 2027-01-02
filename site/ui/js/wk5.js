@@ -169,7 +169,34 @@
       ["ht", "hm"].forEach((k) => q[k] && delete q[k][d]);
     }
   };
+  /** 입문: 그 주의 뛰는 날. 분을 고쳐 옮긴 날도 보이는 그대로(571). 쉬는 날과 대회 날은 계획대로 */
+  const nvD = (pr, i) => {
+    const D = new Set(get(pr, i).days);
+    T9.ks7(pr, i).forEach((k) => {
+      if (k < TODAY || NM7.resting(k) || NM7.race(k)) return;
+      const R = (Plan.d[k] || []).filter((x) => x.k === "run");
+      R.some((x) => x.src === "p9") ? D.add(T9.dw(k)) : R.length || D.delete(T9.dw(k));
+    });
+    return D;
+  }, nvS = (...K) => { // 옮긴 뒤 계획의 요일도 맞춘다. 그대로 두면 다른 주를 고칠 때 옮기기 전 날이 되살아난다
+    const pr = on();
+    if (wide() || !pr || !pr.lv || !pr.p.nv) return;
+    [...new Set(K.map((k) => wi(pr, k)))].forEach((i) => {
+      if (i < 0 || i >= pr.W.length || NM7.on(T9.ks7(pr, i)[0])) return;
+      const q = get(pr, i), D = [...nvD(pr, i)].sort((x, y) => x - y);
+      if (D.join() === q.days.join()) return;
+      q.days = D;
+      q.long = D.slice(-1);
+      q.km = (q.mn || 20) * D.length;
+      put(pr, i, q);
+    });
+    T9.redo();
+  };
   const mv = (k0, k1) => {
+    if (!wide() && NM7.resting(k1)) { // 쉬는 날 밑에 숨은 훈련과 바뀌던 것(571)
+      toast("쉬는 중이에요");
+      return 1;
+    }
     if (NM7.ph.move(k0, k1)) return 1;
     const pr = on(), a_ = runk(k0), b_ = runk(k1);
     if (!pr || !pr.lv || !mine7(a_) || a_.done || k1 < TODAY || b_ && (b_.done || !mine7(b_))) return 0;
@@ -177,7 +204,7 @@
       toast("대회 날이에요");
       return 1;
     }
-    const s = T9.snap(), i = wi(pr, k0), n = wi(pr, k1), o = T9.dw(k0), d = T9.dw(k1);
+    const s = T9.snap(), i = wi(pr, k0), n = wi(pr, k1), o = T9.dw(k0), d = T9.dw(k1), KM = n < 0 || pr.p.nv ? null : NM7.kms([...new Set([...T9.ks7(pr, i), ...T9.ks7(pr, n)])]);
     if (n < 0) return 0;
     if (!pl(pr, n)) {
       toast("그 주 계획을 먼저 세워 주세요");
@@ -223,6 +250,13 @@
       }
       T9.fill9(pr);
     });
+    if (KM && !wide()) { // 옮긴 훈련도 나머지 날도 km는 그대로(571)
+      const v = KM[k0], y = KM[k1];
+      delete KM[k0];
+      if (y != null) KM[k0] = y;
+      if (v != null) KM[k1] = v;
+      NM7.keep(KM);
+    }
     T9.redo();
     const hot = (wide() ? [k1] : [k1, k0]).some((k) => [-1, 1].some((z) => {
       const y = runk(T9.kn(k, z)), x = runk(k);
@@ -239,11 +273,13 @@
       const f = T9.F9(u);
       if (!wide() && f && mv(f[0], k)) return;
       o1(u, k);
+      f && nvS(f[0], k);
     };
     G.swp = (u, k) => {
       const f = T9.F9(u);
       if (!wide() && f && mv(f[0], k)) return;
       o2(u, k);
+      f && nvS(f[0], k);
     };
     const nvL = window.nvL9 = (p, b) => Math.max((p.run || 1.5) >= 10 ? wide() ? 45 : 35 : 30, Math.round((b || 0) * 1.3 / 5) * 5);
     let NVK = 0;
@@ -3560,7 +3596,7 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
       T9.U.o = null;
     }
   };
-  window.WK7 = { bk, frz: frz7, fl: (pr, i) => fl7(pr, G.ym(T9.ks7(pr, i)[3]), i), rt0, rtp, pl, cl, plan: (i) => {
+  window.WK7 = { bk, nvD, frz: frz7, fl: (pr, i) => fl7(pr, G.ym(T9.ks7(pr, i)[3]), i), rt0, rtp, pl, cl, plan: (i) => {
     const p = on();
     p.pl && (p.pl[i] = 1);
     T9.fill9(p);

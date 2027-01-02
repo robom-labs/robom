@@ -27,7 +27,7 @@ function plan(days, o = {}) {
   `, g);
   const P = vm.runInContext("Plan", g), N = g.window.NM7, W = [3, 4, 5, 6, 7, 8, 9].map(K);
   for (const d in days) P.d[K(d)] = [].concat(days[d]).map((x, i) => ({ u: d + "." + i, k: "run", src: "p9", pid: "p", id: "easy", ...x }));
-  return { N, P, W, see: () => plain(Object.fromEntries(W.filter((k) => P.d[k]).map((k) => [+k.slice(-1), P.d[k].filter((x) => x.k === "run").map((x) => N.kind(x) + N.val(x, k)).join("+")]))) };
+  return { N, P, W, PR: vm.runInContext("PR", g), see: () => plain(Object.fromEntries(W.filter((k) => P.d[k]).map((k) => [+k.slice(-1), P.d[k].filter((x) => x.k === "run").map((x) => N.kind(x) + N.val(x, k)).join("+")]))) };
 }
 const WEEK = { 4: { g: "t", m: 28 }, 6: { g: "e", m: 35 }, 8: { g: "l", lg: 1, m: 49 } };
 
@@ -70,6 +70,49 @@ test("기록만 바꿀 때: 계획이 다시 짜며 달라진 날을 적어 둔 
   P.d[K(4)][0].m = 35; P.d[K(6)][0].m = 42; // 새 페이스로 다시 짜여 5, 6km가 됐다
   N.keep({ [K(4)]: 4, [K(6)]: 5, [K(8)]: 7 });
   assert.deepEqual([see(), N.sum(W)], [{ 4: "t4", 6: "e5", 8: "l7" }, 16]);
+});
+test("쉬는 중인 날: 종류를 눌러도 쌓이지 않고, 재개하면 하루에 하나", () => {
+  for (const pc of [0, 1]) {
+    const { N, W, PR: p, see } = plan(WEEK, { pc });
+    N.day(K(4), 5);
+    p.off = [K(6), K(9)]; N.sweep();
+    assert.deepEqual([see(), N.sum(W)], [{ 4: "t5", 6: "", 8: "" }, 5]);
+    for (const g of ["f", "h", "l"]) assert.equal(N.turn(K(8), g), false);
+    assert.equal(N.put(K(8), "e", 5), false);
+    assert.deepEqual([see(), p.rst[K(8)].length, N.sum(W)], [{ 4: "t5", 6: "", 8: "" }, 1, 5]);
+    delete p.off; N.sweep();
+    assert.deepEqual([see(), N.sum(W)], [{ 4: "t5", 6: "e5", 8: "l7" }, 17]);
+  }
+});
+test("쉬는 날에 러닝이 또 생겨 있어도 빼 둔 것과 겹치지 않는다", () => {
+  const { N, P, W, PR: p, see } = plan(WEEK);
+  N.day(K(4), 5);
+  p.off = [K(6), K(9)]; N.sweep();
+  P.d[K(8)] = [{ u: "z", k: "run", src: "p9", pid: "p", id: "int", g: "f", m: 56, kx: 8, kq: 56 }]; N.sweep();
+  delete p.off; N.sweep();
+  assert.deepEqual([see(), N.sum(W)], [{ 4: "t5", 6: "e5", 8: "f8" }, 18]);
+});
+test("쉬는 날은 한 주에 뛰는 날 수에 들지 않는다", () => {
+  const { N, PR } = plan(WEEK), a = N.runs(K(4)).max;
+  PR.off = [K(8), K(9)]; N.hold(K(4)); N.sweep();
+  assert.equal(N.runs(K(4)).max, a - 1);
+});
+test("날마다의 km를 적어 두었다가 되돌린다: 지난 날과 쉬는 날은 빼고", () => {
+  const { N, P, W, see } = plan({ 3: { g: "e", m: 21 }, ...WEEK }), B = plain(N.kms(W));
+  assert.deepEqual(B, { [K(4)]: 4, [K(6)]: 5, [K(8)]: 7 });
+  P.d[K(8)][0].m = 56;
+  N.keep(B);
+  assert.deepEqual(see(), { 3: "e3", 4: "t4", 6: "e5", 8: "l7" });
+});
+test("입문의 뛰는 날: 옮긴 날도 보이는 그대로, 쉬는 날과 대회 날과 지난 날은 계획대로", () => {
+  const R = (o = {}) => [{ k: "run", src: "p9", ...o }], W = [3, 4, 5, 6, 7, 8, 9].map(K), d = {};
+  const days = (cfg, off = [], rc = []) => [...run({ get: () => ({ days: cfg }), T9: { ks7: () => W, dw: (k) => +k.slice(-1) - 3 }, NM7: { resting: (k) => off.includes(k), race: (k) => rc.includes(k) }, TODAY, Plan: { d } }, `${part(read("../ui/js/wk5.js"), "const nvD = (pr, i) => {", "}, nvS = ")}};return nvD`)({}, 0)].sort();
+  d[K(4)] = R(); d[K(8)] = R(); d[K(9)] = R({ hd: 1 }); // 수요일을 토요일로 옮겼다
+  assert.deepEqual(days([1, 3, 5]), [1, 5, 6]);
+  assert.deepEqual(days([1, 3, 5], [K(6)]), [1, 3, 5, 6]);
+  assert.deepEqual(days([0, 1, 2, 3, 5], [], [K(5)]), [0, 1, 2, 5, 6]);
+  d[K(6)] = [{ k: "run", src: "own" }]; // 직접 담은 러닝이 있는 날은 건드리지 않는다
+  assert.deepEqual(days([1, 3, 5]), [1, 3, 5, 6]);
 });
 
 const train = read("../ui/js/train.js");

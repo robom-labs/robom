@@ -134,6 +134,15 @@ window.TN12 = (() => {
     Plan.save();
   };
   let IN = 0, W7V = null;
+  /** 이 주가 계획에서 물려받는 것: 요일과 종류와 한 주 거리 */
+  const sg9 = (pr, i) => {
+    const b = pr.p, s = {};
+    ["days", "hard", "long", "rt", "lk", "ht", "hu", "al", "eq", "nl"].forEach((n) => {
+      if (b[n] !== void 0) s[n] = b[n];
+    });
+    s.km = Math.max(5, Math.round(((pr.wk || {})[i] || {}).ks || G.bK(pr, i)));
+    return JSON.stringify(s);
+  };
   const inh = (pr) => {
     if (IN || !pr || !pr.lv || pr.p.nv || pr.df || pr.nr || !pr.W) return;
     const c = T9.wkN(pr);
@@ -145,12 +154,7 @@ window.TN12 = (() => {
       const w = (pr.wk || {})[i];
       if (i === c && !(w && w.ih === "")) continue;
       if (w && w.ih == null && !w.au || !okw(pr, i)) continue;
-      const b = pr.p, lt = 0, km2 = Math.max(5, Math.round(w && w.ks || G.bK(pr, i))), s = {};
-      ["days", "hard", "long", "rt", "lk", "ht", "hu", "al", "eq", "nl"].forEach((n) => {
-        if (b[n] !== void 0) s[n] = b[n];
-      });
-      s.km = km2;
-      const sg = JSON.stringify(s);
+      const b = pr.p, lt = 0, sg = sg9(pr, i), km2 = JSON.parse(sg).km;
       if (w && w.ih === sg) continue;
       const q = K.get(pr, i);
       ["ht", "fz", "dk", "mm", "hm", "hi", "ev", "al", "nb", "n1", "nl", "eq", "kp"].forEach((n) => {
@@ -710,11 +714,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   A.er12 = (d) => {
     d = +d;
     const pr = on(), i = T9.W9.i, ks = T9.ks7(pr, i), k = ks[W7.indexOf(d)], v = day(pr, k).R.length;
-    if (pr.p.nv) opn(i, (q) => {
-      q.days = v ? q.days.filter((x) => x !== d) : [...q.days, d].sort((x, y) => x - y);
-      if (!q.days.length) q.days = [d];
-      q.long = [q.days[q.days.length - 1]];
-    });
+    if (pr.p.nv) opn(i, d, !v);
     else {
       if (v && ks.filter((z) => day(pr, z).R.length).length < 2) return;
       op(i, (q) => setR(q, d, !v), 1);
@@ -727,21 +727,28 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     op(i, (q) => setH(q, d, !v), 1);
     put1("#ed12", EB());
   };
-  const opn = (i, f) => {
-    const pr = on();
+  /** 입문의 뛰는 날 하나를 넣거나 뺀다. 누른 날만 바뀌고 그 주의 다른 날과 다음 주들은 그대로(571). km 계획, PC와 같다 */
+  const opn = (i, d, add) => {
+    const pr = on(), ks = T9.ks7(pr, i), k0 = ks[W7.indexOf(d)], run = (k) => (Plan.d[k] || []).filter((x) => x.k === "run"), p9 = (k) => run(k).find((x) => x.src === "p9" && !x.done), F = ks.filter((k) => k >= TODAY && k !== k0 && !off(pr, k) && !NM7.race(k)), B = F.map(p9), x0 = p9(k0);
+    const D0 = K.nvD(pr, i);
+    add ? D0.add(d) : D0.delete(d);
+    if (!D0.size) return;
+    if (!add && x0) Plan.d[k0] = Plan.d[k0].filter((x) => x !== x0); // 분을 고친 날도 뺀다
     op(i, (q) => {
-      f(q);
+      q.days = [...D0].sort((x, y) => x - y);
+      q.long = [q.days[q.days.length - 1]];
       q.n = q.days.length;
       q.km = (q.mn || 20) * q.days.length;
     });
-    const n = (pr.wk || {})[i];
-    if (n) {
-      pr.p.days = n.days.slice();
-      pr.p.long = n.long.slice();
-      pr.p.n = n.days.length;
-      pr.p.km = (pr.p.mn || 20) * n.days.length;
-      G.blk(pr, T9.wkN(pr));
-      T9.fill9(pr);
+    const p = on(), C = F.filter((k, j) => (p9(k) || {}).m !== (B[j] || {}).m);
+    C.forEach((k) => {
+      const x = p9(k), y = B[F.indexOf(k)];
+      Plan.d[k] = [...y ? [y] : [], ...(Plan.d[k] || []).filter((z) => z !== x)];
+      if (y) y.hd = 1;
+    });
+    if (p.wk0) p.wk0[i] = { ...JSON.parse(JSON.stringify(p.wk[i])), ...p.run0 ? { run: p.run0 } : {} }; // 쉬는 동안 고친 것은 재개해도 그대로
+    if (C.length || p.wk0) {
+      T9.redo();
       re();
     }
   };
@@ -767,9 +774,9 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   let DK = null;
   const mn12 = (D) => D.R.find((z) => z.src === "p9" && !z.ev) || D.R.find((z) => !z.ev) || D.R[0];
   const DB = () => {
-    const pr = on(), k = DK, D = day(pr, k), nv = pr.p.nv, x = mn12(D), g = !x ? "x" : x.lg ? "l" : x.g, v = x ? nv ? x.m : kvr(x) : 0, ev = D.R.filter((z) => z !== x), x9 = x && x.done, T = nv ? [["w", "달리기와 걷기", ""], ["x", "휴식", ""]] : [..."eltfhr"].map((q) => [q, GN[q], GS[q]]).concat([["x", "휴식", ""], ["c", "대회 추가", ""]]);
+    const pr = on(), k = DK, D = day(pr, k), nv = pr.p.nv, x = mn12(D), g = !x ? "x" : x.lg ? "l" : x.g, v = x ? nv ? x.m : kvr(x) : 0, ev = D.R.filter((z) => z !== x), x9 = x && x.done, of = !x && off(pr, k), /* 쉬는 중인 빈 날에는 훈련을 넣지 못한다(571) */ T = nv ? [["w", "달리기와 걷기", ""], ["x", "휴식", ""]] : [..."eltfhr"].map((q) => [q, GN[q], GS[q]]).concat([["x", "휴식", ""], ["c", "대회 추가", ""]]);
     return `${wide() ? "" : wd7(pr, k)}<div class="dv12 ${x ? "" : "no"}"><button class="ib" aria-label="줄이기" ${x ? a("dn12", -1) : "disabled"}>${ic("minus", 24)}</button><span><b>${x ? v : 0}</b><small>${nv ? "분" : "km"}</small></span><button class="ib" aria-label="늘리기" ${x ? a("dn12", 1) : "disabled"}>${ic("plus", 24)}</button></div>
-<div class="dt12 ${nv ? "n2" : ""}">${T.map(([q, n, s]) => `<button class="${g === q ? "on" : ""}" data-g="${q}" aria-pressed="${g === q}" ${q === "c" ? a("dc12") : a("dk12", q)}><b>${n}</b>${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>${x && !x9 && !ev.length && !D.S.length ? p35(x, pr.p.dist, 1) : ""}
+<div class="dt12 ${nv ? "n2" : ""}">${T.map(([q, n, s]) => `<button class="${g === q ? "on" : ""}" data-g="${q}" aria-pressed="${g === q}" ${q === "c" ? a("dc12") : of && q !== "x" ? "disabled" : a("dk12", q)}><b>${n}</b>${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>${x && !x9 && !ev.length && !D.S.length ? p35(x, pr.p.dist, 1) : ""}
 <ul class="dx12">${ev.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${nv ? mnr(z) + "분" : kvr(z) + "km"}</span></li>` : `<li><b>${T9.nm9(z)}</b>${z.ev ? `<button class="ib" aria-label="줄이기" ${a("de12", -1)}>${ic("minus", 20)}</button>` : `<button class="ib" aria-label="줄이기" ${a("do12", z.u, -1)}>${ic("minus", 20)}</button>`}<span>${nv ? z.m + "분" : kvr(z) + "km"}</span>${z.ev ? `<button class="ib" aria-label="늘리기" ${a("de12", 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="러닝 빼기" ${a("de12", 0)}>${ic("x", 20)}</button>` : `<button class="ib" aria-label="늘리기" ${a("do12", z.u, 1)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button>`}</li>`).join("")}${D.S.map((z) => z.done ? `<li class="dn7l"><b>${ic("check", 18)}${T9.nm9(z)}</b><span>${z.m}분</span></li>` : `<li><b><button ${a("dv12", z.u)}>${T9.nm9(z)}</button></b><button class="ib" aria-label="헬스 줄이기" ${a("dz12", z.u, -5)}>${ic("minus", 20)}</button><span>${z.m}분</span><button class="ib" aria-label="헬스 늘리기" ${a("dz12", z.u, 5)}>${ic("plus", 20)}</button><button class="ib" aria-label="${T9.nm9(z)} 빼기" ${a("dr12", z.u)}>${ic("x", 20)}</button></li>`).join("")}</ul>
 <div class="ea12"><button ${x ? a("dv12", x.u) : "disabled"}>훈련 보기</button>${nv || !wide() ? "" : `<button ${x && !ev.length ? a("de12", 5) : "disabled"}>러닝 추가</button>`}<button ${D.S.length ? "disabled" : a("ds12")}>헬스 추가</button></div>${`<button class="btn" ${a("close")}>${wide() ? "닫기" : ok7(k)}</button>`}`;
   };
@@ -780,7 +787,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   };
   const wd7 = (pr, k) => `<div class="wd12" role="group" aria-label="요일">${T9.ks7(pr, T9.W9.i).map((q) => {
     const D = day(pr, q), v = D.R.reduce((s, x) => s + (pr.p.nv ? mnr(x) : kvr(x)), 0), no = q !== k && (q < TODAY || D.rc || D.L.length && D.L.every((x) => x.done) || off(pr, q) || D.L[0] && D.L[0].jm != null);
-    return `<button class="${q === k ? "on" : ""}" aria-pressed="${q === k}" ${no ? "disabled" : a("wd12", q)}><small>${WD[T9.dw(q)]}</small><b>${+q.slice(8)}</b><span>${D.rc ? "대회" : v ? v + (pr.p.nv ? "분" : "km") : D.S.length ? "헬스" : "휴식"}</span></button>`;
+    return `<button class="${q === k ? "on" : ""}" aria-pressed="${q === k}" ${no ? "disabled" : a("wd12", q)}><small>${WD[T9.dw(q)]}</small><b>${+q.slice(8)}</b><span>${D.rc ? "대회" : v ? v + (pr.p.nv ? "분" : "km") : D.S.length ? "헬스" : q >= TODAY && off(pr, q) ? "쉬는 중" : "휴식"}</span></button>`;
   }).join("")}</div>`;
   A.wd12 = (k) => {
     if (k === DK) return;
@@ -920,11 +927,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
       return put1("#dy12", DB());
     }
     if (g === "x") D.R.filter((z) => z.src !== "p9" && !z.done && z.jm == null).forEach((z) => rm12(z.u));
-    if (pr.p.nv) opn(i, (q) => {
-      q.days = g === "x" ? q.days.filter((z) => z !== d) : [.../* @__PURE__ */ new Set([...q.days, d])].sort((x2, y) => x2 - y);
-      if (!q.days.length) q.days = [d];
-      q.long = [q.days[q.days.length - 1]];
-    });
+    if (pr.p.nv) opn(i, d, g !== "x");
     else {
       if (g === "x" && T9.ks7(pr, i).filter((z) => day(pr, z).R.length).length < 2) return;
       const v = x ? Math.max(1, kvr(x)) : 5, w = K.wt(pr, i);
@@ -1019,9 +1022,9 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     if (k === "w") return save9(`${wn(on(), d.i, T9.ks7(on(), d.i))}${d.i === T9.wkN(on()) ? "를" : " 훈련을"} 변경했어요`, d.s);
     const C = d.w ? Object.keys(d.w).filter((q) => d.w[q] !== sg7(q)) : [];
     if (C.length > 1) return save9(`${C.length > 3 ? "한 주" : C.map((q) => +q.slice(8) + "일").join(", ")} 훈련을 변경했어요`, d.s);
-    const q = C[0] || k, D = day(on(), q);
-    if (C[0] && D.R.length && !JSON.parse(d.w[q]).flat().length) return save9(`${+q.slice(8)}일 훈련을 추가했어요`, d.s);
-    save9(D.R.length || D.rc ? `${+q.slice(8)}일 훈련을 변경했어요` : `${WD[T9.dw(q)]}요일을 휴식일로 바꿨어요`, d.s);
+    const q = C[0] || k, D = day(on(), q), b = C[0] ? JSON.parse(d.w[q]) : [[], []];
+    if (C[0] && (D.R.length || D.S.length) && !b.flat().length) return save9(`${+q.slice(8)}일 훈련을 추가했어요`, d.s);
+    save9(D.R.length || D.rc || D.S.length && !b[0].length ? `${+q.slice(8)}일 훈련을 변경했어요` : `${WD[T9.dw(q)]}요일을 휴식일로 바꿨어요`, d.s);
   };
   {
     const o2 = A.close;
@@ -1332,7 +1335,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     let H7 = null;
     if (!p.nv && !RC.nv && !pr.nr && pr.W) for (let i = c; i < pr.W.length; i++) {
       const ks = T9.ks7(pr, i);
-      if (K.pl(pr, i) && !NM7.on(ks[0])) KM[i] = { w: NM7.sum(ks), d: Object.fromEntries(ks.filter((k) => NM7.main(k)).map((k) => [k, NM7.val(NM7.main(k), k)])) };
+      if (K.pl(pr, i) && !NM7.on(ks[0])) KM[i] = NM7.kms(ks);
     }
     if (RC.nv) {
       if (!p.nv) {
@@ -1388,14 +1391,32 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     if (H7) NM7.unpack(H7);
     G.blk(pr, c);
     T9.fill9(pr);
-    for (const i in KM) { // 이번 주, 손으로 고친 주, 합이 달라진 주만. 나머지 다음 주들은 합이 그대로라 계획에 맡긴다
+    for (const i in KM) { // 이번 주와 손으로 고친 주는 굳히고, 다음 주들은 날마다의 km만 그대로 둔다
       const w = (pr.wk || {})[i];
-      if (+i === c || w && w.ih == null || NM7.sum(T9.ks7(pr, +i)) !== KM[i].w) NM7.keep(KM[i].d);
+      if (+i === c || w && w.ih == null) NM7.keep(KM[i]);
+      else kp7(+i, KM[i]);
     }
     if (!p.nv) NM7.repace();
     T9.redo();
     re();
     save9(p.nv ? "입문으로 변경했어요" : `${RC.g ? "목표 " + clk(RC.g) : DN[RC.d] + " " + clk(RC.t)}으로 변경했어요`, s);
+  };
+  /** 기록만 바꾼 다음 주: 날마다의 km를 되돌리되 굳히지 않는다. 앞 주의 거리를 바꾸면 계속 따라온다 */
+  const kp7 = (i, B) => {
+    const i0 = T9.W9.i, df = () => Object.keys(B).filter((k) => NM7.main(k) && NM7.val(NM7.main(k), k) !== B[k]);
+    if (!df().length) return;
+    IN = 1;
+    try {
+      T9.W9.i = i;
+      quiet(() => {
+        for (let n = 0, L; n < 3 && (L = df()).length; n++) L.forEach((k) => one(k, NM7.kind(NM7.main(k)), B[k]));
+      });
+    } finally {
+      IN = 0;
+      T9.W9.i = i0;
+    }
+    if (df().length) NM7.keep(B);
+    else on().wk[i].ih = sg9(on(), i);
   };
   const new12 = (pr, i) => {
     const w = (pr.wk || {})[i], K7 = T9.ks7(pr, i);

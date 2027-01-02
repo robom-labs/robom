@@ -2,7 +2,7 @@
 (()=>{
 const P=window.pc_,A=P.api,TR=P.F.train,ic=A.ic,esc=A.esc,X=P.x,O=P.on,S=()=>P.st.train,ALL=['train.hero','train.week','train.month']; // T: 오늘. 켜 둔 채 밤 12시를 넘기면 바뀐다
 let T=A.today;(P.dys=P.dys||[]).push(()=>{T=A.today});
-const SH={'레이스페이스':'레이스','힐 트레이닝':'힐','달리기와 걷기':'걷기'},sh=n=>SH[n]||n,un=()=>TR.unit(),nv=()=>A.nv(),done=x=>x.done&&(x.k==='gym'||A.linked);
+const SH={'레이스페이스':'레이스','힐 트레이닝':'힐','달리기와 걷기':'걷뛰기'/* 「걷기」만 적으면 달리기가 빠진다(571) */},sh=n=>SH[n]||n,un=()=>TR.unit(),nv=()=>A.nv(),done=x=>x.done&&(x.k==='gym'||A.linked);
 const num=t=>esc(t).replace(/[가-힣]+/g,m=>`<small>${m}</small>`),val=x=>x.k==='gym'||x.nk/* 거리를 못 잰 러닝은 분으로(571) */?x.min:nv()?x.min:x.km,ut=x=>x.k==='gym'||x.nk?'분':un();
 const pf=v=>{v=Math.round(v);return`${v/60|0}'${String(v%60).padStart(2,'0')}"`};
 const pm=(d,a,on,say,c='')=>`<button class="x_pm ${c}" data-do="${a}" aria-label="${say}" ${on?'':'disabled'}>${ic(d,24)}</button>`;
@@ -30,7 +30,7 @@ const left=(s,c)=>{const{d,x}=c,b=can(s,c),t=x&&x.k==='run'&&!d.race?TR.time(s.k
 // 달리기와 걷기: 「걷기 1분」, 「달리기 1분 7회」와 쉬는 「걷기 2분」을 세 칸으로 나눈다
 const wk3=L=>L.map(q=>{const m=/^(달리기|걷기)\s*(.+?)(?:\s(\d+회))?$/.exec(q.t);return m?m[3]?{t:m[3],n:m[1]+' '+m[2],r:q.rest||'',on:1}:{t:m[2],n:m[1],r:q.rest||'',on:m[1]==='달리기'}:{t:q.t,n:q.n,r:q.rest||'',on:q.main}});
 // 종류는 두 묶음: 편하게 뛰는 것과 빠르게 뛰는 것(374)
-const KG=[['편한 러닝',[['e','이지런'],['l','롱런'],['w','걷기'],['x','휴식']]],['빠른 러닝',[['t','템포런'],['f','인터벌'],['h','힐'],['r','레이스']]]];
+const KG=[['편한 러닝',[['e','이지런'],['l','롱런'],['w','걷뛰기'],['x','휴식']]],['빠른 러닝',[['t','템포런'],['f','인터벌'],['h','힐'],['r','레이스']]]];
 // 내 기록 하나로 모든 페이스가 같이 바뀐다: 종목 다섯, 빠르게, 느리게(386). 저장 단추 없이 바로
 const paces=()=>nv()?{}:Object.fromEntries(TR.list().map(k=>[k.g,k.pace||'']));
 /* 설정과 프로필에서도 내 기록을 바꾼다(392) */const reS=()=>{const c=P.cur();if(c==='set'||c==='prof')P.draw(c)};P.tnPace=()=>paceB();
@@ -63,7 +63,7 @@ const ut_=()=>nv()?'분':'km';
 /* 한 달: 달력(말씀 392). 칸마다 훈련과 km, 오른쪽 끝에 그 주의 합 */
 const CK='<svg class="c7_k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const mcell=(k,s)=>{const d=TR.day(k),x=d.first,r=d.race,mv=r?'':grab(k,x,d),oth=d.L.filter(y=>y!==x&&!y.race),mi=x&&(x.k==='gym'||x.nk&&!d.km),v=r?r.km:x?mi?x.min:dval(d):0,ok=!!(x&&x.done);
- return{do:'tn_m|'+k,attr:`data-drop="day|${k}" data-item`,cls:`${s.k===k?'x_on':''} ${ok?'ok':''}`,label:r?r.n:x?x.n+(ok?' 완료':''):'휴식',body:r||x?`<span class="c7_x" ${mv}><b class="x_c" data-g="${r?'c':x.g}">${ok?CK:''}${r?'대회':x.k==='gym'?'헬스':esc(sh(x.n))}</b><span>${v?`<b class="x_n">${v}<small>${!r&&mi?'분':r?'km':ut_()}</small></b>`:''}${oth.length?`<i class="x_c" data-g="${oth[0].g}" ${(g=>g&&g+' data-item')(grab(k,oth[0],d))}>${oth.length>1?'+'+oth.length:oth[0].k==='gym'?'헬스':'+1'}</i>`:''}</span></span>`:''}};
+ return{do:'tn_m|'+k,attr:`data-drop="day|${k}" data-item`,cls:`${s.k===k?'x_on':''} ${ok?'ok':''}`,label:r?r.n:x?x.n+(ok?' 완료':''):'휴식',body:r||x?`<span class="c7_x" ${mv}><b class="x_c" data-g="${r?'c':x.g}">${ok?CK:''}${r?'대회':x.k==='gym'?'헬스':esc(x.g==='w'?x.n:sh(x.n))}</b><span>${v?`<b class="x_n">${v}<small>${!r&&mi?'분':r?'km':ut_()}</small></b>`:''}${oth.length?`<i class="x_c" data-g="${oth[0].g}" ${(g=>g&&g+' data-item')(grab(k,oth[0],d))}>${oth.length>1?'+'+oth.length:oth[0].k==='gym'?'헬스':'+1'}</i>`:''}</span></span>`:''}};
 const mon=s=>{const M=TR.month(s.y,s.m);return{...M,weeks:M.weeks.filter(w=>w.days.some(k=>+k.slice(5,7)===s.m))}};
 const cal=s=>{const M=mon(s),bw=nv()||TR.isFirst()||!M.blank?null:M.weeks.find(w=>!w.km&&w.days[6]>=T&&TR.isBlank(w.d0));return P.cal.grid({y:s.y,m:s.m,cell:k=>mcell(k,s),sum:W=>{const w=M.weeks.find(z=>z.d0===W[0]);if(!w)return'<span></span>';if(w===bw)return'<button class="c7_s fl" data-do="tn_mf" aria-label="빈 주 채우기">채우기</button>';const v=nv()?w.days.reduce((t,k)=>t+TR.day(k).min,0):w.km;return`<button class="c7_s x_n" data-do="tn_cp|${w.d0}" data-grab="week|${w.d0}" data-drop="week|${w.d0}" data-item aria-label="${TR.weekName(w.d0)} 합 ${w.km}km, 복사" ${w.km&&!nv()?'':'disabled'}>${v?`${v}<small>${nv()?'분':'km'}</small>`:''}</button>`}})};
 const MIN=[30,40,50,60,90],far={};
