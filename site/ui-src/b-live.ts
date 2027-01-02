@@ -46,14 +46,17 @@ const spotOf = (code: string | null): { sd: string; gu: string; mid: [number, nu
   const region = code ? findRegion(migrateRegionKey(code)) : undefined;
   return region ? { sd: sdOf(region.sido, region.city), gu: region.city, mid: [region.lat, region.lng] } : { sd: "", gu: "", mid: null };
 };
+/** 지도 칸의 이름(인천 서구, 경기 수원시장안구)을 지금 지역 이름(인천 서해구와 검단구, 경기 수원시)으로. */
+const INCHEON_NOW: Record<string, string[]> = { "인천 중구": ["인천 영종구", "인천 제물포구"], "인천 동구": ["인천 제물포구"], "인천 서구": ["인천 서해구", "인천 검단구"] };
+const nowNames = (name: string): string[] => INCHEON_NOW[name] ?? [name.replace(/^(\S+ \S+시)\S+구$/, "$1")];
 /** 화면에서 고른 지역("all", "sd:부산", "g:부산 해운대구")의 시·군·구 이름. 한 곳이면 둘레까지. "me" 는 빈 목록. */
 export const areaCodes = (area: string): string[] => {
   if (area === "all") return REGIONS.map((region) => region.key);
   if (area.startsWith("sd:")) return REGIONS.filter((region) => sdOf(region.sido, region.city) === area.slice(3)).map((region) => region.key);
   if (!area.startsWith("g:")) return [];
-  const name = area.slice(2);
-  const region = REGIONS.find((item) => { const own = `${sdOf(item.sido, item.city)} ${item.city}`; return name === own || name.startsWith(`${own} `) || own.startsWith(`${name} `); });
-  return region ? codesNear([region.lat, region.lng], region.key) : [];
+  const names = nowNames(area.slice(2));
+  const found = REGIONS.filter((item) => { const own = `${sdOf(item.sido, item.city)} ${item.city}`; return names.some((name) => name === own || name.startsWith(`${own} `) || own.startsWith(`${name} `)); });
+  return [...new Set((names.length > 1 ? found : found.slice(0, 1)).flatMap((region) => codesNear([region.lat, region.lng], region.key)))];
 };
 
 /** 손님: 동네 둘레의 정모 수만(내용 없이). 서버가 안 되면 null. */
