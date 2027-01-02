@@ -286,12 +286,14 @@
     const [, g, n] = BX[id], o = mo5(Z);
     return g === "d" ? n - mx5(Z) : g === "v" ? n - wk5v(Z).km : g === "q" ? 3 - (Z.G[id] || []).length : g === "z" ? 4 - (Z.CT.c || 0) : g === "m" ? n - o.km : g === "h" ? n - o.h : g === "o" ? o.u === "km" && o.v < o.g ? Math.max(1, Math.round(o.g) - Math.round(o.v)) : o.g - o.v : g === "w" ? Z.wg - Z.wv : g === "r" ? n - o.n : g === "c" ? n === +Z.t.slice(5, 7) ? 10 - o.ds.size : 0 : g === "e" ? n - Z.CT.e : id === "yd100" ? n - Z.Y.ds.size : g === "y" ? n - Z.Y.km : g === "k" ? n - Z.SP[id.slice(0, 2)].size : g === "j" ? n - Z.CT[id.slice(0, 2)] : g === "n" || id === "f0" ? Z.G[id] ? 0 : 1 : id === "f30" ? 30 - Z.non : n - Z.tot;
   };
+  // 남은 거리는 올린다: 4.99km 를 뛴 사람에게 「0km 남음」이 나오던 것
+  const up1 = (n) => Math.ceil(n * 10 - 1e-4) / 10, lk1 = (n) => k1(up1(n)) + "km 남음";
   const left = (id, Z = calc()) => {
     const [, g, n] = BX[id], o = mo5(Z);
-    if (g === "m") return [o.km / n, k1(n - o.km) + "km 남음"];
+    if (g === "m") return [o.km / n, lk1(n - o.km)];
     // 더 길게 뛰어서 큰 배지만 받은 사람: 작은 배지는 한 번에 그만큼 뛰면 받는다(-7.1km 남음이 나오던 것)
-    if (g === "d") return mx5(Z) >= n ? [0, k1(n) + "km 남음"] : [mx5(Z) / n, k1(n - mx5(Z)) + "km 남음"];
-    if (g === "v") return [wk5v(Z).km / n, k1(n - wk5v(Z).km) + "km 남음"];
+    if (g === "d") return mx5(Z) >= n ? [0, k1(n) + "km 남음"] : [mx5(Z) / n, lk1(n - mx5(Z))];
+    if (g === "v") return [wk5v(Z).km / n, lk1(n - wk5v(Z).km)];
     if (g === "q") {
       const c = (Z.G[id] || []).length, q = Math.ceil(+Z.t.slice(5, 7) / 3);
       return [c / 3, n > q ? "월 메달 3개" : `월 메달 ${c}/3`];
@@ -299,13 +301,13 @@
     if (g === "z") return ((c, n) => [c / n, `월 메달 ${c}/${n}`])(Z.CT.c || 0, [4, 8, 12].find((n) => (Z.CT.c || 0) < n) || 12);
     if (g === "h") return [o.h / n, o.h >= n ? "이번 달 채움" : n - o.h + "회 남음"];
     if (g === "o") return o.g ? [o.v / o.g, o.ok ? "이번 달 채움" : v5(Math.max(0.1, o.g - o.v), o.u) + " 남음"] : [0, "목표 없음"];
-    if (g === "t") return [Z.tot / n, k1(n - Z.tot) + "km 남음"];
+    if (g === "t") return [Z.tot / n, lk1(n - Z.tot)];
     if (g === "w") return [Z.n / n, n - Z.n + "회 남음"];
     if ("rekj".includes(g) || id === "yd100") {
       const v = n - rem(id, Z);
       return [v / n, n - v + u5(id, Z) + " 남음"];
     }
-    if (g === "y") return [Z.Y.km / n, k1(n - Z.Y.km) + "km 남음"];
+    if (g === "y") return [Z.Y.km / n, lk1(n - Z.Y.km)];
     if (g === "c") {
       const m = `${Y0}-${String(n).padStart(2, "0")}`, v = Z.M[m] ? Z.M[m].ds.size : 0;
       return [v / 10, m === Z.t.slice(0, 7) ? 10 - v + "일 남음" : m < Z.t.slice(0, 7) ? v + "일 달림" : "러닝 10일"];
@@ -355,7 +357,7 @@
     if (run && !(Z.tot > 0) && !Z.G.f0 && BX.f0) return "f0"; // 아직 한 번도 안 뛴 사람은 「첫 러닝」부터
     return C.length ? C.sort((a2, b) => a2[1] - b[1])[0][0] : !run ? W ? "w" + W : "h12" : o.u === "분" && !Z.G.f30 ? "f30" : T ? "t" + T : m ? "m" + m : "t10000";
   };
-  const lft = (id, Z) => id[0] === "w" && (BX[id][2] - Z.n > 1 || Z.wok || !(rem(id, Z) > 0)) ? BX[id][2] - Z.n + "회" : (id[0] === "w" && Z.wu === "회" ? "헬스 " : "") + v5(rem(id, Z), u5(id, Z));
+  const lft = (id, Z) => id[0] === "w" && (BX[id][2] - Z.n > 1 || Z.wok || !(rem(id, Z) > 0)) ? BX[id][2] - Z.n + "회" : (id[0] === "w" && Z.wu === "회" ? "헬스 " : "") + v5(u5(id, Z) === "km" ? up1(rem(id, Z)) : rem(id, Z), u5(id, Z));
   const say = (id, Z) => {
     const o = mo5(Z), p = PR5(), c = p && Math.round(WK7.mt(p, YM));
     return id[0] === "o" ? `${c && c !== o.g ? "처음 정한" : +YM.slice(5) + "월 목표"} <b>${o.g}${o.u}</b>` : id[0] === "w" ? `주간 목표 <b>${BX[id][2]}회</b>` : nmf(id);

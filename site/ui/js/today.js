@@ -113,7 +113,7 @@ const stof = (x) => {
   if (x.mm) return "rain";
   if (dusty(x)) return "dust";
   if (x.H < 5) return "rest";
-  const L = W.filter((q) => q.mm && q.h < x.h).at(-1);
+  const L = W.filter((q) => (q.mm || q.sn) && q.h < x.h).at(-1);
   if (L && x.t <= 1 && x.h - L.h < 14) return "ice";
   if (L && x.h - L.h < 4) return "wet";
   return "good";
