@@ -364,13 +364,9 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   const shown = rowsShown.slice(0, limit);
   const perSido = useMemo(() => {
     const counts = new Map<string, number>();
-    if (withChecked) for (const { place } of pool) counts.set(place.sido, (counts.get(place.sido) ?? 0) + 1);
-    if (withData) {
-      for (const sido of DATA_SIDO) if (!dataSidos[sido]) counts.set(sido, (counts.get(sido) ?? 0) + indexCount(sido));
-      for (const { place } of dataPool) counts.set(place.sido, (counts.get(place.sido) ?? 0) + 1);
-    }
+    for (const { place } of pool) counts.set(place.sido, (counts.get(place.sido) ?? 0) + 1); // 「전국」 숫자와 같은 것을 센다(546)
     return counts;
-  }, [withChecked, withData, pool, dataPool, dataSidos, indexCount]);
+  }, [pool]);
   // 종류 칩의 숫자: 지금 목록 범위 안에서 칩마다 몇 곳인지(자료는 받는 중이면 목록 파일로).
   const perKind = useMemo(() => {
     const counts = new Map<KindFilterId, number>();

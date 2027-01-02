@@ -22,7 +22,7 @@
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .q8k.two .mo5p2,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .q8k.two .me{display:none}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g8{--q8s:var(--s4)}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .q8p{flex:none;position:relative;z-index:5;margin-top:-26px;border-radius:26px 26px 0 0;background:var(--q8s);color:var(--wi);padding:22px 20px 16px;box-shadow:0 -4px 18px #1b123029}
-#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g81 .q8p{padding-bottom:84px}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g81 .q8p{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g82 .q8p{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .q8p h2{font-family:var(--disp),"Noto Sans KR",sans-serif!important;font-weight:var(--dw,900)!important;font-size:32px!important;line-height:40px!important;letter-spacing:-.01em;margin:0!important;padding:0!important;height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .q8p p{margin:2px 0 0;font:500 16px/24px "Noto Sans KR",sans-serif;height:24px;opacity:.82;color:inherit}
@@ -54,7 +54,7 @@
 }
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .q8k #pmp path:first-child{fill:#ff4a34!important;stroke:#fff!important}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .q8k #pmp path+path{stroke:#fff!important}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .q8k #pmv{position:absolute}
-@media(max-height:660px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g81 .q8p{padding-top:12px;padding-bottom:80px}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g81 .q8p .k5go{height:50px;margin-top:8px}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g81 .q8p p{margin-top:0;line-height:20px;height:20px}}
+@media(max-height:660px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g81 .q8p{padding-top:12px;padding-bottom:calc(80px + env(safe-area-inset-bottom))}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g81 .q8p .k5go{height:50px;margin-top:8px}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g81 .q8p p{margin-top:0;line-height:20px;height:20px}}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g81 .seg button{position:relative}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g81 .seg button::before{content:"";position:absolute;inset:0 -8px}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .q8k .mo5p2 #pml{padding:6px 0}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .q8k .mo5p2 #pmq{border:0!important;box-shadow:0 3px 12px #0003!important}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .q8u{margin:-12px 0 0;font:500 16px/24px "Noto Sans KR",sans-serif;height:24px;color:var(--wi);white-space:nowrap}
@@ -63,3 +63,16 @@
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .mo5p2 .k5tt .ib:is(.fd,.fd+*){position:relative}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .mo5p2 .k5tt .ib:is(.fd,.fd+*)::before{content:"";position:absolute;inset:0 -2px}
 /* 참가자 화면의 긴 장소 이름: 이름이 한 줄을 다 쓰고 길찾기 단추는 아래 줄로(533) */
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .ac-pl.lg{display:grid;grid-template-columns:1fr auto;gap:2px 12px}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .ac-pl.lg .f1{display:contents}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .ac-pl.lg .f1>b{grid-column:1/-1;margin:0 0 6px}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .ac-pl.lg .f1>small:only-of-type{grid-row:2/span 2}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .ac-pl.lg .f1>small{grid-column:1}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .ac-pl.lg .ac-n{grid-column:2;grid-row:2/span 2}
+
+/* 기록 목록의 달 이름(542) */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rcg>.rcm{grid-column:1/-1;margin:12px 0 0;font:700 18px/26px "Noto Sans KR",sans-serif;color:var(--ink)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rcg>.rcm:first-child{margin-top:0}
+/* 지금 길이로는 못 고르는 칸: 칸은 비우고, 왜 못 고르는지(40분까지)는 읽히게(542) */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g7c>.no:not(.on){opacity:1!important;background:none!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 24%,transparent)}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .g7c>.no:not(.on)>*{opacity:.72!important}
+/* 긴 거리(42.19, 100.55)도 칸 안에(542) */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rcg>button .nw>.n.rk5{font-size:27px!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rcg>button .nw>.n.rk6{font-size:23px!important}
+@media (max-width:379px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rcg>button .nw>.n.rk5{font-size:24px!important}#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rcg>button .nw>.n.rk6{font-size:20px!important}}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rcg>button .nw{display:block;height:38px;line-height:38px;white-space:nowrap}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) .rcg>button .nw>.n{line-height:38px!important}

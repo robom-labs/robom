@@ -191,11 +191,16 @@ for (const [what, tab] of [["자유 러닝", "f"], ["오늘 훈련", "t"]]) awai
   // 휴대폰을 잠근 것처럼 화면을 통째로 멈춘다. 돌아오면 그만큼 더해져야 한다.
   await page.evaluate("(() => { const t = Date.now(); while (Date.now() - t < 9000); })()");
   same(to, await clock(), "9초 멈춘 뒤");
-  await hold(page, "pause", 700);
+  await hold(page, "pause", 60); // 누르면 바로 멈춘다(말씀 553)
   const stopped = await page.evaluate("Run.e");
   await page.waitForTimeout(2000);
   assert.equal(await page.evaluate("Run.e"), stopped, `${what}: 멈춘 채`);
-  await hold(page, "end", 1100);
+  await page.locator('[data-a="rend2"]').filter({ visible: true }).first().click(); await page.waitForTimeout(900);
+  assert.equal(await page.evaluate("cur().n"), "live", `${what}: 한 번 누른 것으로는 안 끝남`);
+  await page.locator('[data-a="rend2"]').filter({ visible: true }).first().click(); await page.waitForTimeout(1200);
+  // 첫 달리기라 받은 배지가 먼저 나온다(말씀 547)
+  await until(page, 'cur().n === "bnew"', `${what}: 받은 배지`);
+  await page.locator('[data-a^="bk5"]').filter({ visible: true }).first().click(); await settled();
   await page.locator('[data-a^="rsv"]').filter({ visible: true }).first().click();
   await until(page, 'JSON.parse(localStorage.getItem("robom:log:v1") || "{}").runs?.length === 1', `${what}: 기록 저장`);
   if (!WEB_RUN_TRACK_ON) assert.equal(await page.evaluate("window.__geoAsked"), 0, `${what}: 위치를 묻지 않음`);

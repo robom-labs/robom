@@ -7,6 +7,7 @@
 --       6 구독(손님 · 회원) · 7 알림 고르기 · 8 쌓기(꺼짐 → 켜짐) · 9 정리(꺼진 채로) · 12 앱 기기(FCM) · 10 권한 · 11 탈퇴
 -- =====================================================================================
 begin;
+alter table public.meetups disable trigger meetups_vz_rules;   -- 인원과 장소의 새 규칙은 20261228090000 시험에서. 여기서는 앞 단계의 함수만 봄
 
 create temp table ctx(k text primary key, v text);
 grant all on ctx to authenticated, anon;

@@ -132,6 +132,18 @@ try {
   {
     const { ctx, page } = await context({ width: 390, height: 844, mock: { signedIn: false }, userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36 KAKAOTALK 10.8.0" });
     await go(page, "/login/");
+    await page.waitForSelector('.au-card[data-state="ready"]');
+    // 안드로이드의 앱 안 브라우저: 글로 시키지 않고, Google 을 누르면 이 쪽이 Chrome 에서 열린다
+    assert.equal(await page.locator(".au-inapp").count(), 0);
+    await page.locator('.au-btn[data-p="google"]').click();
+    await page.waitForTimeout(500);
+    assert.doesNotMatch(await page.locator(".au-card").innerText(), /연결 중|Chrome이나 Safari/);
+    await ctx.close();
+  }
+  {
+    // 아이폰의 앱 안 브라우저: 다른 브라우저를 대신 열 수 없어 글로 알린다
+    const { ctx, page } = await context({ width: 390, height: 844, mock: { signedIn: false }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 10.8.0" });
+    await go(page, "/login/");
     await page.waitForSelector(".au-inapp");
     assert.match(await page.locator(".au-inapp").innerText(), /Chrome이나 Safari에서 열어 주세요/);
     await ctx.close();

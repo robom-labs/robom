@@ -4,7 +4,7 @@ const pc_=window.pc_,api=pc_.api,ic=api.ic,esc=api.esc,X=pc_.x,O=pc_.on,R=()=>pc
 const KD=['풀코스','하프','10km','5km','트레일','그 밖'];
 const q0=(s=S())=>({region:s.rg||null,kind:s.kd||null}),q=(s=S())=>({...q0(s),status:s.sf||null});
 // 긴 이름은 「마라톤」 앞에서 줄을 바꾼다
-const br=n=>esc(n).replace(/([가-힣])(마라톤|트레일|로드레이스|방송)/g,'$1<wbr>$2');
+const br=n=>esc(n).replace(/([가-힣])(마라톤|트레일|로드레이스|방송|완주대회|걷기대회|달리기대회|\()/g,'$1<wbr>$2');pc_.br=br;
 // 접수: 글과 모양으로 가른다. 접수 중은 꽉 찬 표와 남은 날, 접수 전은 테두리 표와 시작일, 미정은 글만, 마감은 줄이 옅다
 const TG={open:'접수 중',soon:'접수 전',tbd:'접수일 미정',end:'접수 마감'},gap_=k=>Math.round((Date.parse(k)-Date.parse(api.today))/864e5);
 const tag=x=>`<b class="rc_tg ${x.status}">${TG[x.status]||esc(x.statusText)}</b>`,dn=n=>n<1?'오늘':n===1?'내일':`${n}<small>일</small>`;
@@ -38,7 +38,7 @@ const mapIn=(e,s)=>{const el=e.querySelector('.rc_m');if(!el)return;const L=R().
  const v=s.mv||{x:0,y:0,z:7};M=pc_.fn.map(el,{v,first:m=>{if(!s.mv){const b=box();s.mv=v;if(b)Object.assign(v,m.fit(b,12,[70,90,60,90]));m.ask()}},ui:(W,H)=>[[0,H-34,170,H],[W-76,H-190,W,H]],
   pins:m=>R().pins(L,2**(m.z-15),62).map(g=>{const one=s.sel!=null&&g.ids.includes(s.sel),x=info(one?s.sel:g.ids[0]);return{id:g.ids.join(),x:g.x,y:g.y,b:[-38,-46,38,4],h:X.pin(g.ids,one?{on:1,do:'r_o|'+s.sel,label:R().md(s.sel),name:x.name}:{do:'r_p|'+g.ids.join('.'),label:g.label,say:g.ids.length>1?`대회 ${g.ids.length}개`:x.name+' '+g.label})}}),
   tap:()=>{if(s.sel!=null||s.gr){s.sel=null;s.gr=null;card();M.ask()}}});card()};
-const card=()=>{const s=S(),c=document.querySelector('#pc .rc_mc');if(!c)return;const L=s.gr||(s.sel!=null?[s.sel]:[]);c.hidden=!L.length;const p0=L.length&&M&&R().pins([L[0]],1e-9,0)[0];c.classList.toggle('rt',!!p0&&M.sx(p0.x)<M.W()/2);c.innerHTML=L.map(i=>{const x=info(i);return`<button data-do="r_o|${i}"><b class="x_1">${esc(x.name)}</b><small>${R().md(i)}${x.nd?'':' '+api.wn(x.day)}, ${esc(sub(x))}</small><span class="rc_zl">${tag(x)}<small>${x.status==='open'&&x.closes?'접수 '+api.md(x.closes)+'까지':x.status==='soon'&&x.opens?'접수 '+api.md(x.opens)+'부터':''}</small></span></button>`}).join('')};
+const card=()=>{const s=S(),c=document.querySelector('#pc .rc_mc');if(!c)return;const L=s.gr||(s.sel!=null?[s.sel]:[]);c.hidden=!L.length;const p0=L.length&&M&&R().pins([L[0]],1e-9,0)[0];c.classList.toggle('rt',!!p0&&M.sx(p0.x)<M.W()/2);c.innerHTML=L.map(i=>{const x=info(i);return`<button data-do="r_o|${i}"><b class="x_1">${br(x.name)}</b><small>${R().md(i)}${x.nd?'':' '+api.wn(x.day)}, ${esc(sub(x))}</small><span class="rc_zl">${tag(x)}<small>${x.status==='open'&&x.closes?'접수 '+api.md(x.closes)+'까지':x.status==='soon'&&x.opens?'접수 '+api.md(x.opens)+'부터':''}</small></span></button>`}).join('')};
 /* ── 접수로 거르기: 그 달의 개수. 다시 누르면 전체 */
 const stat=s=>{const L=R().list({...q0(s),month:s.mo}).map(i=>info(i).status),n=k=>L.filter(x=>x===k).length;return`<div class="rc_sf" role="group" aria-label="접수">${[['','전체',L.length],['open','접수 중',n('open')],['soon','접수 전',n('soon')],['tbd','접수일 미정',n('tbd')],['end','접수 마감',n('end')]].map(([k,t,c])=>`<button data-do="r_sf|${k}" aria-pressed="${(s.sf||'')===k}" ${c||(s.sf||'')===k?'':'disabled'}>${t}<b class="x_n">${c}</b></button>`).join('')}</div>`};
 /* ── 화면 */

@@ -22,7 +22,7 @@ const api=pc_.api={
   week:k=>{const d0=sun(k),days=[...Array(7)].map((_,i)=>api.d(d0,i));return{d0,days,km:wkm(d0,days),done:RN().r1(days.reduce((t,x)=>t+dn(x),0)),now:days.includes(TODAY)}},
   month:(y,m)=>{const a=iso(new Date(y,m-1,1)),d0=sun(a),weeks=[...Array(6)].map((_,w)=>[...Array(7)].map((_,i)=>api.d(d0,w*7+i))),mk=a.slice(0,7),L=weeks.flat().filter(k=>k.startsWith(mk));return{y,m,mk,weeks,km:(p=>p?Math.round(WK7.mt(p,mk)):RN().r1(L.reduce((t,k)=>t+dk(k),0)))(on()),done:RN().r1(L.reduce((t,k)=>t+dn(k),0))}},
   kinds:()=>'eltfhrw'.split('').filter(g=>P9.LID[g]).map(g=>({id:P9.LID[g],g,n:TERM9({k:'run',g}),gc:'--'+G2[g]})),
-  mean:n=>{try{const L=typeof WHY9!=='undefined'?WHY9:P9.WHY,g=Object.keys(P9.LID).find(g=>TERM9({k:'run',g})===n);const v=g&&L&&L[g];return v?String(Array.isArray(v)?v[0]:v.t||v):''}catch(e){return''}},
+  mean:n=>{try{const L=typeof WHY9!=='undefined'?WHY9:P9.WHY,g=Object.keys(P9.LID).find(g=>TERM9({k:'run',g})===n);const v=g&&L&&L[g];if(v)return String(Array.isArray(v)?v[0]:v.t||v);const z=window.GL549&&GL549.of(n);return z?z[1]+(z[2].trim()?'\n'+z[2]:''):''}catch(e){return''}},
   goal:()=>{const p=on();if(!p||!p.p||p.p.nv)return null;return{n:RN().NM[p.p.dist],d:p.p.dist,t:p.p.goal,s:RN().NM[p.p.dist]+' '+RN().clk(p.p.goal),aim:!!p.p.r}},
   nv,
   // 바꾸기. 못 했으면 false를 주고 까닭은 api.said()

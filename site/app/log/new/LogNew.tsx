@@ -37,7 +37,7 @@ export function LogNew() {
     return (
       <div className="lgw">
         <header className="lgw-head"><h1>기록 넣기</h1></header>
-        <Skeleton lines={4} height={320} label="칸 준비 중" />
+        <Skeleton lines={4} height={320} label="불러오는 중" />
       </div>
     );
   }

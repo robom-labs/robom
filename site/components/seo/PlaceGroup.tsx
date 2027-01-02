@@ -5,7 +5,8 @@ import { placeCourse } from "@/data/places-courses";
 import { SITE_ORIGIN } from "@/lib/site";
 import { SIDO } from "@/data/regions";
 
-export const kmOf = (place: Place) => placeCourse(place.id)?.km ?? null;
+/** 아는 길이만(끝이 열린 길은 선이 중간에서 잘려 있어 모른다). */
+export const kmOf = (place: Place) => { const course = placeCourse(place.id); return course && !course.open ? course.km : null; };
 export const kmWord = (km: number) => `${km < 10 ? km.toFixed(1) : Math.round(km)}km`;
 export const placeHref = (place: Place) => `/places/${SIDO.find((sido) => sido.name === place.sido)!.slug}/${place.id}/`;
 

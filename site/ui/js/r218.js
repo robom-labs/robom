@@ -478,8 +478,9 @@
     if (b) b.innerHTML = WEAR2();
   }, mix, row: (x) => {
     const y = mix(x);
+    // 「오늘」의 옷차림은 고른 때의 진짜 예보만. 안 오는 비와 눈, 낮밤을 바꿔 보는 단추는 없앰(말씀 556). 마음대로 바꿔 보는 곳은 「날씨별 옷차림」
     cx = y;
-    return row(nt(y) ? "n" : "d", wx(y), "on218", "ow218");
+    return "";
   }, rst: () => {
     ov = {};
   }, on: () => !!(ov.n || ov.w), hd: (y) => `<span class="f1 thd"><b class="d">${ov.w ? `${ov.n ? nt(y) ? "밤에 " : "낮에 " : ""}${{ s: "눈이 오면", r: "비가 오면", "0": "맑으면" }[ov.w]}` : nt(y) ? "밤이면" : "낮이면"}</b></span><button class="b218r" ${a("or218")}>실제 날씨</button>`, fit: (x) => row(nt(x) ? "n" : "d", wx(x), "fn218", "fw218"), fit2: (x) => `<div class="o218" role="group" aria-label="계절과 바람, 먼지"><span class="g">${["봄", "여름", "가을", "겨울"].map((k) => `<button class="${x.se === k ? "on" : ""}" aria-pressed="${x.se === k}" ${a("fts", k)}><b>${k}</b></button>`).join("")}</span>${[["w", "강풍", x.w >= 8], ["d", "먼지", x.pm > 80]].map(([k, n, o]) => `<span class="g t"><button class="${o ? "on" : ""}" aria-pressed="${o}" ${a("fx218", k)}><b>${n}</b></button></span>`).join("")}</div>` };

@@ -229,7 +229,15 @@ A.gylg = (u, sec, moves, sets) => {
   const put = (m) => B.log.read().some((r) => r.blockId === u) || m.addRun({ date: TODAY, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, blockId: u });
   return gym9 ? put(gym9) : A.gywm().then(() => put(gym9));
 };
-B.log.on(() => { pull(); recs(); soon(); });
+/** 547: 방금 끝난 달리기 하나가 새로 들어왔으면 받은 배지를 보인다. 손으로 적은 것, 오래된 것, 한꺼번에 들어온 것은 조용히 둔다. */
+const fresh9 = (r) => { const end = (r.startAt ? r.startAt + r.sec * 1000 : +r.at || Date.parse(r.at)) || 0; return r.from !== "manual" && B.log.kind(r) !== "strength" && Date.now() - end < 9e5; };
+B.log.on(() => {
+  const was = new Set(RC.map((x) => x[5]?.id)), M = window.ML5, b = M?.won && M.snap();
+  pull(); recs();
+  const n = RC.filter((x) => !was.has(x[5]?.id)), r = RC[0]?.[5]?.r;
+  if (b && n.length === 1 && n[0] === RC[0] && r && fresh9(r)) M.won(b, !["live", "rdone", "player"].includes(cur()?.n));
+  soon();
+});
 
 // ── 나 ──
 // 원본에 빠진 그림(실내 달리기).
@@ -263,8 +271,11 @@ const link9 = BX.link9 = () => {
 };
 B.me.on(() => link9());
 setInterval(() => { if (document.visibilityState === "visible") link9(); }, 2000);
+let LN = 0;
 const login = BX.login = async () => {
-  const w = BX.who = await B.auth.who();
+  const n = ++LN, now = await B.auth.who();
+  if (n !== LN) return; // 그사이 다시 확인했으면 그쪽이 맞다
+  const w = BX.who = now;
   name();
   signGo();
   const got = async () => {
@@ -280,6 +291,19 @@ const login = BX.login = async () => {
   await Promise.race([got(), new Promise((r) => setTimeout(r, 6000))]);
   for (const f of BX.onWho) f();
 };
+/**
+ * 로그인이 바뀌면 화면도 바로(543). 앱은 로그인한 뒤 열쇠를 넘기고 서버 확인까지 1초쯤 걸리는데, 전에는 그 앞에 한 번만 보고 손님으로 남았다.
+ * 앱은 로그인돼 있는데 이 화면만 풀렸으면(열쇠는 한 시간짜리) 앱에 새 열쇠를 달라고 하고 4초를 기다린다. 손님 화면이 번쩍이지 않게.
+ */
+let LT = 0;
+const askKey = () => BX.post({ t: "ready" });
+B.auth.on((id) => {
+  clearTimeout(LT);
+  if ((BX.who.id || null) === id) return;
+  const wait = !id && BX.app?.session;
+  if (wait) askKey();
+  LT = setTimeout(() => { if (!BX.gone) login().catch(none); }, wait ? 4000 : 30);
+});
 /** 나간 사람의 것이 되살아나지 않게(쪽이 닫힐 때의 저장, 뒤에서 도는 저장): 이 쪽은 닫힐 때까지 사람에 딸린 것을 더 안 쓴다. 되돌릴 수 없으니 나가기로 정한 뒤에만 부른다. */
 BX.shut = () => {
   if (BX.gone) return;
@@ -312,7 +336,13 @@ const signGo = () => {
 };
 /** 로그인하러 가기. 끝나면 보던 화면으로 돌아온다. */
 BX.goLogin = () => {
-  if (BX.app && !signStep()) return BX.post({ t: "login" });
+  if (BX.app && !signStep()) {
+    // 앱은 이미 로그인돼 있다: 로그인 창을 또 띄우지 않고 열쇠부터 다시 받는다. 그래도 손님이면 그때 창을 연다.
+    if (!BX.app.session) return BX.post({ t: "login" });
+    toast("로그인을 확인하고 있어요");
+    askKey();
+    return void setTimeout(() => login().catch(none).then(() => { if (BX.who.status === "guest") BX.post({ t: "login" }); }), 2500);
+  }
   location.href = BX.who.next || `/login/?next=${encodeURIComponent("/m/" + location.hash)}`;
 };
 
