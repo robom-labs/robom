@@ -34,7 +34,7 @@ window.GO222 = (() => {
   };
   const PT = [["all", "전신", "기초 체력"], ["low", "하체", "다리 힘, 무릎 보호"], ["glu", "엉덩이", "앞으로 미는 힘"], ["clf", "종아리", "탄력, 발목 안정"], ["cor", "코어", "자세 유지, 허리 보호"], ["up", "상체", "어깨와 팔, 바른 자세"], ["saf", "부상 예방", "무릎, 발목, 골반"]];
   const PK5 = { all: "rn", low: "glute+thigh", glu: "glute", clf: "calf", cor: "core", up: "up", saf: "safe" }, pn = (p) => PT.find((q) => q[0] === p)[1] + (p === "saf" ? "" : document.querySelector("#app.wide") ? " 근력" : " 기본");
-  // 직접 정한 횟수, 세트, 휴식(말씀 519)은 그 부위에 남는다. 시간 단추로 다른 시간을 고르면 로봄이 정한 구성으로
+  // 직접 정한 횟수, 세트, 휴식(말씀 519)은 그 부위에 남는다
   const sx = (p, m, own) => {
     const g = own && (mem().g || {})[p];
     if (g && SET(g).gs && !(sdo() && fln(SET(g)))) return mk1({ k: "str", id: g, n: pn(p), nn: pn(p), m: SET(g).m, pt: p });
@@ -516,8 +516,15 @@ window.GO222 = (() => {
       const f = mem().f;
       f[f.k] = v;
       set1("f", fx());
+    } else if (x.src === "one" && x.k === "str") {
+      const y = { ...x };
+      if (xmin(y, v)) {
+        set1(H.sg, y);
+        keep();
+        if (y.pt) mem().s.m = y.m;
+      }
     } else if (x.src === "one") {
-      const y = x.k === "str" ? x.pt ? sx(x.pt, v) : { ...x, m: v, id: x.id.replace(/^x\d+/, "x" + v).replace(/~.*$/, "") } : x.lk ? (V9.keep(x.lk, v), lx(x.lk, v)) : { ...x, m: v };
+      const y = x.lk ? (V9.keep(x.lk, v), lx(x.lk, v)) : { ...x, m: v };
       set1(H.sg, y);
       keep();
     } else {

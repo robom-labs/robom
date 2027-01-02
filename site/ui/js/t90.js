@@ -979,11 +979,8 @@ const T9 = (() => {
     const o = x.m;
     if (m === o) return;
     if (x.k === "str") {
-      x.id = x.id.replace(/^x\d+/, "x" + m);
-      if (!x.nn) try {
-        x.n = SET(x.id).n;
-      } catch {
-      }
+      if (!xmin(x, m)) return 0;
+      m = x.m;
     } else if (x.g) {
       const z = P9.trim({ g: x.wg && P9.segs(x.wg, m, vd9(), { i: x.i }) ? x.wg : x.g, m: o, i: x.i, vd: vd9(), dd: x.dd }, m);
       if (z.g !== x.g) {
@@ -1000,16 +997,17 @@ const T9 = (() => {
     x.hd = 1;
     x.me = 1;
     delete x.full;
+    return 1;
   };
   A.min9 = (u, m) => {
     const f = F9(u), x = f[2], s = snap(), o = x.m;
-    m = Math.max(10, Math.min(360, +m));
+    m = x.k === "str" ? Math.max(5, Math.min(60, +m)) : Math.max(10, Math.min(360, +m));
     if (m === o) return;
     if (up9(x, f[0], m)) return;
     if (x.k === "str") {
-      setm(x, m);
+      if (!setm(x, m)) return;
       redo();
-      return say9s(`${o}분에서 ${m}분으로`, s);
+      return say9s(`${o}분에서 ${x.m}분으로`, s);
     }
     setm(x, m);
     guard();
@@ -1927,7 +1925,11 @@ const T9 = (() => {
       }
       OW.forEach((o) => {
         const x = o.x0;
-        if (mine(pr, x) && x.k === "str") pr.W = pr.W.map((q, n) => n <= i || !q.H ? q : { ...q, H: q.H.flatMap((h) => h.j !== x.j ? [h] : o.x ? [] : [{ ...h, d: o.d ?? h.d, m: o.m || h.m, id: o.m ? h.id.replace(/^x\d+/, "x" + o.m) : h.id }]) });
+        if (mine(pr, x) && x.k === "str") pr.W = pr.W.map((q, n) => n <= i || !q.H ? q : { ...q, H: q.H.flatMap((h) => {
+          if (h.j !== x.j) return [h];
+          const w = { k: "str", id: h.id, m: h.m };
+          return o.x ? [] : [{ ...h, d: o.d ?? h.d, ...o.m && xmin(w, o.m) ? { m: w.m, id: w.id } : {} }];
+        }) });
         else if (x.rp) {
           for (const k of Object.keys(Plan.d).sort()) if (k > kn(wkS(pr, i), 6)) {
             for (const y of [...Plan.d[k]]) if (y.rp === x.rp && !y.done && !y.mv9) {

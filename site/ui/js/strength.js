@@ -80,7 +80,7 @@ const xpar = (id) => {
     return k;
   }).filter((k) => MOVES[k]);
   return { m: +m, by, g, mv, vs };
-}, xstr = (m, by, g, mv, vs = {}) => `x${m}.${by}.${g}~${mv.map((k) => vs[k] ? k + ":" + vs[k] : k).join(".")}${vs.rd ? ".rd:" + vs.rd : ""}${vs.gs ? ".gs:" + vs.gs : ""}`, xmul = (by, g) => by === "u" ? GU[g].slice(5) : by === "v" ? VR[g.split("-")[1]].slice(1) : [1, 1], gname = (G) => {
+}, xstr = (m, by, g, mv, vs = {}) => `x${m}.${by}.${g}~${mv.map((k) => vs[k] ? k + ":" + vs[k] : k).join(".")}${vs.rd ? ".rd:" + vs.rd : ""}${vs.rs ? ".rs:" + vs.rs : ""}${vs.gs ? ".gs:" + vs.gs : ""}`, xmul = (by, g) => by === "u" ? GU[g].slice(5) : by === "v" ? VR[g.split("-")[1]].slice(1) : [1, 1], gname = (G) => {
   const lg = G.includes("glute") && G.includes("thigh"), t = [...lg ? ["하체"] : [], ...G.filter((x) => !lg || x !== "glute" && x !== "thigh").map((x) => GP[x][0].replace("종아리와 발목", "종아리"))];
   return t.length > 2 ? `부위 ${t.length}곳` : t.join(", ");
 };
@@ -94,7 +94,7 @@ const xnew = (T) => {
 };
 const LOWT = ["quads", "glutes", "hams", "calves", "hipside", "shin"], lowm = () => Object.keys(MOVES).filter((k) => MOVES[k].tint && LOWT.includes(MOVES[k].tint[0]));
 // 말씀 526: 눕거나 엎드리는 동작. 「서서만」이면 새로 만드는 헬스에 넣지 않는다(이미 담은 것은 그대로)
-const FLR = "bridge deadbug plank sideplank birddog pushup sideleg slbr superm crunch".split(" "), flr = (k) => FLR.includes(k.replace(/_R$/, "")), sdo = () => !!(S.st2 && S.st2.sd), fln = (x) => x.q.filter((z) => flr(z.k)).length;
+const FLR = "bridge deadbug plank sideplank birddog pushup slbr superm crunch".split(" "), flr = (k) => FLR.includes(k.replace(/_R$/, "")), sdo = () => !!(S.st2 && S.st2.sd), fln = (x) => x.q.filter((z) => flr(z.k)).length;
 const SDL = { rn: "squat calf goodm bandw lunge kneeup toe sldl armdrv calfb", low: "squat lunge goodm calf sldl bandw toe", glute: "bandw sldl lunge squat goodm kneeup", calf: "calf toe calfb sldl", core: "kneeup goodm sldl armdrv bandw squat", up: "armdrv goodm kneeup squat bandw", safe: "bandw toe sldl kneeup calfb calf lunge" };
 for (const k in SDL) SDL[k] = SDL[k].split(" ");
 const sdl = (g) => SDL[g] || SDL[/thigh/.test(g) ? "low" : "rn"];
@@ -228,7 +228,12 @@ function xset(id) {
   }
   const f0 = sfit(m, mv, ...xmul(by, g)), f = f0 || { rd: 2, rs: srs(m), q: mv.map((k) => ({ k, v: sbase(k) })) }, ed = Object.keys(vs).length, rd = vs.rd || f.rd;
   let q = f.q, rs = f.rs, M = m;
-  if (ed || S.hl) {
+  // 동작이나 횟수를 고친 것(xfix): 세트와 쉬는 시간은 적힌 그대로, 분만 다시 센다
+  if (vs.rs) {
+    q = q.map((z) => ({ k: z.k, v: vs[z.k] || z.v }));
+    rs = vs.rs;
+    M = Math.max(1, Math.round(xsec(q, rd, rs) / 60));
+  } else if (ed || S.hl) {
     const g0 = rd * mv.length - 1, ws = (q2) => xsec(q2, rd, 0) - 4;
     q = q.map((z) => ({ k: z.k, v: vs[z.k] && !(vs.rd && S.hl) ? vs[z.k] : (z.v = vs[z.k] || z.v, S.hl ? Math.max(hd_(z.k) ? 15 : 4, Math.min(hd_(z.k) ? 60 : 30, z.v + S.hl * (hd_(z.k) ? 5 : 2))) : z.v) }));
     rs = Math.max(15, Math.min(75, Math.round((m * 60 - 4 - ws(q)) / Math.max(1, g0))));
@@ -240,10 +245,55 @@ function xset(id) {
       } else M = Math.max(1, Math.round(e));
     }
   }
-  if (!f0) M = Math.max(1, Math.round(xsec(q, rd, rs) / 60));
+  if (!f0 && !vs.rs) M = Math.max(1, Math.round(xsec(q, rd, rs) / 60));
   return XC[id] = { id, n: xnm(by, g), g: "맞춤", m: M, mv, rd, rs, q, x: 1 };
 }
 const xsec = (q, rd, rs) => 4 + rd * q.reduce((s, z) => s + wsec(z.k, z.v) * (MOVES[z.k].side ? 2 : 1) + rs + (MOVES[z.k].side ? 6 : 0), 0) - rs;
+/** 동작이나 횟수를 고친 새 id(571). 손대지 않은 횟수, 세트, 쉬는 시간은 그대로이고 분만 다시 센다. 휴대폰, 태블릿, PC가 모두 이것을 쓴다.
+    쉬는 시간(.rs)이 적혀 있으면 고친 것이다. 시간만 바꾼 것에는 새로 붙이지도, 떼지도 않는다 */
+const xfix = (id, q, rd, rest) => {
+  const rs = Math.round(rest), p = xpar(id), ed = q.map((z) => z.k + z.v).join() !== SET(id).q.map((z) => z.k + z.v).join(), vs = { ...Object.fromEntries(q.map((z) => [z.k, z.v])), rd }, mk = (v) => xstr(Math.max(1, Math.round(xsec(q, rd, rs) / 60)), p.by, p.g, q.map((z) => z.k), v), s = mk(vs), x = SET(s);
+  return ed === !!p.vs.rs && x.rs === rs && x.rd === rd && x.m === xpar(s).m && x.q.every((z, i) => z.v === q[i].v) ? s : mk({ ...vs, rs });
+};
+/** 동작과 횟수는 그대로 두고 m분에 맞는 세트와 쉬는 시간(571). 적히는 분이 꼭 m인 것 가운데 쉬는 시간이 지금과 가장 가까운 것, 맞출 수 없으면 null */
+const xtm = (q, rs, m, lo = 8) => {
+  let B = null;
+  for (let rd = 1; rd <= 6; rd++) {
+    const r = Math.round((m * 60 - xsec(q, rd, 0)) / Math.max(1, rd * q.length - 1)), e = xsec(q, rd, r) / 60, c = Math.abs(r - rs) + (Math.round(e) === m && Math.round(e + 0.1) === m ? 0 : 99);
+    if (r >= lo && r <= 75 && (!B || c < B.c)) B = { c, rd, rs: r };
+  }
+  return B;
+};
+/** 헬스를 m분으로 바꾼 새 id(571). 시간을 바꾸는 곳은 휴대폰, 태블릿, PC 모두 이것 하나를 쓴다.
+    로봄이 정한 것은 그 시간의 것(to)으로. 고친 동작과 횟수, 「한 동작씩」은 그대로 두고 세트와 쉬는 시간만 맞춘다.
+    own: 1 고친 것으로 본다, 2 로봄 목록의 훈련. 맞출 수 없으면 "" */
+const xto = (id, m, own, to = R9.to) => {
+  const c = GS.of(id), h = GS.home(id), b = GS.of(h), ed = own === 1 || /\.rs:/.test(h), x = SET(id), Q = (o) => o.L.map(({ k, v }) => ({ k, v })), put = (i, L, B) => GS.id({ id: i, o: c.o, L: L.map((z) => ({ ...z, n: B.rd, s: B.rs, m: B.rs })) });
+  const fit = (q, lo) => {
+    const B = xtm(q, x.rs, m, lo);
+    return B ? /^x\d+\.[puv]\./.test(h) ? xfix(h, q, B.rd, B.rs) : GS.id({ id: h, o: "c", L: q.map((z) => ({ ...z, n: B.rd, s: B.rs, m: B.rs })) }) : "";
+  };
+  // 설정에서 횟수를 바꾼 것: 「처음 값」은 같은 동작의 처음 횟수로 m분
+  if (c.L.some((z, i) => !b.L[i] || z.v !== b.L[i].v)) {
+    const B = xtm(Q(c), x.rs, m);
+    return B ? put(fit(Q(b), 8) || h, Q(c), B) : "";
+  }
+  let r = ed ? "" : to(h, m);
+  if (!r || SET(r).m !== m) r = fit(Q(b), ed ? 8 : 15) || r || (own || ed ? "" : R9.bs9(h, m));
+  return r && c.o === "s" ? GS.id({ ...GS.of(r), o: "s" }) : r;
+};
+/** 계획이나 시작 창에 있는 헬스 하나를 m분으로(571). 적는 분은 진짜 걸리는 분. 맞출 수 없으면 그대로 두고 까닭을 알린다 */
+const xmin = (x, m) => {
+  const w = x.rd || x.mv ? GS.id(GS.of(x.id, x)) : x.id;
+  m = Math.max(5, Math.min(60, Math.round(m)));
+  if (m === x.m && m === SET(w).m) return 1;
+  const id = xto(w, m, x.mv && x.mv.join() !== SET(x.id).mv.join() ? 1 : x.nn ? R9.nb9(x.nn) : 0);
+  if (!id) return toast(m > x.m ? "동작을 더하면 더 길게 할 수 있어요" : "동작을 빼면 더 짧게 할 수 있어요"), 0;
+  Object.assign(x, { id, m: SET(id).m });
+  for (const k of ["rd", "mv", "at", "m0"]) delete x[k];
+  if (!x.nn) x.n = SET(id).n;
+  return 1;
+};
 const hfk = (id) => {
   if (!/^x\d/.test(id)) return id;
   const z = xpar(id);
@@ -257,7 +307,7 @@ const hfk = (id) => {
     return "x" + SET(id).m + "." + k;
   }
   return z.mv.length && sfit(m, z.mv, ...xmul(z.by, z.g)) ? "x" + m + "." + k : xpl(m, z.by, z.g);
-}, xre = (id, m) => hfi(hfk(/\.rd:/.test(id) ? GS.home(id).replace(/\.rd:\d+|:\d+/g, "") : id), m);
+}, xre = (id, m) => xto(id, m) || hfi(hfk(/\.rd:/.test(id) ? GS.home(id).replace(/\.r[ds]:\d+|:\d+/g, "") : id), m);
 if (!S.hfav) S.hfav = [];
 const hstar = (id, s = 22) => {
   const on = S.hfav.includes(hfk(id));
@@ -777,7 +827,8 @@ R.player = (p) => {
     st.push(...GS.steps(L));
   }
   if (PL.key !== cur()) {
-    Object.assign(PL, { key: cur(), st, i: p.at && st[p.at] ? p.at : 0, b: 0, run: true, t0: performance.now(), snd: !S.snoff, said: -1, wt: 0, sec: 0, dm: /* @__PURE__ */ new Set(), wc: p.wc, u: p.u, cl: p.cl });
+    const at = p.at && st[p.at] ? p.at : 0, ez = at && p.ez;
+    Object.assign(PL, { key: cur(), st: ez ? GS.ease(st, at, ez) : st, ez: { ...ez }, i: at, b: 0, run: true, t0: performance.now(), snd: !S.snoff, said: -1, wt: 0, sec: 0, dm: /* @__PURE__ */ new Set(), rn: /* @__PURE__ */ new Set(), a0: at, wc: p.wc, u: p.u, cl: p.cl });
   }
   if (nw5()) return `<div class="pl9 pl5 k5 st5 wk5 q61pl">${PG5.bk(1, { dist: 10 })}<div class="pl9t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><div id="plr"></div><span class="f1"></span>${p.wc ? "" : `<button class="pl9s ${PL.sl ? "on" : ""}" id="plw" aria-pressed="${!!PL.sl}" ${a("plsl")}>0.5배속</button>`}<button class="ib" id="pls" aria-label="구령" ${a("plsn")} style="opacity:${PL.snd ? 1 : 0.35}">${ic("voice", 24)}</button>${p.wc ? `<button class="pl9s" ${a("wskip")}>건너뛰기</button>` : ""}</div><div class="pl5h"><h1 id="pln"></h1><p id="plq2"></p></div><div id="plb">${plcv((PL.st[PL.i] || st[0]).k)}</div><div class="pl9b"><div class="zst3 q61st"><button class="zsp3 pv" ${a("plm", -1)}></button><div id="plk"></div><button class="zsp3 nx" ${a("plm", 1)}></button></div><div class="q61bt"><div id="plx"></div><button class="k5go" id="plp" ${a("plp")}></button></div></div></div>`;
   return `<div class="pl9"><div class="pl9t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><div id="plr"></div><span class="f1"></span>${p.wc ? `<button class="pl9s" ${a("wskip")}>건너뛰기</button>` : ""}<button class="pl9s ${PL.sl ? "on" : ""}" id="plw" aria-pressed="${!!PL.sl}" ${a("plsl")}>느리게</button><button class="ib" id="pls" aria-label="구령" ${a("plsn")} style="opacity:${PL.snd ? 1 : 0.35}">${ic("voice", 24)}</button></div><div id="plb">${plcv((PL.st[PL.i] || st[0]).k)}</div><div class="pl9b"><h1 id="pln" class="d"></h1><p id="plq2"></p><div id="plk"></div><div id="plx"></div><div class="pl9c"><button class="ib" aria-label="앞 동작" ${a("plm", -1)}><span style="transform:scaleX(-1);display:grid">${ic("skip", 22, 1)}</span></button><button class="btn go" id="plp" ${a("plp")}></button><button class="ib" aria-label="다음 동작" ${a("plm", 1)}>${ic("skip", 22, 1)}</button></div></div></div>`;
@@ -942,13 +993,8 @@ const PEZ = { lunge: "squat", calfb: "calf", slbr: "bridge", sldl: "goodm", side
 A.plez = () => {
   const s = PL.st[PL.i], o = s && s.k.replace("_R", ""), k = PEZ[o];
   if (!k || PL.wc) return;
-  const v = sbase(k), L = [];
-  PL.st.forEach((z, i) => {
-    if (i < PL.i - (s.t === "work" ? 1 : 0) || z.k.replace("_R", "") !== o) return L.push(z);
-    if (/_R$/.test(z.k) && i > PL.i) return;
-    L.push({ ...z, k, v, s: z.t === "rest" ? z.s : MOVES[k].hold ? v : v * Stage.rep(k) });
-  });
-  PL.st = L;
+  PL.st = GS.ease(PL.st, PL.i - (s.t === "work" ? 1 : 0), { [o]: k });
+  PL.ez[o] = k;
   PL.b = 0;
   PL.said = -1;
   PL.wt = performance.now() + 3e3;
@@ -959,7 +1005,10 @@ const pltk = () => {
   if (!s) return;
   const e = Math.min(s.s, Math.max(0, PL.el()));
   PL.sec += e / PL.v();
-  if (s.t === "work" && e >= s.s / 2) PL.dm.add(s.k.replace("_R", ""));
+  if (s.t === "work" && e >= s.s / 2) {
+    PL.dm.add(s.k.replace("_R", ""));
+    PL.rn.add(s.r);
+  }
 }, plend = () => PL.wc ? wend() : pdone();
 const stp6 = (box, s, wk) => {
   const b0 = (k) => k.replace("_R", ""), nm = (z) => z.k !== s.k && b0(z.k) === b0(s.k) ? "반대쪽" : MOVES[z.k].n, p = PL.st.slice(0, PL.i).filter((z) => z.t === "work").at(-1), x = wk ? plnx() : 0, L = [["이전", "n9sk", "이전 동작"], ["다음", "n9sk", "다음 동작"]];

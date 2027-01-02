@@ -1342,15 +1342,10 @@ ${nv ? `<div class="w7m nv ${G.pln && !wide() && !(G.LP() && G.LP().nr) ? "no6" 
   };
   A.ho8m = (u, m) => {
     const f = T9.F9(u), s = T9.snap(), x = f[2];
-    x.m = +m;
-    x.id = String(x.id).replace(/^x\d+/, "x" + m);
-    try {
-      x.n = SET(x.id).n;
-    } catch {
-    }
+    if (!xmin(x, +m)) return;
     T9.redo();
     re();
-    T9.say9(`${m}분`, T9.undo(s));
+    T9.say9(`${x.m}분`, T9.undo(s));
   };
   A.st6c = (u) => {
     const f = T9.F9(u), x = f && f[2];
@@ -3380,6 +3375,12 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     }
     re();
   };
+  // 그 시간에 맞는 동작이 모자라면 짧은 운동이 나온다(서서 하는 동작만의 상체, 코어). 그런 날은 시간이 맞는 부위의 「기본」으로(571).
+  // 아픈 곳을 골라 뺀 동작이 있는 사람은 그대로 두고 진짜 분을 적는다
+  const HP = { rn: "all", "glute+thigh": "low", "up+core": "up", core: "cor", up: "up" }, hmin = (id) => window.GS.min(window.GS.of(id)), hday = (n, m) => {
+    const g = HK[n % HK.length], id = hrun(m, g, n % 3, n > 0).id;
+    return hmin(id) === m || bno().length ? id : R9.bs(HP[g], m);
+  };
   A.ho7g = () => {
     const s = T9.snap();
     for (const k in Plan.d) if (k >= TODAY) Plan.d[k] = Plan.d[k].filter((x) => !x.ho7 || x.done);
@@ -3388,7 +3389,8 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     for (let i = 0; i < 182; i++) {
       const k = T9.kn(TODAY, i);
       if (!H8.days.includes(T9.dw(k))) continue;
-      (Plan.d[k] = Plan.d[k] || []).push({ ...Plan.mk("str", hrun(H8.m, HK[n % HK.length], n % 3, n > 0).id, H8.m, "own"), ho7: 1 });
+      const id = hday(n, H8.m);
+      (Plan.d[k] = Plan.d[k] || []).push({ ...Plan.mk("str", id, hmin(id), "own"), ho7: 1 });
       n++;
     }
     S.ho7 = { m: H8.m, days: H8.days.slice() };

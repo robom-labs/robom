@@ -32,7 +32,7 @@ const api=pc_.api={
   can:(k,k2)=>{if(k===k2||k2<TODAY)return'';const a=(Plan.d[k]||[]).find(x=>x.k==='run'&&!x.done&&!x.race),b=(Plan.d[k2]||[]).find(x=>x.k==='run');if(!a||b&&(b.done||b.race))return'';return b?'맞바꾸기':'이동'},
   weekKm:(k,km)=>{const p=on(),i=weekNo(k);if(i<0)return false;if(!p.W[i]||!api.week(k).days.some(d=>(Plan.d[d]||[]).some(x=>x.k==='run')))calm(()=>{A.gwk9();T9.W9.i=i;re()},1); // 빈 주는 휴대폰이 그리면서 채운다
     return calm(()=>{if(cur().n!=='train'||TS.t!=='prog')A.gwk9();T9.W9.i=i;A.w7jg(+km);return true})},
-  min:(u,m)=>calm(()=>{const f=T9.F9?T9.F9(u):Plan.find(u);if(!f)return false;const x=f[2]||f;T9.setm(x,+m);T9.redo();return true}),
+  min:(u,m)=>calm(()=>{const f=T9.F9?T9.F9(u):Plan.find(u);if(!f)return false;const x=f[2]||f;if(T9.setm(x,+m)===0)return false;T9.redo();return true}),
   del:u=>calm(()=>{const f=Plan.find(u);if(!f)return false;Plan.d[f[0]].splice(f[1],1);T9.redo();return true}),
   add:(k,id,min)=>calm(()=>{if(k<TODAY)return false;const L=Plan.d[k]=Plan.d[k]||[],i=L.findIndex(x=>x.k==='run'&&!x.done&&!x.race),g=Object.keys(P9.LID).find(q=>P9.LID[q]===id),x=Plan.mk('run',id,min||(i>=0?L[i].m:40));if(g){x.g=g;x.n=P9.NM[g]||x.n}x.hd=1;x.me=1;i>=0?L.splice(i,1,x):L.push(x);T9.redo();return true}),
   copyWeek:(k,k2)=>calm(()=>{const a=api.week(k).days,b=api.week(k2).days;if(a[0]===b[0]||b[6]<TODAY)return false;a.forEach((q,i)=>{const t=b[i];if(t<TODAY)return;const L=Plan.d[t]||[];if(L.some(x=>x.done))return;const N=(Plan.d[q]||[]).filter(x=>!x.race).map(x=>{const y=JSON.parse(JSON.stringify(x));['done','did','dk','smp','o','pid','wk','j','pb8','pkm'].forEach(n=>delete y[n]);y.u=Plan.mk('run',y.id,y.m).u;y.src='me';y.hd=1;y.me=1;return y});Plan.d[t]=L.filter(x=>x.race).concat(N)});T9.redo();return true}),

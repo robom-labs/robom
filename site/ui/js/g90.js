@@ -534,8 +534,8 @@ ${x.k === "str" ? fig(x) : x.g ? (TR5.cols(x) || "") + (k5 ? `<p class="gh5k"><b
     }
     m = Math.max(x.k === "str" || !wide9() ? 5 : 10, Math.min(x.k === "str" ? 60 : 360, m));
     if (x.k === "str") {
-      x.id = x.id.replace(/^x\d+/, "x" + m);
-      x.n = SET(x.id).n;
+      if (!xmin(x, m)) return draw();
+      m = x.m;
     } else if (x.ft) Object.assign(x, FR.t(m));
     else if (x.g) {
       const z = P9.trim({ g: x.wg && P9.segs(x.wg, m, vd9(), { i: x.i }) ? x.wg : x.g, m: x.m, i: x.i, vd: vd9() }, m);

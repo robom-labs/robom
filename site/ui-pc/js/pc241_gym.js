@@ -5,13 +5,13 @@ const P=window.pc_,X=P.api,F=P.F=P.F||{},plan=(say,run)=>({say,run});
 const G_={all:'rn',low:'glute+thigh',glu:'glute',clf:'calf',cor:'core',up:'up',saf:'safe'};
 const rO_=rot=>({rot,sd:sdo()});
 Object.assign(X,{
- gyMake:(p,m,rot)=>rot?xmk(m,p==='saf'?'u':'p',G_[p],rO_(rot)):R9.bs(p,m),gyFix:(p,m,k)=>R9.bs(p,m,k),gySd:v=>{if(v!=null){(S.st2=S.st2||{}).sd=+v;save()}return+sdo()},gyFl:id=>fln(SET(id)),gyOld:(p,m)=>xmk(m,p==='saf'?'u':'p',G_[p]),gySec:(q,rd,rs)=>xsec(q,rd,rs),gyBase:k=>sbase(k),gySet:id=>SET(id),gyPar:id=>xpar(id),gyStr:(...a)=>xstr(...a),gyFit:(m,mv)=>sfit(m,mv),gyAlt:(k,no)=>xlk(k,no),gyAll:()=>SMV(),
+ gyMake:(p,m,rot)=>rot?xmk(m,p==='saf'?'u':'p',G_[p],rO_(rot)):R9.bs(p,m),gyFix:(p,m,k)=>R9.bs(p,m,k),gySd:v=>{if(v!=null){(S.st2=S.st2||{}).sd=+v;save()}return+sdo()},gyFl:id=>fln(SET(id)),gyOld:(p,m)=>xmk(m,p==='saf'?'u':'p',G_[p]),gyBase:k=>sbase(k),gyRe:(...a)=>xfix(...a),gyTo:(id,m)=>xto(id,m),gySet:id=>SET(id),gyPar:id=>xpar(id),gyStr:(...a)=>xstr(...a),gyAlt:(k,no)=>xlk(k,no),gyAll:()=>SMV(),
  gyMove:k=>{const M=MOVES[k];return M?{k,n:M.n,hold:!!M.hold,side:!!M.side,tint:M.tint||[],reps:M.reps}:null},gyCue:k=>CUE[k]||CUE[k.replace('_R','')]||'',gyMus:t=>RN(t),gyBody:t=>M9K[t]||t,gyRep:k=>Stage.rep(k),gyEven:k=>EVEN.includes(k),gyHold:k=>!!hd_(k),
  gyMk:(id,m,n,p)=>({...Plan.mk('str',id,m,'own'),n,nn:n,pt:p}),
  gyPut:(k,x)=>X.calm(()=>{(Plan.d[k]=Plan.d[k]||[]).push(x);Plan.save();T9.redo();return true}),
- gyEdit:(u,id,m,n,p)=>X.calm(()=>{const f=Plan.find(u);if(!f||f[2].k!=='str'||f[2].done)return false;Object.assign(f[2],{id,m,n,nn:n,pt:p});delete f[2].mv;delete f[2].rd;Plan.save();T9.redo();return true}),
- gyFind:u=>{const f=Plan.find(u);return f&&f[2].k==='str'?{k:f[0],id:f[2].id,m:f[2].m,done:!!f[2].done}:null},
- gyDone:(id,m,u,r)=>X.calm(()=>{const z=dlog('str',id,m,u);if(r&&X.gyLog)X.gyLog(z.u,r,X.gySet(id).rd);T9.redo();return true}),
+ gyEdit:(u,id,m,n,p)=>X.calm(()=>{const f=Plan.find(u);if(!f||f[2].k!=='str'||f[2].done)return false;if(f[2].id===id&&!f[2].mv&&!f[2].rd)return true;Object.assign(f[2],{id,m,n,nn:n,pt:p});for(const k of['mv','rd','at','m0'])delete f[2][k];Plan.save();T9.redo();return true}),
+ gyFind:u=>{const f=Plan.find(u);return f&&f[2].k==='str'?{k:f[0],id:f[2].id,m:f[2].m,done:!!f[2].done,at:f[2].at&&f[2].at.id===f[2].id?f[2].at:null}:null},
+ gyDone:(id,m,u,r,n)=>X.calm(()=>{const old=new Set(Object.values(Plan.d).flat().map(x=>x.u)),{z,sum,was}=slog(id,m,u,r.sec,r.at,{st:r.st,a0:r.a0,dm:r.moves,rn:r.rounds,ez:r.ez});if(n&&!z.nn&&!old.has(z.u)){z.n=z.nn=n;Plan.save()}if(X.gyLog)X.gyLog(z.u,{...sum,was});T9.redo();return true}),
  gyPlan:()=>S.ho7?{m:S.ho7.m,days:S.ho7.days.slice()}:null,
  gyPlanSet:(m,d)=>X.calm(()=>{A.ho7();A.ho7m(m);const now=S.ho7?S.ho7.days.slice():[0,2,4];d.filter(x=>!now.includes(x)).forEach(x=>A.ho7d(x));now.filter(x=>!d.includes(x)).forEach(x=>A.ho7d(x));A.ho7g();return true}),
  gyPlanOff:()=>X.calm(()=>{if(!S.ho7)return false;for(const k in Plan.d)if(k>=TODAY)Plan.d[k]=Plan.d[k].filter(x=>!x.ho7||x.done);delete S.ho7;save();T9.redo();return true}),
@@ -31,15 +31,16 @@ Object.assign(X,{
 const PT=[['all','전신','기초 체력'],['low','하체','다리 힘, 무릎 보호'],['glu','엉덩이','앞으로 미는 힘'],['clf','종아리','탄력, 발목 안정'],['cor','코어','자세 유지, 허리 보호'],['up','상체','어깨와 팔, 바른 자세'],['saf','부상 예방','무릎, 발목, 골반']],MN=[10,15,20,30,40,60];
 const pn=p=>{const q=PT.find(q=>q[0]===p);return q?q[1]+(p==='saf'?'':' 기본'):'내가 고른 헬스'},ptOf=id=>{const g=(/^x\d+\.[a-z]\.([^.~]+)/.exec(id)||[])[1];return Object.keys(G_).find(k=>G_[k]===g)||''};
 const base=k=>k.replace('_R',''),std=id=>{const p=ptOf(id),h=X.gyGs().home(id),z=X.gyPar(h);return!!p&&[X.gyMake(p,z.m),X.gyOld(p,z.m)].includes(h)};
-// 동작이 바뀌면 시간에 맞는지 보고, 안 맞으면 5분씩 옮긴다(휴대폰과 같은 규칙)
-// 횟수와 세트가 적힌 것은 쉬는 시간을 그대로 두고 분을 다시 센다(휴대폰의 직접 수정과 같은 셈)
-const fit=(id,mv,vs)=>{const p=X.gyPar(id);if(p.vs.gs){const{gs,rd,...v}=vs;return X.gyGs().moves(id,mv,v)}if(p.vs.rd){const z=X.gySet(id),v=Object.fromEntries(mv.map(k=>[k,vs[k]||z.q.find(q=>q.k===k)?.v||X.gyBase(k)])),m=Math.max(1,Math.round(X.gySec(mv.map(k=>({k,v:v[k]})),z.rd,Math.max(10,z.rs))/60));return X.gyStr(m,p.by,p.g,mv,{...v,rd:z.rd})}let q=X.gyStr(p.m,p.by,p.g,mv,vs);if(!Object.keys(vs).length&&!X.gyFit(p.m,mv)){const d=mv.length<p.mv.length?-5:5;for(let m=p.m;m>=5&&m<=60;m+=d)if(X.gyFit(m,mv)){q=X.gyStr(m,p.by,p.g,mv,vs);break}}return q};
+// 동작이나 횟수를 고치면 손대지 않은 횟수, 세트, 쉬는 시간은 그대로 두고 분만 다시 센다(휴대폰의 직접 수정과 같은 셈, 571)
+const fit=(id,mv,vs)=>{const p=X.gyPar(id);if(p.vs.gs){const{gs,rd,...v}=vs;return X.gyGs().moves(id,mv,v)}const z=X.gySet(id);return X.gyRe(id,mv.map(k=>({k,v:vs[k]||z.q.find(q=>q.k===k)?.v||X.gyBase(k)})),z.rd,z.rs)};
 const res=(id,why)=>({ok:!why,id,why:why||'',m:X.gySet(id).m});
 const G=F.gym={
  parts:()=>PT.map(([p,n,how])=>({p,n,how})),minutes:()=>MN.slice(),
  // 서서만(말씀 526): 휴대폰과 같은 칸
  standing:v=>X.gySd(v),floor:id=>X.gyFl(id),
  make:(p,m,again)=>X.gyMake(p,+m,again||0),
+ // 시간 고르기: 고친 동작과 횟수는 그대로 두고 세트와 쉬는 시간만 새 분에(휴대폰과 같은 셈, 571)
+ time:(id,m)=>{const r=X.gyTo(id,+m);return r?res(r):res(id,m>X.gySet(id).m?'동작을 더하면 더 길게 할 수 있어요':'동작을 빼면 더 짧게 할 수 있어요')},
  partOf:ptOf,nameOf:id=>pn(ptOf(id)),isStandard:std,
  move:k=>{const M=X.gyMove(k);return M&&{k,n:M.n,hold:M.hold,side:M.side,cue:X.gyCue(k),muscles:[...new Set(M.tint.map(X.gyMus))],body:[...new Set(M.tint.slice(0,2).map(X.gyBody))]}},
  read:id=>{const z=X.gySet(id);return{id,part:ptOf(id),n:pn(ptOf(id)),m:z.m,rounds:z.rd,rest:z.rs,standard:std(id),own:!!z.gs,moves:z.q.map((q,i)=>{const M=G.move(q.k);return{i,...M,v:q.v,unit:M.hold?'초':'회',text:`${M.side?'한쪽 ':''}${q.v}${M.hold?'초':'회'}`}})}},
@@ -50,7 +51,7 @@ const G=F.gym={
  add:(id,k)=>{const p=X.gyPar(id);return p.mv.length>11?res(id,'동작은 최대 12개예요'):p.mv.includes(k)||!X.gyAll().includes(k)?res(id,'이미 있는 동작이에요'):res(fit(id,[...p.mv,k],p.vs))},
  swapList:(id,i)=>{const p=X.gyPar(id);return X.gyAlt(p.mv[i],p.mv).map(G.move)},
  swap:(id,i,k)=>{const p=X.gyPar(id),mv=p.mv.slice(),vs={...p.vs};if(!mv[i]||mv.includes(k))return res(id,'이미 있는 동작이에요');delete vs[mv[i]];mv[i]=k;return res(fit(id,mv,vs))},
- order:(id,a,b)=>{const p=X.gyPar(id),mv=p.mv.slice();if(a===b||!mv[a]||b<0||b>=mv.length)return res(id,'옮길 수 없어요');mv.splice(b,0,...mv.splice(a,1));return res(p.vs.gs?fit(id,mv,p.vs):X.gyStr(p.m,p.by,p.g,mv,p.vs))},
+ order:(id,a,b)=>{const p=X.gyPar(id),mv=p.mv.slice();if(a===b||!mv[a]||b<0||b>=mv.length)return res(id,'옮길 수 없어요');mv.splice(b,0,...mv.splice(a,1));return res(fit(id,mv,p.vs))},
  // 운동 설정(말씀 519): 횟수, 세트, 세트 사이, 동작 사이. sel은 고른 동작의 차례(비면 전체). 모두 새 id를 준다
  tune:(id,sel,f,n)=>{const g=X.gyGs(),c=g.of(id);g.who(c,sel.map(i=>c.L[i]),f).forEach(z=>{z[f]=g.step(f,z,n)});return res(g.id(c))},
  flow:(id,o)=>{const g=X.gyGs(),c=g.of(id);c.o=o;return res(g.id(c))},
@@ -67,17 +68,18 @@ const G=F.gym={
  prep:()=>X.prep(),setPrep:o=>plan(Object.keys(o).some(k=>k[0]==='w')?'준비운동을 변경했어요':'마무리운동을 변경했어요',()=>['wm','cm'].every(k=>o[k]==null||[5,10,15].includes(o[k]))&&X.prepSet(o)),
  prepMoves:(k,m,fast)=>X.prepSeq(k,m||(k==='w'?X.prep().wm:X.prep().cm),fast).map(z=>({...G.move(base(z.k)),k:z.k,sec:z.s,other:z.k!==base(z.k)})),
  // 따라 하기 차례: 쉬는 때와 움직이는 때를 한 줄로
- steps:id=>{const g=X.gyGs();return g.steps(g.of(id)).map(x=>({t:x.t,k:x.k,s:x.s,v:x.v,hold:g.hold(base(x.k)),round:x.r,rounds:x.N}))},
+ // at: 멈춘 자리. 쉬운 동작으로 바꿔 둔 것이 있으면 그대로
+ steps:(id,at)=>{const g=X.gyGs(),L=g.steps(g.of(id));return(at&&at.ez?g.ease(L,at.i,at.ez):L).map(x=>({t:x.t,k:x.k,s:x.s,v:x.v,hold:g.hold(base(x.k)),round:x.r,rounds:x.N,r:x.r,o:x.o}))},
  prepSteps:(k,m,fast)=>G.prepMoves(k,m,fast).flatMap((z,i)=>[{t:'rest',k:z.k,s:i?4:3,v:z.sec,hold:true,prep:1},{t:'work',k:z.k,s:Math.max(10,z.sec-(i?4:3)),v:z.sec,hold:true,prep:1}]),
- // 진행기: 그림은 안 그린다. onTick(지금)과 onEnd(결과)만 부른다. 창이 숨으면 저절로 멈춘다
- player:(st,{onTick,onStep,onEnd,auto=true}={})=>{let i=0,b=0,t0=0,run=false,slow=false,sec=0,tm=0,over=false;const did=new Set(),now=()=>performance.now(),rate=()=>slow&&st[i].t==='work'&&!st[i].hold?.5:1,el=()=>run?b+(now()-t0)/1000*rate():b,mark=()=>{if(over)return;const s=st[i],e=el();if(s.t==='work'){sec+=Math.min(e,s.s)/(slow&&!s.hold?.5:1);if(e>=s.s/2)did.add(base(s.k))}};
+ // 진행기: 그림은 안 그린다. onTick(지금)과 onEnd(결과)만 부른다. 창이 숨으면 저절로 멈춘다. at: 이어 할 차례
+ player:(st,{onTick,onStep,onEnd,auto=true,at=0}={})=>{const a0=st[at]?at:0;let i=a0,b=0,t0=0,run=false,slow=false,sec=0,tm=0,over=false;const did=new Set(),rn=new Set(),now=()=>performance.now(),rate=()=>slow&&st[i].t==='work'&&!st[i].hold?.5:1,el=()=>run?b+(now()-t0)/1000*rate():b,mark=()=>{if(over)return;const s=st[i],e=el();sec+=Math.min(e,s.s)/rate();if(s.t==='work'&&e>=s.s/2){did.add(base(s.k));rn.add(s.round)}},/* 적을 만큼 했나: 한 동작은 반 넘게, 1분은 넘게(이어 하는 것은 앞부분이 있다) */ok=(t,n)=>n>0&&(t>=60||a0>0);
   const see=()=>{const s=st[Math.min(i,st.length-1)],e=Math.min(el(),s.s),nx=st.slice(i+1).find(x=>x.t==='work');return{i,step:s,moving:s.t==='work',move:G.move(base(s.k)),other:s.k!==base(s.k),left:Math.max(0,Math.ceil(s.s-e)),part:s.s?e/s.s:1,rep:s.hold?0:Math.min(s.v,Math.floor(e/(s.s/s.v))+(s.t==='work'?1:0)),next:nx?G.move(base(nx.k)):null,run,slow,sec,done:did.size,total:st.reduce((t,x)=>t+x.s,0),passed:st.slice(0,i).reduce((t,x)=>t+x.s,0)+e}};
-  const tell=()=>onTick&&onTick(see()),stop=()=>{clearInterval(tm);tm=0},go=n=>{i=n;b=0;t0=now();if(onStep)onStep(see())},end=()=>{if(over)return;stop();run=false;over=true;document.removeEventListener('visibilitychange',hid);if(onEnd)onEnd({sec:Math.round(sec),min:Math.max(1,Math.round(sec/60)),moves:[...did]})};
+  const tell=()=>onTick&&onTick(see()),stop=()=>{clearInterval(tm);tm=0},go=n=>{i=n;b=0;t0=now();if(onStep)onStep(see())},end=q=>{if(over)return;stop();run=false;over=true;document.removeEventListener('visibilitychange',hid);if(onEnd)onEnd({sec:Math.round(sec),min:Math.max(1,Math.round(sec/60)),moves:[...did],rounds:[...rn],ok:ok(sec,did.size),at:q||0,a0,st})};
   const step=()=>{if(!run)return;if(el()>=st[i].s){mark();if(i+1>=st.length)return end();go(i+1)}tell()},play=()=>{if(over||run)return;run=true;t0=now();if(!tm)tm=setInterval(step,100);tell()},pause=()=>{if(!run)return;b=el();run=false;stop();tell()},hid=()=>{if(document.hidden)pause()};
   document.addEventListener('visibilitychange',hid);
   const H={see,play,pause,toggle:()=>run?pause():play(),slow:v=>{b=el();t0=now();slow=v==null?!slow:!!v;tell()},
    next:()=>{if(over)return;mark();const n=i+(st[i].t==='work'?2:1);if(n>=st.length)return end();go(n);tell()},prev:()=>{if(over)return;mark();let n=Math.max(0,i-(st[i].t==='work'?2:1));if(st[n].t==='rest')n++;go(n);tell()},
-   more:n=>{if(over)return;b=el();t0=now();const s=st[i];if(s.t==='work'&&!s.hold){const q=s.s/s.v,k=Math.max(1,Math.round(n/q));st[i]={...s,s:s.s+k*q,v:s.v+k}}else st[i]={...s,s:s.s+n};tell()},stop:()=>{if(over)return;mark();end()},close:()=>{over=true;stop();run=false;document.removeEventListener('visibilitychange',hid)}};
+   more:n=>{if(over)return;b=el();t0=now();const s=st[i];if(s.t==='work'&&!s.hold){const q=s.s/s.v,k=Math.max(1,Math.round(n/q));st[i]={...s,s:s.s+k*q,v:s.v+k}}else st[i]={...s,s:s.s+n};tell()},stop:()=>{if(over)return;const q=X.gyGs().stop(st,i,el());mark();end(q)},keeps:()=>{const s=st[i],e=el();return ok(sec+Math.min(e,s.s)/rate(),did.size+(s.t==='work'&&e>=s.s/2?1:0))},close:()=>{over=true;stop();run=false;document.removeEventListener('visibilitychange',hid)}};
   if(auto)play();return H},
  // 구령. 진행기의 onTick마다 부른다. m은 화면이 쥐고 있는 빈 것 {}
  voice:v=>v==null?X.gyVoice():plan(v?'구령을 켰어요':'구령을 껐어요',()=>X.gyVoice(v)),hush:()=>X.gySay(),
@@ -85,8 +87,8 @@ const G=F.gym={
  thumb:k=>X.gyThumb(k),
  // 모델을 앞(f), 옆(s, 처음 각도), 뒤(b)에서
  face:(H,k,f)=>{const m=H&&H.el&&H.el._m;if(!m)return;m.vx=0;m.home=0;m.turn=f==='s'?0:((f==='b'?180:0)-X.gyYaw(k))*Math.PI/180;H.turn(0)},
- // 끝낸 것 적기: 1분이 안 되면 적지 않는다(휴대폰과 같음)
- finish:(id,r,u)=>plan(`${pn(ptOf(id))} ${r.min}분`,()=>r.sec>=60&&X.gyDone(id,r.min,u,r)),
+ // 한 것 적기: 1분이 안 되면 적지 않는다. 멈춘 것이면 남은 것이 계획에 남는다(휴대폰과 같음)
+ finish:(id,r,u)=>plan(`${pn(ptOf(id))} ${r.min}분`,()=>r.ok&&X.gyDone(id,r.min,u,r,ptOf(id)&&pn(ptOf(id)))),
  feel:v=>plan('',()=>X.gyFeel(v)),shot:(id,m)=>X.gyShot(id,m),post:(id,m)=>plan('피드에 게시했어요',()=>X.gyPost(id,m)),
  // 3D 마네킹과 근육 몸. host는 크기가 정해진 빈 칸
  // 바탕은 비운다(o.room이면 남색 방)

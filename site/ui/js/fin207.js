@@ -625,7 +625,7 @@ window.FN7 = (() => {
     R.pdone = (p) => {
       if (wide() || !p.n || !p.id) return o(p);
       const g = GY = gyo(p);
-      return `<section class="rd7"><div class="rd7t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><b>${p.s < 60 ? "1분 미만, 기록 안 됨" : "기록 저장됨"}</b><button class="q61dn" ${a("back")}>완료</button></div><div class="rd7c">${card(g)}</div><div class="rd7b">${pbt(pkg(), "k7b", "gy7g")}<button class="k7b gh" ${a("gy7s")}>사진 저장</button></div><div class="p rd7f">${qask()}${feels()}</div></section>`;
+      return `<section class="rd7"><div class="rd7t"><button class="ib" aria-label="뒤로" ${a("back")}>${ic("back", 24)}</button><b>${p.s < 60 && !p.add ? "1분 미만, 기록 안 됨" : "기록 저장됨"}</b><button class="q61dn" ${a("back")}>완료</button></div><div class="rd7c">${card(g)}</div><div class="rd7b">${pbt(pkg(), "k7b", "gy7g")}<button class="k7b gh" ${a("gy7s")}>사진 저장</button></div><div class="p rd7f">${qask()}${feels()}</div></section>`;
     };
   }
   A.gy7g = () => {

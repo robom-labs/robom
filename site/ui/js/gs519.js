@@ -36,6 +36,7 @@ const GS = (() => {
     const vs = {};
     for (const k of p.mv) if (g.M[k] && g.M[k].v0) vs[k] = g.M[k].v0;
     if (g.rd0) vs.rd = g.rd0;
+    if (p.vs.rs) vs.rs = p.vs.rs;
     return xstr(g.m0 || p.m, p.by, p.g, p.mv, vs);
   };
   const body = (c) => JSON.stringify([c.o, c.L.map((z) => [z.k, z.v, z.n, z.s, z.m])]);
@@ -58,6 +59,7 @@ const GS = (() => {
     const vs = { rd: Math.max(...c.L.map((z) => z.n)) };
     for (const z of c.L) vs[z.k] = z.v;
     vs.gs = [c.o, p.m, p.vs.rd || 0, ...c.L.map((z) => [z.k, z.n, z.s, z.m, p.vs[z.k] || 0].join("-"))].join("_");
+    if (p.vs.rs) vs.rs = p.vs.rs;
     return xstr(min(c), p.by, p.g, c.L.map((z) => z.k), vs);
   };
   /** 동작이 더해지거나 빠지거나 순서가 바뀐 때. 남은 동작의 설정은 그대로 */
@@ -67,6 +69,8 @@ const GS = (() => {
     if (!g) return "";
     const q = { rd: Math.max(...L.map((z) => z.n)), gs: [c.o, g.m0, g.rd0, ...L.map((z) => [z.k, z.n, z.s, z.m, (g.M[z.k] || {}).v0 || 0].join("-"))].join("_") };
     for (const z of L) q[z.k] = z.v;
+    // 동작이 달라졌으면 고친 것이다(xfix와 같은 표시, 571)
+    if (p.vs.rs || mv.join() !== p.mv.join()) q.rs = p.vs.rs || SET(h).rs;
     return xstr(min({ o: c.o, L }), p.by, p.g, mv, q);
   };
   const step = (f, z, d) => {
@@ -75,6 +79,27 @@ const GS = (() => {
     const v = z[f], u = d > 0 ? v < 60 ? 5 : 15 : v <= 60 ? 5 : 15;
     return clamp((d > 0 ? Math.floor(v / u) : Math.ceil(v / u)) * u + d * u, 0, 300);
   };
+  /** 실제로 한 세트 수(571). R: 반 넘게 한 동작의 세트 번호(한 차례대로), b: 이어 하기 전에 지나간 차례. 그때 이미 센 세트의 나머지는 다시 안 센다 */
+  const did = (R, b = []) => {
+    const r = [...new Set(R)].filter(Boolean), w = b.filter((z) => z.t === "work").at(-1);
+    return Math.max(1, r.length - (w && r[0] === w.r ? 1 : 0));
+  };
+  const len = (L) => L.reduce((t, z) => t + z.s, 0);
+  /** 멈춘 자리에서 이어 할 차례(571). i: 하던 차례, e: 그 차례에서 지난 초. 반 넘게 한 동작은 그다음부터, 덜 했으면 그 동작 앞의 쉼부터. 남은 것이 1분도 안 되면 0 */
+  const stop = (st, i, e) => {
+    const s = st[i], at = s ? Math.max(0, s.t === "rest" ? i : e >= s.s / 2 ? i + 1 : i - 1) : 0;
+    return len(st.slice(at)) < 60 ? 0 : at;
+  };
+  /** 그 차례부터 남은 분 */
+  const left = (st, at) => Math.max(1, Math.round(len(st.slice(at)) / 60));
+  /** 하다가 쉬운 동작으로 바꾼 차례표. i: 바꾼 차례(그 앞은 그대로), ez: { 처음 동작: 쉬운 동작 }. 칸 수가 줄어도 이어 할 자리를 찾게 처음 차례(o)를 달아 둔다 */
+  const ease = (st, i, ez) => st.flatMap((z, j) => {
+    const k = j < i ? "" : ez[z.k.replace("_R", "")], o = z.o ?? j;
+    if (!k) return [{ ...z, o }];
+    if (/_R$/.test(z.k) && j > i + 1) return [];
+    const v = sbase(k);
+    return [{ ...z, o, k, v, s: z.t === "rest" ? z.s : hold(k) ? v : v * Stage.rep(k) }];
+  });
   const range = (L, f) => { const a = L.map((z) => z[f]), lo = Math.min(...a), hi = Math.max(...a); return lo === hi ? `${lo}` : `${lo}~${hi}`; };
   /** 한 칸에 보일 값: [글, 단위][] */
   const val = (L, f) => {
@@ -96,6 +121,6 @@ const GS = (() => {
   };
   const sets = (c) => `${range(c.L, "n")}세트`;
   const say = (c) => { const R = ["s", "m"].flatMap((f) => who(c, [], f).map((z) => z[f])), a = Math.min(...R), b = Math.max(...R); return sets(c) + (R.length ? `, 휴식 ${a === b ? a : a + "~" + b}초` : ""); };
-  return { F, PK, hold, copy, base, read, of, home, same: (c) => body(c) === body(base(home(c.id))), steps, sec, min, id, moves, step, range, val, who, rest, sets, say, ms: (t) => [Math.floor(t / 60), t % 60] };
+  return { F, PK, hold, copy, base, read, of, home, same: (c) => body(c) === body(base(home(c.id))), steps, sec, min, id, moves, step, did, stop, left, ease, range, val, who, rest, sets, say, ms: (t) => [Math.floor(t / 60), t % 60] };
 })();
 window.GS = GS;
