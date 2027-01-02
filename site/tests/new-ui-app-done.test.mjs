@@ -41,12 +41,15 @@ test("어제 달린 것은 어제에. 없는 날, 앞날, 너무 오래된 날�
   for (const [i, date] of [undefined, "2027-01-03", "2020-01-01", "x"].entries()) w.done(msg({ id: `b${i}`, date }, { u: "", km: 6 + i }));
   assert.deepEqual(w.log.slice(1).map((r) => r.date), Array(4).fill("2026-12-28"));
 });
-test("다른 달리기는 따로 적고, 1분이 안 되는 것은 적지 않는다", () => {
+test("다른 달리기는 따로 적고, 5초가 안 되는 것은 적지 않는다", () => {
   const w = world();
   w.done(msg({}, { u: "" }));
   w.done(msg({ id: "a2" }, { u: "", sec: 2400, km: 7 }));
-  w.done(msg({ id: "a3" }, { u: "", sec: 42, km: 0.1 }));
+  w.done(msg({ id: "a3" }, { u: "", sec: 3, km: 0.01 }));
   assert.equal(w.log.length, 2);
+  const n = w.d["2026-12-28"].length;
+  w.done(msg({ id: "a4" }, { u: "", sec: 42, km: 0.1 }));
+  assert.deepEqual([w.log.length, w.d["2026-12-28"].length], [3, n], "짧은 것은 기록에만, 계획에는 안 들어간다");
 });
 test("앱이 받는 구간 수를 넘으면 남은 시간을 한 구간으로 묶어 전체 시간은 그대로", () => {
   const f = (app) => new Function("BX", "sum", `${part("const fitSegs =", "/** 고른 코치를")}\nreturn fitSegs;`)({ app }, (L, g) => L.reduce((s, x) => s + g(x), 0));
