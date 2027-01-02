@@ -15,4 +15,4 @@
 @media(max-width:740px){#pc .gy_ms button{width:40px;font-size:21px}#pc [data-pn="gym.left"]{gap:14px 12px}#pc .gy_st{width:300px}#pc .sdo button{padding-left:12px;padding-right:12px}#pc[data-s=gym]{--gy_h1:70px;--gy_n:124px}#pc .gy_g{grid-template-columns:minmax(0,1fr) 284px}#pc .gy_pl{width:284px}}
 /* 노트북(1366x768, 1280x720): 헬스 단추가 아래 부위 칸과, 자세 설명이 앞, 옆, 뒤 단추와 겹치던 것. 다 들어갈 높이를 먼저 잡는다 */
 @media(min-width:1180px) and (max-height:799px){#pc .gy_g{min-height:480px}}
-@media(min-width:1000px) and (max-width:1179px) and (max-height:799px){#pc .gy_g{min-height:456px}}
+@media(min-width:1000px) and (max-width:1179px) and (max-height:799px){#pc .gy_g{min-height:520px}}
