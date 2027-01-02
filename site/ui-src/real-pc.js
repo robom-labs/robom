@@ -179,6 +179,11 @@
   };
 
   pc_.here = () => HERE;
+  // 뛴 날의 페이스는 기록 화면과 같은 값으로(계획에 적힌 분과 km는 반올림한 값이라 어긋난다)
+  pc_.ran8 = (k, u) => {
+    const L = RC.map((q) => q[5].r).filter((r) => r && r.date === k && r.km > 0 && r.sec > 0), r = L.find((q) => q.blockId === u) || (L.length === 1 ? L[0] : null);
+    return r ? api.pf(r.sec / r.km) : "";
+  };
   // PC 화면의 작은 설정(글쇠, 이미 본 배지)도 휴대폰과 같은 저장 하나(robom:ui:v1)에 둔다
   pc_.keep = (k, v) => { if (v !== undefined) { S.pcx = { ...S.pcx, [k]: v }; save(); } return S.pcx?.[k]; };
 

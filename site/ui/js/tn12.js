@@ -988,7 +988,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     sheet(`<div class="p s9 e12 y12 vw7"><h2 class="h2">${esc(x.lg ? "롱런" : GN[x.g] || T9.nm9(x))} ${x.m}분</h2><div class="g7k ${/[elw]/.test(x.g) || x.lg ? "t" : ""}">${CO5(x)}</div></div>`);
   };
   let DY = null, VB = 0, RQ = 0;
-  const j7 = () => JSON.stringify([Plan.d, S.p9]), dy7o = (k) => {
+  const j7 = () => JSON.stringify([Plan.d, S.p9], (k, v) => k === "g5" ? undefined : v), dy7o = (k) => {
     VB = 0;
     if (DY && DY.k === k && $1("#layer .sh")) return;
     DY = { k, i: T9.W9.i, s: T9.snap(), j: j7() };
@@ -1164,7 +1164,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   // 자주 쓰는 시간. 지금 기록은 다섯, 목표는 지금보다 빠른 것 가운데 가까운 넷과 「없음」
   const QN = { 5: [20, 25, 30, 35, 40], 10: [40, 50, 60, 70, 80], 21: [90, 105, 120, 135, 150], 42: [180, 210, 240, 270, 300] }, QG = { 5: [14, 15, 16, 17, 18, 19, 20, 22, 23, 25, 27, 28, 30, 33, 35, 40, 45], 10: [30, 33, 35, 37, 38, 40, 42, 45, 48, 50, 53, 55, 57, 60, 65, 70, 75, 80, 90], 21: [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 130, 140, 150, 165, 180, 195], 42: [130, 140, 150, 160, 170, 180, 195, 210, 225, 240, 255, 270, 285, 300, 330, 360, 390] };
   const qk = () => {
-    const nv = RC.nv, L = nv ? [1, 3, 5, 10, 30] : RC.m ? QG[RC.d].filter((m) => m * 60 < RC.t).slice(-4) : QN[RC.d], v = nv ? RC.run || 1.5 : (RC.m ? RC.g : RC.t) / 60;
+    const nv = RC.nv, L = nv ? [1, 3, 5, 10, 30] : RC.m ? QG[RC.d].filter((m) => m * 60 < RC.t).slice(-4) : QN[RC.d], v = nv ? (RC.run || 1.5) === 1.5 ? 1 : RC.run : (RC.m ? RC.g : RC.t) / 60;
     const h = (m) => !nv && RC.d > 10 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}` : m + "분", l = (m) => nv ? `달리기 ${m}분` : m < 60 ? m + "분" : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`;
     return `<div class="qk12">${L.map((m) => `<button class="${v === m ? "on" : ""}" aria-pressed="${v === m}" aria-label="${l(m)}" ${a("rcq12", nv ? m : m * 60)}>${h(m)}</button>`).join("")}${RC.m && !nv ? `<button class="${RC.g ? "" : "on"}" aria-pressed="${!RC.g}" aria-label="목표 없음" ${a("rcg12")}>없음</button>` : ""}</div>`;
   };
@@ -1189,7 +1189,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   const rb = () => {
     const nv = RC.nv, m = RC.m && !nv, v = m ? RC.g || RC.t : RC.t;
     return `${RC.f ? "" : `<div class="sg12"><button class="${m ? "" : "on"}" aria-pressed="${!m}" ${a("rcm12", 0)}>지금</button><button class="${m ? "on" : ""}" aria-pressed="${m}" ${nv && wide() ? "disabled" : ""} ${a("rcm12", 1)}>목표</button></div>`}<div class="lv12"><button class="${nv ? "on" : ""}" aria-pressed="${!!nv}" ${m && wide() ? "disabled" : ""} ${a("rcd12", "nv")}>입문</button>${[5, 10, 21, 42].map((d) => `<button class="${!nv && RC.d === d ? "on" : ""}" aria-pressed="${!nv && RC.d === d}" ${a("rcd12", d)}>${DN[d]}</button>`).join("")}</div>
-<div class="rv12"><button class="ib" aria-label="빠르게" ${nv ? a("rcs12", -1) : a("rct12", -1)}>${ic("minus", 24)}</button><span>${nv ? `<em>입문</em>${((s) => s[0] === "쉬" ? `<b class="nv2 st">${s}</b>` : `<b class="nv2">${s.replace(", ", "").replace(/([가-힣]+) (\d+)분/g, "<i>$1</i>$2<i>분</i>")}</b>`)(K.stg(RC.run))}<small>하루 ${RC.mn || 20}분</small>` : `<em>${{ 5: "5K", 10: "10K", 21: "하프", 42: "풀코스" }[RC.d] || RC.d} ${m ? "목표" : "완주"} 기록</em><b>${m && !RC.g ? "없음" : clk(v)}</b><small>${m && !RC.g ? "&nbsp;" : pc(v / km(RC.d)) + "/km"}</small>`}</span><button class="ib" aria-label="느리게" ${nv ? a("rcs12", 1) : a("rct12", 1)}>${ic("plus", 24)}</button></div>${wide() ? "" : qk()}
+<div class="rv12"><button class="ib" aria-label="${nv ? "쉽게" : "빠르게"}" ${nv ? a("rcs12", -1) : a("rct12", -1)}>${ic("minus", 24)}</button><span>${nv ? `<em>입문</em>${((s) => s[0] === "쉬" ? `<b class="nv2 st">${s}</b>` : `<b class="nv2">${s.replace(", ", "").replace(/([가-힣]+) (\d+)분/g, "<i>$1</i>$2<i>분</i>")}</b>`)(K.stg(RC.run))}<small>하루 ${RC.mn || 20}분</small>` : `<em>${{ 5: "5K", 10: "10K", 21: "하프", 42: "풀코스" }[RC.d] || RC.d} ${m ? "목표" : "완주"} 기록</em><b>${m && !RC.g ? "없음" : clk(v)}</b><small>${m && !RC.g ? "&nbsp;" : pc(v / km(RC.d)) + "/km"}</small>`}</span><button class="ib" aria-label="${nv ? "어렵게" : "느리게"}" ${nv ? a("rcs12", 1) : a("rct12", 1)}>${ic("plus", 24)}</button></div>${wide() ? "" : qk()}
 <ul class="pc8l rl12 ${nv ? "off" : ""}">${paces()}</ul>${RC.f || !wide() ? "" : `<button class="ng12" ${m && RC.g ? a("rcg12") : "disabled"}>목표 없음</button>`}`;
   };
   const rs = () => put1("#rc12", rb());
