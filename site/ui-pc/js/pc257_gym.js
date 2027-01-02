@@ -24,7 +24,7 @@ const plan=s=>{const q=s.q;return`<div class="gy_rt"><h2 class="x_d">헬스 계�
 const parts=s=>{const p=rd(s).part;return`<div class="x_row gy_rw" style="--n:8"><button data-do="gy_bd"><b class="x_d">부위 선택</b><i class="x_ib"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.500" r="2"/><path d="M6.500 9.500h11M12 9.500V15l-3 6.500M12 15l3 6.500"/></svg></i></button>${G.parts().map(q=>`<button data-do="gy_p|${q.p}" aria-pressed="${q.p===p}"><b class="x_d">${PN[q.p]}</b>${th(G.standing()?PS5[q.p]:PM[q.p])}</button>`).join('')}</div>`};
 P.look('gym',{m:'gym',d:'full',cta:'line',html:()=>'<div class="gy_g"><section data-pn="gym.left"></section><section data-pn="gym.mid"></section><section class="x_gl" data-pn="gym.right"></section></div><section data-pn="gym.parts"></section>'});
 P.reg('gym',{init(s){Object.assign(s,{id:G.make('all',10),i:0,f:'s',sl:0,u:'',pl:0})},
- open(u,s){const x=u&&G.of(u);if(x){s.id=x.id;s.i=0;s.u=u;s.pl=0;P.draw(...ALL)}},enter(s){if(!s.id)s.id=G.make('all',10)},leave(){if(FM)FM.off();FM=null;if(H)H.off();H=null},resize(){P.draw(...ALL)},
+ open(u,s){const x=u&&G.of(u);if(x){s.id=x.id;s.i=0;s.u=u;s.pl=0;P.draw(...ALL)}},enter(s){if(!s.id)s.id=G.make('all',10)},leave(s){if(s)s.u='';if(FM)FM.off();FM=null;if(H)H.off();H=null},resize(){P.draw(...ALL)},
  // 세로 태블릿: 이름 길이만큼 글자를 줄여 단추를 화면 안에(551)
  panes:{left:{body:left,after:e=>{const h=e.querySelector('h1');if(h)h.style.setProperty('--gy_k',h.textContent.length*.72+.75)}},mid:{body:mid,after:mount},right:{body:right},parts:{body:parts}},
  keys:{ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),' ':()=>O.gy_go()}});
@@ -32,11 +32,13 @@ const step=n=>{const s=S(),L=rd(s).moves.length;O.gy_i((s.i+n+L)%L)};
 const put=(r,say,i,quiet)=>{const s=S(),old={id:s.id,i:s.i},m0=G.read(old.id).m;if(!r.ok)return P.say(r.why);s.id=r.id;if(!quiet)s.sel=[];s.was='';if(i!=null)s.i=i;s.i=Math.min(s.i,rd(s).moves.length-1);if(s.u){const p=G.edit(s.u,s.id);quiet?p.run():P.act(p.say,p.run)}else if(!quiet&&r.m!==m0)P.say(`${r.m}분으로 변경했어요`);P.draw('gym.left','gym.right','gym.parts');sync()};
 P.drag.gy={can:(a,b)=>b[0]==='gy'&&a[1]!==b[1]?'이동':'',do:(a,b)=>put(G.order(S().id,+a[1],+b[1]),'',+b[1])};
 const pick=(t,L,d)=>P.win({id:'gy_k',w:640,title:t,body:()=>`<div class="gy_kl">${L.map(m=>`<button data-do="${d}|${m.k}">${th(m.k)}<b>${esc(m.n)}</b></button>`).join('')}</div>`});
+// 변경 중이면 계획에도 적는다. 그사이 끝냈거나 없어진 것이면 변경을 마친다
+const to=s=>{const x=s.u&&G.of(s.u);if(!x||x.done)return s.u='';const p=G.edit(s.u,s.id);P.act(p.say,p.run)};
 const MP={glutes:'glu',hipside:'glu',quads:'low',hams:'low',inner:'low',hipflex:'low',calves:'clf',shin:'clf',core:'cor',side:'cor',back:'cor',chest:'up',arms:'up'};
 Object.assign(O,{
- gy_p:p=>{const s=S();s.id=G.make(p,G.minutes().reduce((a,b)=>Math.abs(b-rd(s).m)<Math.abs(a-rd(s).m)?b:a));s.i=0;s.sel=[];s.was='';s.u='';s.pl=0;P.shut('gy_b');P.draw('gym.left','gym.right','gym.parts');sync()},
- gy_fs:v=>{G.standing(+v);const s=S();if(s.u)return P.draw('gym.left');const z=rd(s);O.gy_p(z.part||'all')},
- gy_m:m=>{const s=S(),z=rd(s);s.id=G.make(z.part||'all',+m);s.i=0;s.sel=[];s.was='';if(s.u){const p=G.edit(s.u,s.id);P.act(p.say,p.run)}P.draw('gym.left','gym.right');sync()},
+ gy_p:p=>{const s=S();s.id=G.make(p,Math.max(5,Math.min(60,Math.round(rd(s).m/5)*5)));s.i=0;s.sel=[];s.was='';s.pl=0;to(s);P.shut('gy_b');P.draw('gym.left','gym.right','gym.parts');sync()},
+ gy_fs:v=>{G.standing(+v);O.gy_p(rd(S()).part||'all')},
+ gy_m:m=>{const s=S(),r=G.time(s.id,+m);if(!r.ok)return P.say(r.why);s.id=r.id;s.i=0;s.sel=[];s.was='';to(s);P.draw('gym.left','gym.right');sync()},
  // 누르면 그것만, Ctrl(맥은 command)은 더하기, Shift는 사이 전부. 다시 누르면 전체로
  gy_i:(i,ev)=>{const s=S(),n=rd(s).moves.length,L=SL(s),e=ev&&(ev.ctrlKey||ev.metaKey),h=ev&&ev.shiftKey;i=+i;if(h&&L.length){const a=Math.min(s.i,i),b=Math.max(s.i,i);s.sel=[...Array(b-a+1)].map((_,x)=>a+x)}else if(e)s.sel=L.includes(i)?L.filter(x=>x!==i):[...L,i].sort((a,b)=>a-b);else s.sel=L.length===1&&L[0]===i?[]:[i];if(s.sel.length===n)s.sel=[];s.i=i;P.draw('gym.right');sync()},
  gy_ga:()=>{const s=S();s.sel=[];P.draw('gym.right');sync()},
@@ -63,8 +65,8 @@ let B=null;P.hv.gy_mu=k=>{B&&B.set(k?[k]:[])};
 /* ── 따라 하기 */
 let R=null,E=null;const bk=k=>k.replace(/_R$/,'');
 const see=()=>{const e=document.querySelector('.gy_run');if(!e||!R)return;const z=R.p.see(),q=s=>e.querySelector(s),st=z.step,m=z.move;G.speak(z,R.v);
- q('.gy_rn').textContent=z.moving&&!st.hold?z.rep:z.left;q('.gy_ru').textContent=z.moving&&!st.hold?`/ ${st.v}회`:'초';q('.gy_rs').textContent=z.moving?(m.side?(z.other?'왼쪽':'오른쪽'):st.hold?'남은 시간':'횟수'):z.i?'휴식':'준비';
- const nm=m.n;if(q('.gy_rh').textContent!==nm)q('.gy_rh').textContent=nm;q('.gy_rc').textContent=m.cue||'';const nq=R.L.slice(z.i+1).find(x=>x.t==='work'&&bk(x.k)!==bk(st.k)),nx=z.moving&&nq?G.read(R.id).moves.find(x=>x.k===bk(nq.k))?.n||'':'';q('.gy_nx').innerHTML=nx?`<span>다음</span>${esc(nx)}`:'';q('.gy_rr').textContent=st.rounds>1?`${st.round}/${st.rounds}세트`:'';
+ q('.gy_rn').textContent=z.moving&&!st.hold?z.rep:z.left;q('.gy_ru').textContent=z.moving&&!st.hold?`/ ${st.v}회`:'초';q('.gy_rs').textContent=z.moving?(m.side?(z.other?'오른쪽':'왼쪽'):st.hold?'남은 시간':'횟수'):z.i?'휴식':'준비';
+ const nm=m.n;if(q('.gy_rh').textContent!==nm)q('.gy_rh').textContent=nm;q('.gy_rc').textContent=m.cue||'';const nq=R.L.slice(z.i+1).find(x=>x.t==='work'&&bk(x.k)!==bk(st.k)),nx=z.moving&&nq?G.move(bk(nq.k)).n:'';q('.gy_nx').innerHTML=nx?`<span>다음</span>${esc(nx)}`:'';q('.gy_rr').textContent=st.rounds>1?`${st.round}/${st.rounds}세트`:'';
  const on=q('[data-do=gy_tg]');if(on.dataset.r!==String(z.run)){on.dataset.r=z.run;on.innerHTML=(z.run?'<svg width="26" height="26" viewBox="0 0 26 26"><path d="M7 4v18M19 4v18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>':PLAY)+(z.run?'일시정지':'계속')}
  q('[data-do=gy_rl]').setAttribute('aria-pressed',z.slow);e.style.setProperty('--p',z.passed/z.total);if(R.H.k!==st.k){R.H.set(st.k);R.H.k=st.k}if(R.at!==z.i&&R.H.el&&R.H.el._m){R.at=z.i;R.H.el._m.ax=[...new Set(R.L.slice(z.i).map(x=>x.k))].slice(0,3)}R.H.slow(z.slow&&z.moving);z.run?R.H.play():R.H.pause()};
 const start=id=>{const s=S();stop();if(A.gyWarm)A.gyWarm();P.win({id:'gy_run',w:9999,close:stop,body:()=>`<div class="gy_run"><i class="gy_pg"></i><button class="x_ib gy_cl" data-do="gy_xx" aria-label="닫기">${ic('x',30)}</button><div class="gy_rm"></div><div class="fm"></div><div class="gy_ri"><b class="gy_rr"></b><h1 class="x_d gy_rh"></h1><p class="gy_rc"></p><b class="gy_rs"></b><b class="x_n gy_rb"><span class="gy_rn"></span><small class="gy_ru"></small></b><b class="gy_nx"></b></div><div class="gy_rk"><button class="x_ob" data-do="gy_rp">이전</button><button class="x_cta" data-do="gy_tg"></button><button class="x_ob" data-do="gy_nn">다음</button><button class="x_ob" data-do="gy_mr">10초 추가</button><button class="x_ob" data-do="gy_rv" aria-pressed="${G.voice()}">구령</button><button class="x_ob" data-do="gy_rl" aria-pressed="false">느리게</button></div></div>`,after:b=>{const h=b.querySelector('.gy_rm'),L=G.steps(id);R={id,L,u:s.u,v:{}};R.H=G.model(h,L[0].k,{spin:false});R.H.k=L[0].k;

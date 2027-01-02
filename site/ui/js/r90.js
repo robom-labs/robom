@@ -1057,14 +1057,7 @@ const R9 = (() => {
       return keep(() => 0);
     }
     if (p.cs || p.my) {
-      const o = own2(p), k = m / x.m;
-      let B = null;
-      for (let rd = 1; rd <= 6; rd++) {
-        const g = rd * o.q.length - 1, rs = (m * 60 - xsec(o.q, rd, 0)) / Math.max(1, g);
-        if (rs < 8 || rs > 75) continue;
-        const c = Math.abs(rs - o.rs);
-        if (!B || c < B.c) B = { c, rd, rs };
-      }
+      const o = own2(p), B = xtm(o.q, o.rs, m);
       if (!B) return toast(+d > 0 ? "동작을 더하면 더 길게 할 수 있어요" : "동작을 빼면 더 짧게 할 수 있어요");
       o.rd = B.rd;
       o.rs = B.rs;

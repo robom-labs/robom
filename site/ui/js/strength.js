@@ -254,6 +254,15 @@ const xfix = (id, q, rd, rest) => {
   const rs = Math.round(rest), p = xpar(id), vs = { ...Object.fromEntries(q.map((z) => [z.k, z.v])), rd }, mk = (v) => xstr(Math.max(1, Math.round(xsec(q, rd, rs) / 60)), p.by, p.g, q.map((z) => z.k), v), s = mk(vs), x = SET(s);
   return x.rs === rs && x.rd === rd && x.m === xpar(s).m && x.q.every((z, i) => z.v === q[i].v) ? s : mk({ ...vs, rs });
 };
+/** 고친 동작과 횟수는 그대로 두고 m분에 맞는 세트와 쉬는 시간(571). 쉬는 시간이 지금과 가장 가까운 것, 맞출 수 없으면 null. 휴대폰과 PC가 같이 쓴다 */
+const xtm = (q, rs, m) => {
+  let B = null;
+  for (let rd = 1; rd <= 6; rd++) {
+    const g = rd * q.length - 1, r = (m * 60 - xsec(q, rd, 0)) / Math.max(1, g), c = Math.abs(r - rs);
+    if (r >= 8 && r <= 75 && (!B || c < B.c)) B = { c, rd, rs: r };
+  }
+  return B;
+};
 const hfk = (id) => {
   if (!/^x\d/.test(id)) return id;
   const z = xpar(id);
