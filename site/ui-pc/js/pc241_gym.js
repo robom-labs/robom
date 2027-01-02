@@ -12,8 +12,9 @@ Object.assign(X,{
  gyEdit:(u,id,m,n,p)=>X.calm(()=>{const f=Plan.find(u);if(!f||f[2].k!=='str'||f[2].done)return false;if(f[2].id===id&&!f[2].mv&&!f[2].rd)return true;Object.assign(f[2],{id,m,n,nn:n,pt:p});for(const k of['mv','rd','at','m0'])delete f[2][k];Plan.save();T9.redo();return true}),
  gyFind:u=>{const f=Plan.find(u);return f&&f[2].k==='str'?{k:f[0],id:f[2].id,m:f[2].m,done:!!f[2].done,at:f[2].at&&f[2].at.id===f[2].id?f[2].at:null}:null},
  gyDone:(id,m,u,r,n)=>X.calm(()=>{const old=new Set(Object.values(Plan.d).flat().map(x=>x.u)),{z,sum,was}=slog(id,m,u,r.sec,r.at,{st:r.st,a0:r.a0,dm:r.moves,rn:r.rounds,ez:r.ez});if(n&&!z.nn&&!old.has(z.u)){z.n=z.nn=n;Plan.save()}if(X.gyLog)X.gyLog(z.u,{...sum,was});T9.redo();return true}),
- gyPlan:()=>S.ho7?{m:S.ho7.m,days:S.ho7.days.slice()}:null,
- gyPlanSet:(m,d)=>X.calm(()=>{A.ho7();A.ho7m(m);const now=S.ho7?S.ho7.days.slice():[0,2,4];d.filter(x=>!now.includes(x)).forEach(x=>A.ho7d(x));now.filter(x=>!d.includes(x)).forEach(x=>A.ho7d(x));A.ho7g();return true}),
+ // 휴대폰은 월요일이 0, PC 화면은 일요일이 0(571)
+ gyPlan:()=>S.ho7?{m:S.ho7.m,days:S.ho7.days.map(x=>(x+1)%7).sort((a,b)=>a-b)}:null,
+ gyPlanSet:(m,w)=>X.calm(()=>{const d=w.map(x=>(x+6)%7).sort((a,b)=>a-b);A.ho7();A.ho7m(m);const now=S.ho7?S.ho7.days.slice():[0,2,4];d.filter(x=>!now.includes(x)).forEach(x=>A.ho7d(x));now.filter(x=>!d.includes(x)).forEach(x=>A.ho7d(x));A.ho7g();return true}),
  gyPlanOff:()=>X.calm(()=>{if(!S.ho7)return false;for(const k in Plan.d)if(k>=TODAY)Plan.d[k]=Plan.d[k].filter(x=>!x.ho7||x.done);delete S.ho7;save();T9.redo();return true}),
  // S.wc와 휴대폰이 쥔 WC는 되돌리기 뒤 서로 다른 것이 된다. 읽을 때마다 맞춘다
  prep:()=>{if(S.wc&&S.wc!==WC)S.wc=Object.assign(WC,S.wc);return{w:!!WC.w,wm:WC.wm,c:!!WC.c,cm:WC.cm}},

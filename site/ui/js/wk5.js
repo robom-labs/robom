@@ -2933,10 +2933,10 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     }
     let h = oc();
     h = h.replace(/<div class="c5d"><h2>([^<]*)<\/h2>([\s\S]*?)(<small>|<p>)/, (x, d, mid, t2) => /c5q|c5b/.test(mid) ? x : `<div class="c5d i">${mid}${t2}<b class="dl">${d}</b> `);
-    const f = TS.cm ? pd(TS.cm) : pd(TS.cd.slice(0, 8) + "01"), m = iso(f).slice(0, 7), pr = on(), s = Math.round(msum(m)), t0_ = mt(pr, m), t = wide() ? t0_ : Math.max(NM7.ran(NM7.days(m)), Math.round(t0_ + NM7.more(NM7.days(m)))), D = wide() ? Object.keys(Plan.d).filter((k) => G.ym(k) === m).reduce((x, k) => x + dn1(k), 0) : NM7.ran(NM7.days(m)), now = TODAY.slice(0, 7), past = m < now, sh = pr && !past && !pr.p.nv && (wide() || (pr.mk7 || {})[m] != null && !G.rcs().some((r) => G.ym(r.d) === m)) && !easy7(pr, Math.max(T9.wkN(pr), 0)) ? t0_ - s - mws(pr, m) : 0, fm7 = Math.min(sh, Math.max(3, Math.ceil(lft7(m) * 0.25))), wf7 = sh >= 2 || 0 ? wfil(pr, m) : null;
+    const f = TS.cm ? pd(TS.cm) : pd(TS.cd.slice(0, 8) + "01"), m = iso(f).slice(0, 7), pr = on(), s = Math.round(msum(m)), t0_ = mt(pr, m), D = wide() ? Object.keys(Plan.d).filter((k) => G.ym(k) === m).reduce((x, k) => x + dn1(k), 0) : NM7.ran(NM7.days(m)), t = wide() ? t0_ : D && !NM7.left(NM7.days(m)) && !mws(pr, m) ? D : Math.max(D, Math.round(t0_ + NM7.more(NM7.days(m)))), /* 더 뛸 것이 없으면 뛴 거리 그대로, 한 주와 같게(571) */ now = TODAY.slice(0, 7), past = m < now, sh = pr && !past && !pr.p.nv && (wide() || (pr.mk7 || {})[m] != null && !G.rcs().some((r) => G.ym(r.d) === m)) && !easy7(pr, Math.max(T9.wkN(pr), 0)) ? t0_ - s - mws(pr, m) : 0, fm7 = Math.min(sh, Math.max(3, Math.ceil(lft7(m) * 0.25))), wf7 = sh >= 2 || 0 ? wfil(pr, m) : null;
     const i = h.indexOf('<div class="c5h">'), j = h.indexOf('<div class="c5g">');
     const ho7m = !pr && !D && S.ho7 ? Object.keys(Plan.d).filter((k) => G.ym(k) === m).reduce((x, k) => x + (Plan.d[k] || []).filter((z) => z.k === "str" && !z.sk).length, 0) : null;
-    h = h.slice(0, i) + `<div class="w7t m7t"><button class="ib" aria-label="지난달" ${a("cmv", -1)}>${ic("back", 20)}</button><b>${f.getMonth() + 1}월</b><button class="ib nx" aria-label="다음 달" ${a("cmv", 1)}>${ic("back", 20)}</button>${m !== now ? `<button class="w7g" ${a("cmt6")}>오늘</button>` : ""}<span class="f1"></span>${TG("cal")}</div><div class="gh5m w7n m7n ${String(f1(D) + t).length >= 6 ? "l7" : ""}">${D > 0 && !past ? `<b class="d">${f1(D)}</b><i>/</i>` : ""}<button class="m7b" ${pr && !past ? a("m7q") : "disabled"}><b>${ho7m != null ? ho7m : past ? f1(D) : t}</b><small>${ho7m != null ? "회" : un(pr)}</small></button><span class="f1"></span>${pr && !past && !pr.p.nv ? `<button class="w7s6" ${a("m7q")}>${wide() ? ic("sliders", 20) + "조정" : "수정"}</button>` : ""}</div>${wf7 ? `<button class="lvtp m7l" ${a("m7f")}><span>${!wide() && ($("#app").dataset.fs === "big" || wf7[1].length > 12) ? "" : "이번 주 "}${wf7[0]}km 부족</span><b>${wf7[1]}</b></button>` : sh >= 3 && G.mweeks(pr, m).some((i2) => i2 > T9.wkN(pr) && pl(pr, i2)) ? `<button class="lvtp m7l" ${a("m7f")}><span>${sh}km 부족</span><b>${fm7 < sh - 1 ? fm7 + "km " : ""}추가</b></button>` : ""}` + h.slice(j);
+    h = h.slice(0, i) + `<div class="w7t m7t"><button class="ib" aria-label="지난달" ${a("cmv", -1)}>${ic("back", 20)}</button><b>${f.getMonth() + 1}월</b><button class="ib nx" aria-label="다음 달" ${a("cmv", 1)}>${ic("back", 20)}</button>${m !== now ? `<button class="w7g" ${a("cmt6")}>오늘</button>` : ""}<span class="f1"></span>${TG("cal")}</div><div class="gh5m w7n m7n ${String(f1(D) + t).length >= 6 ? "l7" : ""}">${D > 0 && !past && D < t ? `<b class="d">${f1(D)}</b><i>/</i>` : ""}<button class="m7b" ${pr && !past ? a("m7q") : "disabled"}><b>${ho7m != null ? ho7m : past || t === D ? f1(D) : t}</b><small>${ho7m != null ? "회" : un(pr)}</small></button><span class="f1"></span>${pr && !past && !pr.p.nv ? `<button class="w7s6" ${a("m7q")}>${wide() ? ic("sliders", 20) + "조정" : "수정"}</button>` : ""}</div>${wf7 ? `<button class="lvtp m7l" ${a("m7f")}><span>${!wide() && ($("#app").dataset.fs === "big" || wf7[1].length > 12) ? "" : "이번 주 "}${wf7[0]}km 부족</span><b>${wf7[1]}</b></button>` : sh >= 3 && G.mweeks(pr, m).some((i2) => i2 > T9.wkN(pr) && pl(pr, i2)) ? `<button class="lvtp m7l" ${a("m7f")}><span>${sh}km 부족</span><b>${fm7 < sh - 1 ? fm7 + "km " : ""}추가</b></button>` : ""}` + h.slice(j);
     const s0 = iso(dadd(f, -f.getDay()));
     let w = 0;
     h = h.replace("<span>토</span><span></span>", `<span>토</span><span class="kmh">${ho7m != null ? "" : un(pr)}</span>`);
@@ -3311,11 +3311,11 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
       }
       delete pr.off;
       if (pr.tg0) {
-        pr.tg = pr.tg0;
+        pr.tg = { ...pr.tg0, ...pr.tg || {} }; // 쉬는 동안 적은 한 주와 한 달 거리는 재개해도 그대로(571)
         delete pr.tg0;
       }
       if (pr.mk0) {
-        pr.mk7 = pr.mk0;
+        pr.mk7 = { ...pr.mk0, ...pr.mk7 || {} };
         delete pr.mk0;
       }
       G.blk(pr, T9.wkN(pr));

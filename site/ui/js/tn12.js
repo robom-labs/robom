@@ -54,10 +54,11 @@ window.TN12 = (() => {
     const L = P9.LID || {};
     return x.g && GN[x.g] ? x.g : Object.keys(L).find((g) => GN[g] && L[g] === x.id) || "n";
   };
-  const q5 = window.Q5 = (x) => {
+  // vd: 이 사람의 지금 수준이 아닌 다른 수준으로 셀 때(QR로 온 한 주를 담기 전, 571)
+  const q5 = window.Q5 = (x, vd) => {
     try {
       if (document.querySelector("#app.wide") || !x || x.k !== "run" || !"tfr".includes(x.g || "-") || x.lg) return "";
-      const s = R9.sg(x) || T9.sg9({ ...x, k: "run" });
+      const s = vd && !(x.i && x.i.v) ? T9.sg9(x, vd) : R9.sg(x) || T9.sg9({ ...x, k: "run" });
       if (!s || !s.L) return "";
       if (s.rep) {
         const p = s.pair[0];
@@ -216,7 +217,7 @@ window.TN12 = (() => {
     const i = Z.i, ks = T9.ks7(pr, i);
     fill(pr, i);
     inh(pr);
-    const nv = pr.p.nv, past = ks[6] < TODAY, D = ks.map((k) => dayv(pr, k)), dn = one1(D.reduce((t2, d) => t2 + d.R.filter((x) => x.done).reduce((q, x) => q + (nv ? mnr(x) : x.rk ? x.dk : kvr(x)), 0), 0)), t = Math.max(dn, G.r1((nv ? ks.reduce((t2, k) => t2 + day(pr, k).R.reduce((q, x) => q + mnr(x), 0), 0) : K.wt(pr, i)) + NM7.more(ks))), end7 = ks.every((k, j) => k < TODAY || k === TODAY && D[j].R.length && D[j].R.every((x) => x.done)), /* 이번 주에 더 뛸 날이 없으면 누를 것이 없다: 누르면 다음 주들이 대신 바뀌었다(564) */ n = wn(pr, i, ks);
+    const nv = pr.p.nv, past = ks[6] < TODAY, D = ks.map((k) => dayv(pr, k)), dn = one1(D.reduce((t2, d) => t2 + d.R.filter((x) => x.done).reduce((q, x) => q + (nv ? mnr(x) : x.rk ? x.dk : kvr(x)), 0), 0)), t = !nv && dn && !NM7.left(ks) ? dn : Math.max(dn, G.r1((nv ? ks.reduce((t2, k) => t2 + day(pr, k).R.reduce((q, x) => q + mnr(x), 0), 0) : K.wt(pr, i)) + NM7.more(ks))), /* 더 뛸 것이 없으면 뛴 거리 그대로(571) */ end7 = ks.every((k, j) => k < TODAY || k === TODAY && D[j].R.length && D[j].R.every((x) => x.done)), /* 이번 주에 더 뛸 날이 없으면 누를 것이 없다: 누르면 다음 주들이 대신 바뀌었다(564) */ n = wn(pr, i, ks);
     return `<section class="k5 st5 wk5 lv p12">${K.bk(1, pr.p)}<div class="k5t">${T9.tabs("prog").replace(/<button class="pc8"[\s\S]*?<\/button>/, chip(pr))}</div>
 <div class="h12"><button class="t12" ${a("tt", "cal")}>월간</button><span class="w12"><button class="ib" aria-label="앞 주" ${i ? a("wi9", i - 1) : "disabled"}>${ic("back", 20)}</button><b>${n}</b><button class="ib nx" aria-label="뒤 주" ${a("wi9", i + 1)}>${ic("back", 20)}</button></span>${past ? '<span class="t12 no"></span>' : `<button class="t12" ${a("ed12")}>수정</button>`}</div>
 <div class="b12 ${dn ? "dn7" : ""} ${pr.off && off(pr, TODAY) ? "of7" : ""}"><span class="v12">${dn && dn < t && ks.some((k) => day(pr, k).R.length) ? `<b class="d">${dn}</b><i>/</i>` : ""}<button ${past || nv || end7 ? "disabled" : a("w7j")} aria-label="주간 거리"><b>${t}</b><small>${nv ? "분" : "km"}</small></button></span>${nv ? `<small class="y12d">하루 ${pr.p.mn || 20}분</small>` : ""}${past ? "" : `<span class="w7pm"><button class="ib" aria-label="줄이기" ${end7 ? "disabled" : a("w7x", -1)}>${ic("minus", 24)}</button><button class="ib" aria-label="늘리기" ${end7 ? "disabled" : a("w7x", 1)}>${ic("plus", 24)}</button></span>`}</div>

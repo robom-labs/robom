@@ -61,6 +61,7 @@ const met8 = () => {
   x.done = 1;
   x.did ??= Math.max(1, Math.round(r.sec / 60));
   x.dk ??= +r.km.toFixed(2);
+  x.rid = r.id; // 번호로 이어지지 않은 기록이라, 어느 기록인지 적어 둔다. 그 기록을 지우면 안 뛴 것으로 돌린다(571)
 };
 /** OLD: 옛 화면의 프로그램(지금 보여 주는 것). ENDED: 방금 끝낸 것(되돌리기). RDY: 다른 기기 것까지 받아서 주마다 고치기를 해도 되는 때. */
 let OLD = "", ENDED = null, RDY = 0, DRY = 0, FROM = null; // FROM: 새 계획이 시작해서 옛 프로그램을 가린 날
@@ -266,17 +267,18 @@ bestRec = () => [];
 let gym9 = null;
 A.gywm = () => B.more().then((m) => (gym9 = m[1]));
 /** 되돌리면 기록도 같이. */
-/** 기록을 지운다. 그 기록이 끝낸 훈련도 안 뛴 것으로 돌린다(자유 러닝 줄은 뺀다). 계획부터 적고 기록을 지운다: 지우면 계획을 다시 읽는다(566). */
+/** 기록을 지운다. 그 기록이 끝낸 훈련도 안 뛴 것으로 돌린다(자유 러닝과 손으로 더한 줄은 뺀다). 계획부터 적고 기록을 지운다: 지우면 계획을 다시 읽는다(566). */
 RB.undone = (id) => {
-  const L = B.log.read(), r = L.find((q) => q.id === id), u = r && r.blockId, f = u && !L.some((q) => q.id !== id && q.blockId === u) && Plan.find(u);
+  const L = B.log.read(), r = L.find((q) => q.id === id), u = r && r.blockId, met = () => { for (const k in Plan.d) { const x = Plan.d[k].find((q) => q.rid === id); if (x) return [k, 0, x]; } };
+  const f = (!u || !L.some((q) => q.id !== id && q.blockId === u)) && (u && Plan.find(u) || met());
   if (f) {
     const x = f[2], p = x.pf && Plan.find(x.pf);
     // 나눠 한 헬스의 앞부분이면 그 줄을 빼고 남은 것을 처음 분으로(571)
     if (x.pf) {
       Plan.d[f[0]] = Plan.d[f[0]].filter((y) => y !== x);
       if (p && !p[2].done && p[2].m0) { p[2].m = p[2].m0; delete p[2].m0; delete p[2].at; }
-    } else if (x.id === FREE_) Plan.d[f[0]] = Plan.d[f[0]].filter((y) => y !== x);
-    else for (const k of ["done", "did", "dk", "fl"]) delete x[k];
+    } else if (x.id === FREE_ || x.hnd) Plan.d[f[0]] = Plan.d[f[0]].filter((y) => y !== x);
+    else for (const k of ["done", "did", "dk", "fl", "rid"]) delete x[k];
     Plan.save();
   }
   B.log.remove(id);
@@ -287,13 +289,19 @@ A.gyjn = (u, was, sec, moves, sets) => {
   const r = B.log.read().find((q) => q.blockId && (q.blockId === u || q.blockId === was)), g = r && r.strength || {};
   return !!r && !!B.log.patch(r.id, { blockId: u, sec: Math.max(r.sec, Math.round(sec)), strength: { moves: Math.max(g.moves || 0, moves), sets: Math.max(g.sets || 0, sets) } });
 };
+/** 지난 날에 「러닝 기록 추가」로 더한 줄을 기록에도 하나(571): 같은 날, 적은 시간, 훈련에 보이는 그 거리. 시간으로 짜는 입문은 거리를 안 적는다. 되돌리면 gylx 로 함께 빠진다. */
+A.rnlg = (k, x) => {
+  const km = T9.on9()?.p?.nv ? 0 : PG5.r1(PG5.kv(x));
+  const put = () => Plan.find(x.u) && !B.log.read().some((r) => r.blockId === x.u) && gym9.addRun({ date: k, km, sec: x.did * 60, from: "quick", origin: "manual", kind: "run", blockId: x.u });
+  return gym9 ? put() : A.gywm().then(put);
+};
 A.gylg = (u, sec, moves, sets, was) => {
   if (!(sec >= 60)) return;
   const put = (m) => A.gyjn(u, was, sec, moves, sets) || m.addRun({ date: TODAY, km: 0, sec: Math.round(sec), from: "timer", origin: "timer", kind: "strength", strength: { moves, sets }, blockId: u });
   return gym9 ? put(gym9) : A.gywm().then(() => put(gym9));
 };
 /** 547: 방금 끝난 달리기 하나가 새로 들어왔으면 받은 배지를 보인다. 손으로 적은 것, 오래된 것, 한꺼번에 들어온 것은 조용히 둔다. */
-const fresh9 = (r) => { const end = (r.startAt ? r.startAt + r.sec * 1000 : +r.at || Date.parse(r.at)) || 0; return r.from !== "manual" && B.log.kind(r) !== "strength" && Date.now() - end < 9e5; };
+const fresh9 = (r) => { const end = (r.startAt ? r.startAt + r.sec * 1000 : +r.at || Date.parse(r.at)) || 0; return r.from !== "quick" && r.origin !== "manual" && B.log.kind(r) !== "strength" && Date.now() - end < 9e5; };
 B.log.on(() => {
   const was = new Set(RC.map((x) => x[5]?.id)), M = window.ML5, b = M?.won && M.snap();
   pull(); recs();
