@@ -4412,6 +4412,8 @@ ${E ? `<div class="wz-nx"><h3>지금</h3><div class="wz-nr">${ks.map((k, j) => `
           F.m = M90.mount(e.querySelector(".f8b"), { id: k, spin: true, ui: false });
           try {
             F.m.el._m.cr = true;
+            // 다음에 나올 동작을 쉬는 동안 미리 셈해 둔다
+            F.m.el._m.ax = [...new Set(F.L.slice(F.i).map((q) => q.z.k))].slice(0, 3);
           } catch (z) {
           }
         }

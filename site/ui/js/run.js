@@ -403,6 +403,7 @@ function hdraw() {
     const L = x.k === "str" ? hreel(x) : [], c = st.querySelector("canvas");
     if (L.length > 1 && c) {
       let i = 0;
+      if (c._m) c._m.ax = [...new Set(L)].slice(0, 6);
       HB_t.i = setInterval(() => {
         if (!c.isConnected) return clearInterval(HB_t.i);
         Mv.swap(c, L[i = (i + 1) % L.length]);
