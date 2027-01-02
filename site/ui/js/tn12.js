@@ -1056,7 +1056,21 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
   {
     const o2 = A.w7r;
     A.w7r = (...q) => {
+      // 쉬는 동안 적은 한 주 거리는 재개한 뒤 그 숫자로 다시 적는다(571)
+      const p = on(), K0 = p && p.wk0 && p.ks0 ? Object.keys(p.ks0).filter((i) => (p.wk[i] || {}).ks).map((i) => [+i, p.wk[i].ks]) : [], s = K0.length ? T9.snap() : 0;
       const r = NM7.resume(() => o2(...q));
+      if (p) delete p.ks0;
+      if (K0.length) {
+        const i0 = T9.W9.i;
+        K0.forEach(([i, v]) => {
+          T9.W9.i = i;
+          KM7(v);
+        });
+        T9.W9.i = i0;
+        T9.redo();
+        re();
+        T9.say9("오늘부터 재개했어요", T9.undo(s));
+      }
       if (!wide()) {
         DY = null;
         if ($1("#ed12")) {
@@ -1429,8 +1443,9 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     p.kn9 = p.kn9 || {};
     if (v) p.kn9[i] = v;
     else delete p.kn9[i];
+    if (p.wk0) (p.ks0 = p.ks0 || {})[i] = 1; // 쉬는 동안 거리를 고친 주
   };
-  let TYP = 0;
+  let TYP = 0, KM7 = () => {};
   const ks12 = (i, g) => {
     const p = on();
     if (!p || p.p.nv || wide()) return;
@@ -1534,6 +1549,11 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
         return r;
       };
     }
+    KM7 = (v) => {
+      TYP = v;
+      go1(v);
+      TYP = 0;
+    };
     A.w7jg = (v) => {
       if (wide()) return oj(v);
       closeSheet();
