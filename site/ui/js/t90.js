@@ -780,12 +780,14 @@ const T9 = (() => {
     }
     return null;
   };
-  const snap = () => [JSON.stringify(Plan.d), JSON.stringify(S.p9), JSON.stringify([S.rk9 || null, S.me9 || null, S.wu9 || null])], undo = (s) => () => {
+  const snap = () => [JSON.stringify(Plan.d), JSON.stringify(S.p9), JSON.stringify([S.rk9 || null, S.me9 || null, S.wu9 || null, S.nm7 || null, S.dn7 || null])], undo = (s) => () => {
     Plan.d = JSON.parse(s[0]);
     S.p9 = JSON.parse(s[1]);
-    if (s[2]) [S.rk9, S.me9, S.wu9] = JSON.parse(s[2]);
+    if (s[2]) [S.rk9, S.me9, S.wu9, S.nm7, S.dn7] = JSON.parse(s[2]); // 굳힌 주 표시도 함께(571)
     S.me9 || delete S.me9;
     S.wu9 || delete S.wu9;
+    S.nm7 || delete S.nm7;
+    S.dn7 || delete S.dn7;
     Plan.save();
     redo();
     if (T9.r12) T9.r12();
