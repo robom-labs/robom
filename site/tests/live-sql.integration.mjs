@@ -884,8 +884,9 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
   // ── v2s(대개편 v2 서버 2차): 정모 열기 2단계 · 톡방 4묶음 · 동네·대회 방 — 손님 / 다른 회원 / 본인 ──
   await t.test("v2s 정모 열기(핀) · 정모 방은 참석자만 · 톡방 4묶음 · 동네·대회 방 · 옛 목록엔 안 섞임", async () => {
     for (const uid of [P2, P3, P4]) yes(await rules(uid), "규칙 동의");
+    await pg.query("update public.feature_flags set enabled = true where key = 'meet.pin_anywhere'");   // 지도에서 고른 곳(약관 시행일부터 켬)
     const startsAt = await sqlDate("((runningbom_private.kst_today() + 3) + time '07:00') at time zone 'Asia/Seoul'");
-    const input = { pin: { lat: 37.5501, lon: 126.9101, label: "망원 유수지 입구" }, region_code: "서울 마포구", starts_at: startsAt, title: "v2s 망원 새벽", capacity: 12, min_members: 2, distance_m: 8000, pace_groups: ["5:30", "walkrun"], with_room: true };
+    const input = { pin: { lat: 37.5501, lon: 126.9101, label: "망원 유수지 입구" }, region_code: "서울 마포구", starts_at: startsAt, title: "v2s 망원 새벽", capacity: 12, min_members: 3, distance_m: 8000, pace_groups: ["5:30", "walkrun"], with_room: true };
     // 손님은 새 함수 못 부름
     for (const sql of ["select public.create_meetup_at('{}'::jsonb)", "select * from public.list_room_groups()", "select public.join_dong_room('서울 마포구', true)", "select public.join_race_room('x', true)"]) {
       await assert.rejects(guestRows(sql), /permission denied/, sql);
@@ -896,7 +897,7 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     const made = yes(await call(P2, "create_meetup_at", { p: input }), "P2 정모 열기");
     assert.match(made.room_id, live.V2S_ROOM_ID);
     const [meetup] = await rows(P3, "select pin_label, capacity2, min_members2, going_count2, pace_groups, distance_m2 from public.meetups where id = $1", [made.meetup_id]);
-    assert.deepEqual(meetup, { pin_label: "망원 유수지 입구", capacity2: 12, min_members2: 2, going_count2: 1, pace_groups: ["5:30", "walkrun"], distance_m2: 8000 }, "남도 새 칸을 읽음");
+    assert.deepEqual(meetup, { pin_label: "망원 유수지 입구", capacity2: 12, min_members2: 3, going_count2: 1, pace_groups: ["5:30", "walkrun"], distance_m2: 8000 }, "남도 새 칸을 읽음");
     nope(await call(P3, "join_room", { p_room_id: made.room_id, p_rules_agreed: true }), "MEETUP_ROOM_ONLY", "참석 전 정모 방");
     await pg.query("update public.feature_flags set enabled = true where key = 'meet.room_min_members'");   // 켜면 1명부터 대화
     yes(await call(P3, "join_meetup", { p_meetup_id: made.meetup_id }), "P3 참석");
