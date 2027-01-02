@@ -502,8 +502,7 @@ const M9 = (() => {
     const e = E("mxrs");
     return e ? e.offsetTop + e.offsetHeight + 6 : 200;
   }, BB = () => {
-    const e = $("#bar");
-    return e && !e.classList.contains("off") ? e.offsetHeight : 0;
+    return BAR9.get();
   }, shh = () => R5() ? E("r5b") ? E("r5b").offsetHeight : 76 : q().sel != null && E("mxc") ? E("mxc").offsetHeight + 12 : q().s === 0 ? SH.lo : Math.round(M.h * 0.44), box = (lo) => {
     const t = top9(), b = M.h - BB() - (R5() ? shh() : lo ? SH.lo : q().s === 2 ? Math.round(M.h * 0.44) : shh()) - 6;
     return [8, t, M.w - 8, Math.max(t + 90, b)];

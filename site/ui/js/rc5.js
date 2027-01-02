@@ -318,7 +318,7 @@
       hb._h = bh;
       hb.innerHTML = bh;
     }
-    const o = (E("bar") && !E("bar").classList.contains("off") ? E("bar").offsetHeight : 0) + b.offsetHeight;
+    const o = BAR9.get() + b.offsetHeight;
     mx.style.setProperty("--bh", o + "px");
     panel();
   };
@@ -496,7 +496,10 @@
   window.RC5 = { li47: (...q) => li47(...q), nmr: (x) => nmr(x), rkd: (k) => rkd(k), rrow, my, wn, bar7: () => bar7(), kick: () => {
     pk = "";
     panel();
-  }, scr, top: () => (E("mx") && E("mx").querySelector(".r5t") || { offsetHeight: 112 }).offsetHeight + 4, pins, hit, pal, ui };
+  }, scr, top: () => {
+      const e = E("mx") && E("mx").querySelector(".r5t");
+      return (e ? TOP9.get(e) : 112) + 4;
+    }, pins, hit, pal, ui };
   {
     const o = Mn.find;
     Mn.find = (v, ...z) => {

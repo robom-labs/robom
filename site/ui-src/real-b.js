@@ -447,6 +447,11 @@ const hubbed = () => {
 };
 if (REAL.msgs) {
   B.inbox().catch(none);
+  // 앱에서 뛴 기록은 앱이 끝난 화면을 그대로 갖고 있다(564): 그 기록을 누르면 앱의 화면을 연다. 모르는 기록과 옛 앱은 여기 화면 그대로
+  go = ((f) => (n, p, ...z) => {
+    const r = n === "recd" && p && RC[p.i]?.[5]?.r;
+    return r && BX.kept?.has(r.id) ? BX.post({ t: "run-view", id: r.id }) : f(n, p, ...z);
+  })(go);
   REAL.onmsg = (m) => {
     if (m.t === "init") {
       const first = !BX.app;
@@ -459,6 +464,9 @@ if (REAL.msgs) {
       else login().catch(none);
     } else if (m.t === "done") BX.more().then((x) => x.done(m)).catch(none);
     else if (m.t === "loc") BX.onLoc?.(m);
+    else if (m.t === "kept") BX.kept = new Set(Array.isArray(m.ids) ? m.ids : []);
+    else if (m.t === "run-gone") { B.log.remove(m.id); toast("지웠어요"); }
+    else if (m.t === "run-plain") { const i = RC.findIndex((x) => x[5]?.r?.id === m.id); BX.kept?.delete(m.id); if (i >= 0) go("recd", { i }); }
   };
   for (const m of REAL.msgs.splice(0)) REAL.onmsg(m);
   // 시작 화면은 다시 그리기(paint)를 거치지 않고 열린다. 그 자리(#hub9, 창은 #layer)가 채워지고 비는 것을 본다.

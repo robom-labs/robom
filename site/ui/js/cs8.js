@@ -980,8 +980,9 @@ const CORE8 = /* @__PURE__ */ (() => {
   };
   const b8 = () => {
     const m = E("mx"), e = E("bar");
-    if (m) m.style.setProperty("--b8", (e && !e.className.includes("off") ? e.offsetHeight : 0) + "px");
+    if (m) m.style.setProperty("--b8", (e && !e.className.includes("off") ? BAR9.get() : 0) + "px");
   };
+  BAR9.on.push(b8);
   const ui8 = () => {
     const b = E("r5b");
     if (!b) return;
@@ -1160,8 +1161,10 @@ const CORE8 = /* @__PURE__ */ (() => {
   // 코스 줄의 설명과 이름을 한 줄에: 넘치는 줄만 한 단계, 그래도 넘치면 두 단계 줄인다(496)
   const rfit = () => {
     if (!nar() || S.fs === "big" || (document.getElementById("app") || {}).dataset.fs === "big") return;
+    let T = [...document.querySelectorAll("#app li.ac-r")].filter((r) => !r.dataset.f9);
     for (const k of ["s1", "s2"]) {
-      const L = [...document.querySelectorAll("#app li.ac-r")].filter((r) => !r.dataset.f9 || k === "s2").map((r) => [r, r.querySelector(".ac-s"), r.querySelector("b.nofit")]).map(([r, s, n]) => [r, s && s.offsetHeight > 27, n && n.offsetHeight > 34]);
+      if (!T.length) return;
+      const L = T.map((r) => [r, r.querySelector(".ac-s"), r.querySelector("b.nofit")]).map(([r, s, n]) => [r, s && s.offsetHeight > 27, n && n.offsetHeight > 34]);
       for (const [r, s, n] of L) {
         r.dataset.f9 = 1;
         if (s) r.classList.add("d" + k);
@@ -1170,6 +1173,7 @@ const CORE8 = /* @__PURE__ */ (() => {
           r.querySelector("b.nofit").removeAttribute("style"); // 이름마다 따로 넣은 크기보다 먼저
         }
       }
+      T = L.filter((x) => x[1] || x[2]).map((x) => x[0]);
     }
   };
   {

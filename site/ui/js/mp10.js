@@ -660,13 +660,21 @@
     }).join("");
     return `<svg viewBox="0 0 ${w} ${w}" aria-hidden="true"><path d="${d}" stroke="#fff" stroke-width="${c.rv ? 5 : 8}"/><path d="${d}" stroke="${col(c)}" stroke-width="${c.rv ? 2.6 : 4}"/></svg>`;
   };
-  let cx = null;
+  // 글 너비: 같은 글은 한 번만 잰다(565). 글꼴이 늦게 오면 다시
+  let cx = null, TW = new Map(), FM = {};
+  document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => TW.clear());
   const tw = (t, z) => {
+    const th = ap.dataset.th || "", k = th + z + t;
+    if (TW.has(k)) return TW.get(k);
     cx = cx || document.createElement("canvas").getContext("2d");
-    cx.font = `900 ${z}px ${getComputedStyle(ap).getPropertyValue("--disp") || '"Noto Sans KR"'},"Noto Sans KR"`;
-    return cx.measureText(t).width;
+    cx.font = `900 ${z}px ${FM[th] = FM[th] || getComputedStyle(ap).getPropertyValue("--disp") || '"Noto Sans KR"'},"Noto Sans KR"`;
+    const w = cx.measureText(t).width;
+    TW.set(k, w);
+    return w;
   };
-  const cw = () => Math.min(372, ap.clientWidth - 38), nm = (c) => c.n.replace(/ 구간$/, "").replace(/\s*~\s*/g, " ~ ");
+  // 줄마다 화면 너비를 다시 재지 않는다(565): 창 크기가 그대로면 같은 값
+  let CW = 0, CK = "";
+  const cw = () => { const k = innerWidth + "|" + innerHeight + ap.className; if (k !== CK || !(CW > 0)) { CK = k; CW = Math.min(372, ap.clientWidth - 38); } return CW; }, nm = (c) => c.n.replace(/ 구간$/, "").replace(/\s*~\s*/g, " ~ ");
   const NV7 = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.600 3.400a1 1 0 0 0-1.060-.230L3.660 9.200c-.900.340-.860 1.630.060 1.910l6.400 1.970 1.970 6.400c.280.920 1.570.960 1.910.060l6.830-15.080a1 1 0 0 0-.230-1.060z"/></svg>';
   const near7 = (c) => {
     const q = pt9(c, org());
@@ -784,6 +792,13 @@
     pick(j);
   };
   const sig = () => [big(), ap.clientWidth, S.cfav.join(), S.gps8, place(), !!(window.PC7 && PC7.ok()), Object.keys(S.cbad || {})].join(), fill = () => {
+    // 목록이 지도를 다 가린 동안에는 안 보이는 카드를 만들지 않는다(565). 지도를 열 때 만든다
+    const pn = E("r5p");
+    if (pn && !pn.hidden && !ap.classList.contains("wide")) {
+      row().innerHTML = "";
+      C.sg = "";
+      return;
+    }
     row().innerHTML = C.L.length ? C.L.map(card).join("") : note("조건에 맞는 코스가 없어요", "초기화", a("mp10r"));
     C.sg = sig();
     mark();
