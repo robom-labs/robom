@@ -103,9 +103,9 @@
     const h = document.querySelector("#view .thp"); if (h) { h.style.setProperty("--th", Math.max(300, Math.min(544, innerHeight - h.getBoundingClientRect().top - 92)) + "px"); }
   };
   let R = 0; const run = () => { if (!R) R = requestAnimationFrame(() => { R = 0; all(); }); };
-  new MutationObserver((m) => { if (m.some((x) => x.addedNodes.length || x.removedNodes.length)) run(); }).observe(app, { childList: true, subtree: true });
-  // 화면이 들어오는 동안 잰 자리는 몇 px 어긋난다: 움직임이 끝나면 다시(564)
-  app.addEventListener("animationend", (e) => { if (e.target.closest && e.target.closest("#view") && (e.target.querySelector(MQ) || e.target.closest(MQ))) run(); }, true);
+  // 화면이 들어오는 동안 잰 자리는 몇 px 어긋난다: 다 들어온 뒤 한 번 더(564)
+  let Q = 0; const late = () => { clearTimeout(Q); Q = setTimeout(() => { if (document.querySelector(MQ)) run(); }, 450); };
+  new MutationObserver((m) => { if (m.some((x) => x.addedNodes.length || x.removedNodes.length)) { run(); if (m.some((x) => x.target.id === "view")) late(); } }).observe(app, { childList: true, subtree: true });
   addEventListener("resize", run); document.fonts && document.fonts.ready.then(run);
   window.REST = { all: run, CF };
   run();
