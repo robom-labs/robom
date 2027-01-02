@@ -523,8 +523,9 @@ export function start(b, x) {
   paint = ((f) => (x) => { keep(); f(x); })(paint);
   REAL.hand = hand;
   document.addEventListener("visibilitychange", () => { if ($("#lv")) awake(1); });
-  // 기록
-  R.rec = phone ? ((f) => (p) => (RC.length ? f(p) + rgs() : RGY.length ? top_("기록") + rgs() : `${top_("기록")}${e0("첫 기록", "러닝 시작", a("hub"))}`))(BX.raw.rec) : recView;
+  // 기록. 첫 기록 전에는 곧 받을 배지 셋(564)
+  const first_ = () => { const Z = ML5.calc(); return e0("첫 기록", "러닝 시작", a("hub")).replace('class="e0"', 'class="e0 e3"').replace("</h2>", () => `</h2><div class="b564">${ML5.LS("d", Z).slice(0, 3).map((id) => `<button ${a("go", "bdg1", JSON.stringify({ id }))}>${ML5.pic(id)}<b>${ML5.nm(id)}</b><small>${ML5.left(id, Z)[1]}</small></button>`).join("")}</div>`); };
+  R.rec = phone ? ((f) => (p) => (RC.length ? f(p) + rgs() : RGY.length ? top_("기록") + rgs() : `${top_("기록")}${first_()}`))(BX.raw.rec) : recView;
   R.recd = phone ? recdNew(noFeed(BX.raw.recd)) : recdView(BX.raw.recd);
   A.bmr = () => { BX.rmax = (BX.rmax || 60) + 60; re(); };
   A.brm = (id) => { A.brm2 = () => { closeSheet(); B.log.remove(id); back(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("brm2")]]); };
