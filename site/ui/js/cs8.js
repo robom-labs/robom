@@ -1265,13 +1265,13 @@ const CORE8 = /* @__PURE__ */ (() => {
     const o = c.my || !window.PC7 ? null : MP10.phi(c);
     return o && PC7.big(o) ? [PC7.big(o), PC7.cr(o) || []] : null;
   }, up8 = (c) => { // 오르막 몇 m. 휴대폰과 PC가 같은 셈을 쓴다(386)
-    const u = c.r && !c.my && !c.pl && !nl8(c) ? Math.round(c.r.uk * (c.l ? 1 : 2) * X().rkm9(c)) : 0;
+    const u = c.r && !c.my && !c.pl && !nl8(c) ? Math.round(c.r.uk * X().rkm9(c)) : 0; // uk 는 1km 에 오르는 높이, rkm9 는 이미 왕복 거리라 또 두 배 하지 않는다(568)
     return u >= 10 ? u : 0;
   }, nl8 = (c) => (c.l || /공원|호수/.test(c.ty)) && !!J && (J.nk || []).includes(c.i), ftL = (c) => {
     const o = [], k = c.my ? 0 : MP10.wc(c);
     if (k) o.push(["w", k === true ? "화장실" : `화장실 ${k}곳`]);
     const u = up8(c);
-    if (u) o.push(["u", `오르막 ${u}m`]);
+    if (u) o.push(["u", `${c.l ? "" : "왕복 "}오르막 ${u}m`]);
     if (c.my && c.sl) o.push(["", "길 없는 구간 포함"]);
     return o;
   }, ner8 = (c) => {
@@ -1330,7 +1330,7 @@ const CORE8 = /* @__PURE__ */ (() => {
     }
     if (!c.pl) M9.cu(c);
     if (c.rv) return R_rv(c, p);
-    const i = +p.i, bd = bad8(c), t = thm(c), F = ftL(c), near = ner8(c), up = c.r && !c.my && !c.pl && !nl8(c) ? c.r.uk * (c.l ? 1 : 2) * X().rkm9(c) : 0, l = MP10.lap(c), n = nm8(c.n), W = E("app").clientWidth - 40 - (t ? 96 : 0), [z] = fs8(c.n, W, S.fs === "big" ? 34 : 32, 20);
+    const i = +p.i, bd = bad8(c), t = thm(c), F = ftL(c), near = ner8(c), up = c.r && !c.my && !c.pl && !nl8(c) ? c.r.uk * X().rkm9(c) : 0, l = MP10.lap(c), n = nm8(c.n), W = E("app").clientWidth - 40 - (t ? 96 : 0), [z] = fs8(c.n, W, S.fs === "big" ? 34 : 32, 20);
     return `<section class="k5 st5 wk5 t5 rc5c c8p ac-p">${head("", "", hrt(c, i))}<div class="ac-a">${mapb(c.my ? "" : a("mxsee", i), "지도에서 보기")}<div class="ac-h"><span class="f1">${bd ? `<span class="c8bd">${ic("c8b", 16)}${bd.r}</span>` : ""}<h2 class="nofit" style="font-size:${z}px!important">${n}</h2>${c.lb ? `<p class="ac-l">${esc(c.lb)}</p>` : ""}<p class="ac-t">${esc([c.pl === 1 ? c.R.n : c.ty, MP10.rg(c).filter(Boolean).join(" "), l && `${l[0]} ${l[1]}km`].filter(Boolean).join(", "))}</p>${F.length ? `<p class="ac-w">` : ""}${F.map(([k, q]) => `<span>${k ? FI8[k] : ""}${q}</span>`).join("")}${F.length ? "</p>" : ""}</span>${t ? `<button class="ac-th ${t[1][1] === "KOGL Type 3" ? "k3" : ""}" aria-label="사진" ${a("c7ph")}><img src="${t[0]}" alt=""></button>` : ""}</div></div>
 ${fig(c, t)}<ul class="t5l">${c.pl ? row(esc(c.R.n) + "의 다른 곳", "", ic("right", 20), a("c5go", COURSES.indexOf(c.R))) : ""}${c.my ? row("이름 변경", "", ic("right", 20), a("ren8", i)) + row("코스 삭제", "", ic("right", 20), a("del8", i)) : row("이 코스로 정모 만들기".replace("이 코스로", c.pl ? "여기서" : "이 코스로"), "", ic("right", 20), a("cjm", i)) + (bd ? row("신고 취소", bd.r, ic("right", 20), a("unb8", i)) : row("길 막힘 신고", "", ic("right", 20), a("bad8", i)))}</ul>
 ${up >= 20 ? `<h2>${c.l ? "한 바퀴" : "왕복"} 오르막 ${Math.round(up)}m</h2><div class="c8up">${prof(c)}</div>` : ""}${near.length ? `<h2>가까운 다른 코스</h2><ul class="t5l">${near.map((z2) => crow(z2)).join("")}</ul>` : ""}<div class="ac-f"><b>${esc(MP10.whr(c))}</b>${MP10.nvb(c, "ac-n")}</div></section>`;
