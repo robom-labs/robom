@@ -10,7 +10,15 @@
   const open = (x) => x.k === "run" && !x.done && !x.race && !x.sk && x.jm == null;
   const main = (k) => L_(k).find(open), val = (x, k) => !x ? 0 : nv() ? x.m : (x.kx && x.kq === x.m ? x.kx : 0) || Math.max(1, Math.round(PG5.kv(x))); // 날이 지나도, PC와 휴대폰에서도 같은 km(말씀 491)
   const on = (k) => { const a = sun(k); return !!(S.nm7 && S.nm7[a]) || week(k).some((q) => L_(q).some((x) => x.dx)); };
-  const sumDay = (k) => L_(k).filter((x) => x.k === "run" && !x.sk && !x.race).reduce((t, x) => t + (nv() ? x.done ? x.did || x.m : x.m : x.done ? PG5.r1(PG5.kv(x)) : val(x, k)), 0) + (nv() ? 0 : Math.round(PG5.rkm(k) || 0));
+  // 보이는 날의 합(말씀 374, 491)에는 그날 실제로 뛴 것도 들어간다(564): 뛴 날은 뛴 거리, 남은 날은 계획
+  const seen = (k) => { const L = L_(k).filter((x) => !x.sk); return window.RX8 && k <= TODAY ? RX8(k, L) : L; };
+  const kmDay = (L, k) => L.filter((x) => x.k === "run" && !x.sk && (!x.race || x.rk)).reduce((t, x) => t + (nv() ? x.done ? x.did || x.m : x.m : x.rk ? x.dk : x.done ? PG5.r1(PG5.kv(x)) : val(x, k)), 0) + (nv() ? 0 : Math.round(PG5.rkm(k) || 0));
+  const sumDay = (k) => kmDay(seen(k), k);
+  /** 계획의 합보다 얼마나 더 뛰었나. 계획 엔진에 숫자를 넘길 때는 이만큼 뺀다 */
+  const more = (K) => K.reduce((t, k) => t + (k <= TODAY ? sumDay(k) - kmDay(L_(k), k) : 0), 0);
+  /** 그 날들에 실제로 뛴 합 */
+  const ran = (K) => PG5.r1(K.reduce((t, k) => t + (k > TODAY ? 0 : seen(k).filter((x) => x.k === "run" && x.done).reduce((q, x) => q + (nv() ? x.did || x.m : x.rk ? x.dk : PG5.r1(PG5.kv(x))), 0)), 0));
+  const went = (k) => k <= TODAY && seen(k).some((x) => x.rx);
   const sum = (K) => PG5.r1(K.reduce((t, k) => t + sumDay(k), 0));
   /* 분과 횟수: 설명(「10분 3회, 약 1시간 30분」)에만 쓴다. 거리는 kx가 정한다 */
   const prm = () => { const p = pr_(); return p && p.p && p.p.dist ? p.p : { dist: 10, goal: 3600, now: 3600 }; };
@@ -76,7 +84,7 @@
   const N = window.NM7 = {
     /** 내 기록이 바뀌면 km는 그대로, 걸리는 분과 횟수만 새 페이스로 다시 잰다(386) */
     repace: () => { if (nv()) return; for (const k in Plan.d) if (k >= TODAY) for (const x of L_(k)) if (open(x) && x.kx && x.dx) { x.kx = val(x, k); fit(x); } T9.redo(); },
-    on, sum, sumDay, main, kind, fast, val, week, sun, race, hold, MAX,
+    on, sum, sumDay, more, ran, main, kind, fast, val, week, sun, race, hold, MAX,
     /** 하루: v로 */
     day: (k, v) => { hold(k); const x = main(k); if (!x || !can(k) && k >= TODAY) return false; if (val(x) === Math.round(v) || v < 1 || !nv() && v > MAX) return false; set(x, v); SH = null; return end(); },
     /** 하루의 종류. x는 휴식. 길게 뛰던 날을 빠른 날로 바꾸면 10km로 줄이고 나머지는 쉬운 날이 나눠 갖는다 */
@@ -101,7 +109,7 @@
     /** 뛰는 날 수(480). 한 주 거리는 그대로 두고 고른 날 수로 다시 나눈다. n이 없으면 지금 몇 일이고 몇 일까지 되는지 */
     runs: (k, n, w0) => {
       if (nv()) return null;
-      const K = week(k), R = K.filter((q) => race(q) || L_(q).some((x) => x.k === "run" && !x.sk)), E = K.filter((q) => can(q) && !main(q)), J = K.filter((q) => can(q) && main(q)), lock = R.length - J.length;
+      const K = week(k), R = K.filter((q) => race(q) || went(q) || L_(q).some((x) => x.k === "run" && !x.sk)), E = K.filter((q) => can(q) && !main(q) && !went(q)), J = K.filter((q) => can(q) && main(q)), lock = R.length - J.length;
       if (n == null) return { on: R.length, min: Math.max(1, lock), max: R.length + E.length };
       n = +n; if (n < Math.max(1, lock) || n > R.length + E.length || n === R.length && !w0) return false;
       hold(k); const w = w0 || sum(K), ev = J.length > 1 && N.even(k); SH = null;
@@ -152,6 +160,7 @@
   /* 휴대폰: PC에서 숫자를 적은 주(굳은 주)를 휴대폰에서 고칠 때도 같은 셈으로. 굳지 않은 주는 하던 대로 */
   const held = (k) => !WB5() && !!k && on(k), show = () => { re(); T9.r12(); }, wk_ = (d) => { const p = pr_(), k = p && T9.ks7(p, T9.W9.i)[0]; return held(k) && (d == null ? k : T9.ks7(p, T9.W9.i).find((q) => T9.dw(q) === +d)); }, dk_ = () => { const k = T9.DK(); return held(k) && k; };
   const say = (t, s) => T9.say9(t, T9.undo(s)), days = (m) => { const [y, q] = m.split("-").map(Number); return [...Array(new Date(y, q, 0).getDate())].map((_, i) => `${m}-${String(i + 1).padStart(2, "0")}`); };
+  N.days = days;
   N.ph = {
     week: (v) => { const k = wk_(); if (!k) return false; const s = T9.snap(); if (N.week_(k, Math.round(+v))) { show(); say(`한 주 ${sum(week(k))}km로 변경했어요`, s); } return true; },
     month: (m, v) => { const K = days(m); if (WB5() || !K.some((k) => k >= TODAY && on(k))) return false; const s = T9.snap(); if (N.month(K, Math.round(+v))) { show(); say(`${+m.slice(5)}월 ${sum(K)}km로 변경했어요`, s); } return true; },

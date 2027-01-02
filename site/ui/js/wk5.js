@@ -2759,7 +2759,7 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     return m;
   };
   A.w7j = () => {
-    const t = wt(on(), T9.W9.i);
+    const t = Math.round(wt(on(), T9.W9.i) + (wide() ? 0 : NM7.more(T9.ks7(on(), T9.W9.i))));
     sheet(`<div class="p s9 m7s"><h2 class="h2">주간 거리</h2><div class="k5v">${(wide() ? [10, 20, 30, 40, 50, 60, 80, 100, 150, 200] : [50, 80, 100, 150, 200]).map((v) => `<button class="${t === v ? "on" : ""}" ${a("w7jg", v)}>${v}</button>`).join("")}</div><div class="m7i ${wide() ? "" : "n6"}">${wide() ? "" : `<button class="ib" aria-label="줄이기" ${a("n6", -1, "w7v")}>${ic("minus", 24)}</button>`}<input class="in9" id="w7v" type="number" inputmode="numeric" min="5" max="${wide() ? 260 : 400}" value="${t}" aria-label="주간 거리 km">${wide() ? "" : `<button class="ib" aria-label="늘리기" ${a("n6", 1, "w7v")}>${ic("plus", 24)}</button>`}<button class="btn" ${a("w7jk")}>확인</button></div></div>`);
   };
   A.w7jg = (v) => {
@@ -2902,7 +2902,7 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     }
     let h = oc();
     h = h.replace(/<div class="c5d"><h2>([^<]*)<\/h2>([\s\S]*?)(<small>|<p>)/, (x, d, mid, t2) => /c5q|c5b/.test(mid) ? x : `<div class="c5d i">${mid}${t2}<b class="dl">${d}</b> `);
-    const f = TS.cm ? pd(TS.cm) : pd(TS.cd.slice(0, 8) + "01"), m = iso(f).slice(0, 7), pr = on(), s = Math.round(msum(m)), t = mt(pr, m), D = ((v, z) => z && Math.abs(z - v) <= 3 ? z : v)(Object.keys(Plan.d).filter((k) => G.ym(k) === m).reduce((x, k) => x + (wide() ? dn1(k) : Math.round(dn1(k))), 0), !wide() && pr && !pr.p.nv && window.ML5km ? ML5km(m) : 0), now = TODAY.slice(0, 7), past = m < now, sh = pr && !past && !pr.p.nv && (wide() || (pr.mk7 || {})[m] != null && !G.rcs().some((r) => G.ym(r.d) === m)) && !easy7(pr, Math.max(T9.wkN(pr), 0)) ? t - s - mws(pr, m) : 0, fm7 = Math.min(sh, Math.max(3, Math.ceil(lft7(m) * 0.25))), wf7 = sh >= 2 || 0 ? wfil(pr, m) : null;
+    const f = TS.cm ? pd(TS.cm) : pd(TS.cd.slice(0, 8) + "01"), m = iso(f).slice(0, 7), pr = on(), s = Math.round(msum(m)), t0_ = mt(pr, m), t = wide() ? t0_ : Math.round(t0_ + NM7.more(NM7.days(m))), D = ((v, z) => z && Math.abs(z - v) <= 3 ? z : v)(wide() ? Object.keys(Plan.d).filter((k) => G.ym(k) === m).reduce((x, k) => x + dn1(k), 0) : NM7.ran(NM7.days(m)), !wide() && pr && !pr.p.nv && window.ML5km ? ML5km(m) : 0), now = TODAY.slice(0, 7), past = m < now, sh = pr && !past && !pr.p.nv && (wide() || (pr.mk7 || {})[m] != null && !G.rcs().some((r) => G.ym(r.d) === m)) && !easy7(pr, Math.max(T9.wkN(pr), 0)) ? t0_ - s - mws(pr, m) : 0, fm7 = Math.min(sh, Math.max(3, Math.ceil(lft7(m) * 0.25))), wf7 = sh >= 2 || 0 ? wfil(pr, m) : null;
     const i = h.indexOf('<div class="c5h">'), j = h.indexOf('<div class="c5g">');
     const ho7m = !pr && !D && S.ho7 ? Object.keys(Plan.d).filter((k) => G.ym(k) === m).reduce((x, k) => x + (Plan.d[k] || []).filter((z) => z.k === "str" && !z.sk).length, 0) : null;
     h = h.slice(0, i) + `<div class="w7t m7t"><button class="ib" aria-label="지난달" ${a("cmv", -1)}>${ic("back", 20)}</button><b>${f.getMonth() + 1}월</b><button class="ib nx" aria-label="다음 달" ${a("cmv", 1)}>${ic("back", 20)}</button>${m !== now ? `<button class="w7g" ${a("cmt6")}>오늘</button>` : ""}<span class="f1"></span>${TG("cal")}</div><div class="gh5m w7n m7n ${String(f1(D) + t).length >= 6 ? "l7" : ""}">${D > 0 && !past ? `<b class="d">${f1(D)}</b><i>/</i>` : ""}<button class="m7b" ${pr && !past ? a("m7q") : "disabled"}><b>${ho7m != null ? ho7m : past ? f1(D) : t}</b><small>${ho7m != null ? "회" : un(pr)}</small></button><span class="f1"></span>${pr && !past && !pr.p.nv ? `<button class="w7s6" ${a("m7q")}>${wide() ? ic("sliders", 20) + "조정" : "수정"}</button>` : ""}</div>${wf7 ? `<button class="lvtp m7l" ${a("m7f")}><span>${!wide() && ($("#app").dataset.fs === "big" || wf7[1].length > 12) ? "" : "이번 주 "}${wf7[0]}km 부족</span><b>${wf7[1]}</b></button>` : sh >= 3 && G.mweeks(pr, m).some((i2) => i2 > T9.wkN(pr) && pl(pr, i2)) ? `<button class="lvtp m7l" ${a("m7f")}><span>${sh}km 부족</span><b>${fm7 < sh - 1 ? fm7 + "km " : ""}추가</b></button>` : ""}` + h.slice(j);
@@ -3183,7 +3183,7 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
   };
   let LM7 = null;
   A.m7q = (k) => {
-    const t = !wide() && k === "k" && LM7 || mt(on(), mm());
+    const t = !wide() && k === "k" && LM7 || Math.round(mt(on(), mm()) + (wide() ? 0 : NM7.more(NM7.days(mm()))));
     sheet(`<div class="p s9 m7s"><h2 class="h2">${+mm().slice(5)}월 거리</h2>${wide() ? `<div class="k5v">${[50, 100, 150, 200, 250, 300, 400].map((v) => `<button class="${t === v ? "on" : ""}" ${a("m7g", v)}>${v}</button>`).join("")}</div>` : ""}<div class="m7i ${wide() ? "" : "n6"}">${wide() ? "" : `<button class="ib" aria-label="줄이기" ${a("n6", -1, "m7v")}>${ic("minus", 24)}</button>`}<input class="in9" id="m7v" type="number" inputmode="numeric" min="${Math.min(10, t)}" max="900" value="${t}" aria-label="한 달 km">${wide() ? "" : `<button class="ib" aria-label="늘리기" ${a("n6", 1, "m7v")}>${ic("plus", 24)}</button>`}<button class="btn" ${a("m7k")}>확인</button></div></div>`);
   };
   A.m7k = () => {

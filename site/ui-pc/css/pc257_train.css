@@ -207,3 +207,5 @@
 #pc .pc_gh[data-n]::after{content:attr(data-n);position:absolute;right:-10px;top:-10px;inset:-10px -10px auto auto;height:28px;padding:0 10px;border:0;border-radius:14px;background:var(--x_sel);color:var(--x_onsel);font-weight:800;font-size:15px;line-height:28px}
 #pc.tn_bo .x_top nav{visibility:hidden}#pc .tn_bar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 22px;border-radius:30px;background:var(--x_win);box-shadow:inset 0 0 0 1.5px var(--x_edge);white-space:nowrap}#pc .tn_bar[hidden]{display:none}#pc .tn_bar>b{font-size:18px;font-weight:800;margin-right:10px;min-width:5.4em}#pc .tn_bar .x_ob{height:44px;padding:0 18px}
 @media(max-width:1180px){#pc .tn_c.tn_ms::before,#pc .tn_c.tn_ms::after{display:none}#pc.tn_bo .x_top [data-do=send]{visibility:hidden}}
+/* 계획에 없던 러닝: 훈련 색이 아니라 글자 색(564) */
+#pc .x_c[data-g=n]{color:inherit!important}

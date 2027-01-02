@@ -218,6 +218,21 @@ const recs = () => {
   const nn = new Map(items().map((x) => [x.u, x.nn || x.n]));
   RGY.splice(0, RGY.length, ...B.log.read().filter((r) => B.log.kind(r) === "strength").sort((p, q) => (p.date < q.date ? 1 : p.date > q.date ? -1 : q.at - p.at)).map((r) => ({ d: r.date, n: safe(nn.get(r.blockId)) || "헬스", s: r.sec, mv: r.strength?.moves || 0, rd: r.strength?.sets || 0, id: r.id })));
 };
+/**
+ * 그날 실제로 뛴 것(564). 끝낸 훈련 하나에 기록 하나를 짝지어 그 기록의 거리와 페이스를 쓰고, 짝이 없는 러닝은 「러닝」으로 더한다.
+ * 보이는 것만 바꾼다: 계획(Plan)도 기록도 안 고친다. 걷기는 안 넣는다.
+ */
+window.RX8 = (k, L) => {
+  const left = RC.filter((q) => q[5].dt === k).map((q) => q[5].r), runs = L.filter((x) => x.k === "run" && x.done), got = new Map();
+  const real = (r) => ({ dk: +r.km.toFixed(2), did: Math.max(1, Math.round(r.sec / 60)), rk: 1, pb8: r.km > 0 && r.sec > 0 ? N5.pf(r.sec / r.km) : "" });
+  const pair = (x, i) => { if (i < 0) return false; if (left[i].km >= 0.05) got.set(x, { ...x, ...real(left[i]) }); left.splice(i, 1); return true; };
+  const rest = runs.filter((x) => !pair(x, left.findIndex((r) => r.blockId === x.u)));
+  // 손으로 「완료」를 누른 날: 거리가 가장 가까운 기록이 그 훈련이다. 두 번 세지 않는다
+  for (const x of rest) if (left.length) pair(x, left.reduce((b, r, i) => (Math.abs(r.km - (x.dk ?? PG5.kv(x))) < Math.abs(left[b].km - (x.dk ?? PG5.kv(x))) ? i : b), 0));
+  return L.map((x) => got.get(x) || x).concat(left.filter((r) => B.log.kind(r) === "run" && r.km >= 0.05).map((r) => ({ u: "r:" + r.id, k: "run", id: FREE_, src: "own", n: "러닝", m: Math.max(1, Math.round(r.sec / 60)), done: 1, rx: r.id, ...real(r) })));
+};
+/** 그 기록이 기록 화면의 몇 번째인지 */
+RX8.i = (id) => RC.findIndex((q) => q[5].id === id);
 bestRec = () => [];
 /** PC와 태블릿의 따라 하기도 휴대폰처럼 기록에. 적는 묶음은 시작할 때 미리 받아 둔다(닫는 순간에도 남게). 1분 미만은 안 적는다. */
 let gym9 = null;

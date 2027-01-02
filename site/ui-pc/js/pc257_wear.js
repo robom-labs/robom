@@ -32,7 +32,7 @@ P.reg('wear',{init(s){s.h=null;s.d=null},open(h,s){s.d=null;s.h=h==null?null:+h;
  keys:{ArrowLeft:()=>hop(-1),ArrowRight:()=>hop(1),Escape:()=>{const s=S();s.h=s.d=null;P.draw('wear.sky','wear.ten')}}});
 const hop=n=>{const s=S();if(s.d>1)return;const L=hrs(s),h=Math.max(L[0].h,Math.min(L.at(-1).h,cur(s).h+n*(innerWidth/L.length<40?2:1)));O.wr_h(h)};
 Object.assign(O,{wr_h:h=>{S().h=+h;P.draw('wear.sky')},wr_d:i=>{const s=S();i=+i;s.d=s.d===i?null:i;s.h=s.d===1?24+12:null;P.draw('wear.sky','wear.ten')},
- wr_t:()=>{const x=cur(S()),k=dk(x.h),m=TR.day(k).main,p=m&&TR.setTime(k,m.u,String(x.H).padStart(2,'0')+':00');p&&P.act(p.say||`${x.name}로 설정했어요`,p.run,['wear'])},
+ wr_t:()=>{const x=cur(S()),k=dk(x.h),m=TR.day(k).main,p=m&&!m.rx&&TR.setTime(k,m.u,String(x.H).padStart(2,'0')+':00');p&&P.act(p.say||`${x.name}로 설정했어요`,p.run,['wear'])},
  wr_add:()=>{const k=dk(cur(S()).h);O.open('train',k);O.tn_f&&O.tn_f('add')},
  /* 사람 하나 크게 */
  wr_w:h=>{const s=S();s.w=+h;s.z=null;P.win({id:'wr_w',w:1000,title:'옷차림',body:one})},wr_wi:i=>{const s=S();s.z=s.z===+i?null:+i;zoom()},wr_wh:h=>{const s=S();s.w=+h;s.z=null;P.redraw('wr_w')},
