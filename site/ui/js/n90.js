@@ -354,6 +354,13 @@ const N90 = (() => {
     if (Run.nl || Run.ind) return 0;
     const g = Run.o.g;
     return one1() ? g && g.length > 1 ? g[1] || 0 : X.tk || 0 : 0;
+  }, gkm = () => tkm() || (Run.nl || Run.ind || one1() || Run.sg.some((s) => s.c === "w" || s.c === "c") ? 0 : X.tk || 0), fit9 = (K) => {
+    // 구간이 여럿인 「10km 대회처럼」도 그 거리에서 끝난다(PC의 fit 과 같은 셈). 마지막 구간이 남은 거리만큼 이어진다
+    const z = Run.sg.at(-1), b = (Run.sg.reduce((a, s) => a + s.m, 0) - z.m) * 60;
+    if (Run.e < b || !(Run.km > 0.1)) return;
+    Run.T = Math.max(Run.e + 1, Run.e * K / Run.km);
+    z.m9 = z.m9 || z.m;
+    z.m = (Run.T - b) / 60;
   }, dst = (s) => {
     if (s.d > 0) return s.d;
     if (/페이스|속도|언덕|오르막/.test(s.n || "")) return 0;
@@ -1427,9 +1434,10 @@ const N90 = (() => {
     if (REAL.km) REAL.km();
     KT.go();
     Run.lt += d;
-    if (!Run.o.free && (tkm() ? Run.km >= tkm() : Run.e >= Run.T)) {
+    const K = gkm();
+    if (K && !tkm()) fit9(K);
+    if (!Run.o.free && (K ? Run.km >= K : Run.e >= Run.T)) {
       if (nw7()) {
-        const K = tkm();
         if (K) {
           Run.e = KT.e(K);
           Run.km = K;
