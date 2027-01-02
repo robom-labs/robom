@@ -166,6 +166,9 @@
     X().ask();
     RC5.kick();
     top3();
+    // 목록에서 내려 둔 만큼 달력이 위로 밀려 안 보이던 것: 달력은 늘 맨 위부터(551)
+    const e = k === 3 && E("r5p") && E("r5p").querySelector(".c218");
+    if (e) e.scrollTop = 0;
   };
   const mark = () => {
     document.querySelectorAll(".k218 button").forEach((b) => {
