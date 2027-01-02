@@ -12,8 +12,9 @@ Object.assign(X,{
  gyEdit:(u,id,m,n,p)=>X.calm(()=>{const f=Plan.find(u);if(!f||f[2].k!=='str'||f[2].done)return false;Object.assign(f[2],{id,m,n,nn:n,pt:p});delete f[2].mv;delete f[2].rd;Plan.save();T9.redo();return true}),
  gyFind:u=>{const f=Plan.find(u);return f&&f[2].k==='str'?{k:f[0],id:f[2].id,m:f[2].m,done:!!f[2].done}:null},
  gyDone:(id,m,u,r)=>X.calm(()=>{const z=dlog('str',id,m,u);if(r&&X.gyLog)X.gyLog(z.u,r,X.gySet(id).rd);T9.redo();return true}),
- gyPlan:()=>S.ho7?{m:S.ho7.m,days:S.ho7.days.slice()}:null,
- gyPlanSet:(m,d)=>X.calm(()=>{A.ho7();A.ho7m(m);const now=S.ho7?S.ho7.days.slice():[0,2,4];d.filter(x=>!now.includes(x)).forEach(x=>A.ho7d(x));now.filter(x=>!d.includes(x)).forEach(x=>A.ho7d(x));A.ho7g();return true}),
+ // 휴대폰은 월요일이 0, PC 화면은 일요일이 0(571)
+ gyPlan:()=>S.ho7?{m:S.ho7.m,days:S.ho7.days.map(x=>(x+1)%7).sort((a,b)=>a-b)}:null,
+ gyPlanSet:(m,w)=>X.calm(()=>{const d=w.map(x=>(x+6)%7).sort((a,b)=>a-b);A.ho7();A.ho7m(m);const now=S.ho7?S.ho7.days.slice():[0,2,4];d.filter(x=>!now.includes(x)).forEach(x=>A.ho7d(x));now.filter(x=>!d.includes(x)).forEach(x=>A.ho7d(x));A.ho7g();return true}),
  gyPlanOff:()=>X.calm(()=>{if(!S.ho7)return false;for(const k in Plan.d)if(k>=TODAY)Plan.d[k]=Plan.d[k].filter(x=>!x.ho7||x.done);delete S.ho7;save();T9.redo();return true}),
  // S.wc와 휴대폰이 쥔 WC는 되돌리기 뒤 서로 다른 것이 된다. 읽을 때마다 맞춘다
  prep:()=>{if(S.wc&&S.wc!==WC)S.wc=Object.assign(WC,S.wc);return{w:!!WC.w,wm:WC.wm,c:!!WC.c,cm:WC.cm}},
