@@ -13,10 +13,10 @@ const world = (d = {}) => {
     S: w.S, TODAY: "2026-12-28", T0: "2026-12-28", FREE_: "자유 러닝", SENT: [], LEFT: [],
     dadd: (t, n) => new Date(Date.parse(t) + n * 864e5), iso: (t) => t.toISOString().slice(0, 10),
     B: { log: { read: () => w.log, patch: (id, v) => Object.assign(w.log.find((r) => r.id === id), v) } },
-    X: { saveRun: (r) => { const q = { id: `r${w.log.length}`, ...r }; w.log.push(q); return q; }, addRun: (r) => { w.log.push(r); return r; }, feel: (id, v) => Object.assign(w.log.find((r) => r.id === id), { feel: v }) },
+    X: { saveRun: (r, id) => { const q = { id: id || `r${w.log.length}`, ...r }; w.log.push(q); return q; }, addRun: (r) => { w.log.push(r); return r; }, feel: (id, v) => Object.assign(w.log.find((r) => r.id === id), { feel: v }) },
     Plan: { get d() { return w.d; }, find, mk: (k, id, m) => ({ u: `n${++w.n}`, k, id, n: id, m }), save: () => true },
     tfind: (k, id, day) => (w.d[day] || []).find((x) => !x.done && x.k === k && x.id === id), dsrt() {},
-    dlog: (k, id, m, u) => { const f = u && find(u), x = f && !f[2].done ? f[2] : { u: `n${++w.n}`, k, id, n: id, m }; if (!f) (w.d["2026-12-28"] ||= []).push(x); x.done = 1; x.did = m; return x; },
+    dlog: (k, id, m, u) => { const f = u && find(u), x = f && !f[2].done ? f[2] : { u: `n${++w.n}`, k, id, n: id, m }; if (!(w.d["2026-12-28"] ||= []).includes(x) && (!f || f[2].done)) w.d["2026-12-28"].push(x); x.done = 1; x.did = m; return x; },
     toast: (t) => w.said.push(t), re() {}, save() {}, SET: () => ({ mv: [1, 2] }), SRD: () => 3, onward() {},
   };
   const code = `${part("const FULL =", "/** 앱이 준 것")}\n${part("const wrote =", "/** 휴대폰 화면에서 끝낸 근력도")}\nreturn { done };`;
@@ -174,4 +174,49 @@ test("시작 화면이 열리고 닫힐 때 앱 117에만, 바뀔 때만 알린�
   const run = (own) => { const sent = []; let open = false; const f = new Function("$", "BX", `${code}\nreturn hubbed;`)(() => open, { own: () => own, post: (m) => sent.push(m) }); f(); f(); open = true; f(); f(); open = false; f(); return sent; };
   assert.deepEqual(run(true), [false, true, false].map((on) => ({ t: "hub", on })));
   assert.deepEqual(run(false), []);
+});
+// 566: 기록함으로 먼저 온 기록은 계획을 읽을 때 그날의 안 뛴 훈련을 끝낸 것으로 바꾼다. 그 뒤에 「끝남」이 온다
+test("계획한 훈련을 앱으로 뛰면 계획에도 기록에도 한 번만 들어간다", () => {
+  const w = world(plan("2026-12-28")), p1 = w.d["2026-12-28"][0];
+  w.log.push({ id: "app:t-a1", date: "2026-12-28", km: 5.004, sec: 1801 });
+  Object.assign(p1, { done: 1, did: 30 });
+  w.done(msg());
+  assert.deepEqual([w.d["2026-12-28"].length, p1.done, p1.dk, w.log.length, w.log[0].blockId], [1, 1, 5, 1, "p1"]);
+});
+test("자유 러닝이 먼저 오면 안 뛴 훈련은 안 뛴 것으로 돌아간다", () => {
+  const w = world(plan("2026-12-28")), p1 = w.d["2026-12-28"][0], r = { id: "app:t-a1", date: "2026-12-28", km: 3, sec: 1200 };
+  let u;
+  Object.defineProperty(r, "blockId", { enumerable: true, get: () => u, set: (v) => { u = v; if (v !== "p1") delete p1.done; } }); // 기록에 번호가 붙으면 계획을 다시 읽는다
+  w.log.push(r);
+  p1.done = 1;
+  w.done(msg({}, { u: "", sec: 1200, km: 3 }));
+  assert.equal(p1.done, undefined);
+  assert.deepEqual(w.d["2026-12-28"].map((x) => [x.id, x.done || 0]), [["이지런", 0], ["자유 러닝", 1]]);
+  assert.equal(w.log.length, 1);
+});
+test("같은 훈련을 정말 두 번 뛰면 두 줄", () => {
+  const w = world(plan("2026-12-28"));
+  w.done(msg());
+  w.log.push({ id: "app:t-a2", date: "2026-12-28", km: 5, sec: 1700 });
+  w.done(msg({ id: "a2" }, { sec: 1700 }));
+  assert.deepEqual([w.d["2026-12-28"].length, w.log.length], [2, 2]);
+});
+test("「끝남」이 먼저 오면 앱 기록함과 같은 번호로 적는다(뒤에 온 같은 기록이 걸러진다)", () => {
+  const w = world();
+  w.done(msg({ id: "run-17" }, { u: "" }));
+  assert.equal(w.log[0].id, "app:t-run-17");
+});
+test("기록을 지우면 그 기록이 끝낸 훈련도 안 뛴 것으로. 자유 러닝 줄은 빠진다", () => {
+  const b = read("../ui-src/real-b.js"), i = b.indexOf("RB.undone = "), code = b.slice(i, b.indexOf("\n};", i) + 3);
+  const run = (d, log, id) => {
+    const Plan = { d, save() {}, find: (u) => { for (const [k, L] of Object.entries(Plan.d)) { const n = L.findIndex((x) => x.u === u); if (n >= 0) return [k, n, L[n]]; } return null; } }, RB = {};
+    new Function("RB", "B", "Plan", "FREE_", code)(RB, { log: { read: () => log, remove: (q) => log.splice(log.findIndex((r) => r.id === q), 1) } }, Plan, "자유 러닝");
+    RB.undone(id);
+    return [Plan.d.a.map((x) => [x.u, x.done || 0, x.dk ?? null]), log.length];
+  };
+  const two = () => ({ a: [{ u: "p1", id: "롱런", done: 1, did: 60, dk: 8 }, { u: "f1", id: "자유 러닝", done: 1, dk: 3 }] });
+  assert.deepEqual(run(two(), [{ id: "r1", blockId: "p1" }], "r1"), [[["p1", 0, null], ["f1", 1, 3]], 0]);
+  assert.deepEqual(run(two(), [{ id: "r1", blockId: "f1" }], "r1"), [[["p1", 1, 8]], 0]);
+  assert.deepEqual(run(two(), [{ id: "r1", blockId: "p1" }, { id: "r2", blockId: "p1" }], "r1"), [[["p1", 1, 8], ["f1", 1, 3]], 1], "같은 훈련의 기록이 또 있으면 계획은 그대로");
+  assert.deepEqual(run(two(), [{ id: "r1" }], "r1"), [[["p1", 1, 8], ["f1", 1, 3]], 0]);
 });

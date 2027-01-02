@@ -119,7 +119,7 @@
   // 헬스: 따라 하기를 끝내면 휴대폰과 똑같이 기록에도 남긴다.
   api.gyWarm = () => A.gywm();
   api.gyLog = (u, r, sets) => A.gylg(u, r.sec, r.moves.length, sets);
-  api.gyDrop = (id) => RB.b.log.remove(id);
+  api.gyDrop = (id) => RB.undone(id);
 
   // 고친 것이 어디까지 저장됐는지. 휴대폰과 맞추는 것은 서버에 저장이 켜진 사람만
   pc_.saved = () => ({ synced: "휴대폰에도 저장", sending: "저장 중", offline: "인터넷 연결 없음", local: "이 기기에 저장" })[RB.saveState] || "";

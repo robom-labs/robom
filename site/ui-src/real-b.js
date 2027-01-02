@@ -252,6 +252,17 @@ bestRec = () => [];
 let gym9 = null;
 A.gywm = () => B.more().then((m) => (gym9 = m[1]));
 /** 되돌리면 기록도 같이. */
+/** 기록을 지운다. 그 기록이 끝낸 훈련도 안 뛴 것으로 돌린다(자유 러닝 줄은 뺀다). 계획부터 적고 기록을 지운다: 지우면 계획을 다시 읽는다(566). */
+RB.undone = (id) => {
+  const L = B.log.read(), r = L.find((q) => q.id === id), u = r && r.blockId, f = u && !L.some((q) => q.id !== id && q.blockId === u) && Plan.find(u);
+  if (f) {
+    const x = f[2];
+    if (x.id === FREE_) Plan.d[f[0]] = Plan.d[f[0]].filter((y) => y !== x);
+    else for (const k of ["done", "did", "dk", "fl"]) delete x[k];
+    Plan.save();
+  }
+  B.log.remove(id);
+};
 A.gylx = (u) => B.log.read().filter((r) => r.blockId === u).forEach((r) => B.log.remove(r.id));
 A.gylg = (u, sec, moves, sets) => {
   if (!(sec >= 60)) return;
@@ -479,7 +490,7 @@ if (REAL.msgs) {
     } else if (m.t === "done") BX.more().then((x) => x.done(m)).catch(none);
     else if (m.t === "loc") BX.onLoc?.(m);
     else if (m.t === "kept") BX.kept = new Set(Array.isArray(m.ids) ? m.ids : []);
-    else if (m.t === "run-gone") { B.log.remove(m.id); toast("지웠어요"); }
+    else if (m.t === "run-gone") { RB.undone(m.id); re(); toast("지웠어요"); }
     else if (m.t === "run-plain") { const i = RC.findIndex((x) => x[5]?.r?.id === m.id); BX.kept?.delete(m.id); if (i >= 0) go("recd", { i }); }
   };
   for (const m of REAL.msgs.splice(0)) REAL.onmsg(m);

@@ -17,7 +17,7 @@
 // 2. 아래 메뉴 높이: 한 번 재고, 바뀌면 알려 준 곳(on)에 다시 적는다
 const BAR9 = { h: 0, el: null, on: [], get() {
   const e = document.getElementById("bar");
-  if (!e || e.classList.contains("off")) return 0;
+  if (!e || e.classList.contains("off") || document.getElementById("app")?.classList.contains("wide")) return 0; // 넓은 틀은 아래 메뉴를 숨긴다
   if (e !== BAR9.el) {
     BAR9.el = e;
     BAR9.h = 0;
@@ -26,7 +26,7 @@ const BAR9 = { h: 0, el: null, on: [], get() {
       if (!h || h === BAR9.h) return;
       BAR9.h = h;
       for (const f of BAR9.on) f();
-    }).observe(e);
+    }).observe(e, { box: "border-box" });
   }
   return BAR9.h || (BAR9.h = e.offsetHeight);
 } };

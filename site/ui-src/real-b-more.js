@@ -145,8 +145,12 @@ export function done(m0) {
     }
     const s = [...SENT, ...(S.apq || [])].find((q) => q.k === x.k && q.u === (x.u || "")), f = x.u && Plan.find(x.u), id = f ? f[2].id : s ? s.id || s.n : x.k === "run" ? FREE_ : "";
     if (!id) return;
-    const m = Math.max(1, Math.round(x.sec / 60)), z = dlogAt(day, x.k, id, m, x.u);
-    const km = Math.min(300, Math.max(0, Number(x.km) || 0)), dk = x.k === "run" && km >= 0.01;
+    const m = Math.max(1, Math.round(x.sec / 60)), km = Math.min(300, Math.max(0, Number(x.km) || 0)), dk = x.k === "run" && km >= 0.01;
+    // 같은 달리기가 기록함으로 먼저 왔으면 훈련 번호부터 잇는다. 안 이으면 그 기록이 계획의 다른 훈련을 끝낸 것으로 바꿔 두 번 들어간다(566)
+    const all = B.log.read(), came = x.k === "run" && all.find((r) => !r.blockId && r.date === day && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05), own = came && x.u && !all.some((r) => r.blockId === x.u);
+    if (came) B.log.patch(came.id, { blockId: own ? x.u : `run-${key || came.id}` });
+    const tied = own && Plan.find(x.u), z = tied && tied[2].done && tied[0] === day ? tied[2] : dlogAt(day, x.k, id, m, x.u);
+    z.did = m;
     if (dk) z.dk = +km.toFixed(2); // 잰 거리. 없으면 화면이 분으로 어림한다(웹의 달리기와 같게)
     if (ok) z.fl = fl;
     if (ok || dk) Plan.save(); // 기록을 적으면 계획을 다시 읽는다. 먼저 적어 둔다
@@ -157,7 +161,7 @@ export function done(m0) {
     const path = Array.isArray(x.path) ? x.path.filter((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]) : [], sp = Array.isArray(x.splits) ? x.splits.map((v) => (typeof v === "number" ? v : v?.sec)).filter(Number.isFinite) : [];
     LEFT.push(() => {
       const old = B.log.read().find((r) => r.date === day && Math.abs(r.sec - x.sec) < 5 && Math.abs(r.km - km) < 0.05);
-      return old ? B.log.patch(old.id, { blockId: z.u }) : X.saveRun({ date: day, km, sec: x.sec, path, splits: sp, blockId: z.u, feel: fl });
+      return old ? B.log.patch(old.id, { blockId: z.u }) : X.saveRun({ date: day, km, sec: x.sec, path, splits: sp, blockId: z.u, feel: fl }, key && L.filter((q) => q?.k === "run").length === 1 ? `app:t-${key}` : "");
     });
   });
   if (!n) { if (was) re(); return; }
@@ -527,8 +531,8 @@ export function start(b, x) {
   R.rec = phone ? ((f) => (p) => (RC.length || RGY.length ? f(p) : `${top_("기록")}${e0("첫 기록", "러닝 시작", a("hub"))}`))(BX.raw.rec) : recView;
   R.recd = phone ? recdNew(noFeed(BX.raw.recd)) : recdView(BX.raw.recd);
   A.bmr = () => { BX.rmax = (BX.rmax || 60) + 60; re(); };
-  A.brm = (id) => { A.brm2 = () => { closeSheet(); B.log.remove(id); BX.post({ t: "run-drop", id }); back(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("brm2")]]); };
-  A.grx = (id) => { A.gry = () => { closeSheet(); B.log.remove(id); re(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("gry")]]); };
+  A.brm = (id) => { A.brm2 = () => { closeSheet(); RB.undone(id); BX.post({ t: "run-drop", id }); back(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("brm2")]]); };
+  A.grx = (id) => { A.gry = () => { closeSheet(); RB.undone(id); re(); toast("지웠어요"); }; ask("이 기록을 지울까요?", "", [["아니요", a("close")], ["지우기", a("gry")]]); };
   // 나
   R.me = meNew(BX.raw.me);
   R.set9 = ((f) => (p) => (BX.who.id ? f(p) : f(p).replace(/<button class="bye9"[^>]*>[^<]*<\/button>/, "")))(R.set9);
