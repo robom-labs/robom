@@ -155,7 +155,7 @@
       const s = new Set(L), N = F.filter((x) => !s.has(x)).map((x) => (x.k7 = RG7.dis(o, x.ll), x)).filter((x) => k !== "me" && x.k7 <= 90).sort((p, q) => p.k7 - q.k7).slice(0, 10);
       if (N.length) nr = `<h2>가까운 지역</h2>${N.map((x) => card(x, { day: 1, gu: 2 })).join("")}`;
     }
-    const dt = MT.dt7, dl = dt === "" ? "날짜" : DT[dt] || N5.ph() ? md(dadd(T0, +dt)) : `${dadd(T0, +dt).getDate()}일 ${WD[dadd(T0, +dt).getDay()]}`, cl2 = nc ? `조건 ${nc}` : c.o ? ds ? "거리순" : "시간순" : "조건";
+    const dt = MT.dt7, dl = dt === "" ? "날짜" : DT[dt] || (N5.ph() ? md(dadd(T0, +dt)) : `${dadd(T0, +dt).getDate()}일 ${WD[dadd(T0, +dt).getDay()]}`), cl2 = nc ? `조건 ${nc}` : c.o ? ds ? "거리순" : "시간순" : "조건";
     return `${my.length ? `<h2 class="m7h">내 정모</h2><div class="j7m">${my.map((x) => card(x, { my: 1, day: 1 })).join("")}</div>` : ""}${bar(RG7.btn("f7p on") + fb(dt !== "", dl, a("j7d"), "날짜") + fb(nc || !!c.o, cl2, a("j7f"), "조건") + `<button class="ib j7q" aria-label="정모 검색" ${a("j7q")}>${ic("search", 22)}</button>`)}${ds && li ? '<h2 class="j7n">' + (wd() ? "가까운 순" : "거리순") + "</h2>" : ""}<div class="j7l">${li || nt7("정모를") || (dt !== "" || nc ? '<p class="m7n">조건에 맞는 정모가 없어요</p>' : my.length ? "" : e0("첫 정모", "정모 만들기", a("mkjm")))}${more(all - MT.n7)}${nr}</div>`;
   };
   A.j7d = () => {

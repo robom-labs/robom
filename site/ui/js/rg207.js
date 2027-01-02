@@ -5,7 +5,9 @@ window.RG7 = (() => {
   // 말씀 526: 대회의 지역은 따로 기억하고 시도를 여러 곳 고른다(「sd:서울,경기」). 코스와 모임의 지역은 그대로
   const rc = () => !wide() && cur().n === "find" && FT.t === "race", RK0 = () => S.rg7.rs || "me", Z7 = { k: "me" }, SP = (k) => k.startsWith("sd:") ? k.slice(3).split(",") : [];
   const KG = () => rc() ? RK0() : Z7.k, KS = (k) => { if (rc()) S.rg7.rs = k === "me" || k === "all" ? "" : k; else Z7.k = k; };
-  const GN = (k) => k.slice(k.indexOf(" ") + 1), nm = (k = KG()) => k === "me" ? rc() ? "전국" : "내 주변" : k === "all" ? "전국" : k.startsWith("sd:") ? ((L) => L.length < 3 ? L.join(", ") : `${L[0]} 외 ${L.length - 1}곳`)(SP(k)) : GN(k.slice(2)), full = (k) => k.startsWith("g:") ? k.slice(2) : nm(k), fav = (k) => S.rg7.fav.includes(k);
+  // 지도 칸의 이름은 옛 이름(인천 서구)이거나 시 아래의 구(수원시장안구)다. 정모와 톡방은 지금 이름과 시까지만 있어서, 부를 때와 견줄 때 맞춘다
+  const IC7 = { "인천 중구": ["영종구", "제물포구"], "인천 동구": ["제물포구"], "인천 서구": ["서해구", "검단구"] }, RN7 = (n) => [n.replace(/^(\S+ \S+시)\S+구$/, "$1"), ...(IC7[n] || []).map((x) => "인천 " + x)];
+  const GN = (k) => IC7[k] ? IC7[k].join(", ") : k.slice(k.indexOf(" ") + 1).replace(/^(\S+시)(\S+구)$/, "$1 $2"), nm = (k = KG()) => k === "me" ? rc() ? "전국" : "내 주변" : k === "all" ? "전국" : k.startsWith("sd:") ? ((L) => L.length < 3 ? L.join(", ") : `${L[0]} 외 ${L.length - 1}곳`)(SP(k)) : GN(k.slice(2)), full = (k) => k.startsWith("g:") ? k.slice(2) : nm(k), fav = (k) => S.rg7.fav.includes(k);
   const org = () => {
     if (PLC.on) return HERE;
     const p = window.MX9 && M9.bs && MX9.me(), pk = [place(), S.sd, plg()].join("|");
@@ -32,7 +34,7 @@ window.RG7 = (() => {
     const t = FT.t === "race" ? "race" : "course", s = X.Q[t];
     return !s.s && s.w === null && s.sel == null && !s.only && (t === "race" || window.MP10 && MP10.mv && MP10.mv()) ? "지금 화면" : nm();
   };
-  const hit = (sd, gu, k = KG()) => k === "all" || k === "me" || (k.startsWith("sd:") ? SP(k).includes(sd) : `${sd} ${gu}`.startsWith(k.slice(2)));
+  const hit = (sd, gu, k = KG()) => k === "all" || k === "me" || (k.startsWith("sd:") ? SP(k).includes(sd) : RN7(k.slice(2)).some((n) => `${sd} ${gu}`.startsWith(n)));
   const w = () => KG();
   const use = (k) => {
     KS(k);
@@ -98,7 +100,7 @@ window.RG7 = (() => {
   const body = () => {
     const q = Qv.trim().replace(/\s+/g, "");
     if (q) {
-      const L = [...SDN.filter((s) => s.includes(q)).map((s) => "sd:" + s), ...ALL().filter((x) => x.replace(/ /g, "").includes(q)).map((x) => "g:" + x)].slice(0, 30);
+      const L = [...SDN.filter((s) => s.includes(q)).map((s) => "sd:" + s), ...ALL().filter((x) => `${x}${GN(x)}`.replace(/[ ,]/g, "").includes(q)).map((x) => "g:" + x)].slice(0, 30);
       return L.length ? `<ul class="rg7l">${L.map((k) => li(k, sub(k))).join("")}</ul>` : '<p class="rg7n">찾는 지역이 없어요</p>';
     }
     if (OP) {
@@ -136,6 +138,12 @@ window.RG7 = (() => {
     OP = s;
     const h2 = $q(".rg7w>.h2");
     if (h2) h2.innerHTML = OP ? `<button class="ib" aria-label="지역 목록으로" ${a("rg7o", "")}>${ic("back", 22)}</button>${OP}` : "지역";
+    // 머리줄이 창 위로 옮겨진 모습: 제목은 고른 시도, 뒤로는 시도 목록으로
+    const hb = $q("#layer .shb"), bb = hb && hb.querySelector("button");
+    if (!h2 && bb && hb.querySelector(".h2")) {
+      hb.querySelector(".h2").textContent = OP || "지역";
+      bb.dataset.a = OP ? "rg7o|" : "close";
+    }
     paint1();
     const b = $q("#rg7b");
     b && (b.scrollTop = 0);
