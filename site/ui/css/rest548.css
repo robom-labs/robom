@@ -11,3 +11,13 @@
 #app#app:not(.wide) .bdgs .m5v[data-rest]>button>img{width:min(calc(var(--rh,144px) - 52px),104px);height:min(calc(var(--rh,144px) - 52px),104px)}
 
 #app:not(.wide) #hubx .s2l{scroll-snap-type:y proximity}#app:not(.wide) #hubx .s2l>.s2r{scroll-snap-align:start}#app:not(.wide) #hubx .s2r{transition:opacity .12s}
+
+/* 운동 설정 목록: 반만 보이는 줄을 감추므로 아래 흐림은 뺀다. 작은 폰(344~389)에서 달력 메달의 작은 메달이 오른쪽에서 잘리던 것(말씀 554) */
+#app#app:not(.wide) #gs9 .gs_l{-webkit-mask:none;mask:none;padding-bottom:8px}#gs9 .gs_l>*{transition:opacity .12s}
+@media(max-width:389px){#app#app:not(.wide) .rwx{right:-1px}}
+
+/* 대회 찾기와 운동 하나: 아래에 반만 걸린 줄을 감춘다. 가로로 눕힌 폰에서 배지 그림이 점만 하게 줄던 것(말씀 554) */
+#app#app:not(.wide) :is(#mxfr>button.li,#srows .srw){transition:opacity .12s}
+@media(max-height:430px) and (orientation:landscape){#app#app:not(.wide) .ml5.bdg1{height:auto;min-height:100%;overflow:visible}#app#app:not(.wide) .ml5.bdg1>.m5x{flex:0 0 190px!important}}
+/* 옷차림: 비, 눈 단추를 없앤 자리(말씀 556). 글과 사람 그림 사이 */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app:not(.wide) #wearb .owt{padding-bottom:14px!important}

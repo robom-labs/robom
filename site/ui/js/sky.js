@@ -778,9 +778,9 @@ window.WSW = /* @__PURE__ */ (() => {
     }), 160);
   };
   const hd = () => {
-    const x = W.find((q) => q.h === WE.h) || W[0], y = window.O218 ? O218.mix(x) : x, o = $("#wearb .owt"), r = $("#wearb .o218");
+    const x = W.find((q) => q.h === WE.h) || W[0], y = window.O218 ? O218.mix(x) : x, o = $("#wearb .owt");
     o.innerHTML = window.O218 && O218.on() ? O218.hd(y) : thw(x) + tact(x);
-    if (r) r.outerHTML = O218.row(x);
+    window.O218 && O218.row(x);
     $$("#wearb .owc button").forEach((b) => {
       const n = +b.dataset.h === WE.h;
       b.classList.toggle("on", n);

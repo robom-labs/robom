@@ -3,13 +3,13 @@
 (() => {
   const $a = (s, r = document) => [...r.querySelectorAll(s)], app = document.querySelector("#app");
   // [칸, 줄, 통째로 목록인가(1: 줄 첫머리에 딱 멈춤)]
-  const CF = [[".m5v[data-rest]", "button", 2], ["ul.rn12", "li", 1], [".r5s", "li,.t5e", 1], [".k5.st5", ".t5l>li,.t5w2,.r5hh,.st5>h2,.st5>.t5e,.st5>.gs_at", 0], [".mo5v", ".j7c", 0], ["#layer .m5rl", ".m5rr", 1], ["#layer .m5g3", "button", 1], ["#view", ".cdj9,.c9o,.mp9,.m5hm,.p.s6>button,.qk9>button,.sgp>button,.sgp .li,.s8g>button,[data-row]", 0]];
+  const CF = [[".m5v[data-rest]", "button", 2], ["ul.rn12", "li", 1], [".r5s", "li,.t5e", 1], [".k5.st5", ".t5l>li,.t5w2,.r5hh,.st5>h2,.st5>.t5e,.st5>.gs_at", 0], [".mo5v", ".j7c", 0], ["#layer .m5rl", ".m5rr", 1], ["#layer .m5g3", "button", 1], ["#gs9 .gs_l", ":scope>*", 0], ["#mxfr", "button.li", 0], ["#view", "#srows .srw,.cdj9,.c9o,.mp9,.m5hm,.p.s6>button,.qk9>button,.sgp>button,.sgp .li,.s8g>button,[data-row]", 0]];
   const MH = { c2: 170, c4: 112 }, wide = () => app.classList.contains("wide");
   const shown = (e) => e && e.offsetHeight > 0 && getComputedStyle(e).visibility !== "hidden";
   // 눈에 보이는 창: 아래 메뉴와 붙어 있는 단추, 위에 붙은 머리를 뺀다
   const win = (s) => {
     const r = s.getBoundingClientRect(); let t = Math.max(0, r.top), b = Math.min(innerHeight, r.bottom);
-    if (!s.closest("#layer")) for (const q of ["#bar", ".r5ft", ".st5>.ef12"]) for (const e of $a(q)) if (shown(e)) { const z = e.getBoundingClientRect(); if (z.top > r.top + 80 && z.top < b && z.bottom > b - 130) b = z.top; }
+    if (!s.closest("#layer")) for (const q of ["#bar", ".r5ft", ".st5>.ef12", "#view>.fix", "#app>.fix"]) for (const e of $a(q)) if (shown(e)) { const z = e.getBoundingClientRect(); if (z.top > r.top + 80 && z.top < b && z.bottom > b - 130) b = z.top; }
     for (const e of s.children) { const c = getComputedStyle(e); if (c.position === "sticky" && c.top !== "auto" && shown(e)) { const z = e.getBoundingClientRect(); if (z.top <= t + 2 && z.bottom < t + 260) t = Math.max(t, z.bottom); } }
     // 네온과 포스터, 트랙은 머리 아래로 그늘이 더 내려온다
     return [t + (s.id === "view" && app.dataset.th !== "band" ? 14 : 0), b];
