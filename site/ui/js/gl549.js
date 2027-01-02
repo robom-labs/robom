@@ -67,11 +67,11 @@
   const wide = () => document.querySelector("#app.wide");
   const first = () => {
     if (S.tp8 || wide() || tab !== "train" || TS.t !== "str" || cur().n !== "train" && stack.length > 1) return;
-    const b = [...document.querySelectorAll("#view .t5l b")].find((e) => e.textContent.trim() === "코어");
+    const L = [...document.querySelectorAll("#view .t5l b")].filter((e) => GL549.of(e.textContent.trim()) && !e.closest(".rsh") && e.offsetHeight), b = L.find((e) => e.textContent.trim() === "코어") || L.at(-1);
     if (!b || document.querySelector("#layer").innerHTML) return;
     S.tp8 = 1;
     save();
-    WK7.show("코어", b, 2);
+    WK7.show(b.textContent.trim(), b, 2);
     WK7.tkeep(5200);
   };
   const f0 = A.tt;
