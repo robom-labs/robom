@@ -462,12 +462,29 @@ const N90 = (() => {
   const bar9 = (d) => `<div class="zbr9">${(d.free ? [{ c: "e", m: 1 }] : d.PL).map((s, j) => `<i style="flex:${s.m};background:var(--z${zk(s)})" class="${j < d.qi ? "dn" : j === d.qi ? "on" : ""}">${j === d.qi ? '<u data-k="bf"></u>' : ""}</i>`).join("")}</div>`;
   const sm = (k, id) => `<div class="zs9"><small data-k="${id}l"></small><b class="n" data-k="${id}v"></b>${nw7() ? `<em data-k="${id}g"></em>` : ""}</div>`;
   const ST = { trk: (d) => `${trk9(d)}<small class="zlb9" data-k="hl"></small><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, num: (d) => `<span class="zpl9 zbg"><i></i>${pl9(d)}</span><button class="zh9" data-h="hero" aria-label="큰 숫자 바꾸기, 꾹 누르기"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></button><small class="zlb9" data-k="hl"></small>${bar9(d)}`, col: (d) => `${trk9(d, "zsm")}<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><span class="zok9" data-k="ok"></span><div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, ring: (d) => `${nw7() ? `<span class="zpl9"><i></i>${pl9(d)}</span>` : ""}<div class="zrg9"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="91" fill="none" stroke="var(--ni)" stroke-width="13" opacity=".16"/><circle data-k="ring" cx="100" cy="100" r="91" fill="none" stroke="var(--z)" stroke-width="13" stroke-linecap="round" stroke-dasharray="571.8" transform="rotate(-90 100 100)"/></svg><div class="zrc9">${nw7() ? "" : `<span class="zpl9"><i></i>${pl9(d)}</span>`}<span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span><small class="zlb9" data-k="hl"></small></div></div>${nxb(d)}<div class="zr9">${sm(0, "a")}${sm(0, "b")}</div>`, four: (d) => nw7() ? `<small class="zlb9" data-k="hl"></small><div class="zh9"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></div><div class="zr9 z37">${sm(0, "a")}${sm(0, "b")}${sm(0, "c")}</div>` : `<div class="zf9t"><span class="zpl9"><i></i>${pl9(d)}</span><span class="zf9r"><small data-k="hl"></small><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span></div>${bar9(d)}${nxb(d)}<div class="zf9" data-k="f4">${["a", "b", "c", "d"].map((k) => sm(0, k)).join("")}</div>`, lap: (d) => `<div class="zlp7 r502"><div class="g5 ${Run.ind ? "two" : ""}">${rk5(d).map((k, i) => `<div><small data-k="g${i}l"></small><span><b class="n" data-k="g${i}v"></b><i data-k="g${i}u"></i></span></div>`).join("")}</div><div class="t"><small data-k="lps">현재 1km</small><b class="n" data-k="lpv"></b><span><i data-k="lpb"></i></span><em class="n" data-k="lpd"></em></div><ol data-k="lpl"></ol></div>`, map: (d) => `<div class="zmp9" data-k="map"></div><div class="zmc9"><span><button aria-label="지도 확대" ${a("n9z", 1)}>${ic("plus", 26)}</button><button aria-label="지도 축소" ${a("n9z", -1)}>${ic("minus", 26)}</button></span><button data-k="me" aria-label="내 위치 따라가기" ${a("n9me")}>${ic("locate", 26)}</button></div><button class="zmw9" data-k="all" aria-label="달린 길 전체 보기" aria-pressed="false" ${a("n9all")}>${nw7() ? "전체" : '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M9 14.500c-1-2 .5-3 2-3s2.500-.2 2.500-1.500-1-1.500-1.800-1.500"/></svg>'}</button><div class="zr9 zm3"><div class="zs9"><small class="zzl" data-k="hl"></small><span class="zhw"><b class="n" data-k="h"></b><i class="n zu9" data-k="u"></i></span>${nw7() ? '<em data-k="hg"></em>' : ""}</div>${sm(0, "a")}${sm(0, "b")}</div>` };
-  const night = () => X.nt ?? ((h) => h >= 18 || h < 7)(window.NOWH ?? 14), keyf = () => [S.tm9, phase(), Run.lock, col(), CO.off, Run.sp, S.cd9.on, cn(), Run.o.n, Run.cd, Run.gl, night(), now().l1, X.un ? 1 : 0, lk5()].join(), phase = () => Run.cd > 0 ? "cd" : Run.p ? "ps" : Run.st ? "sl" : "rn";
+  const night = () => X.nt ?? ((h) => h >= 18 || h < 7)(window.NOWH ?? 14), keyf = () => [S.tm9, phase(), Run.lock, col(), CO.off, Run.sp, S.cd9.on, cn(), Run.o.n, Run.cd, Run.gl, night(), now().l1, X.un ? 1 : 0, Run.ea ? 1 : 0, lk5()].join(), phase = () => Run.cd > 0 ? "cd" : Run.p ? "ps" : Run.st ? "sl" : "rn";
+  // 종료는 두 번(말씀 553): 한 번 누르면 4초 동안 「한 번 더 눌러 종료」
+  const ebt = () => `<div class="zhb9 s en ${Run.ea ? "ask" : ""}"><button aria-label="${Run.ea ? "한 번 더 눌러 종료" : "종료"}" ${a("rend2")}>${ic("n9st", 22, 1)}</button><small>${Run.ea ? "한 번 더 눌러 종료" : "종료"}</small></div>`;
+  A.rend2 = () => {
+    clearTimeout(Run.et);
+    if (Run.ea) {
+      Run.ea = 0;
+      return A.rend();
+    }
+    buzz([15]);
+    Run.ea = 1;
+    Run.et = setTimeout(() => {
+      Run.ea = 0;
+      if (Run.p) live();
+    }, 4000);
+    live();
+    if (![...document.querySelectorAll(".zhb9.en small")].some((e) => e.offsetWidth)) name("한 번 더 눌러 종료", 3800);
+  };
   const hld = (k, cls, inner, lb, al) => `<div class="zhb9 ${cls}"><button data-h="${k}" aria-label="${al || lb}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg>${inner}</button><small>${lb}</small></div>`;
   function ctl(p) {
     if (Run.lock) return `<div class="zct9 lk"><button class="zul9" data-h="unlock" aria-label="길게 눌러 잠금 해제"><i></i><span>${ic("lock", 22)}길게 눌러 해제</span></button></div>`;
-    if (p === "ps") return `<div class="zct9">${hld("end", "s en", ic("n9st", 22, 1), "길게 눌러 종료", "종료, 길게 누르기")}<div class="zhb9 m"><button class="go" aria-label="러닝 재개" ${a("rres")}>${ic("play", 38, 1)}</button><small>러닝 재개</small></div>${cbt()}</div>`;
-    return `<div class="zct9">${hld("lock", "s", ic("lock", 24), "잠금", "화면 잠금, 꾹 누르기")}${hld("pause", "m", ic("pause", 36), "길게 눌러 일시정지", "일시정지, 길게 누르기")}${cbt()}</div>`;
+    if (p === "ps") return `<div class="zct9">${ebt()}<div class="zhb9 m"><button class="go" aria-label="러닝 재개" ${a("rres")}>${ic("play", 38, 1)}</button><small>러닝 재개</small></div>${cbt()}</div>`;
+    return `<div class="zct9">${hld("lock", "s", ic("lock", 24), "길게 눌러 잠금", "화면 잠금, 길게 누르기")}${hld("pause", "m", ic("pause", 36), "일시정지")}${cbt()}</div>`;
   }
   const cbt = () => `<div class="zhb9 s ${S.cd9.on ? "on" : ""}"><button aria-label="${nw7() ? "메트로놈" : "케이던스"} ${S.cd9.on ? cn() : "꺼짐"}" ${a("n9cad")}>${S.cd9.on ? `<b class="n">${cn()}</b>` : ic("n9no", 24)}</button><small>${nw7() ? "메트로놈" : S.cd9.on ? "케이던스" : "케이던스 꺼짐"}</small></div>`;
   const N3 = { trk: "타이머", map: "지도", lap: "기록", say: "코치" }, sc3 = () => {
@@ -578,7 +595,7 @@ const N90 = (() => {
   function ctl3(p) {
     if (Run.lock) return ctl(p);
     const sd = `<div class="zhb9 s"><button aria-label="소리, ${CO.off ? "꺼짐" : "켜짐"}" ${a("n9snd")}>${ic(CO.off ? "n9mu" : "n9sp", 24)}</button><small>${CO.off ? "소리 꺼짐" : "소리"}</small></div>`;
-    return `<div class="zct9">${p === "ps" ? `${hld("end", "s en", ic("n9st", 22, 1), "길게 눌러 종료", "종료, 길게 누르기")}<div class="zhb9 m"><button class="go" aria-label="러닝 재개" ${a("rres")}>${ic("play", 38, 1)}</button><small>러닝 재개</small></div>` : `${hld("lock", "s", ic("lock", 24), "잠금", "화면 잠금, 꾹 누르기")}${hld("pause", "m", ic("pause", 36), "길게 눌러 일시정지", "일시정지, 길게 누르기")}`}${sd}</div>`;
+    return `<div class="zct9">${p === "ps" ? `${ebt()}<div class="zhb9 m"><button class="go" aria-label="러닝 재개" ${a("rres")}>${ic("play", 38, 1)}</button><small>러닝 재개</small></div>` : `${hld("lock", "s", ic("lock", 24), "길게 눌러 잠금", "화면 잠금, 길게 누르기")}${hld("pause", "m", ic("pause", 36), "일시정지")}`}${sd}</div>`;
   }
   const nx5 = (d) => {
     const x = d.PL[d.qi + 1], k = x && dst(x);
@@ -1576,7 +1593,7 @@ const N90 = (() => {
           s._o = "";
         }, 1100);
       }
-    }, HT = { pause: 400, lock: 400, end: 800, unlock: 800, hero: 400, skip: 800 }, HA = { pause: () => A.rpause(), lock: () => A.rlock(), end: () => A.rend(), unlock: () => {
+    }, HT = { pause: 0, lock: 400, unlock: 800, hero: 400, skip: 800 }, HA = { pause: () => A.rpause(), lock: () => A.rlock(), unlock: () => {
       Run.lock = false;
       live();
     }, hero: () => A.n9hero(), skip: () => A.n9skip() }, done = (k) => {
@@ -1606,6 +1623,22 @@ const N90 = (() => {
       }
       const b = e.target.closest("[data-h]"), k = b && b.dataset.h, st = k === "hero" || k === "skip";
       if (b && !(st && Run.lock)) {
+        if (k === "pause") {
+          // 손이 닿는 순간 멈춘다. 그 손을 떼거나 곧바로 또 누른 것은 재개로 세지 않는다
+          const no = (z) => {
+            z.stopPropagation();
+            z.preventDefault();
+          }, off = () => {
+            removeEventListener("pointerup", off, true);
+            removeEventListener("pointercancel", off, true);
+            setTimeout(() => removeEventListener("click", no, true), 500);
+          };
+          addEventListener("click", no, true);
+          addEventListener("pointerup", off, true);
+          addEventListener("pointercancel", off, true);
+          Run.ea = 0;
+          return done(k);
+        }
         h = { b, x: e.clientX, y: e.clientY, st };
         b.style.setProperty("--hd", HT[k] + "ms");
         void b.offsetWidth;
