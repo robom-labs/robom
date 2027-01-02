@@ -249,19 +249,50 @@ function xset(id) {
   return XC[id] = { id, n: xnm(by, g), g: "맞춤", m: M, mv, rd, rs, q, x: 1 };
 }
 const xsec = (q, rd, rs) => 4 + rd * q.reduce((s, z) => s + wsec(z.k, z.v) * (MOVES[z.k].side ? 2 : 1) + rs + (MOVES[z.k].side ? 6 : 0), 0) - rs;
-/** 동작이나 횟수를 고친 새 id(571). 손대지 않은 횟수, 세트, 쉬는 시간은 그대로이고 분만 다시 센다. 휴대폰, 태블릿, PC가 모두 이것을 쓴다 */
+/** 동작이나 횟수를 고친 새 id(571). 손대지 않은 횟수, 세트, 쉬는 시간은 그대로이고 분만 다시 센다. 휴대폰, 태블릿, PC가 모두 이것을 쓴다.
+    쉬는 시간(.rs)이 적혀 있으면 고친 것이다. 시간만 바꾼 것에는 새로 붙이지도, 떼지도 않는다 */
 const xfix = (id, q, rd, rest) => {
-  const rs = Math.round(rest), p = xpar(id), vs = { ...Object.fromEntries(q.map((z) => [z.k, z.v])), rd }, mk = (v) => xstr(Math.max(1, Math.round(xsec(q, rd, rs) / 60)), p.by, p.g, q.map((z) => z.k), v), s = mk(vs), x = SET(s);
-  return x.rs === rs && x.rd === rd && x.m === xpar(s).m && x.q.every((z, i) => z.v === q[i].v) ? s : mk({ ...vs, rs });
+  const rs = Math.round(rest), p = xpar(id), ed = q.map((z) => z.k + z.v).join() !== SET(id).q.map((z) => z.k + z.v).join(), vs = { ...Object.fromEntries(q.map((z) => [z.k, z.v])), rd }, mk = (v) => xstr(Math.max(1, Math.round(xsec(q, rd, rs) / 60)), p.by, p.g, q.map((z) => z.k), v), s = mk(vs), x = SET(s);
+  return ed === !!p.vs.rs && x.rs === rs && x.rd === rd && x.m === xpar(s).m && x.q.every((z, i) => z.v === q[i].v) ? s : mk({ ...vs, rs });
 };
-/** 고친 동작과 횟수는 그대로 두고 m분에 맞는 세트와 쉬는 시간(571). 쉬는 시간이 지금과 가장 가까운 것, 맞출 수 없으면 null. 휴대폰과 PC가 같이 쓴다 */
-const xtm = (q, rs, m) => {
+/** 동작과 횟수는 그대로 두고 m분에 맞는 세트와 쉬는 시간(571). 적히는 분이 꼭 m인 것 가운데 쉬는 시간이 지금과 가장 가까운 것, 맞출 수 없으면 null */
+const xtm = (q, rs, m, lo = 8) => {
   let B = null;
   for (let rd = 1; rd <= 6; rd++) {
-    const g = rd * q.length - 1, r = (m * 60 - xsec(q, rd, 0)) / Math.max(1, g), c = Math.abs(r - rs);
-    if (r >= 8 && r <= 75 && (!B || c < B.c)) B = { c, rd, rs: r };
+    const r = Math.round((m * 60 - xsec(q, rd, 0)) / Math.max(1, rd * q.length - 1)), e = xsec(q, rd, r) / 60, c = Math.abs(r - rs) + (Math.round(e) === m && Math.round(e + 0.1) === m ? 0 : 99);
+    if (r >= lo && r <= 75 && (!B || c < B.c)) B = { c, rd, rs: r };
   }
   return B;
+};
+/** 헬스를 m분으로 바꾼 새 id(571). 시간을 바꾸는 곳은 휴대폰, 태블릿, PC 모두 이것 하나를 쓴다.
+    로봄이 정한 것은 그 시간의 것(to)으로. 고친 동작과 횟수, 「한 동작씩」은 그대로 두고 세트와 쉬는 시간만 맞춘다.
+    own: 1 고친 것으로 본다, 2 로봄 목록의 훈련. 맞출 수 없으면 "" */
+const xto = (id, m, own, to = R9.to) => {
+  const c = GS.of(id), h = GS.home(id), b = GS.of(h), ed = own === 1 || /\.rs:/.test(h), x = SET(id), Q = (o) => o.L.map(({ k, v }) => ({ k, v })), put = (i, L, B) => GS.id({ id: i, o: c.o, L: L.map((z) => ({ ...z, n: B.rd, s: B.rs, m: B.rs })) });
+  const fit = (q, lo) => {
+    const B = xtm(q, x.rs, m, lo);
+    return B ? /^x\d+\.[puv]\./.test(h) ? xfix(h, q, B.rd, B.rs) : GS.id({ id: h, o: "c", L: q.map((z) => ({ ...z, n: B.rd, s: B.rs, m: B.rs })) }) : "";
+  };
+  // 설정에서 횟수를 바꾼 것: 「처음 값」은 같은 동작의 처음 횟수로 m분
+  if (c.L.some((z, i) => !b.L[i] || z.v !== b.L[i].v)) {
+    const B = xtm(Q(c), x.rs, m);
+    return B ? put(fit(Q(b), 8) || h, Q(c), B) : "";
+  }
+  let r = ed ? "" : to(h, m);
+  if (!r || SET(r).m !== m) r = fit(Q(b), ed ? 8 : 15) || r || (own || ed ? "" : R9.bs9(h, m));
+  return r && c.o === "s" ? GS.id({ ...GS.of(r), o: "s" }) : r;
+};
+/** 계획이나 시작 창에 있는 헬스 하나를 m분으로(571). 적는 분은 진짜 걸리는 분. 맞출 수 없으면 그대로 두고 까닭을 알린다 */
+const xmin = (x, m) => {
+  const w = x.rd || x.mv ? GS.id(GS.of(x.id, x)) : x.id;
+  m = Math.max(5, Math.min(60, Math.round(m)));
+  if (m === x.m && m === SET(w).m) return 1;
+  const id = xto(w, m, x.nn ? R9.nb9(x.nn) : 0);
+  if (!id) return toast(m > x.m ? "동작을 더하면 더 길게 할 수 있어요" : "동작을 빼면 더 짧게 할 수 있어요"), 0;
+  Object.assign(x, { id, m: SET(id).m });
+  for (const k of ["rd", "mv", "at", "m0"]) delete x[k];
+  if (!x.nn) x.n = SET(id).n;
+  return 1;
 };
 const hfk = (id) => {
   if (!/^x\d/.test(id)) return id;
@@ -276,7 +307,7 @@ const hfk = (id) => {
     return "x" + SET(id).m + "." + k;
   }
   return z.mv.length && sfit(m, z.mv, ...xmul(z.by, z.g)) ? "x" + m + "." + k : xpl(m, z.by, z.g);
-}, xre = (id, m) => hfi(hfk(/\.rd:/.test(id) ? GS.home(id).replace(/\.r[ds]:\d+|:\d+/g, "") : id), m);
+}, xre = (id, m) => xto(id, m) || hfi(hfk(/\.rd:/.test(id) ? GS.home(id).replace(/\.r[ds]:\d+|:\d+/g, "") : id), m);
 if (!S.hfav) S.hfav = [];
 const hstar = (id, s = 22) => {
   const on = S.hfav.includes(hfk(id));

@@ -1034,39 +1034,18 @@ const R9 = (() => {
     window.GS.open(x.id, { n, on: (id) => { p.id = id; }, done: () => keep(() => 0), go: () => A.sgo9() });
   };
   A.sm99 = (d) => {
-    {
-      // 직접 정한 것에서 시간을 고르면 로봄이 정한 세트와 휴식으로. 지금 시간에서 가장 가까운 다음 5분
-      const p = cur().p, x = p.id && SET(p.id), h = x && x.gs ? window.GS.home(p.id) : "";
-      if (h) {
-        const M = p.cs || p.my || p.lt ? [] : srgb(se(p.e)), v = +d > 0 ? M.find((q) => q > x.m) : M.slice().reverse().find((q) => q < x.m);
-        if (M.length && !v) return toast(+d > 0 ? `최대 ${M[M.length - 1]}분이에요` : `최소 ${M[0]}분이에요`);
-        if (v) {
-          p.id = sidb(se(p.e), v);
-          p.m = v;
-          return keep(() => 0);
-        }
-        // 동작을 바꾼 것은 그 동작 그대로
-        const t = Math.max(5, Math.min(60, +d > 0 ? Math.floor(x.m / 5) * 5 + 5 : Math.ceil(x.m / 5) * 5 - 5));
-        p.id = h;
-        d = t - P9.r5(SET(h).m) || +d;
-      }
-    }
-    const p = cur().p, { e, x } = spx(p), m = Math.max(5, Math.min(60, P9.r5(x.m) + +d));
-    if (p.lt) {
-      p.id = lite(m);
+    // 고치지 않은 것은 그 훈련에 있는 다음 시간으로. 고친 동작과 횟수는 그대로 두고 시간만(571)
+    const p = cur().p, { e, x } = spx(p), up = +d > 0, own = +!!(p.cs || p.my || p.lt), c5 = (v2) => Math.max(5, Math.min(60, v2));
+    if (p.lt && !x.gs) {
+      p.id = lite(c5(P9.r5(x.m) + +d));
       return keep(() => 0);
     }
-    if (p.cs || p.my) {
-      const o = own2(p), B = xtm(o.q, o.rs, m);
-      if (!B) return toast(+d > 0 ? "동작을 더하면 더 길게 할 수 있어요" : "동작을 빼면 더 짧게 할 수 있어요");
-      o.rd = B.rd;
-      o.rs = B.rs;
-      return wr(p, o);
-    }
-    const M = srgb(e), v = +d > 0 ? M.find((q) => q > x.m) : M.slice().reverse().find((q) => q < x.m);
-    if (!v) return toast(+d > 0 ? `최대 ${x.m}분이에요` : `최소 ${x.m}분이에요`);
-    p.id = sidb(e, v);
-    p.m = v;
+    const M = own ? [] : srgb(e), v = !M.length ? c5(!x.gs ? P9.r5(x.m) + +d : up ? Math.floor(x.m / 5) * 5 + 5 : Math.ceil(x.m / 5) * 5 - 5) : up ? M.find((q) => q > x.m) : M.slice().reverse().find((q) => q < x.m);
+    if (!v) return toast(up ? `최대 ${M[M.length - 1]}분이에요` : `최소 ${M[0]}분이에요`);
+    const id = xto(p.id, v, own, () => sidb(e, v));
+    if (!id) return toast(up ? "동작을 더하면 더 길게 할 수 있어요" : "동작을 빼면 더 짧게 할 수 있어요");
+    p.id = id;
+    if (!own) p.m = v;
     keep(() => 0);
   };
   A.sm98 = (m) => {
@@ -1330,5 +1309,19 @@ const R9 = (() => {
   };
   // 부위마다 「기본」 하나. 헬스 목록, 시작 화면, PC가 모두 이것을 쓴다
   const bs = (c, m, any) => sid(ST.find((e) => e.c === c), m, any) || xmk(m, c === "saf" ? "u" : "p", sc(c)[3], { sd: any ? any === 2 : sdo() });
-  Object.assign(R9, { ST, SC, sid, sidb, bs, snm, man, runT, strT, lite, px, spx, fit, xr });
+  // 로봄이 정한 헬스면 같은 것을 m분으로(571). 「서서 하는 동작만」은 만들어진 그대로 따른다. 고쳤거나 모르는 것은 ""
+  const to = (id, m) => {
+    const z = xpar(id), W = sdo() ? [2, 1] : [1, 2];
+    if (!/^x\d/.test(id) || z.m % 5) return "";
+    for (const [c, , , g] of SC) for (const w of W) if (bs(c, z.m, w) === id || g === z.g && xmk(z.m, z.by, z.g, { sd: w === 2 }) === id) return bs(c, m, w);
+    for (const e of ST) for (const w of W) if (sid(e, z.m, w) === id) return sid(e, m, w);
+    return "";
+  };
+  // bs9: 그 부위의 「기본」을 m분으로. 헬스 계획처럼 로봄이 섞어 만든 것을 그 동작만으로는 맞출 수 없을 때
+  // nb9: 붙은 이름으로 본 것. 0 부위의 「기본」, 2 로봄 목록의 훈련, 1 내가 고치거나 이름을 지은 것
+  const bs9 = (id, m) => {
+    const { by, g } = xpar(id), L = g ? g.split("-")[0].split("+") : [], c = by === "u" ? g === "safe" ? "saf" : "all" : !/^[pv]$/.test(by) ? "" : L.includes("thigh") ? "low" : (SC.find((q) => q[3] === L[0]) || ["all"])[0];
+    return /^x\d/.test(id) && c ? bs(c, m) : "";
+  }, nb9 = (n) => SC.some((q) => [q[1], q[1] + " 기본", q[1] + " 근력"].includes(n)) || n === snm(se("u1")) || n === snm(se("s1")) ? 0 : ST.some((e) => snm(e) === n) ? 2 : 1;
+  Object.assign(R9, { ST, SC, sid, sidb, bs, to, bs9, nb9, snm, man, runT, strT, lite, px, spx, fit, xr });
 })();

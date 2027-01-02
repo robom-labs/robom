@@ -16,7 +16,7 @@ Object.assign(TR,{
  dayKmSet:(k,v)=>plan(()=>`${TR.where(k)} ${to(cur(k))} 변경했어요`,()=>N.day(k,+v)),
  dayKind:(k,g)=>nv()&&'ltfhr'.includes(g)?old.kind(k,g):plan(g==='x'?`${wdn(k)}을 휴식일로 바꿨어요`:`${TR.where(k)} ${NAME[g]}`,()=>N.turn(k,g)),
  runKm:(k,u,n)=>TR.dayKm(k,n),
- gymMin:(k,u,n)=>plan('헬스를 변경했어요',()=>{const x=X.raw(k,u);if(!x||x.done)return false;const v=Math.max(10,Math.min(120,x.m+ +n));if(v===x.m)return false;return X.min(u,v)}),
+ gymMin:(k,u,n)=>plan('헬스를 변경했어요',()=>{const x=X.raw(k,u);if(!x||x.done)return false;const v=Math.max(5,Math.min(60,x.m+ +n));if(v===x.m)return false;return X.min(u,v)}),
  addGym:k=>plan(`${TR.where(k)} 헬스를 추가했어요`,()=>X.calm(()=>{const id=R9.sid(R9.ST.find(e=>e.id==='a1'),20)||hrun(20).id,x={...Plan.mk('str',id,20),src:'own',nn:'전신 기본',n:'전신 기본',hd:1};(Plan.d[k]=Plan.d[k]||[]).push(x);T9.redo();return true})),
  remove:(k,u)=>plan('삭제했어요',()=>{const x=X.raw(k,u);return x&&x.k==='run'?N.turn(k,'x'):X.del(u)}),
  canAdd:k=>X.race(k)||!free(k)?'':N.main(k)?'변경':'추가',

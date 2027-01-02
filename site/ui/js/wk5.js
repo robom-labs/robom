@@ -1342,15 +1342,10 @@ ${nv ? `<div class="w7m nv ${G.pln && !wide() && !(G.LP() && G.LP().nr) ? "no6" 
   };
   A.ho8m = (u, m) => {
     const f = T9.F9(u), s = T9.snap(), x = f[2];
-    x.m = +m;
-    x.id = String(x.id).replace(/^x\d+/, "x" + m);
-    try {
-      x.n = SET(x.id).n;
-    } catch {
-    }
+    if (!xmin(x, +m)) return;
     T9.redo();
     re();
-    T9.say9(`${m}분`, T9.undo(s));
+    T9.say9(`${x.m}분`, T9.undo(s));
   };
   A.st6c = (u) => {
     const f = T9.F9(u), x = f && f[2];

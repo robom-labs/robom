@@ -21,7 +21,9 @@ function make() {
     ${cut("const xpar = ", ", xmul = ")}, xmul = () => [1, 1];
     ${cut("const XC = {}", "const hfk = ")}
     ${read("ui/js/gs519.js")}
-    this.OUT = { GS, SET, xpar, xfix, xsec, xtm, sfit, xstr };
+    // 로봄의 훈련 목록(r90.js)은 여기 없다: 모르는 운동으로 본다. toast는 적어만 둔다
+    const R9 = { to: () => "", bs9: () => "", nb9: () => 0 }, SAID = [], toast = (t) => { SAID.push(t); };
+    this.OUT = { GS, SET, xpar, xfix, xsec, xtm, xto, xmin, sfit, xstr, R9, SAID };
   `, g);
   return g.OUT;
 }
@@ -164,7 +166,7 @@ function pc() {
   vm.createContext(sb);
   vm.runInContext(read("ui-pc/js/pc241_gym.js"), sb);
   const G = sb.window.pc_.F.gym;
-  Object.assign(api, { gyPar: X.xpar, gyFit: X.xtm, gyRe: X.xfix, gySet: X.SET, gyMake: () => "만든 것", gyOld: () => "", gyMove: (k) => ({ k, n: k, tint: [] }), gyMus: (x) => x, gyBody: (x) => x });
+  Object.assign(api, { gyPar: X.xpar, gyTo: X.xto, gyRe: X.xfix, gySet: X.SET, gyMake: () => "만든 것", gyOld: () => "", gyMove: (k) => ({ k, n: k, tint: [] }), gyMus: (x) => x, gyBody: (x) => x });
   /** n초 흐름 */
   const run = (sec) => { for (let i = 0; i < sec * 10; i++) { g.t += 100; g.tick?.(); } };
   return { X, G, run };
@@ -210,7 +212,8 @@ test("PC: 고친 운동에서 시간을 누르면 동작과 횟수는 그대로�
   }
   const far = G.time(X.xstr(5, "p", "rn", ["calf", "squat"], { calf: 11, squat: 9, rd: 3 }), 60);
   assert.deepEqual([far.ok, far.why], [false, "동작을 더하면 더 길게 할 수 있어요"]);
-  assert.match(read("ui/js/r90.js"), /B = xtm\(o\.q, o\.rs, m\)/, "휴대폰도 같은 셈");
+  assert.match(read("ui/js/r90.js"), /const id = xto\(p\.id, v, own, /, "휴대폰도 같은 셈");
+  assert.match(read("ui-pc/js/pc241_gym.js"), /gyTo:\(id,m\)=>xto\(id,m\),/);
 });
 
 test("PC: 변경 중이면 부위, 서서만, 시간이 모두 계획에도 적히고, 첫 번째 쪽은 몸과 같은 왼쪽", () => {
@@ -218,4 +221,81 @@ test("PC: 변경 중이면 부위, 서서만, 시간이 모두 계획에도 적�
   for (const k of ["gy_p", "gy_m"]) assert.match(line(k), /to\(s\);/, k);
   assert.match(line("gy_fs"), /O\.gy_p\(/);
   assert.match(t, /z\.other\?'오른쪽':'왼쪽'/);
+});
+
+// ── 시간 바꾸기: 적힌 분과 실제 ──
+const secOf = (X, id) => X.GS.sec(X.GS.of(id)), say = (X, id) => X.GS.of(id).L.map((z) => z.k + z.v).join();
+const MIN = [5, 10, 15, 20, 30, 40, 60];
+
+test("계획의 헬스 시간을 바꾸면 적힌 분이 실제 걸리는 분이다. 고친 동작과 횟수는 그대로이고, 못 맞추면 안 바뀐다", () => {
+  const X = make(), { GS } = X, edit = {
+    그대로: (id) => id,
+    "동작 더함": (id) => { const a = X.SET(id); return X.xfix(id, [...a.q, { k: "sldl", v: 8 }], a.rd, a.rs); },
+    "횟수 바꿈": (id) => { const a = X.SET(id); return X.xfix(id, a.q.map((z, i) => (i ? z : { ...z, v: z.v + 1 })), a.rd, a.rs); },
+    "설정에서 횟수": (id) => { const c = GS.of(id); c.L[0].v += 2; return GS.id(c); },
+    "설정에서 세트와 휴식": (id) => { const c = GS.of(id); c.L[0].n += 1; c.L[1].m += 20; return GS.id(c); },
+    "설정 뒤 동작 뺌": (id) => { const c = GS.of(id); c.L[0].v += 2; return GS.moves(GS.id(c), c.L.slice(0, -1).map((z) => z.k)); },
+  };
+  let n = 0;
+  for (const id0 of made(X)) for (const [name, f] of Object.entries(edit)) for (const m of MIN) {
+    const id = f(id0), x = { k: "str", id, m: X.SET(id).m, n: "하체 기본", nn: "하체 기본", at: { id, i: 3 }, m0: 20 }, was = { ...x }, ok = X.xmin(x, m);
+    assert.ok(Math.abs(secOf(X, x.id) - x.m * 60) <= 36, `${name} ${id} ${m}: 적힌 ${x.m} 실제 ${secOf(X, x.id)}`);
+    assert.equal(say(X, x.id), say(X, id), `${name} ${id} ${m}`);
+    if (!ok) { assert.deepEqual(x, was); continue; }
+    assert.equal(x.m, m, `${name} ${id} ${m}`);
+    n++;
+  }
+  assert.ok(n > 300, String(n));
+});
+
+test("시간을 몇 번 바꿔도 고친 횟수, 한 동작씩, 처음 값이 남는다", () => {
+  const X = make(), { GS } = X;
+  for (const id0 of made(X).slice(0, 12)) {
+    const c = GS.of(id0), v0 = c.L[0].v;
+    c.L[0].v = v0 + 3;
+    c.o = "s";
+    let id = GS.id(c);
+    for (const m of [30, 20, 15, 25]) {
+      const r = X.xto(id, m);
+      if (!r) continue;
+      id = r;
+      assert.deepEqual([GS.of(id).o, GS.of(id).L[0].v, X.SET(id).m], ["s", v0 + 3, m]);
+      const h = X.SET(GS.home(id));
+      assert.deepEqual([h.q[0].v, h.m], [v0, m], "「처음 값」은 처음 횟수로 지금 분");
+    }
+  }
+  // 고친 표시(.rs)는 시간을 바꿔도 남는다: 나중에 로봄의 「기본」으로 바뀌지 않게
+  const id = made(X)[0], a = X.SET(id);
+  let e = X.xfix(id, [...a.q, { k: "sldl", v: 8 }], a.rd, a.rs);
+  for (const m of [20, 25, 15, 20]) { e = X.xto(e, m) || e; assert.match(e, /\.rs:\d+/); }
+});
+
+test("로봄이 정한 것은 그 시간의 것으로, 섞어 만든 것은 못 맞출 때만 그 부위의 「기본」으로", () => {
+  const X = make(), id = X.xstr(10, "p", "rn", ["squat", "calf"], { squat: 8, calf: 10, rd: 2 }), big = X.xstr(60, "p", "rn", ["squat", "calf", "plank", "bridge"], { squat: 20, calf: 20, plank: 60, bridge: 20, rd: 5 });
+  X.R9.bs9 = (i, m) => (m === 60 ? big : "");
+  assert.equal(X.xto(id, 60), big);
+  assert.equal(X.xto(X.xfix(id, [{ k: "squat", v: 9 }, { k: "calf", v: 10 }], 2, 20), 60), "", "고친 것은 바꾸지 않는다");
+  const x = { k: "str", id: X.xfix(id, [{ k: "squat", v: 9 }, { k: "calf", v: 10 }], 2, 20), m: 5, nn: "하체 기본" };
+  assert.equal(X.xmin(x, 60), 0);
+  assert.equal(X.SAID.at(-1), "동작을 더하면 더 길게 할 수 있어요");
+  const at20 = made(X).find((i) => X.SET(i).m === 20);
+  X.R9.to = (i, m) => (i === id && m === 20 ? at20 : "");
+  assert.equal(X.xto(id, 20), at20);
+  // 로봄 목록의 훈련(2)은 그 시간의 것으로 가되 다른 훈련으로 바뀌지 않고, 내가 이름 지은 것(1)은 동작이 그대로다
+  assert.equal(X.xto(id, 20, 2), at20);
+  assert.equal(X.xto(id, 60, 2), "");
+  X.R9.to = () => at20;
+  assert.equal(say(X, X.xto(id, 15, 1)), say(X, id));
+});
+
+test("헬스의 시간을 바꾸는 곳은 모두 xmin이나 xto를 지난다. 숫자만 바꾸는 곳은 없다", () => {
+  for (const f of ["g90", "t90", "wk5", "st222", "r90"]) assert.doesNotMatch(read(`ui/js/${f}.js`), /replace\(\/\^x\\d\+\//, f);
+  for (const [f, k] of [["g90", /if \(!xmin\(x, m\)\)/], ["t90", /if \(!xmin\(x, m\)\)/], ["wk5", /if \(!xmin\(x, \+m\)\)/], ["st222", /if \(xmin\(y, v\)\)/]]) assert.match(read(`ui/js/${f}.js`), k, f);
+  assert.match(read("ui-pc/js/pc241_api.js"), /if\(T9\.setm\(x,\+m\)===0\)return false/);
+});
+
+test("PC: 실행 취소로 계획이 돌아가면 헬스 화면도 계획 그대로. 기록의 이름은 시작 단추의 이름", () => {
+  const t = read("ui-pc/js/pc257_gym.js"), g = read("ui-pc/js/pc241_gym.js");
+  for (const k of ["left", "mid", "right", "parts"]) assert.match(t, new RegExp(`${k}:\\{body:same\\(${k}\\)`), k);
+  assert.match(g, /if\(n&&!z\.nn&&!old\.has\(z\.u\)\)\{z\.n=z\.nn=n;Plan\.save\(\)\}if\(X\.gyLog\)/);
 });

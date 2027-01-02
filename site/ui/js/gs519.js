@@ -69,7 +69,8 @@ const GS = (() => {
     if (!g) return "";
     const q = { rd: Math.max(...L.map((z) => z.n)), gs: [c.o, g.m0, g.rd0, ...L.map((z) => [z.k, z.n, z.s, z.m, (g.M[z.k] || {}).v0 || 0].join("-"))].join("_") };
     for (const z of L) q[z.k] = z.v;
-    if (p.vs.rs) q.rs = p.vs.rs;
+    // 동작이 달라졌으면 고친 것이다(xfix와 같은 표시, 571)
+    if (p.vs.rs || mv.join() !== p.mv.join()) q.rs = p.vs.rs || SET(h).rs;
     return xstr(min({ o: c.o, L }), p.by, p.g, mv, q);
   };
   const step = (f, z, d) => {

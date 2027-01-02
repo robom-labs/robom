@@ -5,13 +5,13 @@ const P=window.pc_,X=P.api,F=P.F=P.F||{},plan=(say,run)=>({say,run});
 const G_={all:'rn',low:'glute+thigh',glu:'glute',clf:'calf',cor:'core',up:'up',saf:'safe'};
 const rO_=rot=>({rot,sd:sdo()});
 Object.assign(X,{
- gyMake:(p,m,rot)=>rot?xmk(m,p==='saf'?'u':'p',G_[p],rO_(rot)):R9.bs(p,m),gyFix:(p,m,k)=>R9.bs(p,m,k),gySd:v=>{if(v!=null){(S.st2=S.st2||{}).sd=+v;save()}return+sdo()},gyFl:id=>fln(SET(id)),gyOld:(p,m)=>xmk(m,p==='saf'?'u':'p',G_[p]),gyBase:k=>sbase(k),gyRe:(...a)=>xfix(...a),gyFit:(q,rs,m)=>xtm(q,rs,m),gySet:id=>SET(id),gyPar:id=>xpar(id),gyStr:(...a)=>xstr(...a),gyAlt:(k,no)=>xlk(k,no),gyAll:()=>SMV(),
+ gyMake:(p,m,rot)=>rot?xmk(m,p==='saf'?'u':'p',G_[p],rO_(rot)):R9.bs(p,m),gyFix:(p,m,k)=>R9.bs(p,m,k),gySd:v=>{if(v!=null){(S.st2=S.st2||{}).sd=+v;save()}return+sdo()},gyFl:id=>fln(SET(id)),gyOld:(p,m)=>xmk(m,p==='saf'?'u':'p',G_[p]),gyBase:k=>sbase(k),gyRe:(...a)=>xfix(...a),gyTo:(id,m)=>xto(id,m),gySet:id=>SET(id),gyPar:id=>xpar(id),gyStr:(...a)=>xstr(...a),gyAlt:(k,no)=>xlk(k,no),gyAll:()=>SMV(),
  gyMove:k=>{const M=MOVES[k];return M?{k,n:M.n,hold:!!M.hold,side:!!M.side,tint:M.tint||[],reps:M.reps}:null},gyCue:k=>CUE[k]||CUE[k.replace('_R','')]||'',gyMus:t=>RN(t),gyBody:t=>M9K[t]||t,gyRep:k=>Stage.rep(k),gyEven:k=>EVEN.includes(k),gyHold:k=>!!hd_(k),
  gyMk:(id,m,n,p)=>({...Plan.mk('str',id,m,'own'),n,nn:n,pt:p}),
  gyPut:(k,x)=>X.calm(()=>{(Plan.d[k]=Plan.d[k]||[]).push(x);Plan.save();T9.redo();return true}),
  gyEdit:(u,id,m,n,p)=>X.calm(()=>{const f=Plan.find(u);if(!f||f[2].k!=='str'||f[2].done)return false;if(f[2].id===id&&!f[2].mv&&!f[2].rd)return true;Object.assign(f[2],{id,m,n,nn:n,pt:p});for(const k of['mv','rd','at','m0'])delete f[2][k];Plan.save();T9.redo();return true}),
  gyFind:u=>{const f=Plan.find(u);return f&&f[2].k==='str'?{k:f[0],id:f[2].id,m:f[2].m,done:!!f[2].done,at:f[2].at&&f[2].at.id===f[2].id?f[2].at:null}:null},
- gyDone:(id,m,u,r)=>X.calm(()=>{const{z,sum,was}=slog(id,m,u,r.sec,r.at,{st:r.st,a0:r.a0,dm:r.moves,rn:r.rounds,ez:r.ez});if(X.gyLog)X.gyLog(z.u,{...sum,was});T9.redo();return true}),
+ gyDone:(id,m,u,r,n)=>X.calm(()=>{const old=new Set(Object.values(Plan.d).flat().map(x=>x.u)),{z,sum,was}=slog(id,m,u,r.sec,r.at,{st:r.st,a0:r.a0,dm:r.moves,rn:r.rounds,ez:r.ez});if(n&&!z.nn&&!old.has(z.u)){z.n=z.nn=n;Plan.save()}if(X.gyLog)X.gyLog(z.u,{...sum,was});T9.redo();return true}),
  gyPlan:()=>S.ho7?{m:S.ho7.m,days:S.ho7.days.slice()}:null,
  gyPlanSet:(m,d)=>X.calm(()=>{A.ho7();A.ho7m(m);const now=S.ho7?S.ho7.days.slice():[0,2,4];d.filter(x=>!now.includes(x)).forEach(x=>A.ho7d(x));now.filter(x=>!d.includes(x)).forEach(x=>A.ho7d(x));A.ho7g();return true}),
  gyPlanOff:()=>X.calm(()=>{if(!S.ho7)return false;for(const k in Plan.d)if(k>=TODAY)Plan.d[k]=Plan.d[k].filter(x=>!x.ho7||x.done);delete S.ho7;save();T9.redo();return true}),
@@ -40,7 +40,7 @@ const G=F.gym={
  standing:v=>X.gySd(v),floor:id=>X.gyFl(id),
  make:(p,m,again)=>X.gyMake(p,+m,again||0),
  // 시간 고르기: 고친 동작과 횟수는 그대로 두고 세트와 쉬는 시간만 새 분에(휴대폰과 같은 셈, 571)
- time:(id,m)=>{const h=X.gyGs().home(id);if(!/^x\d/.test(h)||std(h)&&X.gyPar(h).m%5===0)return res(X.gyMake(ptOf(id)||'all',m));const z=X.gySet(h),b=X.gyFit(z.q,z.rs,m);return b?res(X.gyRe(h,z.q.map(q=>({k:q.k,v:q.v})),b.rd,b.rs)):res(id,m>X.gySet(id).m?'동작을 더하면 더 길게 할 수 있어요':'동작을 빼면 더 짧게 할 수 있어요')},
+ time:(id,m)=>{const r=X.gyTo(id,+m);return r?res(r):res(id,m>X.gySet(id).m?'동작을 더하면 더 길게 할 수 있어요':'동작을 빼면 더 짧게 할 수 있어요')},
  partOf:ptOf,nameOf:id=>pn(ptOf(id)),isStandard:std,
  move:k=>{const M=X.gyMove(k);return M&&{k,n:M.n,hold:M.hold,side:M.side,cue:X.gyCue(k),muscles:[...new Set(M.tint.map(X.gyMus))],body:[...new Set(M.tint.slice(0,2).map(X.gyBody))]}},
  read:id=>{const z=X.gySet(id);return{id,part:ptOf(id),n:pn(ptOf(id)),m:z.m,rounds:z.rd,rest:z.rs,standard:std(id),own:!!z.gs,moves:z.q.map((q,i)=>{const M=G.move(q.k);return{i,...M,v:q.v,unit:M.hold?'초':'회',text:`${M.side?'한쪽 ':''}${q.v}${M.hold?'초':'회'}`}})}},
@@ -51,7 +51,7 @@ const G=F.gym={
  add:(id,k)=>{const p=X.gyPar(id);return p.mv.length>11?res(id,'동작은 최대 12개예요'):p.mv.includes(k)||!X.gyAll().includes(k)?res(id,'이미 있는 동작이에요'):res(fit(id,[...p.mv,k],p.vs))},
  swapList:(id,i)=>{const p=X.gyPar(id);return X.gyAlt(p.mv[i],p.mv).map(G.move)},
  swap:(id,i,k)=>{const p=X.gyPar(id),mv=p.mv.slice(),vs={...p.vs};if(!mv[i]||mv.includes(k))return res(id,'이미 있는 동작이에요');delete vs[mv[i]];mv[i]=k;return res(fit(id,mv,vs))},
- order:(id,a,b)=>{const p=X.gyPar(id),mv=p.mv.slice();if(a===b||!mv[a]||b<0||b>=mv.length)return res(id,'옮길 수 없어요');mv.splice(b,0,...mv.splice(a,1));return res(p.vs.gs?fit(id,mv,p.vs):X.gyStr(p.m,p.by,p.g,mv,p.vs))},
+ order:(id,a,b)=>{const p=X.gyPar(id),mv=p.mv.slice();if(a===b||!mv[a]||b<0||b>=mv.length)return res(id,'옮길 수 없어요');mv.splice(b,0,...mv.splice(a,1));return res(fit(id,mv,p.vs))},
  // 운동 설정(말씀 519): 횟수, 세트, 세트 사이, 동작 사이. sel은 고른 동작의 차례(비면 전체). 모두 새 id를 준다
  tune:(id,sel,f,n)=>{const g=X.gyGs(),c=g.of(id);g.who(c,sel.map(i=>c.L[i]),f).forEach(z=>{z[f]=g.step(f,z,n)});return res(g.id(c))},
  flow:(id,o)=>{const g=X.gyGs(),c=g.of(id);c.o=o;return res(g.id(c))},
@@ -88,7 +88,7 @@ const G=F.gym={
  // 모델을 앞(f), 옆(s, 처음 각도), 뒤(b)에서
  face:(H,k,f)=>{const m=H&&H.el&&H.el._m;if(!m)return;m.vx=0;m.home=0;m.turn=f==='s'?0:((f==='b'?180:0)-X.gyYaw(k))*Math.PI/180;H.turn(0)},
  // 한 것 적기: 1분이 안 되면 적지 않는다. 멈춘 것이면 남은 것이 계획에 남는다(휴대폰과 같음)
- finish:(id,r,u)=>plan(`${pn(ptOf(id))} ${r.min}분`,()=>r.ok&&X.gyDone(id,r.min,u,r)),
+ finish:(id,r,u)=>plan(`${pn(ptOf(id))} ${r.min}분`,()=>r.ok&&X.gyDone(id,r.min,u,r,ptOf(id)&&pn(ptOf(id)))),
  feel:v=>plan('',()=>X.gyFeel(v)),shot:(id,m)=>X.gyShot(id,m),post:(id,m)=>plan('피드에 게시했어요',()=>X.gyPost(id,m)),
  // 3D 마네킹과 근육 몸. host는 크기가 정해진 빈 칸
  // 바탕은 비운다(o.room이면 남색 방)
