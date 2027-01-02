@@ -383,10 +383,12 @@ const M9 = (() => {
   };
   const courses = async () => {
     if (CL) return CL;
-    const J = await fetch("data/m90/c.json").then((r) => r.json()), by = new Map(COURSES.map((c) => [c.i, c]));
+    const [J, mv] = await Promise.all(["data/m90/c.json", window.__UI?.data.mv].map((u) => u ? fetch(u).then((r) => r.json()) : {})), by = new Map(COURSES.map((c) => [c.i, c]));
     CL = J.map(([i, n, k, s, ct, km, l, t, z, nw]) => {
+      const m = mv[i]; // 자리가 틀려 옮긴 곳(571): 선, 길이는 지금 것으로, 옛 선에서 잰 화장실과 조명은 뺀다
+      if (m) [, km, l] = m, t &= ~6, nw = 1;
       n = /^(이름 없는 트랙|육상 트랙)$/.test(n) ? (ct || s) + " 트랙" : n === "근린공원" ? (ct || s) + " " + n : n.replace(/^\[([^\]]+)\]\s*/, "$1 ");
-      const f = dec(z), p = [];
+      const f = m ? [] : dec(z), p = m ? m[3].slice() : [];
       for (let q = 0; q < f.length; q += 2) p.push([33 + f[q] / 2e4, 124 + f[q + 1] / 2e4]);
       let c = by.get(i);
       if (!c) {
@@ -403,6 +405,7 @@ const M9 = (() => {
       if (c.wc) t |= 4;
       c.s9 = s;
       c.t9 = t;
+      if (m) c.mv = m[0];
       if (c.n[0] === "[") c.n = n;
       strip(c);
       return cu(c);

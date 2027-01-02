@@ -47,5 +47,215 @@
   "current": 129.322,
   "correct": 129.327,
   "source_url": "https://ko.wikipedia.org/wiki/선암호수공원"
+ },
+ {
+  "id": "cheongna-lake",
+  "field": "lat",
+  "current": 37.53,
+  "correct": 37.530615,
+  "source_url": "https://www.openstreetmap.org/way/471354953"
+ },
+ {
+  "id": "cheongna-lake",
+  "field": "lng",
+  "current": 126.646,
+  "correct": 126.636298,
+  "source_url": "https://www.openstreetmap.org/way/471354953"
+ },
+ {
+  "id": "ansan-lake",
+  "field": "lat",
+  "current": 37.308,
+  "correct": 37.302109,
+  "source_url": "https://www.openstreetmap.org/way/367535807"
+ },
+ {
+  "id": "ansan-lake",
+  "field": "lng",
+  "current": 126.82,
+  "correct": 126.830073,
+  "source_url": "https://www.openstreetmap.org/way/367535807"
+ },
+ {
+  "id": "sangdong-lake",
+  "field": "lat",
+  "current": 37.5,
+  "correct": 37.506124,
+  "source_url": "https://www.openstreetmap.org/way/221003961"
+ },
+ {
+  "id": "sangdong-lake",
+  "field": "lng",
+  "current": 126.753,
+  "correct": 126.74415,
+  "source_url": "https://www.openstreetmap.org/way/221003961"
+ },
+ {
+  "id": "misa-regatta",
+  "field": "lat",
+  "current": 37.563,
+  "correct": 37.553626,
+  "source_url": "https://www.openstreetmap.org/way/907615013"
+ },
+ {
+  "id": "misa-regatta",
+  "field": "lng",
+  "current": 127.196,
+  "correct": 127.21323,
+  "source_url": "https://www.openstreetmap.org/way/907615013"
+ },
+ {
+  "id": "sangmu-park",
+  "field": "lat",
+  "current": 35.149,
+  "correct": 35.15241,
+  "source_url": "https://www.openstreetmap.org/way/488385737"
+ },
+ {
+  "id": "sangmu-park",
+  "field": "lng",
+  "current": 126.846,
+  "correct": 126.84222,
+  "source_url": "https://www.openstreetmap.org/way/488385737"
+ },
+ {
+  "id": "iksan-central-park",
+  "field": "lat",
+  "current": 35.958,
+  "correct": 35.949476,
+  "source_url": "https://www.openstreetmap.org/way/514518436"
+ },
+ {
+  "id": "iksan-central-park",
+  "field": "lng",
+  "current": 126.96,
+  "correct": 126.985975,
+  "source_url": "https://www.openstreetmap.org/way/514518436"
+ },
+ {
+  "id": "samcheok-rose-park",
+  "field": "lat",
+  "current": 37.43807,
+  "correct": 37.435877,
+  "source_url": "https://www.openstreetmap.org/way/1011487089"
+ },
+ {
+  "id": "samcheok-rose-park",
+  "field": "lng",
+  "current": 129.15825,
+  "correct": 129.172844,
+  "source_url": "https://www.openstreetmap.org/way/1011487089"
+ },
+ {
+  "id": "gumi-nakdonggang",
+  "field": "lat",
+  "current": 36.125,
+  "correct": 36.144512,
+  "source_url": "https://www.openstreetmap.org/way/899193999"
+ },
+ {
+  "id": "gumi-nakdonggang",
+  "field": "lng",
+  "current": 128.37,
+  "correct": 128.373138,
+  "source_url": "https://www.openstreetmap.org/way/899193999"
+ },
+ {
+  "id": "gyeongcheonseom",
+  "field": "lat",
+  "current": 36.45323,
+  "correct": 36.440124,
+  "source_url": "https://www.openstreetmap.org/way/580875300"
+ },
+ {
+  "id": "gyeongcheonseom",
+  "field": "lng",
+  "current": 128.25506,
+  "correct": 128.258392,
+  "source_url": "https://www.openstreetmap.org/way/580875300"
+ },
+ {
+  "id": "sinjeong-lake-park",
+  "field": "lat",
+  "current": 36.77534,
+  "correct": 36.77238,
+  "source_url": "https://www.openstreetmap.org/way/817548737"
+ },
+ {
+  "id": "sinjeong-lake-park",
+  "field": "lng",
+  "current": 126.9799,
+  "correct": 126.98125,
+  "source_url": "https://www.openstreetmap.org/way/817548737"
+ },
+ {
+  "id": "gyeongpoho",
+  "field": "lat",
+  "current": 37.796,
+  "correct": 37.79519,
+  "source_url": "https://www.openstreetmap.org/way/77738503"
+ },
+ {
+  "id": "gyeongpoho",
+  "field": "lng",
+  "current": 128.905,
+  "correct": 128.9072,
+  "source_url": "https://www.openstreetmap.org/way/77738503"
+ },
+ {
+  "id": "bomunho",
+  "field": "lat",
+  "current": 35.844,
+  "correct": 35.84526,
+  "source_url": "https://www.openstreetmap.org/way/229391840"
+ },
+ {
+  "id": "bomunho",
+  "field": "lng",
+  "current": 129.28,
+  "correct": 129.28114,
+  "source_url": "https://www.openstreetmap.org/way/229391840"
+ },
+ {
+  "id": "ilsan-lake",
+  "field": "lat",
+  "current": 37.656,
+  "correct": 37.65635,
+  "source_url": "https://www.openstreetmap.org/way/263497844"
+ },
+ {
+  "id": "ilsan-lake",
+  "field": "lng",
+  "current": 126.765,
+  "correct": 126.76608,
+  "source_url": "https://www.openstreetmap.org/way/263497844"
+ },
+ {
+  "id": "suseongmot",
+  "field": "lat",
+  "current": 35.827,
+  "correct": 35.8264,
+  "source_url": "https://www.openstreetmap.org/way/334274999"
+ },
+ {
+  "id": "suseongmot",
+  "field": "lng",
+  "current": 128.618,
+  "correct": 128.61791,
+  "source_url": "https://www.openstreetmap.org/way/334274999"
+ },
+ {
+  "id": "ilwol-lake-park",
+  "field": "lat",
+  "current": 37.28818,
+  "correct": 37.28791,
+  "source_url": "https://www.openstreetmap.org/way/70807149"
+ },
+ {
+  "id": "ilwol-lake-park",
+  "field": "lng",
+  "current": 126.97283,
+  "correct": 126.9714,
+  "source_url": "https://www.openstreetmap.org/way/70807149"
  }
 ]
