@@ -23,3 +23,7 @@
 #app.wide .sdo .on{background:var(--wi,#fff);color:var(--wo,#111)}
 /* 고른 표시(체크)는 이름 옆에 떠 있게: 눌러도 이름이 안 밀린다(551) */
 #app#app#app .rg5g button>span{position:relative;display:block}#app#app#app .rg5g button>span svg{position:absolute;right:calc(100% + 2px);top:50%;margin:-7.5px 0 0}
+/* 대회 달력: 목록이 카드 단위로 멈출 때 달력도 멈추는 자리. 없으면 달력이 첫 카드까지 밀려 올라가 안 보인다(551) */
+#app .r5s.c218>.g218.hd{scroll-snap-align:start}
+/* 달력 아래의 카드는 반만 걸려도 감추지 않는다. 감추면 날짜를 눌러도 아무것도 안 나온 것처럼 보인다 */
+#app .r5s.c218 .rsh{opacity:1!important;pointer-events:auto}
