@@ -110,9 +110,6 @@
     /** 내 기록이 바뀌면 km는 그대로, 걸리는 분과 횟수만 새 페이스로 다시 잰다(386) */
     repace: () => { if (nv()) return; for (const k in Plan.d) if (k >= TODAY) for (const x of L_(k)) if (open(x) && x.kx && x.dx) { x.kx = val(x, k); fit(x); } T9.redo(); },
     on, sum, sumDay, more, ran, main, kind, fast, val, week, sun, race, hold, MAX,
-    sweep, phone: ph,
-    /** 그 주에 적을 수 있는 가장 작은 km: 뛴 것에 남은 날마다 1km씩 */
-    least: (K) => { const I = K.filter((k) => k >= TODAY && !race(k) && main(k)); return Math.ceil(sum(K) - I.reduce((t, k) => t + val(main(k), k), 0)) + I.length; },
     /** 하루: v로 */
     day: (k, v) => { hold(k); const x = main(k); if (!x || !may(k) && k >= TODAY) return false; if (val(x) === Math.round(v) || v < 1 || !nv() && v > MAX) return false; set(x, v); SH = null; return end(); },
     /** 하루의 종류. x는 휴식. 길게 뛰던 날을 빠른 날로 바꾸면 10km로 줄이고 나머지는 쉬운 날이 나눠 갖는다 */
@@ -126,6 +123,9 @@
       else if (FAST.includes(g) && v > 12 && !nv() && K.some((q) => q >= TODAY && main(q) && !fast(main(q)))) { set(x, 10); total(K, w); SH = null; } else set(x, v);
       return end();
     },
+    sweep, phone: ph,
+    /** 그 주에 적을 수 있는 가장 작은 km: 뛴 것에 남은 날마다 1km씩 */
+    least: (K) => { const I = K.filter((k) => k >= TODAY && !race(k) && main(k)); return Math.ceil(sum(K) - I.reduce((t, k) => t + val(main(k), k), 0)) + I.length; },
     /** 시간으로 고칠 때(휴대폰의 훈련 창): 고른 분 그대로, 거리는 그 시간에 뛰는 만큼 */
     mins: (k, u, m) => {
       hold(k); const x = L_(k).find((y) => y.u === u); if (!x || !open(x)) return false; const g = kind(x), m0 = x.m; x.m = m;
