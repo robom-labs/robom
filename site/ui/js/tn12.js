@@ -1300,9 +1300,16 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
         A.w1r(RC.nv ? "nv" : RC.d + "." + RC.t);
         if (RC.nv) pr.p.run = RC.run || 1.5;
         T9.W9.i = c;
-        const ks = T9.ks7(pr, c);
+        const ks = T9.ks7(pr, c), d0 = pr.p.days.slice(), l0 = (pr.p.long || []).slice();
         K.WEEK(pr);
         A.w1go();
+        // 토요일에 시작하면 이번 주에 남은 하루가 앞으로의 요일로 굳어 매주 하루만 잡혔다(571). 이번 주만 그대로 두고 다음 주부터는 원래 요일로
+        if (RC.nv && pr.p.days.length < d0.length) {
+          const q = JSON.parse(JSON.stringify(K.get(pr, c)));
+          Object.assign(pr.p, { days: d0, long: l0, n: d0.length, km: (pr.p.mn || 20) * d0.length });
+          K.put(pr, c, { ...q, n: q.days.length });
+          T9.fill9(pr);
+        }
       });
       RC = null;
       T9.redo();
@@ -1313,7 +1320,7 @@ ${nv || !NM7.runs(ks[0]) ? "" : `<div class="dy7" role="group" aria-label="뛰�
     closeSheet();
     if (RC.nv) {
       if (!p.nv) {
-        const b = { wk: JSON.parse(JSON.stringify(pr.wk || {})), p: {} }, F = ((K.get(pr, c) || p).days || p.days || []).slice();
+        const b = { wk: JSON.parse(JSON.stringify(pr.wk || {})), p: {} }, w1 = (K.get(pr, c) || p).days || [], F = (w1.length > 1 ? w1 : p.days || w1).slice(); // 이번 주에 하루만 남았으면 원래 요일로(571)
         BKS.forEach((k) => {
           if (p[k] !== void 0) b.p[k] = JSON.parse(JSON.stringify(p[k]));
         });
