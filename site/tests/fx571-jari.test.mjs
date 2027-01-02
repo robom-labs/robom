@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
+import { nameIn, open as openTile, tileOf } from "../ui-src/meet-near.js";
 import { MOVED, uiMoved, uiRaces } from "../scripts/lib/ui-data.mjs";
 
 const text = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -37,6 +38,14 @@ test("정모 장소의 핀은 그 공원 안(또는 공원 선에서 20m 안)", 
   for (const [id, way] of Object.entries(PARKS)) {
     const at = [byId.get(id).lat, byId.get(id).lng], ring = lines[`d2-osm-pk-${way}`].path;
     assert.ok(inside(at, ring) || toLine(at, ring) <= 20, `${id}: 공원 밖 ${Math.round(toLine(at, ring))}m`);
+  }
+});
+
+test("옮긴 핀은 건물 안이나 바로 옆이 아니다: 정모 이름이 도서관이나 안내센터로 바뀌지 않게", () => {
+  const tiles = new Set(readdirSync(new URL("../public/geo/near/", import.meta.url)).map((name) => name.replace(".json", "")));
+  for (const id of [...Object.keys(PARKS), "gyeongpoho", "bomunho", "ilsan-lake", "suseongmot", "ilwol-lake-park"]) {
+    const at = [byId.get(id).lat, byId.get(id).lng];
+    assert.equal(nameIn(openTile(json(`public/geo/near/${tileOf(tiles, at)}.json`)), at).sure, undefined, id);
   }
 });
 

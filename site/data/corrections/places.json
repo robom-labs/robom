@@ -52,14 +52,14 @@
   "id": "cheongna-lake",
   "field": "lat",
   "current": 37.53,
-  "correct": 37.530615,
+  "correct": 37.53092,
   "source_url": "https://www.openstreetmap.org/way/471354953"
  },
  {
   "id": "cheongna-lake",
   "field": "lng",
   "current": 126.646,
-  "correct": 126.636298,
+  "correct": 126.6361,
   "source_url": "https://www.openstreetmap.org/way/471354953"
  },
  {
@@ -94,21 +94,21 @@
   "id": "misa-regatta",
   "field": "lat",
   "current": 37.563,
-  "correct": 37.553626,
+  "correct": 37.55333,
   "source_url": "https://www.openstreetmap.org/way/907615013"
  },
  {
   "id": "misa-regatta",
   "field": "lng",
   "current": 127.196,
-  "correct": 127.21323,
+  "correct": 127.21253,
   "source_url": "https://www.openstreetmap.org/way/907615013"
  },
  {
   "id": "sangmu-park",
   "field": "lat",
   "current": 35.149,
-  "correct": 35.15241,
+  "correct": 35.15261,
   "source_url": "https://www.openstreetmap.org/way/488385737"
  },
  {
