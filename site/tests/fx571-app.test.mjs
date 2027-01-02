@@ -24,9 +24,19 @@ test("이지런과 롱런은 하루 창에 보이던 km에서 끝난다", () => 
   assert.equal(far({ g: "e", m: 38, kx: 5, kq: 38 }), 5);
   assert.equal(far({ g: "l", m: 91, src: "p9" }), 12);
 });
-test("시간으로 끝나는 것은 그대로 시간에: 빠른 훈련, 걷기를 섞은 것, 시간으로 짠 계획, 분을 바꾼 것, 이미 한 것", () => {
+// 앱-가: 전에는 빠른 훈련이 시간으로 끝나 템포런 8km가 1km 9분이면 6.20km였다. 이제 계획에 적힌 km에서 끝나므로 「빠른 훈련은 0」을 이렇게 바꿨다
+test("빠른 훈련도 계획에 적힌 km에서: 마무리 조깅이 있거나 쉬는 시간이 없는 것", () => {
+  const t = { g: "t", m: 56, kx: 8, kq: 56 }, warm = { n: "e", m: 10, t: "천천히 10분" }, cool = { n: "e", m: 10, t: "천천히 10분" }, fast = { n: "t", m: 10, t: "10분" }, rest = { n: "rest", m: 2, t: "2분" };
+  for (const g of "tfhr") assert.equal(far({ ...t, g }, { sg: [warm, fast, rest, fast, cool] }), 8, g);
+  assert.equal(far(t, { sg: [warm, fast] }), 8);
+  assert.equal(far(t, { sg: [warm, fast, rest] }), 0, "쉬는 시간으로 끝나면 시간에");
+  assert.equal(far(t, { sg: [warm, fast, rest, { n: "e", m: 5, t: "편하게" }] }), 0);
+  assert.equal(far(t, { sg: [warm, fast, rest, fast, cool], nv: 1 }), 0, "입문은 시간에");
+  assert.equal(far(t, { sg: [warm, fast, rest, fast, cool], m: 40 }), 0, "시작하면서 분을 바꾸면 시간에");
+});
+test("시간으로 끝나는 것은 그대로 시간에: 걷기를 섞은 것, 시간으로 짠 계획, 분을 바꾼 것, 이미 한 것", () => {
   const e = { g: "e", m: 38, kx: 5, kq: 38 };
-  assert.equal(far({ ...e, g: "t" }), 0);
+  assert.equal(far({ ...e, g: "w" }), 0);
   assert.equal(far(e, { sg: [{ n: "run", m: 5 }, { n: "walk", m: 1 }] }), 0);
   assert.equal(far(e, { nv: 1 }), 0);
   assert.equal(far(e, { m: 20 }), 0);
@@ -93,10 +103,43 @@ test("「끝남」이 먼저: 뒤에 온 앱 기록의 케이던스와 시작한
   assert.equal(L.length, 1, "두 줄이 되지 않는다");
   assert.deepEqual([L[0].cadence, L[0].startAt, L[0].elapsedSec, L[0].nonstopMin, L[0].feeling, L[0].at, L[0].splits.length], [172, T, 2100, 20, "right", 5, 1]);
 });
-test("길과 구간은 계정 맞춤에도 서버로 올리는 기록에도 없다", () => {
-  const run = { ...APP, at: 5, startAt: Date.now() - 4e6, splits: SPL.map((sec) => ({ sec, elev: 0 })), line: PATH, up: 777 };
-  const out = JSON.stringify([Docs.shareRun(run), U.appRunInput(run, "3f2b8c1e-7a4d-4e9b-9c55-0a1b2c3d4e5f")]);
-  assert.doesNotMatch(out, /splits|line|37\.5|385|777|"up"|elevation/);
+// 앱-나: 서버 저장(SERVER_SAVE_ON)과 기기 맞추기(SAME_ID_ON)가 켜진 뒤에도. 보내는 글은 이 세 길뿐이다
+const FULL = (o = {}) => ({ ...APP, at: 5, startAt: Date.now() - 4e6, cadence: 172, feeling: "right", splits: SPL.map((sec) => ({ sec, elev: 6.5 })), line: PATH, up: 777, elevGainM: 888, hrAvg: 151, hrMax: 183, ...o });
+const SECRET = /splits|line|37\.5|127\.1|385|6\.5|777|888|151|183|"up"|elev|hr/i;
+test("길, 구간, 오르막, 심박은 계정에 올리는 기록(upload.ts)에 없다", async () => {
+  assert.doesNotMatch(JSON.stringify(U.appRunInput(FULL(), "3f2b8c1e-7a4d-4e9b-9c55-0a1b2c3d4e5f")), SECRET);
+  const sent = [], db = { rpc: async (fn, p) => { sent.push([fn, p]); return { data: { id: "3f2b8c1e-7a4d-4e9b-9c55-0a1b2c3d4e5f" }, error: null }; } };
+  for (const o of [{}, { id: "app:w-1", from: "watch", origin: "watch" }, { blockResults: [{ id: "b1", kind: "run", planned_sec: 600, actual_sec: 590, done: true, path: PATH, up: 777 }] }]) await U.uploadAppRun(db, FULL(o), "u1", { store: null });
+  assert.equal(sent.length, 3);
+  assert.doesNotMatch(JSON.stringify(sent), SECRET);
+});
+test("길, 구간, 오르막, 심박은 기기 맞추기(SAME_ID_ON)로 보내는 글에 없고, 받은 뒤에도 이 기기 것은 남는다", async () => {
+  const D0 = await import("../lib/account-sync/docs.ts"), run = FULL(), sent = [], items = new Map();
+  let clock = Date.parse("2027-01-02T01:00:00Z");
+  const row = (x) => ({ kind: x.kind, id: x.id, name: x.name, body: x.body, client_ms: x.client_ms, rev: 1, updated_at: new Date(x.at).toISOString(), deleted: false });
+  const db = { rpc: async (fn, a) => {
+    sent.push([fn, structuredClone(a)]);
+    clock += 60_000;
+    if (fn === "sync_pull") return { data: { now: new Date(clock).toISOString(), next_since: new Date(clock - 30_000).toISOString(), full: !a.p_since, lines: [], items: [...items.values()].filter((x) => !a.p_since || x.at > Date.parse(a.p_since)).map(row) }, error: null };
+    items.set(a.p.id, { ...structuredClone(a.p), at: clock });
+    return { data: { applied: true, item: row(items.get(a.p.id)) }, error: null };
+  } };
+  const mine = { program: null, race: null, settings: null, runs: [run] };
+  const first = await D0.syncDocs(db, mine, D0.newBase("u1"));
+  assert.equal(first.status, "synced");
+  // 다른 기기가 느낌을 바꿔 올리고, 이 기기가 다시 받는다
+  const other = await D0.syncDocs(db, { program: null, race: null, settings: null, runs: [] }, D0.newBase("u1"));
+  assert.equal(other.apply.runs.length, 1);
+  assert.doesNotMatch(JSON.stringify(other.apply.runs), SECRET, "다른 기기에는 안 간다");
+  await D0.syncDocs(db, { program: null, race: null, settings: null, runs: [{ ...other.apply.runs[0], feeling: "hard" }] }, other.base);
+  const again = await D0.syncDocs(db, mine, first.base);
+  assert.equal(again.apply.runs[0].feeling, "hard");
+  assert.deepEqual([again.apply.runs[0].up, again.apply.runs[0].elevGainM, again.apply.runs[0].hrAvg, again.apply.runs[0].line, again.apply.runs[0].splits], [777, 888, 151, PATH, run.splits], "이 기기 것은 그대로");
+  assert.ok(sent.some(([fn]) => fn === "sync_put_item"));
+  assert.doesNotMatch(JSON.stringify(sent), SECRET);
+  assert.doesNotMatch(JSON.stringify(D0.shareRun(run)), SECRET);
+  const keys = Object.keys(D0.shareRun(run)).sort();
+  assert.deepEqual(keys, ["at", "cadence", "date", "feeling", "from", "id", "kind", "km", "origin", "sec", "startAt"], "새 칸을 더하면 서버로 가도 되는지 먼저 본다");
 });
 test("오르막은 「끝남」에서 이어 적고 상세에 보인다. 못 잰 것은 칸이 없다", () => {
   const done = { date: APP.date, km: APP.km, sec: APP.sec, up: 77.4 };

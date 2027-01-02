@@ -52,13 +52,22 @@ const jogFar = (id) => {
   const r = window.GO222?.LS.flatMap((c) => c[2]).find((q) => q[0] === id);
   return (/(?:^|, )(\d+(?:\.\d+)?k?m) 조깅$/.exec(r?.[2] || "") || [])[1] || "";
 };
+/** 계획의 구간 이름은 「1km」, 「편하게 1km」라서 앱이 거리로 못 읽는다. 앱이 읽는 모양(「1km 빠르게」)으로 바꿔 보낸다(571). 쉬는 구간은 그대로 */
+const FAST = { f: "빠르게", h: "빠르게", t: "숨차게", r: "레이스", z: "힘껏" };
+const farn = (n, k) => (/^\d+(\.\d+)?k?m$/.test(n) && FAST[k] ? `${n} ${FAST[k]}` : String(n || "").replace(/^편하게 (\d+(?:\.\d+)?k?m)$/, "$1 편하게"));
+/** 빠른 구간의 목표 페이스(1km 초). 화면에 보이던 그 띠를 앱의 달리는 화면에도 보낸다. 언덕과 자유 러닝은 없다. 132판까지는 「페이스 알림」을 모르니 끄거나 진동만 고른 사람에게는 안 보낸다 */
+const aimq = (x, k, m, lib) => {
+  if (!/^[ftrz]$/.test(k) || (!x?.g && (!lib || lib.g === "h")) || (S.pa7 && !(BX.app?.build > 132))) return 0;
+  const b = x?.g ? R9.bnd(x, k, m) : T9.vd9() ? P9.band(T9.vd9(), k, T9.me9().dist, m) : null, [lo, hi] = (b || []).map(Math.round);
+  return lo >= 120 && hi >= lo && hi <= 1200 ? { lo, hi } : 0;
+};
 const runq = (o) => {
   const G = o.g && o.g.length > 1 ? o.g : null, L = LIB.find((x) => x.n === o.n), m = G ? G[2] || o.m || Math.round((G[1] * pc("e")[0]) / 60) : o.n === FREE_ && o.g ? 0 : o.m || (o.n === FREE_ ? 0 : L?.m || 40); // 제한 없음은 끝나는 때가 없다
   // 새 계획의 훈련(g 가 있음)은 계획이 짠 구간 그대로, 나머지는 훈련 목록의 구간.
   const x9 = o.x || (o.u && Plan.find(o.u)?.[2]), q9 = !G && x9?.g && T9.sg9(x9);
-  const S0 = q9 ? P9.flat(q9).map((s) => ({ c: { h: "f", r: "t", z: "f", run: "e", rest: "x", walk: "k" }[s.n] || s.n, m: s.m, n: s.t })) : o.n === FREE_ ? (m ? [{ c: "e", m, n: "편하게" }] : []) : segs(o.n, m);
+  const S0 = q9 ? P9.flat(q9).map((s) => ({ c: { h: "f", r: "t", z: "f", run: "e", rest: "x", walk: "k" }[s.n] || s.n, k: s.n, m: s.m, n: farn(s.t, s.n) })) : o.n === FREE_ ? (m ? [{ c: "e", m, n: "편하게" }] : []) : segs(o.n, m);
   const far = jogFar(o.n);
-  return { u: o.u || "", k: "run", id: o.n, n: named(o, x9), m, km: (G && G[1]) || (!G && NM7.far(x9, m)) || L?.km || 0, segs: fitSegs(S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: far && s.c === "x" && /^(천천히|조깅)$/.test(s.n) ? `${far} 조깅` : far9(s.n) }))), mv: [], rd: 1 };
+  return { u: o.u || "", k: "run", id: o.n, n: named(o, x9), m, km: (G && G[1]) || (!G && NM7.far(x9, m)) || L?.km || 0, segs: fitSegs(S0.map((s) => ({ c: s.c, sec: Math.round(s.m * 60), m: s.m, label: far && s.c === "x" && /^(천천히|조깅)$/.test(s.n) ? `${far} 조깅` : far9(s.n), ...((p) => (p ? { pace: p } : {}))(G ? 0 : aimq(x9, s.k || s.c, s.m, L)) }))), mv: [], rd: 1 };
 };
 const strq = (x) => {
   const s = SET(x.id), q = s.q || [];
@@ -223,9 +232,16 @@ const talk = (t) => {
 const GPS = { ok: "", wait: "GPS 찾는 중", weak: "GPS 약함", denied: "위치 꺼짐", none: "GPS 없음" };
 const blind = () => Run.ind || !T.trk || T.trk.state === "denied" || T.trk.state === "none";
 const goal = () => (!blind() && ((Run.o.g && Run.o.g[1]) || NM7.far(Run.o.x || (Run.o.u && Plan.find(Run.o.u)?.[2]), Run.o.m) || LIB.find((x) => x.n === Run.o.n)?.km)) || 0; // 거리를 못 재면 시간으로 끝난다
+/** 마무리 조깅이 있는 훈련은 마무리 조깅에 들어선 뒤에만 온 거리로 끝난다. 그때 이미 넘었으면 적힌 시간만큼만(휴대폰 n90.js의 gkm과 같은 셈) */
+const ends = () => {
+  const g = goal(), z = Run.sg.at(-1);
+  if (!g || !NM7.cool(Run.sg)) return g;
+  if (Run.e < (sum(Run.sg, (s) => s.m) - z.m) * 60) return 0;
+  if (T.c0?.o !== Run.o) T.c0 = { o: Run.o, km: Run.km };
+  return T.c0.km < g ? g : 0;
+};
 /** 거리로 끝나는 달리기: 남은 거리에 맞춰 길이를 다시 잡는다. */
-const fit = () => {
-  const G = goal();
+const fit = (G) => {
   if (!G || Run.km < 0.1) return;
   const last = Run.sg.at(-1), before = (sum(Run.sg, (s) => s.m) - last.m) * 60;
   Run.T = Math.max(Run.e + 1, (Run.e * G) / Run.km, before + 6);
@@ -268,8 +284,8 @@ function tick() {
       talk(`${n}킬로미터. 1킬로미터에 ${Math.floor(p / 60)}분 ${p % 60}초`);
     }
   }
-  const G = goal();
-  if (G) fit();
+  const G = ends();
+  if (G) fit(G);
   if (G ? Run.km >= G : Run.e >= Run.T && !Run.o.free) return A.rend();
   const s = Math.floor(Run.e);
   if (s === T.sec) return;
@@ -526,6 +542,7 @@ export function start(b, x) {
   const phone = KIND === "phone";
   if (phone) {
     REAL.km = KM;
+    REAL.jog = jogFar;
     REAL.pn = () => (T.trk && T.o === Run.o ? T.trk.pace() : 0);
     Mn.live = track(Mn.live);
   } else {

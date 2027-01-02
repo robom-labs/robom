@@ -185,6 +185,7 @@
           ing = 0;
         });
       } else if (!v && wl) wl.release();
+      if (!v && PL.lk && PL.lk.release) PL.lk.release();
     };
     setInterval(ck, 2e3);
     document.addEventListener("visibilitychange", ck);

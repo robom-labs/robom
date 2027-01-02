@@ -6,7 +6,10 @@ import { readFileSync } from "node:fs";
 const src = readFileSync(new URL("../ui/js/n90.js", import.meta.url), "utf8");
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert.ok(i > 0 && j > i, a); return src.slice(i, j); };
 const code = cut("const one1 = () =>", "dst = (s) =>").replace(/,\s*$/, ";");
-const make = (Run, X) => new Function("Run", "X", `${code} return { tkm, gkm, fit9 };`)(Run, X);
+const nm = readFileSync(new URL("../ui/js/nm374.js", import.meta.url), "utf8");
+// 마무리 조깅이 있는 훈련인지(앱-가)와 그때까지의 거리를 묻게 되어 둘을 같이 넣는다. 셈은 그대로
+const NM7 = new Function(`return { cool: ${/^\s+cool: (.*),$/m.exec(nm)[1]}, named: ${/^\s+named: (.*),$/m.exec(nm)[1]} };`)();
+const make = (Run, X) => new Function("Run", "X", "NM7", "KT", `${code} return { tkm, gkm, fit9 };`)(Run, X, NM7, { k: (e) => (Run.e ? (Run.km * e) / Run.e : 0) });
 
 /** 1초에 한 번 도는 달리는 화면의 끝나는 셈 그대로 */
 const run = (sg, tk, pace, o = {}) => {

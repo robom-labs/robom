@@ -975,7 +975,7 @@ const plon = () => {
   if (PL.run) A.plp();
   PL.dr = "";
 }, plwk = () => {
-  if (PL.lk || document.hidden || !navigator.wakeLock) return;
+  if (PL.lk || !SW.keep || document.hidden || !navigator.wakeLock) return;
   PL.lk = 1;
   navigator.wakeLock.request("screen").then((w) => {
     PL.lk = w;
