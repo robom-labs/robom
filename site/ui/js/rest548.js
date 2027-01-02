@@ -3,7 +3,7 @@
 (() => {
   const $a = (s, r = document) => [...r.querySelectorAll(s)], app = document.querySelector("#app");
   // [칸, 줄, 통째로 목록인가(1: 줄 첫머리에 딱 멈춤)]
-  const CF = [[".m5v[data-rest]", "button", 2], ["ul.rn12", "li", 1], [".r5s", "li,.t5e", 1], [".k5.st5", ".t5l>li,.t5w2,.r5hh", 0], [".mo5v", ".j7c", 0], ["#layer .m5rl", ".m5rr", 1], ["#layer .m5g3", "button", 1], ["#view", ".cdj9,.c9o,.mp9,.m5hm,.p.s6>button,.qk9>button,.sgp>button,.sgp .li,.s8g>button,[data-row]", 0]];
+  const CF = [[".m5v[data-rest]", "button", 2], ["ul.rn12", "li", 1], [".r5s", "li,.t5e", 1], [".k5.st5", ".t5l>li,.t5w2,.r5hh,.st5>h2,.st5>.t5e,.st5>.gs_at", 0], [".mo5v", ".j7c", 0], ["#layer .m5rl", ".m5rr", 1], ["#layer .m5g3", "button", 1], ["#view", ".cdj9,.c9o,.mp9,.m5hm,.p.s6>button,.qk9>button,.sgp>button,.sgp .li,.s8g>button,[data-row]", 0]];
   const MH = { c2: 170, c4: 112 }, wide = () => app.classList.contains("wide");
   const shown = (e) => e && e.offsetHeight > 0 && getComputedStyle(e).visibility !== "hidden";
   // 눈에 보이는 창: 아래 메뉴와 붙어 있는 단추, 위에 붙은 머리를 뺀다
@@ -53,6 +53,10 @@
     s.addEventListener("scroll", () => { clearTimeout(T); if (s._rs && s._rs.length) show(s); T = setTimeout(end, 130); }, { passive: true });
   };
   const all = () => {
+    // PC와 태블릿: 칸 안의 목록은 멈춰 있을 때 맨 아래에 다 안 들어온 줄만 감춘다
+    const pc = document.querySelector("#pc");
+    if (pc && !pc._ro) { pc._ro = 1; new MutationObserver((m) => { if (m.some((x) => x.addedNodes.length)) run(); }).observe(pc, { childList: true, subtree: true }); }
+    if (pc) for (const s of $a("[data-list]", pc)) { if (!/auto|scroll/.test(getComputedStyle(s).overflowY)) continue; if (s.scrollHeight <= s.clientHeight + 2) { show(s); continue; } bind(s, ":scope>*", 3); hide(s, ":scope>*"); }
     if (wide()) return;
     for (const [c, q, k] of CF) for (const s of $a(c)) { if (s.closest(".thm,.thf") || !/auto|scroll/.test(getComputedStyle(s).overflowY)) continue; if (k === 1) s.classList.add("rsn"); if (!k) s.style.paddingBottom = ""; fit(s, q, k); if (s.scrollHeight <= s.clientHeight + 2) { show(s); if (k !== 2) s.classList.remove("rsn"); continue; } bind(s, q, k); hide(s, q); }
     // 테마 미리 보기: 전화기 그림이 통째로 들어오게

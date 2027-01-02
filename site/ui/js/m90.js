@@ -2335,7 +2335,7 @@ diffuseColor.rgb*=1.-cv*uC*mix(vec3(.300,.285,.240),vec3(0.),clamp(al*1.4,0.,1.)
   }
   const part = (k) => `<img class="m9pt" alt="" src="${src("p_" + k)}">`;
   const still = (id, s) => `<canvas data-mvp="m9" data-mv="${id}" style="width:100%;height:100%;display:block" role="img" aria-label="${(MOVES[id] || {}).n || ""} 동작"></canvas>`;
-  const muscles = [["glutes", "엉덩이", "앞으로 미는 힘"], ["hipside", "옆엉덩이", "골반 균형"], ["quads", "허벅지 앞", "착지 충격 흡수"], ["hams", "허벅지 뒤", "뒤로 차는 힘"], ["inner", "안쪽 허벅지", "무릎이 안으로 무너지지 않게"], ["calves", "종아리", "땅을 튕기는 힘"], ["hipflex", "골반 앞", "무릎을 들어 올리는 힘"], ["shin", "정강이", "발끝 걸림 막기"], ["core", "배", "허리 버티기"], ["side", "옆구리", "몸통 흔들림 막기"], ["back", "등", "편한 숨"], ["chest", "가슴", "곧은 팔치기"], ["arms", "팔과 어깨", "팔치기 박자"]].map(([k, n, w]) => ({ k, n, w })), RAW = { arms: ["arms", "shoulders"], calves: ["calves", "ankle"] }, rawOf = (L) => L.flatMap((k) => k === "arms" ? RAW.arms : [k]);
+  const muscles = [["glutes", "엉덩이", "앞으로 미는 힘"], ["hipside", "옆엉덩이", "골반 균형"], ["quads", "허벅지 앞", "착지 충격 흡수"], ["hams", "허벅지 뒤", "뒤로 차는 힘"], ["inner", "안쪽 허벅지", "무릎이 안으로 무너지지 않게"], ["calves", "종아리", "땅을 튕기는 힘"], ["hipflex", "골반 앞", "무릎을 들어 올리는 힘"], ["shin", "정강이", "발끝 걸림 막기"], ["core", "배", "허리 버티기"], ["side", "옆구리", "몸통 흔들림 막기"], ["back", "등", "곧은 자세"], ["chest", "가슴", "곧은 팔치기"], ["arms", "팔과 어깨", "팔치기 박자"]].map(([k, n, w]) => ({ k, n, w })), RAW = { arms: ["arms", "shoulders"], calves: ["calves", "ankle"] }, rawOf = (L) => L.flatMap((k) => k === "arms" ? RAW.arms : [k]);
   const GP = { tri: "arms", farm: "arms" };
   function at(w, h, x, y, turn) {
     const id = "stand", v = vw(id), M = mats(pose(id, 0)), yaw = rad(v.y) + turn, F = fit(id, w / h);

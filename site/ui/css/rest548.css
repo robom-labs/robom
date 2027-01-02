@@ -1,7 +1,7 @@
 /* 줄 맞춤(548) */
 #app .rsn{scroll-snap-type:y mandatory;overscroll-behavior:contain}
 #app .rsn>li,#app .rsn>ul>li,#app .rsn>.t5e,#app .rsn>.m5rr,#app .rsn.m5g3>button{scroll-snap-align:start}
-#app .rsh{opacity:0!important;pointer-events:none}
+#app .rsh,#pc .rsh{opacity:0!important;pointer-events:none}
 #app :is(.t5l>li,.rn12>li,.j7c,.m5rr,.qk9>button){transition:opacity .12s}
 #app .thp .thf{height:var(--th,544px)}
 #app .r5s.rsn{scroll-padding-top:8px;-webkit-mask-image:none;mask-image:none}

@@ -212,7 +212,7 @@ window.GO222 = (() => {
       return li(on, a("s2l", r[0]), r[1], how(y, V9.rw(r[0]) && V9.rwd(r[0]) || r[2]), m ? hm9(m) : "", c[0]);
     }).join("")}</div>`;
   }
-  const fl5 = (p, x) => { const n = fln(ptOf(x) === p ? SET(x.id) : SET(R9.bs(p, mem().s.m))); return n ? `바닥 ${n}개 포함` : "모두 서서"; };
+  const fl5 = (p, x) => { const n = fln(ptOf(x) === p ? SET(x.id) : SET(R9.bs(p, mem().s.m))); return n ? `눕는 동작 ${n}개` : "서서 하는 동작"; };
   const cS = (q) => sdb() + PT.map((p) => li(ptOf(q.x) === p[0], a("s2s", p[0]), pn(p[0]), fl5(p[0], q.x), ptOf(q.x) === p[0] ? q.x.m + "분" : "", "s", `<span class="s2i"><img alt="" src="m9/${S.who === "f" ? "f" : "m"}/p_${p[0]}.webp?33"></span>`)).join("");
   const LM = {}, gl = (x) => {
     const g = x.g;

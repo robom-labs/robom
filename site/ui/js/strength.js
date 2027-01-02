@@ -99,7 +99,7 @@ const SDL = { rn: "squat calf goodm bandw lunge kneeup toe sldl armdrv calfb", l
 for (const k in SDL) SDL[k] = SDL[k].split(" ");
 const sdl = (g) => SDL[g] || SDL[/thigh/.test(g) ? "low" : "rn"];
 A.sdo = (v) => { (S.st2 = S.st2 || {}).sd = +v; save(); window.GO222 && $("#hubx .s2b") ? GO222.sd() : re(); };
-const sdb = () => `<div class="sdo" role="group" aria-label="자세">${[[0, "바닥 포함"], [1, "서서만"]].map(([v, n]) => `<button class="${+sdo() === v ? "on" : ""}" aria-pressed="${+sdo() === v}" ${a("sdo", v)}>${n}</button>`).join("")}</div>`;
+const sdb = () => `<div class="sdo" role="group" aria-label="자세">${[[0, "눕는 동작 포함"], [1, "서서 하는 동작만"]].map(([v, n]) => `<button class="${+sdo() === v ? "on" : ""}" aria-pressed="${+sdo() === v}" ${a("sdo", v)}>${n}</button>`).join("")}</div>`;
 function xmk(m, by, g, { no = [], late = [], rot = 0, sd = 0 } = {}) {
   const K = [m, by, g, S.who, no, late, rot, sd ? 1 : 0].join("|");
   if (XMK[K]) return XMK[K];

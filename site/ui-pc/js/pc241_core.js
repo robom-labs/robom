@@ -12,7 +12,7 @@ const SK={root:'#pc',home:'today',menu:[],
  pane:(h,b,f)=>(h?`<div data-ph>${h}</div>`:'')+(b!=null?`<div data-y tabindex="-1">${b}</div>`:'')+(f?`<div data-pf>${f}</div>`:''),
  win:o=>(o.title?`<header><h2>${esc(o.title)}</h2><button data-do="shut" aria-label="닫기">${ic('x',22)}</button></header>`:'')+`<div data-wy>${o.html}</div>`+(o.fhtml?`<footer>${o.fhtml}</footer>`:''),
  say:(t,un)=>`<span>${esc(t)}</span>${un?'<button data-do="undo">실행 취소</button>':''}`,
- tip:(n,t)=>`<b>${esc(n)}</b><span>${esc(t)}</span>`,
+ tip:(n,t)=>`<b>${esc(n)}</b>${String(t).split('\n').map(q=>`<span>${esc(q)}</span>`).join('')}`,
  to:z=>12};                       // 창을 버튼 옆에 띄울 때 화면 끝에서 띄우는 칸
 let sk=SK;
 /* ── 창 크기와 기기 */

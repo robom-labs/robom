@@ -3574,15 +3574,17 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
   }, wt, mt, gn, gs, WEEK, stg, own, f1, dn1 };
 })();
 (() => {
-  const T = { "달리기와 걷기": ["달리기와 걷기를 번갈아 반복", "숨이 덜 차서 처음에 좋아요"], "이지런": ["옆 사람과 대화할 수 있게 편하게", "오래 달리는 기본 체력이 생겨요"], "롱런": ["한 주에서 가장 길게, 편한 페이스로", "먼 거리를 버티는 힘이 생겨요"], "템포런": ["숨차지만 유지할 수 있는 페이스로", "빠른 페이스를 오래 유지해요"], "인터벌": ["빠르게 달리고 쉬기를 반복", "스피드와 심폐 지구력이 좋아져요"], "힐": ["오르막을 힘차게, 내려오며 쉬기", "다리 힘이 붙어요"], "레이스페이스": ["대회에서 달릴 페이스 그대로", "그 페이스가 몸에 익어요"], "LSD": ["롱런을 처음부터 끝까지 천천히", "가장 무난한 롱런이에요"], "빌드업": ["롱런을 갈수록 조금씩 빠르게", "뒤에서 힘쓰는 법을 익혀요"], "페이스 3회": ["롱런 사이에 대회 페이스를 3회", "힘든 만큼 실전에 가까워요"], "페이스": ["롱런 끝을 대회 페이스로", "지친 다리로 버티는 연습이에요"], "빠른 날": ["템포런, 인터벌 하는 날", "입문은 없음, 익숙해지면 1일이나 2일"], "자유 러닝": ["시간도 거리도 안 정하고", "그냥 달려요"] }, AL = { "레이스페이스런": "레이스페이스", "힐 트레이닝": "힐", "LSD 롱런": "LSD", "이지": "이지런", "템포": "템포런", "뛰기": "달리기와 걷기" }, K = Object.keys(T).concat(Object.keys(AL)).sort((x, y) => y.length - x.length), G5 = { w: "달리기와 걷기", e: "이지런", l: "롱런", t: "템포런", f: "인터벌", h: "힐", r: "레이스페이스" };
+  const T = { "달리기와 걷기": ["달리기와 걷기를 번갈아 반복", "숨이 덜 차서 처음에 좋아요"], "이지런": ["옆 사람과 대화할 수 있게 편하게", "오래 달리는 기본 체력이 생겨요"], "롱런": ["한 주에서 가장 길게, 편한 페이스로", "먼 거리를 버티는 힘이 생겨요"], "템포런": ["숨차지만 유지할 수 있는 페이스로", "빠른 페이스를 오래 유지해요"], "인터벌": ["빠르게 달리고 쉬기를 반복", "스피드와 심폐 지구력이 좋아져요"], "힐": ["오르막을 힘차게, 내려오며 쉬기", "다리 힘이 붙어요"], "레이스페이스": ["대회에서 달릴 페이스 그대로", "그 페이스가 몸에 익어요"], "LSD": ["롱런을 처음부터 끝까지 천천히", "가장 무난한 롱런이에요"], "빌드업": ["롱런을 갈수록 조금씩 빠르게", "뒤에서 힘쓰는 법을 익혀요"], "페이스 3회": ["롱런 사이에 대회 페이스를 3회", "힘든 만큼 실전에 가까워요"], "페이스": ["롱런 끝을 대회 페이스로", "지친 다리로 버티는 연습이에요"], "빠른 날": ["템포런, 인터벌 하는 날", "입문은 없음, 익숙해지면 1일이나 2일"], "자유 러닝": ["시간도 거리도 안 정하고", "그냥 달려요"] }, AL = { "레이스페이스런": "레이스페이스", "힐 트레이닝": "힐", "LSD 롱런": "LSD", "이지": "이지런", "템포": "템포런", "뛰기": "달리기와 걷기" }, G5 = { w: "달리기와 걷기", e: "이지런", l: "롱런", t: "템포런", f: "인터벌", h: "힐", r: "레이스페이스" };
+  let K0 = null;
+  const ks = () => K0 || (K0 = Object.keys(T).concat(Object.keys(AL)).sort((x, y) => y.length - x.length));
   const find = (e) => {
-    const x = e.closest && e.closest(".k5 button,.k5 h1,.k5ln>span,#hubx h1,.k5 .t5n h1");
-    if (!x || x.closest(".k5b,.pk5f,.k5sl")) return;
+    const x = e.closest && e.closest("#view button,#view h1,#view h2,.k5ln>span,#hubx button,#hubx h1,#layer button,#layer h1,#layer h2,#view [data-tip],#layer [data-tip]"), K = ks();
+    if (!x || x.closest(".k5b,.pk5f,.k5sl,[data-h],#bar")) return;
     const L = [...x.querySelectorAll(".pkn>b,.nm,small,b") || []].concat(x);
     for (const q of L) {
       const own = [...q.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim();
       if (!own) continue;
-      const k = K.find((k2) => own === k2) || (q === x || q.matches(".pkn>b,b") ? K.find((k2) => own.startsWith(k2) && k2.length > 2) : null);
+      const k = K.find((k2) => own === k2) || (q === x || q.matches(".pkn>b,b") ? K.find((k2) => own.startsWith(k2) && k2.length > 2) || K.find((k2) => own.endsWith(k2) && k2.length > 1 && /런$|인터벌|파틀렉|스트라이드|트레이닝/.test(k2)) : null);
       if (k) return { k: k === "페이스" && x.closest(".k5w7") ? "레이스페이스" : AL[k] || k, x, q };
     }
   };
@@ -3611,14 +3613,14 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     hide();
     w0 = at0();
     wt0 = Date.now();
-    const ap = document.querySelector("#app"), r = q.getBoundingClientRect(), z = ap.getBoundingClientRect(), s = z.width / ap.offsetWidth || 1;
+    const ap = document.querySelector("#app"), tn = [...q.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()), rg = tn && document.createRange(), r = (rg && (rg.selectNodeContents(tn), rg.getBoundingClientRect())) || q.getBoundingClientRect(), z = ap.getBoundingClientRect(), s = z.width / ap.offsetWidth || 1;
     el = document.createElement("div");
     el.className = "bub7";
     el.setAttribute("role", "status");
-    el.innerHTML = `<b>${k}</b><span>${T[k][0]}</span><small>${T[k][1]}</small>${hint ? "<em>꾹 누르면 떠요</em>" : ""}<i></i>`;
-    el.classList.toggle("hn", !!hint);
+    el.innerHTML = `<b>${k}</b><span>${T[k][0]}</span><small>${T[k][1]}</small>${hint ? "<em>꾹 누르면 뜻이 나와요</em>" : ""}<i></i>`;
+    el.classList.toggle("hn", hint === 1);
     ap.appendChild(el);
-    if (hint) {
+    if (hint === 1) {
       const c = document.querySelector(".k5b .k5go"), y = c ? (c.getBoundingClientRect().top - z.top) / s : ap.offsetHeight;
       el.style.left = "20px";
       el.style.right = "20px";
@@ -3692,7 +3694,7 @@ ${((x, y) => x && y ? `<div class="lv2">${x}${y}</div>` : x + y)(wide() && !pr.d
     }, 500);
     return r;
   };
-  Object.assign(WK7, { tips: T, show, hide, tp1: (x) => {
+  Object.assign(WK7, { tips: T, show, hide, find, tmore: (t, al) => { Object.assign(T, t); for (const k in t) delete AL[k]; Object.assign(AL, al || {}); K0 = null; }, tal: AL, tkeep: (ms) => { clearTimeout(kt); kt = setTimeout(hide, ms); }, tp1: (x) => {
     const k = x.lg || x.g === "l" ? (() => {
       try {
         const p = T9.on9();
