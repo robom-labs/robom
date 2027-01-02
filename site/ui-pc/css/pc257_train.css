@@ -209,3 +209,6 @@
 @media(max-width:1180px){#pc .tn_c.tn_ms::before,#pc .tn_c.tn_ms::after{display:none}#pc.tn_bo .x_top [data-do=send]{visibility:hidden}}
 /* 계획에 없던 러닝: 훈련 색이 아니라 글자 색(564) */
 #pc .x_c[data-g=n]{color:inherit!important}
+/* 뛴 거리와 계획을 같이 적으면(564) 자릿수만큼 글자를 줄여 - 와 + 단추에 닿지 않게 */
+@media(min-width:1000px){#pc .tn_s .x_n[data-n="5"]{font-size:calc(var(--tn_wn)*.86)}#pc .tn_s .x_n[data-n="6"]{font-size:calc(var(--tn_wn)*.74)}}
+@media(min-width:1000px) and (max-width:1279px){#pc .tn_s .x_n[data-n="4"]{font-size:calc(var(--tn_wn)*.8)}#pc .tn_s .x_n[data-n="5"]{font-size:calc(var(--tn_wn)*.7)}#pc .tn_s .x_n[data-n="6"]{font-size:calc(var(--tn_wn)*.6)}}

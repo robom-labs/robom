@@ -39,6 +39,19 @@ const ENV = {
   strId(m, rd, L) { const K = L.filter((x) => MOVES[x.k]); return K.length ? xstr(m, "c", rd, K.map((x) => x.k), Object.fromEntries(K.filter((x) => x.v).map((x) => [x.k, Math.round(x.v)]))) : ""; },
   anyStr: (m) => hrun(Math.max(5, Math.min(60, m))).id,
 };
+/**
+ * 오늘 이미 뛴 뒤에 계획을 짜면, 그 계획의 오늘 러닝은 뛴 것이다(564). 전에는 앱을 다시 열어야 이어져서(b-plan.ts 의 markDone)
+ * 그때까지 오늘이 뛴 8km와 계획 5km로 따로 더해졌다. 직접 넣거나 고친 훈련은 더 뛸 것일 수 있어 그대로 둔다.
+ */
+const met8 = () => {
+  const L = Plan.d[TODAY] || [], x = L.find((q) => q.k === "run" && !q.sk);
+  if (!x || x.done || x.src !== "p9" || x.hd || x.dx || x.race) return;
+  const r = B.log.read().find((q) => q.date === TODAY && !q.blockId && B.log.kind(q) === "run" && q.km >= 0.05);
+  if (!r) return;
+  x.done = 1;
+  x.did ??= Math.max(1, Math.round(r.sec / 60));
+  x.dk ??= +r.km.toFixed(2);
+};
 /** OLD: 옛 화면의 프로그램(지금 보여 주는 것). ENDED: 방금 끝낸 것(되돌리기). RDY: 다른 기기 것까지 받아서 주마다 고치기를 해도 되는 때. */
 let OLD = "", ENDED = null, RDY = 0, DRY = 0, FROM = null; // FROM: 새 계획이 시작해서 옛 프로그램을 가린 날
 const setPR = (v) => { for (const k in PR) delete PR[k]; Object.assign(PR, v); };
@@ -160,6 +173,7 @@ Plan.save = function () {
     if (x.fl != null) fl[x.u] = x.fl;
   }
   S.fls = Object.fromEntries(Object.entries(fl).slice(-300));
+  met8();
   const r = B.plan.save(Plan.d, ENV, TODAY, !OLD && (PR.on || PR.ts) ? PR : null, S.pgh || []);
   S.pgh = r.hidden.slice(-400);
   if (r.ts && !OLD) PR.ts = r.ts;
